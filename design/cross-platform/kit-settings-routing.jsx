@@ -1127,7 +1127,8 @@ const ROUTING_SERVERS = {
 const dnsSource = (server, groups = ROUTING_GROUPS) => groups.find((g) => g.on && g.dns && groupApplies(g, server));
 
 // The rules a connection to Amsterdam 1 ends up with, after the groups' order has settled every match: a
-// rule an earlier group already decides is gone. `group` is the group it comes from.
+// rule an earlier group already decides is gone. `group` is the group it comes from; a rule that routes to
+// a server, group or chain carries its `target`, a provider's `proxy:<name>` among them.
 const APPLIED_RULES = [
   { type: 'process', value: 'steam.exe', outcome: 'reject', group: 'mine' },
   { type: 'geosite', value: 'category-ads-all', outcome: 'reject', group: 'glitch-vpn-rules' },
@@ -1137,14 +1138,21 @@ const APPLIED_RULES = [
   { type: 'domain', value: 'sberbank.ru', outcome: 'direct', group: 'glitch-vpn-rules' },
   { type: 'process', value: 'slack.exe', outcome: 'direct', group: 'work' },
   { type: 'ip/cidr', value: '10.20.0.0/16', outcome: 'direct', group: 'work' },
+  { type: 'domain', value: 'netflix.com', outcome: 'route', target: ROUTE_TARGETS.server, group: 'mine' },
+  { type: 'domain', value: 'bank.example.com', outcome: 'route', target: ROUTE_TARGETS.chain, group: 'mine' },
+  { type: 'domain', value: 'chatgpt.com', outcome: 'route', target: { kind: 'server', hops: [{ flag: 'nl', name: 'Amsterdam' }] }, group: 'glitch-vpn-rules' },
+  { type: 'geosite', value: 'twitch', outcome: 'route', target: ROUTE_TARGETS.group, group: 'work' },
   { type: 'domain', value: 'youtube.com', outcome: 'proxy', group: 'mine' },
   { type: 'process', value: 'telegram.exe', outcome: 'proxy', group: 'glitch-vpn-rules' },
   { type: 'domain', value: 'openai.com', outcome: 'proxy', group: 'not-a-vpn-rules' },
 ];
 
+// In the order the core applies them: block, then direct, then the routes to a server, group or chain, then
+// proxy.
 const OUTCOME_SECTIONS = [
   { outcome: 'reject', title: 'Block' },
   { outcome: 'direct', title: 'Direct' },
+  { outcome: 'route', title: 'Route to' },
   { outcome: 'proxy', title: 'Proxy' },
 ];
 
@@ -1153,13 +1161,24 @@ const OutcomeWord = ({ outcome }) => <span style={{ ...T.codeS, color: OUTBOUND[
 
 // One applied rule, read-only: the parsed type as the input row's chip in a 96 column, the value in
 // code-s (wrapping at its tokens, never cut), and at the end the group it comes from in body-s muted.
-// Rows 32 with no gap, the chip, value and group on the first line's centre.
-function AppliedRuleRow({ type, value, group }) {
+// Rows 32 with no gap, the chip, value and group on the first line's centre. A rule with a `target` names
+// it 4 under the value, across the value's and the group's columns: arrow_forward 12 muted, then the target
+// as the rules table writes it (RuleOutcome) — the row grows by that line, and by a line per further hop of
+// a chain.
+function AppliedRuleRow({ type, value, group, target }) {
   return (
     <div style={{ minHeight: 32, boxSizing: 'border-box', padding: '4px 0', display: 'grid', gridTemplateColumns: '96px minmax(0, 1fr) auto', columnGap: 12, alignItems: 'start' }}>
       <KindChip kind={type} />
       <span style={{ ...RULE_VALUE, paddingTop: 4 }}>{breakAtTokens(value)}</span>
       <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap', paddingTop: 4 }}>{groupName(groupById(group))}</span>
+      {target && (
+        <span style={{ gridColumn: '2 / 4', display: 'flex', alignItems: 'flex-start', gap: 4, minWidth: 0, paddingTop: 4 }}>
+          <span style={{ height: 16, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+            <Icon name="arrow_forward" size={12} color="var(--muted-fg)" />
+          </span>
+          <RuleOutcome outcome="route" target={target} />
+        </span>
+      )}
     </div>
   );
 }
@@ -1172,8 +1191,8 @@ const SectionCount = ({ n }) => <span style={{ ...T.codeS, color: 'var(--muted-f
 // provider, then a server, Auto across providers among them. Below, read-only sections 24 apart: GROUPS —
 // the groups in force for that server, in order, each its number, name and where it applies; DNS — the
 // servers and Domain Strategy in use and, on the overline's line, the group they come from; then BLOCK,
-// DIRECT and PROXY, each with its count, the rules in it; last the Catch All line, «Everything else» and
-// its outcome (draft strings).
+// DIRECT, ROUTE TO and PROXY, in the order the core applies them, each with its count, the rules in it; last
+// the Catch All line, «Everything else» and its outcome (draft strings).
 function ServerPreview({ server = ROUTING_SERVERS.glitch, phone = false, rules = APPLIED_RULES, catchAll = 'proxy' }) {
   const groups = ROUTING_GROUPS.filter((g) => g.on && groupApplies(g, server));
   const source = dnsSource(server);
@@ -1632,7 +1651,7 @@ XP.specs.K16 = () => (
       <Specimen caption="Advanced · колонка групп 256 — Catch All и FakeIp, разделитель, группы одним списком (второй строкой — где применяется), New group, строка о порядке, внизу пунктирное «See what applies to a server»">
         {desktopStageFor(ORDERED_GROUPS_COLUMN + 48, <OrderedGroupsList selected="glitch-vpn-rules" hover="work" />, 24)}
       </Specimen>
-      <Specimen caption="просмотр «What applies» · тело дровера 504 — сервер как на главной, группы в силе, DNS и откуда он, правила по исходу со счётом и группой, Everything else">
+      <Specimen caption="просмотр «What applies» · тело дровера 504 — сервер как на главной, группы в силе, DNS и откуда он, правила по исходу со счётом и группой — Block, Direct, Route to с целью, Proxy, Everything else">
         {desktopStageFor(SET_DRAWER_BODY + 24, <ServerPreview />, 12)}
       </Specimen>
     </div>
@@ -1800,7 +1819,7 @@ XP.specs.K16 = () => (
             'Колонка содержимого с отступом 24 прокручивается целиком и в кадре показана с начала: шапка группы — имя в роли title и ⋮ (F18, меню у правого края): у своей группы пользователя Rename, Export, Delete (danger, открывает F13), у группы по умолчанию и у группы провайдера — только Export. У группы провайдера под шапкой через 4 строка body-s muted «Changes are reset when the subscription updates» (черновик): её правила и DNS правятся, обновление подписки их возвращает; свои DNS-записи — только в группе по умолчанию. Через 8 под ней — состояние профиля провайдера: профиль, пришедший по подписке http, не применён до нажатия — строка body-s accent-yellow «Routing profile not applied» (тон предупреждения http, только текст, без кольца у колонки) и через 8 F1 secondary «Apply»; после Apply обе исчезают. Записи, которые профиль провайдера оставил за бортом, — одна строка body-s muted «3 entries left out»: одна, если ничего не ждёт, или через 8 под Apply. Строки — черновики. Импорта в группу нет: импорт — это New group из файла или по ссылке.',
             'У группы провайдера первой строкой 40 «Applies to» — сегменты «Glitch VPN servers | All servers» (28) у края. Затем строки 40 без зазора Split tunneling ›, Geo files ⌄ и DNS ⌄ (иконка 16, row-title, глиф 12 muted-fg; hover surface2), затем секция Rules. Geo files и DNS раскрываются под своей строкой без карточки (K17, K19).',
             'New group: дровер F12 на desktop, шторка F6 без × на телефоне, «New group»: «Name» и app-input, секция RULES — строки выбора Empty, Import from file, Import from link (по ссылке под строкой через 4 app-input адреса), внизу F1 secondary «Create» во всю ширину, неактивна без имени. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel и Delete. Все строки — черновики.',
-            'Просмотр «What applies» (дровер F12 на desktop, шторка F6 на телефоне), только чтение: сверху сервер — select-server-btn, как на главной (заливка surface2 на surface; Change на desktop, › на телефоне), выбирается как на главной — провайдер, затем сервер, Auto across providers среди вариантов; по умолчанию — сервер с главной. Ниже секции через 24: GROUPS — группы в силе по порядку (номер, имя, где применяется); DNS — серверы и Domain Strategy в силе, на строке overline «From My rules»; BLOCK, DIRECT, PROXY — со счётом на строке overline, правило — чип типа в колонке 96, значение code-s (переносится), группа body-s muted в конце; правило, которое решает более ранняя группа, не показано; последней строкой «Everything else → Proxy» — исход Catch All в цвете выхода. Строки — черновики.',
+            'Просмотр «What applies» (дровер F12 на desktop, шторка F6 на телефоне), только чтение: сверху сервер — select-server-btn, как на главной (заливка surface2 на surface; Change на desktop, › на телефоне), выбирается как на главной — провайдер, затем сервер, Auto across providers среди вариантов; по умолчанию — сервер с главной. Ниже секции через 24: GROUPS — группы в силе по порядку (номер, имя, где применяется); DNS — серверы и Domain Strategy в силе, на строке overline «From My rules»; BLOCK, DIRECT, ROUTE TO, PROXY — в порядке, в котором их применяет ядро (block > direct > маршруты на сервер, группу или цепочку > proxy), со счётом на строке overline, правило — чип типа в колонке 96, значение code-s (переносится), группа body-s muted в конце; в ROUTE TO через 4 под значением, по колонкам значения и группы, — arrow_forward 12 muted и цель, как её пишет таблица правил: сервер флагом и именем, группа vpn_lock 12 и «<Провайдер> Auto», цепочка серверами по одному в строке 16 с номерами; правило провайдера proxy:<имя> — сервер; правило, которое решает более ранняя группа, не показано; последней строкой «Everything else → Proxy» — исход Catch All в цвете выхода. Строки — черновики.',
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
             'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
             'Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет по ширине строки, не обрезается.',
