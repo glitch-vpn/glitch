@@ -360,8 +360,8 @@ class Translations$providerGroup$en {
 	/// en: 'This server no longer exists'
 	String get serverMissing => 'This server no longer exists';
 
-	/// en: 'Servers in "$name" are rewritten on every update'
-	String serverManaged({required Object name}) => 'Servers in "${name}" are rewritten on every update';
+	/// en: 'Servers are managed by "$name"'
+	String serverManaged({required Object name}) => 'Servers are managed by "${name}"';
 
 	/// en: 'You're connected through "$name" — disconnect to delete it'
 	String serverConnected({required Object name}) => 'You\'re connected through "${name}" — disconnect to delete it';
@@ -2197,7 +2197,7 @@ extension on Translations {
 			'providerGroup.missing' => 'This group no longer exists',
 			'providerGroup.serverNameEmpty' => 'Name cannot be empty',
 			'providerGroup.serverMissing' => 'This server no longer exists',
-			'providerGroup.serverManaged' => ({required Object name}) => 'Servers in "${name}" are rewritten on every update',
+			'providerGroup.serverManaged' => ({required Object name}) => 'Servers are managed by "${name}"',
 			'providerGroup.serverConnected' => ({required Object name}) => 'You\'re connected through "${name}" — disconnect to delete it',
 			'providerGroup.groupConnected' => ({required Object name}) => 'You\'re connected through a server in "${name}" — disconnect to delete the group',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',

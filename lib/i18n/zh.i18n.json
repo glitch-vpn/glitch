@@ -151,7 +151,7 @@
     "missing": "该分组已不存在",
     "serverNameEmpty": "名称不能为空",
     "serverMissing": "该服务器已不存在",
-    "serverManaged": "“$name”中的服务器会在每次更新时被覆盖",
+    "serverManaged": "服务器由“$name”管理",
     "serverConnected": "当前正通过「$name」连接，断开连接后即可删除",
     "groupConnected": "当前正通过「$name」中的服务器连接，断开连接后即可删除该分组",
     "serverGroupMissing": "「$name」无法恢复，它所属的分组已不存在",

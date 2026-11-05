@@ -230,7 +230,7 @@ class _Translations$providerGroup$tr extends Translations$providerGroup$en {
 	@override String get missing => 'Bu grup artık mevcut değil';
 	@override String get serverNameEmpty => 'Ad boş olamaz';
 	@override String get serverMissing => 'Bu sunucu artık yok';
-	@override String serverManaged({required Object name}) => '"${name}" içindeki sunucular her güncellemede yeniden yazılır';
+	@override String serverManaged({required Object name}) => 'Sunucuları "${name}" yönetir';
 	@override String serverConnected({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız — silmek için bağlantıyı kesin';
 	@override String groupConnected({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin';
 	@override String serverGroupMissing({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok';
@@ -1407,7 +1407,7 @@ extension on TranslationsTr {
 			'providerGroup.missing' => 'Bu grup artık mevcut değil',
 			'providerGroup.serverNameEmpty' => 'Ad boş olamaz',
 			'providerGroup.serverMissing' => 'Bu sunucu artık yok',
-			'providerGroup.serverManaged' => ({required Object name}) => '"${name}" içindeki sunucular her güncellemede yeniden yazılır',
+			'providerGroup.serverManaged' => ({required Object name}) => 'Sunucuları "${name}" yönetir',
 			'providerGroup.serverConnected' => ({required Object name}) => 'Şu anda "${name}" üzerinden bağlısınız — silmek için bağlantıyı kesin',
 			'providerGroup.groupConnected' => ({required Object name}) => 'Şu anda "${name}" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',

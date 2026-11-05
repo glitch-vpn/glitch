@@ -151,7 +151,7 @@
     "missing": "Bu grup artık mevcut değil",
     "serverNameEmpty": "Ad boş olamaz",
     "serverMissing": "Bu sunucu artık yok",
-    "serverManaged": "\"$name\" içindeki sunucular her güncellemede yeniden yazılır",
+    "serverManaged": "Sunucuları \"$name\" yönetir",
     "serverConnected": "Şu anda \"$name\" üzerinden bağlısınız — silmek için bağlantıyı kesin",
     "groupConnected": "Şu anda \"$name\" içindeki bir sunucu üzerinden bağlısınız — grubu silmek için bağlantıyı kesin",
     "serverGroupMissing": "\"$name\" geri getirilemiyor — ait olduğu grup artık yok",

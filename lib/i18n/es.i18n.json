@@ -151,7 +151,7 @@
     "missing": "Este grupo ya no existe",
     "serverNameEmpty": "El nombre no puede estar vacío",
     "serverMissing": "Este servidor ya no existe",
-    "serverManaged": "Los servidores de «$name» se reescriben en cada actualización",
+    "serverManaged": "Servidores gestionados por «$name»",
     "serverConnected": "Estás conectado a través de «$name»: desconéctate para eliminarlo",
     "groupConnected": "Estás conectado a través de un servidor de «$name»: desconéctate para eliminar el grupo",
     "serverGroupMissing": "«$name» no se puede recuperar: su grupo ya no existe",

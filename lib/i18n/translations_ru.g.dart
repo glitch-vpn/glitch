@@ -230,7 +230,7 @@ class _Translations$providerGroup$ru extends Translations$providerGroup$en {
 	@override String get missing => 'Этой группы больше нет';
 	@override String get serverNameEmpty => 'Имя не может быть пустым';
 	@override String get serverMissing => 'Этого сервера больше нет';
-	@override String serverManaged({required Object name}) => 'Серверы в «${name}» перезаписываются при каждом обновлении';
+	@override String serverManaged({required Object name}) => 'Серверами управляет «${name}»';
 	@override String serverConnected({required Object name}) => 'Вы подключены через «${name}» — отключитесь, чтобы удалить сервер';
 	@override String groupConnected({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу';
 	@override String serverGroupMissing({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет';
@@ -1427,7 +1427,7 @@ extension on TranslationsRu {
 			'providerGroup.missing' => 'Этой группы больше нет',
 			'providerGroup.serverNameEmpty' => 'Имя не может быть пустым',
 			'providerGroup.serverMissing' => 'Этого сервера больше нет',
-			'providerGroup.serverManaged' => ({required Object name}) => 'Серверы в «${name}» перезаписываются при каждом обновлении',
+			'providerGroup.serverManaged' => ({required Object name}) => 'Серверами управляет «${name}»',
 			'providerGroup.serverConnected' => ({required Object name}) => 'Вы подключены через «${name}» — отключитесь, чтобы удалить сервер',
 			'providerGroup.groupConnected' => ({required Object name}) => 'Вы подключены через сервер из «${name}» — отключитесь, чтобы удалить группу',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',

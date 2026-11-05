@@ -151,7 +151,7 @@
     "missing": "Diese Gruppe existiert nicht mehr",
     "serverNameEmpty": "Name darf nicht leer sein",
     "serverMissing": "Diesen Server gibt es nicht mehr",
-    "serverManaged": "Server in „$name“ werden bei jeder Aktualisierung überschrieben",
+    "serverManaged": "Server werden von „$name“ verwaltet",
     "serverConnected": "Sie sind über „$name“ verbunden — trennen Sie die Verbindung, um ihn zu löschen",
     "groupConnected": "Sie sind über einen Server in „$name“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen",
     "serverGroupMissing": "„$name“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr",

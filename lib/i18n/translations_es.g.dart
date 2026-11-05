@@ -230,7 +230,7 @@ class _Translations$providerGroup$es extends Translations$providerGroup$en {
 	@override String get missing => 'Este grupo ya no existe';
 	@override String get serverNameEmpty => 'El nombre no puede estar vacío';
 	@override String get serverMissing => 'Este servidor ya no existe';
-	@override String serverManaged({required Object name}) => 'Los servidores de «${name}» se reescriben en cada actualización';
+	@override String serverManaged({required Object name}) => 'Servidores gestionados por «${name}»';
 	@override String serverConnected({required Object name}) => 'Estás conectado a través de «${name}»: desconéctate para eliminarlo';
 	@override String groupConnected({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo';
 	@override String serverGroupMissing({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe';
@@ -1412,7 +1412,7 @@ extension on TranslationsEs {
 			'providerGroup.missing' => 'Este grupo ya no existe',
 			'providerGroup.serverNameEmpty' => 'El nombre no puede estar vacío',
 			'providerGroup.serverMissing' => 'Este servidor ya no existe',
-			'providerGroup.serverManaged' => ({required Object name}) => 'Los servidores de «${name}» se reescriben en cada actualización',
+			'providerGroup.serverManaged' => ({required Object name}) => 'Servidores gestionados por «${name}»',
 			'providerGroup.serverConnected' => ({required Object name}) => 'Estás conectado a través de «${name}»: desconéctate para eliminarlo',
 			'providerGroup.groupConnected' => ({required Object name}) => 'Estás conectado a través de un servidor de «${name}»: desconéctate para eliminar el grupo',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» no se puede recuperar: su grupo ya no existe',

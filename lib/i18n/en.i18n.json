@@ -151,7 +151,7 @@
     "missing": "This group no longer exists",
     "serverNameEmpty": "Name cannot be empty",
     "serverMissing": "This server no longer exists",
-    "serverManaged": "Servers in \"$name\" are rewritten on every update",
+    "serverManaged": "Servers are managed by \"$name\"",
     "serverConnected": "You're connected through \"$name\" — disconnect to delete it",
     "groupConnected": "You're connected through a server in \"$name\" — disconnect to delete the group",
     "serverGroupMissing": "\"$name\" cannot be brought back — its group is gone",

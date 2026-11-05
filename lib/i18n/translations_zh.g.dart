@@ -230,7 +230,7 @@ class _Translations$providerGroup$zh extends Translations$providerGroup$en {
 	@override String get missing => '该分组已不存在';
 	@override String get serverNameEmpty => '名称不能为空';
 	@override String get serverMissing => '该服务器已不存在';
-	@override String serverManaged({required Object name}) => '“${name}”中的服务器会在每次更新时被覆盖';
+	@override String serverManaged({required Object name}) => '服务器由“${name}”管理';
 	@override String serverConnected({required Object name}) => '当前正通过「${name}」连接，断开连接后即可删除';
 	@override String groupConnected({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组';
 	@override String serverGroupMissing({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在';
@@ -1407,7 +1407,7 @@ extension on TranslationsZh {
 			'providerGroup.missing' => '该分组已不存在',
 			'providerGroup.serverNameEmpty' => '名称不能为空',
 			'providerGroup.serverMissing' => '该服务器已不存在',
-			'providerGroup.serverManaged' => ({required Object name}) => '“${name}”中的服务器会在每次更新时被覆盖',
+			'providerGroup.serverManaged' => ({required Object name}) => '服务器由“${name}”管理',
 			'providerGroup.serverConnected' => ({required Object name}) => '当前正通过「${name}」连接，断开连接后即可删除',
 			'providerGroup.groupConnected' => ({required Object name}) => '当前正通过「${name}」中的服务器连接，断开连接后即可删除该分组',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',

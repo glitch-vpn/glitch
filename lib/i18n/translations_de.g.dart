@@ -230,7 +230,7 @@ class _Translations$providerGroup$de extends Translations$providerGroup$en {
 	@override String get missing => 'Diese Gruppe existiert nicht mehr';
 	@override String get serverNameEmpty => 'Name darf nicht leer sein';
 	@override String get serverMissing => 'Diesen Server gibt es nicht mehr';
-	@override String serverManaged({required Object name}) => 'Server in „${name}“ werden bei jeder Aktualisierung überschrieben';
+	@override String serverManaged({required Object name}) => 'Server werden von „${name}“ verwaltet';
 	@override String serverConnected({required Object name}) => 'Sie sind über „${name}“ verbunden — trennen Sie die Verbindung, um ihn zu löschen';
 	@override String groupConnected({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen';
 	@override String serverGroupMissing({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr';
@@ -1412,7 +1412,7 @@ extension on TranslationsDe {
 			'providerGroup.missing' => 'Diese Gruppe existiert nicht mehr',
 			'providerGroup.serverNameEmpty' => 'Name darf nicht leer sein',
 			'providerGroup.serverMissing' => 'Diesen Server gibt es nicht mehr',
-			'providerGroup.serverManaged' => ({required Object name}) => 'Server in „${name}“ werden bei jeder Aktualisierung überschrieben',
+			'providerGroup.serverManaged' => ({required Object name}) => 'Server werden von „${name}“ verwaltet',
 			'providerGroup.serverConnected' => ({required Object name}) => 'Sie sind über „${name}“ verbunden — trennen Sie die Verbindung, um ihn zu löschen',
 			'providerGroup.groupConnected' => ({required Object name}) => 'Sie sind über einen Server in „${name}“ verbunden — trennen Sie die Verbindung, um die Gruppe zu löschen',
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
