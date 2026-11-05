@@ -96,7 +96,7 @@ RECOVERY = (f'<span style="align-self:center;height:24px;display:flex;align-item
 
 
 def popup_card(text, code):
-    return (f'<div style="width:328px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:12px;'
+    return (f'<div style="width:328px;border-radius:12px;background:var(--surface);padding:12px;'
             f'display:flex;flex-direction:column;gap:12px;align-items:center;flex-shrink:0;">'
             f'<span style="align-self:stretch;{HINT}">{text}</span>{code}</div>')
 
@@ -137,7 +137,7 @@ def rules():
                    'Строка под полем зарезервирована во всех состояниях — зазор 4 и одна строка body-s 16, как у F2, пустая вне ошибки: «Неверный код» ничего ниже не сдвигает. Одна строка, без переноса.']),
         ('submit', ['6 цифр отправляются сами, как только введена последняя.', '16 цифр — кнопкой экрана.']),
         ('type role', ['Цифры — code-l, JetBrains Mono 500 20/28. Единственное исключение из шкалы S2: уникальный тип поля, цифре нужна своя крупная ячейка.']),
-        ('container', ['На экране (A3, A4) — карточка surface, радиус 12, ring 1 border, padding 12, gap 12 (S2: карточка в попапе); над полем подсказка body muted-fg. В попапе карточке остаётся 304 — 16 цифр занимают 292, поле по центру.',
+        ('container', ['На экране (A3, A4) — карточка: заливка surface без кольца (один признак на контейнер), радиус 12, padding 12, gap 12 (S2: карточка в попапе); над полем подсказка body muted-fg. В попапе карточке остаётся 304 — 16 цифр занимают 292, поле по центру.',
                        'В шторке (D5) карточки нет: подсказка body muted-fg, под ней поле по центру, через gap 12 шторки.',
                        '«Использовать код восстановления» — под карточкой или под полем, по центру: ссылка F1 (body-s accent-blue с подчёркиванием), без стрелки — действие в приложении.']),
         ('2FA', ['Включение 2FA открывает вкладку настройки, выключение — шторку D5 с этим полем и предупреждением «Без 2FA аккаунт будет менее защищён.»']),
