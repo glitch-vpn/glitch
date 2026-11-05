@@ -109,11 +109,16 @@ class GeoGroupFetcher {
 
   /// Settles the held files of every group now and each time the groups or
   /// their rules change, until the subscription is cancelled. The scheduler
-  /// holds it for as long as it runs.
-  StreamSubscription<void> watchRules() => _rules.watchGroups().listen(
-    (groups) => _track(_settle(groups)),
-    onError: (Object _) {},
-  );
+  /// holds it for as long as it runs. The settle at the start is one nobody
+  /// asked for, so its downloads wait for the network the user allows for
+  /// those; a change the user made downloads at once.
+  StreamSubscription<void> watchRules() {
+    var atStart = true;
+    return _rules.watchGroups().listen((groups) {
+      _track(_settle(groups, background: atStart));
+      atStart = false;
+    }, onError: (Object _) {});
+  }
 
   void _start(
     bool Function(RuleGroup group) wanted, {
@@ -160,7 +165,10 @@ class GeoGroupFetcher {
     }
   }
 
-  Future<void> _settle(List<RuleGroupWithRules> groups) async {
+  Future<void> _settle(
+    List<RuleGroupWithRules> groups, {
+    required bool background,
+  }) async {
     try {
       final named = <String>{};
       for (final entry in groups) {
@@ -177,6 +185,7 @@ class GeoGroupFetcher {
             address,
             kind,
             download: group.enabled && allowed(address),
+            background: background,
           );
         }
       }
@@ -195,6 +204,7 @@ class GeoGroupFetcher {
             for (final entry in groups)
               if (entry.group.enabled) entry,
           ]).containsKey(address),
+          background: background,
         );
       }
     } on Object {
@@ -206,11 +216,13 @@ class GeoGroupFetcher {
     String address,
     GeoTagKind kind, {
     required bool download,
+    required bool background,
   }) async {
     final hold = await _pipeline.settleHeld(address, kind);
     if (hold == GeoHold.needsDownload &&
         download &&
-        !await _triedWithoutResult(address)) {
+        !await _triedWithoutResult(address) &&
+        (!background || await _mayRunInBackground())) {
       final refreshed = await _pipeline.refreshSource(address, kind);
       if (refreshed case Err(failure: GeoDatUnparseable())) {
         _unparseableAt[address] = _nowUtc();

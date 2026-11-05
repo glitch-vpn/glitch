@@ -404,8 +404,9 @@ break device counting when a provider moves domains.
   its login, so it is not in `toString` and is never logged.
 - **A background download waits for an unmetered network only when the user asked it to**
   (`app_settings.background_wifi_only`, off by default). `GeoGroupFetcher` asks its
-  `BackgroundDownloadGate` before a fetch nobody asked for: the scheduler's tick (`onlyDue`) and the geo
-  files of a provider's scheduled refresh (`refresh(background: true)`). A manual refresh, a rule or an
+  `BackgroundDownloadGate` before a fetch nobody asked for: the scheduler's tick (`onlyDue`), the geo
+  files of a provider's scheduled refresh (`refresh(background: true)`) and the settle `watchRules` runs
+  when it starts, which is the first emission of the groups stream. A manual refresh, a rule or an
   address the user changed never asks, and a subscription's own refresh is never held back. The files
   stay due, so the tick after the network changes takes them. The gate reads the platform's answer
   through `NetworkMeter` (Android's connectivity service over the channel `app.glitch.vpn/network`;

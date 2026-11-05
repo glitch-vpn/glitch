@@ -146,6 +146,54 @@ void main() {
     });
   });
 
+  group('watching the rules with background downloads off', () {
+    Future<void> settleWatch() async {
+      for (var round = 0; round < 5; round++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await fetcher.idle;
+      }
+    }
+
+    test('the settle at start waits for the network', () async {
+      final server = await userGeoServer();
+      valueOf(
+        await harness.rules.addRule(
+          groupId: await harness.rules.defaultGroupId(),
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
+      backgroundOpen = false;
+
+      final watching = fetcher.watchRules();
+      addTearDown(watching.cancel);
+      await settleWatch();
+
+      expect(server.requests, isEmpty);
+    });
+
+    test('a rule the user adds downloads at once', () async {
+      final server = await userGeoServer();
+      backgroundOpen = false;
+      final watching = fetcher.watchRules();
+      addTearDown(watching.cancel);
+      await settleWatch();
+
+      valueOf(
+        await harness.rules.addRule(
+          groupId: await harness.rules.defaultGroupId(),
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.direct,
+        ),
+      );
+      await settleWatch();
+
+      expect(server.requests, hasLength(1));
+    });
+  });
+
   test('a failed fetch keeps the file already held', () async {
     final server = await userGeoServer();
     fetcher.scheduleDefaultGroup();
