@@ -1751,6 +1751,41 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  @override
+  late final GeneratedColumnWithTypeConverter<UpdateRouteChoice, String>
+  updateRoute = GeneratedColumn<String>(
+    'update_route',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('directly'),
+  ).withConverter<UpdateRouteChoice>($AppSettingsTable.$converterupdateRoute);
+  static const VerificationMeta _updateProxyMeta = const VerificationMeta(
+    'updateProxy',
+  );
+  @override
+  late final GeneratedColumn<String> updateProxy = GeneratedColumn<String>(
+    'update_proxy',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _backgroundWifiOnlyMeta =
+      const VerificationMeta('backgroundWifiOnly');
+  @override
+  late final GeneratedColumn<bool> backgroundWifiOnly = GeneratedColumn<bool>(
+    'background_wifi_only',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("background_wifi_only" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _desktopAdvancedMeta = const VerificationMeta(
     'desktopAdvanced',
   );
@@ -1788,6 +1823,9 @@ class $AppSettingsTable extends AppSettings
     standardDns,
     connectedServerIds,
     tlsFingerprint,
+    updateRoute,
+    updateProxy,
+    backgroundWifiOnly,
     desktopAdvanced,
   ];
   @override
@@ -1916,6 +1954,24 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('update_proxy')) {
+      context.handle(
+        _updateProxyMeta,
+        updateProxy.isAcceptableOrUnknown(
+          data['update_proxy']!,
+          _updateProxyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('background_wifi_only')) {
+      context.handle(
+        _backgroundWifiOnlyMeta,
+        backgroundWifiOnly.isAcceptableOrUnknown(
+          data['background_wifi_only']!,
+          _backgroundWifiOnlyMeta,
+        ),
+      );
+    }
     if (data.containsKey('desktop_advanced')) {
       context.handle(
         _desktopAdvancedMeta,
@@ -2031,6 +2087,21 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}tls_fingerprint'],
       ),
+      updateRoute: $AppSettingsTable.$converterupdateRoute.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}update_route'],
+        )!,
+      ),
+      updateProxy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}update_proxy'],
+      ),
+      backgroundWifiOnly:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}background_wifi_only'],
+          )!,
       desktopAdvanced:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2056,6 +2127,10 @@ class $AppSettingsTable extends AppSettings
       const EnumNameConverter<CatchAll>(CatchAll.values);
   static JsonTypeConverter2<StandardDns, String, String> $converterstandardDns =
       const EnumNameConverter<StandardDns>(StandardDns.values);
+  static JsonTypeConverter2<UpdateRouteChoice, String, String>
+  $converterupdateRoute = const EnumNameConverter<UpdateRouteChoice>(
+    UpdateRouteChoice.values,
+  );
 }
 
 class Settings extends DataClass implements Insertable<Settings> {
@@ -2105,6 +2180,15 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// at connect, since the engine itself may only be settled there.
   final String? tlsFingerprint;
 
+  /// How subscriptions and geo files download.
+  final UpdateRouteChoice updateRoute;
+
+  /// The proxy address, credentials inside it, that [updateRoute] `proxy` dials.
+  final String? updateProxy;
+
+  /// Whether a download nobody asked for waits for a network with no limit.
+  final bool backgroundWifiOnly;
+
   /// Mobile ignores it: the platform decides there.
   final bool desktopAdvanced;
   const Settings({
@@ -2128,6 +2212,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.standardDns,
     this.connectedServerIds,
     this.tlsFingerprint,
+    required this.updateRoute,
+    this.updateProxy,
+    required this.backgroundWifiOnly,
     required this.desktopAdvanced,
   });
   @override
@@ -2193,6 +2280,15 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || tlsFingerprint != null) {
       map['tls_fingerprint'] = Variable<String>(tlsFingerprint);
     }
+    {
+      map['update_route'] = Variable<String>(
+        $AppSettingsTable.$converterupdateRoute.toSql(updateRoute),
+      );
+    }
+    if (!nullToAbsent || updateProxy != null) {
+      map['update_proxy'] = Variable<String>(updateProxy);
+    }
+    map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly);
     map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
     return map;
   }
@@ -2240,6 +2336,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           tlsFingerprint == null && nullToAbsent
               ? const Value.absent()
               : Value(tlsFingerprint),
+      updateRoute: Value(updateRoute),
+      updateProxy:
+          updateProxy == null && nullToAbsent
+              ? const Value.absent()
+              : Value(updateProxy),
+      backgroundWifiOnly: Value(backgroundWifiOnly),
       desktopAdvanced: Value(desktopAdvanced),
     );
   }
@@ -2290,6 +2392,11 @@ class Settings extends DataClass implements Insertable<Settings> {
         json['connectedServerIds'],
       ),
       tlsFingerprint: serializer.fromJson<String?>(json['tlsFingerprint']),
+      updateRoute: $AppSettingsTable.$converterupdateRoute.fromJson(
+        serializer.fromJson<String>(json['updateRoute']),
+      ),
+      updateProxy: serializer.fromJson<String?>(json['updateProxy']),
+      backgroundWifiOnly: serializer.fromJson<bool>(json['backgroundWifiOnly']),
       desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
     );
   }
@@ -2331,6 +2438,11 @@ class Settings extends DataClass implements Insertable<Settings> {
       ),
       'connectedServerIds': serializer.toJson<String?>(connectedServerIds),
       'tlsFingerprint': serializer.toJson<String?>(tlsFingerprint),
+      'updateRoute': serializer.toJson<String>(
+        $AppSettingsTable.$converterupdateRoute.toJson(updateRoute),
+      ),
+      'updateProxy': serializer.toJson<String?>(updateProxy),
+      'backgroundWifiOnly': serializer.toJson<bool>(backgroundWifiOnly),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
     };
   }
@@ -2356,6 +2468,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     StandardDns? standardDns,
     Value<String?> connectedServerIds = const Value.absent(),
     Value<String?> tlsFingerprint = const Value.absent(),
+    UpdateRouteChoice? updateRoute,
+    Value<String?> updateProxy = const Value.absent(),
+    bool? backgroundWifiOnly,
     bool? desktopAdvanced,
   }) => Settings(
     id: id ?? this.id,
@@ -2394,6 +2509,9 @@ class Settings extends DataClass implements Insertable<Settings> {
             : this.connectedServerIds,
     tlsFingerprint:
         tlsFingerprint.present ? tlsFingerprint.value : this.tlsFingerprint,
+    updateRoute: updateRoute ?? this.updateRoute,
+    updateProxy: updateProxy.present ? updateProxy.value : this.updateProxy,
+    backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
     desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
@@ -2450,6 +2568,14 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.tlsFingerprint.present
               ? data.tlsFingerprint.value
               : this.tlsFingerprint,
+      updateRoute:
+          data.updateRoute.present ? data.updateRoute.value : this.updateRoute,
+      updateProxy:
+          data.updateProxy.present ? data.updateProxy.value : this.updateProxy,
+      backgroundWifiOnly:
+          data.backgroundWifiOnly.present
+              ? data.backgroundWifiOnly.value
+              : this.backgroundWifiOnly,
       desktopAdvanced:
           data.desktopAdvanced.present
               ? data.desktopAdvanced.value
@@ -2480,6 +2606,9 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
           ..write('tlsFingerprint: $tlsFingerprint, ')
+          ..write('updateRoute: $updateRoute, ')
+          ..write('updateProxy: $updateProxy, ')
+          ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
@@ -2507,6 +2636,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     standardDns,
     connectedServerIds,
     tlsFingerprint,
+    updateRoute,
+    updateProxy,
+    backgroundWifiOnly,
     desktopAdvanced,
   ]);
   @override
@@ -2533,6 +2665,9 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.standardDns == this.standardDns &&
           other.connectedServerIds == this.connectedServerIds &&
           other.tlsFingerprint == this.tlsFingerprint &&
+          other.updateRoute == this.updateRoute &&
+          other.updateProxy == this.updateProxy &&
+          other.backgroundWifiOnly == this.backgroundWifiOnly &&
           other.desktopAdvanced == this.desktopAdvanced);
 }
 
@@ -2557,6 +2692,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<StandardDns> standardDns;
   final Value<String?> connectedServerIds;
   final Value<String?> tlsFingerprint;
+  final Value<UpdateRouteChoice> updateRoute;
+  final Value<String?> updateProxy;
+  final Value<bool> backgroundWifiOnly;
   final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
@@ -2579,6 +2717,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
     this.tlsFingerprint = const Value.absent(),
+    this.updateRoute = const Value.absent(),
+    this.updateProxy = const Value.absent(),
+    this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
   AppSettingsCompanion.insert({
@@ -2602,6 +2743,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.standardDns = const Value.absent(),
     this.connectedServerIds = const Value.absent(),
     this.tlsFingerprint = const Value.absent(),
+    this.updateRoute = const Value.absent(),
+    this.updateProxy = const Value.absent(),
+    this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
   static Insertable<Settings> custom({
@@ -2625,6 +2769,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? standardDns,
     Expression<String>? connectedServerIds,
     Expression<String>? tlsFingerprint,
+    Expression<String>? updateRoute,
+    Expression<String>? updateProxy,
+    Expression<bool>? backgroundWifiOnly,
     Expression<bool>? desktopAdvanced,
   }) {
     return RawValuesInsertable({
@@ -2653,6 +2800,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (connectedServerIds != null)
         'connected_server_ids': connectedServerIds,
       if (tlsFingerprint != null) 'tls_fingerprint': tlsFingerprint,
+      if (updateRoute != null) 'update_route': updateRoute,
+      if (updateProxy != null) 'update_proxy': updateProxy,
+      if (backgroundWifiOnly != null)
+        'background_wifi_only': backgroundWifiOnly,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
     });
   }
@@ -2678,6 +2829,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<StandardDns>? standardDns,
     Value<String?>? connectedServerIds,
     Value<String?>? tlsFingerprint,
+    Value<UpdateRouteChoice>? updateRoute,
+    Value<String?>? updateProxy,
+    Value<bool>? backgroundWifiOnly,
     Value<bool>? desktopAdvanced,
   }) {
     return AppSettingsCompanion(
@@ -2703,6 +2857,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       standardDns: standardDns ?? this.standardDns,
       connectedServerIds: connectedServerIds ?? this.connectedServerIds,
       tlsFingerprint: tlsFingerprint ?? this.tlsFingerprint,
+      updateRoute: updateRoute ?? this.updateRoute,
+      updateProxy: updateProxy ?? this.updateProxy,
+      backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
   }
@@ -2786,6 +2943,17 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (tlsFingerprint.present) {
       map['tls_fingerprint'] = Variable<String>(tlsFingerprint.value);
     }
+    if (updateRoute.present) {
+      map['update_route'] = Variable<String>(
+        $AppSettingsTable.$converterupdateRoute.toSql(updateRoute.value),
+      );
+    }
+    if (updateProxy.present) {
+      map['update_proxy'] = Variable<String>(updateProxy.value);
+    }
+    if (backgroundWifiOnly.present) {
+      map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly.value);
+    }
     if (desktopAdvanced.present) {
       map['desktop_advanced'] = Variable<bool>(desktopAdvanced.value);
     }
@@ -2815,6 +2983,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('standardDns: $standardDns, ')
           ..write('connectedServerIds: $connectedServerIds, ')
           ..write('tlsFingerprint: $tlsFingerprint, ')
+          ..write('updateRoute: $updateRoute, ')
+          ..write('updateProxy: $updateProxy, ')
+          ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
         .toString();
@@ -8157,6 +8328,9 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
       Value<String?> tlsFingerprint,
+      Value<UpdateRouteChoice> updateRoute,
+      Value<String?> updateProxy,
+      Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
@@ -8181,6 +8355,9 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<StandardDns> standardDns,
       Value<String?> connectedServerIds,
       Value<String?> tlsFingerprint,
+      Value<UpdateRouteChoice> updateRoute,
+      Value<String?> updateProxy,
+      Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
     });
 
@@ -8328,6 +8505,22 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<String> get tlsFingerprint => $composableBuilder(
     column: $table.tlsFingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<UpdateRouteChoice, UpdateRouteChoice, String>
+  get updateRoute => $composableBuilder(
+    column: $table.updateRoute,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get updateProxy => $composableBuilder(
+    column: $table.updateProxy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get backgroundWifiOnly => $composableBuilder(
+    column: $table.backgroundWifiOnly,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8482,6 +8675,21 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get updateRoute => $composableBuilder(
+    column: $table.updateRoute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updateProxy => $composableBuilder(
+    column: $table.updateProxy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get backgroundWifiOnly => $composableBuilder(
+    column: $table.backgroundWifiOnly,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
     builder: (column) => ColumnOrderings(column),
@@ -8624,6 +8832,22 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumnWithTypeConverter<UpdateRouteChoice, String> get updateRoute =>
+      $composableBuilder(
+        column: $table.updateRoute,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get updateProxy => $composableBuilder(
+    column: $table.updateProxy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get backgroundWifiOnly => $composableBuilder(
+    column: $table.backgroundWifiOnly,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
     builder: (column) => column,
@@ -8728,6 +8952,9 @@ class $$AppSettingsTableTableManager
                 Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
                 Value<String?> tlsFingerprint = const Value.absent(),
+                Value<UpdateRouteChoice> updateRoute = const Value.absent(),
+                Value<String?> updateProxy = const Value.absent(),
+                Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
@@ -8750,6 +8977,9 @@ class $$AppSettingsTableTableManager
                 standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
                 tlsFingerprint: tlsFingerprint,
+                updateRoute: updateRoute,
+                updateProxy: updateProxy,
+                backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
               ),
           createCompanionCallback:
@@ -8774,6 +9004,9 @@ class $$AppSettingsTableTableManager
                 Value<StandardDns> standardDns = const Value.absent(),
                 Value<String?> connectedServerIds = const Value.absent(),
                 Value<String?> tlsFingerprint = const Value.absent(),
+                Value<UpdateRouteChoice> updateRoute = const Value.absent(),
+                Value<String?> updateProxy = const Value.absent(),
+                Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
@@ -8796,6 +9029,9 @@ class $$AppSettingsTableTableManager
                 standardDns: standardDns,
                 connectedServerIds: connectedServerIds,
                 tlsFingerprint: tlsFingerprint,
+                updateRoute: updateRoute,
+                updateProxy: updateProxy,
+                backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
               ),
           withReferenceMapper:

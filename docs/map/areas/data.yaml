@@ -106,10 +106,15 @@ areas:
       - lib/data/net/subscription_client.dart
       - lib/data/net/response_policy.dart
       - lib/data/net/address_policy.dart
+      - lib/data/net/update_route.dart
+      - lib/data/net/routed_http_client.dart
+      - lib/data/net/socks5_connector.dart
+      - lib/data/net/background_download_gate.dart
       - lib/core/utils/untrusted_input.dart
       - test/data/net/subscription_client_test.dart
       - test/data/net/response_policy_test.dart
       - test/data/net/address_policy_test.dart
+      - test/data/net/update_route_test.dart
       - test/core/utils/untrusted_input_test.dart
       - test/conformance/**
       - test/support/fake_transport.dart
@@ -117,7 +122,7 @@ areas:
       - test/support/subscription_harness.dart
       - test/support/geo_stack.dart
     tests:
-      - flutter test test/data/net/subscription_client_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/core/utils/untrusted_input_test.dart
+      - flutter test test/data/net/subscription_client_test.dart test/data/net/response_policy_test.dart test/data/net/address_policy_test.dart test/data/net/update_route_test.dart test/core/utils/untrusted_input_test.dart
       - flutter test test/conformance
     checks: []
     checklists: [UC-06]

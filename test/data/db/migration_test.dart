@@ -44,6 +44,7 @@ import 'schema/schema_v22.dart';
 import 'schema/schema_v23.dart';
 import 'schema/schema_v24.dart';
 import 'schema/schema_v25.dart';
+import 'schema/schema_v26.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1809,6 +1810,42 @@ void main() {
           (await upgradedSettings(killedAfterAdding: true)).tlsFingerprint,
           isNull,
         );
+      },
+    );
+  });
+
+  group('v27 stores how updates download and the background network', () {
+    Future<Settings> upgradedSettings({required bool killedAfterAdding}) async {
+      final schema = await verifier.schemaAt(26);
+      final old = DatabaseAtV26(schema.newConnection());
+      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
+      if (killedAfterAdding) {
+        await old.customStatement(
+          "ALTER TABLE app_settings ADD COLUMN update_route TEXT NOT NULL DEFAULT 'directly'",
+        );
+      }
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      return db.select(db.appSettings).getSingle();
+    }
+
+    test('leaves updates direct, with no proxy, on any network', () async {
+      final settings = await upgradedSettings(killedAfterAdding: false);
+
+      expect(settings.updateRoute, UpdateRouteChoice.directly);
+      expect(settings.updateProxy, isNull);
+      expect(settings.backgroundWifiOnly, isFalse);
+    });
+
+    test(
+      'is safe to run again after a run killed once a column was added',
+      () async {
+        final settings = await upgradedSettings(killedAfterAdding: true);
+
+        expect(settings.updateRoute, UpdateRouteChoice.directly);
+        expect(settings.backgroundWifiOnly, isFalse);
       },
     );
   });

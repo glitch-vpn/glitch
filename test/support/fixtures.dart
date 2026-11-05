@@ -229,6 +229,9 @@ AppPreferences preferences({
   StandardDns standardDns = StandardDns.automatic,
   bool desktopAdvanced = false,
   String? tlsFingerprint,
+  UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
+  String? updateProxy,
+  bool backgroundWifiOnly = false,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -242,6 +245,9 @@ AppPreferences preferences({
   standardDns: standardDns,
   desktopAdvanced: desktopAdvanced,
   tlsFingerprint: tlsFingerprint,
+  updateRoute: updateRoute,
+  updateProxy: updateProxy,
+  backgroundWifiOnly: backgroundWifiOnly,
 );
 
 RoutingRule routingRule(

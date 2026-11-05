@@ -9,15 +9,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
+import 'db/tables.dart' show UpdateRouteChoice;
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
 import 'geo/geo_group_fetcher.dart';
 import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
+import 'net/background_download_gate.dart';
 import 'net/refresh_scheduler.dart';
 import 'net/subscription_client.dart';
 import 'net/subscription_move.dart';
 import 'net/subscription_refresher.dart';
+import 'net/update_route.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
 import 'repositories/geo_repository.dart';
@@ -89,10 +92,43 @@ String appVersion(Ref ref) =>
       'appVersion is overridden at the composition root',
     );
 
+/// The route the user chose for downloads, read at each request so a change in
+/// the settings reaches the next download. A proxy whose stored address no longer
+/// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+@Riverpod(keepAlive: true)
+UpdateRouteSource updateRouteSource(Ref ref) {
+  final settings = ref.watch(settingsRepositoryProvider);
+  return () async {
+    final preferences = await settings.read();
+    return switch (preferences.updateRoute) {
+      UpdateRouteChoice.directly => const DirectUpdates(),
+      UpdateRouteChoice.proxy => switch (ProxyAddress.parse(
+        preferences.updateProxy ?? '',
+      )) {
+        Ok(:final value) => ProxiedUpdates(value),
+        Err() => const UnusableUpdateRoute(),
+      },
+    };
+  };
+}
+
+@Riverpod(keepAlive: true)
+NetworkMeter networkMeter(Ref ref) => PlatformNetworkMeter();
+
+@Riverpod(keepAlive: true)
+BackgroundDownloadGate backgroundGate(Ref ref) {
+  final settings = ref.watch(settingsRepositoryProvider);
+  return backgroundDownloadGate(
+    wifiOnly: () async => (await settings.read()).backgroundWifiOnly,
+    meter: ref.watch(networkMeterProvider),
+  );
+}
+
 @Riverpod(keepAlive: true)
 SubscriptionTransport subscriptionTransport(Ref ref) {
   final transport = HttpSubscriptionTransport(
     version: ref.watch(appVersionProvider),
+    route: ref.watch(updateRouteSourceProvider),
   );
   ref.onDispose(transport.close);
   return transport;
@@ -152,7 +188,10 @@ GeoBlobStore geoBlobStore(Ref ref) =>
 
 @Riverpod(keepAlive: true)
 GeoFetcher geoFetcher(Ref ref) {
-  final transport = GeoTransport(version: ref.watch(appVersionProvider));
+  final transport = GeoTransport(
+    version: ref.watch(appVersionProvider),
+    route: ref.watch(updateRouteSourceProvider),
+  );
   ref.onDispose(transport.close);
   return GeoFetcher(
     transport: transport,
@@ -177,6 +216,7 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
   rules: ref.watch(ruleRepositoryProvider),
   geo: ref.watch(geoRepositoryProvider),
   nowUtc: () => DateTime.now().toUtc(),
+  backgroundAllowed: ref.watch(backgroundGateProvider),
 );
 
 @riverpod

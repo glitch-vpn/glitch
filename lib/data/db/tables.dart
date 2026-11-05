@@ -49,6 +49,10 @@ enum GeoTagKind { site, ip }
 
 enum CatchAll { proxyAll, directAll }
 
+/// How subscriptions and geo files are downloaded. The address of a proxy is kept
+/// beside the choice, so choosing [directly] again leaves it for the next time.
+enum UpdateRouteChoice { directly, proxy }
+
 /// Where Standard takes its resolvers from. Custom's addresses stay in the
 /// default group's `dns_servers`.
 enum StandardDns {
@@ -181,6 +185,17 @@ class AppSettings extends Table {
   /// leaves them. The name is kept as chosen: which engine lists it is settled
   /// at connect, since the engine itself may only be settled there.
   TextColumn get tlsFingerprint => text().nullable()();
+
+  /// How subscriptions and geo files download.
+  TextColumn get updateRoute =>
+      textEnum<UpdateRouteChoice>().withDefault(const Constant('directly'))();
+
+  /// The proxy address, credentials inside it, that [updateRoute] `proxy` dials.
+  TextColumn get updateProxy => text().nullable()();
+
+  /// Whether a download nobody asked for waits for a network with no limit.
+  BoolColumn get backgroundWifiOnly =>
+      boolean().withDefault(const Constant(false))();
 
   /// Mobile ignores it: the platform decides there.
   BoolColumn get desktopAdvanced =>

@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../net/address_policy.dart' show storedGeoAddressAllowed;
+import '../net/background_download_gate.dart';
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
 import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
@@ -38,7 +39,9 @@ class GeoGroupFetcher {
     required RuleRepository rules,
     required GeoRepository geo,
     required DateTime Function() nowUtc,
-  }) : _pipeline = pipeline,
+    BackgroundDownloadGate? backgroundAllowed,
+  }) : _backgroundAllowed = backgroundAllowed,
+       _pipeline = pipeline,
        _rules = rules,
        _geo = geo,
        _nowUtc = nowUtc;
@@ -47,6 +50,9 @@ class GeoGroupFetcher {
   final RuleRepository _rules;
   final GeoRepository _geo;
   final DateTime Function() _nowUtc;
+
+  /// Asked before a fetch nobody asked for; null lets every one run.
+  final BackgroundDownloadGate? _backgroundAllowed;
 
   /// The addresses a scheduled fetch is running for, so a second schedule for
   /// one is dropped rather than queued behind it.
@@ -67,22 +73,29 @@ class GeoGroupFetcher {
 
   /// The files of a provider's group. [allowed] judges each stored address
   /// against the origin the provider answered from, as when it was delivered.
+  ///
+  /// [background] says the schedule started this, not the user, so the fetch
+  /// waits for the network the user allows for downloads nobody asked for.
   void scheduleProvider(
     int providerId, {
     required bool Function(String url) allowed,
+    bool background = false,
   }) => _start(
     (group) => group.providerId == providerId,
     allowed: allowed,
     onlyDue: false,
+    background: background,
   );
 
   /// The user's default group, whose addresses the user typed: after they
   /// change, or on the scheduler's tick with [onlyDue], which takes only the
-  /// files not checked within [geoRecheckInterval].
+  /// files not checked within [geoRecheckInterval]. A tick's fetch is one nobody
+  /// asked for, so it waits for the network the user allows for those.
   void scheduleDefaultGroup({bool onlyDue = false}) => _start(
     (group) => group.isDefault,
     allowed: (_) => true,
     onlyDue: onlyDue,
+    background: onlyDue,
   );
 
   /// The groups the user made from routing links, whose addresses nothing but
@@ -91,6 +104,7 @@ class GeoGroupFetcher {
     (group) => group.providerId == null && !group.isDefault,
     allowed: linkGeoAddressAllowed,
     onlyDue: onlyDue,
+    background: onlyDue,
   );
 
   /// Settles the held files of every group now and each time the groups or
@@ -105,7 +119,8 @@ class GeoGroupFetcher {
     bool Function(RuleGroup group) wanted, {
     required bool Function(String url) allowed,
     required bool onlyDue,
-  }) => _track(_run(wanted, allowed, onlyDue));
+    bool background = false,
+  }) => _track(_run(wanted, allowed, onlyDue, background));
 
   void _track(Future<void> work) {
     late final Future<void> run;
@@ -117,8 +132,11 @@ class GeoGroupFetcher {
     bool Function(RuleGroup group) wanted,
     bool Function(String url) allowed,
     bool onlyDue,
+    bool background,
   ) async {
     try {
+      // The files stay due, so the next tick takes them once the network allows.
+      if (background && !await _mayRunInBackground()) return;
       for (final entry in await _rules.loadGroups()) {
         final group = entry.group;
         if (!wanted(group) || !group.enabled) continue;
@@ -224,6 +242,11 @@ class GeoGroupFetcher {
     return attemptedAt != null &&
         !source.refusedTooLarge &&
         _nowUtc().difference(attemptedAt) < geoRecheckInterval;
+  }
+
+  Future<bool> _mayRunInBackground() async {
+    final gate = _backgroundAllowed;
+    return gate == null || await gate();
   }
 
   Future<bool> _due(String url) async {

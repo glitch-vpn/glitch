@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
+import 'package:glitch_vpn/data/net/background_download_gate.dart';
 import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
@@ -29,6 +30,7 @@ class GeoStack {
   static Future<GeoStack> open(
     SubscriptionHarness harness, {
     required String name,
+    BackgroundDownloadGate? backgroundAllowed,
   }) async {
     final cache = await Directory.systemTemp.createTemp(name);
     final repository = GeoRepository(harness.db);
@@ -61,6 +63,7 @@ class GeoStack {
         rules: harness.rules,
         geo: repository,
         nowUtc: () => harness.now,
+        backgroundAllowed: backgroundAllowed,
       ),
     );
   }

@@ -467,6 +467,152 @@ final class AppVersionProvider
 
 String _$appVersionHash() => r'1fbc56f1f74d7ec882548ca7cf54f69351c0d276';
 
+/// The route the user chose for downloads, read at each request so a change in
+/// the settings reaches the next download. A proxy whose stored address no longer
+/// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+
+@ProviderFor(updateRouteSource)
+final updateRouteSourceProvider = UpdateRouteSourceProvider._();
+
+/// The route the user chose for downloads, read at each request so a change in
+/// the settings reaches the next download. A proxy whose stored address no longer
+/// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+
+final class UpdateRouteSourceProvider
+    extends
+        $FunctionalProvider<
+          UpdateRouteSource,
+          UpdateRouteSource,
+          UpdateRouteSource
+        >
+    with $Provider<UpdateRouteSource> {
+  /// The route the user chose for downloads, read at each request so a change in
+  /// the settings reaches the next download. A proxy whose stored address no longer
+  /// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+  UpdateRouteSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'updateRouteSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$updateRouteSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<UpdateRouteSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  UpdateRouteSource create(Ref ref) {
+    return updateRouteSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UpdateRouteSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UpdateRouteSource>(value),
+    );
+  }
+}
+
+String _$updateRouteSourceHash() => r'2c74e63cdb17db407ed6b8d88546648a66cc20bf';
+
+@ProviderFor(networkMeter)
+final networkMeterProvider = NetworkMeterProvider._();
+
+final class NetworkMeterProvider
+    extends $FunctionalProvider<NetworkMeter, NetworkMeter, NetworkMeter>
+    with $Provider<NetworkMeter> {
+  NetworkMeterProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'networkMeterProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$networkMeterHash();
+
+  @$internal
+  @override
+  $ProviderElement<NetworkMeter> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  NetworkMeter create(Ref ref) {
+    return networkMeter(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NetworkMeter value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NetworkMeter>(value),
+    );
+  }
+}
+
+String _$networkMeterHash() => r'2bcd70e0162d112d2eb4b2536da34d56d401b7ce';
+
+@ProviderFor(backgroundGate)
+final backgroundGateProvider = BackgroundGateProvider._();
+
+final class BackgroundGateProvider
+    extends
+        $FunctionalProvider<
+          BackgroundDownloadGate,
+          BackgroundDownloadGate,
+          BackgroundDownloadGate
+        >
+    with $Provider<BackgroundDownloadGate> {
+  BackgroundGateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'backgroundGateProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$backgroundGateHash();
+
+  @$internal
+  @override
+  $ProviderElement<BackgroundDownloadGate> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  BackgroundDownloadGate create(Ref ref) {
+    return backgroundGate(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(BackgroundDownloadGate value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<BackgroundDownloadGate>(value),
+    );
+  }
+}
+
+String _$backgroundGateHash() => r'e164c7a9d748f68f58b738f066966b931edef759';
+
 @ProviderFor(subscriptionTransport)
 final subscriptionTransportProvider = SubscriptionTransportProvider._();
 
@@ -513,7 +659,7 @@ final class SubscriptionTransportProvider
 }
 
 String _$subscriptionTransportHash() =>
-    r'9490d7e1d4e16e2f168643de1deb408164affbf0';
+    r'1f211a79bd198ae42bfd5d263bbbe54b984cd50e';
 
 /// The moves providers have asked for and the user has not answered.
 
@@ -871,7 +1017,7 @@ final class GeoFetcherProvider
   }
 }
 
-String _$geoFetcherHash() => r'3c6e41f7ef13ea81f51cbfea3b615f33f4bb35d9';
+String _$geoFetcherHash() => r'917d6dc2fcbc02494be42a87a4df8eccd95e193c';
 
 @ProviderFor(geoPipeline)
 final geoPipelineProvider = GeoPipelineProvider._();
@@ -954,7 +1100,7 @@ final class GeoGroupFetcherProvider
   }
 }
 
-String _$geoGroupFetcherHash() => r'ab1ad24f8fc8cf7b750c98214f9fb9fb692a053d';
+String _$geoGroupFetcherHash() => r'1cbd726b62de967bbcbdfad4075745ec1b8ecb03';
 
 @ProviderFor(configGroups)
 final configGroupsProvider = ConfigGroupsProvider._();

@@ -389,6 +389,28 @@ break device counting when a provider moves domains.
   saved in another spelling still matches, with no schema step.
 - One provider's failure never ends the refresh of the providers after it.
 
+- **A download goes the way the user chose** (`app_settings.update_route`, `update_proxy`; B-0315). Both
+  transports take an `UpdateRouteSource` and ask it at every request, so a change reaches the next
+  download without rebuilding anything (`RoutedHttpClient`, `lib/data/net/`). `directly` dials the
+  network as it is, ignoring the platform's proxy variables; on Android the app's own package is outside
+  the tunnel (`docs/map/vpn.md`), so that is the device's own network whether or not a tunnel is up.
+  `proxy` dials the address stored beside it, one line `scheme://[user:password@]host:port` with `http`,
+  `https` or `socks5` (`ProxyAddress.parse`): an HTTP proxy through `findProxy` (its login is sent as
+  Basic, so one holding `@` or a space is refused at parse), an `https` one through a TLS dial of the
+  proxy, and SOCKS5 through `connectThroughSocks5`, which sends the target's name to the proxy so the
+  lookup is its own. A route never falls back to direct: a proxy that cannot be dialled fails the
+  download, and a chosen proxy whose stored address reads as none is `UnusableUpdateRoute`, which dials
+  nothing. The stored enum has no value for «Through a server»; it needs the core. The address keeps
+  its login, so it is not in `toString` and is never logged.
+- **A background download waits for an unmetered network only when the user asked it to**
+  (`app_settings.background_wifi_only`, off by default). `GeoGroupFetcher` asks its
+  `BackgroundDownloadGate` before a fetch nobody asked for: the scheduler's tick (`onlyDue`) and the geo
+  files of a provider's scheduled refresh (`refresh(background: true)`). A manual refresh, a rule or an
+  address the user changed never asks, and a subscription's own refresh is never held back. The files
+  stay due, so the tick after the network changes takes them. The gate reads the platform's answer
+  through `NetworkMeter` (Android's connectivity service over the channel `app.glitch.vpn/network`;
+  every other platform is unmetered), and an answer that cannot be had reads as unmetered.
+
 ### A subscription's first fetch, and how often one refreshes
 
 - The add stepper's first fetch (`fetchFirstTime`) dials again after a `5xx` or a `429`, at most twice,
@@ -538,7 +560,7 @@ Areas: `docs/map/areas/data.yaml`.
   WireGuard, socks and http readers),
   `parse_failure.dart`.
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
-  (`redirectTarget`, the local-address rule), `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
+  (`redirectTarget`, the local-address rule), `update_route.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
 - `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
   `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `active_connection.dart`,

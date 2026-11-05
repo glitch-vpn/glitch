@@ -155,9 +155,10 @@ class _SettlingRefresher extends SubscriptionRefresher {
 
   @override
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
-    int providerId,
-  ) async {
-    final result = await super.refresh(providerId);
+    int providerId, {
+    bool background = false,
+  }) async {
+    final result = await super.refresh(providerId, background: background);
     // The loopback server speaks http, whose profile waits for the user's tap;
     // the suites read what a profile does once applied, so the tap is made here.
     try {

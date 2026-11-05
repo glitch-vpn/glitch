@@ -9,6 +9,8 @@ import 'dart:typed_data';
 
 import '../net/address_policy.dart';
 import '../net/response_policy.dart';
+import '../net/routed_http_client.dart';
+import '../net/update_route.dart';
 import 'chunked_sha256.dart';
 
 /// The most bytes a `.dat` may have: a file of exactly this many is kept, one
@@ -88,17 +90,19 @@ class GeoTransport {
   GeoTransport({
     required String version,
     String? platform,
+    UpdateRouteSource? route,
     Duration stallTimeout = const Duration(seconds: 15),
     Duration totalTimeout = const Duration(minutes: 30),
     int maximumBytes = maximumGeoBytes,
   }) : _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBytes = maximumBytes,
-       _client =
-           HttpClient()
-             ..connectionTimeout = stallTimeout
-             ..userAgent =
-                 'GlitchVPN/$version (${platform ?? Platform.operatingSystem})';
+       _clients = RoutedHttpClient(
+         userAgent:
+             'GlitchVPN/$version (${platform ?? Platform.operatingSystem})',
+         connectionTimeout: stallTimeout,
+         route: route ?? (() async => const DirectUpdates()),
+       );
 
   static const maximumRedirects = 5;
 
@@ -108,7 +112,7 @@ class GeoTransport {
 
   static final _hex64 = RegExp(r'^[0-9a-fA-F]{64}$');
 
-  final HttpClient _client;
+  final RoutedHttpClient _clients;
   final Duration _stallTimeout;
   final Duration _totalTimeout;
   final int _maximumBytes;
@@ -164,7 +168,7 @@ class GeoTransport {
     }
   }
 
-  void close() => _client.close(force: true);
+  void close() => _clients.close();
 
   Future<GeoHttpResult> _fetch(
     Uri url, {
@@ -178,7 +182,9 @@ class GeoTransport {
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
       try {
-        request = await _client.getUrl(current).timeout(_stallTimeout);
+        request = await (await _clients.obtain())
+            .getUrl(current)
+            .timeout(_stallTimeout);
         request
           ..followRedirects = false
           ..headers.set(HttpHeaders.acceptHeader, '*/*');

@@ -45,6 +45,32 @@ void main() {
     expect(preferences.lightPalette, LightPalette.neutral);
   });
 
+  test('updates download directly, on any network, until chosen', () async {
+    final preferences = await repository.read();
+
+    expect(preferences.updateRoute, UpdateRouteChoice.directly);
+    expect(preferences.updateProxy, isNull);
+    expect(preferences.backgroundWifiOnly, isFalse);
+  });
+
+  test('a proxy address stays stored while updates go direct again', () async {
+    await repository.setUpdateRoute(
+      UpdateRouteChoice.proxy,
+      proxy: 'socks5://127.0.0.1:1080',
+    );
+    await repository.setUpdateRoute(UpdateRouteChoice.directly);
+
+    final preferences = await repository.read();
+    expect(preferences.updateRoute, UpdateRouteChoice.directly);
+    expect(preferences.updateProxy, 'socks5://127.0.0.1:1080');
+  });
+
+  test('the background network choice is stored', () async {
+    await repository.setBackgroundWifiOnly(true);
+
+    expect((await repository.read()).backgroundWifiOnly, isTrue);
+  });
+
   test('switching to light keeps the chosen palette', () async {
     await repository.setLightPalette(LightPalette.cyan);
     await repository.setThemeMode(AppThemeMode.light);

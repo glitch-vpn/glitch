@@ -10,6 +10,8 @@ import 'dart:typed_data';
 import '../sources/payload_limit.dart';
 import 'address_policy.dart';
 import 'response_policy.dart';
+import 'routed_http_client.dart';
+import 'update_route.dart';
 
 /// One fetch, as far as the transport can describe it.
 ///
@@ -80,21 +82,23 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   HttpSubscriptionTransport({
     required String version,
     String? platform,
+    UpdateRouteSource? route,
     Duration stallTimeout = const Duration(seconds: 10),
     Duration totalTimeout = const Duration(minutes: 5),
     int maximumBodyBytes = maximumPayloadBytes,
   }) : _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes,
-       _client =
-           HttpClient()
-             ..connectionTimeout = stallTimeout
-             ..userAgent =
-                 'GlitchVPN/$version (${platform ?? Platform.operatingSystem})';
+       _clients = RoutedHttpClient(
+         userAgent:
+             'GlitchVPN/$version (${platform ?? Platform.operatingSystem})',
+         connectionTimeout: stallTimeout,
+         route: route ?? (() async => const DirectUpdates()),
+       );
 
   static const maximumRedirects = 5;
 
-  final HttpClient _client;
+  final RoutedHttpClient _clients;
 
   /// A fetch that has produced nothing for this long is abandoned.
   final Duration _stallTimeout;
@@ -118,7 +122,9 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       HttpClientRequest? request;
       trail.add(current);
       try {
-        request = await _client.getUrl(current).timeout(_stallTimeout);
+        request = await (await _clients.obtain())
+            .getUrl(current)
+            .timeout(_stallTimeout);
         request
           ..followRedirects = false
           ..headers.set(HttpHeaders.acceptHeader, '*/*');
@@ -179,7 +185,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     }
   }
 
-  void close() => _client.close(force: true);
+  void close() => _clients.close();
 
   Future<Uint8List> _collect(Stream<List<int>> body) {
     final bytes = BytesBuilder(copy: false);

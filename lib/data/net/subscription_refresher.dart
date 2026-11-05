@@ -98,9 +98,13 @@ class SubscriptionRefresher {
   /// to relocate, and a `Retry-After` when a transient response named one. A
   /// store that refuses a write comes back as an [Err] the caller can log or
   /// ignore — a refresh is a background action.
+  ///
+  /// [background] marks a refresh the schedule started rather than the user: the
+  /// geo files it brings along wait for the network the user allows for those.
   Future<Result<RefreshOutcome, RepositoryFailure>> refresh(
-    int providerId,
-  ) async {
+    int providerId, {
+    bool background = false,
+  }) async {
     try {
       final row = await _subscriptions.read(providerId);
       if (row == null) return Err(ProviderMissing(providerId));
@@ -166,6 +170,7 @@ class SubscriptionRefresher {
       // refresh's cadence, off the refresh; a group switched off fetches nothing.
       _geoFetcher?.scheduleProvider(
         providerId,
+        background: background,
         allowed: (url) => _urlAllowed(url, source),
       );
       return applied;

@@ -29,11 +29,14 @@ class AppPreferences {
     required this.fakeIp,
     required this.standardDns,
     required this.desktopAdvanced,
+    required this.updateRoute,
+    required this.backgroundWifiOnly,
     this.localeCode,
     this.selection,
     this.xrayBalancerStrategy,
     this.mihomoBalancerStrategy,
     this.tlsFingerprint,
+    this.updateProxy,
   });
 
   final AppThemeMode themeMode;
@@ -47,6 +50,8 @@ class AppPreferences {
   final bool fakeIp;
   final StandardDns standardDns;
   final bool desktopAdvanced;
+  final UpdateRouteChoice updateRoute;
+  final bool backgroundWifiOnly;
   final String? localeCode;
   final ServerSelection? selection;
 
@@ -55,6 +60,9 @@ class AppPreferences {
 
   /// Null leaves each server's own fingerprint.
   final String? tlsFingerprint;
+
+  /// The address [updateRoute] `proxy` dials; kept while another choice stands.
+  final String? updateProxy;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -123,6 +131,21 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setTlsFingerprint(
     String? fingerprint,
   ) => _write(AppSettingsCompanion(tlsFingerprint: Value(fingerprint)));
+
+  /// [proxy] is stored as given: the interface checks the address before it
+  /// writes it, and a stored one that no longer reads dials nothing.
+  Future<Result<void, RepositoryFailure>> setUpdateRoute(
+    UpdateRouteChoice choice, {
+    String? proxy,
+  }) => _write(
+    AppSettingsCompanion(
+      updateRoute: Value(choice),
+      updateProxy: proxy == null ? const Value.absent() : Value(proxy),
+    ),
+  );
+
+  Future<Result<void, RepositoryFailure>> setBackgroundWifiOnly(bool on) =>
+      _write(AppSettingsCompanion(backgroundWifiOnly: Value(on)));
 
   Future<Result<void, RepositoryFailure>> setThemeMode(AppThemeMode mode) =>
       _write(AppSettingsCompanion(themeMode: Value(mode)));
@@ -222,6 +245,9 @@ class SettingsRepository {
       xrayBalancerStrategy: row.xrayBalancerStrategy,
       mihomoBalancerStrategy: row.mihomoBalancerStrategy,
       tlsFingerprint: row.tlsFingerprint,
+      updateRoute: row.updateRoute,
+      updateProxy: row.updateProxy,
+      backgroundWifiOnly: row.backgroundWifiOnly,
     );
   }
 

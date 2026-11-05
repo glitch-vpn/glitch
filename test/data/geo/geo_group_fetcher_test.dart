@@ -26,9 +26,15 @@ void main() {
   late GeoStack stack;
   late GeoGroupFetcher fetcher;
   late GeoRepository geo;
+  var backgroundOpen = true;
 
   setUp(() async {
-    stack = await GeoStack.open(harness, name: 'geo-group-fetcher');
+    backgroundOpen = true;
+    stack = await GeoStack.open(
+      harness,
+      name: 'geo-group-fetcher',
+      backgroundAllowed: () async => backgroundOpen,
+    );
     fetcher = stack.groupFetcher;
     geo = stack.repository;
   });
@@ -112,6 +118,32 @@ void main() {
     fetcher.scheduleDefaultGroup(onlyDue: true);
     await fetcher.idle;
     expect(server.requests.length, greaterThan(1));
+  });
+
+  group('on a network the user keeps background downloads off', () {
+    test('a tick waits, and takes the file once the network allows', () async {
+      final server = await userGeoServer();
+      backgroundOpen = false;
+
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      expect(server.requests, isEmpty);
+
+      backgroundOpen = true;
+      fetcher.scheduleDefaultGroup(onlyDue: true);
+      await fetcher.idle;
+      expect(server.requests, hasLength(1));
+    });
+
+    test('a download the user started never waits', () async {
+      final server = await userGeoServer();
+      backgroundOpen = false;
+
+      fetcher.scheduleDefaultGroup();
+      await fetcher.idle;
+
+      expect(server.requests, hasLength(1));
+    });
   });
 
   test('a failed fetch keeps the file already held', () async {
