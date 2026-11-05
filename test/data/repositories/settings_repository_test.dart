@@ -236,22 +236,15 @@ void main() {
       final preferences = await repository.watch().first;
 
       expect(preferences.catchAll, CatchAll.proxyAll);
-      expect(preferences.overrideProviderRules, isFalse);
+      expect(preferences.standardDns, StandardDns.automatic);
       expect(preferences.shareHwid, isTrue);
       expect(preferences.disableIpv6, isFalse);
       expect(preferences.disableUdp, isFalse);
     });
 
     test('each one round-trips', () async {
-      // The precedence is the order of the default group against a provider's.
-      await db.customStatement(
-        "INSERT INTO providers (id, name, kind) VALUES (7, 'P', 'subscription')",
-      );
-      await db.customStatement(
-        'INSERT INTO rule_groups (provider_id, position) VALUES (7, 1)',
-      );
       await repository.setCatchAll(CatchAll.directAll);
-      await repository.setOverrideProviderRules(true);
+      await repository.setStandardDns(StandardDns.quad9);
       await repository.setShareHwid(false);
       await repository.setDisableIpv6(true);
       await repository.setDisableUdp(true);
@@ -259,7 +252,7 @@ void main() {
       final preferences = await repository.watch().first;
 
       expect(preferences.catchAll, CatchAll.directAll);
-      expect(preferences.overrideProviderRules, isTrue);
+      expect(preferences.standardDns, StandardDns.quad9);
       expect(preferences.shareHwid, isFalse);
       expect(preferences.disableIpv6, isTrue);
       expect(preferences.disableUdp, isTrue);

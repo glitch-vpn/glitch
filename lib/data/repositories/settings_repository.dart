@@ -23,12 +23,11 @@ class AppPreferences {
     required this.interfaceScale,
     required this.engineMode,
     required this.catchAll,
-    required this.overrideProviderRules,
     required this.shareHwid,
     required this.disableIpv6,
     required this.disableUdp,
     required this.fakeIp,
-    required this.allowProviderDnsSettings,
+    required this.standardDns,
     required this.desktopAdvanced,
     this.localeCode,
     this.selection,
@@ -45,12 +44,11 @@ class AppPreferences {
   final double interfaceScale;
   final EngineMode engineMode;
   final CatchAll catchAll;
-  final bool overrideProviderRules;
   final bool shareHwid;
   final bool disableIpv6;
   final bool disableUdp;
   final bool fakeIp;
-  final bool allowProviderDnsSettings;
+  final StandardDns standardDns;
   final bool desktopAdvanced;
   final String? localeCode;
   final ServerSelection? selection;
@@ -149,23 +147,6 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setCatchAll(CatchAll catchAll) =>
       _write(AppSettingsCompanion(catchAll: Value(catchAll)));
 
-  /// Puts the user's groups ahead of the providers' or behind them, keeping the
-  /// order inside each side.
-  Future<Result<void, RepositoryFailure>> setOverrideProviderRules(
-    bool override,
-  ) => guardedWrite(() async {
-    await _db.customStatement(
-      'UPDATE rule_groups SET position = ('
-      'SELECT numbered.place FROM ('
-      'SELECT id, ROW_NUMBER() OVER (ORDER BY '
-      'CASE WHEN provider_id IS NULL THEN ? ELSE ? END, position, id) - 1 '
-      'AS place FROM rule_groups) AS numbered '
-      'WHERE numbered.id = rule_groups.id)',
-      [override ? 0 : 1, override ? 1 : 0],
-    );
-    return const Ok(null);
-  });
-
   Future<Result<void, RepositoryFailure>> setShareHwid(bool share) =>
       _write(AppSettingsCompanion(shareHwid: Value(share)));
 
@@ -190,21 +171,10 @@ class SettingsRepository {
   Future<Result<void, RepositoryFailure>> setDomainStrategy(String? strategy) =>
       _writeDefaultGroup(RuleGroupsCompanion(domainStrategy: Value(strategy)));
 
-  Future<Result<void, RepositoryFailure>> setAllowProviderDnsSettings(
-    bool allow,
-  ) => guardedWrite(() async {
-    final row = await _row().getSingle();
-    final next =
-        allow
-            ? StandardDns.provider
-            : row.standardDns == StandardDns.provider
-            ? StandardDns.automatic
-            : row.standardDns;
-    await (_db.update(_db.appSettings)..where(
-      (s) => s.id.equals(settingsRowId),
-    )).write(AppSettingsCompanion(standardDns: Value(next)));
-    return const Ok(null);
-  });
+  /// Where Standard takes its resolvers from. Custom's addresses are the default
+  /// group's, written through [setDnsServers].
+  Future<Result<void, RepositoryFailure>> setStandardDns(StandardDns choice) =>
+      _write(AppSettingsCompanion(standardDns: Value(choice)));
 
   /// Raises rather than answering with a [Result]: the identifier is always
   /// there to be read, and minting it is what the first read does with a column
@@ -245,16 +215,13 @@ class SettingsRepository {
       _db.select(_db.appSettings)..where((s) => s.id.equals(settingsRowId));
 
   /// The settings row with what the connect still reads of the default group:
-  /// its DNS fields, and whether the user's groups are read ahead of the
-  /// providers'.
+  /// its DNS fields.
   Selectable<_SettingsSnapshot> _snapshot() => _db
       .customSelect(
         'SELECT s.*, d.dns_servers AS default_dns_servers, '
         'd.dns_direct_servers AS default_dns_direct_servers, '
         'd.dns_hosts AS default_dns_hosts, '
-        'd.domain_strategy AS default_domain_strategy, '
-        'COALESCE(d.position < (SELECT MIN(position) FROM rule_groups '
-        'WHERE provider_id IS NOT NULL), 0) AS user_groups_first '
+        'd.domain_strategy AS default_domain_strategy '
         'FROM app_settings s LEFT JOIN rule_groups d ON d.is_default = 1 '
         'WHERE s.id = ?',
         variables: [const Variable<int>(settingsRowId)],
@@ -269,7 +236,6 @@ class SettingsRepository {
           ),
           dnsHosts: row.readNullable<String>('default_dns_hosts'),
           domainStrategy: row.readNullable<String>('default_domain_strategy'),
-          userGroupsFirst: row.read<bool>('user_groups_first'),
         ),
       );
 
@@ -289,12 +255,11 @@ class SettingsRepository {
       interfaceScale: row.interfaceScale,
       engineMode: row.engineMode,
       catchAll: row.catchAll,
-      overrideProviderRules: snapshot.userGroupsFirst,
       shareHwid: row.shareHwid,
       disableIpv6: row.disableIpv6,
       disableUdp: row.disableUdp,
       fakeIp: row.fakeIp,
-      allowProviderDnsSettings: row.standardDns == StandardDns.provider,
+      standardDns: row.standardDns,
       desktopAdvanced: row.desktopAdvanced,
       localeCode: row.localeCode,
       selection: _selection(row),
@@ -349,7 +314,6 @@ class _SettingsSnapshot {
     required this.dnsDirectServers,
     required this.dnsHosts,
     required this.domainStrategy,
-    required this.userGroupsFirst,
   });
 
   final Settings settings;
@@ -357,7 +321,6 @@ class _SettingsSnapshot {
   final String? dnsDirectServers;
   final String? dnsHosts;
   final String? domainStrategy;
-  final bool userGroupsFirst;
 }
 
 /// A UUID v4 is sixteen random bytes with the version and the variant written

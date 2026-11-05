@@ -176,8 +176,9 @@ class RuleRepository {
   ) => guardedWrite(() async {
     final group = await _findGroup(groupId);
     if (group == null) return Err(RuleGroupMissing(groupId));
-    if (group.providerId == null)
+    if (group.providerId == null) {
       return const Err(RuleGroupAppliesEverywhere());
+    }
 
     await (_db.update(_db.ruleGroups)..where(
       (g) => g.id.equals(groupId),
@@ -855,8 +856,9 @@ class RuleRepository {
   /// A provider's rules are the user's to edit like any group's; the next
   /// update puts the provider's back.
   Future<Result<void, RepositoryFailure>> _present(int groupId) async {
-    if (await _findGroup(groupId) == null)
+    if (await _findGroup(groupId) == null) {
       return Err(RuleGroupMissing(groupId));
+    }
     return const Ok(null);
   }
 

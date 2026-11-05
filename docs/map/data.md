@@ -44,8 +44,8 @@ A provider is a source of servers, and every server came from one:
 A provider may ship its own routing rules and its own `geoip.dat` / `geosite.dat` addresses with the
 subscription: one profile per subscription, which any later one replaces whatever its `name`, labelled with that
 `name` (the provider's own name when the profile has none).
-They appear under «Providers rules» as a read-only group the user can switch off, apart from the
-user's own rules. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
+They appear under «Providers rules» as a group the user can switch off, move and edit, apart from the
+user's own rules; the next update puts the provider's rules back. A `glitchvpn://routing/add/` link belongs to no subscription: its rules, geo
 addresses, resolvers and domain strategy become a group of the user's own, named by them in a drawer,
 because a link bound to a subscription could pass any page's rules off as the provider's. A profile with no rules is accepted when it carries DNS or a domain strategy, and applies those: the
 group then holds no rule. Geo addresses count only alongside rules, since no rule would read the file. A profile that carries nothing, once every resolver and any domain strategy the engine does not list are dropped, is refused and the group stands: a provider takes its group
@@ -140,6 +140,24 @@ the user. Beside it the user keeps any number of groups of their own, each made 
 named by them, with no provider: they are renamed, deleted and switched on or off, they sit after the
 default group in the order they were made, and a name that another group answers to, a provider's group
 included, is refused without regard to case. A provider's group is never renamed or deleted by the user.
+
+All groups, the user's and the providers', are one list ordered by `rule_groups.position`: a new group takes
+the next place, and `RuleRepository.reorderGroups` writes the whole order (a group the list leaves out follows
+it). `rule_groups.applies_to_all_servers` is the user's word on where a provider's group applies, written only by
+`setAppliesToAllServers`, which refuses a group of the user's own (`RuleGroupAppliesEverywhere`): no response, no
+withdrawal and no refresh writes it. Any group's rules and DNS fields are editable by the user, a provider's
+included.
+
+A profile that arrives from a subscription not served over `https` (keyed on the origin that answered, so an
+`https` `autorouting` address named by an `http` response still waits) is not applied: after the drop and
+dialable checks it is parked as canonical JSON in `rule_groups.pending_profile`
+(`RuleGroupContent.toCanonicalJson`; the keys `name, geoipUrl, geositeUrl, domainStrategy, dnsServers,
+dnsDirectServers, droppedEntryCount, rules`) while what was applied stays in force. `applyPendingProfile` writes
+exactly what was parked, as an `https` delivery would, and records `profile_sha256`, the digest of the last profile
+applied over `https` or by the tap. A profile whose digest equals it is applied again without asking; a `304`
+reads no profile; an `https` delivery supersedes what waits; a withdrawal drops it. The rules an app list made
+are neither parked nor cleared. `RuleGroupWithRules.leftOutEntries` is the parked profile's left-out count while
+one waits, else the applied one's.
 
 Each group of the user's own may carry resolvers and a domain strategy of its own (a link brings
 them); which group's answer a session uses is the order of the user's groups in
@@ -236,12 +254,13 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
   because theirs cannot express `process:` rules, `app` rules, or `reject` for an app.
 - A provider cannot set DNS `hosts`: a pin such as `bank.com → <its address>` is a redirect, so a
   profile's `dns.hosts` is dropped at parse. It may deliver `servers` and `directServers`.
-- Provider DNS applies as a whole — `servers`, `directServers` and `domainStrategy` — only behind the
-  user's «Allow providers use their own settings», off by default. Off, the user's DNS applies; on,
-  the provider's applies and the user's fields fill its gaps. A provider's resolver loses any `#…`
-  fragment when the rules are assembled (mihomo reads it as the interface or proxy to dial through, and
-  `#DIRECT` leaves the tunnel); the user's own resolvers keep theirs. `hosts` is the user's alone, fake-ip is
-  the user's global setting, and a provider's routing rules apply either way.
+- A provider's `servers`, `directServers` and `domainStrategy` are stored on its group like any group's
+  and apply as that group's, in its place in the order (`docs/map/vpn.md`); there is no consent switch.
+  A provider's resolver loses any `#…` fragment when the rules are assembled (mihomo reads it as the
+  interface or proxy to dial through, and `#DIRECT` leaves the tunnel); the user's own resolvers keep
+  theirs. Standard's choice of resolvers is `app_settings.standard_dns` (`StandardDns`, `setStandardDns`); Custom's
+  addresses are the default group's `dns_servers`. `hosts` is the default group's alone (`RuleRepository.setGroupDnsHosts` refuses any other,
+  `RecordsOnlyInDefaultGroup`), and fake-ip is the user's global setting.
 
 ### A link from outside
 
