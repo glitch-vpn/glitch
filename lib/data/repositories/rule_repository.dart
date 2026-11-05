@@ -754,7 +754,8 @@ class RuleRepository {
 
   /// Writes [content] into the provider's group, made at the end of the order
   /// when there is none, and leaves the user's own columns — the switch, where
-  /// the group applies — as they are. The rules an app list made stay.
+  /// the group applies — as they are. The rules an app list made stay unless
+  /// [content] carries a list of its own.
   Future<void> _writeContent(
     int providerId,
     RuleGroup? existing,

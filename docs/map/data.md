@@ -150,14 +150,33 @@ included.
 
 A profile that arrives from a subscription not served over `https` (keyed on the origin that answered, so an
 `https` `autorouting` address named by an `http` response still waits) is not applied: after the drop and
-dialable checks it is parked as canonical JSON in `rule_groups.pending_profile`
-(`RuleGroupContent.toCanonicalJson`; the keys `name, geoipUrl, geositeUrl, domainStrategy, dnsServers,
-dnsDirectServers, droppedEntryCount, rules`) while what was applied stays in force. `applyPendingProfile` writes
-exactly what was parked, as an `https` delivery would, and records `profile_sha256`, the digest of the last profile
+dialable checks it is parked in `rule_groups.pending_profile` while what was applied stays in force. A provider's
+per-app list (`per-app-proxy-list`, in either mode) waits in the same text. `applyPendingProfile` writes exactly
+what was parked, as an `https` delivery would, and records `profile_sha256`, the digest of the last profile
 applied over `https` or by the tap. A profile whose digest equals it is applied again without asking; a `304`
-reads no profile; an `https` delivery supersedes what waits; a withdrawal drops it. The rules an app list made
-are neither parked nor cleared. `RuleGroupWithRules.leftOutEntries` is the parked profile's left-out count while
-one waits, else the applied one's.
+reads no profile; an `https` delivery supersedes what waits; a withdrawal drops it.
+`RuleGroupWithRules.leftOutEntries` is the parked profile's left-out count while one waits, else the applied one's.
+
+#### Parked profile
+
+`pending_profile` is JSON, the contract between the v25 migration, which writes it for a group whose subscription
+is `http://`, and `RuleRepository.parkProviderProfile` / `parkProviderAppList` / `applyPendingProfile`
+(`RuleGroupContent.toCanonicalJson` / `fromCanonicalJson`). One object with these keys, in this order:
+
+- `name`, `geoipUrl`, `geositeUrl`, `domainStrategy`, `dnsServers`, `dnsDirectServers`: a string or null.
+  `dnsServers` and `dnsDirectServers` stay the JSON-array strings the group stores.
+- `droppedEntryCount`: an integer.
+- `rules`: the profile's rules in group order (`sort_index`, then id), each `{kind, value, outcome}` with the
+  names of `RuleKind` and `RuleOutcome`.
+- `appRules`: present only when an app list waits; the same shape, `kind` `app`, in list order. Absent leaves the
+  applied list as it is; an empty array removes it on the tap.
+
+A parked profile leaves the group's own columns (name, geo addresses, strategy, resolvers, left-out count) and its
+`rules` cleared or untouched as they were, so the group applies nothing of it until the tap; the migration clears
+them, a refresh leaves them. `profile_sha256` is the SHA-256 of the same object without `appRules`, so a list
+waiting beside a profile does not change whether the profile is the one already applied. `fromCanonicalJson`
+returns null for text that is not this object, and the tap then drops it. Adding or renaming a key changes what
+every parked row means: write a migration for it.
 
 Each group of the user's own may carry resolvers and a domain strategy of its own (a link brings
 them); which group's answer a session uses is the order of the user's groups in

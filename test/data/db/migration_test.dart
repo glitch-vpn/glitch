@@ -13,10 +13,12 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
+import '../../support/results.dart';
 import 'schema/schema.dart';
 import 'schema/schema_v1.dart';
 import 'schema/schema_v2.dart';
@@ -1618,6 +1620,47 @@ void main() {
       addTearDown(check.close);
       final left = await check.customSelect('SELECT value FROM rules').get();
       expect(left.map((row) => row.read<String>('value')), ['plain.example']);
+    });
+
+    test('applies the profile it parked when the user taps', () async {
+      final db = await upgraded(
+        seedMore: (old) async {
+          await old.customStatement(
+            'INSERT INTO subscriptions (provider_id, url) VALUES '
+            "(1, 'http://panel.example/sub')",
+          );
+          await old.customStatement(
+            'UPDATE rule_groups SET name = ?, dns_servers = ?, '
+            "domain_strategy = 'AsIs', dropped_entry_count = 2 WHERE id = 4",
+            ['Provider', '["1.1.1.1"]'],
+          );
+          await old.customStatement(
+            'INSERT INTO rules (group_id, kind, value, outcome, from_app_list, '
+            'sort_index) VALUES '
+            "(4, 'domain', 'plain.example', 'direct', 0, 0), "
+            "(4, 'app', 'com.kept.app', 'direct', 1, 1000000)",
+          );
+        },
+      );
+      final repository = RuleRepository(db);
+
+      valueOf(await repository.applyPendingProfile(4));
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(4))).getSingle();
+      expect(group.pendingProfile, isNull);
+      expect(group.name, 'Provider');
+      expect(group.dnsServers, '["1.1.1.1"]');
+      expect(group.domainStrategy, 'AsIs');
+      expect(group.droppedEntryCount, 2);
+      expect(group.profileSha256, isNotNull);
+      final rules =
+          await (db.select(db.rules)..where((r) => r.groupId.equals(4))).get();
+      expect(
+        [for (final rule in rules) (rule.value, rule.fromAppList)],
+        [('plain.example', false), ('com.kept.app', true)],
+      );
     });
 
     test('a database that already has the columns', () async {
