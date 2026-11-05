@@ -24,5 +24,6 @@ carries ICMP, so nothing is sent on.
 - mihomo's native TUN: the `glitch-vpn/sing-tun` fork's ICMP forwarders answer an echo when the handler
   declines it (`PrepareConnection` returns nil with `DisableICMPForwarding`); the fork drops it instead,
   in every stack, then the core bumps its `replace`.
-- xray: today the tun2socks bridge answers (`core/icmp.go`); with B-0246 xray moves onto the same sing-tun
-  stack and the core's own handler drops it. Until then xray still answers.
+- The tun2socks bridge (today xray, and mihomo on Windows; after B-0246 the build variant that keeps it)
+  answers in `core/icmp.go`: the core sets an ICMP handler that drops (`engine.SetICMPHandler`), since the
+  variant stays. With B-0246's default layer, xray's flows meet the same sing-tun drop.

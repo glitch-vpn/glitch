@@ -74,3 +74,9 @@ adapter. Production code +460 / −1169.
 The person, 2026-11-05: the GPL change for xray compositions is accepted, and awg goes (B-0349), so the
 fork needs no wintun.dll patch. Lands after B-0349.
 
+The person, 2026-11-05: tun2socks is not deleted. sing-tun is the default TUN layer for both engines, and a
+build flag keeps the alternative: xray and mihomo both on the tun2socks bridge with its own Wintun binding
+(`golang.zx2c4.com/wintun`), as today. One layer per build, never both in one binary, so the two-Wintun
+conflict cannot come back; CI builds and tests both variants. The spike's second commit (removing the
+bridge) becomes making it a build variant instead.
+
