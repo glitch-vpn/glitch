@@ -51,7 +51,8 @@ The person, 2026-11-05:
 - **The phone's rules table.** Adding and editing a rule goes through a sheet with the rule's fields as a
   form; a tap on a rule opens its edit sheet; the inline input and inline edit go on the phone. The
   multi-select checkboxes show only after a long press on a rule (selection mode), not at rest. The
-  person, 2026-11-05; the desktop table is unchanged.
+  person, 2026-11-05; the desktop table is unchanged. The sheet's outcome field is labelled «Action» /
+  «Действие» (the person, 2026-11-05).
 - **Own groups.** New group (empty, or imported from a file or link) under the list; a group of the
   user's own has ⋮ Rename, Export, Delete (an F13 confirmation, its rules go with it). The default
   group is neither renamed nor deleted; a provider's group is neither renamed nor deleted.
