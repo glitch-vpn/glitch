@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
-- [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
 - [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
 - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
 - [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
@@ -102,6 +101,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
 - [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
 - [B-0358](backlog/B-0358-desktop-unsupported-rule-note.md) `app-ui` `copy` On the desktop a rule its engine ignores is dimmed with no word
 - [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
@@ -135,6 +135,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
 - [B-0041](backlog/B-0041-routing-profile-import-export.md) `app-ui` `data` Import and export of a routing profile is undecided — waiting on the person's choice
 - [B-0027](backlog/B-0027-geo-card-default.md) `app-ui` `design` The geo card shows the built-in address as though a provider set it — waiting on the design
 - [B-0129](backlog/B-0129-advanced-dns.md) `app-ui` Advanced DNS
