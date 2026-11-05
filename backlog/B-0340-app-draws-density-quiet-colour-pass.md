@@ -49,3 +49,25 @@ Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`
 Done when: `tokens_test` resolves every token in four themes; the areas' tests; the goldens redrawn once by the coordinator after the merge and read in both themes
 Base: oss at the commit the launch names
+
+## Shared widgets merged, 2026-11-05
+
+Tokens 02f3c701; fields 53ca7f3a, 1ab57080; toggler, checkbox, radio 6f981a6f; bottom navigation F17
+5440be58; buttons, segmented, link fd858f97; rows, groups, menus, toast, list edit bd2f63e1.
+
+Left for the integration pass, before the goldens:
+- the rows that own a toggle pass it `hovered`, `pressed`, `focused`, `enabled` (`settings_screen.dart`,
+  `routing_card_body.dart`);
+- `GlitchFieldTone.valid` goes with its caller in `add_config_stepper.dart`;
+- F16's curve and the 150 ms reduced fade move into `GlitchMotion` (one owner; the toggle and the bottom
+  bar hold copies);
+- `BottomBarGeometry`'s design numbers get one owner;
+- `DenseRemoveButton` becomes the dense variant of `GlitchButton.icon`;
+- the screens' own selection: `servers_table.dart` in-use group ground (SP2: no panel), `choice_rows.dart`'s
+  ring (K10 choice: none), the `surfaceStroke` rings in `routing_card_body.dart` and `dns_card_body.dart`;
+- the delete-server toast fits one line (copy); `home.deleteServer.title` goes if unused;
+- `docs/code-style.md`: the search's hover is its fill (§1.4), where a child control's state comes from,
+  a spring beside the named durations, a hand-driven ticker and a painter that redraws glyphs, core/ui
+  reading the density (§3.5);
+- then the goldens, once.
+
