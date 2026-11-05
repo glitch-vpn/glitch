@@ -501,8 +501,7 @@
       },
       "entryLeftOut": {
         "android": "No compatible con Android",
-        "geoMissing": "Falta el archivo geo",
-        "awg": "AmneziaWG no lo admite"
+        "geoMissing": "Falta el archivo geo"
       },
       "moreRules": {
         "one": "$n regla más en modo Avanzado",

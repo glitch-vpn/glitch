@@ -513,8 +513,7 @@
       },
       "entryLeftOut": {
         "android": "Не поддерживается на Android",
-        "geoMissing": "Нет geo-файла",
-        "awg": "Не поддерживается AmneziaWG"
+        "geoMissing": "Нет geo-файла"
       },
       "moreRules": {
         "zero": "Ещё $n правил в расширенном режиме",

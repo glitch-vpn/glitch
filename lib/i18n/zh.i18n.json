@@ -497,8 +497,7 @@
       },
       "entryLeftOut": {
         "android": "Android 不支持",
-        "geoMissing": "缺少 geo 文件",
-        "awg": "AmneziaWG 不支持"
+        "geoMissing": "缺少 geo 文件"
       },
       "moreRules": {
         "other": "高级模式中还有 $n 条规则"

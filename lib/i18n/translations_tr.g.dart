@@ -1488,7 +1488,6 @@ class _Translations$settings$routing$entryLeftOut$tr extends Translations$settin
 	// Translations
 	@override String get android => 'Android\'de desteklenmiyor';
 	@override String get geoMissing => 'Geo dosyası yok';
-	@override String get awg => 'AmneziaWG desteklemiyor';
 }
 
 // Path: settings.routing.wizard
@@ -2019,7 +2018,6 @@ extension on TranslationsTr {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
-			'settings.routing.entryLeftOut.awg' => 'AmneziaWG desteklemiyor',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
@@ -2181,9 +2179,9 @@ extension on TranslationsTr {
 			'subscriptionMove.row.proposed' => 'Yeni',
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',
+			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
 			'subscriptionMove.insecureOffer' => 'güvensiz bir http bağlantısı üzerinden sunuldu',
 			_ => null,
 		};

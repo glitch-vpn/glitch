@@ -501,8 +501,7 @@
       },
       "entryLeftOut": {
         "android": "Auf Android nicht unterstützt",
-        "geoMissing": "Geo-Datei fehlt",
-        "awg": "Von AmneziaWG nicht unterstützt"
+        "geoMissing": "Geo-Datei fehlt"
       },
       "moreRules": {
         "one": "$n weitere Regel im Erweitert-Modus",

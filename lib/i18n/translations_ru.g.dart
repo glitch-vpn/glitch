@@ -1520,7 +1520,6 @@ class _Translations$settings$routing$entryLeftOut$ru extends Translations$settin
 	// Translations
 	@override String get android => 'Не поддерживается на Android';
 	@override String get geoMissing => 'Нет geo-файла';
-	@override String get awg => 'Не поддерживается AmneziaWG';
 }
 
 // Path: settings.routing.wizard
@@ -2051,7 +2050,6 @@ extension on TranslationsRu {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
-			'settings.routing.entryLeftOut.awg' => 'Не поддерживается AmneziaWG',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
 			'settings.routing.adsPreset' => 'Реклама и трекеры',
@@ -2213,9 +2211,9 @@ extension on TranslationsRu {
 			'subscriptionMove.row.proposed' => 'Новый',
 			'subscriptionMove.move' => 'Перенести',
 			'subscriptionMove.keep' => 'Оставить текущий адрес',
+			'subscriptionMove.refused' => 'Нельзя перенести на локальный адрес',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.refused' => 'Нельзя перенести на локальный адрес',
 			'subscriptionMove.insecureOffer' => 'предложено по небезопасной http-ссылке',
 			_ => null,
 		};

@@ -497,8 +497,7 @@
       },
       "entryLeftOut": {
         "android": "Android'de desteklenmiyor",
-        "geoMissing": "Geo dosyası yok",
-        "awg": "AmneziaWG desteklemiyor"
+        "geoMissing": "Geo dosyası yok"
       },
       "moreRules": {
         "other": "Gelişmiş modda $n kural daha"

@@ -2451,9 +2451,6 @@ class Translations$settings$routing$entryLeftOut$en {
 
 	/// en: 'Geo file missing'
 	String get geoMissing => 'Geo file missing';
-
-	/// en: 'Not supported by AmneziaWG'
-	String get awg => 'Not supported by AmneziaWG';
 }
 
 // Path: settings.routing.wizard
@@ -3087,7 +3084,6 @@ extension on Translations {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
-			'settings.routing.entryLeftOut.awg' => 'Not supported by AmneziaWG',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule that routes to a server is in Table', other: '${n} rules that route to a server are in Table', ), 
 			'settings.routing.adsPreset' => 'Ads and trackers',
@@ -3249,9 +3245,9 @@ extension on Translations {
 			'subscriptionMove.row.proposed' => 'New',
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',
+			'subscriptionMove.refused' => 'Can\'t move to a local address',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.refused' => 'Can\'t move to a local address',
 			'subscriptionMove.insecureOffer' => 'offered over an insecure http link',
 			_ => null,
 		};

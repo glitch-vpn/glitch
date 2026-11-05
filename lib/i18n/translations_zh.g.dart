@@ -1488,7 +1488,6 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 	// Translations
 	@override String get android => 'Android 不支持';
 	@override String get geoMissing => '缺少 geo 文件';
-	@override String get awg => 'AmneziaWG 不支持';
 }
 
 // Path: settings.routing.wizard
@@ -2019,7 +2018,6 @@ extension on TranslationsZh {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
-			'settings.routing.entryLeftOut.awg' => 'AmneziaWG 不支持',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
 			'settings.routing.adsPreset' => '广告和跟踪器',
@@ -2181,9 +2179,9 @@ extension on TranslationsZh {
 			'subscriptionMove.row.proposed' => '新',
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',
+			'subscriptionMove.refused' => '无法迁移到本地地址',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.refused' => '无法迁移到本地地址',
 			'subscriptionMove.insecureOffer' => '通过不安全的 http 链接提供',
 			_ => null,
 		};

@@ -1496,7 +1496,6 @@ class _Translations$settings$routing$entryLeftOut$de extends Translations$settin
 	// Translations
 	@override String get android => 'Auf Android nicht unterstützt';
 	@override String get geoMissing => 'Geo-Datei fehlt';
-	@override String get awg => 'Von AmneziaWG nicht unterstützt';
 }
 
 // Path: settings.routing.wizard
@@ -2027,7 +2026,6 @@ extension on TranslationsDe {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
-			'settings.routing.entryLeftOut.awg' => 'Von AmneziaWG nicht unterstützt',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im Erweitert-Modus', other: '${n} weitere Regeln im Erweitert-Modus', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in Tabelle', other: '${n} Regeln mit Server stehen in Tabelle', ), 
 			'settings.routing.adsPreset' => 'Werbung und Tracker',
@@ -2189,9 +2187,9 @@ extension on TranslationsDe {
 			'subscriptionMove.row.proposed' => 'Neu',
 			'subscriptionMove.move' => 'Verschieben',
 			'subscriptionMove.keep' => 'Aktuelle Adresse behalten',
+			'subscriptionMove.refused' => 'Verschieben auf eine lokale Adresse nicht möglich',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.refused' => 'Verschieben auf eine lokale Adresse nicht möglich',
 			'subscriptionMove.insecureOffer' => 'über einen unsicheren http-Link angeboten',
 			_ => null,
 		};
