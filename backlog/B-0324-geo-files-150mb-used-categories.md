@@ -53,3 +53,11 @@ Copy: none
 Flows: from `dart run tool/areas.dart --files <changed>`; a live walk on both engines by the coordinator
 Done when: the Plan's steps 1–7 with tests (a 150 MB cap inclusive, a cut that keeps exactly the wanted records, a missing code refetched, a failure leaving the held file, the existing-install pass); docs/map updated; areas' tests and analyze clean
 Base: oss at the commit the launch names
+
+## Decisions, 2026-11-05
+
+The person: the «Wi-Fi only» toggle lives in General settings on the phone, not in a group's Geo files;
+the desktop has no such toggle and always counts as unmetered, so its background downloads run on any
+network. B-0315's «Download updates» opens its choices in a sheet (a drawer on the desktop), the chosen
+server being part of «Through a server», not a row of its own.
+
