@@ -60,4 +60,7 @@ The person: the «Wi-Fi only» toggle lives in General settings on the phone, no
 the desktop has no such toggle and always counts as unmetered, so its background downloads run on any
 network. B-0315's «Download updates» opens its choices in a sheet (a drawer on the desktop), the chosen
 server being part of «Through a server», not a row of its own.
+The person, 2026-11-05, later: the default is any network — the phone's «Wi-Fi only» toggle is off unless
+the user turns it on (this replaces 2026-10-29's «the default is to wait»). The toggle sits in the phone's
+CONNECTION block, which both depths show.
 
