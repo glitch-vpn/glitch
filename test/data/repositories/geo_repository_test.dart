@@ -242,6 +242,22 @@ void main() {
       );
     });
 
+    test('a listed record no engine reads is never wanted-not-held', () async {
+      final source = await ensure();
+      final tooLong = 'x' * 94;
+      await repository.replaceTags(source.id, [
+        GeoTagSpec(
+          kind: GeoTagKind.ip,
+          tag: tooLong,
+          entries: 1,
+          bytes: 5,
+          held: false,
+        ),
+      ]);
+
+      expect(await repository.wantedButNotHeld(source.id, {tooLong}), isEmpty);
+    });
+
     test('a category held that no rule reads is held-not-wanted', () async {
       final source = await heldRuUs();
 

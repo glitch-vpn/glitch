@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../geo/geo_file_tags.dart' show isGeoCodeTag;
 import '../geo/geo_rule_validation.dart';
 import 'repository_failure.dart';
 import 'store_failure.dart';
@@ -195,12 +196,15 @@ class GeoRepository {
 
   /// The codes of [wanted] (lower-cased) the source's file lists but the held
   /// file lacks: what a download would add. A code the file never listed is not
-  /// one, since no download gives it.
+  /// one, since no download gives it, nor is a listed one no engine reads
+  /// (`isGeoCodeTag`), which no cut ever keeps.
   Future<Set<String>> wantedButNotHeld(int sourceId, Set<String> wanted) =>
       guardedRead(() async {
         return {
           for (final tag in await _tags(sourceId))
-            if (!tag.held && wanted.contains(tag.tag.toLowerCase()))
+            if (!tag.held &&
+                isGeoCodeTag(tag.tag) &&
+                wanted.contains(tag.tag.toLowerCase()))
               tag.tag.toLowerCase(),
         };
       });

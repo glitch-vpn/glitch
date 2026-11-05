@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../db/tables.dart';
+import '../geo/geo_file_tags.dart' show maximumGeoCodeLength;
 
 /// Whether the routing core would take this matcher.
 ///
@@ -320,12 +321,15 @@ bool _isAddressOrRange(String value) {
 
 bool _isGeositeTag(String value) {
   final segments = value.split('@');
-  return segments.every(_isTagSegment);
+  return segments.every(_isTagSegment) &&
+      segments.first.length <= maximumGeoCodeLength;
 }
 
 bool _isGeoipTag(String value) {
   final tag = value.startsWith('!') ? value.substring(1) : value;
-  return tag.isNotEmpty && tag.codeUnits.every(_isTagCharacter);
+  return tag.isNotEmpty &&
+      tag.length <= maximumGeoCodeLength &&
+      tag.codeUnits.every(_isTagCharacter);
 }
 
 bool _isTagSegment(String segment) =>

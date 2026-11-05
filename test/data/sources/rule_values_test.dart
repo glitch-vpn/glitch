@@ -141,6 +141,26 @@ void main() {
     });
   });
 
+  group('a geo tag longer than a code the engines read', () {
+    final longest = 'a' * 93;
+
+    test('is refused, at 94 characters and not at 93', () {
+      expect(isWellFormedMatcher(RuleKind.geoip, longest), isTrue);
+      expect(isWellFormedMatcher(RuleKind.geoip, '${longest}a'), isFalse);
+      expect(isWellFormedMatcher(RuleKind.geoip, '!$longest'), isTrue);
+      expect(isWellFormedMatcher(RuleKind.geoip, '!${longest}a'), isFalse);
+      expect(isWellFormedMatcher(RuleKind.geosite, longest), isTrue);
+      expect(isWellFormedMatcher(RuleKind.geosite, '${longest}a'), isFalse);
+    });
+
+    test('is judged by its name, not its attributes', () {
+      expect(
+        isWellFormedMatcher(RuleKind.geosite, '$longest@${'b' * 40}'),
+        isTrue,
+      );
+    });
+  });
+
   group('a geosite tag', () {
     test('takes a bare tag and an attribute after it', () {
       for (final tag in const [

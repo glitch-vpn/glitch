@@ -48,6 +48,11 @@ const _namespaceLength = 1 + _namespaceHexLength + 1;
 /// The most bytes xray takes in a code, the namespace included.
 const _codeByteLimit = 127;
 
+/// The longest code a rule may name, so that its file's namespace in front of it
+/// keeps the code within the limit. A rule on a longer one is refused where it is
+/// written, since no file could hold it.
+const maximumGeoCodeLength = _codeByteLimit - _namespaceLength;
+
 /// The namespace a file's tags carry in the merged file and in the rules sent
 /// to the core: `g`, the first 32 hex digits (128 bits) of the file's SHA-256
 /// and `_`. It comes from the content, not from a place in a list, because xray
@@ -61,7 +66,7 @@ String geoNamespaceOf(String sha256) =>
 /// the code within 127 bytes.
 bool isGeoCodeTag(String tag) =>
     tag.isNotEmpty &&
-    tag.length <= _codeByteLimit - _namespaceLength &&
+    tag.length <= maximumGeoCodeLength &&
     _geoCodeCharacters.hasMatch(tag);
 
 final _geoCodeCharacters = RegExp(r'^[A-Za-z0-9_!-]+$');
