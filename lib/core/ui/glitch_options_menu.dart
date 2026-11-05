@@ -116,7 +116,7 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
                           final ringWidth =
                               constraints.maxWidth - 2 * padding + 2 * reach;
                           final ringHeight =
-                              GlitchMenuRow.height * scale + 2 * reach;
+                              tokens.metrics.menuItem + 2 * reach;
                           return CompositedTransformFollower(
                             link: _focusedRow,
                             showWhenUnlinked: false,
@@ -170,7 +170,6 @@ class GlitchMenuRow extends StatefulWidget {
     super.key,
   });
 
-  static const height = 48.0;
   static const iconSize = 16.0;
 
   final String label;
@@ -222,7 +221,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
                     ),
                   ),
               child: SizedBox(
-                height: GlitchMenuRow.height * scale,
+                height: tokens.metrics.menuItem,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: gap),
                   child: Row(

@@ -43,8 +43,27 @@ Future<void> _pump(
   );
 }
 
+bool _ringed(Widget widget) =>
+    widget is DecoratedBox &&
+    widget.decoration is BoxDecoration &&
+    (widget.decoration as BoxDecoration).border != null;
+
 void main() {
   setUpAll(loadAppFonts);
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    testWidgets('the card is a fill and no ring on ${mode.name}', (
+      tester,
+    ) async {
+      await _pump(tester, mode: mode);
+
+      final ringed = find.ancestor(
+        of: find.text('Amsterdam 1'),
+        matching: find.byWidgetPredicate(_ringed),
+      );
+      expect(ringed, findsNothing);
+    });
+  }
 
   testWidgets('the desktop card is still and its Change button opens', (
     tester,

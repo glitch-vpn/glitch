@@ -34,6 +34,17 @@ class GlitchMetrics {
   double get segment => (_desktop ? 28 : 32) * scale;
   double get search => (_desktop ? 32 : 40) * scale;
   double get searchCompact => 32 * scale;
+
+  /// A list row of one line, and of two: `--control` + 8 and + 16.
+  double get listRow => control + 8 * scale;
+  double get listRowTall => control + 16 * scale;
+
+  /// An F18 menu item, `2 × --control` − 32: 48 on the phone, 32 on the desktop.
+  double get menuItem => (_desktop ? 32 : 48) * scale;
+
+  /// The F8 toast, one line: `--control` + 8.
+  double get toast => control + 8 * scale;
+
   double get windowHeader => 40 * scale;
   double get rail => 56 * scale;
   double get railItem => 40 * scale;

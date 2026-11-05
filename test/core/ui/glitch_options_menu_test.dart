@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -50,10 +51,14 @@ void main() {
     ),
   );
 
-  Future<void> open(WidgetTester tester, Alignment alignment) async {
+  Future<void> open(
+    WidgetTester tester,
+    Alignment alignment, {
+    ShellMode mode = ShellMode.mobile,
+  }) async {
     // The tap starts a ripple and the panel an animation, which muted tickers
     // would freeze half way.
-    await pumpScreen(tester, at(alignment), tickersEnabled: true);
+    await pumpScreen(tester, at(alignment), mode: mode, tickersEnabled: true);
     await tester.tap(find.byType(GlitchOptionsMenu));
     await tester.pumpAndSettle();
   }
@@ -63,18 +68,26 @@ void main() {
     calls = 0;
   });
 
-  testWidgets('an item is 48 tall inside a panel padded 4', (tester) async {
-    await open(tester, Alignment.topRight);
+  for (final (mode, height) in [
+    (ShellMode.mobile, 48.0),
+    (ShellMode.desktopSimple, 32.0),
+  ]) {
+    testWidgets(
+      'an item is $height tall on ${mode.name}, in a panel padded 4',
+      (tester) async {
+        await open(tester, Alignment.topRight, mode: mode);
 
-    final row = find.ancestor(
-      of: find.text('Rename'),
-      matching: find.byType(GlitchMenuRow),
+        final row = find.ancestor(
+          of: find.text('Rename'),
+          matching: find.byType(GlitchMenuRow),
+        );
+        final panel = panelRect(tester);
+
+        expect(tester.getSize(row).height, height);
+        expect(panel.height, 2 * height + 2 * panelPadding);
+      },
     );
-    final panel = panelRect(tester);
-
-    expect(tester.getSize(row).height, GlitchMenuRow.height);
-    expect(panel.height, 2 * GlitchMenuRow.height + 2 * panelPadding);
-  });
+  }
 
   testWidgets('an item climbs the surface ladder on hover and press', (
     tester,

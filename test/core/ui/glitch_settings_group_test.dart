@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
@@ -11,56 +12,79 @@ import 'package:glitch_vpn/core/ui/glitch_settings_group.dart';
 
 import '../../support/pump_screen.dart';
 
+bool _hasRing(Widget widget) =>
+    widget is DecoratedBox &&
+    widget.decoration is BoxDecoration &&
+    (widget.decoration as BoxDecoration).border != null;
+
 void main() {
   setUpAll(loadAppFonts);
 
   final colors = GlitchColors.of(ThemeVariant.dark);
 
-  Future<void> pumpRow(WidgetTester tester, GlitchSettingsRow row) =>
-      pumpScreen(
-        tester,
-        Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: 358,
-            child: GlitchSettingsGroup(children: [row]),
-          ),
-        ),
-      );
+  Future<void> pumpRow(
+    WidgetTester tester,
+    GlitchSettingsRow row, {
+    ShellMode mode = ShellMode.mobile,
+  }) => pumpScreen(
+    tester,
+    Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: 358, child: GlitchSettingsGroup(children: [row])),
+    ),
+    mode: mode,
+  );
 
   double rowHeight(WidgetTester tester) =>
       tester.getSize(find.byType(GlitchSettingsRow)).height;
 
   testWidgets('a phone row is 48, or 56 with a description', (tester) async {
     await pumpRow(tester, const GlitchSettingsRow(label: 'Routing'));
-    expect(rowHeight(tester), GlitchRowDensity.phone.plain);
+    expect(rowHeight(tester), 48);
 
     await pumpRow(
       tester,
       const GlitchSettingsRow(label: 'Routing', description: 'Rules'),
     );
-    expect(rowHeight(tester), GlitchRowDensity.phone.described);
+    expect(rowHeight(tester), 56);
   });
 
-  testWidgets('a popup row is 40, or 48 with a description', (tester) async {
+  testWidgets('a desktop row is 40, or 48 with a description', (tester) async {
     await pumpRow(
       tester,
-      const GlitchSettingsRow(
-        label: 'Routing',
-        density: GlitchRowDensity.popup,
-      ),
+      const GlitchSettingsRow(label: 'Routing'),
+      mode: ShellMode.desktopSimple,
     );
-    expect(rowHeight(tester), GlitchRowDensity.popup.plain);
+    expect(rowHeight(tester), 40);
 
     await pumpRow(
       tester,
-      const GlitchSettingsRow(
-        label: 'Routing',
-        description: 'Rules',
-        density: GlitchRowDensity.popup,
+      const GlitchSettingsRow(label: 'Routing', description: 'Rules'),
+      mode: ShellMode.desktopSimple,
+    );
+    expect(rowHeight(tester), 48);
+  });
+
+  testWidgets('a block is a fill and no ring unless it carries a tone', (
+    tester,
+  ) async {
+    await pumpRow(tester, const GlitchSettingsRow(label: 'Routing'));
+    expect(find.byWidgetPredicate(_hasRing), findsNothing);
+
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 358,
+          child: GlitchSettingsGroup(
+            ring: colors.accentYellow,
+            children: const [GlitchSettingsRow(label: 'Routing')],
+          ),
+        ),
       ),
     );
-    expect(rowHeight(tester), GlitchRowDensity.popup.described);
+    expect(find.byWidgetPredicate(_hasRing), findsOneWidget);
   });
 
   testWidgets('a tall row is its label line and its control, padded 12', (
@@ -186,9 +210,6 @@ void main() {
 
     expect(dividers, findsNWidgets(2));
     // Dividers take no height of their own: three 48 rows.
-    expect(
-      tester.getSize(find.byType(GlitchSettingsGroup)).height,
-      3 * GlitchRowDensity.phone.plain,
-    );
+    expect(tester.getSize(find.byType(GlitchSettingsGroup)).height, 3 * 48);
   });
 }

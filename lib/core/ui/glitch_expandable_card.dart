@@ -8,15 +8,14 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
-import 'surface_stroke.dart';
 
 /// A settings card that reveals its body in place. Collapsed it is a header —
 /// a leading icon, a title and a trailing chevron — at [collapsedHeight]; opened
 /// the [child] drops below it and the chevron turns to point down.
 ///
-/// The card owns the surface: [child] is a plain body, not another bordered
-/// panel, because this widget already paints the fill, border and radius the
-/// design's `routing-settings` card draws in both states.
+/// The card owns the surface: [child] is a plain body, not another panel,
+/// because this widget already paints the fill and radius of the card, which is
+/// a fill and no ring.
 class GlitchExpandableCard extends StatefulWidget {
   const GlitchExpandableCard({
     required this.icon,
@@ -60,18 +59,13 @@ class _GlitchExpandableCardState extends State<GlitchExpandableCard> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
 
     return GlitchSurface(
       calm: colors.surface,
       decoration:
-          (fill, state) => BoxDecoration(
+          (fill, _) => BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-            border: Border.all(
-              color: surfaceStroke(colors, state),
-              width: scale,
-            ),
           ),
       child: Padding(
         padding: EdgeInsets.all(tokens.metrics.spacingSm),

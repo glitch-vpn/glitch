@@ -37,10 +37,9 @@ void main() {
     ),
   );
 
-  Widget phoneBlock(BuildContext context, {GlitchRowDensity? density}) {
+  Widget phoneBlock(BuildContext context) {
     final tokens = context.tokens;
     final icons = tokens.icons;
-    final rowDensity = density ?? GlitchRowDensity.phone;
 
     return GlitchSettingsGroup(
       children: [
@@ -49,7 +48,6 @@ void main() {
           label: 'Language',
           value: 'English',
           trail: GlitchRowTrail.collapsed,
-          density: rowDensity,
           onTap: () {},
         ),
         GlitchSettingsRow(
@@ -57,7 +55,6 @@ void main() {
           label: 'Send HWID',
           description: 'Identifies this device to the provider',
           control: const GlitchToggle(value: true),
-          density: rowDensity,
           onTap: () {},
         ),
         GlitchSettingsRow(
@@ -66,21 +63,18 @@ void main() {
           description: 'Slows down calls',
           descriptionColor: tokens.colors.danger,
           control: const GlitchToggle(value: false),
-          density: rowDensity,
           onTap: () {},
         ),
         GlitchSettingsRow(
           icon: icons.routing,
           label: 'Routing',
           trail: GlitchRowTrail.link,
-          density: rowDensity,
           onTap: () {},
         ),
         GlitchSettingsRow(
           icon: icons.support,
           label: 'Documentation',
           trail: GlitchRowTrail.external,
-          density: rowDensity,
           onTap: () {},
         ),
         GlitchSettingsRow(
@@ -88,14 +82,12 @@ void main() {
           label: 'Disabled row',
           trail: GlitchRowTrail.link,
           enabled: false,
-          density: rowDensity,
           onTap: () {},
         ),
         GlitchSettingsRow(
           icon: icons.close,
           label: 'Sign out',
           danger: true,
-          density: rowDensity,
           onTap: () {},
         ),
       ],
@@ -119,16 +111,11 @@ void main() {
       );
     });
 
-    testWidgets('settings group popup density and a tall row '
+    testWidgets('settings group tall row '
         '${variant.key}', (tester) async {
       await pumpScreen(
         tester,
         screen([
-          Builder(
-            builder:
-                (context) =>
-                    phoneBlock(context, density: GlitchRowDensity.popup),
-          ),
           Builder(
             builder:
                 (context) => GlitchSettingsGroup(
@@ -157,7 +144,7 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile(
-          'goldens/glitch_settings_group_popup_${variant.key}.png',
+          'goldens/glitch_settings_group_tall_${variant.key}.png',
         ),
       );
     });

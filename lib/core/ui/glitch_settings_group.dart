@@ -25,28 +25,16 @@ enum GlitchRowTrail {
   external,
 }
 
-/// How tall a row stands: the phone's, or the extension popup's.
-enum GlitchRowDensity {
-  phone(plain: 48, described: 56),
-  popup(plain: 40, described: 48);
-
-  const GlitchRowDensity({required this.plain, required this.described});
-
-  final double plain;
-  final double described;
-}
-
-/// F19's block: the rows of one settings section in one `surface` block. Its
-/// `border` ring is drawn over the rows, so a hovered row never covers it, and
-/// rows are divided by a `border` line inset by the rows' own padding, not by
-/// a gap.
+/// F19's block: the rows of one settings section in one `surface` block, a
+/// fill and no ring (one cue per container). Rows are divided by a `border`
+/// line inset by the rows' own padding, not by a gap.
 class GlitchSettingsGroup extends StatelessWidget {
   const GlitchSettingsGroup({required this.children, this.ring, super.key});
 
   final List<Widget> children;
 
-  /// The block's ring where it carries a tone, such as a warning's; the
-  /// `border` colour when null.
+  /// A ring only where the block carries a tone, such as a warning's; none
+  /// when null.
   final Color? ring;
 
   @override
@@ -64,7 +52,8 @@ class GlitchSettingsGroup extends StatelessWidget {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: radius,
-            border: Border.all(color: ring ?? colors.border, width: scale),
+            border:
+                ring == null ? null : Border.all(color: ring!, width: scale),
           ),
           child: ColoredBox(
             color: colors.surface,
@@ -105,6 +94,9 @@ class GlitchSettingsGroup extends StatelessWidget {
 /// A row that navigates or acts takes [onTap] and answers hover and press; a
 /// toggle row toggles on the whole row, so it takes one too. A row with no
 /// [onTap] has no hover.
+///
+/// A row stands `--control` + 8 tall, 48 on the phone and 40 on the desktop, and
+/// `--control` + 16 with a description.
 class GlitchSettingsRow extends StatelessWidget {
   const GlitchSettingsRow({
     required this.label,
@@ -117,7 +109,6 @@ class GlitchSettingsRow extends StatelessWidget {
     this.onTap,
     this.danger = false,
     this.enabled = true,
-    this.density = GlitchRowDensity.phone,
     this.child,
     super.key,
   });
@@ -141,7 +132,6 @@ class GlitchSettingsRow extends StatelessWidget {
   /// a dialog.
   final bool danger;
   final bool enabled;
-  final GlitchRowDensity density;
   final Widget? child;
 
   IconData _trailGlyph(AppIcons icons) => switch (trail!) {
@@ -239,8 +229,9 @@ class GlitchSettingsRow extends StatelessWidget {
             : ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight:
-                    (description == null ? density.plain : density.described) *
-                    scale,
+                    description == null
+                        ? tokens.metrics.listRow
+                        : tokens.metrics.listRowTall,
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: inset),

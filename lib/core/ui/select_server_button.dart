@@ -17,7 +17,8 @@ import 'glyph_slot.dart';
 /// F5's select-server button: the server in the title role over its provider,
 /// the ping in its own slot, and the way into the choice. On the desktop that
 /// is an F1 secondary «Change» and the card itself is still; on the phone the
-/// whole card is the target and ends in a chevron.
+/// whole card is the target and ends in a chevron. The card is a `surface` fill
+/// and no ring.
 class SelectServerButton extends StatelessWidget {
   const SelectServerButton({
     required this.mode,
@@ -147,13 +148,8 @@ class SelectServerButton extends StatelessWidget {
     if (desktop) {
       return Material(
         type: MaterialType.transparency,
-        child: Container(
+        child: DecoratedBox(
           decoration: decoration(colors.surface, GlitchSurfaceState.calm),
-          foregroundDecoration: surfaceRing(
-            colors.surface3,
-            BorderRadius.circular(metrics.roundCard),
-            metrics.scale,
-          ),
           child: content,
         ),
       );
@@ -163,7 +159,6 @@ class SelectServerButton extends StatelessWidget {
       label: title,
       child: GlitchSurface(
         calm: colors.surface,
-        ring: colors.surface3,
         decoration: decoration,
         onTap: onPressed,
         child: content,
