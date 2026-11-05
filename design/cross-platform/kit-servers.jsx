@@ -32,27 +32,54 @@ function Flag({ code, width = 16 }) {
 
 // ── K8 ──
 
-// Colour by transport family: TLS-based blue, QUIC-based green, WireGuard-based yellow, shadowsocks muted.
-// The keys are the words the app prints (ServerProtocol.label).
+// Colour by transport family: TLS-based blue, QUIC-based green, WireGuard-based yellow; shadowsocks and
+// the plain proxies (socks, http), which have no family of their own, strong-muted. An https proxy is a
+// proxy over TLS: it reads `https` and takes the TLS blue. The keys are the words the line prints.
 const PROTOCOL_COLOR = {
   vless: 'var(--accent-blue)',
   vmess: 'var(--accent-blue)',
   trojan: 'var(--accent-blue)',
   anytls: 'var(--accent-blue)',
+  https: 'var(--accent-blue)',
   hysteria2: 'var(--accent-green)',
   tuic: 'var(--accent-green)',
   wg: 'var(--accent-yellow)',
   awg: 'var(--accent-yellow)',
   ss: 'var(--strong-muted)',
+  socks: 'var(--strong-muted)',
+  http: 'var(--strong-muted)',
 };
 
-// K8 — `protocol transport` in code-s: the protocol in its colour, one space, the transport in muted-fg;
-// the transport is optional.
-function ProtocolLine({ transport, network, style }) {
+// The mark of a server that sends its login and every destination in the clear (a socks or a plain http
+// proxy): warning 12 and the word, 4 apart, in accent-yellow — the colour of every insecure-transport
+// warning (the http link of F2, the http subscription of K11). Draft copy, pending the copywriter.
+const UNENCRYPTED = 'unencrypted';
+
+function UnencryptedMark({ compact = false }) {
   return (
-    <span style={{ ...T.codeS, color: PROTOCOL_COLOR[transport], whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, ...style }}>
+    <span title={compact ? UNENCRYPTED : undefined} style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, color: 'var(--accent-yellow)' }}>
+      <Icon name="warning" size={12} />
+      {!compact && <span style={{ ...T.bodyS, whiteSpace: 'nowrap' }}>{UNENCRYPTED}</span>}
+    </span>
+  );
+}
+
+// K8 — `protocol transport` in code-s: the protocol in its colour, one space, the transport in muted-fg;
+// the transport is optional. `unencrypted` adds the mark in a slot of its own, 8 after the line; `compact`
+// is the advanced table's Protocol column (120), where the word does not fit in every locale: the glyph
+// alone, the word in its tooltip.
+function ProtocolLine({ transport, network, unencrypted = false, compact = false, style }) {
+  const line = (
+    <span style={{ ...T.codeS, color: PROTOCOL_COLOR[transport], whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0, ...(unencrypted ? null : style) }}>
       {transport}
       {network && <span style={{ color: 'var(--muted-fg)' }}> {network}</span>}
+    </span>
+  );
+  if (!unencrypted) return line;
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, ...style }}>
+      {line}
+      <UnencryptedMark compact={compact} />
     </span>
   );
 }
@@ -362,8 +389,13 @@ const SERVERS = [
   { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', protocol: { transport: 'vless', network: 'xhttp' }, ping: 87 },
   { flag: 'de', name: 'Sindre Germany', protocol: { transport: 'vless', network: 'xhttp' }, ping: 320 },
   { flag: 'fi', name: 'Ragadas Helsinki 4', protocol: { transport: 'vless', network: 'xhttp' }, ping: 720 },
+  { flag: 'gb', name: 'Kestrel London', protocol: { transport: 'socks', unencrypted: true }, ping: 940 },
   { flag: 'us', name: 'Abred New York', protocol: { transport: 'awg' }, ping: null },
 ];
+
+// The K11 card's specimens by what they show.
+const UNMEASURED_SERVER = SERVERS.find((s) => s.ping === null);
+const UNENCRYPTED_SERVER = SERVERS.find((s) => s.protocol.unencrypted);
 
 const SUMMARY_TEXT = (color) => ({ ...T.bodyS, color, whiteSpace: 'nowrap' });
 
@@ -478,7 +510,7 @@ function TableLine({ height, state = 'default', selected = false, server, ping, 
       <div style={{ flex: `0 1 ${SERVER_COLUMN}px`, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>{server}</div>
       <Ping ms={ping} unit={false} style={{ width: PING_COLUMN, textAlign: 'right' }} />
       <span style={{ width: PROTOCOL_COLUMN, flexShrink: 0, display: 'flex', minWidth: 0 }}>
-        <ProtocolLine {...protocol} />
+        <ProtocolLine {...protocol} compact />
       </span>
       <span style={{ ...T.codeS, width: UPDATED_COLUMN, flexShrink: 0, textAlign: 'right', color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{updated}</span>
       <span style={{ width: MENU_SLOT, flexShrink: 0, display: 'flex' }}>{menu && <Menu items={menu} open={menuOpen} anchor={RIGHT_EDGE} />}</span>
@@ -588,9 +620,14 @@ const TABLE_GROUPS = [
   {
     name: 'PrivacyLink',
     count: '35 servers',
-    rows: [{ name: 'CyberGuard', ping: 1500, protocol: { transport: 'vmess', network: 'tcp' }, updated: '22.04.2026' }],
+    rows: [
+      { name: 'CyberGuard', ping: 1500, protocol: { transport: 'vmess', network: 'tcp' }, updated: '22.04.2026' },
+      { flag: 'gb', name: 'Kestrel', ping: 1900, protocol: { transport: 'socks', unencrypted: true }, updated: '22.04.2026' },
+    ],
   },
 ];
+
+const UNENCRYPTED_ROW = TABLE_GROUPS.flatMap((g) => g.rows).find((r) => r.protocol.unencrypted);
 
 const GROUP_GAP = 8;
 
@@ -654,9 +691,32 @@ XP.specs.K8 = () => (
             row('wg', <ProtocolLine transport="wg" />),
             row('awg', <ProtocolLine transport="awg" />),
             row('ss', <ProtocolLine transport="ss" />),
+            row('socks', <ProtocolLine transport="socks" unencrypted />),
+            row('http', <ProtocolLine transport="http" unencrypted />),
+            row('https', <ProtocolLine transport="https" />),
           ]}
         />
       </Stage>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="незашифрованный · строка списка K11 (телефон, 358)">
+        <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}>
+          <ServerRow {...UNENCRYPTED_SERVER} />
+        </Stage>
+      </Specimen>
+      <Specimen caption={`незашифрованный · строка таблицы K12 (${TABLE_INNER}): знак без слова, слово в подсказке`}>
+        {tableStage(<TableRow {...UNENCRYPTED_ROW} />)}
+      </Specimen>
+      <Specimen caption="незашифрованный · сведения: строка K22 и строка значения F19">
+        <Stage width={SHEET_BODY + 24} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <SummaryRow label="Protocol">
+            <ProtocolLine {...UNENCRYPTED_SERVER.protocol} />
+          </SummaryRow>
+          <SettingsGroup>
+            <ServerNameRow name={UNENCRYPTED_SERVER.name} protocol={UNENCRYPTED_SERVER.protocol} />
+          </SettingsGroup>
+        </Stage>
+      </Specimen>
     </div>
     <SpecRules
       columns={2}
@@ -674,7 +734,17 @@ XP.specs.K8 = () => (
           t: 'Протокол',
           items: [
             'code-s, «vless xhttp»: протокол в своём цвете, через один пробел транспорт в muted-fg, без знака между ними. Транспорт не обязателен: awg — одно слово.',
-            'Цвет задаёт семейство транспорта, а не протокол: на TLS — vless, vmess, trojan, anytls — accent-blue; на QUIC — hysteria2, tuic — accent-green; на WireGuard — wg, awg — accent-yellow; ss — strong-muted. Протокол различает слово.',
+            'Цвет задаёт семейство транспорта, а не протокол: на TLS — vless, vmess, trojan, anytls и https-прокси — accent-blue; на QUIC — hysteria2, tuic — accent-green; на WireGuard — wg, awg — accent-yellow; ss и прокси без TLS — socks, http — strong-muted. Протокол различает слово.',
+            'Прокси по https:// пишется «https», не «http»: это прокси поверх TLS, у него цвет семейства TLS и нет метки. Прокси по http:// пишется «http».',
+          ],
+        },
+        {
+          t: 'Незашифрованный сервер',
+          items: [
+            'Прокси socks:// и http:// шлёт логин и каждый адрес назначения открытым текстом. Такой сервер помечен везде, где показан его протокол: строка списка (K11 и исключённые под Auto в K10, K12), строка таблицы (K12), сведения о подключении (K5, K22), строка сервера в F19 (подтверждение ссылки, «Поделиться» K29). https:// не помечается.',
+            'Метка — свой слот через 8 после строки протокола, без знака-разделителя: warning 12 и через 4 слово body-s, обе в accent-yellow — цвет каждого предупреждения о незащищённом канале (http-ссылка F2, http-подписка K11). Метка не сжимается; уступает имя сервера.',
+            'В колонке Protocol таблицы advanced (120) слово не помещается во всех языках: там стоит один warning 12, слово — в его подсказке. Подключённый сервер показывает метку целиком в сведениях K5 рядом с таблицей.',
+            'Это не ошибка и не блок: сервер выбирается и подключается как любой другой. Слово «unencrypted» — черновик до копирайтера.',
           ],
         },
       ]}
@@ -846,7 +916,8 @@ XP.specs.K11 = () => (
         rows={[
           ...LIST_STATES.map((s) => row(`server · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} state={s} /></Stage>)),
           row('server · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} selected /></Stage>),
-          row('n/a · awg', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[3]} /></Stage>),
+          row('n/a · awg', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...UNMEASURED_SERVER} /></Stage>),
+          row('unencrypted · socks', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...UNENCRYPTED_SERVER} /></Stage>),
           row('my server', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine /></Stage>),
           row('my · no country', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} flag={null} name="Home router" mine /></Stage>),
           row('my · rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename /></Stage>),
@@ -942,6 +1013,7 @@ XP.specs.K12 = () => (
           ...TABLE_STATES.map((s) => row(s, tableStage(<TableRow {...SAMPLE_ROW} state={s} />))),
           row('selected', tableStage(<TableRow {...SAMPLE_ROW} selected />)),
           row('with options', tableStage(<TableRow {...SAMPLE_ROW} options />)),
+          row('unencrypted', tableStage(<TableRow {...UNENCRYPTED_ROW} />)),
           row('rename', tableStage(<TableRow {...SAMPLE_ROW} options rename />)),
         ]}
       />
