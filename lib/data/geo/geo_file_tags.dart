@@ -21,13 +21,23 @@ class GeoFileTags {
 /// What a built pair holds of one geo file that was asked for: the
 /// [namespace] its tags carry in the written file, null for a file that was
 /// skipped, and the lower-cased [tags] of the written file that are its own.
+/// [waiting] are the lower-cased codes asked for that the source lists but the
+/// held file lacks until a download brings them.
 class GeoFileSlice {
-  const GeoFileSlice({required String this.namespace, required this.tags});
+  const GeoFileSlice({
+    required String this.namespace,
+    required this.tags,
+    this.waiting = const {},
+  });
 
-  const GeoFileSlice.skipped() : namespace = null, tags = const {};
+  const GeoFileSlice.skipped()
+    : namespace = null,
+      tags = const {},
+      waiting = const {};
 
   final String? namespace;
   final Set<String> tags;
+  final Set<String> waiting;
 }
 
 const _namespaceHexLength = 32;

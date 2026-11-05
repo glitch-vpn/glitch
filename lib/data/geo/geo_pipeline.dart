@@ -97,6 +97,15 @@ final class GeoDatUnparseable extends GeoPipelineFailure {
   final int sourceId;
 }
 
+/// The source lists a code a rule reads, but the held file was cut without it
+/// and the download that brings it has not landed: a rule on it cannot be
+/// honoured yet, and is reported rather than dropped.
+final class GeoTagWaiting extends GeoPipelineFailure {
+  const GeoTagWaiting(this.sourceId);
+
+  final int sourceId;
+}
+
 /// The merged slice re-read to a tag set other than the one the slices hold.
 /// Serving mihomo a file it cannot match is worse than not connecting, so this
 /// is a hard block.
@@ -469,12 +478,24 @@ class GeoPipeline {
         continue;
       }
 
+      final wanted = {for (final tag in file.tags) tag.toLowerCase()};
+      final waiting = await _repository.wantedButNotHeld(source.id, wanted);
+      if (waiting.isNotEmpty) {
+        final cause = GeoTagWaiting(source.id);
+        unreadable.add(cause);
+        final mustHold = {
+          for (final tag in file.userMustHoldTags) tag.toLowerCase(),
+        };
+        if (waiting.any(mustHold.contains)) blockingFailure ??= cause;
+      }
+
       final resolvedFile = _ResolvedFile(
         namespace: geoNamespaceOf(sha),
         sourceId: source.id,
         bytes: bytes,
         sha256: sha,
         tags: file.tags,
+        waiting: waiting,
       );
       requested.add(resolvedFile);
     }
@@ -607,6 +628,7 @@ class GeoPipeline {
             for (final tag in written)
               if (tag.startsWith(file.namespace)) tag,
           },
+          waiting: file.waiting,
         ),
   ];
 
@@ -654,6 +676,7 @@ class _ResolvedFile {
     required this.bytes,
     required this.sha256,
     required this.tags,
+    required this.waiting,
   });
 
   /// What its tags are called in the merged file ([geoNamespaceOf]).
@@ -662,4 +685,7 @@ class _ResolvedFile {
   final Uint8List bytes;
   final String sha256;
   final Set<String> tags;
+
+  /// The lower-cased codes asked for that the source lists and this file lacks.
+  final Set<String> waiting;
 }

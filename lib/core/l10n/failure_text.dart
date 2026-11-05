@@ -132,7 +132,7 @@ extension RuleLineInvalidText on RuleLineInvalid {
 extension GeoPipelineFailureText on GeoPipelineFailure {
   String localized(Translations t) => switch (this) {
     GeoSourceUnavailable(:final failure) => failure.localized(t),
-    GeoSourceNotFetched() => t.geo.refresh.notFetched,
+    GeoSourceNotFetched() || GeoTagWaiting() => t.geo.refresh.notFetched,
     GeoBlobMissing() => t.geo.refresh.blobMissing,
     GeoDatUnparseable() => t.geo.refresh.unparseable,
     GeoSliceUnsound() => t.geo.refresh.sliceUnsound,

@@ -1010,4 +1010,80 @@ void main() {
       expect(versionsDir().existsSync(), isFalse);
     });
   });
+
+  group('a code the source lists but the held file lacks', () {
+    Future<int> heldRuWaitingUs() async {
+      final id = await fetched(geoipUrl, datOf([record('ru')]));
+      valueOf(
+        await repository.replaceTags(id, const [
+          GeoTagSpec(kind: GeoTagKind.ip, tag: 'ru', entries: 1, bytes: 6),
+          GeoTagSpec(
+            kind: GeoTagKind.ip,
+            tag: 'us',
+            entries: 1,
+            bytes: 6,
+            held: false,
+          ),
+        ]),
+      );
+      return id;
+    }
+
+    test('refuses the build when a rule of the user that blocks or proxies '
+        'names it', () async {
+      final id = await heldRuWaitingUs();
+
+      final failure = failureOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(
+              url: geoipUrl,
+              tags: {'ru', 'us'},
+              userMustHoldTags: {'us'},
+            ),
+          ],
+        ),
+      );
+
+      expect(failure, isA<GeoTagWaiting>());
+      expect((failure as GeoTagWaiting).sourceId, id);
+    });
+
+    test('is left out of the file, named, and does not stop a build that '
+        'no rule of the user\'s depends on', () async {
+      final id = await heldRuWaitingUs();
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(
+              url: geoipUrl,
+              tags: {'ru', 'us'},
+              userMustHoldTags: {'ru'},
+            ),
+          ],
+        ),
+      );
+
+      expect(assets.geoipFiles.single.waiting, {'us'});
+      expect(assets.geoipFiles.single.tags, {'${ns(geoipUrl)}ru'});
+      expect(assets.unreadable.single, isA<GeoTagWaiting>());
+      expect((assets.unreadable.single as GeoTagWaiting).sourceId, id);
+    });
+
+    test('a code the source never listed is not waiting', () async {
+      await heldRuWaitingUs();
+
+      final assets = valueOf(
+        await pipeline.buildAssets(
+          geoipFiles: [
+            GeoFileTags(url: geoipUrl, tags: {'ru', 'nowhere'}),
+          ],
+        ),
+      );
+
+      expect(assets.geoipFiles.single.waiting, isEmpty);
+      expect(assets.unreadable, isEmpty);
+    });
+  });
 }

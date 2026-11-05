@@ -469,6 +469,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   only over `https`, a link's under `linkGeoAddressAllowed`, the user's as typed). The start-up pass is
   what cuts a file held whole and fetches a row refused below the ceiling. `validateGeoRules` reads a listed code the held file lacks as `GeoRuleStatus.notHeld`,
   recorded on the rule like an unfetched file (unverified), not as a missing tag.
+  A code still waiting at connect counts as a file without the tag: a user's `block` or `proxy` rule on it
+  refuses the connect (`GeoTagWaiting`), a `direct` or provider rule is left out and named in
+  `ruleSupport` (`GeoFileSlice.waiting`), and the shell is warned.
 - **A failure names its source, never its address**: `GeoPipelineFailure` carries the source id, since
   a provider's geo address may carry a token.
 

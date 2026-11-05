@@ -2208,6 +2208,28 @@ void main() {
         );
       });
 
+      test('a rule on a code the held file lacks for now is named as without '
+          'its file and left out of the session', () {
+        final waiting = [
+          GeoFileSlice(
+            namespace: nsA,
+            tags: const {},
+            waiting: const {'ru', 'only-theirs'},
+          ),
+          GeoFileSlice(namespace: nsB, tags: const {'gbbbbbbbbbbbb_ru'}),
+        ];
+
+        expect(
+          geoRuleIdsWithoutFile(
+            both,
+            inputs: bothInputs,
+            geoipFiles: waiting,
+            geositeFiles: const [],
+          ),
+          {1, 2},
+        );
+      });
+
       test('a rule with no value is not named as without its file', () {
         final blank = [
           ruleGroupWithRules(

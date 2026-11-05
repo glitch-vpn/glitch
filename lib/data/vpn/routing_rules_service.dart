@@ -250,7 +250,8 @@ List<RuleGroupWithRules> resolveGeoRules(
 /// The ids of the `geoip:` and `geosite:` rules of [included] whose group's file
 /// is not there to resolve against, because the build failed or skipped it.
 /// [resolveGeoRules] leaves these out, and the session's `ruleSupport` lists
-/// them. A rule with no value, or whose tag the built file lacks, is not one.
+/// them, and so are those on a code the file lacks only until a download brings
+/// it. A rule with no value, or whose tag the source never listed, is not one.
 Set<int> geoRuleIdsWithoutFile(
   List<RuleGroupWithRules> included, {
   required GeoInputs inputs,
@@ -263,7 +264,9 @@ Set<int> geoRuleIdsWithoutFile(
       if (rule.value.trim().isEmpty) continue;
       final half = _geoHalfOf(rule.kind, inputs, geoipFiles, geositeFiles);
       if (half == null) continue;
-      if (_builtFileOf(half, group.group.id)?.namespace == null) {
+      final file = _builtFileOf(half, group.group.id);
+      if (file?.namespace == null ||
+          file!.waiting.contains(geoRuleTag(rule.kind, rule.value))) {
         ids.add(rule.id);
       }
     }

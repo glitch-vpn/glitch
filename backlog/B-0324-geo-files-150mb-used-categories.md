@@ -38,7 +38,7 @@ All in this app; the core and plugin already read a cut-down, renamed `.dat` on 
 8. Docs, and a live walk on both engines.
 
 Decided by the coordinator: one held file per address, each group still checked against its own file
-(B-0281); a user's code still waiting follows B-0318 (a block refuses, direct or proxy is left out).
+(B-0281); a user's code still waiting follows B-0318 (a user's block or proxy rule refuses the connect, a direct or provider rule is left out and named).
 The person, 2026-10-29: the user chooses whether background geo downloads wait for Wi-Fi (an unmetered
 network); the default is to wait. A download the user starts (a refresh, a new rule) goes on any network.
 The setting needs a frame and copy first (design batch with B-0315, B-0320, B-0323).
