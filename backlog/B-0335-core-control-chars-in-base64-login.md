@@ -19,3 +19,14 @@ characters are refused in every decoded part. The app refuses them already.
 ## What should happen
 
 `proxylink.credentials` refuses a control character in a decoded login or password, with a test.
+
+## Card
+Goal: The core refuses a control character in a base64-decoded proxy login or password, as the app already does.
+Out of scope: other link kinds' parts (already checked).
+Domains: vpn (libglitchcore `proxylink.credentials`)
+Contract: none
+Design: none
+Copy: none
+Flows: none
+Done when: the core's gate passes; tests for `socks://YToK@…` and `http://YToB@…` refused
+Base: libglitchcore main at ae2b4cb

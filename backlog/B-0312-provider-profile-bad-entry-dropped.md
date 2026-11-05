@@ -14,3 +14,14 @@ One unusable matcher (a bad regexp, a `geoip`/`geosite` code the files lack) ref
 ## What should happen
 
 Only the bad entry is dropped; the rest of the profile applies, and the subscription's status line says how many entries were left out. The published pages say so.
+
+## Card
+Goal: A provider's routing profile with a bad entry applies without that entry; the rest of the profile stands.
+Out of scope: showing the count on the subscription's status line (UI, with B-0340/B-0341); the published pages' text (the coordinator, docs repo).
+Domains: data — profile parsing and delivery keep the good entries and record how many were dropped, stored with the group so the UI can show it later
+Contract: the dropped count on the stored group (name it in the domain's words)
+Design: none
+Copy: none
+Flows: from `dart run tool/areas.dart --files <changed>`
+Done when: tests for a profile with one bad rule, one bad geo address and one bad resolver each keep the rest; areas' tests, `flutter analyze` clean; docs/map/data.md says the new rule
+Base: oss at 3a0677f4

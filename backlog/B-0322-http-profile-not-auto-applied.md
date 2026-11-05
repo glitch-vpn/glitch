@@ -14,3 +14,14 @@ Over plain http a routing header altered on the way applies at once and can send
 ## What should happen
 
 The person, 2026-10-28: close it. A profile from an http subscription is not applied without the user's tap, and a provider's `direct` covering `0.0.0.0/0` or `::/0` is refused on any transport.
+
+## Card
+Goal: A provider's `direct` that covers `0.0.0.0/0` or `::/0` is refused on any transport, not only from a routing link.
+Out of scope: the http profile waiting for the user's tap — it needs a frame and copy, and goes with the routing redesign (B-0341).
+Domains: data — the wide-CIDR rule applies to every provider profile, header or `autorouting`, http or https
+Contract: none
+Design: none
+Copy: none
+Flows: from `dart run tool/areas.dart --files <changed>`
+Done when: tests for `0.0.0.0/0` and `::/0` direct from a header and from `autorouting` over https refused; areas' tests, `flutter analyze` clean; docs/map/data.md updated
+Base: oss at 3a0677f4
