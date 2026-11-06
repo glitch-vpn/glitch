@@ -6,7 +6,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_container_header.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_inbox_card.dart';
+import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/notifications/application/announcements.dart';
@@ -31,7 +35,11 @@ class _Centre {
   late final SubscriptionRepository repository;
   late final int providerId;
 
-  Future<void> open(String? announce) async {
+  Future<void> open(
+    String? announce, {
+    ShellMode mode = ShellMode.mobile,
+    Size? viewport,
+  }) async {
     final db = inMemoryStore();
     repository = SubscriptionRepository(db);
 
@@ -54,6 +62,7 @@ class _Centre {
 
     final host = await pumpPanelHost(
       tester,
+      mode: mode,
       overrides: [
         ...homeOverrides(
           vpn: FakeVpnService(),
@@ -66,6 +75,10 @@ class _Centre {
       ],
     );
 
+    if (viewport != null) {
+      tester.view.physicalSize = viewport;
+      await tester.pumpAndSettle();
+    }
     unawaited(showNotificationCentre(host.context, host.ref));
     await tester.pumpAndSettle();
   }
@@ -86,6 +99,82 @@ class _Centre {
 void main() {
   setUpAll(loadAppFonts);
 
+  for (final width in [320.0, 390.0, 650.0]) {
+    testWidgets('phone drawer fits a $width viewport', (tester) async {
+      final centre = _Centre(tester);
+      final viewport = Size(width, ShellMode.mobile.frame.height);
+      await centre.open('Servers restart tonight', viewport: viewport);
+
+      expect(find.byType(GlitchSheet), findsNothing);
+      final drawer = tester.getRect(find.byType(GlitchDrawer));
+      expect(drawer.right, viewport.width);
+      expect(
+        drawer.width,
+        width < GlitchDrawer.width ? width : GlitchDrawer.width,
+      );
+      expect(drawer.top, 0);
+      expect(drawer.height, viewport.height);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final mode in ShellMode.values) {
+    testWidgets('barrier closes $mode centre and marks it read', (
+      tester,
+    ) async {
+      final centre = _Centre(tester);
+      await centre.open(
+        'Servers restart tonight',
+        mode: mode,
+        viewport: mode == ShellMode.mobile ? const Size(650, 844) : null,
+      );
+      expect(await centre.reading(), AnnouncementReading.unread);
+
+      final drawer = tester.getRect(find.byType(GlitchDrawer));
+      await tester.tapAt(Offset(drawer.left - 16, drawer.center.dy));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+      expect(find.byType(GlitchDrawer), findsNothing);
+      expect(await centre.reading(), AnnouncementReading.read);
+    });
+  }
+
+  testWidgets('phone drawer close button marks announcements read', (
+    tester,
+  ) async {
+    final centre = _Centre(tester);
+    await centre.open('Servers restart tonight');
+    expect(await centre.reading(), AnnouncementReading.unread);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlitchContainerHeader),
+        matching: find.bySemanticsLabel(_translations.accessibility.close),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+    expect(find.byType(GlitchDrawer), findsNothing);
+    expect(await centre.reading(), AnnouncementReading.read);
+  });
+
+  testWidgets('system back closes phone drawer and marks announcements read', (
+    tester,
+  ) async {
+    final centre = _Centre(tester);
+    await centre.open('Servers restart tonight');
+    expect(await centre.reading(), AnnouncementReading.unread);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+    expect(find.byType(GlitchDrawer), findsNothing);
+    expect(await centre.reading(), AnnouncementReading.read);
+  });
+
   testWidgets('a card is unread while the centre is open and read once it '
       'closes', (tester) async {
     final centre = _Centre(tester);
@@ -96,6 +185,10 @@ void main() {
       findsOneWidget,
     );
     expect(await centre.reading(), AnnouncementReading.unread);
+    expect(
+      tester.widget<GlitchInboxCard>(find.byType(GlitchInboxCard)).unread,
+      isTrue,
+    );
 
     await centre.close();
 
@@ -120,7 +213,12 @@ void main() {
     final centre = _Centre(tester);
     await centre.open('Servers restart tonight');
 
-    await tester.tap(find.bySemanticsLabel(_translations.accessibility.close));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(GlitchInboxCard),
+        matching: find.bySemanticsLabel(_translations.accessibility.close),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(await centre.reading(), AnnouncementReading.dismissed);

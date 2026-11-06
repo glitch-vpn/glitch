@@ -1,10 +1,9 @@
 // Cross-platform app — K30, the notification centre: a provider's announcement as an F8 inbox card, the
-// centre in its container (the F12 drawer on the desktop, the F6 sheet without × on the phone), the empty
+// centre in its container (the viewport-bounded F12 right drawer on every shell), the empty
 // centre, and the providers' switches in Settings. The header's bell that opens it is K1's.
 
-// The longest announcement the app keeps, in characters. Two announcements this long stand whole in the
-// phone's sheet at its 80 % (Russian, the widest of the six locales' scripts by the pages' count, takes 7
-// lines of the card's 334 and 5 of the drawer's 480), so the centre never needs a scroll inside a card.
+// Announcements keep 300 characters. Cards wrap within the drawer's available column and the centre
+// scrolls as one body; cards never scroll internally.
 const ANNOUNCE_BUDGET = 300;
 
 // The providers' own text, so the at-budget Russian one stands beside English ones. A link is live only
@@ -77,14 +76,6 @@ function NotificationsDrawer({ announcements }) {
     <RightDrawer title="Notifications">
       <NotificationCentre announcements={announcements} />
     </RightDrawer>
-  );
-}
-
-function NotificationsSheet({ announcements }) {
-  return (
-    <Sheet title="Notifications" close={false} maxHeight={PHONE_SHEET_MAX}>
-      <NotificationCentre announcements={announcements} />
-    </Sheet>
   );
 }
 
@@ -164,8 +155,8 @@ XP.specs.K30 = () => (
         {
           t: 'Центр уведомлений',
           items: [
-            'Открывается колокольчиком шапки (K1): на desktop — дровер F12 «Notifications» в обоих режимах, на телефоне — шторка F6 без ×, по контенту до 80 % (675). Других путей нет; уведомлений ОС, тостов и баннеров объявление не даёт — у текста провайдера одно место.',
-            'Тело — карточки F8 одна под другой через 12, новые сверху. Карточка на всю колонку контейнера: 358 в шторке, 504 в дровере. Пусто — одна строка «No notifications» (body muted-fg), без иллюстрации.',
+            'Открывается колокольчиком шапки (K1): на всех оболочках — правый дровер F12 «Notifications» с ×, на всю высоту доступной области; ширина min(536, ширина области). На телефоне дровер занимает всю ширину экрана. Закрывается также системной кнопкой назад и нажатием на доступный скрим. Других путей нет; уведомлений ОС, тостов и баннеров объявление не даёт — у текста провайдера одно место.',
+            'Тело — карточки F8 одна под другой через 12, новые сверху. Карточка на всю колонку контейнера: 358 на телефоне 390, 504 на desktop; отступы тела по 16, на узком экране колонка сужается. Пусто — одна строка «No notifications» (body muted-fg), без иллюстрации.',
             'Непрочитанное — заливка surface2, кольцо border и точка accent-pink 8 в кольце 12, как в F8: при открытии центра точки пульсируют 2 раза (F11: кольцо scale 1 → 1.6, opacity .5 → .15, 0.9s), затем стоят; при reduced motion пульса нет. Прочитанное — surface и кольцо surface3, слот точки остаётся. Центр читает всё, что показал, на самом устройстве, без задержки: точки на карточках и на колокольчике гаснут, когда центр закрывается, — пока он открыт, видно, что пришло нового. Пока есть непрочитанное, на колокольчике шапки точка (K1).',
           ],
         },
@@ -180,8 +171,8 @@ XP.specs.K30 = () => (
         {
           t: `Бюджет — ${ANNOUNCE_BUDGET} символов`,
           items: [
-            `Объявление длиннее ${ANNOUNCE_BUDGET} символов обрезается при чтении подписки. Мера — две карточки на пределе целиком в шторке телефона на её 80 %: тело шторки 591, карточка — 104 и 20 на строку, значит, по 9 строк на карточку. Кириллица (её считают и бюджеты заголовков) на ${ANNOUNCE_BUDGET} символов — 7 строк в 334 телефона и 5 в 480 дровера, латиница — 7 и 5: запас на текст, который переносится хуже образца.`,
-            `Иероглифы шире: ${ANNOUNCE_BUDGET} знаков китайского — 14 строк телефона. Такая карточка (384) всё равно стоит в шторке целиком, но вторая под ней уже уходит под край, и центр прокручивается — внутри карточки прокрутки нет и тут.`,
+            `Объявление длиннее ${ANNOUNCE_BUDGET} символов обрезается при чтении подписки. Карточка переносит текст целиком по доступной ширине: кириллица и латиница на 300 символов — 7 строк в 334 телефона и 5 в 480 desktop.`,
+            `Иероглифы шире: ${ANNOUNCE_BUDGET} знаков китайского — 14 строк телефона. Когда карточки не помещаются по высоте, прокручивается всё тело дровера; внутри карточки прокрутки нет.`,
           ],
         },
         {
@@ -204,7 +195,6 @@ Object.assign(window, {
   AnnouncementCard,
   NotificationCentre,
   NotificationsDrawer,
-  NotificationsSheet,
   AnnouncementSwitches,
   PhoneAnnouncementSwitches,
 });

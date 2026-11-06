@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/format/announcement_age.dart';
 import '../../../core/ui/failure_reporter.dart';
@@ -16,15 +15,14 @@ import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/announcements.dart';
 
-/// Opens K30's centre from the header's bell: the F12 drawer on the desktop,
-/// the F6 sheet on the phone. What it showed is read once it closes, so the
-/// dots stay on the cards for as long as the centre is open.
+/// Opens K30's centre from the header's bell in the F12 right drawer on every
+/// shell. What it showed is read once it closes, so the dots stay on the cards
+/// for as long as the centre is open.
 Future<void> showNotificationCentre(BuildContext context, WidgetRef ref) async {
   final report = repositoryFailureReporter(context);
 
-  await showGlitchPanel<void>(
+  await showGlitchDrawer<void>(
     context,
-    mode: context.shellMode,
     builder:
         (_) => GlitchPanelContent(
           title: context.t.notificationCentre.title,
