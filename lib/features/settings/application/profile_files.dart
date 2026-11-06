@@ -6,8 +6,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
+
+part 'profile_files.g.dart';
 
 /// The longest routing profile file the app reads: a profile is a few kilobytes
 /// of rules, so anything larger is not one.
@@ -58,9 +60,8 @@ class SystemProfileFiles implements ProfileFiles {
   }
 }
 
-final profileFilesProvider = Provider<ProfileFiles>(
-  (ref) => const SystemProfileFiles(),
-);
+@Riverpod(keepAlive: true)
+ProfileFiles profileFiles(Ref ref) => const SystemProfileFiles();
 
 /// A file name for a group's profile: its name with what a file system refuses
 /// made into a hyphen.

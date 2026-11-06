@@ -51,7 +51,7 @@ final class RuleDraftControllerProvider
 }
 
 String _$ruleDraftControllerHash() =>
-    r'19dd8ea1180720211a6c6d6043a0770d43a8ee49';
+    r'ea55da0335a1e62cc02cf470260261e4d62e8943';
 
 /// The single open rule draft, or null when no row is being edited. Only one
 /// draft exists at a time: opening another — a different row, or the add row —
