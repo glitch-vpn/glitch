@@ -520,9 +520,9 @@
         "browse": "Browse…",
         "ruleType": "Rule type",
         "movesHere": {
-          "bypass": "In Bypass VPN, moves here",
-          "through": "In Through VPN, moves here",
-          "block": "In Block, moves here"
+          "bypass": "Moves from Bypass VPN",
+          "through": "Moves from Through VPN",
+          "block": "Moves from Block"
         },
         "country": {
           "de": "Germany",
@@ -569,7 +569,7 @@
     },
     "tlsFingerprint": {
       "title": "TLS fingerprint",
-      "description": "Replaces the one each server sets",
+      "description": "Overrides the server fingerprint",
       "fromServer": "From the server"
     },
     "comingSoon": "Not available yet",
@@ -590,8 +590,11 @@
       "unavailable": "Not in this build"
     },
     "mimic": {
-      "title": "Mimic to app",
-      "description": "Changes the app's name and icon"
+      "title": "Disguise as app",
+      "description": "Changes the app's name and icon",
+      "weather": "Fast Weather",
+      "camera": "Easy Cam",
+      "glitch": "Glitch VPN"
     },
     "updates": {
       "title": "Download updates",

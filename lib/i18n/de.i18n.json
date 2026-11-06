@@ -520,9 +520,9 @@
         "browse": "Durchsuchen…",
         "ruleType": "Regeltyp",
         "movesHere": {
-          "bypass": "In „Am VPN vorbei“, wird hierher verschoben",
-          "through": "In „Über das VPN“, wird hierher verschoben",
-          "block": "In „Blockieren“, wird hierher verschoben"
+          "bypass": "Wird aus „Am VPN vorbei“ verschoben",
+          "through": "Wird aus „Über das VPN“ verschoben",
+          "block": "Wird aus „Blockieren“ verschoben"
         },
         "country": {
           "de": "Deutschland",
@@ -569,7 +569,7 @@
     },
     "tlsFingerprint": {
       "title": "TLS-Fingerabdruck",
-      "description": "Ersetzt den, den jeder Server festlegt",
+      "description": "Ersetzt den Fingerabdruck des Servers",
       "fromServer": "Vom Server"
     },
     "comingSoon": "Noch nicht verfügbar",
@@ -591,7 +591,10 @@
     },
     "mimic": {
       "title": "Als App tarnen",
-      "description": "Ändert Namen und Symbol der App"
+      "description": "Ändert Namen und Symbol der App",
+      "weather": "Fast Weather",
+      "camera": "Easy Cam",
+      "glitch": "Glitch VPN"
     },
     "updates": {
       "title": "Updates herunterladen",

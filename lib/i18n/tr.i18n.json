@@ -514,9 +514,9 @@
         "browse": "Gözat…",
         "ruleType": "Kural türü",
         "movesHere": {
-          "bypass": "VPN dışında listesinde var, buraya taşınır",
-          "through": "VPN üzerinden listesinde var, buraya taşınır",
-          "block": "Engelle listesinde var, buraya taşınır"
+          "bypass": "VPN dışında listesinden taşınır",
+          "through": "VPN üzerinden listesinden taşınır",
+          "block": "Engelle listesinden taşınır"
         },
         "country": {
           "de": "Almanya",
@@ -563,7 +563,7 @@
     },
     "tlsFingerprint": {
       "title": "TLS parmak izi",
-      "description": "Her sunucunun belirlediğini değiştirir",
+      "description": "Sunucunun parmak izini değiştirir",
       "fromServer": "Sunucudan"
     },
     "comingSoon": "Henüz kullanılamıyor",
@@ -585,7 +585,10 @@
     },
     "mimic": {
       "title": "Uygulama olarak gizle",
-      "description": "Uygulamanın adını ve simgesini değiştirir"
+      "description": "Uygulamanın adını ve simgesini değiştirir",
+      "weather": "Fast Weather",
+      "camera": "Easy Cam",
+      "glitch": "Glitch VPN"
     },
     "updates": {
       "title": "Güncellemeleri indir",

@@ -583,7 +583,7 @@
     },
     "disableUdp": {
       "title": "Отключить UDP",
-      "warning": "Ломает QUIC, DoH и WebRTC"
+      "warning": "Нарушает работу QUIC, DoH и WebRTC"
     },
     "tlsFingerprint": {
       "title": "TLS-отпечаток",
@@ -609,7 +609,10 @@
     },
     "mimic": {
       "title": "Маскировка под приложение",
-      "description": "Меняет название и значок приложения"
+      "description": "Меняет название и значок приложения",
+      "weather": "Fast Weather",
+      "camera": "Easy Cam",
+      "glitch": "Glitch VPN"
     },
     "updates": {
       "title": "Загрузка обновлений",

@@ -1551,8 +1551,8 @@ class Translations$settings$tlsFingerprint$en {
 	/// en: 'TLS fingerprint'
 	String get title => 'TLS fingerprint';
 
-	/// en: 'Replaces the one each server sets'
-	String get description => 'Replaces the one each server sets';
+	/// en: 'Overrides the server fingerprint'
+	String get description => 'Overrides the server fingerprint';
 
 	/// en: 'From the server'
 	String get fromServer => 'From the server';
@@ -1620,11 +1620,20 @@ class Translations$settings$mimic$en {
 
 	// Translations
 
-	/// en: 'Mimic to app'
-	String get title => 'Mimic to app';
+	/// en: 'Disguise as app'
+	String get title => 'Disguise as app';
 
 	/// en: 'Changes the app's name and icon'
 	String get description => 'Changes the app\'s name and icon';
+
+	/// en: 'Fast Weather'
+	String get weather => 'Fast Weather';
+
+	/// en: 'Easy Cam'
+	String get camera => 'Easy Cam';
+
+	/// en: 'Glitch VPN'
+	String get glitch => 'Glitch VPN';
 }
 
 // Path: settings.updates
@@ -2512,14 +2521,14 @@ class Translations$settings$routing$wizard$movesHere$en {
 
 	// Translations
 
-	/// en: 'In Bypass VPN, moves here'
-	String get bypass => 'In Bypass VPN, moves here';
+	/// en: 'Moves from Bypass VPN'
+	String get bypass => 'Moves from Bypass VPN';
 
-	/// en: 'In Through VPN, moves here'
-	String get through => 'In Through VPN, moves here';
+	/// en: 'Moves from Through VPN'
+	String get through => 'Moves from Through VPN';
 
-	/// en: 'In Block, moves here'
-	String get block => 'In Block, moves here';
+	/// en: 'Moves from Block'
+	String get block => 'Moves from Block';
 }
 
 // Path: settings.routing.wizard.country
@@ -2945,9 +2954,9 @@ extension on Translations {
 			'settings.routing.wizard.addCount' => ({required Object count}) => 'Add ${count}',
 			'settings.routing.wizard.browse' => 'Browse…',
 			'settings.routing.wizard.ruleType' => 'Rule type',
-			'settings.routing.wizard.movesHere.bypass' => 'In Bypass VPN, moves here',
-			'settings.routing.wizard.movesHere.through' => 'In Through VPN, moves here',
-			'settings.routing.wizard.movesHere.block' => 'In Block, moves here',
+			'settings.routing.wizard.movesHere.bypass' => 'Moves from Bypass VPN',
+			'settings.routing.wizard.movesHere.through' => 'Moves from Through VPN',
+			'settings.routing.wizard.movesHere.block' => 'Moves from Block',
 			'settings.routing.wizard.country.de' => 'Germany',
 			'settings.routing.wizard.country.ru' => 'Russia',
 			'settings.routing.wizard.country.cn' => 'China',
@@ -2978,7 +2987,7 @@ extension on Translations {
 			'settings.disableUdp.title' => 'Disable UDP',
 			'settings.disableUdp.warning' => 'Breaks QUIC, DoH and WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
-			'settings.tlsFingerprint.description' => 'Replaces the one each server sets',
+			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
@@ -2991,8 +3000,11 @@ extension on Translations {
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',
-			'settings.mimic.title' => 'Mimic to app',
+			'settings.mimic.title' => 'Disguise as app',
 			'settings.mimic.description' => 'Changes the app\'s name and icon',
+			'settings.mimic.weather' => 'Fast Weather',
+			'settings.mimic.camera' => 'Easy Cam',
+			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.updates.title' => 'Download updates',
 			'settings.updates.description' => 'Subscriptions and geo files',
 			'settings.updates.direct' => 'Directly',

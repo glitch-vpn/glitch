@@ -99,7 +99,7 @@ void main() {
     ) async {
       final repository = await open(tester);
 
-      expect(find.text('In Through VPN, moves here'), findsOneWidget);
+      expect(find.text('Moves from Through VPN'), findsOneWidget);
 
       await tester.tap(find.text('Telegram'));
       await tester.pumpAndSettle();

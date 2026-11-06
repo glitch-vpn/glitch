@@ -996,6 +996,9 @@ class _Translations$settings$mimic$zh extends Translations$settings$mimic$en {
 	// Translations
 	@override String get title => '伪装成其他应用';
 	@override String get description => '更改应用名称和图标';
+	@override String get weather => 'Fast Weather';
+	@override String get camera => 'Easy Cam';
+	@override String get glitch => 'Glitch VPN';
 }
 
 // Path: settings.updates
@@ -1535,9 +1538,9 @@ class _Translations$settings$routing$wizard$movesHere$zh extends Translations$se
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get bypass => '已在“绕过 VPN”中，将移到此处';
-	@override String get through => '已在“通过 VPN”中，将移到此处';
-	@override String get block => '已在“拦截”中，将移到此处';
+	@override String get bypass => '将从“绕过 VPN”移入';
+	@override String get through => '将从“通过 VPN”移入';
+	@override String get block => '将从“拦截”移入';
 }
 
 // Path: settings.routing.wizard.country
@@ -1933,9 +1936,9 @@ extension on TranslationsZh {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '添加 ${count} 项',
 			'settings.routing.wizard.browse' => '浏览…',
 			'settings.routing.wizard.ruleType' => '规则类型',
-			'settings.routing.wizard.movesHere.bypass' => '已在“绕过 VPN”中，将移到此处',
-			'settings.routing.wizard.movesHere.through' => '已在“通过 VPN”中，将移到此处',
-			'settings.routing.wizard.movesHere.block' => '已在“拦截”中，将移到此处',
+			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
+			'settings.routing.wizard.movesHere.through' => '将从“通过 VPN”移入',
+			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
 			'settings.routing.wizard.country.de' => '德国',
 			'settings.routing.wizard.country.ru' => '俄罗斯',
 			'settings.routing.wizard.country.cn' => '中国',
@@ -1981,6 +1984,9 @@ extension on TranslationsZh {
 			'settings.engine.unavailable' => '此版本未包含',
 			'settings.mimic.title' => '伪装成其他应用',
 			'settings.mimic.description' => '更改应用名称和图标',
+			'settings.mimic.weather' => 'Fast Weather',
+			'settings.mimic.camera' => 'Easy Cam',
+			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.updates.title' => '下载更新',
 			'settings.updates.description' => '订阅和 geo 文件',
 			'settings.updates.direct' => '直连',

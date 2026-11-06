@@ -514,9 +514,9 @@
         "browse": "浏览…",
         "ruleType": "规则类型",
         "movesHere": {
-          "bypass": "已在“绕过 VPN”中，将移到此处",
-          "through": "已在“通过 VPN”中，将移到此处",
-          "block": "已在“拦截”中，将移到此处"
+          "bypass": "将从“绕过 VPN”移入",
+          "through": "将从“通过 VPN”移入",
+          "block": "将从“拦截”移入"
         },
         "country": {
           "de": "德国",
@@ -585,7 +585,10 @@
     },
     "mimic": {
       "title": "伪装成其他应用",
-      "description": "更改应用名称和图标"
+      "description": "更改应用名称和图标",
+      "weather": "Fast Weather",
+      "camera": "Easy Cam",
+      "glitch": "Glitch VPN"
     },
     "updates": {
       "title": "下载更新",

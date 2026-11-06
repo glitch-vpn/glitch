@@ -520,9 +520,9 @@
         "browse": "Examinar…",
         "ruleType": "Tipo de regla",
         "movesHere": {
-          "bypass": "Está en «Omite la VPN», se moverá aquí",
-          "through": "Está en «Por la VPN», se moverá aquí",
-          "block": "Está en «Bloquear», se moverá aquí"
+          "bypass": "Se moverá desde «Omite la VPN»",
+          "through": "Se moverá desde «Por la VPN»",
+          "block": "Se moverá desde «Bloquear»"
         },
         "country": {
           "de": "Alemania",
@@ -569,7 +569,7 @@
     },
     "tlsFingerprint": {
       "title": "Huella TLS",
-      "description": "Sustituye la que fija cada servidor",
+      "description": "Sustituye la huella del servidor",
       "fromServer": "Del servidor"
     },
     "comingSoon": "Aún no disponible",
@@ -591,7 +591,10 @@
     },
     "mimic": {
       "title": "Disfrazar como app",
-      "description": "Cambia el nombre y el icono de la app"
+      "description": "Cambia el nombre y el icono de la app",
+      "weather": "Fast Weather",
+      "camera": "Easy Cam",
+      "glitch": "Glitch VPN"
     },
     "updates": {
       "title": "Descargar actualizaciones",

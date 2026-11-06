@@ -947,7 +947,7 @@ class _Translations$settings$tlsFingerprint$tr extends Translations$settings$tls
 
 	// Translations
 	@override String get title => 'TLS parmak izi';
-	@override String get description => 'Her sunucunun belirlediğini değiştirir';
+	@override String get description => 'Sunucunun parmak izini değiştirir';
 	@override String get fromServer => 'Sunucudan';
 }
 
@@ -996,6 +996,9 @@ class _Translations$settings$mimic$tr extends Translations$settings$mimic$en {
 	// Translations
 	@override String get title => 'Uygulama olarak gizle';
 	@override String get description => 'Uygulamanın adını ve simgesini değiştirir';
+	@override String get weather => 'Fast Weather';
+	@override String get camera => 'Easy Cam';
+	@override String get glitch => 'Glitch VPN';
 }
 
 // Path: settings.updates
@@ -1535,9 +1538,9 @@ class _Translations$settings$routing$wizard$movesHere$tr extends Translations$se
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get bypass => 'VPN dışında listesinde var, buraya taşınır';
-	@override String get through => 'VPN üzerinden listesinde var, buraya taşınır';
-	@override String get block => 'Engelle listesinde var, buraya taşınır';
+	@override String get bypass => 'VPN dışında listesinden taşınır';
+	@override String get through => 'VPN üzerinden listesinden taşınır';
+	@override String get block => 'Engelle listesinden taşınır';
 }
 
 // Path: settings.routing.wizard.country
@@ -1933,9 +1936,9 @@ extension on TranslationsTr {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} ekle',
 			'settings.routing.wizard.browse' => 'Gözat…',
 			'settings.routing.wizard.ruleType' => 'Kural türü',
-			'settings.routing.wizard.movesHere.bypass' => 'VPN dışında listesinde var, buraya taşınır',
-			'settings.routing.wizard.movesHere.through' => 'VPN üzerinden listesinde var, buraya taşınır',
-			'settings.routing.wizard.movesHere.block' => 'Engelle listesinde var, buraya taşınır',
+			'settings.routing.wizard.movesHere.bypass' => 'VPN dışında listesinden taşınır',
+			'settings.routing.wizard.movesHere.through' => 'VPN üzerinden listesinden taşınır',
+			'settings.routing.wizard.movesHere.block' => 'Engelle listesinden taşınır',
 			'settings.routing.wizard.country.de' => 'Almanya',
 			'settings.routing.wizard.country.ru' => 'Rusya',
 			'settings.routing.wizard.country.cn' => 'Çin',
@@ -1966,7 +1969,7 @@ extension on TranslationsTr {
 			'settings.disableUdp.title' => 'UDP\'yi devre dışı bırak',
 			'settings.disableUdp.warning' => 'QUIC, DoH ve WebRTC\'yi bozar',
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
-			'settings.tlsFingerprint.description' => 'Her sunucunun belirlediğini değiştirir',
+			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
@@ -1981,6 +1984,9 @@ extension on TranslationsTr {
 			'settings.engine.unavailable' => 'Bu derlemede yok',
 			'settings.mimic.title' => 'Uygulama olarak gizle',
 			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
+			'settings.mimic.weather' => 'Fast Weather',
+			'settings.mimic.camera' => 'Easy Cam',
+			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.updates.title' => 'Güncellemeleri indir',
 			'settings.updates.description' => 'Abonelikler ve geo dosyaları',
 			'settings.updates.direct' => 'Doğrudan',

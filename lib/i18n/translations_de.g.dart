@@ -953,7 +953,7 @@ class _Translations$settings$tlsFingerprint$de extends Translations$settings$tls
 
 	// Translations
 	@override String get title => 'TLS-Fingerabdruck';
-	@override String get description => 'Ersetzt den, den jeder Server festlegt';
+	@override String get description => 'Ersetzt den Fingerabdruck des Servers';
 	@override String get fromServer => 'Vom Server';
 }
 
@@ -1002,6 +1002,9 @@ class _Translations$settings$mimic$de extends Translations$settings$mimic$en {
 	// Translations
 	@override String get title => 'Als App tarnen';
 	@override String get description => 'Ändert Namen und Symbol der App';
+	@override String get weather => 'Fast Weather';
+	@override String get camera => 'Easy Cam';
+	@override String get glitch => 'Glitch VPN';
 }
 
 // Path: settings.updates
@@ -1543,9 +1546,9 @@ class _Translations$settings$routing$wizard$movesHere$de extends Translations$se
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get bypass => 'In „Am VPN vorbei“, wird hierher verschoben';
-	@override String get through => 'In „Über das VPN“, wird hierher verschoben';
-	@override String get block => 'In „Blockieren“, wird hierher verschoben';
+	@override String get bypass => 'Wird aus „Am VPN vorbei“ verschoben';
+	@override String get through => 'Wird aus „Über das VPN“ verschoben';
+	@override String get block => 'Wird aus „Blockieren“ verschoben';
 }
 
 // Path: settings.routing.wizard.country
@@ -1941,9 +1944,9 @@ extension on TranslationsDe {
 			'settings.routing.wizard.addCount' => ({required Object count}) => '${count} hinzufügen',
 			'settings.routing.wizard.browse' => 'Durchsuchen…',
 			'settings.routing.wizard.ruleType' => 'Regeltyp',
-			'settings.routing.wizard.movesHere.bypass' => 'In „Am VPN vorbei“, wird hierher verschoben',
-			'settings.routing.wizard.movesHere.through' => 'In „Über das VPN“, wird hierher verschoben',
-			'settings.routing.wizard.movesHere.block' => 'In „Blockieren“, wird hierher verschoben',
+			'settings.routing.wizard.movesHere.bypass' => 'Wird aus „Am VPN vorbei“ verschoben',
+			'settings.routing.wizard.movesHere.through' => 'Wird aus „Über das VPN“ verschoben',
+			'settings.routing.wizard.movesHere.block' => 'Wird aus „Blockieren“ verschoben',
 			'settings.routing.wizard.country.de' => 'Deutschland',
 			'settings.routing.wizard.country.ru' => 'Russland',
 			'settings.routing.wizard.country.cn' => 'China',
@@ -1974,7 +1977,7 @@ extension on TranslationsDe {
 			'settings.disableUdp.title' => 'UDP deaktivieren',
 			'settings.disableUdp.warning' => 'Bricht QUIC, DoH und WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
-			'settings.tlsFingerprint.description' => 'Ersetzt den, den jeder Server festlegt',
+			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',
@@ -1989,6 +1992,9 @@ extension on TranslationsDe {
 			'settings.engine.unavailable' => 'Nicht in diesem Build',
 			'settings.mimic.title' => 'Als App tarnen',
 			'settings.mimic.description' => 'Ändert Namen und Symbol der App',
+			'settings.mimic.weather' => 'Fast Weather',
+			'settings.mimic.camera' => 'Easy Cam',
+			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.updates.title' => 'Updates herunterladen',
 			'settings.updates.description' => 'Abonnements und Geo-Dateien',
 			'settings.updates.direct' => 'Direkt',
