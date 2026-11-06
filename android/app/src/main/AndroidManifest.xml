@@ -55,6 +55,8 @@
             </intent-filter>
         </activity>
 
+        <!-- Each alias names NormalTheme itself: FlutterActivity reads it from the component the activity
+             was started as, and without it the launch background's 24 dp inset pads the whole window. -->
         <activity-alias
             android:name="${applicationId}.launcher.Glitch"
             android:targetActivity=".MainActivity"
@@ -62,6 +64,10 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="Glitch VPN">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -75,6 +81,10 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_weather"
             android:label="Fast Weather">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -88,6 +98,10 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_camera"
             android:label="Easy Cam">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

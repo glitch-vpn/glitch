@@ -46,7 +46,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `LauncherDisguise` channel (`app.glitch.vpn/launcher`) answers `getIdentity` and `setIdentity` with
   `glitch`, `weather` or `camera`. It enables the replacement before disabling other aliases, persists
   the choice in private preferences, and reconciles an interrupted switch on read. The Dart bridge
-  is `lib/app/launcher_disguise.dart`; unsupported platforms never invoke the channel. Launcher artwork
+  is `lib/app/launcher_disguise.dart`; unsupported platforms never invoke the channel. Each alias
+  carries the `io.flutter.embedding.android.NormalTheme` `<meta-data>` of `MainActivity`:
+  `FlutterActivity` leaves `LaunchTheme` for it by reading the component the activity was started as,
+  and an alias has none of its own. Without it the activity stays on `LaunchTheme`, whose
+  `launch_background` insets the logo 24 dp on every side and the window's padding follows, so the app
+  draws 24 dp inside the screen on every edge. Launcher artwork
   comes from `design/assets/images/mimic/`: five legacy densities and adaptive foregrounds on matching
   solid backgrounds, with the source's 32 canvas centred in 72 of the 108 dp adaptive canvas.
 - An exported component, the disconnect action and the headless entry point are never triggerable
