@@ -9,11 +9,19 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 void main() {
   const icons = AppIcons();
 
-  test('no glyph is reused for two different meanings', () {
+  test('only the approved disguise and masked-address roles share a glyph', () {
     expect(
-      icons.all.map((i) => i.codePoint).toSet(),
-      hasLength(icons.all.length),
+      icons.all
+          .where((icon) => icon != icons.disguise)
+          .map((icon) => icon.codePoint)
+          .toSet(),
+      hasLength(icons.all.length - 2),
     );
+  });
+
+  test('disguise uses the existing visibility-off glyph', () {
+    expect(icons.disguise, GlitchIcons.visibilityOff);
+    expect(icons.disguise, icons.addressMasked);
   });
 
   test('every glyph comes from the project font', () {

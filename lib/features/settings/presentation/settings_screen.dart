@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/launcher_identity.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -16,7 +17,15 @@ import 'phone_settings.dart';
 /// Settings: K13's tabs and columns on the desktop shells, its home of F19
 /// blocks on the phone.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({
+    this.readLauncherIdentity,
+    this.selectLauncherIdentity,
+    super.key,
+  });
+
+  final Future<LauncherIdentity> Function()? readLauncherIdentity;
+  final Future<LauncherIdentity> Function(LauncherIdentity)?
+  selectLauncherIdentity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +40,11 @@ class SettingsScreen extends ConsumerWidget {
       ),
       AsyncValue(:final value?) =>
         context.shellMode == ShellMode.mobile
-            ? PhoneSettings(preferences: value)
+            ? PhoneSettings(
+              preferences: value,
+              readLauncherIdentity: readLauncherIdentity,
+              selectLauncherIdentity: selectLauncherIdentity,
+            )
             : DesktopSettings(preferences: value),
       _ => const Center(child: GlitchLoader()),
     };

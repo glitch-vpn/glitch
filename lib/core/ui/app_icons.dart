@@ -84,6 +84,7 @@ class AppIcons {
   IconData get dragHandle => GlitchIcons.dragIndicator;
 
   IconData get language => GlitchIcons.language;
+  IconData get disguise => GlitchIcons.visibilityOff;
   IconData get interfaceScale => GlitchIcons.designServices;
   IconData get mode => GlitchIcons.tune;
   IconData get engine => GlitchIcons.build;
@@ -147,6 +148,7 @@ class AppIcons {
     dragHandle,
     language,
     interfaceScale,
+    disguise,
     mode,
     engine,
     shareHwid,

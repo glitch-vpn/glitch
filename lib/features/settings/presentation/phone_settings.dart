@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../app/shell/bottom_bar.dart';
+import '../../../core/launcher_identity.dart';
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -26,15 +27,24 @@ import '../application/announcement_switches.dart';
 import 'announcement_switches_section.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
+import 'settings_mimic.dart';
 import 'updates_panel.dart';
 
 /// K13's phone half: the settings home, one scrolling page whose sections are
 /// each one F19 block, and Routing as a screen of its own with a ← header. The
 /// bottom navigation stays under both.
 class PhoneSettings extends StatefulWidget {
-  const PhoneSettings({required this.preferences, super.key});
+  const PhoneSettings({
+    required this.preferences,
+    this.readLauncherIdentity,
+    this.selectLauncherIdentity,
+    super.key,
+  });
 
   final AppPreferences preferences;
+  final Future<LauncherIdentity> Function()? readLauncherIdentity;
+  final Future<LauncherIdentity> Function(LauncherIdentity)?
+  selectLauncherIdentity;
 
   @override
   State<PhoneSettings> createState() => _PhoneSettingsState();
@@ -57,6 +67,8 @@ class _PhoneSettingsState extends State<PhoneSettings> {
               ? _RoutingScreen(onBack: () => _setRoutingOpen(false))
               : _Home(
                 preferences: widget.preferences,
+                readLauncherIdentity: widget.readLauncherIdentity,
+                selectLauncherIdentity: widget.selectLauncherIdentity,
                 onOpenRouting: () => _setRoutingOpen(true),
               ),
     );
@@ -88,10 +100,18 @@ class _PageScroll extends StatelessWidget {
 }
 
 class _Home extends ConsumerWidget {
-  const _Home({required this.preferences, required this.onOpenRouting});
+  const _Home({
+    required this.preferences,
+    required this.onOpenRouting,
+    this.readLauncherIdentity,
+    this.selectLauncherIdentity,
+  });
 
   final AppPreferences preferences;
   final VoidCallback onOpenRouting;
+  final Future<LauncherIdentity> Function()? readLauncherIdentity;
+  final Future<LauncherIdentity> Function(LauncherIdentity)?
+  selectLauncherIdentity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -165,6 +185,12 @@ class _Home extends ConsumerWidget {
                     label: labels.scale.title,
                     child: ScaleSlider(scale: preferences.interfaceScale),
                   ),
+                  if (readLauncherIdentity != null &&
+                      selectLauncherIdentity != null)
+                    SettingsMimic(
+                      readIdentity: readLauncherIdentity!,
+                      selectIdentity: selectLauncherIdentity!,
+                    ),
                 ],
               ),
             ],

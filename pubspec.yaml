@@ -67,6 +67,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/sq-flags/
+    - assets/images/mimic/
     - windows/runner/resources/app_icon.ico
 
   fonts:

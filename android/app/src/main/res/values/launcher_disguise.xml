@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_disguise_background">#212121</color>
+    <color name="ic_launcher_weather_disguise_background">#009CFE</color>
+    <color name="ic_launcher_camera_disguise_background">#464E5F</color>
+</resources>

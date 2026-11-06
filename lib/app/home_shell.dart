@@ -21,6 +21,7 @@ import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
+import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/shell_controller.dart';
@@ -34,6 +35,7 @@ class HomeShell extends ConsumerWidget {
     final shell = ref.watch(shellControllerProvider);
     final controller = ref.read(shellControllerProvider.notifier);
     final desktop = context.shellMode.isDesktop;
+    const disguise = LauncherDisguise();
 
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
@@ -81,7 +83,10 @@ class HomeShell extends ConsumerWidget {
         onClose: desktop ? closeWindow : null,
         body: switch (destination) {
           ShellDestination.home => const HomeScreen(),
-          ShellDestination.settings => const SettingsScreen(),
+          ShellDestination.settings => SettingsScreen(
+            readLauncherIdentity: disguise.supported ? disguise.read : null,
+            selectLauncherIdentity: disguise.supported ? disguise.select : null,
+          ),
           ShellDestination.info => _DestinationBody(destination: destination),
         },
       ),
