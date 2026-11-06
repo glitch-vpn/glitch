@@ -90,7 +90,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0379](backlog/B-0379-kill-switch-setting-on-the-phone.md) `design` `app-ui` `platform` `copy` A user finds the kill switch in the app on the phone
 - [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
-- [B-0377](backlog/B-0377-launcher-alias-insets-the-app.md) `platform` Opened from a disguise's launcher entry, the app is narrower than the screen on MIUI
 - [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
 - [B-0375](backlog/B-0375-own-servers-have-no-ping.md) `design` `app-ui` `vpn` «My own servers» show no ping, and nothing measures one
 - [B-0374](backlog/B-0374-toast-action-below-text-and-height-cap.md) `design` `app-ui` A toast's action stands beside the close button, and its text is cut to one line
@@ -136,6 +135,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
 
 ## Done
+
+- [B-0377](backlog/B-0377-launcher-alias-insets-the-app.md) `platform` Opened from a disguise's launcher entry, the app is inset 24 dp on every edge — 58d515ee
 
 - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
 
