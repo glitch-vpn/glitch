@@ -121,8 +121,11 @@ An empty pool (a provider with no server yet, no own server) leaves the failure 
 
 ## Progress, 2026-11-06
 
-Done and uncommitted, by the coordinating session (the two repositories' own rules say never commit unless
-asked, and the chain from a core tag to a pin bump waits on the person's word):
+Released, by the coordinating session, on the person's word: libglitchcore `v0.2.15` (CI green on five jobs,
+release built), glitch_vpn_core_plugin `v0.2.16` (CI green, bindings regenerated from the released header
+and identical to the local ones), and this app's pin on `v0.2.16` (`9dd5cafd`), walked on d3c7fce1: a debug
+build over the last kept the configs, the server sheet pinged the provider at 25 ms, a connect through Auto
+reached `tun0` and disconnecting removed it.
 
 - **libglitchcore**: `internal/linkrelay` (the SOCKS5 listener and the registry), `pinger.NewDialer` over one
   `dialFor` that `Measure` shares, `xrayconfig.BuildConfigResolvingAtDial`, the exports `OpenLinkRelay` and
@@ -139,9 +142,8 @@ asked, and the chain from a core tag to a pin bump waits on the person's word):
   relay opens, carries a GET through a SOCKS server on xray, refuses a wrong login, closes, ignores a second
   close; the example app itself was not run (it relaunches elevated).
 - Reviewed by separate agents in each repository against that repository's own reviewer roles; their
-  findings are fixed except what only a release can fix: the plugin still pins core v0.2.14, which has
-  neither export, so `openLinkRelay` answers `LINK_RELAY_NOT_IN_BUILD` and CI's bindings check fails until
-  the core is tagged and `libglitchcore_version` and `libglitchcore_sha256` move together.
+  findings are fixed. The core's commits are `7aee1ad`, `0838141` and `5a1fd41`, the plugin's `77a8001`,
+  `a1be12c` and `9a8ec9a`.
 
 Not started: the app (the stored choice and schema step v30, the route, the resets, Simple mode's fallback,
 the row and the server picker), which builds against the plugin ref this chain produces. Not walked:
