@@ -118,7 +118,12 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          size: shell.value == ShellMode.mobile ? const Size(390, 1700) : null,
+          // Include the complete rule input below the expanded geo files.
+          size: switch (shell.value) {
+            ShellMode.mobile => const Size(390, 1700),
+            ShellMode.desktopSimple => Size(shell.value.frame.width, 900),
+            ShellMode.desktopAdvanced => null,
+          },
         );
         await tapText(tester, 'Work');
         await tapText(tester, labels.geo.title);

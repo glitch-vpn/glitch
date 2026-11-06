@@ -1409,20 +1409,29 @@ const KEY_HINTS = [
   ['Enter', 'Add'],
 ];
 
-// The always-open input row under the table, with no frame of its own — the field's ring is its one cue:
-// one F2 field in code that reads the core's prefixes spans the row, with its message line; under it the
-// parsed type as a chip and the outbound selector at 32, 8 apart; Enter adds. The keycaps follow under the
-// row. `edit` is the same row put in place of a rule by its pencil: × and ✓ at the end of the chip's line,
-// no keycaps. With «server» picked (`outcome` route) the rule's target (RouteTarget) takes the rest of the
-// chip's line, `target` its choice; key 4 picks «server» and opens the picker.
+// K16 and K21: F1 primary for the selected type, secondary for the others, wrapping with an 8 gap.
+function RuleTypeChoices({ selected = 'domain', types = ['domain', 'full', 'keyword', 'regexp', 'geosite', 'geoip', 'ip/cidr', 'process'] }) {
+  return (
+    <div role="group" aria-label="Type" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0 }}>
+      {types.map(type => {
+        const Button = type === selected ? BtnPrimary : BtnSecondary;
+        return <Button key={type} label={type} />;
+      })}
+    </div>
+  );
+}
+
+// The always-open desktop input: Type choices, the F2 code field and its message, then Action.
+// Prefixes still select the type; choosing a type keeps the value. Enter adds; edit ends with actions.
 function RuleInputRow({ value = '', outcome = 'proxy', target = null, state = 'focused', message, edit = false }) {
-  const kind = value ? parsedKind(value) : null;
+  const kind = value ? parsedKind(value) : 'domain';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        <span style={SET_LABEL}>Type</span>
+        <RuleTypeChoices selected={kind} />
         <Field type="config" state={state} value={value} message={message} placeholder="Add rule" />
         <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          {kind && <KindChip kind={kind} />}
           <OutboundSelector options={outcomesFor(kind)} selected={outcome} height={32} />
           {outcome === 'route' ? <RouteTarget target={target} style={{ flex: 1 }} /> : <span style={{ flex: 1 }} />}
           {edit && <RenameActions />}
@@ -1839,7 +1848,7 @@ XP.specs.K16 = () => (
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
             'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
             'Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет по ширине строки, не обрезается.',
-            'Строка ввода всегда открыта и без своей рамки — кольцо поля и есть её признак: поле F2 в code во всю ширину строки со своей строкой сообщения (ошибка разбора — в ней), под полем чип типа и выход 32 (с «server» — и цель); Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add — под строкой. Правка правила — та же строка на его месте, × и ✓ в конце строки чипа.',
+            'Строка ввода всегда открыта без своей рамки: сначала Type — кнопки F1 с одним выбором и переносом по краю колонки, затем поле Value F2 в code со строкой сообщения, затем выход 32 (с «server» — и цель); Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add — под строкой. Правка правила — та же форма на его месте, × и ✓ в конце строки выхода.',
             'Text — редактор с номерами строк, строка переносится на границе токена, ошибка с меткой и сообщением на всю ширину колонки текста, не обрезается; Save неактивна рядом с Cancel.',
           ],
         },
@@ -1935,6 +1944,7 @@ Object.assign(window, {
   RulesTable,
   KindChip,
   RuleInputRow,
+  RuleTypeChoices,
   RulesToolbar,
   ViewToggle,
   RulesTextEditor,

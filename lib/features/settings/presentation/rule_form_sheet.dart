@@ -13,7 +13,6 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
-import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
@@ -28,6 +27,7 @@ import 'route_target_line.dart';
 import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_labels.dart';
+import 'rule_type_choices.dart';
 
 /// K21's «Add rule» and «Edit rule»: the phone adds and edits a rule in a sheet
 /// of its own, the rule's fields as a form — Type, Value, Action. [rule] null
@@ -125,13 +125,11 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
       children: [
         section(
           labels.form.type,
-          GlitchSelect<RuleKind>(
-            value: draft.kind,
-            options: [
-              for (final kind in kinds)
-                (value: kind, label: ruleKindLabel(context.t, kind)),
-            ],
-            onChanged: (kind) {
+          RuleTypeChoices(
+            selected: draft.kind,
+            kinds: kinds,
+            onSelected: (kind) {
+              if (kind == draft.kind) return;
               _update((current) {
                 var next = current.copyWith(kind: kind);
                 if (next.picksEntity) next = next.copyWith(value: '');

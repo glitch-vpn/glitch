@@ -69,6 +69,83 @@ void main() {
     ]);
   });
 
+  testWidgets('changing type keeps text and uses the selected matcher', (
+    tester,
+  ) async {
+    await pumpPhone(tester);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.regexp));
+    await pumpFrames(tester);
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText).last)
+          .controller
+          .text,
+      'example.org',
+    );
+    await tester.tap(find.widgetWithText(GlitchButton, common.add));
+    await pumpFrames(tester);
+    expect(repository.added, [
+      (1, RuleKind.regexp, 'example.org', RuleOutcome.proxy),
+    ]);
+  });
+
+  testWidgets('an edit keeps its selected type and value when pressed again', (
+    tester,
+  ) async {
+    await pumpPhone(tester);
+    await tester.tap(find.text('.ru').first);
+    await pumpFrames(tester, frames: 12);
+    final selected = find.widgetWithText(GlitchButton, labels.ruleKind.domain);
+    expect(
+      tester.widget<GlitchButton>(selected).type,
+      GlitchButtonType.primary,
+    );
+    await tester.tap(selected);
+    await pumpFrames(tester);
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText).last)
+          .controller
+          .text,
+      '.ru',
+    );
+  });
+
+  testWidgets(
+    'desktop type selection keeps the value and submits its matcher',
+    (tester) async {
+      repository = recordingRuleRepository();
+      await pumpScreen(
+        tester,
+        framed(advancedRoutingPage()),
+        mode: ShellMode.desktopAdvanced,
+        overrides: advancedRoutingOverrides(repository: repository),
+        // The routing page has indefinite animations, so pump bounded frames.
+        settle: false,
+        // Riverpod needs tickers to deliver the routing providers' rebuilds.
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+      final field = find.byType(EditableText).last;
+      await tester.enterText(field, 'example.org');
+      await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.full));
+      await pumpFrames(tester);
+      expect(
+        tester.widget<EditableText>(field).controller.text,
+        'full:example.org',
+      );
+      await tester.tap(field);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await pumpFrames(tester);
+      expect(repository.added, [
+        (1, RuleKind.full, 'example.org', RuleOutcome.proxy),
+      ]);
+    },
+  );
+
   testWidgets('a value the core would refuse says why and cannot be added', (
     tester,
   ) async {

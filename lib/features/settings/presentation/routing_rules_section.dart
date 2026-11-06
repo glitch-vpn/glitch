@@ -34,6 +34,7 @@ import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
+import 'rule_type_choices.dart';
 
 enum _Filter { all, errors, unsupported }
 
@@ -787,8 +788,8 @@ class _KindChip extends StatelessWidget {
 }
 
 /// The desktop's input row, always open: one code field that reads the core's
-/// prefixes, with the parse error on its own message line, under it the kind it
-/// read and the outcome. Enter adds.
+/// prefixes, with the parse error on its own message line, wrapping type choices
+/// above it and the outcome below. Enter adds.
 class _RuleInputRow extends ConsumerStatefulWidget {
   const _RuleInputRow({
     required this.group,
@@ -810,6 +811,7 @@ class _RuleInputRow extends ConsumerStatefulWidget {
 class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   late final _controller = TextEditingController(text: _seed);
   late RuleOutcome _outcome = widget.editing?.outcome ?? RuleOutcome.proxy;
+  late RuleKind _kind = widget.editing?.kind ?? RuleKind.domain;
   late RouteTarget? _target =
       widget.group.rules
           .where((view) => view.rule.id == widget.editing?.id)
@@ -826,6 +828,28 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _selectKind(RuleKind kind) {
+    final typed = readTypedRule(_controller.text);
+    if (kind == (typed?.kind ?? _kind)) return;
+    final value = typed?.value ?? '';
+    _controller.text = '${kind.name}:$value';
+    _controller.selection = TextSelection.collapsed(
+      offset: _controller.text.length,
+    );
+    setState(() {
+      _kind = kind;
+      _normalizeOutcome(kind);
+    });
+  }
+
+  void _normalizeOutcome(RuleKind kind) {
+    if ((kind == RuleKind.app && _outcome == RuleOutcome.reject) ||
+        ((kind == RuleKind.app || kind == RuleKind.process) &&
+            _outcome == RuleOutcome.route)) {
+      _outcome = RuleOutcome.proxy;
+    }
   }
 
   Future<void> _add() async {
@@ -868,6 +892,7 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
     final tokens = context.tokens;
     final t = context.t;
     final typed = readTypedRule(_controller.text);
+    final kinds = ref.watch(offerableKindsProvider);
     final fault = typed?.fault;
     final reason = switch (fault) {
       MatcherFault.comma => t.settings.routing.invalid.comma,
@@ -884,20 +909,32 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacing2xs,
       children: [
+        Text(
+          t.settings.routing.form.type,
+          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
+        ),
+        RuleTypeChoices(
+          kinds: kinds,
+          selected: typed?.kind ?? _kind,
+          onSelected: _selectKind,
+        ),
         GlitchField(
           type: GlitchFieldType.config,
           controller: _controller,
           placeholder: t.settings.routing.entityHint,
           tone: reason == null ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: reason,
-          onChanged: (_) => setState(() {}),
+          onChanged:
+              (_) => setState(() {
+                final kind = readTypedRule(_controller.text)?.kind ?? _kind;
+                _kind = kind;
+                _normalizeOutcome(kind);
+              }),
           onSubmitted: (_) => _add(),
         ),
         Row(
           spacing: tokens.metrics.spacingXs,
           children: [
-            if (typed != null)
-              _KindChip(label: ruleKindLabel(t, typed.kind), selected: false),
             if (widget.editing != null) const Spacer(),
             GlitchOutboundSegmented<RuleOutcome>(
               height: 32,
