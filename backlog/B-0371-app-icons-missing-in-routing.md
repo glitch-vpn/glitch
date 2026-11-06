@@ -39,3 +39,7 @@ Phone, Settings › Routing in Standard: a group holding an app rule; then Add r
 Find out first whether `appsIcon` answers on the phone at all (a log in the debug build, one package),
 then whether the batch is the problem. The rules list needs the same icons by package, read once for
 the packages the rules name, as `installedAppLabels` is.
+
+Design first: the rules list draws a plain 24 circle today, and K18 draws the picker's 32 disc. Before the list
+is built to show an icon, the frames that hold the app row on the pages are read, and design draws the
+icon in the list (size, a fallback for an app with no icon) where they do not; the person approves it.

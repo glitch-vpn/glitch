@@ -24,12 +24,17 @@ Phone, Settings › INTERFACE › Disguise, tap a tile other than the active one
 
 - `SettingsMimic._select` calls `selectIdentity` at once (`settings_mimic.dart`).
 - `LauncherDisguise.kt` changes each alias with `DONT_KILL_APP`, so the code does not ask Android to
-  close the app. That it closes on d3c7fce1 is the person's report and was not reproduced here: the shell
-  cannot switch components and no tile was tapped.
+  close the app.
+- Seen on d3c7fce1, 2026-11-06, with Marionette tapping a tile of `app.glitch.vpn.debug` while the VPN
+  was not connected: the app's window left the screen at once (`mCurrentFocus` became MIUI's launcher),
+  and the process stayed (`pidof` returned the same id before and after). So the activity closes and the
+  process lives on. Not yet seen with the tunnel up.
 
 ## Notes
 
-Walk it first, with the VPN connected: whether the app's window closes, whether the process dies, and
-whether the tunnel survives (the service is a foreground service of the same process, so a kill would
-end it). The dialog's words must be true of what the walk shows. The two sentences are new copy in six
-locales through the `copywriter`; the pages draw dialogs as F13.
+Walk it once with the VPN connected, to see that the tunnel survives the switch: the service is a
+foreground service of the same process, and the process was not killed above. The dialog's words must
+be true of what that walk shows.
+
+Design draws the dialog first (an F13, the frame and its two buttons), the person approves it, then the
+`copywriter` writes the sentences in six locales, then the screen is built.

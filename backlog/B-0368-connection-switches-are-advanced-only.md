@@ -1,7 +1,7 @@
 # B-0368: Disable IPv6, Disable UDP, Share HWID and the balancer strategies belong to Advanced
 
 Domain: design, app-ui
-Kind: decision
+Kind: idea
 Weight: gets in the way
 Found: 2026-11-06, the person's walk of the phone build
 Related: B-0123, B-0020, B-0059, B-0323
@@ -16,7 +16,12 @@ and the phone, K14 the balancer strategies.
 ## What should happen
 
 The person's word: these four settings are Advanced's. Standard on the phone and on the desktop shows
-none of them. The pages change first (`docs/map/design.md`), then the screens.
+none of them. What a user set in Advanced stays as they set it when they return to Standard: the stored
+values stay in force while the rows are hidden, and nothing resets them. A balancer strategy chosen in
+Advanced therefore still decides how Auto picks in Standard.
+
+The pages change first (`docs/map/design.md`): design draws it, the person approves it, then the
+screens follow.
 
 ## How to see it
 
@@ -30,7 +35,6 @@ simple desktop shell: `desktop_settings.dart` was not read for this.
 
 ## Notes
 
-Two things the person has not said. A user who turned «Disable UDP» on and then returns to Standard
-keeps the setting in force while it is hidden: either it stays and the Standard screen says nothing,
-or it resets, or Standard keeps showing a switch that is on. And the balancer strategy decides how Auto
-picks, so Standard's Auto runs on the stored value or the default; the pages must say which.
+The existing gate for TLS fingerprint and Updates shows the pattern. Whether Standard says anything
+about a hidden setting that is on (a line, a mark) is design's to propose; the person's rule only says
+the value is kept.

@@ -1,6 +1,6 @@
 # B-0375: «My own servers» show no ping, and nothing measures one
 
-Domain: app-ui, vpn
+Domain: design, app-ui, vpn
 Kind: defect
 Weight: gets in the way
 Found: 2026-11-06, the person's walk of the phone build
@@ -34,3 +34,5 @@ Seen in the release build `app.glitch.vpn` and in the debug build on d3c7fce1 on
 Where it is measured is a product and design question: a control in the group's header, a measure when
 the group opens, or after the server is added. Related defects with ping, both about a pinned engine or
 the route of the probe, are B-0269 and a private card.
+
+Design first: where the measurement is started, and what an own group's header looks like, is drawn on the pages and approved before any screen changes.
