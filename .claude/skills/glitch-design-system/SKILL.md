@@ -922,6 +922,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 
 ### Drawer (F12)
 
+- **K30 app exception:** the notification centre uses the right drawer on every shell, including the
+  phone, bounded to the available viewport; see Flow U below.
 - **when:** everything a sheet does on the phone: reading, form, choice, steps. Destructive → dialog.
 - **window chrome** — top-bar 40, rail 56 and the bottom-status-bar stay outside the scrim; the drawer
   runs from the top-bar's bottom edge to the window's bottom (or the status bar), no 8 gap.
@@ -1115,7 +1117,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 | K29 | Share your own server — QR code, link with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
-| K30 | Notification centre — a provider's announcement in an F8 card, the 300-character budget, the empty centre, the providers' switches in Settings | `design/cross-platform/kit-notifications.jsx` | `ANNOUNCE_BUDGET`, `ANNOUNCEMENTS`, `ANNOUNCEMENT_SWITCHES`, `AnnouncementCard`, `NotificationCentre`, `NotificationsDrawer`, `NotificationsSheet`, `AnnouncementSwitches`, `PhoneAnnouncementSwitches` |
+| K30 | Notification centre — a provider's announcement in an F8 card, the 300-character budget, the empty centre, the providers' switches in Settings | `design/cross-platform/kit-notifications.jsx` | `ANNOUNCE_BUDGET`, `ANNOUNCEMENTS`, `ANNOUNCEMENT_SWITCHES`, `AnnouncementCard`, `NotificationCentre`, `NotificationsDrawer`, `AnnouncementSwitches`, `PhoneAnnouncementSwitches` |
 
 K16 exports, by the file's sections:
 
@@ -1146,7 +1148,7 @@ K16 exports, by the file's sections:
   `ServerPreviewContainer`, `RoutingGroupHeader`, `ProviderProfileState`, `AppliesToRow`,
   `DeleteGroupDialog`, `NewGroupForm`, `NewGroupFooter`, `NewGroup`, `AdvancedGroupHead`;
 - the rules table: `RulesCard`, `RulesToolbar`, `RulesTableHead`, `RuleRow`, `RulesTable`,
-  `KindChip`, `RuleInputRow`, `ViewToggle`, `RulesTextEditor`, `SAMPLE_RULES`, `INVALID_RULE`,
+  `KindChip`, `RuleInputRow`, `RuleTypeChoices`, `ViewToggle`, `RulesTextEditor`, `SAMPLE_RULES`, `INVALID_RULE`,
   `NP3_RULES`, `LONG_RULE`.
 
 Shared, with no card of their own:
@@ -2025,12 +2027,13 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   the note under it in `muted-fg`. The type chip — the parsed type as the field reads it — is 24, padding
   0 8, radius 8, code-s on `surface3` with no ring (on a selected row, which is `surface3` itself, it steps
   up to `border`); a keycap is 20, padding 0 6, radius 4, a `border` ring, code-s, its word in body-s
-  `muted-fg`. The input row is always open and has no frame of its own — the field's ring is its one cue:
-  the F2 field in code, which reads the core's prefixes, across the row with its own message line (the
-  parse error stands in it), under it the type chip and the outcome selector 32 (with «server», the
-  target too), 8 apart; Enter adds, and the keycaps 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add are
-  written under the row. Editing a rule is the same row put in its place by its pencil, × and ✓ at the end
-  of the chip's line, no keycaps. Text: an F2-boxed editor in code 14/20 with a 32 gutter of line numbers
+  `muted-fg`. The input row is always open and has no frame of its own. In the `RuleInputRow` specimen,
+  Type comes first: single-select wrapping F1 buttons, primary for the selected type, secondary for the
+  others, height 32 on desktop, gap 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, process).
+  Prefixes still select the type; choosing a type keeps the value. The F2 code field and its message
+  line follow, then the outcome selector 32 (with «server», the target too), 8 apart; Enter adds.
+  The keycaps 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add stand under the row. Editing uses the same
+  row, × and ✓ at the end of the outcome line, no keycaps. Text: an F2-boxed editor in code 14/20 with a 32 gutter of line numbers
   in `muted-fg`; a line wraps at its tokens; an erroneous line turns its number `danger` behind a 2px
   `danger` mark and carries its message under it in body-s `danger`, across the text column's width and
   never cut; Cancel and Save follow, Save disabled while any error stands. Text does not show rules that
@@ -2193,8 +2196,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   «2 selected» and the F1 secondary compact «Cancel» on one line, under it Direct, Proxy, Block, Delete,
   wrapping at the column's edge; Cancel or unchecking the last row leaves the selection and hides the
   checkboxes. Text is the desktop's editor. Adding and editing is the F6 sheet without ×: «Add rule» opens an
-  empty «Add rule», a tap on a rule opens «Edit rule» with its values. The form, 24 apart: Type — a dropdown
-  40 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process is not offered on Android),
+  empty «Add rule», a tap on a rule opens «Edit rule» with its values. The form, 24 apart: Type —
+  single-select wrapping F1 buttons, height 40, primary for the selected type, secondary for the others,
+  gap 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process is not offered on Android),
   Value — the F2 field in code with a message line (a parse error in `danger`), Action — the outbound 32
   (reject, direct, proxy, server; app has direct and proxy, process has no server); with server, 8 under the
   outbound, the target 40 across the column — a select box with the flag and the server's name, a group's
@@ -2223,14 +2227,14 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
 
 **Flow U — Notifications.** Frames in `design/cross-platform/screens-notifications.jsx`; the step rules are
 `design/cross-platform/flow-U.js`. A provider's text has one place — the notification centre: the bell in
-the window header and in the phone's header (K1) opens it over the home — the F12 drawer on desktop, the F6
-sheet without × on the phone. A card is the F8 inbox card with the provider's announcement (K30). The app has
+the window header and in the phone's header (K1) opens it over the home — the viewport-bounded F12 right
+drawer with × on every shell. A card is the F8 inbox card with the provider's announcement (K30). The app has
 no messages of its own; an announcement gives no OS notification, toast or banner. The providers' switches
 are in Settings: on desktop the General tab (NS1, NP1), on the phone the settings home (UM3).
 
 | prefix | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|
-| U | US1 announcements (the home with a selected server SS1 under the «Notifications» drawer, 536, the scrim over the body, the header outside it, the bell with a dot), US2 the longest announcement | UP1 the same drawer over the servers table (SP1); the limit and the empty centre as in simple | UM1 announcements (the home SM1 under the «Notifications» sheet without ×, by content up to 80 %, 675), UM2 the longest announcement, UM4 empty, UM3 the settings home started at the NOTIFICATIONS section |
+| U | US1 announcements (the home with a selected server SS1 under the «Notifications» drawer, 536, the scrim over the body, the header outside it, the bell with a dot), US2 the longest announcement | UP1 the same drawer over the servers table (SP1); the limit and the empty centre as in simple | UM1 announcements (the home SM1 under the «Notifications» right drawer with ×, 390×844, body 358 with side padding 16, scrolling as one body), UM2 the longest announcement, UM4 empty, UM3 the settings home started at the NOTIFICATIONS section |
 
 - **K1 bell:** `notifications` is an F1 ghost icon-btn in both headers and opens the notification centre (K30).
   With an unread announcement it carries the F8 bell's dot: 8, `accent-pink`, ringed 2 in the header's
@@ -2238,10 +2242,12 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   `MobileHeader`). The bell does not sway (F11) in the app: its window stays open for hours, and a looping
   motion in the header would pull the eye off the screen for as long. Under a dialog the bell is disabled
   with the header's other app buttons.
-- **K30 centre:** opened by the header's bell: on desktop the F12 drawer «Notifications» in both modes, on
-  the phone the F6 sheet without ×, by content up to 80 % (675). There are no other ways in. The body — F8
-  inbox cards one under another, 12 apart, newest first; a card takes the container's whole column: 358 in
-  the sheet, 504 in the drawer. Empty — one line «No notifications» (body `muted-fg`), no illustration; the
+- **K30 centre:** opened by the header's bell: the F12 right drawer «Notifications» with × on every shell,
+  filling the available area's height, width min(536, available width). In the 390×844 phone frames UM1, UM2 and UM4 it fills
+  the screen's width, including when empty; wider viewports retain the 536 maximum. System back and a tap on the available scrim
+  also close it. There are no other ways in. The body — F8 inbox cards one under another, 12 apart, newest
+  first; a card takes the container's whole column: 358 on a 390 phone, 504 on desktop, side padding 16;
+  the column narrows on smaller screens. Empty — one line «No notifications» (body `muted-fg`), no illustration; the
   bell has no dot. Unread — `surface2` fill, `border` ring and an `accent-pink` dot 8 in a 12 ring, as in
   F8: when the centre opens the dots pulse twice (F11: the ring scales 1 → 1.6 and fades .5 → .15 over 0.9s),
   then stand; with reduced motion there is no pulse. Read — `surface` and a `surface3` ring, the dot's slot
@@ -2262,13 +2268,10 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   replaces the text: a changed text is unread again and goes to the top, the same one stays as it was. ×
   removes the card until the next, different text. A deleted subscription takes its card away.
 - **K30 budget — 300 characters:** an announcement longer than 300 characters is cut when the subscription is
-  read. The measure — two cards at the limit whole in the phone's sheet at its 80 %: the sheet's body 591, a
-  card 104 plus 20 a line, so 9 lines a card. Cyrillic (the title budgets count it too) at 300 characters is
-  7 lines in the phone's 334 and 5 in the drawer's 480, Latin 7 and 5: a reserve for text that wraps worse
-  than the specimen. CJK is wider: 300 Chinese characters are 14 phone lines; that card (384) still stands
-  whole in the sheet, but the second under it goes past the edge and the centre scrolls — there is no scroll
-  inside a card here either. A provider's text is shown in its own language, so Russian stands beside
-  English.
+  read. The card wraps its text in full within the available width: Cyrillic and Latin at 300 characters
+  take 7 lines in the phone's 334 and 5 in desktop's 480. CJK is wider: 300 Chinese characters take 14 phone
+  lines. When the cards do not fit vertically, the drawer's whole body scrolls; cards never scroll
+  internally. A provider's text is shown in its own language, so Russian stands beside English.
 - **K30 switches in Settings:** the section «Notifications»: a row for each provider with a subscription — the
   provider's name and an F3 toggler, on by default; My own servers are not there, they have no announcements.
   No subscriptions, no section. Desktop: under General's rows, 24 below, an overline and 40 rows with no gap,

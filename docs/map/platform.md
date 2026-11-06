@@ -41,6 +41,14 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
   lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
   the answer reads metered while connected.
+- Launcher identities are the three aliases under `${applicationId}.launcher.*`, targeting the enabled
+  `MainActivity`; the activity keeps the deep-link filter and has no launcher filter. The native
+  `LauncherDisguise` channel (`app.glitch.vpn/launcher`) answers `getIdentity` and `setIdentity` with
+  `glitch`, `weather` or `camera`. It enables the replacement before disabling other aliases, persists
+  the choice in private preferences, and reconciles an interrupted switch on read. The Dart bridge
+  is `lib/app/launcher_disguise.dart`; unsupported platforms never invoke the channel. Launcher artwork
+  comes from `design/assets/images/mimic/`: five legacy densities and adaptive foregrounds on matching
+  solid backgrounds, with the source's 32 canvas centred in 72 of the 108 dp adaptive canvas.
 - An exported component, the disconnect action and the headless entry point are never triggerable
   by another app, and the foreground notification never shows a config.
 
@@ -111,6 +119,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 - `android/app/src/main/AndroidManifest.xml`, `android/app/src/main/kotlin/**/MainActivity.kt`,
   `android/app/src/main/res/`, `android/app/build.gradle.kts`, `android/*.gradle.kts`.
+- `lib/app/launcher_disguise.dart` and `android/app/src/main/kotlin/**/LauncherDisguise.kt` ? launcher identities.
 - `windows/runner/` — `main.cpp`, `flutter_window.cpp`, `win32_window.cpp`, `Runner.rc`;
   `windows/CMakeLists.txt`.
 - `lib/app/desktop_window.dart` — the window's frames, minimums and controls.

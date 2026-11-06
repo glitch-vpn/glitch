@@ -55,7 +55,7 @@ of the project. Compared with the project as it was downloaded:
   `size` is the artwork's longest side. A name the font lacks falls back to Material Symbols and
   is marked `data-missing`, a vector still to draw.
 - **Containers are one system.** The sheet (F6) is used in the extension popup and on the phone.
-  The drawer (F12, 536 wide) is used on the desktop app in both modes. The dialog (F13) is for
+  The drawer (F12, up to 536 wide) is used on the desktop app in both modes and for the notification centre on the phone. The dialog (F13) is for
   destructive actions only. Their motion is in F14. Scrims are a flat `--overlay` with no blur;
   in the light themes it dims, as in dark. Each card follows the same format: anatomy with
   callouts, constraints, and kinds with screen ids.
@@ -104,7 +104,7 @@ of the project. Compared with the project as it was downloaded:
   - `kit-support.jsx`: diagnostics for a provider's support — the provider and the check addresses, the
     run's server rows, the result with Save and Share (K26–K28).
   - `kit-notifications.jsx`: the notification centre — a provider's announcement as an F8 inbox card, the
-    centre in its drawer or sheet, the empty centre, and the providers' switches in Settings (K30).
+    centre in its right drawer on every shell, the empty centre, and the providers' switches in Settings (K30).
   - `screens-add-config.jsx`, `screens-add-config-more.jsx`, `screens-server-selection.jsx`, `screens-settings.jsx`,
     `screens-info.jsx`, `screens-support.jsx`, `screens-notifications.jsx`: the frames of each flow. The
     prefixes are A, S, N, I, D and U, followed by S for simple, P for advanced and M for mobile. For example, AS1 is Add Config on simple, and NM3 is

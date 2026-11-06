@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+
 - [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 
@@ -30,7 +31,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0279 private
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
-  - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -122,6 +122,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
 
 ## Done
+
+- [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
+
+- [B-0365](backlog/B-0365-settings-copy-review.md) `copy` Review the wording of the completed settings flows
+
+- [B-0364](backlog/B-0364-notifications-phone-drawer.md) `app-ui, design` Open the notification centre in a drawer on the phone
+
+- [B-0363](backlog/B-0363-rule-type-buttons.md) `app-ui, design` Choose a rule type with wrapping buttons
 
 - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group

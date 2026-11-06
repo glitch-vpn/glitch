@@ -50,6 +50,17 @@ components and the containers, and this file does not repeat them.
 - The app's version comes from the bundle (`package_info_plus`), read in `main()` and handed to the
   graph as a root override, never a constant kept by hand.
 
+### Launcher disguise
+
+- K14's phone INTERFACE group places `SettingsMimic` after Scale. `HomeShell` supplies Android's
+  read/select actions through `SettingsScreen` and `PhoneSettings`; the feature imports only the shared
+  `LauncherIdentity` value. Without those actions the row is absent. No platform channel is called on
+  Windows. Identity tiles wait for native confirmation, block overlapping switches, and reread the
+  identity after a failure; errors show localized copy, never native exception details.
+- The tile artwork in `assets/images/mimic/` copies the design SVGs. The adjacent PNG previews preserve
+  the SVG filter effects; Android's launcher resources derive from the same approved artwork
+  (`docs/map/platform.md`, *Android*).
+
 ### The shells
 
 | Shell | Frame | Navigation | Selection and add flows |
@@ -220,8 +231,12 @@ components and the containers, and this file does not repeat them.
   subscription parked with its Apply, Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
   the default group only) and its Rules. Rules are a table with an input row on the desktop and a sheet
   (`rule_form_sheet.dart`) on the phone, whose rows select after a long press; a rule the engine does not carry
-  is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen. A
-  change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
+  is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen.
+  Type in the rule form and desktop input uses `RuleTypeChoices`: wrapping F1 buttons for all
+  `offerableKindsProvider` values, primary when selected and secondary otherwise. The form retains
+  text between matcher types and clears an entity when its kind changes; selecting the current kind
+  preserves its value. The desktop keeps prefix parsing and replaces only the prefix when a type is
+  chosen. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
   (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
   `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
@@ -497,7 +512,7 @@ components and the containers, and this file does not repeat them.
 ### The notification centre
 
 A provider's announcement has one place, K30's centre, opened by the header's bell
-(`showNotificationCentre`: the F12 drawer on the desktop, the F6 sheet on the phone); there is no toast, banner
+(`showNotificationCentre`: the viewport-bounded F12 right drawer on every shell); there is no toast, banner
 or system notification. `announcementsProvider` lists the announcements of the providers the user has not
 switched off whose card they have not removed, newest first; a link in a text is live only where
 `SubscriptionWithProvider.announceLinkOpens` says so, and the card draws any other as plain text. The dots

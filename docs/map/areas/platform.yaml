@@ -1,13 +1,17 @@
 # ABOUT: The platform domain's areas: the Android app module, the Windows runner and the window, and the iOS and
-# ABOUT: web targets kept in the tree. Each is walked live; none has unit tests of its own.
+# ABOUT: web targets kept in the tree. Native behavior is walked live; the launcher bridge also has channel tests.
 domain: platform
 areas:
   - id: platform/android
     what: The Android module — the manifest, MainActivity, resources, backup rules and Gradle
     paths:
       - android/**
+      - lib/app/launcher_disguise.dart
+      - lib/core/launcher_identity.dart
+      - test/app/launcher_disguise_test.dart
     tests:
       - flutter build apk --debug
+      - flutter test test/app/launcher_disguise_test.dart
     checks: [AF-02]
     checklists: [UC-02]
     risk: high
