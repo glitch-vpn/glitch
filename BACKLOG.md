@@ -6,8 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
-- [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
 - [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 - [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
@@ -135,6 +133,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
+- [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
 - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
 - [B-0008](backlog/B-0008-split-tunnel-picker-moves-rules.md) `app-ui` `vpn` The split-tunnelling picker picks one value, where K18 manages a group's apps
 - [B-0041](backlog/B-0041-routing-profile-import-export.md) `app-ui` `data` Import and export of a routing profile is undecided — waiting on the person's choice
