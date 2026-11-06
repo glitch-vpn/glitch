@@ -15,3 +15,15 @@ no message, no change.
 
 The pages decide: either the first usable choice is selected for the user, or the button tells them
 what to pick. It goes to the design first.
+
+## Evidence
+
+2026-11-06, the person's walk of the phone build, and the code: `pressConnect` (`connect_press.dart`)
+no longer does nothing. With servers saved and `home.selection == null` it shows a warning toast
+«Not selected» (`connectionInfo.notSelected`), which `home_screen_test.dart` pins («connect with servers
+but none picked asks for one»).
+
+The person's answer to the question above: a press on Connect with servers present and none selected
+opens the server selection (the sheet on the phone, the drawer on the simple desktop) instead of
+showing a message. It holds for the phone in Standard and in Advanced and for the simple desktop. The
+advanced desktop keeps its table on screen and is not named. The test above changes with it.
