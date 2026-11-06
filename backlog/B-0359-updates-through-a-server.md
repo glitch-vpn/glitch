@@ -50,20 +50,49 @@ the row's «Through a server» is not drawn until this works, not that it moves 
   map), whether or not a tunnel is up. Not yet run: whether `measurePings` under a tunnel on Windows has
   the same fault, which is a defect of its own if so (file it then).
 - **xray's process globals**: `xraydialer.NewProbe` hands the system dialer back to the running session;
-  the lease's instance goes through it.
+  the relay's instance goes through it.
 - **Not a new HTTP stack in the core**: no `FetchThrough`. A download is one more `HttpClient` on the
-  `socks5://user:password@127.0.0.1:port` the lease names, which `ProxyAddress` and
+  `socks5://user:password@127.0.0.1:port` the relay names, which `ProxyAddress` and
   `connectThroughSocks5` already carry.
+
+## The future proxy mode, 2026-11-06
+
+The person asked that this not collide with a proxy mode (B-0030): the core's `proxyPort` session, a
+loopback SOCKS or mixed port for other apps, no TUN, no `VpnService`. Read against the core:
+
+- **Shared ground, none in conflict.** Proxy mode is an engine session: `EngineStart` with `proxyPort`,
+  in-process on Windows (`engineStart` skips the service for it), one engine at a time. The relay is not a
+  session: it takes no `coreMutex` start, sets no `sessionGen`, emits no 500–507 and no 302/303, starts no
+  stats. So it runs with no session, with a tunnel, and with a proxy-mode session alike, and creates no
+  interface in any of them.
+- **The name.** The plugin's `proxyPort`, `proxyAuth`, `proxyCredentials` and `_activeProxyUser` are proxy
+  mode's, session-scoped and cleared at its end (the plugin's rule 4). The relay is therefore not called a
+  proxy: the exports are `OpenLinkRelay` and `CloseLinkRelay`, the plugin's call `openLinkRelay`, the app's
+  `UpdateRelay`. Its login is never kept in the plugin's session fields and a session's end or start does
+  not close it: a download in flight survives a connect.
+- **The port.** The relay binds port 0 and takes the system's; proxy mode's is the user's, and a relay
+  alive at that instant could hold it. A relay lives for a download, so a start that finds its port taken
+  fails as it does for any other program; the card does not reserve a range.
+- **Windows binding.** The physical interface is read at each dial, not at open, so a tunnel that comes up
+  or goes down during a relay moves nothing. With a proxy-mode session or none, the default route is the
+  physical one and the bind changes nothing.
+- **Process globals.** xray: `xraydialer.NewProbe` keeps the session's dialer, proxy mode included.
+  mihomo's dial settings are process globals too, and a session's start or stop rewrites them: a relay
+  open while one happens is a test (`connect`, `disconnect` and a proxy-mode start during a relay), and
+  the ping has the same exposure.
+- **What proxy mode may reuse.** The relay's SOCKS5 server and its login generator may serve proxy mode's
+  authenticated listener later; the package is written so the listener takes a dial function and nothing
+  of the pinger.
 
 ## Card
 Goal: A user who picks «Through a server» in Advanced › Connection › Download updates has subscriptions, routing profiles and geo files downloaded through that server, on Android and on Windows, with or without a tunnel, and the home never shows a connection for it.
 Out of scope: proxying anything but these downloads; the Windows `measurePings` fault if the walk finds one (filed instead); a UDP or BIND SOCKS command.
-Domains: libglitchcore (a package that opens a loopback SOCKS5 listener over a link's dial, two exports `OpenLinkProxy` and `CloseLinkProxy`, tests, a smoke subtest), glitch_vpn_core_plugin (the Dart call, the FFI wrapper, the example app, tests), vpn (`VpnService` opens and closes a lease and never lets the plugin type out of `lib/data/vpn/`), data (`UpdateRouteChoice.server` and the chosen server's id, schema step v30, a route that opens a lease per download batch and closes it, the resets of B-0315's card, and Simple mode's fallback of «Simple mode, 2026-11-06»), app-ui (the row's third choice and the server picker, K15, NP15–NP17, NM17–NM22).
-Contract: core request `{link, engine?, timeoutMs?, idleSec?}`, answer `{id, port, user, pass, engine}` or `{error}`; `CloseLinkProxy(id)`; the listener binds `127.0.0.1` on a random port, takes one random login per lease, speaks SOCKS5 `CONNECT` with a domain name and refuses anything else, and closes on `CloseLinkProxy` or after `idleSec` without a connection. Plugin: `GlitchVpnCore.openLinkProxy(link, engine)` returning a lease with `port`, `user`, `password` and `close()`; the password is in no log and no exception message.
+Domains: libglitchcore (a package that opens a loopback SOCKS5 listener over a link's dial, two exports `OpenLinkRelay` and `CloseLinkRelay`, tests, a smoke subtest), glitch_vpn_core_plugin (the Dart call, the FFI wrapper, the example app, tests), vpn (`VpnService` opens and closes a relay and never lets the plugin type out of `lib/data/vpn/`), data (`UpdateRouteChoice.server` and the chosen server's id, schema step v30, a route that opens a relay per download batch and closes it, the resets of B-0315's card, and Simple mode's fallback of «Simple mode, 2026-11-06»), app-ui (the row's third choice and the server picker, K15, NP15–NP17, NM17–NM22).
+Contract: core request `{link, engine?, timeoutMs?, idleSec?}`, answer `{id, port, user, pass, engine}` or `{error}`; `CloseLinkRelay(id)`; the listener binds `127.0.0.1` on port 0, takes one random login per relay, speaks SOCKS5 `CONNECT` with a domain name and refuses anything else, and closes on `CloseLinkRelay` or after `idleSec` without a connection. Plugin: `GlitchVpnCore.openLinkRelay(link, engine)` returning a relay with `port`, `user`, `password` and `close()`; the password is in no log and no exception message, in none of the session's proxy fields, and the plugin's status, notification and `VpnService` are not touched.
 Design: K15, NP15–NP17, NM17–NM22 exist on `design/cross-platform/screens-settings.jsx` (NM19 the choice with a server, NM20 the picker, NM21 and NM22 the two reset toasts). The pages win.
 Copy: merged (`settings.updates.*`); a missing string is reported, not written.
 Flows: from `dart run tool/areas.dart --files <changed>`; a Windows walk with a tunnel up (UC-03 needs elevation, so the person's session), and AF-02 on d3c7fce1 with the tunnel up.
-Done when: in the core, `CGO_ENABLED=0 go test -tags=with_gvisor ./internal/...`, the `no_xray` and `no_mihomo` matrix, the integration smoke with a subtest that a client without the login is refused and one with it fetches through a loopback proxy server, `go vet` of the root package; in the plugin, `flutter analyze` and `flutter test` with the example app exercising the call; in the app, tests with a fake lease for each route, migration validated to v30, goldens looked at; on d3c7fce1 and on Windows a download through a server with a tunnel up reaches the provider and the home shows no connection; a loopback scan during the lease shows one listener that refuses an anonymous client.
+Done when: in the core, `CGO_ENABLED=0 go test -tags=with_gvisor ./internal/...`, the `no_xray` and `no_mihomo` matrix, the integration smoke with a subtest that a client without the login is refused and one with it fetches through a loopback proxy server, `go vet` of the root package; in the plugin, `flutter analyze` and `flutter test` with the example app exercising the call; in the app, tests with a fake relay for each route, migration validated to v30, goldens looked at; on d3c7fce1 and on Windows a download through a server with a tunnel up reaches the provider and the home shows no connection; a loopback scan during the relay shows one listener that refuses an anonymous client; the relay is opened with no session, with a tunnel up and with a proxy-mode session up (`connect(proxyPort:)` from the plugin's example), and in each the phone's `dumpsys connectivity` and the Windows adapter list show no interface or VPN network the relay made; a `connect`, a `disconnect` and a proxy-mode start during an open relay leave its download finishing.
 Base: oss at b12066f9.
 
 ## Simple mode, 2026-11-06
@@ -81,5 +110,5 @@ through that same provider's servers, never through another provider's or the us
 server of the user's for a provider's address.
 
 What it changes in the card: data owns the policy (a route that tries direct, then each server of the pool
-by ping, one lease per attempt, and stops at the first answer); the core and the plugin need nothing more.
+by ping, one relay per attempt, and stops at the first answer); the core and the plugin need nothing more.
 An empty pool (a provider with no server yet, no own server) leaves the failure as it was.
