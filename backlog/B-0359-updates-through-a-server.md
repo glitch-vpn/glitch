@@ -57,8 +57,8 @@ the row's «Through a server» is not drawn until this works, not that it moves 
 
 ## Card
 Goal: A user who picks «Through a server» in Advanced › Connection › Download updates has subscriptions, routing profiles and geo files downloaded through that server, on Android and on Windows, with or without a tunnel, and the home never shows a connection for it.
-Out of scope: Simple mode's behaviour (waits on the person, below); proxying anything but these downloads; the Windows `measurePings` fault if the walk finds one (filed instead); a UDP or BIND SOCKS command.
-Domains: libglitchcore (a package that opens a loopback SOCKS5 listener over a link's dial, two exports `OpenLinkProxy` and `CloseLinkProxy`, tests, a smoke subtest), glitch_vpn_core_plugin (the Dart call, the FFI wrapper, the example app, tests), vpn (`VpnService` opens and closes a lease and never lets the plugin type out of `lib/data/vpn/`), data (`UpdateRouteChoice.server` and the chosen server's id, schema step v30, a route that opens a lease per download batch and closes it, the resets of B-0315's card), app-ui (the row's third choice and the server picker, K15, NP15–NP17, NM17–NM22).
+Out of scope: proxying anything but these downloads; the Windows `measurePings` fault if the walk finds one (filed instead); a UDP or BIND SOCKS command.
+Domains: libglitchcore (a package that opens a loopback SOCKS5 listener over a link's dial, two exports `OpenLinkProxy` and `CloseLinkProxy`, tests, a smoke subtest), glitch_vpn_core_plugin (the Dart call, the FFI wrapper, the example app, tests), vpn (`VpnService` opens and closes a lease and never lets the plugin type out of `lib/data/vpn/`), data (`UpdateRouteChoice.server` and the chosen server's id, schema step v30, a route that opens a lease per download batch and closes it, the resets of B-0315's card, and Simple mode's fallback of «Simple mode, 2026-11-06»), app-ui (the row's third choice and the server picker, K15, NP15–NP17, NM17–NM22).
 Contract: core request `{link, engine?, timeoutMs?, idleSec?}`, answer `{id, port, user, pass, engine}` or `{error}`; `CloseLinkProxy(id)`; the listener binds `127.0.0.1` on a random port, takes one random login per lease, speaks SOCKS5 `CONNECT` with a domain name and refuses anything else, and closes on `CloseLinkProxy` or after `idleSec` without a connection. Plugin: `GlitchVpnCore.openLinkProxy(link, engine)` returning a lease with `port`, `user`, `password` and `close()`; the password is in no log and no exception message.
 Design: K15, NP15–NP17, NM17–NM22 exist on `design/cross-platform/screens-settings.jsx` (NM19 the choice with a server, NM20 the picker, NM21 and NM22 the two reset toasts). The pages win.
 Copy: merged (`settings.updates.*`); a missing string is reported, not written.
@@ -66,5 +66,20 @@ Flows: from `dart run tool/areas.dart --files <changed>`; a Windows walk with a 
 Done when: in the core, `CGO_ENABLED=0 go test -tags=with_gvisor ./internal/...`, the `no_xray` and `no_mihomo` matrix, the integration smoke with a subtest that a client without the login is refused and one with it fetches through a loopback proxy server, `go vet` of the root package; in the plugin, `flutter analyze` and `flutter test` with the example app exercising the call; in the app, tests with a fake lease for each route, migration validated to v30, goldens looked at; on d3c7fce1 and on Windows a download through a server with a tunnel up reaches the provider and the home shows no connection; a loopback scan during the lease shows one listener that refuses an anonymous client.
 Base: oss at b12066f9.
 
-## Waiting on the person
-Simple mode: B-0315's first text had Simple always try «Through Auto across all of the user's servers»; the decision of 2026-11-05 put the setting in Advanced › Connection alone. Whether Simple downloads directly or through a server of its own choosing is not settled.
+## Simple mode, 2026-11-06
+
+The person: Simple downloads directly, and falls back to Auto through a server only when the direct download
+is not available. Whose servers: a provider's subscription, and the geo files and routing profile that
+provider names, fall back through Auto across that provider's servers; what is the user's own (a
+subscription or config the user added, the geo addresses the user set) falls back through Auto across the
+user's own servers. Advanced › Connection › Download updates is the explicit choice and never falls back
+(`RoutedHttpClient`: a chosen route does not change).
+
+Reading to confirm: «not available» is a failed dial, a TLS failure or a timeout. An HTTP answer, even a
+403 or a 404, is the provider's answer and is not retried through a server. A subscription's token goes only
+through that same provider's servers, never through another provider's or the user's, and never to a
+server of the user's for a provider's address.
+
+What it changes in the card: data owns the policy (a route that tries direct, then each server of the pool
+by ping, one lease per attempt, and stops at the first answer); the core and the plugin need nothing more.
+An empty pool (a provider with no server yet, no own server) leaves the failure as it was.
