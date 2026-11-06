@@ -29,17 +29,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
-  - [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
-  - [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
-  - [B-0300](backlog/B-0300-focus-rings-the-design-lacks.md) `design` `app-ui` Two focus rings the design has not drawn
-  - [B-0325](backlog/B-0325-announce-length-vs-inbox.md) `design` `app-ui` A provider's announcement is cut at 200 characters
 - [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
   - B-0279 private
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
-  - [B-0130](backlog/B-0130-phones-routing-dns-screens-both-depths.md) `app-ui` The phone's Routing and DNS screens, in both depths
-  - [B-0182](backlog/B-0182-pages-draw-named-outcome-advanced-rule-row.md) `design` The pages draw a named outcome and a chain in advanced routing
   - [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
@@ -133,6 +127,17 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
+- [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
+- [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
+- [B-0051](backlog/B-0051-copy-behind-the-pages.md) `copy` `app-ui` The app's strings say what the pages said before their copy rounds
+- [B-0292](backlog/B-0292-pages-disagree-with-themselves.md) `design` The pages disagree with themselves in a few places
+- [B-0300](backlog/B-0300-focus-rings-the-design-lacks.md) `design` `app-ui` Two focus rings the design has not drawn
+- [B-0325](backlog/B-0325-announce-length-vs-inbox.md) `design` `app-ui` A provider's announcement is cut at 200 characters
+- [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
+- [B-0182](backlog/B-0182-pages-draw-named-outcome-advanced-rule-row.md) `design` The pages draw a named outcome and a chain in advanced routing
+- [B-0132](backlog/B-0132-pages-draw-tls-fingerprint-select-advanced.md) `design` The pages draw a TLS fingerprint select in Advanced › Connection
+- [B-0130](backlog/B-0130-phones-routing-dns-screens-both-depths.md) `app-ui` The phone's Routing and DNS screens, in both depths
 - [B-0333](backlog/B-0333-fields-scroll-or-cut-values.md) `design` `app-ui` Fields on the pages scroll or cut the values the user must check
 - [B-0183](backlog/B-0183-advanced-rule-routes-named-server-group.md) `app-ui` `vpn` `data` An advanced rule routes to a named server or group, or through a chain
 - [B-0298](backlog/B-0298-home-idle-raster-near-budget.md) `app-ui` `platform` The home's idle raster takes most of a frame on the phone
@@ -158,14 +163,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0124](backlog/B-0124-standard-routing.md) `app-ui` `vpn` Standard routing
 - [B-0133](backlog/B-0133-user-chooses-tls-fingerprint.md) `app-ui` `vpn` `data` A user chooses the TLS fingerprint
 - [B-0058](backlog/B-0058-about-page-core-versions.md) `app-ui` `vpn` The About page shows no versions of the core and its engines
-- [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
 - [B-0356](backlog/B-0356-auto-across-providers-fails-to-connect.md) `vpn` `app-ui` Auto across all providers fails to connect on the phone
-- [B-0132](backlog/B-0132-pages-draw-tls-fingerprint-select-advanced.md) `design` The pages draw a TLS fingerprint select in Advanced › Connection
-- [B-0109](backlog/B-0109-pages-draw-providers-announcement-apps-inbox.md) `design` The pages draw a provider's announcement in the app's inbox, and its switch in Settings
-- [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
 - [B-0152](backlog/B-0152-always-block-connections-without-vpn-work.md) `platform` Always-on and «Block connections without VPN» work on Android
 - [B-0280](backlog/B-0280-panel-body-cannot-hold-lazy-list.md) `app-ui` A sheet's or drawer's body cannot hold a lazy list, so a long one scrolls inside a scroll
-- [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
 - [B-0354](backlog/B-0354-language-selection-container.md) `design` Choose the language in a sheet or drawer
 
 - [B-0350](backlog/B-0350-icmp-echo-dropped-in-tunnel.md) `vpn` An echo request inside the tunnel goes unanswered

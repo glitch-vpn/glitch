@@ -16,3 +16,9 @@ The phone shows the desktop's settings list.
 ## What should happen
 
 K21's pushed screens for Routing and DNS, Standard and Advanced (NM3, NM6-NM8).
+
+## Done, 2026-11-06
+
+The pages no longer draw a DNS screen on the phone (DNS is part of each group, B-0341). The phone's
+Routing screen is drawn in Standard by B-0124 (NM3–NM6) and in Advanced by B-0126 (NM9–NM16, NM23–NM26),
+with the rule sheet and named outcomes from B-0183 (NM29–NM32).
