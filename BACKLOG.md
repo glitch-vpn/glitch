@@ -8,7 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
-- [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
 
 ## Next
 
@@ -16,7 +15,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the published pages still need correcting (pre-release)
   - B-0001 private
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
-  - [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
@@ -25,7 +23,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0197 private
   - B-0343 private
   - B-0346 private
-  - [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
   - B-0306 private
 - [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
@@ -34,7 +31,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
 - [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
   - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
-  - [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -127,6 +123,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0177](backlog/B-0177-core-routes-named-outcomes-chains.md) `vpn` The core routes a rule to a named server or group, and chains servers
+- [B-0341](backlog/B-0341-routing-groups-say-where-they-apply.md) `design` `data` `vpn` `app-ui` Routing groups say where they apply, and DNS is part of each group
+- [B-0314](backlog/B-0314-provider-dns-strategy-like-happ.md) `data` `vpn` A provider's DNS and domain strategy apply only behind a global consent switch
+- [B-0332](backlog/B-0332-geo-block-advanced-reads-badly.md) `design` `app-ui` The advanced Geo files block makes the user scroll a one-line field
 - [B-0122](backlog/B-0122-settings-has-tabs-columns-each-shell.md) `app-ui` Settings has its tabs and columns on each shell, and a settings home on the phone
 - [B-0121](backlog/B-0121-copy-for-flow-n.md) `copy` Copy for flow N
 - [B-0115](backlog/B-0115-copy-for-flow-s.md) `copy` Copy for flow S
