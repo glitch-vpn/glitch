@@ -18,6 +18,16 @@ areas:
     checklists: [UC-03, UC-07]
     risk: high
 
+  - id: vpn/server-relay
+    what: The loopback relay a download leaves through one server by (openRelay, ServerRelay and its refusals)
+    paths:
+      - lib/data/vpn/server_relay.dart
+      - test/data/vpn/server_relay_test.dart
+    tests:
+      - flutter test test/data/vpn/server_relay_test.dart
+    checks: [AF-02/connect]
+    checklists: []
+
   - id: vpn/routing
     what: The routing plan (groups in force, DNS by field), the tiers, split-tunnel derivation and per-rule support
     paths:

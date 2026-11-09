@@ -18,6 +18,7 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
+import 'package:glitch_vpn/data/vpn/server_relay.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
 final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
@@ -172,4 +173,39 @@ class FakeVpnService extends VpnService {
 
   /// The core refusing a whole ping run, as `PING_FAILED`.
   bool pingRunFailed = false;
+
+  /// The links a relay was opened through, in order, and the engine pinned.
+  final relayLinks = <String>[];
+  final relayEngines = <VpnEngine?>[];
+
+  /// Relays still open: one closes when its owner closes it.
+  final openRelays = <String>[];
+
+  /// What a relay's address is, by the link it goes through; a link not in the
+  /// map gets a made-up loopback address.
+  final relayAddresses = <String, String>{};
+
+  /// Links the core refuses to open a relay through.
+  final relayRefusals = <String, RelayFailure>{};
+
+  @override
+  Future<Result<ServerRelay, RelayFailure>> openRelay(
+    String link, {
+    VpnEngine? engine,
+  }) async {
+    relayLinks.add(link);
+    relayEngines.add(engine);
+    final refusal = relayRefusals[link];
+    if (refusal != null) return Err(refusal);
+    final address =
+        relayAddresses[link] ??
+        'socks5://user:password@127.0.0.1:${40000 + relayLinks.length}';
+    openRelays.add(address);
+    return Ok(
+      ServerRelay(
+        address: address,
+        close: () async => openRelays.remove(address),
+      ),
+    );
+  }
 }

@@ -19,6 +19,7 @@ import 'installed_apps_source.dart';
 import 'routing_plan.dart';
 import 'route_targets.dart';
 import 'routing_rules_service.dart';
+import 'server_relay.dart';
 
 sealed class ConnectFailure {
   const ConnectFailure();
@@ -460,6 +461,29 @@ class VpnService {
     } on PlatformException catch (error) {
       if (error.code != 'PING_FAILED') rethrow;
       return const Err(PingRunFailed());
+    }
+  }
+
+  /// Opens a relay whose connections leave through [link], on the pinned
+  /// [engine] alone when one is given. It starts no tunnel and changes no
+  /// status, so it is safe beside a connection, a proxy-mode session or none.
+  Future<Result<ServerRelay, RelayFailure>> openRelay(
+    String link, {
+    VpnEngine? engine,
+  }) async {
+    try {
+      final relay = await GlitchVpnCore.openLinkRelay(
+        link,
+        engine: engine,
+        idleSec: ServerRelay.idle.inSeconds,
+      );
+      return Ok(ServerRelay(address: relay.address, close: relay.close));
+    } on PlatformException catch (error) {
+      return switch (error.code) {
+        'LINK_RELAY_NOT_IN_BUILD' => const Err(RelaysNotInBuild()),
+        'LINK_RELAY_FAILED' => const Err(RelayRefused()),
+        _ => throw error,
+      };
     }
   }
 }

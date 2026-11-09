@@ -62,6 +62,15 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   `VpnService.measurePings` answers as `PingRunFailed`, and the badges then keep what they showed.
   With an engine pinned in settings the ping carries it: the core measures every link on that engine
   alone, and a link it cannot carry comes back not alive with the core's reason. Auto passes none.
+- `openRelay(link)` opens a loopback SOCKS5 listener whose connections leave through that one link, with a
+  login of its own: a download through a chosen server, with a tunnel up or not. It is no session: no
+  consent, no TUN, no status, and it runs beside a connection, a proxy-mode session or none. The answer is a
+  `ServerRelay` whose `address` is `socks5://user:password@127.0.0.1:port`, login inside, so the data layer
+  reads it with `ProxyAddress.parse` and never logs it. The core closes an unused relay after
+  `ServerRelay.idle` and says nothing when it does: a caller that keeps one reopens after less than that and
+  on a refused connection. A core without relays, or one that refuses the link, is `RelaysNotInBuild` or
+  `RelayRefused`; with an engine pinned the link is carried on it alone, as for `measurePings`. The plugin's
+  `proxyCredentials` and its `proxyPort` are a proxy-mode session's and have nothing to do with it.
 - Every `connect()` takes `notification: VpnNotificationTexts`, built from slang's `notification.*`
   keys (`notificationTexts`, `lib/core/l10n/notification_texts.dart`) in the language slang holds
   then; the title is also the session name in Android's VPN settings. A change of language while a
