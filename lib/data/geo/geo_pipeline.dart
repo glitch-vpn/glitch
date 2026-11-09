@@ -14,7 +14,7 @@ import 'package:path/path.dart' as p;
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
-import '../net/update_routes.dart' show UpdateOwner, UserOwner;
+import '../net/update_routes.dart' show UpdateOwner;
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
@@ -173,12 +173,12 @@ class GeoPipeline {
   /// [GeoNotModified] leaves the held file and its tags standing, as does a
   /// failure. [onProgress] reports bytes read during the transfer only; the
   /// off-isolate cut that follows carries no byte count. [owner] is whose
-  /// servers may carry the download when the user's route does not connect: the
-  /// user's own, unless the address came from a provider's group.
+  /// servers may carry the download when Standard falls back through one: the
+  /// provider's for an address its group names, the user's for the rest.
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
-    UpdateOwner owner = const UserOwner(),
+    required UpdateOwner owner,
     void Function(int received, int total)? onProgress,
   }) => _exclusive(url, () => _refresh(url, kind, owner, onProgress));
 

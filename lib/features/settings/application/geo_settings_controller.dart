@@ -134,11 +134,20 @@ class GeoSettingsController extends _$GeoSettingsController {
 
     publish(const GeoDownload(received: 0));
 
+    final owner = await ref
+        .read(ruleRepositoryProvider)
+        .downloadOwnerOf(groupId);
+    if (owner == null) {
+      publish(null);
+      return const Ok(null);
+    }
+
     final result = await ref
         .read(geoPipelineProvider)
         .refreshSource(
           target.url,
           kind,
+          owner: owner,
           onProgress:
               (received, total) => publish(
                 GeoDownload(

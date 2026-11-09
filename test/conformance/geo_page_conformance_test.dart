@@ -173,8 +173,13 @@ void main() {
     }
   }
 
-  Future<GeoFetchResult> fetchOf(Uri url, GeoTagKind kind) async =>
-      valueOf(await pipeline.refreshSource(url.toString(), kind));
+  Future<GeoFetchResult> fetchOf(Uri url, GeoTagKind kind) async => valueOf(
+    await pipeline.refreshSource(
+      url.toString(),
+      kind,
+      owner: const UserOwner(),
+    ),
+  );
 
   /// The lists a written file holds, each without the namespace of the file it
   /// came from (`g<32 hex>_`), which is how the engine tells two files apart.

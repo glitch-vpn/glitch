@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -16,6 +17,7 @@ import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/geo/geo_refresh_failure.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
 
 import '../../support/provider_container.dart';
@@ -35,15 +37,17 @@ class _FakePipeline implements GeoPipeline {
   onRefresh;
   final Future<void>? gate;
   int calls = 0;
+  final owners = <UpdateOwner>[];
 
   @override
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
-    UpdateOwner owner = const UserOwner(),
+    required UpdateOwner owner,
     void Function(int received, int total)? onProgress,
   }) async {
     calls++;
+    owners.add(owner);
     if (gate != null) await gate;
     if (onRefresh != null) await onRefresh!(url, onProgress);
     return result;
@@ -265,6 +269,65 @@ void main() {
     gate.complete();
     await pending;
     expect(container.read(args).value!.geoip.download, isNull);
+  });
+
+  group('a refresh the user asks for', () {
+    const url = 'https://example.com/geoip.dat';
+
+    Future<List<UpdateOwner>> ownersOfRefreshIn(int groupId) async {
+      final pipeline = _FakePipeline(
+        const Ok(GeoFetched(1, sha256: 'sha', bytes: 32)),
+      );
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+      final args = geoSettingsControllerProvider(
+        groupId: groupId,
+        geoipUrl: url,
+        geositeUrl: null,
+      );
+      container.listen(args, (_, _) {});
+      await container.read(args.future);
+
+      await container.read(args.notifier).refresh(GeoTagKind.ip);
+
+      return pipeline.owners;
+    }
+
+    test('is the provider\'s for a provider\'s group', () async {
+      final providerId = await db
+          .into(db.providers)
+          .insert(
+            ProvidersCompanion.insert(
+              name: 'Remote',
+              kind: ProviderKind.subscription,
+            ),
+          );
+      final groupId = await db
+          .into(db.ruleGroups)
+          .insert(RuleGroupsCompanion.insert(providerId: Value(providerId)));
+
+      expect(await ownersOfRefreshIn(groupId), [ProviderOwner(providerId)]);
+    });
+
+    test('is the user\'s for the default group', () async {
+      final groupId = await RuleRepository(db).defaultGroupId();
+
+      expect(await ownersOfRefreshIn(groupId), [const UserOwner()]);
+    });
+
+    test('is the user\'s for a group made from a routing link', () async {
+      final groupId = await db
+          .into(db.ruleGroups)
+          .insert(RuleGroupsCompanion.insert(name: const Value('Linked')));
+
+      expect(await ownersOfRefreshIn(groupId), [const UserOwner()]);
+    });
+
+    test('downloads nothing for a group that is gone', () async {
+      expect(await ownersOfRefreshIn(999), isEmpty);
+    });
   });
 
   test(

@@ -13,6 +13,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import '../geo/geo_defaults.dart';
 import '../geo/geo_rule_validation.dart';
+import '../net/update_routes.dart' show UpdateOwner, updateOwnerOf;
 import '../sources/routing_link_import.dart';
 import '../sources/routing_profile.dart' show encodeRoutingProfile;
 import '../sources/rule_content.dart';
@@ -75,6 +76,15 @@ class RuleRepository {
 
   Future<List<RuleGroupWithRules>> loadGroups() =>
       guardedRead(() async => _group(await _joined().get()));
+
+  /// Whose servers may carry a download of what [groupId] names; null when no
+  /// such group is stored, since there is then nothing to download.
+  Future<UpdateOwner?> downloadOwnerOf(int groupId) => guardedRead(() async {
+    final group =
+        await (_db.select(_db.ruleGroups)
+          ..where((g) => g.id.equals(groupId))).getSingleOrNull();
+    return group == null ? null : updateOwnerOf(group.providerId);
+  });
 
   Future<int> defaultGroupId() => guardedRead(
     () async =>

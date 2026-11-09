@@ -184,7 +184,7 @@ class _FakeGeoPipeline implements GeoPipeline {
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
-    UpdateOwner owner = const UserOwner(),
+    required UpdateOwner owner,
     void Function(int received, int total)? onProgress,
   }) => throw UnimplementedError();
 }

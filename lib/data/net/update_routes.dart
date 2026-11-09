@@ -37,6 +37,13 @@ final class UserOwner extends UpdateOwner {
   int get hashCode => (UserOwner).hashCode;
 }
 
+/// The owner of what a group of rules names: its provider's, or the user's for
+/// a group with no provider.
+UpdateOwner updateOwnerOf(int? providerId) => switch (providerId) {
+  final providerId? => ProviderOwner(providerId),
+  null => const UserOwner(),
+};
+
 /// The routes one download tries for [UpdateOwner], one after another.
 ///
 /// A route is produced only when the one before it failed to connect, so the

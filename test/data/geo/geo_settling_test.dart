@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_blob_store.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 
@@ -89,7 +90,11 @@ void main() {
       ).read((await source()).sha256!))!;
 
   Future<void> fetch() async => valueOf(
-    await stack.pipeline.refreshSource(url.toString(), GeoTagKind.ip),
+    await stack.pipeline.refreshSource(
+      url.toString(),
+      GeoTagKind.ip,
+      owner: const UserOwner(),
+    ),
   );
 
   /// What an earlier build left: the whole upstream under its own digest, its

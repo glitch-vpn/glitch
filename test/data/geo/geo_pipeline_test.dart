@@ -189,8 +189,16 @@ void main() {
       await readsFrom(geoipUrl, RuleKind.geoip, 'RU');
       fetcher.onFetch = (s) => GeoNotModified(s.id);
 
-      await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
-      await pipeline.refreshSource(geositeUrl, GeoTagKind.site);
+      await pipeline.refreshSource(
+        geoipUrl,
+        GeoTagKind.ip,
+        owner: const UserOwner(),
+      );
+      await pipeline.refreshSource(
+        geositeUrl,
+        GeoTagKind.site,
+        owner: const UserOwner(),
+      );
 
       expect(fetcher.wantedCalls, [
         {'ru'},
@@ -199,9 +207,13 @@ void main() {
     });
 
     test(
-      'hands the owner of the download to the fetch, the user by default',
+      'hands the owner of each download to the fetch as the caller named it',
       () async {
-        await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+        await pipeline.refreshSource(
+          geoipUrl,
+          GeoTagKind.ip,
+          owner: const UserOwner(),
+        );
         await pipeline.refreshSource(
           geoipUrl,
           GeoTagKind.ip,
@@ -217,7 +229,11 @@ void main() {
       fetcher.onFetch = (s) => GeoFetched(s.id, sha256: 'a' * 64, bytes: 7);
 
       final result = valueOf(
-        await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
+        await pipeline.refreshSource(
+          geoipUrl,
+          GeoTagKind.ip,
+          owner: const UserOwner(),
+        ),
       );
 
       expect(result, isA<GeoFetched>());
@@ -228,7 +244,11 @@ void main() {
       valueOf(await repository.ensureSource(geoipUrl));
       final release = Completer<void>();
       fetcher.gate = release.future;
-      final first = pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+      final first = pipeline.refreshSource(
+        geoipUrl,
+        GeoTagKind.ip,
+        owner: const UserOwner(),
+      );
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
       var settled = false;
@@ -248,7 +268,11 @@ void main() {
       fetcher.onFetch = (s) => GeoNotModified(s.id);
 
       final result = valueOf(
-        await pipeline.refreshSource(geoipUrl, GeoTagKind.ip),
+        await pipeline.refreshSource(
+          geoipUrl,
+          GeoTagKind.ip,
+          owner: const UserOwner(),
+        ),
       );
 
       expect(result, isA<GeoNotModified>());
@@ -258,7 +282,11 @@ void main() {
       final source = valueOf(await repository.ensureSource(geoipUrl));
       fetcher.onFetch = (s) => GeoUnparseable(s.id);
 
-      final result = await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+      final result = await pipeline.refreshSource(
+        geoipUrl,
+        GeoTagKind.ip,
+        owner: const UserOwner(),
+      );
 
       final failure = failureOf(result);
       expect(failure, isA<GeoDatUnparseable>());
