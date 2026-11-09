@@ -19,12 +19,14 @@ import 'update_routes.dart';
 
 /// The routes a download tries, as the user chose them.
 ///
-/// `directly` and `proxy` are one route and never fall back. `server` goes
+/// `directly` is one route; under Standard it is followed by the owner's
+/// servers when it does not connect, a provider's through that provider's and
+/// the user's through the user's, so a provider's address never reaches another
+/// provider's server. `proxy` is one route and never falls back. `server` goes
 /// through the chosen server, or the best of the chosen pool by ping, and tries
-/// the next one when a server does not connect. Under Standard, `directly` is
-/// followed by the owner's servers when the direct download does not connect: a
-/// provider's through that provider's, the user's through the user's, so a
-/// provider's address never reaches another provider's server.
+/// the next one when a server does not connect: it carries every download of
+/// every owner, and never falls back to a direct one. An address on the user's
+/// own network is offered no server under any choice.
 class DownloadRoutes implements UpdateRoutes {
   DownloadRoutes({
     required SettingsRepository settings,

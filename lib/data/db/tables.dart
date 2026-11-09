@@ -63,8 +63,8 @@ enum CatchAll { proxyAll, directAll }
 
 /// How subscriptions and geo files are downloaded. The address of a proxy is kept
 /// beside the choice, so choosing [directly] again leaves it for the next time.
-/// [server] goes through one of the user's servers, which the `update_*`
-/// selection columns name.
+/// [server] goes through a server of the app's, a provider's or the user's own,
+/// which the `update_*` selection columns name.
 enum UpdateRouteChoice { directly, proxy, server }
 
 /// Where Standard takes its resolvers from. Custom's addresses stay in the

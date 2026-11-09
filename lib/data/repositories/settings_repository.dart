@@ -65,7 +65,9 @@ class AppPreferences {
   /// The address [updateRoute] `proxy` dials; kept while another choice stands.
   final String? updateProxy;
 
-  /// What [updateRoute] `server` goes through; null under every other choice.
+  /// What [updateRoute] `server` goes through, and null under every other
+  /// choice. The writers that take the server away move the choice in the same
+  /// transaction, so a reader never sees `server` without it.
   final ServerSelection? updateServer;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
@@ -341,8 +343,9 @@ class SettingsRepository {
     _ => null,
   };
 
-  /// What the `update_*` columns name; null when they name nothing, which is
-  /// how a server the store dropped reads until `UpdateRouteResetter` answers it.
+  /// What the `update_*` columns name; null when they name nothing, which under
+  /// `server` is a row an earlier run left, settled at launch by
+  /// `UpdateRouteResetter`.
   static ServerSelection? updateSelectionOf(Settings row) => switch (row) {
     Settings(updateServerId: final id?) => SelectedServer(id),
     Settings(updateBalancerProviderId: final id?) => SelectedBalancer(id),
