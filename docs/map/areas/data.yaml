@@ -137,10 +137,11 @@ areas:
       - lib/data/repositories/update_route_resetter.dart
       - test/data/net/download_routes_test.dart
       - test/data/net/server_relay_routes_test.dart
+      - test/data/net/update_route_test.dart
       - test/data/repositories/update_server_test.dart
     tests:
-      - flutter test test/data/net/download_routes_test.dart test/data/net/server_relay_routes_test.dart test/data/repositories/update_server_test.dart
-    checks: []
+      - flutter test test/data/net/download_routes_test.dart test/data/net/server_relay_routes_test.dart test/data/net/update_route_test.dart test/data/repositories/update_server_test.dart
+    checks: [AF-02]
     checklists: []
     risk: high
 
