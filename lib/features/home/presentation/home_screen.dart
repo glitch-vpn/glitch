@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/server_display_name.dart';
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/format/units.dart';
 import '../../../core/l10n/provider_name.dart';
@@ -15,6 +14,7 @@ import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_status.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/select_server_button.dart';
+import '../../../core/ui/selection_server_button.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
@@ -281,39 +281,20 @@ class _SelectServer extends StatelessWidget {
     };
     final shown = liveNode ?? server;
 
-    final button = switch ((shown, balancer)) {
-      (final SavedServer saved, _) => SelectServerButton(
-        mode: mode,
-        title: serverDisplayName(saved),
-        countryCode: saved.countryCode,
-        provider: providerName,
-        autoPicked: balancer,
-        pingMilliseconds: saved.lastPingMs,
-        onPressed: () => showServerSelection(context, now: now),
-      ),
-      (_, true) => SelectServerButton(
-        mode: mode,
-        title: translations.serverSelection.auto.title,
-        provider: providerName,
-        autoPicked: true,
-        balancing: true,
-        pingMilliseconds: bestPingOf(group?.servers ?? pool),
-        onPressed: () => showServerSelection(context, now: now),
-      ),
-      _ => SelectServerButton(
-        mode: mode,
-        title: translations.connectionInfo.notSelected,
-        showsPing: false,
-        onPressed: () => showServerSelection(context, now: now),
-      ),
-    };
-
     return Center(
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxWidth: SelectServerButton.maxWidth * scale,
         ),
-        child: button,
+        child: SelectionServerButton(
+          mode: mode,
+          server: shown,
+          balancer: balancer,
+          providerName: providerName,
+          autoPingMilliseconds: bestPingOf(group?.servers ?? pool),
+          emptyTitle: translations.connectionInfo.notSelected,
+          onPressed: () => showServerSelection(context, now: now),
+        ),
       ),
     );
   }
