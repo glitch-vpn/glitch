@@ -18,6 +18,7 @@ import 'active_connection.dart';
 import 'repository_failure.dart';
 import 'server_selection.dart';
 import 'store_failure.dart';
+import 'update_route_resetter.dart';
 
 class ProviderWithServers {
   const ProviderWithServers({required this.provider, required this.servers});
@@ -67,6 +68,13 @@ class ConfigRepository {
   /// Fires after a write that moved the stored selection on its own, so the
   /// screen's state can follow the store.
   Stream<void> get selectionMoves => _selectionMoves.stream;
+
+  final _updateRouteResets = StreamController<UpdateRouteReset>.broadcast();
+  UpdateRouteReset? _updateRouteReset;
+
+  /// Fires after a write that took away the server «Through a server» went
+  /// through and moved that choice on, in the same transaction.
+  Stream<UpdateRouteReset> get updateRouteResets => _updateRouteResets.stream;
 
   Stream<List<ProviderWithServers>> watchProviders() =>
       _providersWithServers().watch().map(_group).reportingReadFailures();
@@ -213,7 +221,7 @@ class ConfigRepository {
     int providerId,
     List<ParsedServer> servers, {
     required bool Function(SavedServer) isConnected,
-  }) => _announcingSelectionMove(
+  }) => _announcingMoves(
     () => _db.transaction<Result<void, RepositoryFailure>>(
       () => _replaceServers(providerId, servers, isConnected),
     ),
@@ -224,7 +232,7 @@ class ConfigRepository {
   Future<Result<void, RepositoryFailure>> clearServers(
     int providerId, {
     required bool Function(SavedServer) isConnected,
-  }) => _announcingSelectionMove(
+  }) => _announcingMoves(
     () => _db.transaction<Result<void, RepositoryFailure>>(
       () => _replaceServers(providerId, const [], isConnected),
     ),
@@ -233,17 +241,20 @@ class ConfigRepository {
   /// Sweeps the rows a refresh could not delete because the tunnel was on them.
   /// Called once a session ends, so the carve-out does not outlive its reason.
   Future<Result<void, RepositoryFailure>> dropPendingRemovals() =>
-      _announcingSelectionMove(() async {
-        final pending =
-            await (_db.select(_db.servers)
-              ..where((s) => s.pendingRemoval.equals(true))).get();
-        for (final row in pending) {
-          await _selectProviderAutoIfSelected(row);
-        }
-        await (_db.delete(_db.servers)
-          ..where((s) => s.pendingRemoval.equals(true))).go();
-        return const Ok(null);
-      });
+      _announcingMoves(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          final pending =
+              await (_db.select(_db.servers)
+                ..where((s) => s.pendingRemoval.equals(true))).get();
+          for (final row in pending) {
+            await _selectProviderAutoIfSelected(row);
+          }
+          await (_db.delete(_db.servers)
+            ..where((s) => s.pendingRemoval.equals(true))).go();
+          await _moveUpdateRoute();
+          return const Ok(null);
+        }),
+      );
 
   Future<Result<void, RepositoryFailure>> _replaceServers(
     int providerId,
@@ -318,6 +329,7 @@ class ConfigRepository {
           );
     }
 
+    await _moveUpdateRoute();
     return const Ok(null);
   }
 
@@ -351,15 +363,28 @@ class ConfigRepository {
     };
   }
 
-  Future<Result<void, RepositoryFailure>> _announcingSelectionMove(
-    Future<Result<void, RepositoryFailure>> Function() write,
+  Future<Result<T, RepositoryFailure>> _announcingMoves<T>(
+    Future<Result<T, RepositoryFailure>> Function() write,
   ) async {
     _selectionMoved = false;
+    _updateRouteReset = null;
     final result = await guardedWrite(write);
     final moved = _selectionMoved;
+    final reset = _updateRouteReset;
     _selectionMoved = false;
-    if (moved && result is Ok) _selectionMoves.add(null);
+    _updateRouteReset = null;
+    if (result is Ok) {
+      if (moved) _selectionMoves.add(null);
+      if (reset != null) _updateRouteResets.add(reset);
+    }
     return result;
+  }
+
+  /// Called in the transaction that removed a server or a provider, once the
+  /// rows are gone.
+  Future<void> _moveUpdateRoute() async {
+    _updateRouteReset =
+        await moveAbandonedUpdateRoute(_db) ?? _updateRouteReset;
   }
 
   /// The server the user picked going away from its group leaves the pick on
@@ -400,15 +425,20 @@ class ConfigRepository {
 
   /// Hands the row back so an undo can re-insert it unchanged.
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(int serverId) =>
-      guardedWrite(() async {
+      _announcingMoves(() async {
         final server = await _findServer(serverId);
         if (server == null) return Err(ServerMissing(serverId));
         await _active.restored;
         if (_active.carries(server)) return Err(ServerIsConnected(server.name));
 
-        await (_db.delete(_db.servers)
-          ..where((s) => s.id.equals(serverId))).go();
-        return Ok(server);
+        return _db.transaction<Result<SavedServer, RepositoryFailure>>(
+          () async {
+            await (_db.delete(_db.servers)
+              ..where((s) => s.id.equals(serverId))).go();
+            await _moveUpdateRoute();
+            return Ok(server);
+          },
+        );
       });
 
   /// The row goes back under its own id and sort index, so it lands where it
@@ -432,7 +462,7 @@ class ConfigRepository {
       );
 
   Future<Result<void, RepositoryFailure>> deleteProvider(int providerId) =>
-      guardedWrite(() async {
+      _announcingMoves(() async {
         final provider = await _findProvider(providerId);
         if (provider == null) return Err(ProviderMissing(providerId));
         if (!provider.deletable) return Err(ProviderIsPermanent(provider.name));
@@ -440,9 +470,12 @@ class ConfigRepository {
           return Err(ProviderIsConnected(provider.name));
         }
 
-        await (_db.delete(_db.providers)
-          ..where((p) => p.id.equals(providerId))).go();
-        return const Ok(null);
+        return _db.transaction<Result<void, RepositoryFailure>>(() async {
+          await (_db.delete(_db.providers)
+            ..where((p) => p.id.equals(providerId))).go();
+          await _moveUpdateRoute();
+          return const Ok(null);
+        });
       });
 
   Future<Result<void, RepositoryFailure>> renameProvider(

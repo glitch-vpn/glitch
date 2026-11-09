@@ -58,7 +58,7 @@ class DownloadRoutes implements UpdateRoutes {
   Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) async* {
     final AppPreferences preferences;
     try {
-      await _resetter.reconcile();
+      await _resetter.launched;
       preferences = await _settings.read();
     } on StoreFailure {
       yield const UnusableUpdateRoute();

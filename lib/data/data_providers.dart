@@ -94,11 +94,14 @@ String appVersion(Ref ref) =>
       'appVersion is overridden at the composition root',
     );
 
-/// Watches the stored «Through a server» choice from the first read on, so a
-/// server that goes is answered the moment it goes.
+/// Delivers the moves of the stored «Through a server» choice, and settles at
+/// launch one an earlier run left naming a server that is gone.
 @Riverpod(keepAlive: true)
 UpdateRouteResetter updateRouteResetter(Ref ref) {
-  final resetter = UpdateRouteResetter(ref.watch(appDatabaseProvider))..start();
+  final resetter = UpdateRouteResetter(
+    ref.watch(appDatabaseProvider),
+    announced: ref.watch(configRepositoryProvider).updateRouteResets,
+  )..start();
   ref.onDispose(resetter.close);
   return resetter;
 }

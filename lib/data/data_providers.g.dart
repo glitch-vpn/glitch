@@ -467,14 +467,14 @@ final class AppVersionProvider
 
 String _$appVersionHash() => r'1fbc56f1f74d7ec882548ca7cf54f69351c0d276';
 
-/// Watches the stored «Through a server» choice from the first read on, so a
-/// server that goes is answered the moment it goes.
+/// Delivers the moves of the stored «Through a server» choice, and settles at
+/// launch one an earlier run left naming a server that is gone.
 
 @ProviderFor(updateRouteResetter)
 final updateRouteResetterProvider = UpdateRouteResetterProvider._();
 
-/// Watches the stored «Through a server» choice from the first read on, so a
-/// server that goes is answered the moment it goes.
+/// Delivers the moves of the stored «Through a server» choice, and settles at
+/// launch one an earlier run left naming a server that is gone.
 
 final class UpdateRouteResetterProvider
     extends
@@ -484,8 +484,8 @@ final class UpdateRouteResetterProvider
           UpdateRouteResetter
         >
     with $Provider<UpdateRouteResetter> {
-  /// Watches the stored «Through a server» choice from the first read on, so a
-  /// server that goes is answered the moment it goes.
+  /// Delivers the moves of the stored «Through a server» choice, and settles at
+  /// launch one an earlier run left naming a server that is gone.
   UpdateRouteResetterProvider._()
     : super(
         from: null,
@@ -521,7 +521,7 @@ final class UpdateRouteResetterProvider
 }
 
 String _$updateRouteResetterHash() =>
-    r'3b1066107892dfa7f4420af1f7a51f348a40ef22';
+    r'a1e81882617513275b7dcd981db3a80bf8fd6fb4';
 
 /// One event for each time «Through a server» went back to another choice
 /// because its server is gone. Listen from the root, so the first one arrives

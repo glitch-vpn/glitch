@@ -35,6 +35,7 @@ void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
   late SettingsRepository settings;
+  late ConfigRepository configs;
   late UpdateRouteResetter resetter;
   late ServerRelayRoutes relays;
   late DownloadRoutes routes;
@@ -72,12 +73,14 @@ void main() {
     db = AppDatabase.inMemory();
     vpn = FakeVpnService();
     settings = SettingsRepository(db);
-    resetter = UpdateRouteResetter(db);
+    configs = ConfigRepository(db, ActiveConnection(vpn, settings));
+    resetter = UpdateRouteResetter(db, announced: configs.updateRouteResets)
+      ..start();
     now = DateTime.utc(2026, 11, 9, 12);
     relays = ServerRelayRoutes(vpn: vpn, now: () => now);
     routes = DownloadRoutes(
       settings: settings,
-      configs: ConfigRepository(db, ActiveConnection(vpn, settings)),
+      configs: configs,
       resetter: resetter,
       relays: relays,
       vpn: vpn,
@@ -401,11 +404,10 @@ void main() {
     );
 
     test(
-      'moves to the provider\'s Auto before a download reads a server its refresh dropped',
+      'goes through that provider\'s Auto once its refresh has dropped the server',
       () async {
         await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
-        await (db.delete(db.servers)
-          ..where((s) => s.id.equals(servers['alpha-2.example.com']!))).go();
+        valueOf(await configs.deleteServer(servers['alpha-2.example.com']!));
 
         final attempts = await tried(const UserOwner());
 
@@ -416,17 +418,16 @@ void main() {
     );
 
     test(
-      'goes back to downloading directly before a download reads a server of the user\'s own that was deleted',
+      'goes direct once a server of the user\'s own has been deleted',
       () async {
         await chooseServer(SelectedServer(servers['own-1.example.com']!));
-        await (db.delete(db.servers)
-          ..where((s) => s.id.equals(servers['own-1.example.com']!))).go();
+        valueOf(await configs.deleteServer(servers['own-1.example.com']!));
 
         final attempts = await tried(const UserOwner());
 
         expect(attempts.first, const DirectUpdates());
         expect((await settings.read()).updateRoute, UpdateRouteChoice.directly);
-        expect(await resetter.events.first, UpdateRouteReset.directly);
+        expect(await resetter.events.first, isA<ResetToDirectly>());
       },
     );
   });
@@ -450,24 +451,55 @@ void main() {
       expect(hostsRelayed(), ['beta-1.example.com']);
     });
 
-    test('hand over the reset of a server that went', () async {
-      await chooseServer(SelectedServer(servers['own-1.example.com']!));
-      final reset = Completer<UpdateRouteReset>();
-      containerOverFake().listen(updateRouteResetsProvider, (_, next) {
-        if (next.value case final value? when !reset.isCompleted) {
-          reset.complete(value);
+    test(
+      'hand over each reset of a server that went, equal ones in a row too',
+      () async {
+        final container = containerOverFake();
+        final heard = <UpdateRouteReset>[];
+        container.listen(updateRouteResetsProvider, (_, next) {
+          if (next.value case final value?) heard.add(value);
+        });
+        await pumpEventQueue();
+        final configsOfApp = container.read(configRepositoryProvider);
+
+        for (final host in ['own-1.example.com', 'own-2.example.com']) {
+          valueOf(
+            await container
+                .read(settingsRepositoryProvider)
+                .setUpdateServer(SelectedServer(servers[host]!)),
+          );
+          valueOf(await configsOfApp.deleteServer(servers[host]!));
+          await pumpEventQueue();
         }
-      });
-      await pumpEventQueue();
 
-      await (db.delete(db.servers)
-        ..where((s) => s.id.equals(servers['own-1.example.com']!))).go();
+        expect(heard, [isA<ResetToDirectly>(), isA<ResetToDirectly>()]);
+      },
+    );
 
-      expect(
-        await reset.future.timeout(const Duration(seconds: 5)),
-        UpdateRouteReset.directly,
-      );
-    });
+    test(
+      'hand over a reset an earlier run left, once the app is listening',
+      () async {
+        await chooseServer(SelectedServer(servers['alpha-1.example.com']!));
+        await (db.delete(db.servers)
+          ..where((s) => s.id.equals(servers['alpha-1.example.com']!))).go();
+        final heard = Completer<UpdateRouteReset>();
+
+        containerOverFake().listen(updateRouteResetsProvider, (_, next) {
+          if (next.value case final value? when !heard.isCompleted) {
+            heard.complete(value);
+          }
+        });
+
+        expect(
+          await heard.future.timeout(const Duration(seconds: 5)),
+          isA<ResetToProviderAuto>().having(
+            (reset) => reset.providerName,
+            'providerName',
+            'Alpha',
+          ),
+        );
+      },
+    );
   });
 
   group('an address on the user\'s own network', () {
