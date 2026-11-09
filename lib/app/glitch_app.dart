@@ -23,6 +23,7 @@ import 'os_link_listener.dart';
 import 'route_observer.dart';
 import 'refresh_lifecycle.dart';
 import 'shell/shell_mode_provider.dart';
+import 'update_route_reset_listener.dart';
 import 'window_sizer.dart';
 
 class GlitchApp extends ConsumerStatefulWidget {
@@ -88,7 +89,9 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           navigatorObservers: [ref.watch(appRouteObserverProvider)],
           builder: (context, navigator) => GlitchToastLayer(child: navigator!),
-          home: const OsLinkListener(child: HomeShell()),
+          home: const OsLinkListener(
+            child: UpdateRouteResetListener(child: HomeShell()),
+          ),
         ),
       ),
     );

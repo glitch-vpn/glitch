@@ -213,7 +213,12 @@ components and the containers, and this file does not repeat them.
   to the choices. The choice is stored only with a server, so a row picked in the panel and not yet given one is
   the panel's own state (`picked`, held by `showUpdatesPanel` so it survives the picker); a selection the store
   does not hold, which a stream can show for a moment after a deletion, reads as «Choose a server» and never
-  throws. The phone also has «Background downloads on Wi-Fi only» in
+  throws. When the server goes — a provider's refresh no longer lists it, or a server or provider of the user's own was
+  deleted — the data layer moves the choice on and says so through `updateRouteResetsProvider`;
+  `UpdateRouteResetListener` (`lib/app/`, mounted over the home in `glitch_app.dart`, so it listens from launch)
+  answers with the F8 warning toast «Updates now go through $provider Auto» or «Updates now go directly» (NM21, NM22), and holds it
+  while a container is open, Download updates' own sheet included, as `MoveOfferListener` holds an offer. The
+  provider's name is drawn through `displayedText`. The phone also has «Background downloads on Wi-Fi only» in
   both depths, off by default, after the strategy rows; the desktop has none. `docs/map/data.md` says what each
   does.
 - One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of
