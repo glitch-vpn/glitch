@@ -440,8 +440,10 @@ break device counting when a provider moves domains.
   fallback a provider's address never reaches another provider's server or the user's. An explicit
   «Through a server» is not held to that: it carries every download of every owner through the chosen
   server, so over plain `http` that server sees the subscription address, token included. That is the
-  accepted property of choosing a server, and nothing here guards it. An address on the user's own network (`isLocalHost`) is never offered a server, whatever the choice: the server would
-  dial it on its own network. Under Standard no fallback is tried for it, under an explicit server it
+  accepted property of choosing a server, and nothing here guards it. An address on the user's own
+  network (`isLocalHost`: the private and loopback addresses, a name of one label such as `nas`, and
+  the suffixes only a LAN carries, `.local`, `.lan`, `.home.arpa`, `.internal` and the like) is never
+  offered a server, whatever the choice: the server would dial it on its own network. Under Standard no fallback is tried for it, under an explicit server it
   fails, and the transports refuse it again at every hop of a relayed download. What came through a
   relay is never reported as having stayed on the user's network (`everyHopOnUsersNetwork`), so the
   addresses it names are judged as strictly as a remote host's. The relay's address and the proxy's keep

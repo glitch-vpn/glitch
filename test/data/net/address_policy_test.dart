@@ -100,6 +100,32 @@ void main() {
       );
     });
 
+    test("is nothing when a public host names a LAN-only name", () {
+      for (final target in [
+        'http://nas:8080/sub',
+        'http://box.lan/sub',
+        'http://printer.home.arpa/sub',
+        'http://svc.internal/sub',
+      ]) {
+        expect(
+          redirectTarget(origin: _http(), from: _http(), location: target),
+          isNull,
+          reason: target,
+        );
+      }
+    });
+
+    test('is the LAN-only name when the subscription is served from one', () {
+      expect(
+        redirectTarget(
+          origin: _http('nas'),
+          from: _http('nas'),
+          location: 'http://box.lan/sub',
+        ),
+        Uri.parse('http://box.lan/sub'),
+      );
+    });
+
     test('is the local address when the subscription is served from there', () {
       expect(
         redirectTarget(

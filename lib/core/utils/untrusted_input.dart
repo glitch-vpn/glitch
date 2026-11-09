@@ -25,26 +25,52 @@ final _urlUnsafe = RegExp(
 /// Whether [value] names a host on the machine the app runs on or on the network
 /// that machine sits in.
 ///
-/// Only literals are read. A public name resolving to a private address still
-/// passes, and closing that needs the resolver rather than the string. What the
-/// resolver *does* read as a literal is matched though, `inet_aton` forms
+/// Addresses are read as literals. A public name resolving to a private address
+/// still passes, and closing that needs the resolver rather than the string. What
+/// the resolver *does* read as a literal is matched though, `inet_aton` forms
 /// included: bionic resolves `2130706433` and `0177.0.0.1` to loopback, so a
 /// predicate that only understood dotted quads would disagree with the platform
 /// about the same text.
+///
+/// A name that only means something on a LAN is local too: one label (`nas`,
+/// which a resolver completes with the network's search domain) and the
+/// suffixes in [_lanOnlySuffixes]. A server elsewhere would look such a name up
+/// on its own network, or on the public DNS, which is what no caller can allow.
+/// A trailing dot and an IPv6 zone id are read past.
 bool isLocalHost(String value) {
   final host = _lowercasedHost(value);
   if (host.isEmpty) return false;
 
   final name = host.endsWith('.') ? host.substring(0, host.length - 1) : host;
-  if (_loopbackNames.contains(name) ||
-      name.endsWith('.localhost') ||
-      name.endsWith('.local')) {
-    return true;
-  }
+  if (name.isEmpty) return false;
+  if (_loopbackNames.contains(name)) return true;
 
   final address = _ipv4Bytes(name) ?? _ipv6Bytes(name);
-  return address != null && _isLocalAddressBytes(address);
+  if (address != null) return _isLocalAddressBytes(address);
+  return _isLanOnlyName(name);
 }
+
+bool _isLanOnlyName(String name) {
+  if (name.contains(':')) return false;
+  if (!name.contains('.')) return true;
+  return _lanOnlySuffixes.any(name.endsWith) || name == 'home.arpa';
+}
+
+/// The suffixes no public name carries: the ones reserved for local use
+/// (`.localhost`, `.local`, `.internal`, `home.arpa`) and the ones routers and
+/// corporate networks hand out by habit.
+const _lanOnlySuffixes = [
+  '.localhost',
+  '.local',
+  '.localdomain',
+  '.lan',
+  '.home',
+  '.home.arpa',
+  '.internal',
+  '.intranet',
+  '.corp',
+  '.private',
+];
 
 /// The two spellings that name no address at all and ask for whichever resolvers
 /// this network hands out — `dhcp://` by an interface, `system` by the host OS's

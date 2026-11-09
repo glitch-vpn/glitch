@@ -534,6 +534,75 @@ void main() {
       expect(proxy.requested, isEmpty);
     });
 
+    group('redirected to a name only a LAN resolves', () {
+      const targets = [
+        'http://nas:8080/x',
+        'http://box.lan/x',
+        'http://svc.internal/x',
+      ];
+
+      Future<HttpServer> redirectingTo(String location) async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = HttpStatus.found
+            ..headers.set(HttpHeaders.locationHeader, location)
+            ..close();
+        });
+        closers.add(() => server.close(force: true));
+        return server;
+      }
+
+      test('is never followed for a subscription', () async {
+        for (final target in targets) {
+          final proxy = await socks5();
+          final site = await redirectingTo(target);
+
+          final response = await transportFor(
+            _Sequence([relayThrough(proxy)]),
+          ).getForUser(Uri.parse('http://provider.test:${site.port}/sub'));
+
+          expect(response.status, isA<TransportFailed>(), reason: target);
+          expect(proxy.requested, ['provider.test'], reason: target);
+        }
+      });
+
+      test('is never followed for a geo file', () async {
+        final scratch = await Directory.systemTemp.createTemp('update_route');
+        addTearDown(() => scratch.delete(recursive: true));
+        for (final target in targets) {
+          final proxy = await socks5();
+          final site = await redirectingTo(target);
+          final geo = GeoTransport(
+            version: 'test',
+            routes: _Sequence([relayThrough(proxy)]),
+          );
+          addTearDown(geo.close);
+
+          final result = await geo.fetch(
+            Uri.parse('http://provider.test:${site.port}/geoip.dat'),
+            owner: const UserOwner(),
+            destination: File(p.join(scratch.path, 'geoip.dat')),
+          );
+
+          expect(result, isA<GeoHttpFailed>(), reason: target);
+          expect(proxy.requested, ['provider.test'], reason: target);
+        }
+      });
+
+      test('is not what asked for it: the name itself is refused', () async {
+        final proxy = await socks5();
+        final site = await origin();
+
+        final response = await transportFor(
+          _Sequence([relayThrough(proxy)]),
+        ).getForUser(Uri.parse('http://nas:${site.server.port}/sub'));
+
+        expect(response.status, isA<TransportFailed>());
+        expect(proxy.requested, isEmpty);
+      });
+    });
+
     test(
       'is a response never judged as coming from the user\'s network',
       () async {

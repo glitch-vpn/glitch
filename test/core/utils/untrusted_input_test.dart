@@ -174,6 +174,56 @@ void main() {
       }
     });
 
+    test('is a name that only means something on a LAN', () {
+      for (final url in const [
+        'http://nas:2096/x',
+        'http://NAS/x',
+        'http://nas./x',
+        'http://router/x',
+        'http://box.lan/x',
+        'http://box.LAN./x',
+        'http://printer.home.arpa/x',
+        'http://home.arpa/x',
+        'http://svc.internal/x',
+        'http://pc.localdomain/x',
+        'http://wiki.intranet/x',
+        'http://erp.corp/x',
+        'http://files.private/x',
+        'http://tv.home/x',
+        'http://printer.local/x',
+        'http://panel.localhost/x',
+      ]) {
+        expect(local(url), isTrue, reason: url);
+      }
+    });
+
+    test('is one with an IPv6 zone id left on it', () {
+      for (final url in const [
+        'http://[fe80::1%25eth0]/x',
+        'http://[fe80::1%25en0]:8080/x',
+      ]) {
+        expect(local(url), isTrue, reason: url);
+      }
+      expect(isLocalHost('fe80::1%eth0'), isTrue);
+    });
+
+    test('is not a public name that merely contains a LAN word', () {
+      for (final url in const [
+        'https://lan.example.com/x',
+        'https://internal.example.com/x',
+        'https://corp.example.com/x',
+        'https://notlan.com/x',
+        'https://home.example.org/x',
+        'https://arpa.example.com/x',
+        'https://panel.example.com/sub',
+        'https://134744072/x',
+      ]) {
+        expect(local(url), isFalse, reason: url);
+      }
+      expect(isLocalHost('.'), isFalse);
+      expect(isLocalHost(''), isFalse);
+    });
+
     test('is not a public one, however it is spelled', () {
       for (final url in const [
         'https://panel.example.com/sub',

@@ -510,8 +510,19 @@ void main() {
         '172.16.3.4',
         '127.0.0.1',
         '[::1]',
+        '[fe80::1%25eth0]',
         'nas.local',
         'localhost',
+        'nas:2096',
+        'nas.',
+        'box.lan',
+        'printer.home.arpa',
+        'svc.internal',
+        'pc.localdomain',
+        'wiki.intranet',
+        'erp.corp',
+        'files.private',
+        'tv.home',
       ])
         Uri.parse('http://$host/sub'),
     ];
@@ -576,6 +587,25 @@ void main() {
         isA<ProxiedUpdates>(),
       ]);
     });
+
+    test(
+      'is not a public name with a LAN word in it, which is carried',
+      () async {
+        for (final host in [
+          'panel.example.com',
+          'lan.example.com',
+          'internal.example.com',
+          'home.example.org',
+        ]) {
+          final attempts = await tried(
+            ProviderOwner(alphaId),
+            Uri.parse('https://$host/sub'),
+          );
+
+          expect(attempts, hasLength(1 + DownloadRoutes.maximumServerAttempts));
+        }
+      },
+    );
   });
 
   group('a proxy', () {
