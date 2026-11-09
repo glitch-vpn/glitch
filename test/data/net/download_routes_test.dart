@@ -256,11 +256,27 @@ void main() {
       expect(vpn.relayEngines, everyElement(VpnEngine.mihomo));
     });
 
-    test('closes the relay of a server that did not connect', () async {
+    test('opens another relay for a server that did not connect', () async {
+      await tried(ProviderOwner(alphaId));
+      final firstRun = vpn.relayLinks.length;
+
       await tried(ProviderOwner(alphaId));
 
-      expect(vpn.openRelays, isEmpty);
+      expect(vpn.relayLinks, hasLength(2 * firstRun));
     });
+
+    test(
+      'leaves the relay of a server that did not connect to the core',
+      () async {
+        await tried(ProviderOwner(alphaId));
+
+        expect(vpn.openRelays, hasLength(DownloadRoutes.maximumServerAttempts));
+
+        await relays.close();
+
+        expect(vpn.openRelays, isEmpty);
+      },
+    );
 
     test('keeps the relay of the server that carried the download', () async {
       final routesAsked = routes

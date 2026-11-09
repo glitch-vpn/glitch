@@ -132,14 +132,15 @@ class DownloadRoutes implements UpdateRoutes {
 
   /// A relay per server, the next only when the one before it did not connect:
   /// a route is asked for again only after its download failed, which is when
-  /// its relay is closed.
+  /// its relay stops being handed out.
   Stream<UpdateRoute> _through(
     List<String> links,
     EngineMode engineMode,
   ) async* {
     for (final link in links.take(maximumServerAttempts)) {
-      yield await _relays.routeThrough(link, engineMode);
-      await _relays.discard(link, engineMode);
+      final route = await _relays.routeThrough(link, engineMode);
+      yield route;
+      _relays.discard(route);
     }
   }
 

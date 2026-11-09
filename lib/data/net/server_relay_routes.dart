@@ -16,8 +16,12 @@ import 'update_route.dart';
 /// One relay is kept per link and engine. It is reused for [reuseWindow], which
 /// stays well inside [ServerRelay.idle]: the core closes a relay nobody
 /// connected to, and a download must not be handed one that is about to go. A
-/// later request opens another and closes the one it replaces, and concurrent
-/// requests for one link share the open that is under way.
+/// later request opens another and stops handing out the one it replaces, and
+/// concurrent requests for one link share the open that is under way.
+///
+/// A relay that is no longer handed out is retired, never closed on the spot: a
+/// download may still hold its connection, and the core closes the relay once it
+/// has been idle for [ServerRelay.idle]. Only [close] ends the retired ones.
 class ServerRelayRoutes {
   ServerRelayRoutes({
     required VpnService vpn,
@@ -30,6 +34,7 @@ class ServerRelayRoutes {
   final VpnService _vpn;
   final DateTime Function() _now;
   final _held = <_RelayKey, _HeldRelay>{};
+  final _retired = <_HeldRelay>{};
 
   /// The route through [link], on the engine [engineMode] pins. A relay the core
   /// will not open, or whose address reads as none, is [UnusableUpdateRoute]: a
@@ -38,22 +43,29 @@ class ServerRelayRoutes {
     final key = (link, engineMode);
     var held = _held[key];
     if (held != null && _now().difference(held.openedAt) >= reuseWindow) {
-      unawaited(held.close());
+      _retired.add(held);
       held = null;
     }
     return (_held[key] = held ?? _open(key)).route;
   }
 
-  /// Closes the relay for [link] after a download through it did not connect, so
-  /// the next one opens a new relay.
-  Future<void> discard(String link, EngineMode engineMode) async {
-    await _held.remove((link, engineMode))?.close();
+  /// Stops handing out the relay [route] came from, after a download through it
+  /// did not connect, so the next request opens another. The relay stays open for
+  /// any other download on it, and a route already replaced changes nothing.
+  void discard(UpdateRoute route) {
+    for (final entry in _held.entries.toList()) {
+      if (identical(entry.value.resolved, route)) {
+        _held.remove(entry.key);
+        _retired.add(entry.value);
+      }
+    }
   }
 
-  /// Closes every relay still open.
+  /// Closes every relay, the retired ones included.
   Future<void> close() async {
-    final all = _held.values.toList();
+    final all = [..._held.values, ..._retired];
     _held.clear();
+    _retired.clear();
     await Future.wait(all.map((held) => held.close()));
   }
 
@@ -88,6 +100,9 @@ class _HeldRelay {
   late final Future<ServerRelay?> _relay;
   late final Future<UpdateRoute> route;
 
+  /// The route once the relay is open, the one object every request is given.
+  UpdateRoute? resolved;
+
   Future<ServerRelay?> _resolve(
     Future<Result<ServerRelay, RelayFailure>> opening,
   ) async {
@@ -108,7 +123,7 @@ class _HeldRelay {
     if (relay != null) {
       switch (ProxyAddress.parse(relay.address)) {
         case Ok(:final value):
-          return RelayedUpdates(value);
+          return resolved = RelayedUpdates(value);
         case Err():
           await close();
       }
