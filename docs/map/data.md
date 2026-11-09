@@ -406,10 +406,12 @@ break device counting when a provider moves domains.
 
 - **A download goes the way the user chose** (`app_settings.update_route`, `update_proxy`, the four
   `update_*` selection columns; B-0315, B-0359). Both transports take an `UpdateRoutes`, which a download
-  asks for its routes once, as the owner's (`UpdateOwner`), and tries them in turn: the next only when the
-  one before did not connect (a failed dial, a TLS failure or a timeout; an answer is not, a `403` and a
-  redirect the policy refuses included), and the last failure is the result (`attemptAcross`;
-  `RoutedHttpClient` builds the `HttpClient` of each route). `DownloadRoutes` reads the stored choice at
+  asks for its routes once, with its owner (`UpdateOwner`) and its address, and tries them in turn
+  (`attemptAcross`; `RoutedHttpClient` builds the `HttpClient` of each route). The next route is tried
+  only when no response arrived over the one before: a failed dial, a TLS failure, or a timeout before
+  the status line. Once a response is in, whatever it is and however its body ends (a `403` whose body
+  stalls included), the download is that answer's and no other route is offered; a redirect the policy
+  refuses is an answer too, and the last failure is the result. `DownloadRoutes` reads the stored choice at
   each download, so a change reaches the next one. `directly` dials the network as it is, ignoring the
   platform's proxy variables; on Android the app's own package is outside the tunnel (`docs/map/vpn.md`),
   so that is the device's own network whether or not a tunnel is up. `proxy` dials the address stored
@@ -418,29 +420,45 @@ break device counting when a provider moves domains.
   or a space is refused at parse), an `https` one through a TLS dial of the proxy, and SOCKS5 through
   `connectThroughSocks5`, which sends the target's name to the proxy so the lookup is its own. `server`
   goes through the selection stored with it (`AppPreferences.updateServer`, written with the choice by
-  `setUpdateServer`): one server's link, or the best of a provider's servers or of every server by
-  `VpnService.measurePings` on the pinned engine, at most three tried in turn (`maximumServerAttempts`);
-  none alive is `UnusableUpdateRoute`. A server is reached through a loopback relay the core opens for its
-  link (`ServerRelayRoutes`): kept for 45 seconds, inside the 60 the core keeps an unused one, one open
-  shared by downloads made together, closed when replaced, when its download did not connect, and with the
-  routes. The ranking of a pool is kept as long as a relay, so one refresh measures it once. An explicit
-  choice never falls back to direct: a proxy that cannot be dialled fails the download, and a chosen proxy
-  whose stored address reads as none, or a server no relay opens through, is `UnusableUpdateRoute`, which
-  dials nothing. **Standard** (`routingDepthOf`: `app_settings.desktop_advanced` false, on both platforms)
-  adds a fallback to `directly`: after a download that did not connect, the owner's servers by ping, at
-  most three, stopping at the first answer, and an owner with none leaves the failure as it was. The owner
-  is the provider for its subscription, its `fallback-url`, its `autorouting` profile and the geo files its
-  group names, and the user for the groups made from a routing link and the geo addresses the user typed
-  (a subscription is always a provider's, and the user's servers are the ones of «My configs»), so a
-  provider's address never reaches another provider's server or the user's. The relay's address and the
-  proxy's keep their login, so neither is in `toString` and neither is logged.
-- **A choice whose server is gone moves on** (`UpdateRouteResetter`). A server that is deleted, that a
-  refresh stops listing or whose provider is deleted clears its column through the foreign key and leaves
-  `server` with nothing to go through. The resetter reads that shape at launch, at every change of the
-  row and before a download reads the route: a provider's server goes to that provider's Auto
+  `setUpdateServer`; `setUpdateRoute` refuses it): one server's link, or the best of a provider's servers or
+  of every server by `VpnService.measurePings` on the pinned engine, at most three tried in turn
+  (`maximumServerAttempts`); none alive is `UnusableUpdateRoute`. A server is reached through a loopback
+  relay the core opens for its link (`ServerRelayRoutes`, the route `RelayedUpdates`): kept for 45
+  seconds, inside the 60 the core keeps an unused one, one open shared by downloads made together. A
+  relay that is replaced, or whose download did not connect, is retired, never closed on the spot: a
+  download may still hold its connection, the core closes it once it has been idle, and only closing the
+  routes closes the retired ones. The ranking of a pool is kept as long as a relay, so one refresh
+  measures it once. An explicit choice never falls back to direct: a proxy that cannot be dialled fails
+  the download, and a chosen proxy whose stored address reads as none, or a server no relay opens
+  through, is `UnusableUpdateRoute`, which dials nothing. **Standard** (`routingDepthOf`:
+  `app_settings.desktop_advanced` false, on both platforms) adds a fallback to `directly`: after a
+  download that did not connect, the owner's servers by ping, at most three, stopping at the first
+  answer, and an owner with none leaves the failure as it was. The owner is the provider for its
+  subscription, its `fallback-url`, its `autorouting` profile and the geo files its group names, and the
+  user for the groups made from a routing link and the geo addresses the user typed (a subscription is
+  always a provider's, and the user's servers are the ones of «My configs»). So under Standard's
+  fallback a provider's address never reaches another provider's server or the user's. An explicit
+  «Through a server» is not held to that: it carries every download of every owner through the chosen
+  server, so over plain `http` that server sees the subscription address, token included. That is the
+  accepted property of choosing a server, and nothing here guards it. An address on the user's own network (`isLocalHost`) is never offered a server, whatever the choice: the server would
+  dial it on its own network. Under Standard no fallback is tried for it, under an explicit server it
+  fails, and the transports refuse it again at every hop of a relayed download. What came through a
+  relay is never reported as having stayed on the user's network (`everyHopOnUsersNetwork`), so the
+  addresses it names are judged as strictly as a remote host's. The relay's address and the proxy's keep
+  their login, so neither is in `toString` and neither is logged.
+- **A choice whose server is gone moves on.** A server that is deleted, that a refresh stops listing or
+  whose provider is deleted clears its column through the foreign key, which would leave `server` with
+  nothing to go through. The writers that do it (`ConfigRepository.refreshServers`, `clearServers`,
+  `dropPendingRemovals`, `deleteServer`, `deleteProvider`) call `moveAbandonedUpdateRoute` in their own
+  transaction, so no reader sees that state: a provider's server goes to that provider's Auto
   (`update_server_provider_id` says whose), a server of the user's own or a provider that is gone to
-  `directly`. Each move is one `UpdateRouteReset` on `updateRouteResetsProvider`, held until its one
-  listener arrives. A provider's Auto and Auto across providers stay while their providers do.
+  `directly`. Each move is announced once the write commits (`ConfigRepository.updateRouteResets`) and
+  handed on by `UpdateRouteResetter`, started by `updateRouteResetterProvider`: it settles once, at
+  launch, a choice an earlier run left naming nothing (`launched`, which a download awaits), and
+  delivers each move as one `UpdateRouteReset` on `updateRouteResetsProvider`, held until its one
+  listener arrives. An event equals no other, so two moves of one kind in a row are two events;
+  `UpdateRouteReset.directly` gives a new one each time it is read. A provider's Auto and Auto across
+  providers stay while their providers do.
 
 - **A background download waits for an unmetered network only when the user asked it to**
   (`app_settings.background_wifi_only`, off by default). `GeoGroupFetcher` asks its
@@ -519,8 +537,8 @@ going. A selected server that a refresh removes (`_replaceServers`, and the swee
 carried, `dropPendingRemovals`) becomes its own provider's balancer instead, inside the same
 transaction, and the home state follows (`ConfigRepository.selectionMoves`, a stream the write fires once it commits); a
 deleted group, and a deleted server, still drop it. «Through a server» for downloads keeps a selection of
-its own in four `update_*` columns, shaped the same and held to the same check, and moved by
-`UpdateRouteResetter` rather than by a writer.
+its own in four `update_*` columns, shaped the same and held to the same check, and moved by the writer
+that takes the server away, in its transaction.
 
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
