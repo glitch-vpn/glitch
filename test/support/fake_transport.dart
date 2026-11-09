@@ -8,9 +8,16 @@ import 'dart:typed_data';
 
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 
 typedef FetchCall =
-    ({Uri url, String? etag, String? lastModified, String? hwid});
+    ({
+      Uri url,
+      UpdateOwner owner,
+      String? etag,
+      String? lastModified,
+      String? hwid,
+    });
 
 /// Hands back queued responses in order and records how it was asked. The last
 /// queued response answers any call past the end, so a test that only cares
@@ -25,11 +32,18 @@ class FakeSubscriptionTransport implements SubscriptionTransport {
   @override
   Future<FetchResponse> get(
     Uri url, {
+    required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
   }) async {
-    calls.add((url: url, etag: etag, lastModified: lastModified, hwid: hwid));
+    calls.add((
+      url: url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+    ));
     final at = _index < responses.length ? _index : responses.length - 1;
     _index++;
     return responses[at];
@@ -46,6 +60,7 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
   @override
   Future<FetchResponse> get(
     Uri url, {
+    required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
@@ -53,7 +68,13 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
     if (url.host == throwingHost) {
       throw const FormatException('Invalid UTF-8 byte');
     }
-    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
+    return super.get(
+      url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+    );
   }
 }
 
@@ -70,13 +91,20 @@ class HeldSubscriptionTransport extends FakeSubscriptionTransport {
   @override
   Future<FetchResponse> get(
     Uri url, {
+    required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
   }) async {
     if (!entered.isCompleted) entered.complete();
     await _hold.future;
-    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
+    return super.get(
+      url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+    );
   }
 }
 
@@ -115,11 +143,34 @@ class InterceptingSubscriptionTransport extends FakeSubscriptionTransport {
   @override
   Future<FetchResponse> get(
     Uri url, {
+    required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
   }) async {
     if (url.host == host) await onRequest();
-    return super.get(url, etag: etag, lastModified: lastModified, hwid: hwid);
+    return super.get(
+      url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+    );
   }
+}
+
+/// A download of the user's own, for a suite that is not about whose servers carry it.
+extension UserDownload on SubscriptionTransport {
+  Future<FetchResponse> getForUser(
+    Uri url, {
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) => get(
+    url,
+    owner: const UserOwner(),
+    etag: etag,
+    lastModified: lastModified,
+    hwid: hwid,
+  );
 }

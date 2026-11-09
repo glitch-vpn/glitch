@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
@@ -33,6 +34,7 @@ class _FakeGeoFetcher implements GeoFetcher {
 
   final List<GeoSource> calls = [];
   final List<Set<String>> wantedCalls = [];
+  final List<UpdateOwner> owners = [];
 
   /// Holds every fetch until it completes, to keep one in flight.
   Future<void>? gate;
@@ -40,11 +42,13 @@ class _FakeGeoFetcher implements GeoFetcher {
   @override
   Future<GeoFetchResult> fetch(
     GeoSource source, {
+    required UpdateOwner owner,
     required GeoTagKind kind,
     required Set<String> wanted,
     void Function(int received, int total)? onProgress,
   }) async {
     calls.add(source);
+    owners.add(owner);
     wantedCalls.add(wanted);
     await gate;
     return onFetch(source);
@@ -193,6 +197,20 @@ void main() {
         <String>{},
       ]);
     });
+
+    test(
+      'hands the owner of the download to the fetch, the user by default',
+      () async {
+        await pipeline.refreshSource(geoipUrl, GeoTagKind.ip);
+        await pipeline.refreshSource(
+          geoipUrl,
+          GeoTagKind.ip,
+          owner: const ProviderOwner(3),
+        );
+
+        expect(fetcher.owners, [const UserOwner(), const ProviderOwner(3)]);
+      },
+    );
 
     test('a fetched cut is passed on as it is', () async {
       final source = valueOf(await repository.ensureSource(geoipUrl));

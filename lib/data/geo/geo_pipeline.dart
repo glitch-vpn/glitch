@@ -14,6 +14,7 @@ import 'package:path/path.dart' as p;
 import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
+import '../net/update_routes.dart' show UpdateOwner, UserOwner;
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/rule_repository.dart';
@@ -171,16 +172,20 @@ class GeoPipeline {
   /// transport failure — is returned as `Ok`; a pipeline cause is an `Err`.
   /// [GeoNotModified] leaves the held file and its tags standing, as does a
   /// failure. [onProgress] reports bytes read during the transfer only; the
-  /// off-isolate cut that follows carries no byte count.
+  /// off-isolate cut that follows carries no byte count. [owner] is whose
+  /// servers may carry the download when the user's route does not connect: the
+  /// user's own, unless the address came from a provider's group.
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
+    UpdateOwner owner = const UserOwner(),
     void Function(int received, int total)? onProgress,
-  }) => _exclusive(url, () => _refresh(url, kind, onProgress));
+  }) => _exclusive(url, () => _refresh(url, kind, owner, onProgress));
 
   Future<Result<GeoFetchResult, GeoPipelineFailure>> _refresh(
     String url,
     GeoTagKind kind,
+    UpdateOwner owner,
     void Function(int received, int total)? onProgress,
   ) async {
     final ensured = await _repository.ensureSource(url);
@@ -194,6 +199,7 @@ class GeoPipeline {
 
     final result = await _fetcher.fetch(
       source,
+      owner: owner,
       kind: kind,
       wanted: await _wantedFrom(url),
       onProgress: onProgress,

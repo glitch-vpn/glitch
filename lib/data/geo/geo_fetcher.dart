@@ -8,6 +8,7 @@ import '../../core/result.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../net/response_policy.dart';
+import '../net/update_routes.dart' show UpdateOwner;
 import '../repositories/geo_repository.dart';
 import '../repositories/repository_failure.dart';
 import '../repositories/store_failure.dart';
@@ -38,9 +39,11 @@ class GeoFetcher {
   final GeoRepository _repository;
   final DateTime Function() _now;
 
-  /// [wanted] is every code (lower-cased) a rule reads from this address.
+  /// [wanted] is every code (lower-cased) a rule reads from this address, and
+  /// [owner] whose servers may carry the download.
   Future<GeoFetchResult> fetch(
     GeoSource source, {
+    required UpdateOwner owner,
     required GeoTagKind kind,
     required Set<String> wanted,
     void Function(int received, int total)? onProgress,
@@ -63,7 +66,10 @@ class GeoFetcher {
     // current one.
     final stored = source.upstreamSha256;
     if (revalidate && stored != null) {
-      final published = await _transport.fetchDigest(_sidecar(url));
+      final published = await _transport.fetchDigest(
+        _sidecar(url),
+        owner: owner,
+      );
       if (published != null && published == stored) {
         return _confirmed(source.id);
       }
@@ -73,6 +79,7 @@ class GeoFetcher {
     try {
       final result = await _transport.fetch(
         url,
+        owner: owner,
         destination: download,
         etag: revalidate ? source.etag : null,
         lastModified: revalidate ? source.lastModified : null,

@@ -165,11 +165,30 @@ class FakeVpnService extends VpnService {
     VpnEngine? engine,
   }) async {
     pingedEngines.add(engine);
-    return pingRunFailed ? const Err(PingRunFailed()) : const Ok([]);
+    pingedLinks.add(links);
+    if (pingRunFailed) return const Err(PingRunFailed());
+    final delays = pingDelays;
+    if (delays == null) return const Ok([]);
+    return Ok([
+      for (final (index, link) in links.indexed)
+        PingResult(
+          index: index,
+          engine: 'xray',
+          alive: delays.containsKey(link),
+          delayMs: delays[link] ?? -1,
+        ),
+    ]);
   }
 
   /// The engine each ping run was asked to measure on; null is none pinned.
   final pingedEngines = <VpnEngine?>[];
+
+  /// The links each ping run was asked to measure.
+  final pingedLinks = <List<String>>[];
+
+  /// The latency of each link that answers a ping, in milliseconds; a link not
+  /// in it is not alive. Null answers with no results at all.
+  Map<String, int>? pingDelays;
 
   /// The core refusing a whole ping run, as `PING_FAILED`.
   bool pingRunFailed = false;

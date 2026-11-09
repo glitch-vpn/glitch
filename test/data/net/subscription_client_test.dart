@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 
+import '../../support/fake_transport.dart';
+
 /// Headers dart:io adds on its own. The contract lists three of ours and
 /// nothing else, so the assertion is what may appear rather than what may not.
 const _protocolHeaders = [
@@ -115,7 +117,7 @@ void main() {
           ..close();
       });
 
-      await transport().get(urlOf(server));
+      await transport().getForUser(urlOf(server));
 
       expect(sent['user-agent'], ['GlitchVPN/9.9.9 (testos)']);
     });
@@ -127,7 +129,10 @@ void main() {
         request.response.close();
       });
 
-      await transport(version: '1.2.3', platform: null).get(urlOf(server));
+      await transport(
+        version: '1.2.3',
+        platform: null,
+      ).getForUser(urlOf(server));
 
       expect(sent['user-agent'], [
         'GlitchVPN/1.2.3 (${Platform.operatingSystem})',
@@ -141,7 +146,7 @@ void main() {
         request.response.close();
       });
 
-      await transport().get(urlOf(server));
+      await transport().getForUser(urlOf(server));
 
       expect(sent['accept'], ['*/*']);
       expect(
@@ -159,7 +164,7 @@ void main() {
         request.response.close();
       });
 
-      await transport().get(urlOf(server));
+      await transport().getForUser(urlOf(server));
 
       expect(sent.containsKey('x-hwid'), isFalse);
     });
@@ -171,7 +176,7 @@ void main() {
         request.response.close();
       });
 
-      await transport().get(
+      await transport().getForUser(
         urlOf(server),
         hwid: '8f14e45f-ea2c-4f9c-b1ab-6c5f4d2e7a13',
       );
@@ -190,7 +195,7 @@ void main() {
           ..close();
       });
 
-      await transport().get(
+      await transport().getForUser(
         urlOf(server),
         etag: 'W/"33a64df5"',
         lastModified: 'Wed, 21 Oct 2026 07:28:00 GMT',
@@ -207,7 +212,10 @@ void main() {
           ..close();
       });
 
-      final response = await transport().get(urlOf(server), etag: '"abc"');
+      final response = await transport().getForUser(
+        urlOf(server),
+        etag: '"abc"',
+      );
 
       expect(response.status, isA<StatusCode>());
       expect((response.status as StatusCode).value, 304);
@@ -227,7 +235,7 @@ void main() {
           ..close();
       });
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.etag, '"33a64df5"');
       expect(response.lastModified, 'Wed, 21 Oct 2026 07:28:00 GMT');
@@ -252,7 +260,7 @@ void main() {
     test('are followed for five hops', () async {
       final server = await chainOf(5);
 
-      final response = await transport().get(urlOf(server, '/hop/0'));
+      final response = await transport().getForUser(urlOf(server, '/hop/0'));
 
       expect((response.status as StatusCode).value, 200);
       expect(response.text, 'vless://token@example.com:443');
@@ -261,7 +269,7 @@ void main() {
     test('give up on the sixth', () async {
       final server = await chainOf(6);
 
-      final response = await transport().get(urlOf(server, '/hop/0'));
+      final response = await transport().getForUser(urlOf(server, '/hop/0'));
 
       expect(response.status, isA<TransportFailed>());
     });
@@ -283,7 +291,7 @@ void main() {
 
         expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
 
-        final response = await transport().get(urlOf(server));
+        final response = await transport().getForUser(urlOf(server));
 
         expect(response.text, 'vless://token@elsewhere.example.com:443');
         expect('$response', isNot(contains(urlOf(elsewhere).host)));
@@ -306,7 +314,7 @@ void main() {
 
       expect(urlOf(elsewhere).host, isNot(urlOf(server).host));
 
-      await transport().get(urlOf(server), hwid: 'a-b-c');
+      await transport().getForUser(urlOf(server), hwid: 'a-b-c');
 
       expect(sent['user-agent'], ['GlitchVPN/9.9.9 (testos)']);
       expect(sent['x-hwid'], ['a-b-c']);
@@ -325,7 +333,7 @@ void main() {
           'http://mirror.example.com:${mirror.port}/sub',
         );
 
-        final response = await transport().get(publicOrigin(server));
+        final response = await transport().getForUser(publicOrigin(server));
 
         expect(response.text, 'vless://token@mirror.example.com:443');
       },
@@ -340,7 +348,7 @@ void main() {
       ]) {
         final server = await redirectingTo(location);
 
-        final response = await client.get(urlOf(server));
+        final response = await client.getForUser(urlOf(server));
 
         expect(response.status, isA<TransportFailed>(), reason: location);
       }
@@ -365,7 +373,7 @@ void main() {
       });
       final server = await seeOtherTo(urlOf(target, '/moved').toString());
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(method, 'GET');
       expect(response.text, 'vless://token@example.com:443');
@@ -374,7 +382,7 @@ void main() {
     test('is refused when it lands off http(s)', () async {
       final server = await seeOtherTo('ftp://example.com/servers.txt');
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.status, isA<TransportFailed>());
     });
@@ -392,7 +400,7 @@ void main() {
           'http://192.168.13.7:${inside.port}/moved',
         );
 
-        final response = await transport().get(publicOrigin(server));
+        final response = await transport().getForUser(publicOrigin(server));
 
         expect(response.status, isA<TransportFailed>());
         expect(dialled, isZero);
@@ -410,7 +418,7 @@ void main() {
       });
       final server = await redirectingTo(urlOf(inside, '/moved').toString());
 
-      final response = await transport().get(publicOrigin(server));
+      final response = await transport().getForUser(publicOrigin(server));
 
       expect(response.status, isA<TransportFailed>());
     });
@@ -426,7 +434,7 @@ void main() {
         'http://192.168.13.7:${inside.port}/moved',
       );
 
-      await transport().get(publicOrigin(server));
+      await transport().getForUser(publicOrigin(server));
 
       expect(dialled, isZero);
     });
@@ -441,7 +449,7 @@ void main() {
         });
         final server = await redirectingTo(urlOf(inside, '/moved').toString());
 
-        final response = await transport().get(urlOf(server));
+        final response = await transport().getForUser(urlOf(server));
 
         expect(response.text, 'vless://token@inside.example.com:443');
       },
@@ -453,7 +461,7 @@ void main() {
       final inside = await serve((request) => request.response.close());
       final server = await redirectingTo(urlOf(inside, '/moved').toString());
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.everyHopOnUsersNetwork, isTrue);
       expect(response.anyHopHttps, isFalse);
@@ -466,7 +474,7 @@ void main() {
         'http://panel.example.com:${outside.port}/moved',
       );
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.status, isA<StatusCode>());
       expect(response.everyHopOnUsersNetwork, isFalse);
@@ -476,7 +484,7 @@ void main() {
       resolveHostsToLoopback();
       final server = await redirectingTo('http://192.168.13.7:1/moved');
 
-      final response = await transport().get(publicOrigin(server));
+      final response = await transport().getForUser(publicOrigin(server));
 
       expect(response.status, isA<TransportFailed>());
       expect(response.everyHopOnUsersNetwork, isFalse);
@@ -493,7 +501,7 @@ void main() {
 
       final response = await transport(
         maximumBodyBytes: 4096,
-      ).get(urlOf(server));
+      ).getForUser(urlOf(server));
 
       expect(response.status, isA<TransportFailed>());
     });
@@ -507,7 +515,7 @@ void main() {
 
       final response = await transport(
         maximumBodyBytes: 4096,
-      ).get(urlOf(server));
+      ).getForUser(urlOf(server));
 
       expect((response.status as StatusCode).value, 200);
       expect(response.body, hasLength(4096));
@@ -520,7 +528,7 @@ void main() {
 
       final response = await transport(
         stallTimeout: const Duration(milliseconds: 150),
-      ).get(urlOf(server));
+      ).getForUser(urlOf(server));
 
       expect(response.status, isA<TransportFailed>());
       expect(
@@ -537,7 +545,7 @@ void main() {
 
       final response = await transport(
         stallTimeout: const Duration(milliseconds: 150),
-      ).get(urlOf(server));
+      ).getForUser(urlOf(server));
 
       expect(
         (response.status as TransportFailed).failure,
@@ -563,7 +571,7 @@ void main() {
       final response = await transport(
         stallTimeout: const Duration(seconds: 5),
         totalTimeout: const Duration(milliseconds: 300),
-      ).get(urlOf(server));
+      ).getForUser(urlOf(server));
 
       expect(
         (response.status as TransportFailed).failure,
@@ -579,7 +587,7 @@ void main() {
       final url = urlOf(closed);
       await closed.close(force: true);
 
-      final response = await transport().get(url);
+      final response = await transport().getForUser(url);
 
       expect(response.status, isA<TransportFailed>());
     });
@@ -594,7 +602,7 @@ void main() {
           ..close();
       });
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.retryAfter, const Duration(seconds: 120));
     });
@@ -610,7 +618,7 @@ void main() {
           ..close();
       });
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.retryAfter, isNotNull);
       expect(response.retryAfter!.inMinutes, inInclusiveRange(8, 10));
@@ -619,7 +627,7 @@ void main() {
     test('is absent when the response carries none', () async {
       final server = await serve((request) => request.response.close());
 
-      expect((await transport().get(urlOf(server))).retryAfter, isNull);
+      expect((await transport().getForUser(urlOf(server))).retryAfter, isNull);
     });
   });
 
@@ -631,7 +639,7 @@ void main() {
           ..close();
       });
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect(response.text, 'vless://token@example.com:443#🇩🇪 Germany');
     });
@@ -643,7 +651,7 @@ void main() {
           ..close();
       });
 
-      final response = await transport().get(urlOf(server));
+      final response = await transport().getForUser(urlOf(server));
 
       expect('$response', isNot(contains('secret')));
       expect('$response', isNot(contains('vless')));

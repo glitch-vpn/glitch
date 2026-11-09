@@ -12,6 +12,7 @@ import 'address_policy.dart';
 import 'response_policy.dart';
 import 'routed_http_client.dart';
 import 'update_route.dart';
+import 'update_routes.dart';
 
 /// One fetch, as far as the transport can describe it.
 ///
@@ -67,8 +68,11 @@ class FetchResponse {
 }
 
 abstract interface class SubscriptionTransport {
+  /// [owner] is whose servers may carry the download if the route the user chose
+  /// does not connect.
   Future<FetchResponse> get(
     Uri url, {
+    required UpdateOwner owner,
     String? etag,
     String? lastModified,
     String? hwid,
@@ -82,22 +86,23 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   HttpSubscriptionTransport({
     required String version,
     String? platform,
-    UpdateRouteSource? route,
+    UpdateRoutes? routes,
     Duration stallTimeout = const Duration(seconds: 10),
     Duration totalTimeout = const Duration(minutes: 5),
     int maximumBodyBytes = maximumPayloadBytes,
-  }) : _stallTimeout = stallTimeout,
+  }) : _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
+       _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBodyBytes = maximumBodyBytes,
        _clients = RoutedHttpClient(
          userAgent:
              'GlitchVPN/$version (${platform ?? Platform.operatingSystem})',
          connectionTimeout: stallTimeout,
-         route: route ?? (() async => const DirectUpdates()),
        );
 
   static const maximumRedirects = 5;
 
+  final UpdateRoutes _routes;
   final RoutedHttpClient _clients;
 
   /// A fetch that has produced nothing for this long is abandoned.
@@ -112,6 +117,19 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
   @override
   Future<FetchResponse> get(
     Uri url, {
+    required UpdateOwner owner,
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) => attemptAcross(
+    _routes.attempts(owner),
+    (route) =>
+        _getVia(route, url, etag: etag, lastModified: lastModified, hwid: hwid),
+  );
+
+  Future<RouteAttempt<FetchResponse>> _getVia(
+    UpdateRoute route,
+    Uri url, {
     String? etag,
     String? lastModified,
     String? hwid,
@@ -122,7 +140,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
       HttpClientRequest? request;
       trail.add(current);
       try {
-        request = await (await _clients.obtain())
+        request = await _clients
+            .obtain(route)
             .getUrl(current)
             .timeout(_stallTimeout);
         request
@@ -151,8 +170,11 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           // all transient: the caller keeps its list and retries, never a
           // silent follow of a link we would not have dialled ourselves.
           if (next == null || hop >= maximumRedirects) {
-            return FetchResponse.failed(
-              const TransportFailed(TransportFailure.unreachable),
+            return (
+              outcome: FetchResponse.failed(
+                const TransportFailed(TransportFailure.unreachable),
+              ),
+              failedToConnect: false,
             );
           }
           current = next;
@@ -166,21 +188,31 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           (name, values) => headers[name.toLowerCase()] = values.join(', '),
         );
 
-        return FetchResponse(
-          status: StatusCode(response.statusCode),
-          everyHopOnUsersNetwork: trail.everyHopOnUsersNetwork,
-          anyHopHttps: trail.anyHopHttps,
-          etag: response.headers.value(HttpHeaders.etagHeader),
-          lastModified: response.headers.value(HttpHeaders.lastModifiedHeader),
-          retryAfter: _retryAfter(
-            response.headers.value(HttpHeaders.retryAfterHeader),
+        return (
+          outcome: FetchResponse(
+            status: StatusCode(response.statusCode),
+            everyHopOnUsersNetwork: trail.everyHopOnUsersNetwork,
+            anyHopHttps: trail.anyHopHttps,
+            etag: response.headers.value(HttpHeaders.etagHeader),
+            lastModified: response.headers.value(
+              HttpHeaders.lastModifiedHeader,
+            ),
+            retryAfter: _retryAfter(
+              response.headers.value(HttpHeaders.retryAfterHeader),
+            ),
+            headers: headers,
+            body: body,
           ),
-          headers: headers,
-          body: body,
+          failedToConnect: false,
         );
       } on Object catch (error) {
         request?.abort();
-        return FetchResponse.failed(TransportFailed(_transportFailure(error)));
+        return (
+          outcome: FetchResponse.failed(
+            TransportFailed(_transportFailure(error)),
+          ),
+          failedToConnect: error is! _BodyTooLarge,
+        );
       }
     }
   }

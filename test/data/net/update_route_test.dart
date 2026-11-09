@@ -13,7 +13,10 @@ import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/update_route.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:path/path.dart' as p;
+
+import '../../support/fake_transport.dart';
 
 // A certificate for `localhost` made for these tests, with its key.
 const _certificate = '''
@@ -39,6 +42,35 @@ cazYO4PnQKQh3f3K6A3stcUcY8J0lSad8+7lUaw/jjmomL3/OvS7wviB
 ''';
 
 typedef _Login = ({String user, String password});
+
+/// Routes handed out one at a time, as the download asks for the next, with a
+/// count of how many it was asked for and for whom.
+class _Sequence implements UpdateRoutes {
+  _Sequence(this.routes);
+
+  final List<UpdateRoute> routes;
+  final owners = <UpdateOwner>[];
+  var offered = 0;
+
+  @override
+  Stream<UpdateRoute> attempts(UpdateOwner owner) async* {
+    owners.add(owner);
+    for (final route in routes) {
+      offered++;
+      yield route;
+    }
+  }
+}
+
+/// A route the test changes between two downloads.
+class _SwitchableRoutes implements UpdateRoutes {
+  _SwitchableRoutes(this.route);
+
+  UpdateRoute route;
+
+  @override
+  Stream<UpdateRoute> attempts(UpdateOwner owner) => Stream.value(route);
+}
 
 /// Bytes read a count at a time, then relayed.
 class _Reader {
@@ -239,20 +271,20 @@ void main() {
     return proxy;
   }
 
-  HttpSubscriptionTransport transportFor(UpdateRouteSource route) {
+  HttpSubscriptionTransport transportFor(UpdateRoutes routes) {
     final transport = HttpSubscriptionTransport(
       version: 'test',
-      route: route,
+      routes: routes,
       stallTimeout: const Duration(seconds: 2),
     );
     transports.add(transport);
     return transport;
   }
 
-  UpdateRouteSource through(String address) {
+  UpdateRoutes through(String address) {
     final proxy =
         (ProxyAddress.parse(address) as Ok<ProxyAddress, Object?>).value;
-    return () async => ProxiedUpdates(proxy);
+    return FixedUpdateRoute(ProxiedUpdates(proxy));
   }
 
   Future<String> bodyOf(FetchResponse response) async {
@@ -315,8 +347,8 @@ void main() {
       final site = await origin();
 
       final response = await transportFor(
-        () async => const DirectUpdates(),
-      ).get(Uri.parse('http://127.0.0.1:${site.server.port}/'));
+        const FixedUpdateRoute(DirectUpdates()),
+      ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
 
       expect(await bodyOf(response), 'origin');
     });
@@ -327,7 +359,7 @@ void main() {
 
       final response = await transportFor(
         through('http://me:pw@127.0.0.1:${proxy.port}'),
-      ).get(Uri.parse('http://127.0.0.1:${site.server.port}/sub'));
+      ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/sub'));
 
       expect(await bodyOf(response), 'through the proxy');
       expect(proxy.seen.single, contains('/sub'));
@@ -340,7 +372,7 @@ void main() {
 
       final response = await transportFor(
         through('socks5://127.0.0.1:${proxy.port}'),
-      ).get(Uri.parse('http://provider.test:${site.server.port}/sub'));
+      ).getForUser(Uri.parse('http://provider.test:${site.server.port}/sub'));
 
       expect(await bodyOf(response), 'origin');
       expect(proxy.requested, ['provider.test']);
@@ -352,7 +384,7 @@ void main() {
 
       final response = await transportFor(
         through('socks5://me:p%40ss@127.0.0.1:${proxy.port}'),
-      ).get(Uri.parse('http://provider.test:${site.server.port}/'));
+      ).getForUser(Uri.parse('http://provider.test:${site.server.port}/'));
 
       expect(await bodyOf(response), 'origin');
     });
@@ -366,7 +398,7 @@ void main() {
 
       final response = await transportFor(
         through('socks5://127.0.0.1:${proxy.port}'),
-      ).get(Uri.parse('https://localhost:${site.server.port}/'));
+      ).getForUser(Uri.parse('https://localhost:${site.server.port}/'));
 
       expect(await bodyOf(response), 'origin');
       expect(proxy.requested, ['localhost']);
@@ -378,7 +410,7 @@ void main() {
 
       final response = await transportFor(
         through('socks5://me:wrong@127.0.0.1:${proxy.port}'),
-      ).get(Uri.parse('http://127.0.0.1:${site.server.port}/'));
+      ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
 
       expect(response.status, isA<TransportFailed>());
       expect(site.hits, isEmpty);
@@ -396,7 +428,7 @@ void main() {
       ]) {
         final response = await transportFor(
           through(address),
-        ).get(Uri.parse('http://127.0.0.1:${site.server.port}/'));
+        ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
 
         expect(response.status, isA<TransportFailed>(), reason: address);
       }
@@ -407,8 +439,8 @@ void main() {
       final site = await origin();
 
       final response = await transportFor(
-        () async => const UnusableUpdateRoute(),
-      ).get(Uri.parse('http://127.0.0.1:${site.server.port}/'));
+        const FixedUpdateRoute(UnusableUpdateRoute()),
+      ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
 
       expect(response.status, isA<TransportFailed>());
       expect(site.hits, isEmpty);
@@ -417,19 +449,19 @@ void main() {
     test('follows the route as it stands at the next download', () async {
       final proxy = await socks5();
       final site = await origin();
-      UpdateRoute route = const DirectUpdates();
-      final transport = transportFor(() async => route);
+      final routes = _SwitchableRoutes(const DirectUpdates());
+      final transport = transportFor(routes);
       final url = Uri.parse('http://provider.test:${site.server.port}/');
 
-      final direct = await transport.get(
+      final direct = await transport.getForUser(
         Uri.parse('http://127.0.0.1:${site.server.port}/'),
       );
-      route = ProxiedUpdates(
+      routes.route = ProxiedUpdates(
         (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
                 as Ok<ProxyAddress, Object?>)
             .value,
       );
-      final proxied = await transport.get(url);
+      final proxied = await transport.getForUser(url);
 
       expect(await bodyOf(direct), 'origin');
       expect(await bodyOf(proxied), 'origin');
@@ -443,16 +475,153 @@ void main() {
       addTearDown(() => scratch.delete(recursive: true));
       final geo = GeoTransport(
         version: 'test',
-        route: through('socks5://127.0.0.1:${proxy.port}'),
+        routes: through('socks5://127.0.0.1:${proxy.port}'),
       );
       addTearDown(geo.close);
 
       final result = await geo.fetch(
         Uri.parse('http://geo.test:${site.server.port}/geoip.dat'),
+        owner: const UserOwner(),
         destination: File(p.join(scratch.path, 'geoip.dat')),
       );
 
       expect(result, isA<GeoHttpDownloaded>());
+      expect(proxy.requested, ['geo.test']);
+    });
+  });
+
+  group('a download that has several routes to try', () {
+    Future<String> deadSocks5() async {
+      final closed = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      final port = closed.port;
+      await closed.close();
+      return 'socks5://127.0.0.1:$port';
+    }
+
+    UpdateRoute routeTo(String address) =>
+        (through(address) as FixedUpdateRoute).route;
+
+    test('goes on to the next route when one cannot be dialled', () async {
+      final proxy = await socks5();
+      final site = await origin();
+      final routes = _Sequence([
+        routeTo(await deadSocks5()),
+        routeTo('socks5://127.0.0.1:${proxy.port}'),
+      ]);
+
+      final response = await transportFor(
+        routes,
+      ).getForUser(Uri.parse('http://provider.test:${site.server.port}/'));
+
+      expect(await bodyOf(response), 'origin');
+      expect(routes.offered, 2);
+    });
+
+    test('stops at the first answer, a refusal included', () async {
+      final refusing = await httpProxy(login: (user: 'me', password: 'pw'));
+      final proxy = await socks5();
+      final site = await origin();
+      final routes = _Sequence([
+        routeTo('http://127.0.0.1:${refusing.port}'),
+        routeTo('socks5://127.0.0.1:${proxy.port}'),
+      ]);
+
+      final response = await transportFor(
+        routes,
+      ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
+
+      expect((response.status as StatusCode).value, 407);
+      expect(routes.offered, 1);
+      expect(proxy.requested, isEmpty);
+    });
+
+    test('ends on the failure of the last route when none connects', () async {
+      final routes = _Sequence([
+        routeTo(await deadSocks5()),
+        routeTo(await deadSocks5()),
+      ]);
+
+      final response = await transportFor(
+        routes,
+      ).getForUser(Uri.parse('http://127.0.0.1:9/'));
+
+      expect(response.status, isA<TransportFailed>());
+      expect(routes.offered, 2);
+    });
+
+    test('tells the routes whose download it is', () async {
+      final routes = _Sequence([const DirectUpdates()]);
+      final site = await origin();
+
+      await transportFor(routes).get(
+        Uri.parse('http://127.0.0.1:${site.server.port}/'),
+        owner: const ProviderOwner(7),
+      );
+
+      expect(routes.owners, [const ProviderOwner(7)]);
+    });
+
+    test('goes on to the next route for a geo file too', () async {
+      final proxy = await socks5();
+      final site = await origin();
+      final scratch = await Directory.systemTemp.createTemp('update_route');
+      addTearDown(() => scratch.delete(recursive: true));
+      final routes = _Sequence([
+        routeTo(await deadSocks5()),
+        routeTo('socks5://127.0.0.1:${proxy.port}'),
+      ]);
+      final geo = GeoTransport(version: 'test', routes: routes);
+      addTearDown(geo.close);
+
+      final result = await geo.fetch(
+        Uri.parse('http://geo.test:${site.server.port}/geoip.dat'),
+        owner: const UserOwner(),
+        destination: File(p.join(scratch.path, 'geoip.dat')),
+      );
+
+      expect(result, isA<GeoHttpDownloaded>());
+      expect(routes.offered, 2);
+    });
+
+    test('keeps a geo answer that is no file from the next route', () async {
+      final refusing = await httpProxy(login: (user: 'me', password: 'pw'));
+      final proxy = await socks5();
+      final site = await origin();
+      final scratch = await Directory.systemTemp.createTemp('update_route');
+      addTearDown(() => scratch.delete(recursive: true));
+      final routes = _Sequence([
+        routeTo('http://127.0.0.1:${refusing.port}'),
+        routeTo('socks5://127.0.0.1:${proxy.port}'),
+      ]);
+      final geo = GeoTransport(version: 'test', routes: routes);
+      addTearDown(geo.close);
+
+      final result = await geo.fetch(
+        Uri.parse('http://127.0.0.1:${site.server.port}/geoip.dat'),
+        owner: const UserOwner(),
+        destination: File(p.join(scratch.path, 'geoip.dat')),
+      );
+
+      expect(result, isA<GeoHttpFailed>());
+      expect(routes.offered, 1);
+    });
+
+    test('goes on to the next route for a digest too', () async {
+      final proxy = await socks5();
+      final site = await origin();
+      final routes = _Sequence([
+        routeTo(await deadSocks5()),
+        routeTo('socks5://127.0.0.1:${proxy.port}'),
+      ]);
+      final geo = GeoTransport(version: 'test', routes: routes);
+      addTearDown(geo.close);
+
+      await geo.fetchDigest(
+        Uri.parse('http://geo.test:${site.server.port}/geoip.dat.sha256'),
+        owner: const UserOwner(),
+      );
+
+      expect(routes.offered, 2);
       expect(proxy.requested, ['geo.test']);
     });
   });

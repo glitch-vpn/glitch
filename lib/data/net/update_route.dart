@@ -136,11 +136,9 @@ final class ProxiedUpdates extends UpdateRoute {
   int get hashCode => proxy.hashCode;
 }
 
-/// The user chose a proxy and what is stored for it reads as none. A download
-/// then fails: handing it to the network directly would send the address the
-/// user wanted kept off it.
+/// The user chose a proxy and what is stored for it reads as none, or chose a
+/// server and no relay opens through it. A download then fails: handing it to
+/// the network directly would send the address the user wanted kept off it.
 final class UnusableUpdateRoute extends UpdateRoute {
   const UnusableUpdateRoute();
 }
-
-typedef UpdateRouteSource = Future<UpdateRoute> Function();

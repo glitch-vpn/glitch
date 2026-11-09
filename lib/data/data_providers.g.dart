@@ -467,63 +467,207 @@ final class AppVersionProvider
 
 String _$appVersionHash() => r'1fbc56f1f74d7ec882548ca7cf54f69351c0d276';
 
-/// The route the user chose for downloads, read at each request so a change in
-/// the settings reaches the next download. A proxy whose stored address no longer
-/// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+/// Watches the stored «Through a server» choice from the first read on, so a
+/// server that goes is answered the moment it goes.
 
-@ProviderFor(updateRouteSource)
-final updateRouteSourceProvider = UpdateRouteSourceProvider._();
+@ProviderFor(updateRouteResetter)
+final updateRouteResetterProvider = UpdateRouteResetterProvider._();
 
-/// The route the user chose for downloads, read at each request so a change in
-/// the settings reaches the next download. A proxy whose stored address no longer
-/// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+/// Watches the stored «Through a server» choice from the first read on, so a
+/// server that goes is answered the moment it goes.
 
-final class UpdateRouteSourceProvider
+final class UpdateRouteResetterProvider
     extends
         $FunctionalProvider<
-          UpdateRouteSource,
-          UpdateRouteSource,
-          UpdateRouteSource
+          UpdateRouteResetter,
+          UpdateRouteResetter,
+          UpdateRouteResetter
         >
-    with $Provider<UpdateRouteSource> {
-  /// The route the user chose for downloads, read at each request so a change in
-  /// the settings reaches the next download. A proxy whose stored address no longer
-  /// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
-  UpdateRouteSourceProvider._()
+    with $Provider<UpdateRouteResetter> {
+  /// Watches the stored «Through a server» choice from the first read on, so a
+  /// server that goes is answered the moment it goes.
+  UpdateRouteResetterProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'updateRouteSourceProvider',
+        name: r'updateRouteResetterProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$updateRouteSourceHash();
+  String debugGetCreateSourceHash() => _$updateRouteResetterHash();
 
   @$internal
   @override
-  $ProviderElement<UpdateRouteSource> $createElement(
+  $ProviderElement<UpdateRouteResetter> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  UpdateRouteSource create(Ref ref) {
-    return updateRouteSource(ref);
+  UpdateRouteResetter create(Ref ref) {
+    return updateRouteResetter(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(UpdateRouteSource value) {
+  Override overrideWithValue(UpdateRouteResetter value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<UpdateRouteSource>(value),
+      providerOverride: $SyncValueProvider<UpdateRouteResetter>(value),
     );
   }
 }
 
-String _$updateRouteSourceHash() => r'd4030b4d7f0173a2da81b76215c639fc99d1f343';
+String _$updateRouteResetterHash() =>
+    r'3b1066107892dfa7f4420af1f7a51f348a40ef22';
+
+/// One event for each time «Through a server» went back to another choice
+/// because its server is gone. Listen from the root, so the first one arrives
+/// whichever screen is open.
+
+@ProviderFor(updateRouteResets)
+final updateRouteResetsProvider = UpdateRouteResetsProvider._();
+
+/// One event for each time «Through a server» went back to another choice
+/// because its server is gone. Listen from the root, so the first one arrives
+/// whichever screen is open.
+
+final class UpdateRouteResetsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<UpdateRouteReset>,
+          UpdateRouteReset,
+          Stream<UpdateRouteReset>
+        >
+    with $FutureModifier<UpdateRouteReset>, $StreamProvider<UpdateRouteReset> {
+  /// One event for each time «Through a server» went back to another choice
+  /// because its server is gone. Listen from the root, so the first one arrives
+  /// whichever screen is open.
+  UpdateRouteResetsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'updateRouteResetsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$updateRouteResetsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<UpdateRouteReset> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<UpdateRouteReset> create(Ref ref) {
+    return updateRouteResets(ref);
+  }
+}
+
+String _$updateRouteResetsHash() => r'b0c54d30be33380674348b1d60f28841313fcafd';
+
+@ProviderFor(serverRelayRoutes)
+final serverRelayRoutesProvider = ServerRelayRoutesProvider._();
+
+final class ServerRelayRoutesProvider
+    extends
+        $FunctionalProvider<
+          ServerRelayRoutes,
+          ServerRelayRoutes,
+          ServerRelayRoutes
+        >
+    with $Provider<ServerRelayRoutes> {
+  ServerRelayRoutesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'serverRelayRoutesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$serverRelayRoutesHash();
+
+  @$internal
+  @override
+  $ProviderElement<ServerRelayRoutes> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ServerRelayRoutes create(Ref ref) {
+    return serverRelayRoutes(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ServerRelayRoutes value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ServerRelayRoutes>(value),
+    );
+  }
+}
+
+String _$serverRelayRoutesHash() => r'a4c527e557eb1139a14ac330cb30146c19dafc43';
+
+/// The routes a download tries, read at each download so a change in the
+/// settings reaches the next one.
+
+@ProviderFor(updateRoutes)
+final updateRoutesProvider = UpdateRoutesProvider._();
+
+/// The routes a download tries, read at each download so a change in the
+/// settings reaches the next one.
+
+final class UpdateRoutesProvider
+    extends $FunctionalProvider<UpdateRoutes, UpdateRoutes, UpdateRoutes>
+    with $Provider<UpdateRoutes> {
+  /// The routes a download tries, read at each download so a change in the
+  /// settings reaches the next one.
+  UpdateRoutesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'updateRoutesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$updateRoutesHash();
+
+  @$internal
+  @override
+  $ProviderElement<UpdateRoutes> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  UpdateRoutes create(Ref ref) {
+    return updateRoutes(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UpdateRoutes value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UpdateRoutes>(value),
+    );
+  }
+}
+
+String _$updateRoutesHash() => r'c4003786da1e82ed607a06928eea4003f231a9a7';
 
 @ProviderFor(networkMeter)
 final networkMeterProvider = NetworkMeterProvider._();
@@ -659,7 +803,7 @@ final class SubscriptionTransportProvider
 }
 
 String _$subscriptionTransportHash() =>
-    r'1f211a79bd198ae42bfd5d263bbbe54b984cd50e';
+    r'0b878a7307361831b091e2e7f5e99a8b40dbbfe8';
 
 /// The moves providers have asked for and the user has not answered.
 
@@ -1017,7 +1161,7 @@ final class GeoFetcherProvider
   }
 }
 
-String _$geoFetcherHash() => r'917d6dc2fcbc02494be42a87a4df8eccd95e193c';
+String _$geoFetcherHash() => r'd09562b5a7d398df4098e9e67b7308dbeff51826';
 
 @ProviderFor(geoPipeline)
 final geoPipelineProvider = GeoPipelineProvider._();

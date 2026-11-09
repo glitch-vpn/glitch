@@ -1,0 +1,481 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/download_routes.dart';
+import 'package:glitch_vpn/data/net/server_relay_routes.dart';
+import 'package:glitch_vpn/data/net/update_route.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/repositories/update_route_resetter.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/server_relay.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/provider_container.dart';
+import '../../support/results.dart';
+
+String _linkOf(String host) => 'vless://uuid@$host:443';
+
+void main() {
+  late AppDatabase db;
+  late FakeVpnService vpn;
+  late SettingsRepository settings;
+  late UpdateRouteResetter resetter;
+  late ServerRelayRoutes relays;
+  late DownloadRoutes routes;
+  late DateTime now;
+  late int ownId;
+  late int alphaId;
+  late int betaId;
+  late int emptyId;
+  final servers = <String, int>{};
+
+  Future<int> providerNamed(String name) => db
+      .into(db.providers)
+      .insert(
+        ProvidersCompanion.insert(name: name, kind: ProviderKind.subscription),
+      );
+
+  Future<void> addServer(int providerId, String host) async {
+    servers[host] = await db
+        .into(db.servers)
+        .insert(
+          ServersCompanion.insert(
+            providerId: providerId,
+            rawLink: _linkOf(host),
+            protocol: ServerProtocol.vless,
+            name: host,
+            host: host,
+            port: 443,
+            addedAt: DateTime.utc(2026, 8, 2),
+          ),
+        );
+  }
+
+  setUp(() async {
+    servers.clear();
+    db = AppDatabase.inMemory();
+    vpn = FakeVpnService();
+    settings = SettingsRepository(db);
+    resetter = UpdateRouteResetter(db);
+    now = DateTime.utc(2026, 11, 9, 12);
+    relays = ServerRelayRoutes(vpn: vpn, now: () => now);
+    routes = DownloadRoutes(
+      settings: settings,
+      configs: ConfigRepository(db, ActiveConnection(vpn, settings)),
+      resetter: resetter,
+      relays: relays,
+      vpn: vpn,
+      now: () => now,
+    );
+    ownId =
+        (await (db.select(db.providers)..where(
+              (p) => p.kind.equalsValue(ProviderKind.manual),
+            )).getSingle())
+            .id;
+    alphaId = await providerNamed('Alpha');
+    betaId = await providerNamed('Beta');
+    emptyId = await providerNamed('Empty');
+    await addServer(ownId, 'own-1.example.com');
+    await addServer(ownId, 'own-2.example.com');
+    await addServer(alphaId, 'alpha-1.example.com');
+    await addServer(alphaId, 'alpha-2.example.com');
+    await addServer(alphaId, 'alpha-3.example.com');
+    await addServer(alphaId, 'alpha-4.example.com');
+    await addServer(betaId, 'beta-1.example.com');
+    vpn.pingDelays = {for (final host in servers.keys) _linkOf(host): 100};
+  });
+
+  tearDown(() async {
+    await relays.close();
+    await resetter.close();
+    await db.close();
+  });
+
+  Future<List<UpdateRoute>> tried(UpdateOwner owner) =>
+      routes.attempts(owner).toList();
+
+  /// The links the relays went through, in order.
+  List<String> hostsRelayed() => [
+    for (final link in vpn.relayLinks) Uri.parse(link).host,
+  ];
+
+  void answerWith(Map<String, int> delays) =>
+      vpn.pingDelays = {
+        for (final MapEntry(:key, :value) in delays.entries)
+          _linkOf(key): value,
+      };
+
+  Future<void> goAdvanced() => settings.setDesktopAdvanced(true);
+
+  Future<void> chooseServer(ServerSelection selection) async =>
+      valueOf(await settings.setUpdateServer(selection));
+
+  group('downloading directly', () {
+    test('is one direct route in Advanced, whatever fails', () async {
+      await goAdvanced();
+
+      expect(await tried(ProviderOwner(alphaId)), [const DirectUpdates()]);
+      expect(vpn.relayLinks, isEmpty);
+    });
+
+    test(
+      'is the direct route first in Standard, and costs nothing while it connects',
+      () async {
+        final first = await routes.attempts(ProviderOwner(alphaId)).first;
+
+        expect(first, const DirectUpdates());
+        expect(vpn.pingedLinks, isEmpty);
+        expect(vpn.relayLinks, isEmpty);
+      },
+    );
+
+    test(
+      'falls back to the provider\'s servers in Standard, best by ping',
+      () async {
+        answerWith({
+          'alpha-1.example.com': 80,
+          'alpha-2.example.com': 20,
+          'alpha-3.example.com': 50,
+        });
+
+        final attempts = await tried(ProviderOwner(alphaId));
+
+        expect(attempts, hasLength(4));
+        expect(attempts.first, const DirectUpdates());
+        expect(attempts.skip(1), everyElement(isA<ProxiedUpdates>()));
+        expect(hostsRelayed(), [
+          'alpha-2.example.com',
+          'alpha-3.example.com',
+          'alpha-1.example.com',
+        ]);
+      },
+    );
+
+    test(
+      'never lets a provider\'s address reach another provider\'s servers or the user\'s',
+      () async {
+        await tried(ProviderOwner(alphaId));
+
+        expect(vpn.pingedLinks.single, [
+          for (final host in servers.keys)
+            if (host.startsWith('alpha-')) _linkOf(host),
+        ]);
+        expect(hostsRelayed(), everyElement(startsWith('alpha-')));
+      },
+    );
+
+    test(
+      'falls back for the user\'s own downloads through the user\'s own servers',
+      () async {
+        await tried(const UserOwner());
+
+        expect(vpn.pingedLinks.single, [
+          _linkOf('own-1.example.com'),
+          _linkOf('own-2.example.com'),
+        ]);
+        expect(hostsRelayed(), everyElement(startsWith('own-')));
+      },
+    );
+
+    test('goes through three servers at the most', () async {
+      final attempts = await tried(ProviderOwner(alphaId));
+
+      expect(attempts, hasLength(1 + DownloadRoutes.maximumServerAttempts));
+      expect(vpn.relayLinks, hasLength(DownloadRoutes.maximumServerAttempts));
+    });
+
+    test('leaves out a server that does not answer the ping', () async {
+      answerWith({'alpha-3.example.com': 40});
+
+      final attempts = await tried(ProviderOwner(alphaId));
+
+      expect(attempts, hasLength(2));
+      expect(hostsRelayed(), ['alpha-3.example.com']);
+    });
+
+    test(
+      'leaves the failure as it was when the provider has no server',
+      () async {
+        expect(await tried(ProviderOwner(emptyId)), [const DirectUpdates()]);
+        expect(vpn.pingedLinks, isEmpty);
+      },
+    );
+
+    test('leaves the failure as it was when no server answers', () async {
+      answerWith({});
+
+      expect(await tried(ProviderOwner(alphaId)), [const DirectUpdates()]);
+      expect(vpn.relayLinks, isEmpty);
+    });
+
+    test(
+      'leaves the failure as it was when the core refuses the ping run',
+      () async {
+        vpn.pingRunFailed = true;
+
+        expect(await tried(ProviderOwner(alphaId)), [const DirectUpdates()]);
+      },
+    );
+
+    test('measures a pool once for the downloads of one refresh', () async {
+      await tried(ProviderOwner(alphaId));
+      now = now.add(const Duration(seconds: 10));
+      await tried(ProviderOwner(alphaId));
+
+      expect(vpn.pingedLinks, hasLength(1));
+
+      now = now.add(ServerRelayRoutes.reuseWindow);
+      await tried(ProviderOwner(alphaId));
+
+      expect(vpn.pingedLinks, hasLength(2));
+    });
+
+    test('pings and relays on the engine the user pinned', () async {
+      await settings.setEngineMode(EngineMode.mihomo);
+
+      await tried(ProviderOwner(alphaId));
+
+      expect(vpn.pingedEngines, [VpnEngine.mihomo]);
+      expect(vpn.relayEngines, everyElement(VpnEngine.mihomo));
+    });
+
+    test('closes the relay of a server that did not connect', () async {
+      await tried(ProviderOwner(alphaId));
+
+      expect(vpn.openRelays, isEmpty);
+    });
+
+    test('keeps the relay of the server that carried the download', () async {
+      final routesAsked = routes.attempts(ProviderOwner(alphaId)).take(2);
+
+      expect(await routesAsked.toList(), hasLength(2));
+      expect(vpn.openRelays, hasLength(1));
+    });
+
+    test('tries the next server when a relay is refused', () async {
+      answerWith({'alpha-1.example.com': 10, 'alpha-2.example.com': 20});
+      vpn.relayRefusals[_linkOf('alpha-1.example.com')] = const RelayRefused();
+
+      final attempts = await tried(ProviderOwner(alphaId));
+
+      expect(attempts, [
+        const DirectUpdates(),
+        const UnusableUpdateRoute(),
+        isA<ProxiedUpdates>(),
+      ]);
+    });
+  });
+
+  group('going through a server', () {
+    test(
+      'goes through the chosen server and no other, with nothing measured',
+      () async {
+        await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
+
+        final attempts = await tried(ProviderOwner(betaId));
+
+        expect(attempts, [isA<ProxiedUpdates>()]);
+        expect(hostsRelayed(), ['alpha-2.example.com']);
+        expect(vpn.pingedLinks, isEmpty);
+      },
+    );
+
+    test('never falls back to downloading directly, in Standard too', () async {
+      await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
+
+      final attempts = await tried(const UserOwner());
+
+      expect(attempts, isNot(contains(const DirectUpdates())));
+    });
+
+    test('goes through the best server of one provider\'s Auto', () async {
+      answerWith({
+        'alpha-1.example.com': 90,
+        'alpha-2.example.com': 30,
+        'beta-1.example.com': 5,
+      });
+      await chooseServer(SelectedBalancer(alphaId));
+
+      final attempts = await tried(const UserOwner());
+
+      expect(attempts, everyElement(isA<ProxiedUpdates>()));
+      expect(hostsRelayed(), ['alpha-2.example.com', 'alpha-1.example.com']);
+      expect(vpn.pingedLinks.single, [
+        for (final host in servers.keys)
+          if (host.startsWith('alpha-')) _linkOf(host),
+      ]);
+    });
+
+    test(
+      'goes through the best of every server across providers, the user\'s included',
+      () async {
+        answerWith({
+          'alpha-1.example.com': 90,
+          'own-2.example.com': 30,
+          'beta-1.example.com': 60,
+        });
+        await chooseServer(const SelectedAllProviders());
+
+        await tried(ProviderOwner(alphaId));
+
+        expect(hostsRelayed(), [
+          'own-2.example.com',
+          'beta-1.example.com',
+          'alpha-1.example.com',
+        ]);
+        expect(vpn.pingedLinks.single, hasLength(servers.length));
+      },
+    );
+
+    test('tries the next server up to three times', () async {
+      await chooseServer(SelectedBalancer(alphaId));
+
+      final attempts = await tried(ProviderOwner(alphaId));
+
+      expect(attempts, hasLength(DownloadRoutes.maximumServerAttempts));
+    });
+
+    test('stops at the first server that carries the download', () async {
+      await chooseServer(SelectedBalancer(alphaId));
+
+      await routes.attempts(ProviderOwner(alphaId)).first;
+
+      expect(vpn.relayLinks, hasLength(1));
+    });
+
+    test('is no route when no server answers the ping', () async {
+      answerWith({});
+      await chooseServer(SelectedBalancer(alphaId));
+
+      expect(await tried(ProviderOwner(alphaId)), [
+        const UnusableUpdateRoute(),
+      ]);
+    });
+
+    test(
+      'is no route when the core refuses the relay of the chosen server',
+      () async {
+        vpn.relayRefusals[_linkOf('alpha-2.example.com')] =
+            const RelaysNotInBuild();
+        await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
+
+        expect(await tried(ProviderOwner(alphaId)), [
+          const UnusableUpdateRoute(),
+        ]);
+      },
+    );
+
+    test(
+      'moves to the provider\'s Auto before a download reads a server its refresh dropped',
+      () async {
+        await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
+        await (db.delete(db.servers)
+          ..where((s) => s.id.equals(servers['alpha-2.example.com']!))).go();
+
+        final attempts = await tried(const UserOwner());
+
+        expect(attempts, everyElement(isA<ProxiedUpdates>()));
+        expect(hostsRelayed(), everyElement(startsWith('alpha-')));
+        expect((await settings.read()).updateServer, SelectedBalancer(alphaId));
+      },
+    );
+
+    test(
+      'goes back to downloading directly before a download reads a server of the user\'s own that was deleted',
+      () async {
+        await chooseServer(SelectedServer(servers['own-1.example.com']!));
+        await (db.delete(db.servers)
+          ..where((s) => s.id.equals(servers['own-1.example.com']!))).go();
+
+        final attempts = await tried(const UserOwner());
+
+        expect(attempts.first, const DirectUpdates());
+        expect((await settings.read()).updateRoute, UpdateRouteChoice.directly);
+        expect(await resetter.events.first, UpdateRouteReset.directly);
+      },
+    );
+  });
+
+  group('the providers', () {
+    ProviderContainer containerOverFake() => makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(vpn)],
+    );
+
+    test('answer for the server the user chose', () async {
+      await chooseServer(SelectedServer(servers['beta-1.example.com']!));
+
+      final attempts =
+          await containerOverFake()
+              .read(updateRoutesProvider)
+              .attempts(const UserOwner())
+              .toList();
+
+      expect(attempts, [isA<ProxiedUpdates>()]);
+      expect(hostsRelayed(), ['beta-1.example.com']);
+    });
+
+    test('hand over the reset of a server that went', () async {
+      await chooseServer(SelectedServer(servers['own-1.example.com']!));
+      final reset = Completer<UpdateRouteReset>();
+      containerOverFake().listen(updateRouteResetsProvider, (_, next) {
+        if (next.value case final value? when !reset.isCompleted) {
+          reset.complete(value);
+        }
+      });
+      await pumpEventQueue();
+
+      await (db.delete(db.servers)
+        ..where((s) => s.id.equals(servers['own-1.example.com']!))).go();
+
+      expect(
+        await reset.future.timeout(const Duration(seconds: 5)),
+        UpdateRouteReset.directly,
+      );
+    });
+  });
+
+  group('a proxy', () {
+    test('is the stored address and no other route', () async {
+      valueOf(
+        await settings.setUpdateRoute(
+          UpdateRouteChoice.proxy,
+          proxy: 'socks5://me:pw@127.0.0.1:1080',
+        ),
+      );
+
+      final attempts = await tried(ProviderOwner(alphaId));
+
+      expect(attempts, hasLength(1));
+      expect((attempts.single as ProxiedUpdates).proxy.port, 1080);
+      expect(vpn.relayLinks, isEmpty);
+    });
+
+    test('is no route when the stored address reads as none', () async {
+      valueOf(
+        await settings.setUpdateRoute(
+          UpdateRouteChoice.proxy,
+          proxy: 'not an address',
+        ),
+      );
+
+      expect(await tried(ProviderOwner(alphaId)), [
+        const UnusableUpdateRoute(),
+      ]);
+    });
+  });
+}

@@ -404,19 +404,44 @@ break device counting when a provider moves domains.
   saved in another spelling still matches, with no schema step.
 - One provider's failure never ends the refresh of the providers after it.
 
-- **A download goes the way the user chose** (`app_settings.update_route`, `update_proxy`; B-0315). Both
-  transports take an `UpdateRouteSource` and ask it at every request, so a change reaches the next
-  download without rebuilding anything (`RoutedHttpClient`, `lib/data/net/`). `directly` dials the
-  network as it is, ignoring the platform's proxy variables; on Android the app's own package is outside
-  the tunnel (`docs/map/vpn.md`), so that is the device's own network whether or not a tunnel is up.
-  `proxy` dials the address stored beside it, one line `scheme://[user:password@]host:port` with `http`,
-  `https` or `socks5` (`ProxyAddress.parse`): an HTTP proxy through `findProxy` (its login is sent as
-  Basic, so one holding `@` or a space is refused at parse), an `https` one through a TLS dial of the
-  proxy, and SOCKS5 through `connectThroughSocks5`, which sends the target's name to the proxy so the
-  lookup is its own. A route never falls back to direct: a proxy that cannot be dialled fails the
-  download, and a chosen proxy whose stored address reads as none is `UnusableUpdateRoute`, which dials
-  nothing. The stored enum has no value for «Through a server»; it needs the core. The address keeps
-  its login, so it is not in `toString` and is never logged.
+- **A download goes the way the user chose** (`app_settings.update_route`, `update_proxy`, the four
+  `update_*` selection columns; B-0315, B-0359). Both transports take an `UpdateRoutes`, which a download
+  asks for its routes once, as the owner's (`UpdateOwner`), and tries them in turn: the next only when the
+  one before did not connect (a failed dial, a TLS failure or a timeout; an answer is not, a `403` and a
+  redirect the policy refuses included), and the last failure is the result (`attemptAcross`;
+  `RoutedHttpClient` builds the `HttpClient` of each route). `DownloadRoutes` reads the stored choice at
+  each download, so a change reaches the next one. `directly` dials the network as it is, ignoring the
+  platform's proxy variables; on Android the app's own package is outside the tunnel (`docs/map/vpn.md`),
+  so that is the device's own network whether or not a tunnel is up. `proxy` dials the address stored
+  beside it, one line `scheme://[user:password@]host:port` with `http`, `https` or `socks5`
+  (`ProxyAddress.parse`): an HTTP proxy through `findProxy` (its login is sent as Basic, so one holding `@`
+  or a space is refused at parse), an `https` one through a TLS dial of the proxy, and SOCKS5 through
+  `connectThroughSocks5`, which sends the target's name to the proxy so the lookup is its own. `server`
+  goes through the selection stored with it (`AppPreferences.updateServer`, written with the choice by
+  `setUpdateServer`): one server's link, or the best of a provider's servers or of every server by
+  `VpnService.measurePings` on the pinned engine, at most three tried in turn (`maximumServerAttempts`);
+  none alive is `UnusableUpdateRoute`. A server is reached through a loopback relay the core opens for its
+  link (`ServerRelayRoutes`): kept for 45 seconds, inside the 60 the core keeps an unused one, one open
+  shared by downloads made together, closed when replaced, when its download did not connect, and with the
+  routes. The ranking of a pool is kept as long as a relay, so one refresh measures it once. An explicit
+  choice never falls back to direct: a proxy that cannot be dialled fails the download, and a chosen proxy
+  whose stored address reads as none, or a server no relay opens through, is `UnusableUpdateRoute`, which
+  dials nothing. **Standard** (`routingDepthOf`: `app_settings.desktop_advanced` false, on both platforms)
+  adds a fallback to `directly`: after a download that did not connect, the owner's servers by ping, at
+  most three, stopping at the first answer, and an owner with none leaves the failure as it was. The owner
+  is the provider for its subscription, its `fallback-url`, its `autorouting` profile and the geo files its
+  group names, and the user for the groups made from a routing link and the geo addresses the user typed
+  (a subscription is always a provider's, and the user's servers are the ones of «My configs»), so a
+  provider's address never reaches another provider's server or the user's. The relay's address and the
+  proxy's keep their login, so neither is in `toString` and neither is logged.
+- **A choice whose server is gone moves on** (`UpdateRouteResetter`). A server that is deleted, that a
+  refresh stops listing or whose provider is deleted clears its column through the foreign key and leaves
+  `server` with nothing to go through. The resetter reads that shape at launch, at every change of the
+  row and before a download reads the route: a provider's server goes to that provider's Auto
+  (`update_server_provider_id` says whose), a server of the user's own or a provider that is gone to
+  `directly`. Each move is one `UpdateRouteReset` on `updateRouteResetsProvider`, held until its one
+  listener arrives. A provider's Auto and Auto across providers stay while their providers do.
+
 - **A background download waits for an unmetered network only when the user asked it to**
   (`app_settings.background_wifi_only`, off by default). `GeoGroupFetcher` asks its
   `BackgroundDownloadGate` before a fetch nobody asked for: the scheduler's tick (`onlyDue`), the geo
@@ -493,7 +518,9 @@ set, else the one most providers carried, and dropped both. A selection that poi
 going. A selected server that a refresh removes (`_replaceServers`, and the sweep of a row the tunnel
 carried, `dropPendingRemovals`) becomes its own provider's balancer instead, inside the same
 transaction, and the home state follows (`ConfigRepository.selectionMoves`, a stream the write fires once it commits); a
-deleted group, and a deleted server, still drop it.
+deleted group, and a deleted server, still drop it. «Through a server» for downloads keeps a selection of
+its own in four `update_*` columns, shaped the same and held to the same check, and moved by
+`UpdateRouteResetter` rather than by a writer.
 
 The live server is named by its position in the pool the connect passed, read against the ids the
 connect recorded (`docs/map/vpn.md`, *Reattach, and what the core owns*). `ActiveConnection` holds
@@ -576,11 +603,11 @@ Areas: `docs/map/areas/data.yaml`.
   WireGuard, socks and http readers),
   `parse_failure.dart`.
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
-  (`redirectTarget`, the local-address rule), `update_route.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
+  (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
 - `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
   `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `active_connection.dart`,
-  `server_selection.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
+  `server_selection.dart`, `update_route_resetter.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
   `repository_failure.dart`.
 - `lib/data/data_providers.dart` — the providers the app reads the data layer through;
   `lib/data/pending_removal_sweeper.dart`.
@@ -590,7 +617,8 @@ Areas: `docs/map/areas/data.yaml`.
 
 ### Talks to
 
-- vpn — rule groups, preferences, geo sources; `ActiveConnection`.
+- vpn — rule groups, preferences, geo sources; `ActiveConnection`; `VpnService.openRelay` and
+  `measurePings` for the downloads that go through a server.
 - copy — failures through `lib/core/l10n/failure_text.dart`.
 - app-ui — the notifiers watch `data_providers.dart`.
 - The provider contract in `glitch-vpn/docs`.

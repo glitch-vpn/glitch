@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_group_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 
 import '../../support/geo_dat_fixtures.dart';
@@ -209,6 +210,103 @@ void main() {
     expect((await geo.sources()).single.sha256, held);
   });
 
+  group('whose servers may carry a geo file', () {
+    const providerGeoip = 'https://provider.example.com/geoip.dat';
+    const linkedGeoip = 'https://linked.example.com/geoip.dat';
+    const userGeoip = 'https://user.example.com/geoip.dat';
+    late _RecordingPipeline pipeline;
+    late GeoGroupFetcher recording;
+    late int providerId;
+
+    Future<int> groupNaming(String url) async {
+      final db = harness.db;
+      return (await (db.select(db.ruleGroups)
+            ..where((g) => g.geoipUrl.equals(url))).getSingle())
+          .id;
+    }
+
+    setUp(() async {
+      pipeline = _RecordingPipeline();
+      recording = GeoGroupFetcher(
+        pipeline: pipeline,
+        rules: harness.rules,
+        geo: geo,
+        nowUtc: () => harness.now,
+      );
+      providerId = await harness.create();
+      final db = harness.db;
+      await db
+          .into(db.ruleGroups)
+          .insert(
+            RuleGroupsCompanion.insert(
+              providerId: Value(providerId),
+              geoipUrl: const Value(providerGeoip),
+            ),
+          );
+      await db
+          .into(db.ruleGroups)
+          .insert(
+            RuleGroupsCompanion.insert(
+              name: const Value('Linked'),
+              geoipUrl: const Value(linkedGeoip),
+            ),
+          );
+      valueOf(
+        await harness.rules.setUserGeoUrls(
+          geoipUrl: userGeoip,
+          geositeUrl: null,
+        ),
+      );
+    });
+
+    test('are the provider\'s for the files its group names', () async {
+      recording.scheduleProvider(providerId, allowed: (_) => true);
+      await recording.idle;
+
+      expect(pipeline.owners, {providerGeoip: ProviderOwner(providerId)});
+    });
+
+    test('are the user\'s for the addresses the user typed', () async {
+      recording.scheduleDefaultGroup();
+      await recording.idle;
+
+      expect(pipeline.owners, {userGeoip: const UserOwner()});
+    });
+
+    test('are the user\'s for a group made from a link', () async {
+      recording.scheduleImportedGroups();
+      await recording.idle;
+
+      expect(pipeline.owners, {linkedGeoip: const UserOwner()});
+    });
+
+    test('are the group\'s own while the rules are watched', () async {
+      for (final url in [providerGeoip, linkedGeoip, userGeoip]) {
+        valueOf(
+          await harness.rules.addRule(
+            groupId: await groupNaming(url),
+            kind: RuleKind.geoip,
+            value: 'ru',
+            outcome: RuleOutcome.direct,
+          ),
+        );
+      }
+
+      final watching = recording.watchRules();
+      addTearDown(watching.cancel);
+      for (var round = 0; round < 5; round++) {
+        await Future<void>.delayed(const Duration(milliseconds: 40));
+        await recording.idle;
+      }
+
+      expect(pipeline.owners, {
+        providerGeoip: ProviderOwner(providerId),
+        linkedGeoip: const UserOwner(),
+        userGeoip: const UserOwner(),
+      });
+    });
+  });
+
   group('a group whose own address is blank', () {
     test('reads the built-in pair, which is settled and fetched too', () async {
       final pipeline = _RecordingPipeline();
@@ -248,6 +346,7 @@ void main() {
 class _RecordingPipeline implements GeoPipeline {
   final List<String> settled = [];
   final List<String> refreshed = [];
+  final Map<String, UpdateOwner> owners = {};
 
   @override
   Future<GeoHold> settleHeld(String url, GeoTagKind kind) async {
@@ -259,9 +358,11 @@ class _RecordingPipeline implements GeoPipeline {
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
+    UpdateOwner owner = const UserOwner(),
     void Function(int received, int total)? onProgress,
   }) async {
     refreshed.add(url);
+    owners[url] = owner;
     return Ok(GeoNotModified(0));
   }
 

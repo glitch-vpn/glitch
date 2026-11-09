@@ -9,24 +9,26 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
-import 'db/tables.dart' show UpdateRouteChoice;
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
 import 'geo/geo_group_fetcher.dart';
 import 'geo/geo_pipeline.dart';
 import 'geo/geo_transport.dart';
 import 'net/background_download_gate.dart';
+import 'net/download_routes.dart';
 import 'net/refresh_scheduler.dart';
+import 'net/server_relay_routes.dart';
 import 'net/subscription_client.dart';
 import 'net/subscription_move.dart';
 import 'net/subscription_refresher.dart';
-import 'net/update_route.dart';
+import 'net/update_routes.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/subscription_repository.dart';
+import 'repositories/update_route_resetter.dart';
 import 'vpn/installed_apps_source.dart';
 import 'vpn/vpn_service.dart';
 
@@ -92,26 +94,39 @@ String appVersion(Ref ref) =>
       'appVersion is overridden at the composition root',
     );
 
-/// The route the user chose for downloads, read at each request so a change in
-/// the settings reaches the next download. A proxy whose stored address no longer
-/// reads is [UnusableUpdateRoute]: it dials nothing, rather than going direct.
+/// Watches the stored «Through a server» choice from the first read on, so a
+/// server that goes is answered the moment it goes.
 @Riverpod(keepAlive: true)
-UpdateRouteSource updateRouteSource(Ref ref) {
-  final settings = ref.watch(settingsRepositoryProvider);
-  return () async {
-    final preferences = await settings.read();
-    return switch (preferences.updateRoute) {
-      UpdateRouteChoice.directly => const DirectUpdates(),
-      UpdateRouteChoice.proxy => switch (ProxyAddress.parse(
-        preferences.updateProxy ?? '',
-      )) {
-        Ok(:final value) => ProxiedUpdates(value),
-        Err() => const UnusableUpdateRoute(),
-      },
-      UpdateRouteChoice.server => const UnusableUpdateRoute(),
-    };
-  };
+UpdateRouteResetter updateRouteResetter(Ref ref) {
+  final resetter = UpdateRouteResetter(ref.watch(appDatabaseProvider))..start();
+  ref.onDispose(resetter.close);
+  return resetter;
 }
+
+/// One event for each time «Through a server» went back to another choice
+/// because its server is gone. Listen from the root, so the first one arrives
+/// whichever screen is open.
+@Riverpod(keepAlive: true)
+Stream<UpdateRouteReset> updateRouteResets(Ref ref) =>
+    ref.watch(updateRouteResetterProvider).events;
+
+@Riverpod(keepAlive: true)
+ServerRelayRoutes serverRelayRoutes(Ref ref) {
+  final relays = ServerRelayRoutes(vpn: ref.watch(vpnServiceProvider));
+  ref.onDispose(relays.close);
+  return relays;
+}
+
+/// The routes a download tries, read at each download so a change in the
+/// settings reaches the next one.
+@Riverpod(keepAlive: true)
+UpdateRoutes updateRoutes(Ref ref) => DownloadRoutes(
+  settings: ref.watch(settingsRepositoryProvider),
+  configs: ref.watch(configRepositoryProvider),
+  resetter: ref.watch(updateRouteResetterProvider),
+  relays: ref.watch(serverRelayRoutesProvider),
+  vpn: ref.watch(vpnServiceProvider),
+);
 
 @Riverpod(keepAlive: true)
 NetworkMeter networkMeter(Ref ref) => PlatformNetworkMeter();
@@ -129,7 +144,7 @@ BackgroundDownloadGate backgroundGate(Ref ref) {
 SubscriptionTransport subscriptionTransport(Ref ref) {
   final transport = HttpSubscriptionTransport(
     version: ref.watch(appVersionProvider),
-    route: ref.watch(updateRouteSourceProvider),
+    routes: ref.watch(updateRoutesProvider),
   );
   ref.onDispose(transport.close);
   return transport;
@@ -191,7 +206,7 @@ GeoBlobStore geoBlobStore(Ref ref) =>
 GeoFetcher geoFetcher(Ref ref) {
   final transport = GeoTransport(
     version: ref.watch(appVersionProvider),
-    route: ref.watch(updateRouteSourceProvider),
+    routes: ref.watch(updateRoutesProvider),
   );
   ref.onDispose(transport.close);
   return GeoFetcher(

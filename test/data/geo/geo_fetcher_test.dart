@@ -15,6 +15,7 @@ import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_fetcher.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:path/path.dart' as p;
@@ -34,6 +35,7 @@ class _FakeGeoTransport implements GeoTransport {
 
   bool fetchCalled = false;
   Uri? fetchedUrl;
+  final owners = <UpdateOwner>[];
   String? sentEtag;
   String? sentLastModified;
 
@@ -43,6 +45,7 @@ class _FakeGeoTransport implements GeoTransport {
   @override
   Future<GeoHttpResult> fetch(
     Uri url, {
+    required UpdateOwner owner,
     required File destination,
     String? etag,
     String? lastModified,
@@ -50,6 +53,7 @@ class _FakeGeoTransport implements GeoTransport {
   }) async {
     fetchCalled = true;
     fetchedUrl = url;
+    owners.add(owner);
     sentEtag = etag;
     sentLastModified = lastModified;
     final scripted = result;
@@ -67,8 +71,9 @@ class _FakeGeoTransport implements GeoTransport {
   }
 
   @override
-  Future<String?> fetchDigest(Uri url) async {
+  Future<String?> fetchDigest(Uri url, {required UpdateOwner owner}) async {
     digestCalled = true;
+    owners.add(owner);
     digestUrl = url;
     return sidecarDigest;
   }
@@ -115,7 +120,13 @@ void main() {
   Future<GeoFetchResult> fetch(
     GeoSource source, {
     Set<String> wanted = const {},
-  }) => fetcher.fetch(source, kind: GeoTagKind.site, wanted: wanted);
+    UpdateOwner owner = const UserOwner(),
+  }) => fetcher.fetch(
+    source,
+    owner: owner,
+    kind: GeoTagKind.site,
+    wanted: wanted,
+  );
 
   List<String> blobNames() =>
       Directory(
@@ -156,6 +167,29 @@ void main() {
         expect(result.sourceId, source.id);
         expect(transport.digestCalled, isFalse);
         expect(transport.fetchCalled, isFalse);
+      },
+    );
+  });
+
+  group('whose servers may carry the download', () {
+    test(
+      'are the owner the caller named, for the file and its digest',
+      () async {
+        final source = (await ensure()).copyWith(
+          sha256: Value('b' * 64),
+          upstreamSha256: Value('a' * 64),
+        );
+        await _holdFile(blobs, source);
+        transport
+          ..sidecarDigest = 'c' * 64
+          ..body = datOf([record('ru', entries: 2)]);
+
+        await fetch(source, owner: const ProviderOwner(4));
+
+        expect(transport.owners, [
+          const ProviderOwner(4),
+          const ProviderOwner(4),
+        ]);
       },
     );
   });

@@ -9,6 +9,7 @@ import '../db/app_database.dart';
 import '../db/tables.dart' show GeoTagKind;
 import '../net/address_policy.dart' show storedGeoAddressAllowed;
 import '../net/background_download_gate.dart';
+import '../net/update_routes.dart' show ProviderOwner, UpdateOwner, UserOwner;
 import '../repositories/geo_repository.dart';
 import '../repositories/rule_repository.dart';
 import '../sources/routing_link_import.dart' show linkGeoAddressAllowed;
@@ -154,7 +155,7 @@ class GeoGroupFetcher {
           if (onlyDue && !await _due(named)) continue;
           if (!_fetching.add(named)) continue;
           try {
-            await _pipeline.refreshSource(named, kind);
+            await _pipeline.refreshSource(named, kind, owner: _ownerOf(group));
           } finally {
             _fetching.remove(named);
           }
@@ -184,6 +185,7 @@ class GeoGroupFetcher {
           await _settleAddress(
             address,
             kind,
+            owner: _ownerOf(group),
             download: group.enabled && allowed(address),
             background: background,
           );
@@ -200,6 +202,7 @@ class GeoGroupFetcher {
         await _settleAddress(
           address,
           kind,
+          owner: const UserOwner(),
           download: geoTagsWantedByUrl([
             for (final entry in groups)
               if (entry.group.enabled) entry,
@@ -212,9 +215,16 @@ class GeoGroupFetcher {
     }
   }
 
+  /// A provider's group is the provider's, and every other group is the user's.
+  UpdateOwner _ownerOf(RuleGroup group) => switch (group.providerId) {
+    final providerId? => ProviderOwner(providerId),
+    null => const UserOwner(),
+  };
+
   Future<void> _settleAddress(
     String address,
     GeoTagKind kind, {
+    required UpdateOwner owner,
     required bool download,
     required bool background,
   }) async {
@@ -223,7 +233,11 @@ class GeoGroupFetcher {
         download &&
         !await _triedWithoutResult(address) &&
         (!background || await _mayRunInBackground())) {
-      final refreshed = await _pipeline.refreshSource(address, kind);
+      final refreshed = await _pipeline.refreshSource(
+        address,
+        kind,
+        owner: owner,
+      );
       if (refreshed case Err(failure: GeoDatUnparseable())) {
         _unparseableAt[address] = _nowUtc();
       }

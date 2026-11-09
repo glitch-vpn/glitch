@@ -30,6 +30,7 @@ import 'address_policy.dart';
 import 'response_policy.dart';
 import 'subscription_client.dart';
 import 'subscription_move.dart';
+import 'update_routes.dart' show ProviderOwner;
 
 /// The success payload of a refresh. [move] is set when the response asked to
 /// relocate; [retryAfter] carries a transient response's `Retry-After` so the
@@ -113,9 +114,11 @@ class SubscriptionRefresher {
       final hwid = await _hwid();
       await _active.restored;
 
+      final owner = ProviderOwner(providerId);
       var origin = Uri.parse(url);
       var response = await _transport.get(
         origin,
+        owner: owner,
         etag: row.etag,
         lastModified: row.lastModified,
         hwid: hwid,
@@ -128,7 +131,11 @@ class SubscriptionRefresher {
         // The stored validators belong to the primary host, so the fallback is
         // fetched fresh: a 304 to headers it never set would read as an answer.
         origin = Uri.parse(fallbackUrl);
-        final fallbackResponse = await _transport.get(origin, hwid: hwid);
+        final fallbackResponse = await _transport.get(
+          origin,
+          owner: owner,
+          hwid: hwid,
+        );
         final fallbackRead = await _interpret(fallbackResponse);
         // A fallback's `401`, `403` or `404` must not leave the subscription
         // worse than an answer the primary did give: a stub page followed by a
@@ -473,7 +480,7 @@ class SubscriptionRefresher {
     if (await _switchedOff(providerId)) {
       return const _AppliedCarrier(_Carrier.setAside);
     }
-    final fetched = await _profileAt(url, source);
+    final fetched = await _profileAt(providerId, url, source);
     if (fetched == null) return const _AppliedCarrier(_Carrier.read);
     return _attachProfile(
       providerId,
@@ -644,12 +651,16 @@ class SubscriptionRefresher {
   /// to the same bar as every other address a response names, and a body that
   /// names another address is not followed: one hop, or nothing.
   Future<({String json, NamingSource source})?> _profileAt(
+    int providerId,
     String url,
     NamingSource source,
   ) async {
     if (!isFetchableUrl(url) || !_urlAllowed(url, source)) return null;
 
-    final response = await _transport.get(Uri.parse(url));
+    final response = await _transport.get(
+      Uri.parse(url),
+      owner: ProviderOwner(providerId),
+    );
     final status = response.status;
     if (status is! StatusCode || status.value != 200) return null;
 

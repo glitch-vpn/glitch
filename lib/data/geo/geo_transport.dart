@@ -11,6 +11,7 @@ import '../net/address_policy.dart';
 import '../net/response_policy.dart';
 import '../net/routed_http_client.dart';
 import '../net/update_route.dart';
+import '../net/update_routes.dart';
 import 'chunked_sha256.dart';
 
 /// The most bytes a `.dat` may have: a file of exactly this many is kept, one
@@ -90,18 +91,18 @@ class GeoTransport {
   GeoTransport({
     required String version,
     String? platform,
-    UpdateRouteSource? route,
+    UpdateRoutes? routes,
     Duration stallTimeout = const Duration(seconds: 15),
     Duration totalTimeout = const Duration(minutes: 30),
     int maximumBytes = maximumGeoBytes,
-  }) : _stallTimeout = stallTimeout,
+  }) : _routes = routes ?? const FixedUpdateRoute(DirectUpdates()),
+       _stallTimeout = stallTimeout,
        _totalTimeout = totalTimeout,
        _maximumBytes = maximumBytes,
        _clients = RoutedHttpClient(
          userAgent:
              'GlitchVPN/$version (${platform ?? Platform.operatingSystem})',
          connectionTimeout: stallTimeout,
-         route: route ?? (() async => const DirectUpdates()),
        );
 
   static const maximumRedirects = 5;
@@ -112,6 +113,7 @@ class GeoTransport {
 
   static final _hex64 = RegExp(r'^[0-9a-fA-F]{64}$');
 
+  final UpdateRoutes _routes;
   final RoutedHttpClient _clients;
   final Duration _stallTimeout;
   final Duration _totalTimeout;
@@ -121,9 +123,12 @@ class GeoTransport {
   /// conditional request so an unchanged file comes back [GeoHttpNotModified]
   /// with no body. A refused or failed transfer leaves [destination] deleted.
   /// [onProgress] fires per chunk with the bytes read so far and the declared
-  /// total, `-1` when the server omits `Content-Length`.
+  /// total, `-1` when the server omits `Content-Length`. [owner] is whose
+  /// servers may carry the download if the route the user chose does not
+  /// connect.
   Future<GeoHttpResult> fetch(
     Uri url, {
+    required UpdateOwner owner,
     required File destination,
     String? etag,
     String? lastModified,
@@ -131,6 +136,7 @@ class GeoTransport {
   }) async {
     final result = await _fetch(
       url,
+      owner: owner,
       into: destination,
       etag: etag,
       lastModified: lastModified,
@@ -153,8 +159,12 @@ class GeoTransport {
   /// carries or null when there is none to read — a missing sidecar, a body that
   /// is not a digest, or a fetch that failed. The caller falls back to a
   /// conditional GET on any null.
-  Future<String?> fetchDigest(Uri url) async {
-    final result = await _fetch(url, maximumBytes: _sidecarMaxBytes);
+  Future<String?> fetchDigest(Uri url, {required UpdateOwner owner}) async {
+    final result = await _fetch(
+      url,
+      owner: owner,
+      maximumBytes: _sidecarMaxBytes,
+    );
     switch (result) {
       case GeoHttpBody(:final bytes):
         final text = utf8.decode(bytes, allowMalformed: true).trim();
@@ -172,17 +182,45 @@ class GeoTransport {
 
   Future<GeoHttpResult> _fetch(
     Uri url, {
+    required UpdateOwner owner,
+    File? into,
+    String? etag,
+    String? lastModified,
+    required int maximumBytes,
+    void Function(int received, int total)? onProgress,
+  }) => attemptAcross(
+    _routes.attempts(owner),
+    (route) => _fetchVia(
+      route,
+      url,
+      into: into,
+      etag: etag,
+      lastModified: lastModified,
+      maximumBytes: maximumBytes,
+      onProgress: onProgress,
+    ),
+  );
+
+  Future<RouteAttempt<GeoHttpResult>> _fetchVia(
+    UpdateRoute route,
+    Uri url, {
     File? into,
     String? etag,
     String? lastModified,
     required int maximumBytes,
     void Function(int received, int total)? onProgress,
   }) async {
+    RouteAttempt<GeoHttpResult> answered(GeoHttpResult outcome) => (
+      outcome: outcome,
+      failedToConnect: false,
+    );
+
     var current = url;
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
       try {
-        request = await (await _clients.obtain())
+        request = await _clients
+            .obtain(route)
             .getUrl(current)
             .timeout(_stallTimeout);
         request
@@ -207,7 +245,7 @@ class GeoTransport {
           );
           await response.drain<void>().timeout(_stallTimeout);
           if (next == null || hop >= maximumRedirects) {
-            return const GeoHttpFailed(TransportFailure.unreachable);
+            return answered(const GeoHttpFailed(TransportFailure.unreachable));
           }
           current = next;
           continue;
@@ -216,11 +254,11 @@ class GeoTransport {
         final status = response.statusCode;
         if (status == HttpStatus.notModified) {
           await response.drain<void>().timeout(_stallTimeout);
-          return const GeoHttpNotModified();
+          return answered(const GeoHttpNotModified());
         }
         if (status != HttpStatus.ok) {
           await response.drain<void>().timeout(_stallTimeout);
-          return const GeoHttpFailed(TransportFailure.unreachable);
+          return answered(const GeoHttpFailed(TransportFailure.unreachable));
         }
 
         // The header is trusted to refuse before the body is dialled for; the
@@ -228,7 +266,7 @@ class GeoTransport {
         final declared = response.contentLength;
         if (declared > maximumBytes) {
           await _discard(response);
-          return GeoHttpTooLarge(declared);
+          return answered(GeoHttpTooLarge(declared));
         }
 
         final etagHeader = response.headers.value(HttpHeaders.etagHeader);
@@ -243,12 +281,14 @@ class GeoTransport {
             total: declared,
             onProgress: onProgress,
           );
-          return GeoHttpDownloaded(
-            file: into,
-            bytes: bytes,
-            sha256: sha256,
-            etag: etagHeader,
-            lastModified: modifiedHeader,
+          return answered(
+            GeoHttpDownloaded(
+              file: into,
+              bytes: bytes,
+              sha256: sha256,
+              etag: etagHeader,
+              lastModified: modifiedHeader,
+            ),
           );
         }
 
@@ -258,17 +298,22 @@ class GeoTransport {
           total: declared,
           onProgress: onProgress,
         );
-        return GeoHttpBody(
-          bytes: body,
-          etag: etagHeader,
-          lastModified: modifiedHeader,
+        return answered(
+          GeoHttpBody(
+            bytes: body,
+            etag: etagHeader,
+            lastModified: modifiedHeader,
+          ),
         );
       } on _GeoTooLarge catch (tooLarge) {
         request?.abort();
-        return GeoHttpTooLarge(tooLarge.bytes);
+        return answered(GeoHttpTooLarge(tooLarge.bytes));
       } on Object catch (error) {
         request?.abort();
-        return GeoHttpFailed(_transportFailure(error));
+        return (
+          outcome: GeoHttpFailed(_transportFailure(error)),
+          failedToConnect: error is! FileSystemException,
+        );
       }
     }
   }

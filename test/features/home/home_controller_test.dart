@@ -14,6 +14,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -183,6 +184,7 @@ class _FakeGeoPipeline implements GeoPipeline {
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
+    UpdateOwner owner = const UserOwner(),
     void Function(int received, int total)? onProgress,
   }) => throw UnimplementedError();
 }

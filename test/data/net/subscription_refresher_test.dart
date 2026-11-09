@@ -10,6 +10,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/subscription_move.dart';
 import 'package:glitch_vpn/data/net/subscription_refresher.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
@@ -695,6 +696,45 @@ void main() {
 
       final row = (await subscriptions.read(id))!;
       expect(row.state, SubscriptionState.transient);
+    });
+  });
+
+  group('whose servers may carry a download', () {
+    test(
+      'are the provider\'s, for its subscription and its fallback',
+      () async {
+        final id = await create();
+        await (db.update(db.subscriptions)
+          ..where((s) => s.providerId.equals(id))).write(
+          SubscriptionsCompanion(
+            fallbackUrl: Value('https://fallback.example.com/sub'),
+          ),
+        );
+
+        await refresherWith([
+          fetchResponse(500),
+          fetchResponse(200, body: oneServerLink),
+        ]).refresh(id);
+
+        expect(transport.calls.map((call) => call.owner), [
+          ProviderOwner(id),
+          ProviderOwner(id),
+        ]);
+      },
+    );
+
+    test('are the provider\'s, for the profile it names', () async {
+      final id = await create();
+
+      await refresherWith([
+        fetchResponse(200, body: oneServerLink, headers: _autorouting),
+        fetchResponse(200, body: nativeRoutingBase64),
+      ]).refresh(id);
+
+      expect(transport.calls.map((call) => call.owner), [
+        ProviderOwner(id),
+        ProviderOwner(id),
+      ]);
     });
   });
 

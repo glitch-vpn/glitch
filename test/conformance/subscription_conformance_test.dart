@@ -28,6 +28,7 @@ import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 
 import '../support/console.dart';
+import '../support/fake_transport.dart';
 import '../support/scripted_server.dart';
 import '../support/subscription_harness.dart';
 
@@ -666,7 +667,7 @@ void main() {
         ),
       );
 
-      final response = await harness.transport.get(harness.server.url());
+      final response = await harness.transport.getForUser(harness.server.url());
       expect(response.retryAfter, const Duration(days: 2));
 
       final outcome = outcomeFor(
@@ -690,7 +691,7 @@ void main() {
         ),
       );
 
-      final response = await harness.transport.get(harness.server.url());
+      final response = await harness.transport.getForUser(harness.server.url());
       expect(response.retryAfter, isNotNull);
       expect(response.retryAfter!.inMinutes, inInclusiveRange(118, 121));
     });

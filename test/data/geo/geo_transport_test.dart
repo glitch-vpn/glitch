@@ -9,6 +9,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:path/path.dart' as p;
 
 const _smallCap = 4096;
@@ -32,6 +33,7 @@ void main() {
     void Function(int received, int total)? onProgress,
   }) => client.fetch(
     url,
+    owner: const UserOwner(),
     destination: File(p.join(scratch.path, 'download-${downloads++}')),
     etag: etag,
     lastModified: lastModified,
@@ -236,6 +238,7 @@ void main() {
 
         final result = await transport().fetch(
           urlOf(server),
+          owner: const UserOwner(),
           destination: destination,
         );
 
@@ -252,7 +255,11 @@ void main() {
       });
       final destination = File(p.join(scratch.path, 'failed'));
 
-      await transport().fetch(urlOf(server), destination: destination);
+      await transport().fetch(
+        urlOf(server),
+        owner: const UserOwner(),
+        destination: destination,
+      );
 
       expect(destination.existsSync(), isFalse);
     });
@@ -315,7 +322,7 @@ void main() {
 
       final result = await transport(
         maximumBytes: 16 * 1024,
-      ).fetch(urlOf(server), destination: slowDisk);
+      ).fetch(urlOf(server), owner: const UserOwner(), destination: slowDisk);
 
       expect(result, isA<GeoHttpDownloaded>());
       expect(slowDisk.written, 8 * 1024);
@@ -465,7 +472,10 @@ void main() {
         if (status == 200) request.response.write(body);
         request.response.close();
       });
-      return transport().fetchDigest(urlOf(server, '/geoip.dat.sha256'));
+      return transport().fetchDigest(
+        urlOf(server, '/geoip.dat.sha256'),
+        owner: const UserOwner(),
+      );
     }
 
     test('reads a bare 64-hex digest', () async {

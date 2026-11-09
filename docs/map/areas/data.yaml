@@ -129,12 +129,17 @@ areas:
     risk: high
 
   - id: data/download-route
-    what: Where a download goes when the user chose a server — the relay it leaves through, kept for the next download
+    what: Where a download goes — the route the user chose, the relay through a server kept for the next download, Standard's fallback through the owner's servers, and the move of a choice whose server is gone
     paths:
+      - lib/data/net/update_routes.dart
+      - lib/data/net/download_routes.dart
       - lib/data/net/server_relay_routes.dart
+      - lib/data/repositories/update_route_resetter.dart
+      - test/data/net/download_routes_test.dart
       - test/data/net/server_relay_routes_test.dart
+      - test/data/repositories/update_server_test.dart
     tests:
-      - flutter test test/data/net/server_relay_routes_test.dart
+      - flutter test test/data/net/download_routes_test.dart test/data/net/server_relay_routes_test.dart test/data/repositories/update_server_test.dart
     checks: []
     checklists: []
     risk: high

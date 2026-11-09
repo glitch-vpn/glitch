@@ -12,9 +12,8 @@ class UpdateRouteUnusable implements Exception {
   const UpdateRouteUnusable();
 }
 
-/// The `HttpClient` a download runs on, built for the route the user has chosen
-/// at the moment of the request, so a change in the settings reaches the next
-/// download without rebuilding anything that holds this.
+/// The `HttpClient` a download runs on, built for the route it was handed and
+/// kept while the next download takes the same one.
 ///
 /// A proxy route never falls back: an address that cannot be dialled is a
 /// failed download, not a direct one.
@@ -22,22 +21,18 @@ class RoutedHttpClient {
   RoutedHttpClient({
     required String userAgent,
     required Duration connectionTimeout,
-    required UpdateRouteSource route,
   }) : _userAgent = userAgent,
-       _connectionTimeout = connectionTimeout,
-       _route = route;
+       _connectionTimeout = connectionTimeout;
 
   final String _userAgent;
   final Duration _connectionTimeout;
-  final UpdateRouteSource _route;
 
   HttpClient? _client;
   UpdateRoute? _built;
 
-  /// The client for the route as it stands now. Throws [UpdateRouteUnusable]
-  /// when the route names no way to dial.
-  Future<HttpClient> obtain() async {
-    final route = await _route();
+  /// The client for [route]. Throws [UpdateRouteUnusable] when the route names
+  /// no way to dial.
+  HttpClient obtain(UpdateRoute route) {
     if (route is UnusableUpdateRoute) throw const UpdateRouteUnusable();
     final current = _client;
     if (current != null && _sameRoute(_built!, route)) return current;

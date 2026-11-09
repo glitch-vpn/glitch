@@ -43,6 +43,7 @@ import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
+import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/repositories/geo_repository.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
@@ -140,6 +141,7 @@ void main() {
   /// The transport's fetch of [url] into a fresh file beside the cache.
   Future<GeoHttpResult> download(Uri url) => transport.fetch(
     url,
+    owner: const UserOwner(),
     destination: File(p.join(cache.path, 'download-${downloads++}')),
   );
 
@@ -588,7 +590,10 @@ void main() {
       );
 
       expect(
-        await transport.fetchDigest(server.url('/geoip.dat.sha256')),
+        await transport.fetchDigest(
+          server.url('/geoip.dat.sha256'),
+          owner: const UserOwner(),
+        ),
         _digestOf(_v2flyGeoip),
       );
     });

@@ -1,0 +1,75 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'update_route.dart';
+
+/// Whose download it is, which decides whose servers may carry it when it
+/// falls back through a server: a provider's token goes only through that same
+/// provider's servers.
+sealed class UpdateOwner {
+  const UpdateOwner();
+}
+
+/// A provider's subscription, and the routing profile and geo files it names.
+final class ProviderOwner extends UpdateOwner {
+  const ProviderOwner(this.providerId);
+
+  final int providerId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProviderOwner && other.providerId == providerId;
+
+  @override
+  int get hashCode => Object.hash(ProviderOwner, providerId);
+}
+
+/// What the user added themselves: their own configs and the geo addresses
+/// they set.
+final class UserOwner extends UpdateOwner {
+  const UserOwner();
+
+  @override
+  bool operator ==(Object other) => other is UserOwner;
+
+  @override
+  int get hashCode => (UserOwner).hashCode;
+}
+
+/// The routes one download tries for [UpdateOwner], one after another.
+///
+/// A route is produced only when the one before it failed to connect, so the
+/// rest cost nothing when the first carries the download. The stream yields at
+/// least one route.
+abstract interface class UpdateRoutes {
+  Stream<UpdateRoute> attempts(UpdateOwner owner);
+}
+
+/// One route for every download.
+class FixedUpdateRoute implements UpdateRoutes {
+  const FixedUpdateRoute(this.route);
+
+  final UpdateRoute route;
+
+  @override
+  Stream<UpdateRoute> attempts(UpdateOwner owner) => Stream.value(route);
+}
+
+/// What one attempt came to. [failedToConnect] is a route that could not carry
+/// the download, as opposed to a server that answered it, whatever the answer.
+typedef RouteAttempt<T> = ({T outcome, bool failedToConnect});
+
+/// Runs [attempt] on each of [routes] until one connects, and returns what the
+/// last one came to.
+Future<T> attemptAcross<T>(
+  Stream<UpdateRoute> routes,
+  Future<RouteAttempt<T>> Function(UpdateRoute route) attempt,
+) async {
+  RouteAttempt<T>? last;
+  await for (final route in routes) {
+    last = await attempt(route);
+    if (!last.failedToConnect) break;
+  }
+  return last!.outcome;
+}
