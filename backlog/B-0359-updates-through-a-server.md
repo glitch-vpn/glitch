@@ -229,6 +229,39 @@ reached `tun0` and disconnecting removed it.
   findings are fixed. The core's commits are `7aee1ad`, `0838141` and `5a1fd41`, the plugin's `77a8001`,
   `a1be12c` and `9a8ec9a`.
 
-Not started: the app (the stored choice and schema step v30, the route, the resets, Simple mode's fallback,
-the row and the server picker), which builds against the plugin ref this chain produces. Not walked:
-Windows with a tunnel up, and the phone.
+## Done, 2026-11-09
+
+The app part is on `oss`, `9f0565f3` to `d0de13ca`: `VpnService.openRelay`, schema v30 and the stored
+server, `ServerRelayRoutes`, the owner's pool and Simple mode's fallback, the resets in the writers'
+transactions, the third row, the server picker and NM19–NM22 with their goldens. `docs/map/vpn.md`,
+`data.md` and `app-ui.md` say what it now does.
+
+Verified: `flutter analyze` is clean, `dart run tool/areas.dart --check` passes, and the whole suite passes
+(3993 tests, one skipped, goldens included).
+
+On d3c7fce1 (debug build over the configs): the row and the picker draw as the design has them; a refresh
+through a server opens a relay, and the core closes it after its idle time; the same with a tunnel up
+(the download leaves on the device's network, the app's package being outside the tunnel); Auto; deleting a
+ chosen server shows NM22 and the choice reads «Directly».
+
+On Windows, no tunnel (debug build, a scratch SOCKS server and a scratch subscription server on loopback,
+both stopped after): with «Through a server» on a server of the user's own, the refresh of the
+subscription reached the SOCKS server as `CONNECT <host>:<port>` and then the web server as one `GET`, and
+the home showed no connection. Deleting the chosen server reset the choice to «Directly»; the scratch
+entries are deleted.
+
+Not walked: Windows with a tunnel up (B-0380, the person's session, since it needs elevation and the
+installed service); the relay beside a proxy-mode session; a `dumpsys connectivity` or adapter-list comparison with a relay open (no VPN network was looked for); Simple mode's fallback on a blocked provider
+(tests only, since no address is blocked from here); a kill of the app with a relay open, which ends the
+listener with its process (inferred, since the relay lives in the app's process). The person's call is open on B-0381, where a user's own proxy at a local address is
+judged by the same rule as a provider's.
+
+Known and accepted: an explicit server choice carries every owner's download, so a token in a plain-http
+address is visible to the server the user chose.
+
+## Cost
+
+Three repositories, run by the coordinating session: libglitchcore `v0.2.15`, glitch_vpn_core_plugin
+`v0.2.16`, then this app, with a separate reviewer in each (the findings are fixed in the commits above)
+and two worktree agents for data and app-ui. The costly parts were the relay's lifetime under xray (the
+connection ties to its dial context) and the Windows NIC-bind that was built and dropped.

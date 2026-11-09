@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 
-- [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 
 ## Next
@@ -89,6 +88,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0381](backlog/B-0381-my-proxy-marks-local-answers-as-local.md) `data` A download through «my proxy» is judged as if it came from the user's own network — waiting on the person's choice
+
 - [B-0379](backlog/B-0379-kill-switch-setting-on-the-phone.md) `design` `app-ui` `platform` `copy` A user finds the kill switch in the app on the phone
 - [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
 - [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
@@ -136,6 +137,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
 
 ## Done
+
+- [B-0359](backlog/B-0359-updates-through-a-server.md) `vpn` `data` `app-ui` «Through a server» for subscription and geo updates needs a way through the core — libglitchcore v0.2.15, glitch_vpn_core_plugin v0.2.16, d0de13ca
 
 - [B-0377](backlog/B-0377-launcher-alias-insets-the-app.md) `platform` Opened from a disguise's launcher entry, the app is inset 24 dp on every edge — 58d515ee
 
