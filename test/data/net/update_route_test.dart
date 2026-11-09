@@ -606,6 +606,78 @@ void main() {
       expect(routes.offered, 1);
     });
 
+    group('whose answer stalls', () {
+      /// Sends a status line and the first of a body, then nothing.
+      Future<Uri> stallingAfter(String status) async {
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        final held = <Socket>[];
+        server.listen((socket) {
+          held.add(socket);
+          socket.listen((_) {});
+          socket.add(
+            utf8.encode(
+              'HTTP/1.1 $status\r\nContent-Length: 1000\r\n\r\nbegun',
+            ),
+          );
+        });
+        closers.add(() async {
+          for (final socket in held) {
+            socket.destroy();
+          }
+          await server.close();
+        });
+        return Uri.parse('http://127.0.0.1:${server.port}/');
+      }
+
+      test('is an answer for a subscription, 403 or not', () async {
+        for (final status in ['403 Forbidden', '200 OK']) {
+          final routes = _Sequence([
+            const DirectUpdates(),
+            const DirectUpdates(),
+          ]);
+          final transport = HttpSubscriptionTransport(
+            version: 'test',
+            routes: routes,
+            stallTimeout: const Duration(milliseconds: 300),
+          );
+          transports.add(transport);
+
+          final response = await transport.getForUser(
+            await stallingAfter(status),
+          );
+
+          expect(response.status, isA<TransportFailed>(), reason: status);
+          expect(routes.offered, 1, reason: status);
+        }
+      });
+
+      test('is an answer for a geo file, 403 or not', () async {
+        final scratch = await Directory.systemTemp.createTemp('update_route');
+        addTearDown(() => scratch.delete(recursive: true));
+        for (final status in ['403 Forbidden', '200 OK']) {
+          final routes = _Sequence([
+            const DirectUpdates(),
+            const DirectUpdates(),
+          ]);
+          final geo = GeoTransport(
+            version: 'test',
+            routes: routes,
+            stallTimeout: const Duration(milliseconds: 300),
+          );
+          addTearDown(geo.close);
+
+          final result = await geo.fetch(
+            await stallingAfter(status),
+            owner: const UserOwner(),
+            destination: File(p.join(scratch.path, 'geoip.dat')),
+          );
+
+          expect(result, isA<GeoHttpFailed>(), reason: status);
+          expect(routes.offered, 1, reason: status);
+        }
+      });
+    });
+
     test('goes on to the next route for a digest too', () async {
       final proxy = await socks5();
       final site = await origin();

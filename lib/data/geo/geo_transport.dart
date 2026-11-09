@@ -216,6 +216,7 @@ class GeoTransport {
     );
 
     var current = url;
+    var responded = false;
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
       try {
@@ -236,6 +237,7 @@ class GeoTransport {
         }
 
         final response = await request.close().timeout(_stallTimeout);
+        responded = true;
 
         if (isFollowedRedirect(response.statusCode)) {
           final next = redirectTarget(
@@ -312,7 +314,7 @@ class GeoTransport {
         request?.abort();
         return (
           outcome: GeoHttpFailed(_transportFailure(error)),
-          failedToConnect: error is! FileSystemException,
+          failedToConnect: !responded,
         );
       }
     }

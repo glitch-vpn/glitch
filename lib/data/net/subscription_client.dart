@@ -135,6 +135,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? hwid,
   }) async {
     var current = url;
+    var responded = false;
     final trail = HopTrail();
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
@@ -158,6 +159,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         if (hwid != null) request.headers.set(_hwidHeader, hwid);
 
         final response = await request.close().timeout(_stallTimeout);
+        responded = true;
 
         if (isFollowedRedirect(response.statusCode)) {
           final next = redirectTarget(
@@ -211,7 +213,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           outcome: FetchResponse.failed(
             TransportFailed(_transportFailure(error)),
           ),
-          failedToConnect: error is! _BodyTooLarge,
+          failedToConnect: !responded,
         );
       }
     }

@@ -63,8 +63,9 @@ class FixedUpdateRoute implements UpdateRoutes {
   Stream<UpdateRoute> attempts(UpdateOwner owner) => Stream.value(route);
 }
 
-/// What one attempt came to. [failedToConnect] is a route that could not carry
-/// the download, as opposed to a server that answered it, whatever the answer.
+/// What one attempt came to. [failedToConnect] is true only when no response
+/// arrived over the route; once a server answered, whatever the answer and
+/// however the body ended, the next route is not tried.
 typedef RouteAttempt<T> = ({T outcome, bool failedToConnect});
 
 /// Runs [attempt] on each of [routes] until one connects, and returns what the
