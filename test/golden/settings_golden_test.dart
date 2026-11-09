@@ -2,14 +2,19 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/update_route_reset_listener.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/update_route_resetter.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
@@ -17,6 +22,7 @@ import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+import '../support/advanced_routing_host.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 import '../support/geo_settings_host.dart';
@@ -56,9 +62,13 @@ List<Override> _overrides(
   ThemeVariant variant, {
   bool advanced = false,
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
+  ServerSelection? updateServer,
+  Stream<UpdateRouteReset>? resets,
 }) => [
   // A drift stream outlives the tree; the section it feeds is not under test.
   subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+  configGroupsProvider.overrideWith((ref) => Stream.value(sampleProviders())),
+  if (resets != null) updateRouteResetsProvider.overrideWith((ref) => resets),
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
@@ -68,6 +78,7 @@ List<Override> _overrides(
         desktopAdvanced: advanced,
         updateRoute: updateRoute,
         updateProxy: 'socks5://me:pw@10.0.0.2:1080',
+        updateServer: updateServer,
       ),
     ),
   ),
@@ -116,6 +127,8 @@ void main() {
     ThemeVariant variant, {
     bool advanced = false,
     UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
+    ServerSelection? updateServer,
+    Stream<UpdateRouteReset>? resets,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -124,13 +137,19 @@ void main() {
     // captured frame is stable.
     await pumpScreen(
       tester,
-      framed(const SettingsScreen()),
+      framed(
+        resets == null
+            ? const SettingsScreen()
+            : const UpdateRouteResetListener(child: SettingsScreen()),
+      ),
       mode: mode,
       variant: variant,
       overrides: _overrides(
         variant,
         advanced: advanced || mode == ShellMode.desktopAdvanced,
         updateRoute: updateRoute,
+        updateServer: updateServer,
+        resets: resets,
       ),
       settle: false,
       tickersEnabled: true,
@@ -214,13 +233,37 @@ void main() {
             matchesGoldenFile('goldens/settings_updates_$suffix.png'),
           );
         });
+
+        // NP16, and NP17 once the server button has replaced its content.
+        for (final picker in [false, true]) {
+          testWidgets('settings updates drawer ${picker ? 'picker' : 'server'} '
+              '${shell.key} ${variant.key}', (tester) async {
+            await pumpSettings(
+              tester,
+              shell.value,
+              variant.value,
+              advanced: true,
+              updateRoute: UpdateRouteChoice.server,
+              updateServer: const SelectedServer(101),
+            );
+            await tap(tester, _labels.settings.tab.connection);
+            await tap(tester, _labels.settings.updates.server);
+            if (picker) await tap(tester, _labels.serverSelection.change);
+            await precacheVisibleImages(tester, settle: false);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/settings_updates_'
+                '${picker ? 'picker' : 'server'}_$suffix.png',
+              ),
+            );
+          });
+        }
       }
 
       if (shell.value == ShellMode.mobile) {
-        for (final route in [
-          UpdateRouteChoice.directly,
-          UpdateRouteChoice.proxy,
-        ]) {
+        for (final route in UpdateRouteChoice.values) {
           testWidgets('settings updates sheet ${route.name} ${variant.key}', (
             tester,
           ) async {
@@ -230,6 +273,10 @@ void main() {
               variant.value,
               advanced: true,
               updateRoute: route,
+              updateServer:
+                  route == UpdateRouteChoice.server
+                      ? const SelectedServer(101)
+                      : null,
             );
 
             final row = find.text(_labels.settings.updates.title);
@@ -241,11 +288,84 @@ void main() {
             await pumpFrames(tester);
             await tester.tap(row);
             await pumpFrames(tester);
+            await precacheVisibleImages(tester, settle: false);
 
             await expectLater(
               find.byType(MaterialApp),
               matchesGoldenFile(
                 'goldens/settings_updates_sheet_${route.name}_$suffix.png',
+              ),
+            );
+          });
+        }
+
+        testWidgets('settings updates picker ${variant.key}', (tester) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            advanced: true,
+            updateRoute: UpdateRouteChoice.server,
+            updateServer: const SelectedServer(101),
+          );
+
+          final row = find.text(_labels.settings.updates.title);
+          await tester.scrollUntilVisible(
+            row,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await pumpFrames(tester);
+          await tester.tap(row);
+          await pumpFrames(tester);
+          await tap(tester, 'Amsterdam');
+
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_updates_picker_$suffix.png'),
+          );
+        });
+
+        // NM21 and NM22: the notice over Settings once the panel is closed.
+        for (final (name, route, reset) in [
+          (
+            'provider',
+            UpdateRouteChoice.server,
+            const UpdateRouteReset.providerAuto('Glitch VPN'),
+          ),
+          ('own', UpdateRouteChoice.directly, UpdateRouteReset.directly),
+        ]) {
+          testWidgets('settings updates toast $name ${variant.key}', (
+            tester,
+          ) async {
+            final resets = StreamController<UpdateRouteReset>();
+            addTearDown(resets.close);
+            await pumpSettings(
+              tester,
+              shell.value,
+              variant.value,
+              advanced: true,
+              updateRoute: route,
+              updateServer:
+                  route == UpdateRouteChoice.server
+                      ? const SelectedBalancer(42)
+                      : null,
+              resets: resets.stream,
+            );
+            await tester.scrollUntilVisible(
+              find.text(_labels.settings.updates.title),
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await pumpFrames(tester);
+
+            resets.add(reset);
+            await pumpFrames(tester);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/settings_updates_toast_${name}_$suffix.png',
               ),
             );
           });
