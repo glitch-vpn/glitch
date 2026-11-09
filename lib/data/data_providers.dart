@@ -108,6 +108,7 @@ UpdateRouteSource updateRouteSource(Ref ref) {
         Ok(:final value) => ProxiedUpdates(value),
         Err() => const UnusableUpdateRoute(),
       },
+      UpdateRouteChoice.server => const UnusableUpdateRoute(),
     };
   };
 }

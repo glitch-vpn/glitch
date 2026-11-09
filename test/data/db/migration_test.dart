@@ -47,6 +47,7 @@ import 'schema/schema_v25.dart';
 import 'schema/schema_v26.dart';
 import 'schema/schema_v27.dart';
 import 'schema/schema_v28.dart';
+import 'schema/schema_v29.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1787,12 +1788,103 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 29);
+      await verifier.migrateAndValidate(db, 30);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
       expect(await db.select(db.rules).get(), hasLength(1));
     });
+  });
+
+  group('v30 stores the server a download goes through', () {
+    Future<InitializedSchema> proxiedAtV29({
+      bool killedAfterRebuilding = false,
+    }) async {
+      final schema = await verifier.schemaAt(29);
+      final old = DatabaseAtV29(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, update_route, update_proxy, '
+        'tls_fingerprint) VALUES (0, ?, ?, ?)',
+        [UpdateRouteChoice.proxy.name, 'socks5://127.0.0.1:1080', 'chrome'],
+      );
+      if (killedAfterRebuilding) {
+        for (final column in [
+          'update_server_id INTEGER NULL',
+          'update_balancer_provider_id INTEGER NULL',
+          'update_all_providers INTEGER NOT NULL DEFAULT 0',
+          'update_server_provider_id INTEGER NULL',
+        ]) {
+          await old.customStatement(
+            'ALTER TABLE app_settings ADD COLUMN $column',
+          );
+        }
+      }
+      await old.close();
+      return schema;
+    }
+
+    test('chooses no server and keeps every other setting', () async {
+      final schema = await proxiedAtV29();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 30);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.updateRoute, UpdateRouteChoice.proxy);
+      expect(settings.updateProxy, 'socks5://127.0.0.1:1080');
+      expect(settings.tlsFingerprint, 'chrome');
+      expect(settings.updateServerId, isNull);
+      expect(settings.updateBalancerProviderId, isNull);
+      expect(settings.updateAllProviders, isFalse);
+      expect(settings.updateServerProviderId, isNull);
+    });
+
+    test('refuses a row that names a server and a provider', () async {
+      final schema = await proxiedAtV29();
+      final old = DatabaseAtV29(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?)',
+        ['Remote', ProviderKind.subscription.name],
+      );
+      await old.customStatement(
+        'INSERT INTO servers (id, provider_id, raw_link, protocol, name, '
+        'host, port, added_at) VALUES (1, 1, ?, ?, ?, ?, 443, 1790951622)',
+        [
+          'vless://uuid@a.example.com:443',
+          ServerProtocol.vless.name,
+          'A',
+          'a.example.com',
+        ],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 30);
+
+      await expectLater(
+        db.customStatement(
+          'UPDATE app_settings SET update_server_id = 1, '
+          'update_balancer_provider_id = 1',
+        ),
+        throwsA(isA<Object>()),
+      );
+    });
+
+    test(
+      'is safe to run again after a run killed once the table was rebuilt',
+      () async {
+        final schema = await proxiedAtV29(killedAfterRebuilding: true);
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+
+        final settings = await db.select(db.appSettings).getSingle();
+        expect(settings.updateRoute, UpdateRouteChoice.proxy);
+        expect(settings.updateServerId, isNull);
+      },
+    );
   });
 
   test('a step that sqlite refuses reports which step it was', () async {

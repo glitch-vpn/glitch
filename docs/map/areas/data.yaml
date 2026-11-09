@@ -160,6 +160,7 @@ areas:
       - lib/data/repositories/settings_repository.dart
       - lib/data/repositories/active_connection.dart
       - lib/data/repositories/server_selection.dart
+      - lib/data/repositories/update_route_resetter.dart
       - lib/core/result.dart
       - test/data/repositories/config_repository_test.dart
       - test/data/repositories/subscription_repository_test.dart
@@ -168,6 +169,7 @@ areas:
       - test/data/repositories/rule_route_target_test.dart
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
+      - test/data/repositories/update_server_test.dart
       - test/data/repositories/active_connection_test.dart
       - test/support/gated_settings.dart
     tests:

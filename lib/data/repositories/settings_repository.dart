@@ -37,6 +37,7 @@ class AppPreferences {
     this.mihomoBalancerStrategy,
     this.tlsFingerprint,
     this.updateProxy,
+    this.updateServer,
   });
 
   final AppThemeMode themeMode;
@@ -63,6 +64,9 @@ class AppPreferences {
 
   /// The address [updateRoute] `proxy` dials; kept while another choice stands.
   final String? updateProxy;
+
+  /// What [updateRoute] `server` goes through; null under every other choice.
+  final ServerSelection? updateServer;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -134,18 +138,68 @@ class SettingsRepository {
 
   /// [proxy] is stored as given: the interface checks the address before it
   /// writes it, and a stored one that no longer reads dials nothing. An empty
-  /// one clears the stored address, and null leaves it as it was.
+  /// one clears the stored address, and null leaves it as it was. The server of
+  /// a [setUpdateServer] choice is dropped: only that call writes `server`.
   Future<Result<void, RepositoryFailure>> setUpdateRoute(
     UpdateRouteChoice choice, {
     String? proxy,
-  }) => _write(
-    AppSettingsCompanion(
-      updateRoute: Value(choice),
-      updateProxy:
-          proxy == null
-              ? const Value.absent()
-              : Value(proxy.isEmpty ? null : proxy),
-    ),
+  }) {
+    assert(choice != UpdateRouteChoice.server, 'setUpdateServer writes it');
+    return _write(
+      AppSettingsCompanion(
+        updateRoute: Value(choice),
+        updateProxy:
+            proxy == null
+                ? const Value.absent()
+                : Value(proxy.isEmpty ? null : proxy),
+        updateServerId: const Value(null),
+        updateBalancerProviderId: const Value(null),
+        updateAllProviders: const Value(false),
+        updateServerProviderId: const Value(null),
+      ),
+    );
+  }
+
+  /// Goes through [selection] for every download, in one write, so the choice is
+  /// never stored without a server to go through. A server or a provider the
+  /// store does not hold is refused and nothing changes.
+  Future<Result<void, RepositoryFailure>> setUpdateServer(
+    ServerSelection selection,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      int? serverProviderId;
+      switch (selection) {
+        case SelectedServer(:final serverId):
+          final server =
+              await (_db.select(_db.servers)
+                ..where((s) => s.id.equals(serverId))).getSingleOrNull();
+          if (server == null) return Err(ServerMissing(serverId));
+          serverProviderId = server.providerId;
+        case SelectedBalancer(:final providerId):
+          final provider =
+              await (_db.select(_db.providers)
+                ..where((p) => p.id.equals(providerId))).getSingleOrNull();
+          if (provider == null) return Err(ProviderMissing(providerId));
+        case SelectedAllProviders():
+      }
+      await (_db.update(_db.appSettings)
+        ..where((s) => s.id.equals(settingsRowId))).write(
+        AppSettingsCompanion(
+          updateRoute: const Value(UpdateRouteChoice.server),
+          updateServerId: Value(switch (selection) {
+            SelectedServer(:final serverId) => serverId,
+            _ => null,
+          }),
+          updateBalancerProviderId: Value(switch (selection) {
+            SelectedBalancer(:final providerId) => providerId,
+            _ => null,
+          }),
+          updateAllProviders: Value(selection.choosesEveryProvider),
+          updateServerProviderId: Value(serverProviderId),
+        ),
+      );
+      return const Ok(null);
+    }),
   );
 
   Future<Result<void, RepositoryFailure>> setBackgroundWifiOnly(bool on) =>
@@ -251,6 +305,10 @@ class SettingsRepository {
       tlsFingerprint: row.tlsFingerprint,
       updateRoute: row.updateRoute,
       updateProxy: row.updateProxy,
+      updateServer:
+          row.updateRoute == UpdateRouteChoice.server
+              ? updateSelectionOf(row)
+              : null,
       backgroundWifiOnly: row.backgroundWifiOnly,
     );
   }
@@ -275,6 +333,15 @@ class SettingsRepository {
     Settings(selectedServerId: final id?) => SelectedServer(id),
     Settings(selectedBalancerProviderId: final id?) => SelectedBalancer(id),
     Settings(selectedAllProviders: true) => const SelectedAllProviders(),
+    _ => null,
+  };
+
+  /// What the `update_*` columns name; null when they name nothing, which is
+  /// how a server the store dropped reads until `UpdateRouteResetter` answers it.
+  static ServerSelection? updateSelectionOf(Settings row) => switch (row) {
+    Settings(updateServerId: final id?) => SelectedServer(id),
+    Settings(updateBalancerProviderId: final id?) => SelectedBalancer(id),
+    Settings(updateAllProviders: true) => const SelectedAllProviders(),
     _ => null,
   };
 

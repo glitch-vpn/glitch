@@ -26,6 +26,7 @@ import 'schema_versions.dart'
         Schema24,
         Schema29,
         Schema3,
+        Schema30,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -54,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 29;
+  static const latestSchemaVersion = 30;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -428,6 +429,24 @@ class AppDatabase extends _$AppDatabase {
       if (from < 26) {
         await _step('upgrade-to-26', () async {
           await _addColumnOnce(m, appSettings, appSettings.tlsFingerprint);
+        });
+      }
+      // Rebuilds `app_settings` for its new check, copying every column the
+      // earlier steps added, so it runs after the last of them.
+      if (from < 30) {
+        await _step('upgrade-to-30', () async {
+          final settings = Schema30(database: this).appSettings;
+          await m.alterTable(
+            TableMigration(
+              settings,
+              newColumns: [
+                settings.updateServerId,
+                settings.updateBalancerProviderId,
+                settings.updateAllProviders,
+                settings.updateServerProviderId,
+              ],
+            ),
+          );
         });
       }
       if (from < 12) {

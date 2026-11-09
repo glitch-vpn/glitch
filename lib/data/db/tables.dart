@@ -63,7 +63,9 @@ enum CatchAll { proxyAll, directAll }
 
 /// How subscriptions and geo files are downloaded. The address of a proxy is kept
 /// beside the choice, so choosing [directly] again leaves it for the next time.
-enum UpdateRouteChoice { directly, proxy }
+/// [server] goes through one of the user's servers, which the `update_*`
+/// selection columns name.
+enum UpdateRouteChoice { directly, proxy, server }
 
 /// Where Standard takes its resolvers from. Custom's addresses stay in the
 /// default group's `dns_servers`.
@@ -205,23 +207,56 @@ class AppSettings extends Table {
   /// The proxy address, credentials inside it, that [updateRoute] `proxy` dials.
   TextColumn get updateProxy => text().nullable()();
 
+  /// What [updateRoute] `server` goes through, as the three selection columns
+  /// above name a selection: one server, one provider's Auto, or Auto across
+  /// every provider. All are empty under any other choice.
+  @ReferenceName('updateServerSettings')
+  IntColumn get updateServerId =>
+      integer().nullable().references(
+        Servers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
+  @ReferenceName('updateBalancerSettings')
+  IntColumn get updateBalancerProviderId =>
+      integer().nullable().references(
+        Providers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
+  BoolColumn get updateAllProviders =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The provider of [updateServerId], kept so that a server the store no longer
+  /// holds still says whose Auto the choice falls back to. Cleared with the
+  /// provider.
+  @ReferenceName('updateServerProviderSettings')
+  IntColumn get updateServerProviderId =>
+      integer().nullable().references(
+        Providers,
+        #id,
+        onDelete: KeyAction.setNull,
+      )();
+
   /// Whether a download nobody asked for waits for a network with no limit.
   BoolColumn get backgroundWifiOnly =>
       boolean().withDefault(const Constant(false))();
 
-  /// Mobile ignores it: the platform decides there.
+  /// Advanced rather than Standard, on every platform (`routingDepthOf`); the
+  /// desktop also draws its Advanced shell by it, and the phone one shell.
   BoolColumn get desktopAdvanced =>
       boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
 
-  /// Two nullable ids can express "a server and a balancer at once", which the
-  /// selection type cannot, so sqlite refuses the row rather than letting the
-  /// two columns disagree.
+  /// Each pair of nullable ids can express "a server and a balancer at once",
+  /// which the selection type cannot, so sqlite refuses the row rather than
+  /// letting the two columns disagree.
   @override
   List<String> get customConstraints => [
     'CHECK (selected_server_id IS NULL OR selected_balancer_provider_id IS NULL)',
+    'CHECK (update_server_id IS NULL OR update_balancer_provider_id IS NULL)',
   ];
 }
 

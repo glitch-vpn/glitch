@@ -1772,6 +1772,61 @@ class $AppSettingsTable extends AppSettings
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _updateServerIdMeta = const VerificationMeta(
+    'updateServerId',
+  );
+  @override
+  late final GeneratedColumn<int> updateServerId = GeneratedColumn<int>(
+    'update_server_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES servers (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _updateBalancerProviderIdMeta =
+      const VerificationMeta('updateBalancerProviderId');
+  @override
+  late final GeneratedColumn<int> updateBalancerProviderId =
+      GeneratedColumn<int>(
+        'update_balancer_provider_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES providers (id) ON DELETE SET NULL',
+        ),
+      );
+  static const VerificationMeta _updateAllProvidersMeta =
+      const VerificationMeta('updateAllProviders');
+  @override
+  late final GeneratedColumn<bool> updateAllProviders = GeneratedColumn<bool>(
+    'update_all_providers',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("update_all_providers" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updateServerProviderIdMeta =
+      const VerificationMeta('updateServerProviderId');
+  @override
+  late final GeneratedColumn<int> updateServerProviderId = GeneratedColumn<int>(
+    'update_server_provider_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES providers (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _backgroundWifiOnlyMeta =
       const VerificationMeta('backgroundWifiOnly');
   @override
@@ -1825,6 +1880,10 @@ class $AppSettingsTable extends AppSettings
     tlsFingerprint,
     updateRoute,
     updateProxy,
+    updateServerId,
+    updateBalancerProviderId,
+    updateAllProviders,
+    updateServerProviderId,
     backgroundWifiOnly,
     desktopAdvanced,
   ];
@@ -1963,6 +2022,42 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('update_server_id')) {
+      context.handle(
+        _updateServerIdMeta,
+        updateServerId.isAcceptableOrUnknown(
+          data['update_server_id']!,
+          _updateServerIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('update_balancer_provider_id')) {
+      context.handle(
+        _updateBalancerProviderIdMeta,
+        updateBalancerProviderId.isAcceptableOrUnknown(
+          data['update_balancer_provider_id']!,
+          _updateBalancerProviderIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('update_all_providers')) {
+      context.handle(
+        _updateAllProvidersMeta,
+        updateAllProviders.isAcceptableOrUnknown(
+          data['update_all_providers']!,
+          _updateAllProvidersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('update_server_provider_id')) {
+      context.handle(
+        _updateServerProviderIdMeta,
+        updateServerProviderId.isAcceptableOrUnknown(
+          data['update_server_provider_id']!,
+          _updateServerProviderIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('background_wifi_only')) {
       context.handle(
         _backgroundWifiOnlyMeta,
@@ -2097,6 +2192,23 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}update_proxy'],
       ),
+      updateServerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}update_server_id'],
+      ),
+      updateBalancerProviderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}update_balancer_provider_id'],
+      ),
+      updateAllProviders:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}update_all_providers'],
+          )!,
+      updateServerProviderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}update_server_provider_id'],
+      ),
       backgroundWifiOnly:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2186,10 +2298,23 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// The proxy address, credentials inside it, that [updateRoute] `proxy` dials.
   final String? updateProxy;
 
+  /// What [updateRoute] `server` goes through, as the three selection columns
+  /// above name a selection: one server, one provider's Auto, or Auto across
+  /// every provider. All are empty under any other choice.
+  final int? updateServerId;
+  final int? updateBalancerProviderId;
+  final bool updateAllProviders;
+
+  /// The provider of [updateServerId], kept so that a server the store no longer
+  /// holds still says whose Auto the choice falls back to. Cleared with the
+  /// provider.
+  final int? updateServerProviderId;
+
   /// Whether a download nobody asked for waits for a network with no limit.
   final bool backgroundWifiOnly;
 
-  /// Mobile ignores it: the platform decides there.
+  /// Advanced rather than Standard, on every platform (`routingDepthOf`); the
+  /// desktop also draws its Advanced shell by it, and the phone one shell.
   final bool desktopAdvanced;
   const Settings({
     required this.id,
@@ -2214,6 +2339,10 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.tlsFingerprint,
     required this.updateRoute,
     this.updateProxy,
+    this.updateServerId,
+    this.updateBalancerProviderId,
+    required this.updateAllProviders,
+    this.updateServerProviderId,
     required this.backgroundWifiOnly,
     required this.desktopAdvanced,
   });
@@ -2288,6 +2417,18 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || updateProxy != null) {
       map['update_proxy'] = Variable<String>(updateProxy);
     }
+    if (!nullToAbsent || updateServerId != null) {
+      map['update_server_id'] = Variable<int>(updateServerId);
+    }
+    if (!nullToAbsent || updateBalancerProviderId != null) {
+      map['update_balancer_provider_id'] = Variable<int>(
+        updateBalancerProviderId,
+      );
+    }
+    map['update_all_providers'] = Variable<bool>(updateAllProviders);
+    if (!nullToAbsent || updateServerProviderId != null) {
+      map['update_server_provider_id'] = Variable<int>(updateServerProviderId);
+    }
     map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly);
     map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
     return map;
@@ -2341,6 +2482,19 @@ class Settings extends DataClass implements Insertable<Settings> {
           updateProxy == null && nullToAbsent
               ? const Value.absent()
               : Value(updateProxy),
+      updateServerId:
+          updateServerId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(updateServerId),
+      updateBalancerProviderId:
+          updateBalancerProviderId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(updateBalancerProviderId),
+      updateAllProviders: Value(updateAllProviders),
+      updateServerProviderId:
+          updateServerProviderId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(updateServerProviderId),
       backgroundWifiOnly: Value(backgroundWifiOnly),
       desktopAdvanced: Value(desktopAdvanced),
     );
@@ -2396,6 +2550,14 @@ class Settings extends DataClass implements Insertable<Settings> {
         serializer.fromJson<String>(json['updateRoute']),
       ),
       updateProxy: serializer.fromJson<String?>(json['updateProxy']),
+      updateServerId: serializer.fromJson<int?>(json['updateServerId']),
+      updateBalancerProviderId: serializer.fromJson<int?>(
+        json['updateBalancerProviderId'],
+      ),
+      updateAllProviders: serializer.fromJson<bool>(json['updateAllProviders']),
+      updateServerProviderId: serializer.fromJson<int?>(
+        json['updateServerProviderId'],
+      ),
       backgroundWifiOnly: serializer.fromJson<bool>(json['backgroundWifiOnly']),
       desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
     );
@@ -2442,6 +2604,12 @@ class Settings extends DataClass implements Insertable<Settings> {
         $AppSettingsTable.$converterupdateRoute.toJson(updateRoute),
       ),
       'updateProxy': serializer.toJson<String?>(updateProxy),
+      'updateServerId': serializer.toJson<int?>(updateServerId),
+      'updateBalancerProviderId': serializer.toJson<int?>(
+        updateBalancerProviderId,
+      ),
+      'updateAllProviders': serializer.toJson<bool>(updateAllProviders),
+      'updateServerProviderId': serializer.toJson<int?>(updateServerProviderId),
       'backgroundWifiOnly': serializer.toJson<bool>(backgroundWifiOnly),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
     };
@@ -2470,6 +2638,10 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<String?> tlsFingerprint = const Value.absent(),
     UpdateRouteChoice? updateRoute,
     Value<String?> updateProxy = const Value.absent(),
+    Value<int?> updateServerId = const Value.absent(),
+    Value<int?> updateBalancerProviderId = const Value.absent(),
+    bool? updateAllProviders,
+    Value<int?> updateServerProviderId = const Value.absent(),
     bool? backgroundWifiOnly,
     bool? desktopAdvanced,
   }) => Settings(
@@ -2511,6 +2683,17 @@ class Settings extends DataClass implements Insertable<Settings> {
         tlsFingerprint.present ? tlsFingerprint.value : this.tlsFingerprint,
     updateRoute: updateRoute ?? this.updateRoute,
     updateProxy: updateProxy.present ? updateProxy.value : this.updateProxy,
+    updateServerId:
+        updateServerId.present ? updateServerId.value : this.updateServerId,
+    updateBalancerProviderId:
+        updateBalancerProviderId.present
+            ? updateBalancerProviderId.value
+            : this.updateBalancerProviderId,
+    updateAllProviders: updateAllProviders ?? this.updateAllProviders,
+    updateServerProviderId:
+        updateServerProviderId.present
+            ? updateServerProviderId.value
+            : this.updateServerProviderId,
     backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
     desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
   );
@@ -2572,6 +2755,22 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.updateRoute.present ? data.updateRoute.value : this.updateRoute,
       updateProxy:
           data.updateProxy.present ? data.updateProxy.value : this.updateProxy,
+      updateServerId:
+          data.updateServerId.present
+              ? data.updateServerId.value
+              : this.updateServerId,
+      updateBalancerProviderId:
+          data.updateBalancerProviderId.present
+              ? data.updateBalancerProviderId.value
+              : this.updateBalancerProviderId,
+      updateAllProviders:
+          data.updateAllProviders.present
+              ? data.updateAllProviders.value
+              : this.updateAllProviders,
+      updateServerProviderId:
+          data.updateServerProviderId.present
+              ? data.updateServerProviderId.value
+              : this.updateServerProviderId,
       backgroundWifiOnly:
           data.backgroundWifiOnly.present
               ? data.backgroundWifiOnly.value
@@ -2608,6 +2807,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('tlsFingerprint: $tlsFingerprint, ')
           ..write('updateRoute: $updateRoute, ')
           ..write('updateProxy: $updateProxy, ')
+          ..write('updateServerId: $updateServerId, ')
+          ..write('updateBalancerProviderId: $updateBalancerProviderId, ')
+          ..write('updateAllProviders: $updateAllProviders, ')
+          ..write('updateServerProviderId: $updateServerProviderId, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
@@ -2638,6 +2841,10 @@ class Settings extends DataClass implements Insertable<Settings> {
     tlsFingerprint,
     updateRoute,
     updateProxy,
+    updateServerId,
+    updateBalancerProviderId,
+    updateAllProviders,
+    updateServerProviderId,
     backgroundWifiOnly,
     desktopAdvanced,
   ]);
@@ -2667,6 +2874,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.tlsFingerprint == this.tlsFingerprint &&
           other.updateRoute == this.updateRoute &&
           other.updateProxy == this.updateProxy &&
+          other.updateServerId == this.updateServerId &&
+          other.updateBalancerProviderId == this.updateBalancerProviderId &&
+          other.updateAllProviders == this.updateAllProviders &&
+          other.updateServerProviderId == this.updateServerProviderId &&
           other.backgroundWifiOnly == this.backgroundWifiOnly &&
           other.desktopAdvanced == this.desktopAdvanced);
 }
@@ -2694,6 +2905,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<String?> tlsFingerprint;
   final Value<UpdateRouteChoice> updateRoute;
   final Value<String?> updateProxy;
+  final Value<int?> updateServerId;
+  final Value<int?> updateBalancerProviderId;
+  final Value<bool> updateAllProviders;
+  final Value<int?> updateServerProviderId;
   final Value<bool> backgroundWifiOnly;
   final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
@@ -2719,6 +2934,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.tlsFingerprint = const Value.absent(),
     this.updateRoute = const Value.absent(),
     this.updateProxy = const Value.absent(),
+    this.updateServerId = const Value.absent(),
+    this.updateBalancerProviderId = const Value.absent(),
+    this.updateAllProviders = const Value.absent(),
+    this.updateServerProviderId = const Value.absent(),
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
@@ -2745,6 +2964,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.tlsFingerprint = const Value.absent(),
     this.updateRoute = const Value.absent(),
     this.updateProxy = const Value.absent(),
+    this.updateServerId = const Value.absent(),
+    this.updateBalancerProviderId = const Value.absent(),
+    this.updateAllProviders = const Value.absent(),
+    this.updateServerProviderId = const Value.absent(),
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
@@ -2771,6 +2994,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? tlsFingerprint,
     Expression<String>? updateRoute,
     Expression<String>? updateProxy,
+    Expression<int>? updateServerId,
+    Expression<int>? updateBalancerProviderId,
+    Expression<bool>? updateAllProviders,
+    Expression<int>? updateServerProviderId,
     Expression<bool>? backgroundWifiOnly,
     Expression<bool>? desktopAdvanced,
   }) {
@@ -2802,6 +3029,13 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (tlsFingerprint != null) 'tls_fingerprint': tlsFingerprint,
       if (updateRoute != null) 'update_route': updateRoute,
       if (updateProxy != null) 'update_proxy': updateProxy,
+      if (updateServerId != null) 'update_server_id': updateServerId,
+      if (updateBalancerProviderId != null)
+        'update_balancer_provider_id': updateBalancerProviderId,
+      if (updateAllProviders != null)
+        'update_all_providers': updateAllProviders,
+      if (updateServerProviderId != null)
+        'update_server_provider_id': updateServerProviderId,
       if (backgroundWifiOnly != null)
         'background_wifi_only': backgroundWifiOnly,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
@@ -2831,6 +3065,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<String?>? tlsFingerprint,
     Value<UpdateRouteChoice>? updateRoute,
     Value<String?>? updateProxy,
+    Value<int?>? updateServerId,
+    Value<int?>? updateBalancerProviderId,
+    Value<bool>? updateAllProviders,
+    Value<int?>? updateServerProviderId,
     Value<bool>? backgroundWifiOnly,
     Value<bool>? desktopAdvanced,
   }) {
@@ -2859,6 +3097,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       tlsFingerprint: tlsFingerprint ?? this.tlsFingerprint,
       updateRoute: updateRoute ?? this.updateRoute,
       updateProxy: updateProxy ?? this.updateProxy,
+      updateServerId: updateServerId ?? this.updateServerId,
+      updateBalancerProviderId:
+          updateBalancerProviderId ?? this.updateBalancerProviderId,
+      updateAllProviders: updateAllProviders ?? this.updateAllProviders,
+      updateServerProviderId:
+          updateServerProviderId ?? this.updateServerProviderId,
       backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
@@ -2951,6 +3195,22 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (updateProxy.present) {
       map['update_proxy'] = Variable<String>(updateProxy.value);
     }
+    if (updateServerId.present) {
+      map['update_server_id'] = Variable<int>(updateServerId.value);
+    }
+    if (updateBalancerProviderId.present) {
+      map['update_balancer_provider_id'] = Variable<int>(
+        updateBalancerProviderId.value,
+      );
+    }
+    if (updateAllProviders.present) {
+      map['update_all_providers'] = Variable<bool>(updateAllProviders.value);
+    }
+    if (updateServerProviderId.present) {
+      map['update_server_provider_id'] = Variable<int>(
+        updateServerProviderId.value,
+      );
+    }
     if (backgroundWifiOnly.present) {
       map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly.value);
     }
@@ -2985,6 +3245,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('tlsFingerprint: $tlsFingerprint, ')
           ..write('updateRoute: $updateRoute, ')
           ..write('updateProxy: $updateProxy, ')
+          ..write('updateServerId: $updateServerId, ')
+          ..write('updateBalancerProviderId: $updateBalancerProviderId, ')
+          ..write('updateAllProviders: $updateAllProviders, ')
+          ..write('updateServerProviderId: $updateServerProviderId, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
@@ -7805,6 +8069,27 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'servers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('app_settings', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'providers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('app_settings', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'providers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('app_settings', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'providers',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -7934,6 +8219,52 @@ final class $$ProvidersTableReferences
     );
 
     final cache = $_typedResult.readTableOrNull(_appSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppSettingsTable, List<Settings>>
+  _updateBalancerSettingsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.appSettings,
+        aliasName: 'providers__id__app_settings__update_balancer_provider_id',
+      );
+
+  $$AppSettingsTableProcessedTableManager get updateBalancerSettings {
+    final manager = $$AppSettingsTableTableManager(
+      $_db,
+      $_db.appSettings,
+    ).filter(
+      (f) => f.updateBalancerProviderId.id.sqlEquals($_itemColumn<int>('id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(
+      _updateBalancerSettingsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppSettingsTable, List<Settings>>
+  _updateServerProviderSettingsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.appSettings,
+        aliasName: 'providers__id__app_settings__update_server_provider_id',
+      );
+
+  $$AppSettingsTableProcessedTableManager get updateServerProviderSettings {
+    final manager = $$AppSettingsTableTableManager(
+      $_db,
+      $_db.appSettings,
+    ).filter(
+      (f) => f.updateServerProviderId.id.sqlEquals($_itemColumn<int>('id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(
+      _updateServerProviderSettingsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8087,6 +8418,56 @@ class $$ProvidersTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.appSettings,
       getReferencedColumn: (t) => t.selectedBalancerProviderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableFilterComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> updateBalancerSettings(
+    Expression<bool> Function($$AppSettingsTableFilterComposer f) f,
+  ) {
+    final $$AppSettingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.updateBalancerProviderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableFilterComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> updateServerProviderSettings(
+    Expression<bool> Function($$AppSettingsTableFilterComposer f) f,
+  ) {
+    final $$AppSettingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.updateServerProviderId,
       builder:
           (
             joinBuilder, {
@@ -8333,6 +8714,56 @@ class $$ProvidersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> updateBalancerSettings<T extends Object>(
+    Expression<T> Function($$AppSettingsTableAnnotationComposer a) f,
+  ) {
+    final $$AppSettingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.updateBalancerProviderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> updateServerProviderSettings<T extends Object>(
+    Expression<T> Function($$AppSettingsTableAnnotationComposer a) f,
+  ) {
+    final $$AppSettingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.updateServerProviderId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> subscriptionsRefs<T extends Object>(
     Expression<T> Function($$SubscriptionsTableAnnotationComposer a) f,
   ) {
@@ -8425,6 +8856,8 @@ class $$ProvidersTableTableManager
           PrefetchHooks Function({
             bool serversRefs,
             bool appSettingsRefs,
+            bool updateBalancerSettings,
+            bool updateServerProviderSettings,
             bool subscriptionsRefs,
             bool ruleGroupsRefs,
             bool ruleTargetsRefs,
@@ -8502,6 +8935,8 @@ class $$ProvidersTableTableManager
           prefetchHooksCallback: ({
             serversRefs = false,
             appSettingsRefs = false,
+            updateBalancerSettings = false,
+            updateServerProviderSettings = false,
             subscriptionsRefs = false,
             ruleGroupsRefs = false,
             ruleTargetsRefs = false,
@@ -8511,6 +8946,8 @@ class $$ProvidersTableTableManager
               explicitlyWatchedTables: [
                 if (serversRefs) db.servers,
                 if (appSettingsRefs) db.appSettings,
+                if (updateBalancerSettings) db.appSettings,
+                if (updateServerProviderSettings) db.appSettings,
                 if (subscriptionsRefs) db.subscriptions,
                 if (ruleGroupsRefs) db.ruleGroups,
                 if (ruleTargetsRefs) db.ruleTargets,
@@ -8559,6 +8996,50 @@ class $$ProvidersTableTableManager
                       referencedItemsForCurrentItem:
                           (item, referencedItems) => referencedItems.where(
                             (e) => e.selectedBalancerProviderId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                  if (updateBalancerSettings)
+                    await $_getPrefetchedData<
+                      ConfigProvider,
+                      $ProvidersTable,
+                      Settings
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProvidersTableReferences
+                          ._updateBalancerSettingsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProvidersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).updateBalancerSettings,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.updateBalancerProviderId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                  if (updateServerProviderSettings)
+                    await $_getPrefetchedData<
+                      ConfigProvider,
+                      $ProvidersTable,
+                      Settings
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProvidersTableReferences
+                          ._updateServerProviderSettingsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProvidersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).updateServerProviderSettings,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.updateServerProviderId == item.id,
                           ),
                       typedResults: items,
                     ),
@@ -8651,6 +9132,8 @@ typedef $$ProvidersTableProcessedTableManager =
       PrefetchHooks Function({
         bool serversRefs,
         bool appSettingsRefs,
+        bool updateBalancerSettings,
+        bool updateServerProviderSettings,
         bool subscriptionsRefs,
         bool ruleGroupsRefs,
         bool ruleTargetsRefs,
@@ -8727,6 +9210,26 @@ final class $$ServersTableReferences
     ).filter((f) => f.selectedServerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_appSettingsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AppSettingsTable, List<Settings>>
+  _updateServerSettingsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.appSettings,
+    aliasName: 'servers__id__app_settings__update_server_id',
+  );
+
+  $$AppSettingsTableProcessedTableManager get updateServerSettings {
+    final manager = $$AppSettingsTableTableManager(
+      $_db,
+      $_db.appSettings,
+    ).filter((f) => f.updateServerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _updateServerSettingsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8880,6 +9383,31 @@ class $$ServersTableFilterComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.appSettings,
       getReferencedColumn: (t) => t.selectedServerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableFilterComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> updateServerSettings(
+    Expression<bool> Function($$AppSettingsTableFilterComposer f) f,
+  ) {
+    final $$AppSettingsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.updateServerId,
       builder:
           (
             joinBuilder, {
@@ -9158,6 +9686,31 @@ class $$ServersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> updateServerSettings<T extends Object>(
+    Expression<T> Function($$AppSettingsTableAnnotationComposer a) f,
+  ) {
+    final $$AppSettingsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.appSettings,
+      getReferencedColumn: (t) => t.updateServerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AppSettingsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.appSettings,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> ruleTargetsRefs<T extends Object>(
     Expression<T> Function($$RuleTargetsTableAnnotationComposer a) f,
   ) {
@@ -9225,6 +9778,7 @@ class $$ServersTableTableManager
           PrefetchHooks Function({
             bool providerId,
             bool appSettingsRefs,
+            bool updateServerSettings,
             bool ruleTargetsRefs,
             bool ruleTargetHopsRefs,
           })
@@ -9321,6 +9875,7 @@ class $$ServersTableTableManager
           prefetchHooksCallback: ({
             providerId = false,
             appSettingsRefs = false,
+            updateServerSettings = false,
             ruleTargetsRefs = false,
             ruleTargetHopsRefs = false,
           }) {
@@ -9328,6 +9883,7 @@ class $$ServersTableTableManager
               db: db,
               explicitlyWatchedTables: [
                 if (appSettingsRefs) db.appSettings,
+                if (updateServerSettings) db.appSettings,
                 if (ruleTargetsRefs) db.ruleTargets,
                 if (ruleTargetHopsRefs) db.ruleTargetHops,
               ],
@@ -9384,6 +9940,28 @@ class $$ServersTableTableManager
                       referencedItemsForCurrentItem:
                           (item, referencedItems) => referencedItems.where(
                             (e) => e.selectedServerId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                  if (updateServerSettings)
+                    await $_getPrefetchedData<
+                      SavedServer,
+                      $ServersTable,
+                      Settings
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ServersTableReferences
+                          ._updateServerSettingsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ServersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).updateServerSettings,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.updateServerId == item.id,
                           ),
                       typedResults: items,
                     ),
@@ -9454,6 +10032,7 @@ typedef $$ServersTableProcessedTableManager =
       PrefetchHooks Function({
         bool providerId,
         bool appSettingsRefs,
+        bool updateServerSettings,
         bool ruleTargetsRefs,
         bool ruleTargetHopsRefs,
       })
@@ -9482,6 +10061,10 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String?> tlsFingerprint,
       Value<UpdateRouteChoice> updateRoute,
       Value<String?> updateProxy,
+      Value<int?> updateServerId,
+      Value<int?> updateBalancerProviderId,
+      Value<bool> updateAllProviders,
+      Value<int?> updateServerProviderId,
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
     });
@@ -9509,6 +10092,10 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String?> tlsFingerprint,
       Value<UpdateRouteChoice> updateRoute,
       Value<String?> updateProxy,
+      Value<int?> updateServerId,
+      Value<int?> updateBalancerProviderId,
+      Value<bool> updateAllProviders,
+      Value<int?> updateServerProviderId,
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
     });
@@ -9548,6 +10135,63 @@ final class $$AppSettingsTableReferences
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(
       _selectedBalancerProviderIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ServersTable _updateServerIdTable(_$AppDatabase db) =>
+      db.servers.createAlias('app_settings__update_server_id__servers__id');
+
+  $$ServersTableProcessedTableManager? get updateServerId {
+    final $_column = $_itemColumn<int>('update_server_id');
+    if ($_column == null) return null;
+    final manager = $$ServersTableTableManager(
+      $_db,
+      $_db.servers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_updateServerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProvidersTable _updateBalancerProviderIdTable(_$AppDatabase db) => db
+      .providers
+      .createAlias('app_settings__update_balancer_provider_id__providers__id');
+
+  $$ProvidersTableProcessedTableManager? get updateBalancerProviderId {
+    final $_column = $_itemColumn<int>('update_balancer_provider_id');
+    if ($_column == null) return null;
+    final manager = $$ProvidersTableTableManager(
+      $_db,
+      $_db.providers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _updateBalancerProviderIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProvidersTable _updateServerProviderIdTable(_$AppDatabase db) => db
+      .providers
+      .createAlias('app_settings__update_server_provider_id__providers__id');
+
+  $$ProvidersTableProcessedTableManager? get updateServerProviderId {
+    final $_column = $_itemColumn<int>('update_server_provider_id');
+    if ($_column == null) return null;
+    final manager = $$ProvidersTableTableManager(
+      $_db,
+      $_db.providers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _updateServerProviderIdTable($_db),
     );
     if (item == null) return manager;
     return ProcessedTableManager(
@@ -9671,6 +10315,11 @@ class $$AppSettingsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get updateAllProviders => $composableBuilder(
+    column: $table.updateAllProviders,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get backgroundWifiOnly => $composableBuilder(
     column: $table.backgroundWifiOnly,
     builder: (column) => ColumnFilters(column),
@@ -9708,6 +10357,75 @@ class $$AppSettingsTableFilterComposer
     final $$ProvidersTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.selectedBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableFilterComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableFilterComposer get updateServerId {
+    final $$ServersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateServerId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableFilterComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableFilterComposer get updateBalancerProviderId {
+    final $$ProvidersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableFilterComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableFilterComposer get updateServerProviderId {
+    final $$ProvidersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateServerProviderId,
       referencedTable: $db.providers,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -9837,6 +10555,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get updateAllProviders => $composableBuilder(
+    column: $table.updateAllProviders,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get backgroundWifiOnly => $composableBuilder(
     column: $table.backgroundWifiOnly,
     builder: (column) => ColumnOrderings(column),
@@ -9874,6 +10597,75 @@ class $$AppSettingsTableOrderingComposer
     final $$ProvidersTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.selectedBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableOrderingComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ServersTableOrderingComposer get updateServerId {
+    final $$ServersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateServerId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableOrderingComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableOrderingComposer get updateBalancerProviderId {
+    final $$ProvidersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableOrderingComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableOrderingComposer get updateServerProviderId {
+    final $$ProvidersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateServerProviderId,
       referencedTable: $db.providers,
       getReferencedColumn: (t) => t.id,
       builder:
@@ -9995,6 +10787,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get updateAllProviders => $composableBuilder(
+    column: $table.updateAllProviders,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get backgroundWifiOnly => $composableBuilder(
     column: $table.backgroundWifiOnly,
     builder: (column) => column,
@@ -10050,6 +10847,75 @@ class $$AppSettingsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$ServersTableAnnotationComposer get updateServerId {
+    final $$ServersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateServerId,
+      referencedTable: $db.servers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.servers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableAnnotationComposer get updateBalancerProviderId {
+    final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateBalancerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableAnnotationComposer get updateServerProviderId {
+    final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.updateServerProviderId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$AppSettingsTableTableManager
@@ -10068,6 +10934,9 @@ class $$AppSettingsTableTableManager
           PrefetchHooks Function({
             bool selectedServerId,
             bool selectedBalancerProviderId,
+            bool updateServerId,
+            bool updateBalancerProviderId,
+            bool updateServerProviderId,
           })
         > {
   $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
@@ -10106,6 +10975,10 @@ class $$AppSettingsTableTableManager
                 Value<String?> tlsFingerprint = const Value.absent(),
                 Value<UpdateRouteChoice> updateRoute = const Value.absent(),
                 Value<String?> updateProxy = const Value.absent(),
+                Value<int?> updateServerId = const Value.absent(),
+                Value<int?> updateBalancerProviderId = const Value.absent(),
+                Value<bool> updateAllProviders = const Value.absent(),
+                Value<int?> updateServerProviderId = const Value.absent(),
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
@@ -10131,6 +11004,10 @@ class $$AppSettingsTableTableManager
                 tlsFingerprint: tlsFingerprint,
                 updateRoute: updateRoute,
                 updateProxy: updateProxy,
+                updateServerId: updateServerId,
+                updateBalancerProviderId: updateBalancerProviderId,
+                updateAllProviders: updateAllProviders,
+                updateServerProviderId: updateServerProviderId,
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
               ),
@@ -10158,6 +11035,10 @@ class $$AppSettingsTableTableManager
                 Value<String?> tlsFingerprint = const Value.absent(),
                 Value<UpdateRouteChoice> updateRoute = const Value.absent(),
                 Value<String?> updateProxy = const Value.absent(),
+                Value<int?> updateServerId = const Value.absent(),
+                Value<int?> updateBalancerProviderId = const Value.absent(),
+                Value<bool> updateAllProviders = const Value.absent(),
+                Value<int?> updateServerProviderId = const Value.absent(),
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
@@ -10183,6 +11064,10 @@ class $$AppSettingsTableTableManager
                 tlsFingerprint: tlsFingerprint,
                 updateRoute: updateRoute,
                 updateProxy: updateProxy,
+                updateServerId: updateServerId,
+                updateBalancerProviderId: updateBalancerProviderId,
+                updateAllProviders: updateAllProviders,
+                updateServerProviderId: updateServerProviderId,
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
               ),
@@ -10199,6 +11084,9 @@ class $$AppSettingsTableTableManager
           prefetchHooksCallback: ({
             selectedServerId = false,
             selectedBalancerProviderId = false,
+            updateServerId = false,
+            updateBalancerProviderId = false,
+            updateServerProviderId = false,
           }) {
             return PrefetchHooks(
               db: db,
@@ -10246,6 +11134,48 @@ class $$AppSettingsTableTableManager
                           )
                           as T;
                 }
+                if (updateServerId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.updateServerId,
+                            referencedTable: $$AppSettingsTableReferences
+                                ._updateServerIdTable(db),
+                            referencedColumn:
+                                $$AppSettingsTableReferences
+                                    ._updateServerIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (updateBalancerProviderId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.updateBalancerProviderId,
+                            referencedTable: $$AppSettingsTableReferences
+                                ._updateBalancerProviderIdTable(db),
+                            referencedColumn:
+                                $$AppSettingsTableReferences
+                                    ._updateBalancerProviderIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (updateServerProviderId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.updateServerProviderId,
+                            referencedTable: $$AppSettingsTableReferences
+                                ._updateServerProviderIdTable(db),
+                            referencedColumn:
+                                $$AppSettingsTableReferences
+                                    ._updateServerProviderIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
 
                 return state;
               },
@@ -10273,6 +11203,9 @@ typedef $$AppSettingsTableProcessedTableManager =
       PrefetchHooks Function({
         bool selectedServerId,
         bool selectedBalancerProviderId,
+        bool updateServerId,
+        bool updateBalancerProviderId,
+        bool updateServerProviderId,
       })
     >;
 typedef $$SubscriptionsTableCreateCompanionBuilder =
