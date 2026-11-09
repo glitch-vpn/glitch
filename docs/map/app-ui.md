@@ -202,11 +202,18 @@ components and the containers, and this file does not repeat them.
   not list reads as «From the server». The phone opens the names in a sheet, the desktop in the select's panel.
 - «Download updates» (K15, NP15, NM17, NM18; Advanced only) is the last row of the Connection tab and of the phone's
   CONNECTION group, its value the route in force and › at the end. A tap opens `updates_panel.dart`: a sheet on the
-  phone (with the description line) and a drawer on the desktop (the row carries the description). Two choices —
-  Directly and Through my proxy — apply at once; the proxy's F2 field holds one address
+  phone (with the description line) and a drawer on the desktop (the row carries the description). Three choices —
+  Directly, Through my proxy and Through a server (NM17–NM19, NP15, NP16) — apply at once; the proxy's F2 field holds one address
   (`scheme://user:pass@host:port`) with the schemes as its message line, writes only an address that reads
   (`ProxyAddress.parse`), and names one that does not after blur or submit. Choosing Directly keeps the address for
-  the next time. «Through a server» has no choice yet. The phone also has «Background downloads on Wi-Fi only» in
+  the next time. Under Through a server stands `SelectionServerButton` (the home's F5 form, `core/ui`, on a
+  `surface2` plate): its tap swaps the panel's content to the settings picker (`ProviderPickBody`,
+  `ServerPickBody` in `server_pick_body.dart`, the bodies What applies and Route to use) under ← (NM20, NP17), and a
+  pick, a server, a provider's Auto or Auto across every provider, is `SettingsRepository.setUpdateServer` and returns
+  to the choices. The choice is stored only with a server, so a row picked in the panel and not yet given one is
+  the panel's own state (`picked`, held by `showUpdatesPanel` so it survives the picker); a selection the store
+  does not hold, which a stream can show for a moment after a deletion, reads as «Choose a server» and never
+  throws. The phone also has «Background downloads on Wi-Fi only» in
   both depths, off by default, after the strategy rows; the desktop has none. `docs/map/data.md` says what each
   does.
 - One data model under both depths: ordered rule groups and a catch-all. Standard is a projection of

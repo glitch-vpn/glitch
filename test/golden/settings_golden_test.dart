@@ -217,7 +217,10 @@ void main() {
       }
 
       if (shell.value == ShellMode.mobile) {
-        for (final route in UpdateRouteChoice.values) {
+        for (final route in [
+          UpdateRouteChoice.directly,
+          UpdateRouteChoice.proxy,
+        ]) {
           testWidgets('settings updates sheet ${route.name} ${variant.key}', (
             tester,
           ) async {

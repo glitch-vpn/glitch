@@ -237,6 +237,7 @@ AppPreferences preferences({
   String? tlsFingerprint,
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   String? updateProxy,
+  ServerSelection? updateServer,
   bool backgroundWifiOnly = false,
   ServerSelection? selection,
 }) => AppPreferences(
@@ -254,6 +255,7 @@ AppPreferences preferences({
   tlsFingerprint: tlsFingerprint,
   updateRoute: updateRoute,
   updateProxy: updateProxy,
+  updateServer: updateServer,
   backgroundWifiOnly: backgroundWifiOnly,
   selection: selection,
 );
