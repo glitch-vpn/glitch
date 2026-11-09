@@ -331,7 +331,7 @@ void main() {
           (
             'provider',
             UpdateRouteChoice.server,
-            const UpdateRouteReset.providerAuto('Glitch VPN'),
+            UpdateRouteReset.providerAuto('Glitch VPN'),
           ),
           ('own', UpdateRouteChoice.directly, UpdateRouteReset.directly),
         ]) {

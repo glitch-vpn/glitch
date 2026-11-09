@@ -47,7 +47,7 @@ void main() {
   ) async {
     await pumpListener(tester);
 
-    await emit(tester, const UpdateRouteReset.providerAuto('Glitch VPN'));
+    await emit(tester, UpdateRouteReset.providerAuto('Glitch VPN'));
 
     expect(
       find.text(_labels.providerReset(provider: 'Glitch VPN')),
@@ -71,7 +71,7 @@ void main() {
   ) async {
     await pumpListener(tester);
 
-    await emit(tester, const UpdateRouteReset.providerAuto('Glitch\u200bVPN'));
+    await emit(tester, UpdateRouteReset.providerAuto('Glitch\u200bVPN'));
 
     expect(
       find.text(_labels.providerReset(provider: 'GlitchVPN')),
@@ -115,7 +115,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_labels.ownReset), findsNothing);
 
-    await emit(tester, const UpdateRouteReset.providerAuto('Glitch VPN'));
+    await emit(tester, UpdateRouteReset.providerAuto('Glitch VPN'));
 
     expect(
       find.text(_labels.providerReset(provider: 'Glitch VPN')),
