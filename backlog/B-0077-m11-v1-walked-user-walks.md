@@ -28,6 +28,7 @@ Everything above.
 - B-0166 Install, update, remove, tray and autostart on Windows
 - B-0167 Every locale fits, and the phone works under a finger
 - B-0168 A whole-v1 security review against the threat model
+- B-0380 A download through a server is walked on Windows with a tunnel up
 - B-0169 The app holds up at scale
 - B-0170 A release cut on a fork with no secrets
 - B-0188 The Windows kill switch is walked on a VM

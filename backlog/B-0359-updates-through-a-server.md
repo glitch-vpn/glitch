@@ -119,6 +119,90 @@ What it changes in the card: data owns the policy (a route that tries direct, th
 by ping, one relay per attempt, and stops at the first answer); the core and the plugin need nothing more.
 An empty pool (a provider with no server yet, no own server) leaves the failure as it was.
 
+## Card, the app part, 2026-11-09
+
+Goal: «Through a server» in Download updates works as K15, NP15–NP17 and NM17–NM22 draw it, and Simple
+mode falls back to Auto through the owner's servers when a direct download is not available.
+Out of scope: the Windows walk with a tunnel up (B-0380); a proxy mode; any change to the core or the
+plugin.
+Domains: vpn (done: `VpnService.openRelay`, `ServerRelay`, `RelayFailure`, commit `9f0565f3`), data, app-ui.
+Base: oss at `9f0565f3` (data); app-ui builds on the merged data.
+Copy: merged (`settings.updates.server`, `providerReset` with `$provider`, `ownReset`); a missing string is
+reported, not written.
+
+### Contract between data and app-ui
+
+- `UpdateRouteChoice` gains `server`. `AppPreferences.updateServer` is the `ServerSelection`
+  (`lib/data/repositories/server_selection.dart`: `SelectedServer`, `SelectedBalancer`, `SelectedAllProviders`)
+  that «Through a server» goes through, non-null exactly when `updateRoute` is `server`.
+  `SettingsRepository.setUpdateServer(ServerSelection)` writes the choice and the selection in one write,
+  as `setUpdateRoute(proxy, proxy: …)` writes its address: the choice is stored only with a server to go
+  through, so a row picked in the panel and not yet given a server stays a state of the panel.
+- A reset is a one-shot event for the UI: `Stream<UpdateRouteReset>` from `updateRouteResetsProvider`, with
+  `UpdateRouteReset.providerAuto(String providerName)` and `UpdateRouteReset.directly`. A provider's server
+  the refresh no longer lists resets to that provider's Auto (`SelectedBalancer`) and emits `providerAuto`;
+  a server of the user's own that is deleted, or a provider deleted, resets to `directly` and emits
+  `directly`. The reset is applied where the server goes (the refresh, the delete), at launch, and before a
+  download reads the choice, so the stored choice never names what is not there.
+- The UI never builds a relay, a link or a route: it writes `setUpdateServer` and shows the selection's
+  label as the home does (`SelectServerButton`).
+
+### Data
+
+1. Schema v30 (the `codegen` skill's drift steps): `update_server_id` (nullable, foreign key to servers, set
+   null), `update_balancer_provider_id` (nullable, foreign key to providers, set null),
+   `update_all_providers` (bool, false), and `update_server_provider_id` (nullable, foreign key to
+   providers, set null: the provider of the chosen server, which is what a reset to «that provider's Auto»
+   reads once the server row is gone), with the CHECK the selection columns have, a migration test from
+   v29 and the validated schema.
+2. `ServerRelayRoutes` in `lib/data/net/`: turns a link into a `ProxiedUpdates` through
+   `VpnService.openRelay`. It keeps one open relay per link and reuses it for less than `ServerRelay.idle`
+   (45 s), opens a new one after that or after a refused connection, closes the one it replaces and all of
+   them when disposed, and shares one in-flight open between concurrent requests. A refusal
+   (`RelaysNotInBuild`, `RelayRefused`) is `UnusableUpdateRoute`. The relay's address goes through
+   `ProxyAddress.parse` and is never logged or put in `toString`.
+3. The route source answers, for `server`: `SelectedServer` through that server's link; `SelectedBalancer(p)`
+   and `SelectedAllProviders` through the best server of the pool (that provider's servers, or every
+   provider's and the user's own) by `VpnService.measurePings` on the pinned engine, trying the next at
+   most three times on a transport failure; none alive is `UnusableUpdateRoute`. A route never falls back
+   to direct (`RoutedHttpClient`).
+4. Simple mode: where the stored choice is `directly` and the interface is Standard (the flag the shell
+   reads; Advanced's `directly` is strictly direct), a download that ends in a transport failure (dns, tls,
+   timeout, unreachable; never an HTTP answer, a 403 and a 404 included) is tried again through the owner's
+   servers, best by ping, at most three, and stops at the first answer. The owner is the provider for a
+   provider's subscription and for the geo files and the routing profile it names, and the user for what
+   the user added (a subscription or config of their own, the geo addresses they set): the pool is that
+   owner's servers only, so a provider's token never goes through another provider's or the user's server.
+   An empty pool leaves the failure as it was. `SubscriptionTransport.get` and the geo transport take the
+   owner; the callers pass it.
+5. Tests with `FakeVpnService.openRelay` and a fake transport: each route, the reuse window, the in-flight
+   share, the refusals, the attempts and their stop, the owner's pool, the resets and the migration.
+   `docs/map/data.md` says what it now does (the paragraph «A download goes the way the user chose» and the
+   enum that has no value for «Through a server»).
+
+### App-ui
+
+The third row of `UpdatesChoices` (`updates_panel.dart`) with its `SelectServerButton` on a surface2 plate
+under it, inset to the label; a tap replaces the panel's content with the home's choose-provider picker
+under ← (K10, and K11 for a provider's servers) and a choice returns to the panel with `setUpdateServer`;
+the row's value `updateRouteLabel` and the desktop's row; `UpdateRouteReset` shown as the warning toast
+over Settings (NM21, NM22) once the panel is closed or on the next refresh; goldens for NM19–NM22 and
+NP16, NP17 in the three shells and the themes, each looked at; the `glitch-design-system` skill's «Review
+rules»; `docs/map/app-ui.md` updated.
+
+Done when: `flutter analyze` is clean; the areas' tests of `dart run tool/areas.dart --files <changed>`
+pass; `dart run slang` leaves the tree unchanged; drift's schema steps are run and the migration test
+passes; on d3c7fce1 the phone walk below passes; on Windows a download through a server arrives with no
+tunnel and beside a proxy-mode session.
+
+### Phone walk (d3c7fce1, by the coordinator)
+
+Pick «Through a server» in Settings › Connection › Download updates and a provider's server; refresh the
+subscription and read the relay in logcat and the core's `dumpsys connectivity` (no VPN network made);
+the same with a tunnel up (the app's package is outside it, so the download leaves on Wi-Fi); pick Auto;
+delete a own server that was chosen (NM22); switch to Standard, block the provider's address and see the
+fallback arrive; a kill of the app with a relay open leaves nothing listening.
+
 ## Progress, 2026-11-06
 
 Released, by the coordinating session, on the person's word: libglitchcore `v0.2.15` (CI green on five jobs,

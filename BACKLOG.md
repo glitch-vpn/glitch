@@ -85,6 +85,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0169](backlog/B-0169-app-holds-up-at-scale.md) `data` `app-ui` The app holds up at scale
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
+  - [B-0380](backlog/B-0380-updates-through-a-server-walked-with-tunnel-windows.md) `vpn` `platform` `data` A download through a server is walked on Windows with a tunnel up
 
 ## Later
 
