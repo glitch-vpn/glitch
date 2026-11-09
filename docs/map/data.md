@@ -426,8 +426,9 @@ break device counting when a provider moves domains.
   relay the core opens for its link (`ServerRelayRoutes`, the route `RelayedUpdates`): kept for 45
   seconds, inside the 60 the core keeps an unused one, one open shared by downloads made together. A
   relay that is replaced, or whose download did not connect, is retired, never closed on the spot: a
-  download may still hold its connection, the core closes it once it has been idle, and only closing the
-  routes closes the retired ones. The ranking of a pool is kept as long as a relay, so one refresh
+  download may still hold its connection and the core closes it once it has been idle. The next request
+  closes the retired relays that have been retired for as long as the core keeps an idle one, so they do
+  not hold one of the core's few slots, and closing the routes closes the rest. The ranking of a pool is kept as long as a relay, so one refresh
   measures it once. An explicit choice never falls back to direct: a proxy that cannot be dialled fails
   the download, and a chosen proxy whose stored address reads as none, or a server no relay opens
   through, is `UnusableUpdateRoute`, which dials nothing. **Standard** (`routingDepthOf`:

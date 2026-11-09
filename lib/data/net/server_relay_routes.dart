@@ -21,7 +21,9 @@ import 'update_route.dart';
 ///
 /// A relay that is no longer handed out is retired, never closed on the spot: a
 /// download may still hold its connection, and the core closes the relay once it
-/// has been idle for [ServerRelay.idle]. Only [close] ends the retired ones.
+/// has been idle for [ServerRelay.idle]. A retired relay is closed here only once
+/// it has been retired that long, so it does not hold one of the core's few
+/// relay slots past its use; [close] ends every one that is left.
 class ServerRelayRoutes {
   ServerRelayRoutes({
     required VpnService vpn,
@@ -34,16 +36,17 @@ class ServerRelayRoutes {
   final VpnService _vpn;
   final DateTime Function() _now;
   final _held = <_RelayKey, _HeldRelay>{};
-  final _retired = <_HeldRelay>{};
+  final _retired = <_HeldRelay, DateTime>{};
 
   /// The route through [link], on the engine [engineMode] pins. A relay the core
   /// will not open, or whose address reads as none, is [UnusableUpdateRoute]: a
   /// download never goes round the server it was asked to go through.
   Future<UpdateRoute> routeThrough(String link, EngineMode engineMode) {
+    _closeLongRetired();
     final key = (link, engineMode);
     var held = _held[key];
     if (held != null && _now().difference(held.openedAt) >= reuseWindow) {
-      _retired.add(held);
+      _retire(held);
       held = null;
     }
     return (_held[key] = held ?? _open(key)).route;
@@ -56,17 +59,31 @@ class ServerRelayRoutes {
     for (final entry in _held.entries.toList()) {
       if (identical(entry.value.resolved, route)) {
         _held.remove(entry.key);
-        _retired.add(entry.value);
+        _retire(entry.value);
       }
     }
   }
 
   /// Closes every relay, the retired ones included.
   Future<void> close() async {
-    final all = [..._held.values, ..._retired];
+    final all = [..._held.values, ..._retired.keys];
     _held.clear();
     _retired.clear();
     await Future.wait(all.map((held) => held.close()));
+  }
+
+  void _retire(_HeldRelay held) => _retired[held] = _now();
+
+  void _closeLongRetired() {
+    final now = _now();
+    final done = [
+      for (final entry in _retired.entries)
+        if (now.difference(entry.value) >= ServerRelay.idle) entry.key,
+    ];
+    for (final held in done) {
+      _retired.remove(held);
+      unawaited(held.close());
+    }
   }
 
   _HeldRelay _open((String, EngineMode) key) {

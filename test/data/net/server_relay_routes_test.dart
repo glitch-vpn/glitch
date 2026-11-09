@@ -110,6 +110,62 @@ void main() {
     );
 
     test(
+      'is closed once it has been retired as long as the core keeps an idle one',
+      () async {
+        final first = await routes.routeThrough(_first, EngineMode.auto);
+        now = now.add(ServerRelayRoutes.reuseWindow);
+        final second = await routes.routeThrough(_first, EngineMode.auto);
+
+        now = now.add(ServerRelay.idle - const Duration(seconds: 1));
+        await routes.routeThrough(_second, EngineMode.auto);
+        await pumpEventQueue();
+
+        expect(vpn.openRelays, contains(proxyOf(first).toStringWithLogin()));
+
+        now = now.add(const Duration(seconds: 1));
+        await routes.routeThrough(_second, EngineMode.auto);
+        await pumpEventQueue();
+
+        expect(
+          vpn.openRelays,
+          isNot(contains(proxyOf(first).toStringWithLogin())),
+        );
+        expect(vpn.openRelays, contains(proxyOf(second).toStringWithLogin()));
+      },
+    );
+
+    test(
+      'is left alone while it is younger than that, others closed around it',
+      () async {
+        final old = await routes.routeThrough(_first, EngineMode.auto);
+        now = now.add(ServerRelayRoutes.reuseWindow);
+        await routes.routeThrough(_first, EngineMode.auto);
+        now = now.add(ServerRelay.idle);
+        final young = await routes.routeThrough(_first, EngineMode.auto);
+        now = now.add(const Duration(seconds: 1));
+        await routes.routeThrough(_first, EngineMode.auto);
+        await pumpEventQueue();
+
+        expect(
+          vpn.openRelays,
+          isNot(contains(proxyOf(old).toStringWithLogin())),
+        );
+        expect(vpn.openRelays, contains(proxyOf(young).toStringWithLogin()));
+      },
+    );
+
+    test('keeps few relays open over many reuse windows', () async {
+      for (var window = 0; window < 50; window++) {
+        await routes.routeThrough(_first, EngineMode.auto);
+        now = now.add(ServerRelayRoutes.reuseWindow);
+      }
+      await routes.routeThrough(_first, EngineMode.auto);
+      await pumpEventQueue();
+
+      expect(vpn.openRelays.length, lessThanOrEqualTo(3));
+    });
+
+    test(
       'is closed with the rest, once replaced, when the routes are',
       () async {
         await routes.routeThrough(_first, EngineMode.auto);
