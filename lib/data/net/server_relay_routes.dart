@@ -108,7 +108,7 @@ class _HeldRelay {
     if (relay != null) {
       switch (ProxyAddress.parse(relay.address)) {
         case Ok(:final value):
-          return ProxiedUpdates(value);
+          return RelayedUpdates(value);
         case Err():
           await close();
       }

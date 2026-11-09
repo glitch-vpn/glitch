@@ -29,6 +29,8 @@ import '../../support/results.dart';
 
 String _linkOf(String host) => 'vless://uuid@$host:443';
 
+final _subscription = Uri.parse('https://sub.example.com/sub');
+
 void main() {
   late AppDatabase db;
   late FakeVpnService vpn;
@@ -105,8 +107,8 @@ void main() {
     await db.close();
   });
 
-  Future<List<UpdateRoute>> tried(UpdateOwner owner) =>
-      routes.attempts(owner).toList();
+  Future<List<UpdateRoute>> tried(UpdateOwner owner, [Uri? url]) =>
+      routes.attempts(owner, url ?? _subscription).toList();
 
   /// The links the relays went through, in order.
   List<String> hostsRelayed() => [
@@ -135,7 +137,8 @@ void main() {
     test(
       'is the direct route first in Standard, and costs nothing while it connects',
       () async {
-        final first = await routes.attempts(ProviderOwner(alphaId)).first;
+        final first =
+            await routes.attempts(ProviderOwner(alphaId), _subscription).first;
 
         expect(first, const DirectUpdates());
         expect(vpn.pingedLinks, isEmpty);
@@ -156,7 +159,7 @@ void main() {
 
         expect(attempts, hasLength(4));
         expect(attempts.first, const DirectUpdates());
-        expect(attempts.skip(1), everyElement(isA<ProxiedUpdates>()));
+        expect(attempts.skip(1), everyElement(isA<RelayedUpdates>()));
         expect(hostsRelayed(), [
           'alpha-2.example.com',
           'alpha-3.example.com',
@@ -260,7 +263,9 @@ void main() {
     });
 
     test('keeps the relay of the server that carried the download', () async {
-      final routesAsked = routes.attempts(ProviderOwner(alphaId)).take(2);
+      final routesAsked = routes
+          .attempts(ProviderOwner(alphaId), _subscription)
+          .take(2);
 
       expect(await routesAsked.toList(), hasLength(2));
       expect(vpn.openRelays, hasLength(1));
@@ -275,7 +280,7 @@ void main() {
       expect(attempts, [
         const DirectUpdates(),
         const UnusableUpdateRoute(),
-        isA<ProxiedUpdates>(),
+        isA<RelayedUpdates>(),
       ]);
     });
   });
@@ -288,7 +293,7 @@ void main() {
 
         final attempts = await tried(ProviderOwner(betaId));
 
-        expect(attempts, [isA<ProxiedUpdates>()]);
+        expect(attempts, [isA<RelayedUpdates>()]);
         expect(hostsRelayed(), ['alpha-2.example.com']);
         expect(vpn.pingedLinks, isEmpty);
       },
@@ -312,7 +317,7 @@ void main() {
 
       final attempts = await tried(const UserOwner());
 
-      expect(attempts, everyElement(isA<ProxiedUpdates>()));
+      expect(attempts, everyElement(isA<RelayedUpdates>()));
       expect(hostsRelayed(), ['alpha-2.example.com', 'alpha-1.example.com']);
       expect(vpn.pingedLinks.single, [
         for (final host in servers.keys)
@@ -352,7 +357,7 @@ void main() {
     test('stops at the first server that carries the download', () async {
       await chooseServer(SelectedBalancer(alphaId));
 
-      await routes.attempts(ProviderOwner(alphaId)).first;
+      await routes.attempts(ProviderOwner(alphaId), _subscription).first;
 
       expect(vpn.relayLinks, hasLength(1));
     });
@@ -388,7 +393,7 @@ void main() {
 
         final attempts = await tried(const UserOwner());
 
-        expect(attempts, everyElement(isA<ProxiedUpdates>()));
+        expect(attempts, everyElement(isA<RelayedUpdates>()));
         expect(hostsRelayed(), everyElement(startsWith('alpha-')));
         expect((await settings.read()).updateServer, SelectedBalancer(alphaId));
       },
@@ -422,10 +427,10 @@ void main() {
       final attempts =
           await containerOverFake()
               .read(updateRoutesProvider)
-              .attempts(const UserOwner())
+              .attempts(const UserOwner(), _subscription)
               .toList();
 
-      expect(attempts, [isA<ProxiedUpdates>()]);
+      expect(attempts, [isA<RelayedUpdates>()]);
       expect(hostsRelayed(), ['beta-1.example.com']);
     });
 
@@ -446,6 +451,82 @@ void main() {
         await reset.future.timeout(const Duration(seconds: 5)),
         UpdateRouteReset.directly,
       );
+    });
+  });
+
+  group('an address on the user\'s own network', () {
+    final addresses = [
+      for (final host in [
+        '192.168.1.10',
+        '10.0.0.5',
+        '172.16.3.4',
+        '127.0.0.1',
+        '[::1]',
+        'nas.local',
+        'localhost',
+      ])
+        Uri.parse('http://$host/sub'),
+    ];
+
+    test(
+      'is offered no server after a direct download that did not connect',
+      () async {
+        for (final address in addresses) {
+          expect(await tried(ProviderOwner(alphaId), address), [
+            const DirectUpdates(),
+          ], reason: '$address');
+          expect(await tried(const UserOwner(), address), [
+            const DirectUpdates(),
+          ], reason: '$address');
+        }
+
+        expect(vpn.pingedLinks, isEmpty);
+        expect(vpn.relayLinks, isEmpty);
+      },
+    );
+
+    test('is refused, not downloaded, when the user chose a server', () async {
+      await chooseServer(SelectedServer(servers['alpha-2.example.com']!));
+
+      for (final address in addresses) {
+        expect(await tried(ProviderOwner(alphaId), address), [
+          const UnusableUpdateRoute(),
+        ], reason: '$address');
+      }
+
+      expect(vpn.relayLinks, isEmpty);
+    });
+
+    test(
+      'is refused for a provider\'s Auto and Auto across providers too',
+      () async {
+        for (final selection in [
+          SelectedBalancer(alphaId),
+          const SelectedAllProviders(),
+        ]) {
+          await chooseServer(selection);
+
+          expect(await tried(const UserOwner(), addresses.first), [
+            const UnusableUpdateRoute(),
+          ]);
+        }
+
+        expect(vpn.pingedLinks, isEmpty);
+        expect(vpn.relayLinks, isEmpty);
+      },
+    );
+
+    test('still goes direct or through the proxy the user typed', () async {
+      valueOf(
+        await settings.setUpdateRoute(
+          UpdateRouteChoice.proxy,
+          proxy: 'socks5://127.0.0.1:1080',
+        ),
+      );
+
+      expect(await tried(const UserOwner(), addresses.first), [
+        isA<ProxiedUpdates>(),
+      ]);
     });
   });
 

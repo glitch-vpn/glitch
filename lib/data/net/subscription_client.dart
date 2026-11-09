@@ -122,7 +122,7 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     String? lastModified,
     String? hwid,
   }) => attemptAcross(
-    _routes.attempts(owner),
+    _routes.attempts(owner, url),
     (route) =>
         _getVia(route, url, etag: etag, lastModified: lastModified, hwid: hwid),
   );
@@ -139,6 +139,14 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
     final trail = HopTrail();
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
+      if (!routeMayCarry(route, current)) {
+        return (
+          outcome: FetchResponse.failed(
+            const TransportFailed(TransportFailure.unreachable),
+          ),
+          failedToConnect: false,
+        );
+      }
       trail.add(current);
       try {
         request = await _clients
@@ -193,7 +201,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
         return (
           outcome: FetchResponse(
             status: StatusCode(response.statusCode),
-            everyHopOnUsersNetwork: trail.everyHopOnUsersNetwork,
+            everyHopOnUsersNetwork:
+                route is! RelayedUpdates && trail.everyHopOnUsersNetwork,
             anyHopHttps: trail.anyHopHttps,
             etag: response.headers.value(HttpHeaders.etagHeader),
             lastModified: response.headers.value(

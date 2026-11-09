@@ -123,6 +123,7 @@ final class DirectUpdates extends UpdateRoute {
   const DirectUpdates();
 }
 
+/// Through the proxy the user typed.
 final class ProxiedUpdates extends UpdateRoute {
   const ProxiedUpdates(this.proxy);
 
@@ -134,6 +135,23 @@ final class ProxiedUpdates extends UpdateRoute {
 
   @override
   int get hashCode => proxy.hashCode;
+}
+
+/// Through a relay the core opened for one of the user's servers. The server
+/// dials the address on its own network, so nothing it answers comes from the
+/// user's: such a route never carries an address on the user's network, and what
+/// it brings back is never judged as coming from there.
+final class RelayedUpdates extends UpdateRoute {
+  const RelayedUpdates(this.proxy);
+
+  final ProxyAddress proxy;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RelayedUpdates && other.proxy == proxy;
+
+  @override
+  int get hashCode => Object.hash(RelayedUpdates, proxy);
 }
 
 /// The user chose a proxy and what is stored for it reads as none, or chose a

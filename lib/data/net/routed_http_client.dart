@@ -57,6 +57,8 @@ class RoutedHttpClient {
         // The platform's own proxy settings are not read: this route is the
         // one that dials the network as it is.
         client.findProxy = (_) => 'DIRECT';
+      case RelayedUpdates(:final proxy):
+        _dialThroughSocks5(client, proxy);
       case ProxiedUpdates(:final proxy):
         switch (proxy.scheme) {
           case ProxyScheme.http:
@@ -67,13 +69,7 @@ class RoutedHttpClient {
                 (url, proxyHost, proxyPort) =>
                     SecureSocket.startConnect(proxy.host, proxy.port);
           case ProxyScheme.socks5:
-            client.findProxy = (_) => 'DIRECT';
-            client.connectionFactory =
-                (url, proxyHost, proxyPort) => connectThroughSocks5(
-                  url,
-                  proxy,
-                  timeout: _connectionTimeout,
-                );
+            _dialThroughSocks5(client, proxy);
         }
       case UnusableUpdateRoute():
         throw const UpdateRouteUnusable();
@@ -81,8 +77,17 @@ class RoutedHttpClient {
     return client;
   }
 
+  void _dialThroughSocks5(HttpClient client, ProxyAddress proxy) {
+    client.findProxy = (_) => 'DIRECT';
+    client.connectionFactory =
+        (url, proxyHost, proxyPort) =>
+            connectThroughSocks5(url, proxy, timeout: _connectionTimeout);
+  }
+
   bool _sameRoute(UpdateRoute a, UpdateRoute b) => switch ((a, b)) {
     (DirectUpdates(), DirectUpdates()) => true,
+    (RelayedUpdates(:final proxy), RelayedUpdates(proxy: final other)) =>
+      proxy == other,
     (ProxiedUpdates(:final proxy), ProxiedUpdates(proxy: final other)) =>
       proxy == other,
     _ => false,

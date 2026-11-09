@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/result.dart';
+import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../db/tables.dart' show ProviderKind, UpdateRouteChoice;
 import '../repositories/config_repository.dart';
 import '../repositories/server_selection.dart';
@@ -54,7 +55,7 @@ class DownloadRoutes implements UpdateRoutes {
   final _rankings = <String, ({DateTime at, Future<List<String>> links})>{};
 
   @override
-  Stream<UpdateRoute> attempts(UpdateOwner owner) async* {
+  Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) async* {
     final AppPreferences preferences;
     try {
       await _resetter.reconcile();
@@ -67,7 +68,8 @@ class DownloadRoutes implements UpdateRoutes {
     switch (preferences.updateRoute) {
       case UpdateRouteChoice.directly:
         yield const DirectUpdates();
-        if (routingDepthOf(preferences) == RoutingDepth.standard) {
+        if (routingDepthOf(preferences) == RoutingDepth.standard &&
+            !isLocalHost(url.host)) {
           yield* _throughBest(
             await _serversOwnedBy(owner),
             preferences.engineMode,
@@ -79,6 +81,10 @@ class DownloadRoutes implements UpdateRoutes {
           Err() => const UnusableUpdateRoute(),
         };
       case UpdateRouteChoice.server:
+        if (isLocalHost(url.host)) {
+          yield const UnusableUpdateRoute();
+          return;
+        }
         yield* _chosen(preferences.updateServer, preferences.engineMode);
     }
   }

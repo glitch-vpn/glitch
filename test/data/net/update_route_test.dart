@@ -10,6 +10,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/geo/geo_transport.dart';
+import 'package:glitch_vpn/data/net/address_policy.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart';
 import 'package:glitch_vpn/data/net/subscription_client.dart';
 import 'package:glitch_vpn/data/net/update_route.dart';
@@ -53,7 +54,7 @@ class _Sequence implements UpdateRoutes {
   var offered = 0;
 
   @override
-  Stream<UpdateRoute> attempts(UpdateOwner owner) async* {
+  Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) async* {
     owners.add(owner);
     for (final route in routes) {
       offered++;
@@ -69,7 +70,8 @@ class _SwitchableRoutes implements UpdateRoutes {
   UpdateRoute route;
 
   @override
-  Stream<UpdateRoute> attempts(UpdateOwner owner) => Stream.value(route);
+  Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) =>
+      Stream.value(route);
 }
 
 /// Bytes read a count at a time, then relayed.
@@ -488,6 +490,74 @@ void main() {
       expect(result, isA<GeoHttpDownloaded>());
       expect(proxy.requested, ['geo.test']);
     });
+  });
+
+  group('a download through a relay', () {
+    RelayedUpdates relayThrough(_Socks5Proxy proxy) => RelayedUpdates(
+      (ProxyAddress.parse('socks5://127.0.0.1:${proxy.port}')
+              as Ok<ProxyAddress, Object?>)
+          .value,
+    );
+
+    test('never carries an address on the user\'s network', () async {
+      final proxy = await socks5();
+      final site = await origin();
+      final routes = _Sequence([relayThrough(proxy)]);
+
+      final response = await transportFor(
+        routes,
+      ).getForUser(Uri.parse('http://127.0.0.1:${site.server.port}/'));
+
+      expect(response.status, isA<TransportFailed>());
+      expect(proxy.requested, isEmpty);
+      expect(site.hits, isEmpty);
+    });
+
+    test('never carries a geo address on the user\'s network', () async {
+      final proxy = await socks5();
+      final site = await origin();
+      final scratch = await Directory.systemTemp.createTemp('update_route');
+      addTearDown(() => scratch.delete(recursive: true));
+      final geo = GeoTransport(
+        version: 'test',
+        routes: _Sequence([relayThrough(proxy)]),
+      );
+      addTearDown(geo.close);
+
+      final result = await geo.fetch(
+        Uri.parse('http://192.168.1.10:${site.server.port}/geoip.dat'),
+        owner: const UserOwner(),
+        destination: File(p.join(scratch.path, 'geoip.dat')),
+      );
+
+      expect(result, isA<GeoHttpFailed>());
+      expect(proxy.requested, isEmpty);
+    });
+
+    test(
+      'is a response never judged as coming from the user\'s network',
+      () async {
+        final proxy = await socks5();
+        final site = await origin();
+        final url = Uri.parse('http://provider.test:${site.server.port}/sub');
+
+        final response = await transportFor(
+          _Sequence([relayThrough(proxy)]),
+        ).getForUser(url);
+
+        expect(await bodyOf(response), 'origin');
+        expect(response.everyHopOnUsersNetwork, isFalse);
+        final judged = NamingSource(
+          Uri.parse('http://127.0.0.1/sub'),
+          everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
+          anyHopHttps: response.anyHopHttps,
+        );
+        expect(
+          judged.allowsAddress(Uri.parse('http://192.168.1.1/x')),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('a download that has several routes to try', () {

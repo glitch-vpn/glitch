@@ -37,7 +37,7 @@ void main() {
 
   tearDown(() => routes.close());
 
-  ProxyAddress proxyOf(UpdateRoute route) => (route as ProxiedUpdates).proxy;
+  ProxyAddress proxyOf(UpdateRoute route) => (route as RelayedUpdates).proxy;
 
   test('goes through the relay the core opened, at its address', () async {
     vpn.relayAddresses[_first] = 'socks5://me:secret@127.0.0.1:41000';
@@ -171,7 +171,7 @@ void main() {
       vpn.relayRefusals.clear();
       final route = await routes.routeThrough(_first, EngineMode.auto);
 
-      expect(route, isA<ProxiedUpdates>());
+      expect(route, isA<RelayedUpdates>());
       expect(vpn.relayLinks, hasLength(2));
     });
 

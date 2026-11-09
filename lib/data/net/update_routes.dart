@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import 'update_route.dart';
 
 /// Whose download it is, which decides whose servers may carry it when it
@@ -44,13 +45,19 @@ UpdateOwner updateOwnerOf(int? providerId) => switch (providerId) {
   null => const UserOwner(),
 };
 
-/// The routes one download tries for [UpdateOwner], one after another.
+/// Whether [route] may carry a request to [url]. A relayed route never carries an
+/// address on the user's network: the server behind it would dial that address
+/// on its own network.
+bool routeMayCarry(UpdateRoute route, Uri url) =>
+    route is! RelayedUpdates || !isLocalHost(url.host);
+
+/// The routes one download of [url] tries for [UpdateOwner], one after another.
 ///
 /// A route is produced only when the one before it failed to connect, so the
 /// rest cost nothing when the first carries the download. The stream yields at
 /// least one route.
 abstract interface class UpdateRoutes {
-  Stream<UpdateRoute> attempts(UpdateOwner owner);
+  Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url);
 }
 
 /// One route for every download.
@@ -60,7 +67,8 @@ class FixedUpdateRoute implements UpdateRoutes {
   final UpdateRoute route;
 
   @override
-  Stream<UpdateRoute> attempts(UpdateOwner owner) => Stream.value(route);
+  Stream<UpdateRoute> attempts(UpdateOwner owner, Uri url) =>
+      Stream.value(route);
 }
 
 /// What one attempt came to. [failedToConnect] is true only when no response

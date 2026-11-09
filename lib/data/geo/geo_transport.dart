@@ -189,7 +189,7 @@ class GeoTransport {
     required int maximumBytes,
     void Function(int received, int total)? onProgress,
   }) => attemptAcross(
-    _routes.attempts(owner),
+    _routes.attempts(owner, url),
     (route) => _fetchVia(
       route,
       url,
@@ -219,6 +219,9 @@ class GeoTransport {
     var responded = false;
     for (var hop = 0; ; hop++) {
       HttpClientRequest? request;
+      if (!routeMayCarry(route, current)) {
+        return answered(const GeoHttpFailed(TransportFailure.unreachable));
+      }
       try {
         request = await _clients
             .obtain(route)
