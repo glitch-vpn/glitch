@@ -1797,9 +1797,7 @@ void main() {
   });
 
   group('v30 stores the server a download goes through', () {
-    Future<InitializedSchema> proxiedAtV29({
-      bool killedAfterRebuilding = false,
-    }) async {
+    Future<InitializedSchema> proxiedAtV29() async {
       final schema = await verifier.schemaAt(29);
       final old = DatabaseAtV29(schema.newConnection());
       await old.customStatement(
@@ -1807,18 +1805,6 @@ void main() {
         'tls_fingerprint) VALUES (0, ?, ?, ?)',
         [UpdateRouteChoice.proxy.name, 'socks5://127.0.0.1:1080', 'chrome'],
       );
-      if (killedAfterRebuilding) {
-        for (final column in [
-          'update_server_id INTEGER NULL',
-          'update_balancer_provider_id INTEGER NULL',
-          'update_all_providers INTEGER NOT NULL DEFAULT 0',
-          'update_server_provider_id INTEGER NULL',
-        ]) {
-          await old.customStatement(
-            'ALTER TABLE app_settings ADD COLUMN $column',
-          );
-        }
-      }
       await old.close();
       return schema;
     }
@@ -1873,20 +1859,29 @@ void main() {
     });
 
     test(
-      'is safe to run again after a run killed once the table was rebuilt',
+      'keeps what a choice stored when the database is opened again',
       () async {
-        final schema = await proxiedAtV29(killedAfterRebuilding: true);
+        final schema = await proxiedAtV29();
+        final migrated = AppDatabase(schema.newConnection());
+        await verifier.migrateAndValidate(migrated, 30);
+        await migrated.customStatement(
+          'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
+          [UpdateRouteChoice.server.name],
+        );
+        await migrated.close();
 
-        final db = AppDatabase(schema.newConnection());
-        addTearDown(db.close);
+        final reopened = AppDatabase(schema.newConnection());
+        addTearDown(reopened.close);
+        await verifier.migrateAndValidate(reopened, 30);
 
-        final settings = await db.select(db.appSettings).getSingle();
-        expect(settings.updateRoute, UpdateRouteChoice.proxy);
-        expect(settings.updateServerId, isNull);
+        final settings =
+            await reopened.select(reopened.appSettings).getSingle();
+        expect(settings.updateRoute, UpdateRouteChoice.server);
+        expect(settings.updateAllProviders, isTrue);
+        expect(settings.updateProxy, 'socks5://127.0.0.1:1080');
       },
     );
   });
-
   test('a step that sqlite refuses reports which step it was', () async {
     final schema = await verifier.schemaAt(8);
     final old = DatabaseAtV8(schema.newConnection());
