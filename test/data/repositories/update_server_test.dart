@@ -147,6 +147,14 @@ void main() {
       expect((await settings.read()).updateServer, isNull);
     });
 
+    test('is not stored by the call that stores the other ways', () async {
+      expect(
+        () => settings.setUpdateRoute(UpdateRouteChoice.server),
+        throwsArgumentError,
+      );
+      expect((await settings.read()).updateRoute, UpdateRouteChoice.directly);
+    });
+
     test('choosing another way drops the server and keeps the proxy', () async {
       valueOf(
         await settings.setUpdateRoute(

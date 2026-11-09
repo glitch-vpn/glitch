@@ -140,11 +140,16 @@ class SettingsRepository {
   /// writes it, and a stored one that no longer reads dials nothing. An empty
   /// one clears the stored address, and null leaves it as it was. The server of
   /// a [setUpdateServer] choice is dropped: only that call writes `server`.
+  ///
+  /// Throws [ArgumentError] for `server`, which only [setUpdateServer] stores: a
+  /// `server` with no selection to go through is not a state to write.
   Future<Result<void, RepositoryFailure>> setUpdateRoute(
     UpdateRouteChoice choice, {
     String? proxy,
   }) {
-    assert(choice != UpdateRouteChoice.server, 'setUpdateServer writes it');
+    if (choice == UpdateRouteChoice.server) {
+      throw ArgumentError.value(choice, 'choice', 'use setUpdateServer');
+    }
     return _write(
       AppSettingsCompanion(
         updateRoute: Value(choice),
