@@ -30,3 +30,22 @@ Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`.
 Done when: a pipeline test where a second `refreshSource` on the same address waits and its listener sees the first transfer's bytes; a controller test where a background refresh of the address moves the card's `download` and clears it at the end, and one where the card opens mid-download; `flutter analyze` clean; the areas' tests pass; `dart run tool/areas.dart --check`.
 Base: oss at 38dfa839.
+
+## Done, 2026-11-10
+
+`3f4fc26a`: `GeoPipeline.watchTransfer(url)` carries the bytes of whatever `refreshSource` runs on an
+address and clears them when it ends, a throw included; `GeoSettingsController` follows it for its two
+addresses, so the card draws a background download, one running when it opened, and its own. `onProgress`
+left `refreshSource`, since the channel replaces it.
+
+Verified: `flutter analyze` clean, the whole suite (4001 passed, one skipped). On d3c7fce1, a changed
+Geosite address started a background download of an 82.5 MB file and the card counted it up from 1010 KB to
+82.5 MB / 82.5 MB, then cleared; a tap on Refresh during it was dropped and the count went on.
+
+Not done: the card keeps its old date and size once a background download ends, until it is opened again
+(B-0383, as it was before this card).
+
+## Cost
+
+One `fullstack` agent (Sonnet, the type's effort), about 19 minutes, one commit, no blocking finding; the
+coordinator read the diff whole, since it touches no high-risk area, and fixed one wrapped comment line.

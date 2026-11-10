@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 
-- [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole
 
 ## Next
 
@@ -88,6 +87,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0383](backlog/B-0383-geo-card-keeps-old-date-after-background-download.md) `app-ui` A geo card keeps its old date and size after a background download ends
 - [B-0379](backlog/B-0379-kill-switch-setting-on-the-phone.md) `design` `app-ui` `platform` `copy` A user finds the kill switch in the app on the phone
 - [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
 - [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
@@ -108,7 +108,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
 - [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
-- [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs
 - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
 - [B-0348](backlog/B-0348-native-mihomo-process-direct-skips-later-blocks.md) `vpn` On native mihomo a process-direct app skips the blocks of later groups
 - [B-0347](backlog/B-0347-windows-tun-cleanup-after-adapter-gone.md) `vpn` `platform` A Windows disconnect may look up the adapter after it is gone — suspected
@@ -135,6 +134,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
 
 ## Done
+
+- [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole — 150 MB, cut to the rules' categories
+- [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs — 3f4fc26a
 
 - [B-0382](backlog/B-0382-server-choice-warns-about-http-subscriptions.md) `design` `app-ui` `copy` Under «Through a server» a line warns that http subscriptions are visible to the server — not wanted
 

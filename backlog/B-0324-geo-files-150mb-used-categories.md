@@ -71,3 +71,24 @@ backpressure, settling on start and rule changes, a waiting code refusing a bloc
 path's origin check, reviewed twice. Left: the phone's «Wi-Fi only» toggle (CONNECTION, off by default) and its
 copy; a live walk on both engines with a real large file; B-0352 (the card's progress).
 
+## Done, 2026-11-10
+
+The data part is `c06a1caa` and before (schema v24); the phone's «Background downloads on Wi-Fi only»
+toggle, off by default, is in CONNECTION with its gate on background geo downloads (`3d6f53ab`,
+`a3465c1e`, `de15d933`); the card's progress for any download of its address is B-0352 (`3f4fc26a`).
+
+Walked on d3c7fce1 (debug build at `6bc71cc4`): the user's Geosite address set to a public 82.5 MB file was
+downloaded in the background at once and held as 4.75 MB, only `category-ru` and `category-ads-all`, which
+the group's rules read, with no copy of the original left on disk. Connected on xray (vless xhttp) and on
+mihomo (an AmneziaWG server of the user's own), the session's geo version carried the cut file, and on each
+a site under `category-ru` (`direct`) saw the device's own address, a site outside it saw the server's,
+and an ad domain under `category-ads-all` (`block`) did not answer. The address was put back afterwards
+and the file held before was reused without a download.
+
+Not walked: a refresh on Wi-Fi only with the phone on mobile data; Windows, which needs an administrator
+session to connect.
+
+## Cost
+
+The data part's agents are on record in its merge (2026-11-05). This close: the coordinating session's walk,
+and one `fullstack` agent for B-0352 (its card says what it cost).
