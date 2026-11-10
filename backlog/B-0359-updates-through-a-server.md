@@ -257,7 +257,7 @@ listener with its process (inferred, since the relay lives in the app's process)
 judged by the same rule as a provider's.
 
 Known and accepted: an explicit server choice carries every owner's download, so a token in a plain-http
-address is visible to the server the user chose. The panel warns about it (2026-11-10) while any subscription is http.
+address is visible to the server the user chose. A warning under the server button is B-0382, waiting on the design.
 
 ## Cost
 
