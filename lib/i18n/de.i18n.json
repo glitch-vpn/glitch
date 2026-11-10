@@ -604,8 +604,7 @@
       "server": "Über einen Server",
       "providerReset": "Updates laufen jetzt über Auto von $provider",
       "ownReset": "Updates laufen jetzt direkt",
-      "proxyInvalid": "Keine Proxy-Adresse",
-      "serverInsecure": "Warnung: http-Abonnements sind für diesen Server sichtbar"
+      "proxyInvalid": "Keine Proxy-Adresse"
     },
     "backgroundWifiOnly": "Hintergrund-Downloads nur im WLAN",
     "about": {

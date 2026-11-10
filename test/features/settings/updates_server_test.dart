@@ -17,7 +17,6 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/features/settings/presentation/standard_routing_rows.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -86,11 +85,11 @@ void main() {
     WidgetTester tester,
     ShellMode mode, {
     AppPreferences? initial,
-    Map<int, SubscriptionWithProvider> subscriptions = const {},
   }) async {
     stream.add(initial ?? preferences(desktopAdvanced: true));
     final overrides = <Override>[
-      subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
+      // A drift stream outlives the tree; the section it feeds is not under test.
+      subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
       preferencesProvider.overrideWith((ref) => stream.stream),
       configGroupsProvider.overrideWith(
         (ref) => Stream.value(sampleProviders()),
@@ -313,61 +312,6 @@ void main() {
         await openPanel(tester, mode);
 
         expect(find.text(choose), findsOneWidget);
-      });
-
-      testWidgets('warns that a server reads a subscription served over http', (
-        tester,
-      ) async {
-        await pumpSettings(
-          tester,
-          mode,
-          initial: preferences(
-            desktopAdvanced: true,
-            updateRoute: UpdateRouteChoice.server,
-            updateServer: const SelectedServer(101),
-          ),
-          subscriptions: {1: subscriptionWithProvider(insecure: true)},
-        );
-        await openPanel(tester, mode);
-
-        expect(find.text(_labels.settings.updates.serverInsecure), findsOne);
-      });
-
-      testWidgets('draws no warning while every subscription is https', (
-        tester,
-      ) async {
-        await pumpSettings(
-          tester,
-          mode,
-          initial: preferences(
-            desktopAdvanced: true,
-            updateRoute: UpdateRouteChoice.server,
-            updateServer: const SelectedServer(101),
-          ),
-          subscriptions: {1: subscriptionWithProvider()},
-        );
-        await openPanel(tester, mode);
-
-        expect(
-          find.text(_labels.settings.updates.serverInsecure),
-          findsNothing,
-        );
-      });
-
-      testWidgets('draws no warning for Directly, whatever the subscriptions', (
-        tester,
-      ) async {
-        await pumpSettings(
-          tester,
-          mode,
-          subscriptions: {1: subscriptionWithProvider(insecure: true)},
-        );
-        await openPanel(tester, mode);
-
-        expect(
-          find.text(_labels.settings.updates.serverInsecure),
-          findsNothing,
-        );
       });
 
       testWidgets('Directly stores itself and leaves the server row', (

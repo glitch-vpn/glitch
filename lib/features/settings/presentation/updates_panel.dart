@@ -257,15 +257,6 @@ class _UpdatesChoicesState extends ConsumerState<UpdatesChoices> {
     }
 
     final route = widget.picked ?? stored;
-    final readsPlainHttp = ref.watch(
-      subscriptionsProvider.select(
-        (subscriptions) =>
-            subscriptions.value?.values.any(
-              (subscription) => subscription.insecure,
-            ) ??
-            false,
-      ),
-    );
 
     // Indented to the label: the row's padding, the radio and the gap.
     Widget under(Widget child) => Padding(
@@ -326,22 +317,9 @@ class _UpdatesChoicesState extends ConsumerState<UpdatesChoices> {
             ),
             if (route == UpdateRouteChoice.server)
               under(
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: metrics.spacingSm,
-                  children: [
-                    _UpdatesServerButton(
-                      selection: preferences?.updateServer,
-                      onPressed: widget.onChooseServer,
-                    ),
-                    if (readsPlainHttp)
-                      Text(
-                        t.updates.serverInsecure,
-                        style: tokens.typography.bodyS.copyWith(
-                          color: tokens.colors.accentYellow,
-                        ),
-                      ),
-                  ],
+                _UpdatesServerButton(
+                  selection: preferences?.updateServer,
+                  onPressed: widget.onChooseServer,
                 ),
               ),
           ],

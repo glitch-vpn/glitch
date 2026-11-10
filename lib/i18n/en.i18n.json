@@ -604,8 +604,7 @@
       "server": "Through a server",
       "providerReset": "Updates now go through $provider Auto",
       "ownReset": "Updates now go directly",
-      "proxyInvalid": "Not a proxy address",
-      "serverInsecure": "Warning: http subscriptions are visible to this server"
+      "proxyInvalid": "Not a proxy address"
     },
     "backgroundWifiOnly": "Background downloads on Wi-Fi only",
     "about": {

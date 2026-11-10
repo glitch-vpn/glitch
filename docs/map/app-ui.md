@@ -207,9 +207,7 @@ components and the containers, and this file does not repeat them.
   (`scheme://user:pass@host:port`) with the schemes as its message line, writes only an address that reads
   (`ProxyAddress.parse`), and names one that does not after blur or submit. Choosing Directly keeps the address for
   the next time. Under Through a server stands `SelectionServerButton` (the home's F5 form, `core/ui`, on a
-  `surface2` plate, and under it, in `accentYellow`, the line «Warning: http subscriptions are visible to this
-  server» while any subscription's address is `http`; the frame has no such line, so the design is to take it
-  up): its tap swaps the panel's content to the settings picker (`ProviderPickBody`,
+  `surface2` plate): its tap swaps the panel's content to the settings picker (`ProviderPickBody`,
   `ServerPickBody` in `server_pick_body.dart`, the bodies What applies and Route to use) under ← (NM20, NP17), and a
   pick, a server, a provider's Auto or Auto across every provider, is `SettingsRepository.setUpdateServer` and returns
   to the choices. The choice is stored only with a server, so a row picked in the panel and not yet given one is

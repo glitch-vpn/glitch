@@ -622,8 +622,7 @@
       "server": "Через сервер",
       "providerReset": "Обновления теперь идут через Авто: $provider",
       "ownReset": "Теперь обновления идут напрямую",
-      "proxyInvalid": "Не адрес прокси",
-      "serverInsecure": "Внимание: http-подписки видны этому серверу"
+      "proxyInvalid": "Не адрес прокси"
     },
     "backgroundWifiOnly": "Фоновые загрузки только по Wi-Fi",
     "about": {
