@@ -130,3 +130,9 @@ subscription's address»; publish the local `routing.md` rewording (docs ad25c04
 empty profile is refused and a provider withdraws by `off` or `routing-enable: 0`; `name` is not the
 replacement key (B-0199); `profile-update-interval`'s range is stated or left open.
 
+## 38g, checked 2026-11-10
+
+On d3c7fce1 the provider's group is labelled by its profile's name (`glitch-ru-direct`), as
+`RuleGroupWithRules.label` takes `group.name` first. Its scope line read that name as the servers' owner;
+fixed in `9ff8c69b`, it now reads «Серверы Glitch VPN». 38g's app half is done; what is left
+here is the published pages.
