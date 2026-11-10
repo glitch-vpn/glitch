@@ -123,7 +123,9 @@ final class DirectUpdates extends UpdateRoute {
   const DirectUpdates();
 }
 
-/// Through the proxy the user typed.
+/// Through the proxy the user typed. It may carry an address on the user's
+/// network, since a proxy at home is meant to, but what it brings back is never
+/// judged as coming from there: the proxy may be anywhere.
 final class ProxiedUpdates extends UpdateRoute {
   const ProxiedUpdates(this.proxy);
 

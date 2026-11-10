@@ -202,7 +202,8 @@ class HttpSubscriptionTransport implements SubscriptionTransport {
           outcome: FetchResponse(
             status: StatusCode(response.statusCode),
             everyHopOnUsersNetwork:
-                route is! RelayedUpdates && trail.everyHopOnUsersNetwork,
+                routeAnswersFromUsersNetwork(route) &&
+                trail.everyHopOnUsersNetwork,
             anyHopHttps: trail.anyHopHttps,
             etag: response.headers.value(HttpHeaders.etagHeader),
             lastModified: response.headers.value(

@@ -51,6 +51,15 @@ UpdateOwner updateOwnerOf(int? providerId) => switch (providerId) {
 bool routeMayCarry(UpdateRoute route, Uri url) =>
     route is! RelayedUpdates || !isLocalHost(url.host);
 
+/// Whether a response that came by [route] may be judged as coming from the
+/// user's own network. Only a download the device made itself can: a proxy or a
+/// server dials the address from its own network, so what answers there is not
+/// what the user's network holds.
+bool routeAnswersFromUsersNetwork(UpdateRoute route) => switch (route) {
+  DirectUpdates() => true,
+  ProxiedUpdates() || RelayedUpdates() || UnusableUpdateRoute() => false,
+};
+
 /// The routes one download of [url] tries for [UpdateOwner], one after another.
 ///
 /// A route is produced only when the one before it failed to connect, so the

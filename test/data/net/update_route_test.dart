@@ -406,6 +406,26 @@ void main() {
       expect(proxy.requested, ['localhost']);
     });
 
+    test('carries an address on the user\'s network, and its answer is not '
+        'judged as coming from there', () async {
+      final proxy = await socks5();
+      final site = await origin();
+
+      final response = await transportFor(
+        through('socks5://127.0.0.1:${proxy.port}'),
+      ).getForUser(Uri.parse('http://192.168.1.5:${site.server.port}/sub'));
+
+      expect(await bodyOf(response), 'origin');
+      expect(proxy.requested, ['192.168.1.5']);
+      expect(response.everyHopOnUsersNetwork, isFalse);
+      final judged = NamingSource(
+        Uri.parse('http://192.168.1.5/sub'),
+        everyHopOnUsersNetwork: response.everyHopOnUsersNetwork,
+        anyHopHttps: response.anyHopHttps,
+      );
+      expect(judged.allowsAddress(Uri.parse('http://192.168.1.1/x')), isFalse);
+    });
+
     test('never reaches the site when the SOCKS5 login is wrong', () async {
       final proxy = await socks5(login: (user: 'me', password: 'right'));
       final site = await origin();
