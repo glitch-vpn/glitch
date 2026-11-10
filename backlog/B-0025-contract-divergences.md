@@ -5,7 +5,7 @@ Kind: debt
 Weight: blocks a release
 Found: 2026-08-21, the contract audit (38f–38p)
 Related: B-0022, B-0023, B-0024, B-0026
-Milestone: B-0067 (M1)
+Milestone: B-0077 (M11), pre-release
 Size: S per line; 38j and 38k M
 
 ## What happens

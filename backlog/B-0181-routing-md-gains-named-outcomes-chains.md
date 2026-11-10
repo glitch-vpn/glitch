@@ -5,7 +5,7 @@ Kind: idea
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
 Related: B-0177, B-0182, B-0183
-Milestone: B-0067 (M1)
+Milestone: B-0077 (M11), pre-release
 Depends on: nothing
 Size: S
 Lands in: glitch-vpn/docs

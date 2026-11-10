@@ -11,9 +11,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Next
 
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
-  - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the published pages still need correcting (pre-release)
-  - B-0001 private
-  - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
@@ -74,6 +71,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
 - [B-0077](backlog/B-0077-m11-v1-walked-user-walks.md) `repo` `vpn` `platform` `data` `copy` M11: v1 is walked as a user walks it
+  - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the published pages still need correcting (pre-release)
+  - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0163](backlog/B-0163-agent-flows-for-s-n-i.md) `repo` Agent flows for A, S, N, I and D
   - [B-0164](backlog/B-0164-nothing-leaks-nothing-detects-tunnel.md) `vpn` `platform` Nothing leaks and nothing detects the tunnel
   - [B-0165](backlog/B-0165-real-providers-subscription-remnawave-included.md) `data` A real provider's subscription, Remnawave included
@@ -135,6 +134,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- B-0001 private
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole — 150 MB, cut to the rules' categories
 - [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs — 3f4fc26a
 
