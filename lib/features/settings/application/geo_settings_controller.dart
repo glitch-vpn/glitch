@@ -71,9 +71,8 @@ class GeoSettingsState {
 /// the group and its two stored URLs. It reads each source's last-fetch time and
 /// size and re-fetches on demand: a card carries a [GeoDownload] while the
 /// pipeline transfers its address, whoever started it, fed by the transport's
-/// per-chunk progress. The URLs are
-/// editable only through [setUrl], which always writes the user's own group — a
-/// delivered group's addresses are read-only.
+/// per-chunk progress. The URLs are editable only through [setUrl], which always
+/// writes the user's own group — a delivered group's addresses are read-only.
 @riverpod
 class GeoSettingsController extends _$GeoSettingsController {
   @override
