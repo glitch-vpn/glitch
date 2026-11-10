@@ -43,3 +43,11 @@ server» and «Внимание: http-подписки видны этому с�
 (`subscription.insecure`, `addConfig.insecureLink`) are plain coloured text, which is what the person
 pointed at. The condition counts every subscription, not the chosen server's provider's, because an
 explicit server choice carries every owner's download.
+
+## Closed, 2026-11-10: not wanted
+
+The person: the line says nothing the user can act on. A subscription over http is already marked where it
+is read (K11's http subscription line, subscription.insecure, and «insecure http link» at import), and
+the exposure through a chosen server is the one the http address has on any path, a plain connection read by
+whoever carries it. The panel is Advanced, used with understanding. Nothing was drawn and nothing is built;
+the implementation stays in 94a5c149, taken back by 51dd728e.
