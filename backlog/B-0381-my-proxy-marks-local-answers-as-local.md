@@ -30,3 +30,15 @@ A transport test with a `ProxiedUpdates` route and a local URL: the answer comes
 ## Notes
 
 `lib/data/net/download_routes.dart` and `subscription_client.dart` (`HopTrail`), `geo_transport.dart`.
+## Done, 2026-11-10
+
+The person chose to hold the answer to the strictest rules while still carrying the address: a proxy at
+home may fetch a subscription on the user's network, and what it brings back is never judged as coming
+from there. outeAnswersFromUsersNetwork (lib/data/net/update_routes.dart) is true only for a direct
+download, and subscription_client.dart reports everyHopOnUsersNetwork from it. A transport test with
+a SOCKS5 proxy and a local address shows the address carried and the answer refused the user's network;
+docs/map/data.md says so. The whole of the touched areas' tests and lutter analyze pass.
+
+## Cost
+
+Done by the coordinating session itself, no agents beyond the style review: one predicate and its test.
