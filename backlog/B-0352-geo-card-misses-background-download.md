@@ -19,3 +19,14 @@ The card shows the progress of whatever download is running for the address.
 ## Notes
 
 Needs a per-address progress channel on `GeoPipeline` that `GeoSettingsController` subscribes to.
+
+## Card
+Goal: A geo card shows the progress of whatever download runs for its address: one the user started, a background one, or one already running when the card opened.
+Out of scope: the order jobs run in (one at a time per address stays); the card's look and copy; a second progress channel for the off-isolate cut, which reports no bytes.
+Domains: data (`GeoPipeline` in `lib/data/geo/geo_pipeline.dart` publishes the transfer of each address while `refreshSource` runs, whoever called it, and nothing once it ends), app-ui (`GeoSettingsController` in `lib/features/settings/application/geo_settings_controller.dart` draws `download` from that channel for its two addresses, so a tap that waits behind a running download shows that download's bytes).
+Contract: none outside these two files; the channel's shape is the builder's, a stream or listenable per address held by the pipeline, with no address in a log.
+Design: none; the card's bar (determinate with a total, indeterminate without) is drawn as today.
+Copy: none.
+Flows: from `dart run tool/areas.dart --files <changed>`.
+Done when: a pipeline test where a second `refreshSource` on the same address waits and its listener sees the first transfer's bytes; a controller test where a background refresh of the address moves the card's `download` and clears it at the end, and one where the card opens mid-download; `flutter analyze` clean; the areas' tests pass; `dart run tool/areas.dart --check`.
+Base: oss at 38dfa839.
