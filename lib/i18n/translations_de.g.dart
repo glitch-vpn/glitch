@@ -1022,6 +1022,7 @@ class _Translations$settings$updates$de extends Translations$settings$updates$en
 	@override String providerReset({required Object provider}) => 'Updates laufen jetzt über Auto von ${provider}';
 	@override String get ownReset => 'Updates laufen jetzt direkt';
 	@override String get proxyInvalid => 'Keine Proxy-Adresse';
+	@override String get serverInsecure => 'Warnung: http-Abonnements sind für diesen Server sichtbar';
 }
 
 // Path: settings.about
@@ -2003,6 +2004,7 @@ extension on TranslationsDe {
 			'settings.updates.providerReset' => ({required Object provider}) => 'Updates laufen jetzt über Auto von ${provider}',
 			'settings.updates.ownReset' => 'Updates laufen jetzt direkt',
 			'settings.updates.proxyInvalid' => 'Keine Proxy-Adresse',
+			'settings.updates.serverInsecure' => 'Warnung: http-Abonnements sind für diesen Server sichtbar',
 			'settings.backgroundWifiOnly' => 'Hintergrund-Downloads nur im WLAN',
 			'settings.about.version' => ({required Object version}) => 'Version ${version}',
 			'settings.about.support' => 'Support',

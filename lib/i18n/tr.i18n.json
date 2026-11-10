@@ -598,7 +598,8 @@
       "server": "Bir sunucu üzerinden",
       "providerReset": "Güncellemeler artık $provider Otomatik üzerinden gidiyor",
       "ownReset": "Güncellemeler artık doğrudan gidiyor",
-      "proxyInvalid": "Proxy adresi değil"
+      "proxyInvalid": "Proxy adresi değil",
+      "serverInsecure": "Uyarı: http abonelikleri bu sunucu tarafından görülebilir"
     },
     "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
     "about": {

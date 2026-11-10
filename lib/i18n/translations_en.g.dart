@@ -1667,6 +1667,9 @@ class Translations$settings$updates$en {
 
 	/// en: 'Not a proxy address'
 	String get proxyInvalid => 'Not a proxy address';
+
+	/// en: 'Warning: http subscriptions are visible to this server'
+	String get serverInsecure => 'Warning: http subscriptions are visible to this server';
 }
 
 // Path: settings.about
@@ -3013,6 +3016,7 @@ extension on Translations {
 			'settings.updates.providerReset' => ({required Object provider}) => 'Updates now go through ${provider} Auto',
 			'settings.updates.ownReset' => 'Updates now go directly',
 			'settings.updates.proxyInvalid' => 'Not a proxy address',
+			'settings.updates.serverInsecure' => 'Warning: http subscriptions are visible to this server',
 			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
 			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
 			'settings.about.support' => 'Support',

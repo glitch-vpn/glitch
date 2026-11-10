@@ -1040,6 +1040,7 @@ class _Translations$settings$updates$ru extends Translations$settings$updates$en
 	@override String providerReset({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}';
 	@override String get ownReset => 'Теперь обновления идут напрямую';
 	@override String get proxyInvalid => 'Не адрес прокси';
+	@override String get serverInsecure => 'Внимание: http-подписки видны этому серверу';
 }
 
 // Path: settings.about
@@ -2027,6 +2028,7 @@ extension on TranslationsRu {
 			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}',
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
 			'settings.updates.proxyInvalid' => 'Не адрес прокси',
+			'settings.updates.serverInsecure' => 'Внимание: http-подписки видны этому серверу',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
 			'settings.about.version' => ({required Object version}) => 'вер. ${version}',
 			'settings.about.support' => 'Поддержка',
