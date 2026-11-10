@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
+import 'package:glitch_vpn/features/settings/presentation/routing_groups_list.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -67,6 +68,24 @@ void main() {
     expect(find.text(labels.scope.all), findsAtLeastNWidgets(2));
     // A group's second line says where it applies, not how many rules it has.
     expect(find.textContaining(RegExp(r'^\d+ rules?$')), findsNothing);
+  });
+
+  test("a provider's group named by its profile applies to the provider's "
+      'servers', () {
+    final group = routingGroup(
+      id: 3,
+      position: 2,
+      providerId: 42,
+      label: 'glitch-ru-direct',
+      providerName: 'Glitch VPN',
+      rules: const [],
+    );
+
+    expect(
+      groupScopeLabel(AppLocale.en.translations, group),
+      labels.scope.provider(provider: 'Glitch VPN'),
+    );
+    expect(group.source.label, 'glitch-ru-direct');
   });
 
   testWidgets('reorders groups by dragging the handle', (tester) async {

@@ -48,12 +48,16 @@ class RoutingGroupView {
     required this.group,
     required this.rules,
     this.label,
+    this.providerName,
     this.subscriptionOrigin,
   });
 
   final RuleGroup group;
   final List<RoutingRuleView> rules;
   final String? label;
+
+  /// The provider the group came from; null for a group of the user's own.
+  final String? providerName;
 
   /// Where the provider's subscription is served from, which its resolvers are
   /// held to; null for a group of the user's own.
@@ -63,7 +67,7 @@ class RoutingGroupView {
   RuleGroupWithRules get source => RuleGroupWithRules(
     group: group,
     rules: [for (final view in rules) view.rule],
-    providerName: isProvider ? label : null,
+    providerName: providerName,
     subscriptionOrigin: subscriptionOrigin,
     targets: {
       for (final view in rules)
@@ -133,6 +137,7 @@ class RoutingController extends _$RoutingController {
         RoutingGroupView(
           group: group.group,
           label: group.label,
+          providerName: group.providerName,
           subscriptionOrigin: group.subscriptionOrigin,
           rules: [
             for (final rule in group.rules)

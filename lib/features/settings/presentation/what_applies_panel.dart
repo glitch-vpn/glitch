@@ -293,7 +293,7 @@ class _PreviewBody extends ConsumerWidget {
               Text(
                 group.group.providerId != null &&
                         !group.group.appliesToAllServers
-                    ? labels.scope.provider(provider: group.label ?? '')
+                    ? labels.scope.provider(provider: group.providerName ?? '')
                     : labels.scope.all,
                 style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
               ),

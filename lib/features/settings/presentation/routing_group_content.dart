@@ -220,7 +220,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     final appliesTo =
         group.isProvider
             ? _AppliesTo(
-              providerName: group.label ?? '',
+              providerName: group.providerName ?? '',
               everywhere: group.appliesToAllServers,
               onChanged: _setScope,
             )

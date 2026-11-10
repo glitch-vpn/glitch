@@ -170,26 +170,34 @@ RoutingGroupView routingGroup({
   required List<RoutingRuleView> rules,
   int? providerId,
   String? label,
+  String? providerName,
   bool enabled = true,
   bool isDefault = false,
   bool everywhere = false,
   String? pendingProfile,
   int droppedEntries = 0,
-}) => RoutingGroupView(
-  group: RuleGroup(
-    droppedEntryCount: droppedEntries,
-    appliesToAllServers: everywhere,
-    position: position,
-    id: id,
-    providerId: providerId,
-    isDefault: isDefault,
-    enabled: enabled,
-    pendingProfile: pendingProfile,
-    name: providerId == null && !isDefault ? label : null,
-  ),
-  label: label,
-  rules: rules,
-);
+}) {
+  // A provider's group given no [providerName] is labelled by its provider; one
+  // given it is labelled by its profile's name.
+  final namedByProfile = providerName != null;
+  final isOwn = providerId == null && !isDefault;
+  return RoutingGroupView(
+    providerName: providerName ?? (providerId == null ? null : label),
+    group: RuleGroup(
+      droppedEntryCount: droppedEntries,
+      appliesToAllServers: everywhere,
+      position: position,
+      id: id,
+      providerId: providerId,
+      isDefault: isDefault,
+      enabled: enabled,
+      pendingProfile: pendingProfile,
+      name: isOwn || namedByProfile ? label : null,
+    ),
+    label: label,
+    rules: rules,
+  );
+}
 
 /// The default group, one of the user's own, a provider's on its own servers
 /// with entries left out, and a provider's on every server whose profile came
