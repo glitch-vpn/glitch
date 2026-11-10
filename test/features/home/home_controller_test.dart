@@ -185,8 +185,10 @@ class _FakeGeoPipeline implements GeoPipeline {
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
-    void Function(int received, int total)? onProgress,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<GeoTransfer?> watchTransfer(String url) => throw UnimplementedError();
 }
 
 /// Gives the user group one geoip rule per outcome, each with a tag of its own

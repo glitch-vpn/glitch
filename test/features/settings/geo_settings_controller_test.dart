@@ -25,32 +25,75 @@ import '../../support/results.dart';
 
 /// A pipeline whose refresh returns a scripted outcome and, on the way, runs
 /// [onRefresh] — handed the progress callback so a test can drive it — so it can
-/// stand in the fetch and the bytes the real one would report and record.
+/// stand in the fetch and the bytes the real one would report and record. Its
+/// transfer channel behaves as the real one: the current transfer on listening,
+/// each change after, and null once the refresh ends; [publish] stands in a
+/// refresh another caller runs.
 class _FakePipeline implements GeoPipeline {
   _FakePipeline(this.result, {this.onRefresh, this.gate});
 
   final Result<GeoFetchResult, GeoPipelineFailure> result;
   final Future<void> Function(
     String url,
-    void Function(int received, int total)? onProgress,
+    void Function(int received, int total) onProgress,
   )?
   onRefresh;
   final Future<void>? gate;
   int calls = 0;
   final owners = <UpdateOwner>[];
 
+  final Map<String, GeoTransfer> _transfers = {};
+  final StreamController<(String, GeoTransfer?)> _changes =
+      StreamController.broadcast(sync: true);
+
+  void publish(String url, GeoTransfer? transfer) {
+    if (transfer == null) {
+      _transfers.remove(url);
+    } else {
+      _transfers[url] = transfer;
+    }
+    _changes.add((url, transfer));
+  }
+
+  /// [publish], then lets the listeners it reaches run.
+  Future<void> publishAndSettle(String url, GeoTransfer? transfer) async {
+    publish(url, transfer);
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  @override
+  Stream<GeoTransfer?> watchTransfer(String url) => Stream.multi((controller) {
+    controller.add(_transfers[url]);
+    final changes = _changes.stream
+        .where((change) => change.$1 == url)
+        .listen((change) => controller.add(change.$2));
+    controller.onCancel = changes.cancel;
+  });
+
   @override
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
-    void Function(int received, int total)? onProgress,
   }) async {
     calls++;
     owners.add(owner);
-    if (gate != null) await gate;
-    if (onRefresh != null) await onRefresh!(url, onProgress);
-    return result;
+    publish(url, const GeoTransfer(received: 0));
+    try {
+      if (gate != null) await gate;
+      if (onRefresh != null) {
+        await onRefresh!(
+          url,
+          (received, total) => publish(
+            url,
+            GeoTransfer(received: received, total: total < 0 ? null : total),
+          ),
+        );
+      }
+      return result;
+    } finally {
+      publish(url, null);
+    }
   }
 
   @override
@@ -240,8 +283,8 @@ void main() {
     final pipeline = _FakePipeline(
       const Ok(GeoFetched(1, sha256: 'sha', bytes: 32)),
       onRefresh: (u, onProgress) async {
-        onProgress?.call(8, 32);
-        onProgress?.call(20, 32);
+        onProgress(8, 32);
+        onProgress(20, 32);
         await gate.future;
       },
     );
@@ -330,6 +373,78 @@ void main() {
     });
   });
 
+  group('a download another caller runs for the address', () {
+    const geoipUrl = 'https://example.com/geoip.dat';
+    const geositeUrl = 'https://example.com/geosite.dat';
+    final args = geoSettingsControllerProvider(
+      groupId: 1,
+      geoipUrl: geoipUrl,
+      geositeUrl: geositeUrl,
+    );
+
+    test('moves the card\'s download and clears it when it ends', () async {
+      final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+      container.listen(args, (_, _) {});
+      await container.read(args.future);
+
+      await pipeline.publishAndSettle(geoipUrl, const GeoTransfer(received: 0));
+      expect(container.read(args).value!.geoip.download!.received, 0);
+
+      await pipeline.publishAndSettle(
+        geoipUrl,
+        const GeoTransfer(received: 12, total: 48),
+      );
+      final download = container.read(args).value!.geoip.download!;
+      expect(download.received, 12);
+      expect(download.total, 48);
+      expect(container.read(args).value!.geosite.download, isNull);
+
+      await pipeline.publishAndSettle(geoipUrl, null);
+      expect(container.read(args).value!.geoip.download, isNull);
+    });
+
+    test('is on the card that opens while it runs', () async {
+      final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
+      pipeline.publish(geositeUrl, const GeoTransfer(received: 7));
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+
+      final state = await container.read(args.future);
+
+      expect(state.geosite.download!.received, 7);
+      expect(state.geosite.download!.total, isNull);
+      expect(state.geoip.download, isNull);
+    });
+
+    test('drops a tap on the card instead of queueing behind it', () async {
+      final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+      container.listen(args, (_, _) {});
+      await container.read(args.future);
+      await pipeline.publishAndSettle(
+        geoipUrl,
+        const GeoTransfer(received: 3, total: 9),
+      );
+
+      final outcome = await container
+          .read(args.notifier)
+          .refresh(GeoTagKind.ip);
+
+      expect(outcome, isA<Ok<void, GeoRefreshFailure>>());
+      expect(pipeline.calls, 0);
+      expect(container.read(args).value!.geoip.download!.received, 3);
+    });
+  });
+
   test(
     'a refresh with no declared length leaves the total indeterminate',
     () async {
@@ -340,7 +455,7 @@ void main() {
       final pipeline = _FakePipeline(
         const Ok(GeoFetched(1, sha256: 'sha', bytes: 8)),
         onRefresh: (u, onProgress) async {
-          onProgress?.call(8, -1);
+          onProgress(8, -1);
           await gate.future;
         },
       );

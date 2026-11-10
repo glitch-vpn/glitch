@@ -359,7 +359,6 @@ class _RecordingPipeline implements GeoPipeline {
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
-    void Function(int received, int total)? onProgress,
   }) async {
     refreshed.add(url);
     owners[url] = owner;

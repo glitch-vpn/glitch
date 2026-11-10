@@ -139,6 +139,15 @@ enum GeoHold {
   needsDownload,
 }
 
+/// The bytes a download of one address has read so far. [total] is the declared
+/// size, null when the server sends none.
+class GeoTransfer {
+  const GeoTransfer({required this.received, this.total});
+
+  final int received;
+  final int? total;
+}
+
 /// Turns fetched geo sources into a versioned, sliced on-disk pair `connect`
 /// can point at. The heavy parse and slice run off the main isolate; the
 /// directory is named by its content so identical inputs reuse it and any
@@ -166,27 +175,61 @@ class GeoPipeline {
   /// The job running on each address, which a second one waits for.
   final Map<String, Future<void>> _running = {};
 
+  /// The transfer [refreshSource] is running for each address, whoever asked.
+  final Map<String, GeoTransfer> _transfers = {};
+
+  final Map<String, Set<MultiStreamController<GeoTransfer?>>> _watchers = {};
+
+  /// The transfer running for [url] as it moves: the current one on listening,
+  /// then each change, and null when none runs. It is the progress of any
+  /// [refreshSource] on that address — a background one included — and the
+  /// off-isolate cut after the transfer reports no bytes of its own.
+  Stream<GeoTransfer?> watchTransfer(String url) => Stream.multi((controller) {
+    _watchers.putIfAbsent(url, () => {}).add(controller);
+    controller.add(_transfers[url]);
+    controller.onCancel = () {
+      final watching = _watchers[url];
+      watching?.remove(controller);
+      if (watching != null && watching.isEmpty) _watchers.remove(url);
+    };
+  });
+
+  void _publishTransfer(String url, GeoTransfer? transfer) {
+    if (transfer == null) {
+      _transfers.remove(url);
+    } else {
+      _transfers[url] = transfer;
+    }
+    for (final watcher in [...?_watchers[url]]) {
+      watcher.add(transfer);
+    }
+  }
+
   /// Fetches [url] and, on a fresh body, cuts it to the categories the rules
   /// read from that address and records the cut with the file's whole tag list.
   /// An honest fetch outcome — fetched, not-modified, refused for size or a
   /// transport failure — is returned as `Ok`; a pipeline cause is an `Err`.
   /// [GeoNotModified] leaves the held file and its tags standing, as does a
-  /// failure. [onProgress] reports bytes read during the transfer only; the
-  /// off-isolate cut that follows carries no byte count. [owner] is whose
-  /// servers may carry the download when Standard falls back through one: the
-  /// provider's for an address its group names, the user's for the rest.
+  /// failure. The bytes read while it runs are on [watchTransfer]. [owner] is
+  /// whose servers may carry the download when Standard falls back through one:
+  /// the provider's for an address its group names, the user's for the rest.
   Future<Result<GeoFetchResult, GeoPipelineFailure>> refreshSource(
     String url,
     GeoTagKind kind, {
     required UpdateOwner owner,
-    void Function(int received, int total)? onProgress,
-  }) => _exclusive(url, () => _refresh(url, kind, owner, onProgress));
+  }) => _exclusive(url, () async {
+    _publishTransfer(url, const GeoTransfer(received: 0));
+    try {
+      return await _refresh(url, kind, owner);
+    } finally {
+      _publishTransfer(url, null);
+    }
+  });
 
   Future<Result<GeoFetchResult, GeoPipelineFailure>> _refresh(
     String url,
     GeoTagKind kind,
     UpdateOwner owner,
-    void Function(int received, int total)? onProgress,
   ) async {
     final ensured = await _repository.ensureSource(url);
     final GeoSource source;
@@ -202,7 +245,11 @@ class GeoPipeline {
       owner: owner,
       kind: kind,
       wanted: await _wantedFrom(url),
-      onProgress: onProgress,
+      onProgress:
+          (received, total) => _publishTransfer(
+            url,
+            GeoTransfer(received: received, total: total < 0 ? null : total),
+          ),
     );
     return switch (result) {
       GeoNotModified() ||

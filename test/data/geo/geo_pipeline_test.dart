@@ -39,6 +39,9 @@ class _FakeGeoFetcher implements GeoFetcher {
   /// Holds every fetch until it completes, to keep one in flight.
   Future<void>? gate;
 
+  /// The `(received, total)` pairs each fetch reports before it waits on [gate].
+  List<(int, int)> progress = const [];
+
   @override
   Future<GeoFetchResult> fetch(
     GeoSource source, {
@@ -50,6 +53,9 @@ class _FakeGeoFetcher implements GeoFetcher {
     calls.add(source);
     owners.add(owner);
     wantedCalls.add(wanted);
+    for (final (received, total) in progress) {
+      onProgress?.call(received, total);
+    }
     await gate;
     return onFetch(source);
   }
@@ -262,6 +268,114 @@ void main() {
       await first;
       await second;
       expect(settled, isTrue);
+    });
+
+    test('a second refresh on one address waits and its listener sees the '
+        'first transfer\'s bytes', () async {
+      valueOf(await repository.ensureSource(geoipUrl));
+      final release = Completer<void>();
+      fetcher
+        ..gate = release.future
+        ..progress = const [(8, 32), (20, 32)];
+      final first = pipeline.refreshSource(
+        geoipUrl,
+        GeoTagKind.ip,
+        owner: const UserOwner(),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final seen = <GeoTransfer?>[];
+      final subscription = pipeline.watchTransfer(geoipUrl).listen(seen.add);
+      var secondSettled = false;
+      final second = pipeline
+          .refreshSource(geoipUrl, GeoTagKind.ip, owner: const UserOwner())
+          .then((_) => secondSettled = true);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(secondSettled, isFalse);
+      expect(fetcher.calls, hasLength(1));
+      expect(seen.last!.received, 20);
+      expect(seen.last!.total, 32);
+
+      fetcher.progress = const [];
+      release.complete();
+      await first;
+      await second;
+      await Future<void>.delayed(Duration.zero);
+      await subscription.cancel();
+      expect(seen.last, isNull);
+    });
+
+    test(
+      'a listener that arrives mid-transfer starts from its bytes',
+      () async {
+        valueOf(await repository.ensureSource(geoipUrl));
+        final release = Completer<void>();
+        fetcher
+          ..gate = release.future
+          ..progress = const [(5, -1)];
+        final running = pipeline.refreshSource(
+          geoipUrl,
+          GeoTagKind.ip,
+          owner: const UserOwner(),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        final seen = <GeoTransfer?>[];
+        final subscription = pipeline.watchTransfer(geoipUrl).listen(seen.add);
+
+        await Future<void>.delayed(Duration.zero);
+        expect(seen, hasLength(1));
+        expect(seen.single!.received, 5);
+        expect(seen.single!.total, isNull);
+
+        release.complete();
+        await running;
+        await subscription.cancel();
+      },
+    );
+
+    test('an address with no transfer running reports none, and each address '
+        'its own', () async {
+      valueOf(await repository.ensureSource(geoipUrl));
+      final release = Completer<void>();
+      fetcher
+        ..gate = release.future
+        ..progress = const [(3, 9)];
+      final running = pipeline.refreshSource(
+        geoipUrl,
+        GeoTagKind.ip,
+        owner: const UserOwner(),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final other = <GeoTransfer?>[];
+      final subscription = pipeline.watchTransfer(geositeUrl).listen(other.add);
+      await Future<void>.delayed(Duration.zero);
+      expect(other, [isNull]);
+
+      release.complete();
+      await running;
+      await subscription.cancel();
+      expect(await pipeline.watchTransfer(geoipUrl).first, isNull);
+    });
+
+    test('a failed refresh clears its transfer', () async {
+      valueOf(await repository.ensureSource(geoipUrl));
+      fetcher
+        ..progress = const [(1, 2)]
+        ..onFetch = (_) => throw StateError('boom');
+
+      await expectLater(
+        pipeline.refreshSource(
+          geoipUrl,
+          GeoTagKind.ip,
+          owner: const UserOwner(),
+        ),
+        throwsStateError,
+      );
+
+      expect(await pipeline.watchTransfer(geoipUrl).first, isNull);
     });
 
     test('a not-modified response is passed on', () async {
