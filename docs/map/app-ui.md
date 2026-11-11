@@ -578,7 +578,8 @@ so they redact by construction, before the string is built.
 
 Logs (K23): `LogsController` (`connection_info/application`) holds the newest 500 lines of `VpnService.onLog`,
 the level, the search and the pause. Pause freezes the list while lines keep arriving; Resume shows them.
-Clear empties it. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.
+Clear empties it, and `LogsClearedMark` (kept alive for the session) remembers the newest line it
+emptied, so reopening Logs seeds only what came after. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.
 Share goes through `RecordRedactor.log` and `shareText`, never a `VpnLog` (`textSharerProvider`, shared with the inspector and the link, is the seam a
 test overrides). `LogsView` is the toolbar and the lazy list and takes `onSelected` for K25; `LogsScreen` is the
 phone's pushed screen, whose pause, Clear and Share sit in the header (`GlitchPushedScreen.actions`). Under

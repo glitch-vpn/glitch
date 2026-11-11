@@ -64,6 +64,26 @@ class LogsState {
       LogsState(buffer: buffer, held: held, level: level, query: query);
 }
 
+/// The newest line Clear emptied the list of, held for the session so that
+/// leaving Logs and opening it again does not seed the lines back from the
+/// plugin's ring. A line is the same instance in the ring and on the stream,
+/// so the ring is cut after it by identity.
+@Riverpod(keepAlive: true)
+class LogsClearedMark extends _$LogsClearedMark {
+  @override
+  VpnLog? build() => null;
+
+  void mark(VpnLog newest) => state = newest;
+
+  /// What of [ring] came after the cleared line.
+  List<VpnLog> after(List<VpnLog> ring) {
+    final mark = state;
+    if (mark == null) return ring;
+    final index = ring.lastIndexWhere((line) => identical(line, mark));
+    return index < 0 ? ring : ring.sublist(index + 1);
+  }
+}
+
 @riverpod
 class LogsController extends _$LogsController {
   /// What the plugin's own ring holds.
@@ -75,7 +95,9 @@ class LogsController extends _$LogsController {
     final subscription = service.onLog.listen(_append);
     ref.onDispose(subscription.cancel);
     return LogsState(
-      buffer: List.of(service.recentLogs),
+      buffer: ref
+          .read(logsClearedMarkProvider.notifier)
+          .after(service.recentLogs),
       level: service.logLevel,
     );
   }
@@ -101,13 +123,17 @@ class LogsController extends _$LogsController {
       state = state.withHeld(state.paused ? null : state.buffer);
 
   /// Empties the list with no dialog.
-  void clear() =>
-      state = LogsState(
-        buffer: const [],
-        held: state.paused ? const [] : null,
-        level: state.level,
-        query: state.query,
-      );
+  void clear() {
+    if (state.buffer.isNotEmpty) {
+      ref.read(logsClearedMarkProvider.notifier).mark(state.buffer.last);
+    }
+    state = LogsState(
+      buffer: const [],
+      held: state.paused ? const [] : null,
+      level: state.level,
+      query: state.query,
+    );
+  }
 
   /// Hands the lines on screen to the system, each through the redactor: a
   /// raw line never becomes share text.

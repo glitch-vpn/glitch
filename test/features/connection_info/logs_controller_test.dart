@@ -91,6 +91,29 @@ void main() {
     expect([for (final line in state().visible) line.message], ['new']);
   });
 
+  test(
+    'lines Clear emptied stay gone when the screen is opened again',
+    () async {
+      container = build();
+      service.emitLog(_line('old'));
+      await Future<void>.delayed(Duration.zero);
+      controller().clear();
+
+      // Leaving the screen disposes the controller; opening it listens anew.
+      container.invalidate(logsControllerProvider);
+      expect(state().visible, isEmpty);
+
+      service.emitLog(_line('new'));
+      await Future<void>.delayed(Duration.zero);
+      container.invalidate(logsControllerProvider);
+      expect([for (final line in state().visible) line.message], ['new']);
+
+      await controller().share();
+      expect(shared.single, contains('new'));
+      expect(shared.single, isNot(contains('old')));
+    },
+  );
+
   test('the search narrows by component and by message', () async {
     container = build();
     service.emitLog(_line('dial timeout', component: 'mihomo'));
