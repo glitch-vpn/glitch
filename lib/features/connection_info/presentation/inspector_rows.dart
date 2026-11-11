@@ -121,10 +121,13 @@ Color outcomeColor(BuildContext context, RouteOutcome outcome) {
 
 /// Where a connection went: the core's tag in its outcome colour, or, for a
 /// named server, group or chain, the target's name in `fg` with its glyph.
+/// [dense] is a table cell's one clipped line; without it the outbound is K25's
+/// field, a chain whole.
 class InspectorOutbound extends ConsumerWidget {
-  const InspectorOutbound({required this.record, super.key});
+  const InspectorOutbound({required this.record, this.dense = true, super.key});
 
   final InspectorRecord record;
+  final bool dense;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -137,23 +140,22 @@ class InspectorOutbound extends ConsumerWidget {
       );
       // The id of what a rule named that is no longer stored: a server that is
       // gone, drawn as one.
+      final line = RouteTargetLine(
+        dense: dense,
+        target:
+            target ?? RouteTarget.server(serverId: null, name: outcome.coreId),
+      );
+      if (!dense) return line;
       return ClipRect(
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: RouteTargetLine(
-            dense: true,
-            target:
-                target ??
-                RouteTarget.server(serverId: null, name: outcome.coreId),
-          ),
-        ),
+        child: Align(alignment: Alignment.centerLeft, child: line),
       );
     }
+    final typography = context.tokens.typography;
     return Text(
       record.event.outbound,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: context.tokens.typography.codeS.copyWith(
+      maxLines: dense ? 1 : null,
+      overflow: dense ? TextOverflow.ellipsis : null,
+      style: (dense ? typography.codeS : typography.code).copyWith(
         color: outcomeColor(context, outcome),
       ),
     );
