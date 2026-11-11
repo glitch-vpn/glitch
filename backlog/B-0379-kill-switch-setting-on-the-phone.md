@@ -38,3 +38,7 @@ API 29 and tell the service whether the system holds it, which would let the row
 `Settings.ACTION_VPN_SETTINGS` opens the page where the user turns it on. Whether the row also covers
 the Windows switch is B-0186's design question; the person's word is that the setting is missing, on
 the phone included.
+
+## Done, 2026-11-11
+
+a27e15c2, 56ca6b50 (rebased): the row reads the plugin's `alwaysOn()`, which answers only while the tunnel is up (Android 10+); with the tunnel down the row draws no value — decided by the coordinator, since Android tells an app nothing then and «Off» would be a guess. Walked on d3c7fce1: Off, On with lockdown, Off again, no value disconnected, the tap opens Android's VPN settings.
