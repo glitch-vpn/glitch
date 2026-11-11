@@ -96,6 +96,7 @@ const _idMark = '<id>';
 const _secretMark = '<redacted>';
 const _proxyMark = '<proxy>';
 const _otherMark = '<other>';
+const _linkMark = '<link>';
 
 final _url = RegExp(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\x27<>`]+');
 final _uuid = RegExp(
@@ -108,12 +109,30 @@ final _ipv4 = RegExp(
   r'(?<![0-9A-Za-z.])(?:\d{1,3}|[*xX]{1,3})(?:\.(?:\d{1,3}|[*xX]{1,3})){3}(?![0-9A-Za-z])',
 );
 
-final _ipv6 = RegExp(
-  r'(?<![0-9A-Za-z:])[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:]',
+/// A run of hex digits and colons with at least one colon. A time of day is one
+/// too, so a match is an address only when it has `::` or five colons.
+final _ipv6 = RegExp(r'[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:]');
+
+final _appInParentheses = RegExp(r'(?<=:\d{1,5})\([^()\n]*\)');
+
+final _appMatcher = RegExp(
+  r'\b(Process(?:Name|Path)?|PackageName|Package|AppName|UID)\([^)]*\)',
+  caseSensitive: false,
+);
+
+final _appField = RegExp(
+  r'(?<![A-Za-z])((?:process|package|app)(?:[_ -]?(?:name|path))?\s*[:=]\s*)[^\s,;)]+',
+  caseSensitive: false,
+);
+
+/// Link schemes whose whole address is a credential or a name.
+final _shareLinkScheme = RegExp(
+  r'^(?:ss|ssr|vless|vmess|trojan|hysteria2|hy2|tuic|anytls|awg|wireguard|wg)$',
+  caseSensitive: false,
 );
 
 final _secretField = RegExp(
-  r'(?<![A-Za-z])((?:private|public|preshared|pre-shared|secret|auth)?[_-]?(?:key|password|passwd|pass|token|secret|psk|pbk|authorization)["\x27]?\s*[:=]\s*)(?:Bearer\s+)?[^\s,;"\x27&]+',
+  r'(?<![A-Za-z])((?:private|public|preshared|pre-shared|secret|auth)?[_-]?(?:key|password|passwd|pass|token|secret|psk|pbk|authorization|auth)["\x27]?\s*[:=]\s*)(?:"[^"]*"|\x27[^\x27]*\x27|(?:Bearer|Basic|Token)\s+[^\s,;"\x27&]+|[^\s,;"\x27&]+)',
   caseSensitive: false,
 );
 
@@ -189,7 +208,7 @@ class RecordRedactor {
     inbound: text(event.inbound).value,
     host: RedactedText._(_hideStoredHosts(event.host)),
     outbound: RedactedText._(_outboundTag(event)),
-    rule: RedactedText._(_hideStoredHosts(event.rule)),
+    rule: RedactedText._(_hideApps(_hideStoredHosts(event.rule))),
   );
 
   /// Free text from the core: a log message, a refusal's reason.
@@ -200,16 +219,29 @@ class RecordRedactor {
     out = out.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
     out = _hideStoredHosts(out);
     out = out.replaceAll(_uuid, _idMark);
+    out = _hideApps(out);
     out = out.replaceAllMapped(_secretField, (m) => '${m[1]}$_secretMark');
     out = out.replaceAll(_ipv4, _ipMark);
     out = out.replaceAllMapped(_ipv6, (m) {
       final found = m[0]!;
-      final colons = ':'.allMatches(found).length;
-      return found.contains('::') || colons >= 5 ? _ipMark : found;
+      // A lone colon at either end belongs to the text around the address.
+      final lead = found.startsWith(':') && !found.startsWith('::') ? ':' : '';
+      final trail = found.endsWith(':') && !found.endsWith('::') ? ':' : '';
+      final address = found.substring(lead.length, found.length - trail.length);
+      final colons = ':'.allMatches(address).length;
+      if (!address.contains('::') && colons < 5) return found;
+      return '$lead$_ipMark$trail';
     });
     out = out.replaceAll(_longToken, _secretMark);
     return RedactedText._(out);
   }
+
+  /// Which apps a user runs is theirs: the process behind a connection and a
+  /// rule that matches one are masked.
+  String _hideApps(String value) => value
+      .replaceAllMapped(_appMatcher, (m) => '${m[1]}(<app>)')
+      .replaceAll(_appInParentheses, '(<app>)')
+      .replaceAllMapped(_appField, (m) => '${m[1]}<app>');
 
   String _hideStoredHosts(String value) {
     final pattern = _storedHosts;
@@ -243,18 +275,20 @@ RegExp? _proxyNamePatternOf(Set<String> names) {
 }
 
 /// A URL keeps its scheme, host and port: userinfo, path, query and fragment
-/// are where a link carries its credentials and names.
+/// are where a link carries its credentials and names. Userinfo runs to the
+/// last `@`, as the core's own scrubbing reads it, and a share link is dropped
+/// whole.
 String _urlHead(String url) {
   final scheme = url.indexOf('://');
+  if (_shareLinkScheme.hasMatch(url.substring(0, scheme))) return _linkMark;
   final rest = url.substring(scheme + 3);
-  var end = rest.length;
+  final authority = rest.substring(rest.lastIndexOf('@') + 1);
+  var end = authority.length;
   for (final stop in ['/', '?', '#']) {
-    final at = rest.indexOf(stop);
+    final at = authority.indexOf(stop);
     if (at >= 0 && at < end) end = at;
   }
-  var authority = rest.substring(0, end);
-  authority = authority.substring(authority.lastIndexOf('@') + 1);
-  return '${url.substring(0, scheme + 3)}$authority';
+  return '${url.substring(0, scheme + 3)}${authority.substring(0, end)}';
 }
 
 RegExp? _storedHostPattern(Set<String> hosts) {

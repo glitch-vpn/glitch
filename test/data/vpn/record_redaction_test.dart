@@ -94,7 +94,7 @@ void main() {
         '?pbk=AAAA&sid=1234#My%20Server failed',
       );
       expect(out, contains('https://api.example.org:8443 and'));
-      expect(out, contains('vless://<server>:443 failed'));
+      expect(out, contains('and <link> failed'));
       for (final leaked in ['user', 'pw', 'secret', 'abc', 'frag', 'pbk']) {
         expect(out, isNot(contains(leaked)));
       }
@@ -121,6 +121,62 @@ void main() {
       expect(out, isNot(contains('hunter2')));
       expect(out, isNot(contains('abc.def')));
       expect(out, isNot(contains('0123456789abcdef')));
+    });
+  });
+
+  group('second-layer masking', () {
+    test('an IPv6 address after a colon or a hex letter is masked', () {
+      final out = _message(
+        'dial tcp:2001:db8::1 and addr2001:db8:0:0:0:0:0:5 and fe80::1:',
+      );
+      expect(out, isNot(contains('2001')));
+      expect(out, isNot(contains('fe80')));
+      expect(out, contains('tcp:<ip>'));
+    });
+
+    test('userinfo ends at the last at-sign, even over a slash', () {
+      final out = _message('GET https://user:p/w@api.example.org:8443/x ok');
+      expect(out, 'GET https://api.example.org:8443 ok');
+    });
+
+    test('a share link is dropped whole', () {
+      for (final link in [
+        'ss://YWJjOnBhc3M@203.0.113.9:8388#name',
+        'vless://u@h.example.com:443?x=1#name',
+        'vmess://eyJhZGQiOiJ4In0=',
+        'trojan://pw@h.example.com:443',
+        'hysteria2://pw@h.example.com:443',
+        'tuic://u:p@h.example.com:443',
+        'anytls://pw@h.example.com:443',
+        'awg://abc',
+        'wireguard://abc',
+      ]) {
+        expect(_message('bad link $link end'), 'bad link <link> end');
+      }
+    });
+
+    test('quoted secret values and bearer headers are masked', () {
+      final out = _message(
+        '{"password": "hunter two", \'token\': \'abc def\'} auth: Bearer xyz '
+        'Authorization: Basic dXNlcjpwdw',
+      );
+      for (final leaked in ['hunter', 'abc def', 'xyz', 'dXNlcjpwdw']) {
+        expect(out, isNot(contains(leaked)));
+      }
+      expect(out, contains('"password": <redacted>'));
+    });
+
+    test('the app behind a connection is masked in logs and rules', () {
+      final out = _message(
+        '[TCP] 192.0.2.44:51234(com.android.chrome) --> a.example.com:443 '
+        'match ProcessName(chrome.exe) process: firefox',
+      );
+      expect(out, isNot(contains('chrome')));
+      expect(out, isNot(contains('firefox')));
+      final shared = _redactor.connection(
+        _connection(engine: 'mihomo', rule: 'ProcessName(chrome.exe)'),
+      );
+      expect(shared.rule.value, 'ProcessName(<app>)');
     });
   });
 
