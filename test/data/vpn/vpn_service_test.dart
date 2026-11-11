@@ -481,6 +481,59 @@ void main() {
     });
   });
 
+  group('the core is quiet at every launch', () {
+    test(
+      'logs are off and the inspector is off once it has initialised',
+      () async {
+        final calls = <String>[];
+        final service = VpnService(
+          core: core,
+          initializeCore: () async => calls.add('initialize'),
+          setLogsVerbosity: (level) async => calls.add('logs $level'),
+          setConnectionInspector: (on) async => calls.add('inspector $on'),
+        );
+
+        final result = await service.initialize();
+
+        expect(result, isA<Ok<void, ConnectFailure>>());
+        expect(calls.first, 'initialize');
+        expect(calls.skip(1), unorderedEquals(['logs -1', 'inspector false']));
+      },
+    );
+
+    test('nothing is sent to a core that did not initialise', () async {
+      final calls = <String>[];
+      final service = VpnService(
+        core: core,
+        initializeCore: () async => throw StateError('no library'),
+        setLogsVerbosity: (level) async => calls.add('logs $level'),
+        setConnectionInspector: (on) async => calls.add('inspector $on'),
+      );
+
+      expect(await service.initialize(), isA<Err<void, ConnectFailure>>());
+      await service.setInspector(on: true);
+      expect(calls, isEmpty);
+    });
+
+    test('a level and the inspector go to the core once it is up', () async {
+      final calls = <String>[];
+      final service = VpnService(
+        core: core,
+        initializeCore: () async {},
+        setLogsVerbosity: (level) async => calls.add('logs $level'),
+        setConnectionInspector: (on) async => calls.add('inspector $on'),
+      );
+      await service.initialize();
+      calls.clear();
+
+      await service.setLogLevel(LogLevelChoice.debug);
+      await service.setInspector(on: true);
+
+      expect(calls, ['logs 2', 'inspector true']);
+      expect(service.logLevel, LogLevelChoice.debug);
+    });
+  });
+
   group('a session on mihomo', () {
     test('knows its proxies by their remarks and hides its hosts', () async {
       final statuses = StreamController<VpnStatusUpdate>.broadcast();

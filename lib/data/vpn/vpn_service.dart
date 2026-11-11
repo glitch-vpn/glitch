@@ -220,7 +220,14 @@ class VpnService {
     NotificationPermissionRequester? requestNotificationPermission,
     RoutingPlatform? platform,
     InstalledAppsSource? installedAppsSource,
+    Future<void> Function()? initializeCore,
+    Future<void> Function(int level)? setLogsVerbosity,
+    Future<void> Function(bool on)? setConnectionInspector,
   }) : _core = core ?? GlitchVpnCore.instance,
+       _initializeCore = initializeCore ?? GlitchVpnCore.initialize,
+       _setLogsVerbosity = setLogsVerbosity ?? GlitchVpnCore.setLogsVerbosity,
+       _setConnectionInspector =
+           setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
        _readCoreVersions = readCoreVersions ?? GlitchVpnCore.getCoreVersions,
        _requestNotificationPermission =
@@ -231,6 +238,9 @@ class VpnService {
            InstalledAppsSource(core: core, platform: platform);
 
   final GlitchVpnCore _core;
+  final Future<void> Function() _initializeCore;
+  final Future<void> Function(int level) _setLogsVerbosity;
+  final Future<void> Function(bool on) _setConnectionInspector;
   final LinkedEngineReader _readLinkedEngines;
   final CoreVersionsReader _readCoreVersions;
   final NotificationPermissionRequester _requestNotificationPermission;
@@ -290,7 +300,7 @@ class VpnService {
 
   Future<void> setLogLevel(LogLevelChoice level) async {
     _logLevel = level;
-    await GlitchVpnCore.setLogsVerbosity(level.verbosity);
+    await _setLogsVerbosity(level.verbosity);
   }
 
   /// One event per routed connection while [setInspector] is on. The events
@@ -306,7 +316,7 @@ class VpnService {
   Future<void> setInspector({required bool on}) async {
     if (!_initialized) return;
     try {
-      await GlitchVpnCore.setConnectionInspector(on);
+      await _setConnectionInspector(on);
     } catch (_) {
       // The inspector is a view onto the session; a core that refuses it has
       // nothing to show and the connection is unaffected.
@@ -337,13 +347,27 @@ class VpnService {
   /// nobody who can report it.
   Future<Result<void, ConnectFailure>> initialize() async {
     try {
-      await GlitchVpnCore.initialize();
-      _unavailable = false;
-      _initialized = true;
-      return const Ok(null);
+      await _initializeCore();
     } catch (_) {
       _unavailable = true;
       return const Err(CoreUnavailable());
+    }
+    _unavailable = false;
+    if (!_initialized) await _silenceCore();
+    _initialized = true;
+    return const Ok(null);
+  }
+
+  /// The core keeps its log level and the inspector as globals across an
+  /// isolate restart, and the Windows service keeps them for its next client,
+  /// so a launch asks for both off instead of trusting what it finds.
+  Future<void> _silenceCore() async {
+    _logLevel = LogLevelChoice.off;
+    try {
+      await _setLogsVerbosity(LogLevelChoice.off.verbosity);
+      await _setConnectionInspector(false);
+    } catch (_) {
+      // Both are views onto the session; a core that refuses them has none.
     }
   }
 
