@@ -6,6 +6,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
+- [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
 - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
 
 
@@ -24,7 +26,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0137](backlog/B-0137-routing-inspector.md) `app-ui` `vpn` The Routing Inspector
   - [B-0138](backlog/B-0138-record-details.md) `app-ui` Record details
   - [B-0139](backlog/B-0139-phones-info-screen-pushed-screens.md) `app-ui` The phone's Info screen and its pushed screens
-  - [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
 - [B-0074](backlog/B-0074-m8-user-hands-providers-support-report.md) `app-ui` `copy` `vpn` `data` `platform` M8: A user hands a provider's support a report, the way flow D draws it
   - [B-0141](backlog/B-0141-copy-for-flow-d.md) `copy` Copy for flow D
   - [B-0064](backlog/B-0064-support-diagnostics.md) `vpn` `data` `app-ui` A user cannot hand a provider's support anything to go on
@@ -88,7 +89,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
 - [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
 - [B-0358](backlog/B-0358-desktop-unsupported-rule-note.md) `app-ui` `copy` On the desktop a rule its engine ignores is dimmed with no word
-- [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
 - [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
 - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
