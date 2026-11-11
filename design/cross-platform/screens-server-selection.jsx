@@ -176,6 +176,13 @@ const ServerSheet = () => (
   </Sheet>
 );
 
+// SM10: My own servers: the head in the summary's place, with pulse.
+const OwnServersSheet = () => (
+  <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider="My own servers" mine servers={SERVERS.map((server, i) => (i === 3 ? { ...server, flag: null, name: 'Home router' } : server))} />
+  </Sheet>
+);
+
 const SHARE_TITLE = 'Share';
 
 const ShareDrawer = ({ back = false }) => (
@@ -214,6 +221,7 @@ Object.assign(XP.screens, {
   SM7: () => <MobileServerHome state="connected" subscription={false} />,
   SM8: () => <MobileServerHome sheet={<LeftOutSheet />} />,
   SM9: () => <MobileServerHome state="collecting" />,
+  SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet />} />,
 });
 
 Object.assign(window, {

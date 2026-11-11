@@ -473,13 +473,25 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
   );
 }
 
-// K11 — choose-server, sorted by ping: the summary (none for My own servers, nor where a server is picked
-// for something other than Home: `summary` null), the search, then the Auto row and the servers, LIST_GAP
-// apart; the three blocks gap 12.
+// K11 — My own servers' head, in the summary's place: they have no subscription, so only its last facts
+// stay — the server count in body-s muted-fg at the left and pulse (measure ping) at the right, an F1
+// ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre.
+function OwnServersHead({ count = '5 servers' }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0, flexShrink: 0 }}>
+      <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
+      <IconBtn icon="pulse" />
+    </div>
+  );
+}
+
+// K11 — choose-server, sorted by ping: the summary (My own servers have their head in its place; none
+// where a server is picked for something other than Home: `summary` null), the search, then the Auto row
+// and the servers, LIST_GAP apart; the three blocks gap 12.
 function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      {!mine && summary && <SubscriptionSummary state={summary} />}
+      {summary && (mine ? <OwnServersHead count={`${servers.length} servers`} /> : <SubscriptionSummary state={summary} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
         <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={mine} selected={selected === 'Auto'} />
@@ -595,7 +607,8 @@ function AutoChip({ state = 'default' }) {
 }
 
 // K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s),
-// a 1px border rule over the rest, the chip and ⋮; gap 12.
+// a 1px border rule over the rest, pulse (measure the group's pings, an F1 ghost icon-btn 28), the chip
+// and ⋮; gap 12.
 function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false }) {
   return (
     <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
@@ -605,6 +618,7 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
       <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{name}</span>
       <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>
       <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
+      <IconBtn icon="pulse" />
       <AutoChip state={chip} />
       <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} anchor={RIGHT_EDGE} />
     </div>
@@ -963,7 +977,10 @@ XP.specs.K11 = () => (
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList selected="Amsterdam 1 Amsterdam 2" /></Stage>
       </Specimen>
       <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, ⋮ открыт`}>
-        <Stage width={SHEET_BODY + 32} padding={16} height={400} style={SURFACE_STAGE}><ServerList provider="My own servers" mine menu="Sindre Germany" /></Stage>
+        <Stage width={SHEET_BODY + 32} padding={16} height={448} style={SURFACE_STAGE}><ServerList provider="My own servers" mine menu="Sindre Germany" /></Stage>
+      </Specimen>
+      <Specimen caption={`шапка своих серверов · тело drawer ${DRAWER_BODY} · вместо сводки`}>
+        <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><OwnServersHead /></Stage>
       </Specimen>
     </div>
     <SpecRules
@@ -983,6 +1000,14 @@ XP.specs.K11 = () => (
             'Под ней строка: статус слева, пополнение справа, body-s. Ниже три F1 ghost icon-btn (32 на телефоне, 28 в дровере): account_circle и help_center слева, pulse (замерить пинг) справа, через 16 — зоны касания 48 сходятся.',
             'Последняя строка body-s muted-fg: число серверов провайдера слева («30 servers»), «Updated at 13:04 26.08» справа.',
             'Обновить подписку — в её деталях, секция UPDATES (AS12, AP10, AM14): там кнопка reset и Interval.',
+          ],
+        },
+        {
+          t: 'Свои серверы',
+          items: [
+            'У My own servers подписки нет, и на месте сводки — одна строка: число серверов body-s muted-fg слева («5 servers»), pulse (замерить пинг) справа — F1 ghost icon-btn, 32 на телефоне, 28 в дровере. Блоки через 12, как со сводкой.',
+            'Пинг своего сервера меряется, как у сервера провайдера: кнопкой pulse и сам — сразу после добавления сервера. Замер идёт без подключения; результат стоит в строке сервера, у My own servers в K10 (лучший), на кнопке главной (SM6) и в таблице K12.',
+            'Auto своих серверов выбирает по этому пингу, как Auto провайдера.',
           ],
         },
         {
@@ -1077,7 +1102,7 @@ XP.specs.K12 = () => (
         {
           t: 'Группа',
           items: [
-            'Шапка 40: keyboard_arrow_down (раскрыта) или arrow_forward_ios (свёрнута) 12 в 32; имя label strong-muted и «30 servers» body-s muted-fg; линия 1px border на остаток; чип; ⋮ → опции провайдера. gap 12.',
+            'Шапка 40: keyboard_arrow_down (раскрыта) или arrow_forward_ios (свёрнута) 12 в 32; имя label strong-muted и «30 servers» body-s muted-fg; линия 1px border на остаток; pulse — замерить пинг серверов группы, F1 ghost icon-btn 28; чип; ⋮ → опции провайдера (у My own servers — опции своих конфигов). gap 12. pulse есть у каждой группы, и у своих серверов: другого места для замера в advanced нет.',
             'Свёрнутая — только шапка. Между группами 8.',
             'in use — группа, через которую идёт подключение: её показывает только чип в selected. Сама группа без заливки и кольца, как остальные.',
           ],
