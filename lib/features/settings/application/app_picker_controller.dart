@@ -124,3 +124,12 @@ Future<Map<String, String>> installedAppLabels(Ref ref) async {
     Err() => const {},
   };
 }
+
+/// One app's artwork by its package, for an `app` rule's mark; null where the
+/// source has none, so the mark stays its plain disc. One call per package,
+/// cached by the provider family, rather than a listing of the device.
+@riverpod
+Future<Uint8List?> installedAppIcon(Ref ref, String package) async {
+  final icons = await ref.watch(installedAppsSourceProvider).icons([package]);
+  return icons[package];
+}

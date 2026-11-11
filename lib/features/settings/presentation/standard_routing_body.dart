@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -267,6 +269,13 @@ class _AdsPresetRow extends ConsumerWidget {
   }
 }
 
+/// The installed app's artwork for an `app` entry; null for any other kind and
+/// until the icon has been read.
+Uint8List? _appIcon(WidgetRef ref, StandardEntry entry) =>
+    entry.kind == StandardEntryKind.app
+        ? ref.watch(installedAppIconProvider(entry.value)).value
+        : null;
+
 class _EntryRow extends ConsumerWidget {
   const _EntryRow({
     required this.entry,
@@ -347,6 +356,7 @@ class _EntryRow extends ConsumerWidget {
         child: EntryMark(
           kind: entry.kind,
           code: entry.kind == StandardEntryKind.country ? entry.value : null,
+          icon: _appIcon(ref, entry),
         ),
       ),
       trailing: RemoveSlot(
@@ -548,14 +558,14 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
 
 /// A provider's rule, read-only: the mark, the value and its tag, and the
 /// outcome in its outbound's accent at the end.
-class _ProviderRuleLine extends StatelessWidget {
+class _ProviderRuleLine extends ConsumerWidget {
   const _ProviderRuleLine({required this.entry, required this.appLabels});
 
   final StandardEntry entry;
   final Map<String, String> appLabels;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final t = context.t;
@@ -584,6 +594,7 @@ class _ProviderRuleLine extends StatelessWidget {
                     entry.kind == StandardEntryKind.country
                         ? entry.value
                         : null,
+                icon: _appIcon(ref, entry),
               ),
             ),
           ),

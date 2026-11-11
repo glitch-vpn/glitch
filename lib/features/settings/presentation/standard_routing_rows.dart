@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
@@ -161,12 +163,14 @@ class StandardValueLine extends StatelessWidget {
 }
 
 /// The 24 mark of an entry kind. A country is its flag, or its ISO code in
-/// `micro` on a `surface3` plate of the flag's size when there is no flag.
+/// `micro` on a `surface3` plate of the flag's size when there is no flag. An
+/// app is its [icon] in a 24 disc, the plain disc until the artwork arrives.
 class EntryMark extends StatelessWidget {
-  const EntryMark({required this.kind, this.code, super.key});
+  const EntryMark({required this.kind, this.code, this.icon, super.key});
 
   final StandardEntryKind kind;
   final String? code;
+  final Uint8List? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +185,21 @@ class EntryMark extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: tokens.colors.border, width: scale),
         ),
-        child: SizedBox.square(dimension: 24 * scale),
+        child: SizedBox.square(
+          dimension: 24 * scale,
+          child:
+              icon == null
+                  ? null
+                  : ClipOval(
+                    child: Image.memory(
+                      icon!,
+                      width: 24 * scale,
+                      height: 24 * scale,
+                      fit: BoxFit.cover,
+                      gaplessPlayback: true,
+                    ),
+                  ),
+        ),
       ),
       StandardEntryKind.site => GlyphSlot(
         icon: tokens.icons.globe,

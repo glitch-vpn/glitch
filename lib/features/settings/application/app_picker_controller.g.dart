@@ -131,3 +131,96 @@ final class InstalledAppLabelsProvider
 
 String _$installedAppLabelsHash() =>
     r'64687b4b93ab34426a93903e7ab7ffce19ef979f';
+
+/// One app's artwork by its package, for an `app` rule's mark; null where the
+/// source has none, so the mark stays its plain disc. One call per package,
+/// cached by the provider family, rather than a listing of the device.
+
+@ProviderFor(installedAppIcon)
+final installedAppIconProvider = InstalledAppIconFamily._();
+
+/// One app's artwork by its package, for an `app` rule's mark; null where the
+/// source has none, so the mark stays its plain disc. One call per package,
+/// cached by the provider family, rather than a listing of the device.
+
+final class InstalledAppIconProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Uint8List?>,
+          Uint8List?,
+          FutureOr<Uint8List?>
+        >
+    with $FutureModifier<Uint8List?>, $FutureProvider<Uint8List?> {
+  /// One app's artwork by its package, for an `app` rule's mark; null where the
+  /// source has none, so the mark stays its plain disc. One call per package,
+  /// cached by the provider family, rather than a listing of the device.
+  InstalledAppIconProvider._({
+    required InstalledAppIconFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'installedAppIconProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$installedAppIconHash();
+
+  @override
+  String toString() {
+    return r'installedAppIconProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Uint8List?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Uint8List?> create(Ref ref) {
+    final argument = this.argument as String;
+    return installedAppIcon(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is InstalledAppIconProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$installedAppIconHash() => r'b25d696ba309f1982f4c4ada7f918a852c26689a';
+
+/// One app's artwork by its package, for an `app` rule's mark; null where the
+/// source has none, so the mark stays its plain disc. One call per package,
+/// cached by the provider family, rather than a listing of the device.
+
+final class InstalledAppIconFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Uint8List?>, String> {
+  InstalledAppIconFamily._()
+    : super(
+        retry: null,
+        name: r'installedAppIconProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One app's artwork by its package, for an `app` rule's mark; null where the
+  /// source has none, so the mark stays its plain disc. One call per package,
+  /// cached by the provider family, rather than a listing of the device.
+
+  InstalledAppIconProvider call(String package) =>
+      InstalledAppIconProvider._(argument: package, from: this);
+
+  @override
+  String toString() => r'installedAppIconProvider';
+}

@@ -341,7 +341,7 @@ class _AppSlivers extends ConsumerWidget {
           AppPickerReady(:final apps) when apps.isEmpty => SliverToBoxAdapter(
             child: _Note(t.settings.routing.appPicker.empty),
           ),
-          AppPickerReady(:final apps) => SliverList.separated(
+          AppPickerReady(:final apps, :final icons) => SliverList.separated(
             itemCount: apps.length,
             separatorBuilder:
                 (_, _) => SizedBox(height: tokens.metrics.listGap),
@@ -351,6 +351,7 @@ class _AppSlivers extends ConsumerWidget {
                 app: app,
                 checked: flow.apps.contains(app.value),
                 movesFrom: flow.movesFrom(app.value),
+                icon: icons[app.iconKey],
                 onTap: () => flow.toggleApp(app.value),
               );
             },
