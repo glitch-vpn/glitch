@@ -15,12 +15,17 @@ class GlitchPushedScreen extends StatelessWidget {
     required this.title,
     required this.onBack,
     required this.body,
+    this.actions = const [],
     super.key,
   });
 
   final String title;
   final VoidCallback onBack;
   final Widget body;
+
+  /// The screen's own F1 icon-btns at the right edge, 16 apart so their 48 hit
+  /// areas meet.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +59,12 @@ class GlitchPushedScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (actions.isNotEmpty)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: metrics.spacingMd,
+                      children: actions,
+                    ),
                 ],
               ),
             ),

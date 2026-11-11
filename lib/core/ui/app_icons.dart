@@ -25,6 +25,10 @@ class AppIcons {
   IconData get connect => GlitchIcons.playArrow;
   IconData get disconnect => GlitchIcons.pause;
 
+  /// Holds and resumes a stream (K23, K24).
+  IconData get pauseStream => GlitchIcons.pause;
+  IconData get resumeStream => GlitchIcons.playArrow;
+
   IconData get themeLight => GlitchIcons.lightMode;
   IconData get themeDark => GlitchIcons.darkMode;
 
