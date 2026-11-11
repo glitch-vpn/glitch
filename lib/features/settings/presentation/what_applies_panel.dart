@@ -25,7 +25,7 @@ import '../../../data/vpn/routing_plan.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import 'rule_labels.dart';
-import 'route_target_line.dart';
+import '../../../core/ui/route_target_line.dart';
 import 'server_pick_body.dart';
 
 /// «See what applies to a server»: read-only. The server is picked as the home

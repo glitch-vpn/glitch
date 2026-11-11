@@ -23,7 +23,7 @@ import '../application/app_picker_controller.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_draft_controller.dart';
 import 'app_picker_panel.dart';
-import 'route_target_line.dart';
+import '../../../core/ui/route_target_line.dart';
 import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_labels.dart';

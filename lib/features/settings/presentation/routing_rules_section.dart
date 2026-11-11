@@ -30,7 +30,7 @@ import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/rule_view_mode_controller.dart';
 import '../application/typed_rule.dart';
-import 'route_target_line.dart';
+import '../../../core/ui/route_target_line.dart';
 import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_form_sheet.dart';

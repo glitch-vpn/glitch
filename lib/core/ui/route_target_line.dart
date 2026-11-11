@@ -5,17 +5,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/provider_name.dart';
-import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/country_flag.dart';
-import '../../../core/ui/glitch_surface.dart';
-import '../../../core/ui/glyph_slot.dart';
-import '../../../data/data_providers.dart';
-import '../../../data/db/tables.dart';
-import '../../../data/repositories/config_repository.dart';
-import '../../../data/repositories/route_target.dart';
-import '../../../data/server_display_name.dart';
-import '../../../i18n/translations.g.dart';
+import '../l10n/provider_name.dart';
+import '../theme/glitch_tokens.dart';
+import 'country_flag.dart';
+import 'glitch_surface.dart';
+import 'glyph_slot.dart';
+import '../../data/data_providers.dart';
+import '../../data/db/tables.dart';
+import '../../data/repositories/config_repository.dart';
+import '../../data/repositories/route_target.dart';
+import '../../data/server_display_name.dart';
+import '../../i18n/translations.g.dart';
 
 /// One server or group a route names, as a line writes it.
 typedef TargetPart =
