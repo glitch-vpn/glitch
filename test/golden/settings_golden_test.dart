@@ -23,6 +23,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/advanced_routing_host.dart';
+import '../support/fake_system_kill_switch.dart';
 import '../support/fixtures.dart';
 import '../support/pump_screen.dart';
 import '../support/geo_settings_host.dart';
@@ -64,7 +65,11 @@ List<Override> _overrides(
   UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
   ServerSelection? updateServer,
   Stream<UpdateRouteReset>? resets,
+  bool? killSwitchOn = false,
 }) => [
+  systemKillSwitchProvider.overrideWithValue(
+    FakeSystemKillSwitch(killSwitchOn),
+  ),
   // A drift stream outlives the tree; the section it feeds is not under test.
   subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   configGroupsProvider.overrideWith((ref) => Stream.value(sampleProviders())),
@@ -129,6 +134,7 @@ void main() {
     UpdateRouteChoice updateRoute = UpdateRouteChoice.directly,
     ServerSelection? updateServer,
     Stream<UpdateRouteReset>? resets,
+    bool? killSwitchOn = false,
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -150,6 +156,7 @@ void main() {
         updateRoute: updateRoute,
         updateServer: updateServer,
         resets: resets,
+        killSwitchOn: killSwitchOn,
       ),
       settle: false,
       tickersEnabled: true,
@@ -263,6 +270,33 @@ void main() {
       }
 
       if (shell.value == ShellMode.mobile) {
+        // NM33's row with lockdown on, and the row where the system does not say.
+        for (final (name, on) in [('on', true), ('unread', null)]) {
+          testWidgets('settings kill switch $name ${variant.key}', (
+            tester,
+          ) async {
+            await pumpSettings(
+              tester,
+              shell.value,
+              variant.value,
+              killSwitchOn: on,
+            );
+            await tester.scrollUntilVisible(
+              find.text(_labels.settings.killSwitch.title),
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            await pumpFrames(tester);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/settings_kill_switch_${name}_$suffix.png',
+              ),
+            );
+          });
+        }
+
         for (final route in UpdateRouteChoice.values) {
           testWidgets('settings updates sheet ${route.name} ${variant.key}', (
             tester,

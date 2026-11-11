@@ -26,6 +26,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/announcement_switches.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
+import 'kill_switch_row.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
@@ -205,6 +206,7 @@ class _Home extends ConsumerWidget {
             children: [
               GlitchSettingsGroup(
                 children: [
+                  const KillSwitchRow(),
                   toggle(
                     icon: icons.shareHwid,
                     title: labels.hwid.title,
