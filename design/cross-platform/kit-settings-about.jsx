@@ -14,15 +14,15 @@ const VERSIONS_WIDTH = 400;
 
 // One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s
 // muted-fg on the label line, with copy at its right end as an F1 ghost icon-btn (28 on the desktop, 32 on
-// the phone); under it «ver. 1.0.1» in code-s strong-muted, wrapping at its tokens' edge (after / . : , —
+// the phone); under it «1.0.1» in code-s strong-muted, wrapping at its tokens' edge (after / . : , —
 // breakAtTokens) over as many 16 lines as it needs, never cut or shortened. A copied row's icon turns into
-// check in accent-green. With no version the value reads «ver. —» in muted-fg and there is no button:
+// check in accent-green. With no version the value reads «—» in muted-fg and there is no button:
 // nothing to copy.
 function VersionRow({ name, version, copied = false }) {
   const known = version != null;
   return (
     <SettingsGroupValueRow label={name} actions={known ? <IconBtn icon="copy" copied={copied} /> : undefined}>
-      <span style={{ ...T.codeS, color: known ? 'var(--strong-muted)' : 'var(--muted-fg)', ...TOKEN_WRAP }}>{known ? breakAtTokens(`ver. ${version}`) : 'ver. —'}</span>
+      <span style={{ ...T.codeS, color: known ? 'var(--strong-muted)' : 'var(--muted-fg)', ...TOKEN_WRAP }}>{known ? breakAtTokens(version) : '—'}</span>
     </SettingsGroupValueRow>
   );
 }
@@ -103,8 +103,8 @@ XP.specs.K20 = () => (
           t: 'Строки',
           items: [
             'Один список, а не карточка на каждую версию: блок F19 (surface без кольца, радиус 8 на десктопе) шириной 400 по центру тела, строки Glitch VPN, Xray-Core, Mihomo разделены линиями border. Строка — значение F19 (SettingsGroupValueRow): имя в label-s muted-fg, под ним значение.',
-            'Версия — как её сообщает ядро: у Xray-Core и Mihomo это версия Go-модуля, например v1.260327.1-0.20261021115930-1b1647cd9ddf, без пробелов. Поэтому она стоит второй строкой под именем («ver. …», code-s strong-muted), переносится по краю токена (после / . : ,) на столько строк по 16, сколько нужно, и не обрезается и не сокращается. Copy — F1 ghost icon-btn (28 на десктопе, 32 на телефоне) на строке имени, у правого края; копируется вся строка.',
-            'Версии нет — «ver. —» (settings.about.versionUnknown) в muted-fg, копировать нечего: кнопки нет.',
+            'Версия — как её сообщает ядро: у Xray-Core и Mihomo это версия Go-модуля, например v1.260327.1-0.20261021115930-1b1647cd9ddf, без пробелов. Поэтому она стоит второй строкой под именем (голая строка версии, code-s strong-muted, без слова «ver.»), переносится по краю токена (после / . : ,) на столько строк по 16, сколько нужно, и не обрезается и не сокращается. Copy — F1 ghost icon-btn (28 на десктопе, 32 на телефоне) на строке имени, у правого края; копируется вся строка.',
+            'Версии нет — «—» в muted-fg, копировать нечего: кнопки нет.',
           ],
         },
         {

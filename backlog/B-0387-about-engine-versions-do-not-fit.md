@@ -28,3 +28,5 @@ The pages' K20 and NM2 drew one line per version and no versions on the phone at
 
 ## Card
 Pages first (K20, NM2), then the app on both shells; the goldens and widget tests draw real-shaped versions.
+
+2026-11-11, the person: the About list shows only the version itself under each name, no «ver.» / «Версия» word before it; the block is already «About». A missing version stays «—».

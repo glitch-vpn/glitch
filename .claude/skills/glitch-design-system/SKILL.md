@@ -2300,9 +2300,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   engine's version as its Go module version, a release (`v1.19.33`) or a build's pseudo-version
   (`v1.260327.1-0.20261021115930-1b1647cd9ddf`), with no spaces, so the version is the row's second line and
   never shares the name's: the name in label-s `muted-fg` on the label line with `copy` at its right end, an F1
-  ghost icon-btn (28 on the desktop, 32 on the phone), and under it «ver. 1.0.1» in code-s `strong-muted`,
+  ghost icon-btn (28 on the desktop, 32 on the phone), and under it «1.0.1» in code-s `strong-muted`,
   wrapping at its tokens' edge over as many 16 lines as it needs and never cut or shortened; copy takes the
-  whole string. A version the engine did not report reads «ver. —» in `muted-fg` with no button. Copying is
+  whole string. A version the engine did not report reads «—» in `muted-fg` with no button. Copying is
   confirmed by the icon itself, no F8 toast: `copy` turns into `check` `accent-green` for 1s, as the F1
   «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. On the phone the
   ABOUT section is this block and, 24 under it, the Support group (`AboutPhone`). The Support row is in Flow D.
