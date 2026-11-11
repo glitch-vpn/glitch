@@ -690,6 +690,39 @@ void main() {
       },
     );
 
+    test('a vmess JSON link has no remark: its ps names the proxy', () async {
+      final service = _Build(const {VpnEngine.mihomo}, core: core);
+      final payload = base64.encode(
+        utf8.encode(
+          jsonEncode({
+            'v': '2',
+            'ps': '🇩🇪 Office, Berlin',
+            'add': 'vm.example.com',
+            'port': '443',
+            'id': '11111111-2222-3333-4444-555555555555',
+          }),
+        ),
+      );
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [
+          ParsedServer(
+            rawLink: 'vmess://$payload',
+            protocol: ServerProtocol.vmess,
+            name: 'Renamed',
+            host: 'vm.example.com',
+            port: 443,
+          ),
+        ],
+      );
+
+      expect(service.sessionProxyNames, {'🇩🇪 Office  Berlin'});
+      expect(
+        service.recordRedactor.text('using 🇩🇪 Office  Berlin').value,
+        isNot(contains('Office')),
+      );
+    });
+
     test('a remark that does not decode neither fails a connect nor empties '
         'the redactor', () async {
       final service = _Build(const {VpnEngine.xray}, core: core);

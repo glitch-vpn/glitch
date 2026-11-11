@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 
@@ -11,6 +13,9 @@ _Link _link(String rawLink, {String name = 'stored name'}) => (
   name: name,
   rawLink: rawLink,
 );
+
+String _vmessJson(String ps) =>
+    'vmess://${base64.encode(utf8.encode(jsonEncode({'v': '2', 'ps': ps, 'add': 'vm.example.com', 'port': '443', 'id': '11111111-2222-3333-4444-555555555555'})))}';
 
 void main() {
   group('mihomoProxyNames', () {
@@ -115,6 +120,51 @@ void main() {
         _link('vless://u@c.example.com:443#proxy-1'),
       ]);
       expect(names, {'proxy-1', 'proxy-1 (3)'});
+    });
+
+    test('reads a vmess JSON link by its ps, written as is', () {
+      final names = mihomoPoolNames([
+        _link(_vmessJson('🇩🇪 Office, Berlin+1')),
+      ]);
+      expect(names, {'🇩🇪 Office  Berlin+1'});
+    });
+
+    test('reads a vmess URI link by its fragment', () {
+      final names = mihomoPoolNames([
+        _link('vmess://uuid@h.example.com:443?type=ws#Work+Box%20One'),
+      ]);
+      expect(names, {'Work Box One'});
+    });
+  });
+
+  group('mihomoProxyNames for vmess', () {
+    test('a link that cannot be read names nothing and throws nothing', () {
+      for (final broken in [
+        'vmess://',
+        'vmess://%%%',
+        'vmess://@#%zz',
+        'vmess://e30=',
+        'vmess://uuid@h:99999999999?x=%#%E0%A4%A',
+        'VMESS://not base64 at all',
+      ]) {
+        expect(
+          () => mihomoProxyNames([_link(broken)]),
+          returnsNormally,
+          reason: broken,
+        );
+        expect(
+          () => mihomoPoolNames([_link(broken)]),
+          returnsNormally,
+          reason: broken,
+        );
+      }
+    });
+
+    test('a JSON link is named by its ps, flag and all', () {
+      final names = mihomoProxyNames([
+        _link(_vmessJson('🇩🇪 Office, Berlin'), name: 'Renamed'),
+      ]);
+      expect(names, containsAll(['🇩🇪 Office  Berlin', 'Renamed']));
     });
   });
 }

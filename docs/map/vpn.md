@@ -111,7 +111,8 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   counter): `VpnService.sessionProxyNames` is that set, `routeOutcomeOf` reads it as the pool (applied
   to mihomo's events alone), and nothing stored beyond the live pool can steer a verdict. `mihomoProxyNames`
   is every name a stored link's proxy may carry, in every spelling: `VpnService.recordRedactor` cuts it
-  from text. A remark that does not decode is used as written, and naming never throws. The masked set
+  from text. A vmess JSON link has no `#`: its `ps` names the proxy, as the core reads it. A remark that does not decode
+  is used as written, and naming never throws. The masked set
   and the hosts cover every stored server and the hosts of every stored subscription, told by
   `vpnStoredRecordsProvider` through `rememberStored`, and the last connect's servers, so a relaunch over
   a live tunnel hides the same. `routeOutcomeOf` reads an

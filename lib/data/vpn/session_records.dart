@@ -4,6 +4,7 @@
 
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
+import '../sources/vmess_link.dart';
 import 'route_targets.dart';
 
 /// The Logs screen's level control. [verbosity] is what the core's
@@ -146,9 +147,20 @@ String? _decodedRemark(String raw) {
   }
 }
 
+/// A vmess JSON link has no `#remark`: the core names the proxy by its `ps`,
+/// written as is, and only commas become spaces. A vmess link the core's
+/// reader cannot read has no name of its own.
+String? _vmessName(String rawLink) {
+  if (!rawLink.trim().toLowerCase().startsWith('vmess://')) return null;
+  final name = readVmessLink(rawLink)?.name ?? '';
+  return name.replaceAll(',', ' ').trim();
+}
+
 /// The remark the core names a link by, or empty when it falls back to
 /// `proxy-N`: Go's `url.Parse` refuses a fragment that does not decode.
 String _coreRemark(String rawLink) {
+  final vmessName = _vmessName(rawLink);
+  if (vmessName != null) return vmessName;
   final decoded = _decodedRemark(_fragmentOf(rawLink));
   return decoded == null ? '' : _sanitizedName(decoded);
 }
