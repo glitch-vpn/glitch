@@ -22,6 +22,7 @@ def devices_screen():
 E3B = ('delete_forever', 'Удалить устройство?', 'Устройство выйдет из аккаунта, его слот освободится.', 'Отмена', 'Удалить')
 EXIT = ('playlist_remove', 'Stop adding?',
         'Nothing will be saved.', 'Cancel', 'Stop')
+DISGUISE = ('visibility_off', 'Switch to Fast Weather?', 'The app closes. The VPN stays on.', 'Cancel', 'Switch')
 
 
 def anatomy():
@@ -32,11 +33,11 @@ def anatomy():
     marks = callouts([
         (332, 84, 60, 'scrim', 'overlay, плоский, без blur · тап ничего не делает'),
         (376, 168, 132, 'card', 'по центру · радиус 16 · surface · ring 1 border · без тени · padding 24 · gap 16 · ширина колонки − 16 с каждой стороны'),
-        (112, 196, 204, 'icon', 'бокс 40 r8 · глиф 24 · деструктив: accent-bg-pink + accent-pink'),
+        (112, 196, 204, 'icon', 'бокс 40 r8 · глиф 24 · деструктив: accent-bg-pink + accent-pink · нейтральный: surface2 + fg'),
         (240, 248, 256, 'title', 'title 16/24 · вопрос с глаголом · до 2 строк, не обрезается'),
         (362, 286, 304, 'body', 'body 14/20 · muted-fg · последствие, никогда не «Вы уверены?»'),
         (364, 360, 360, 'scope', 'необязательно · имя fg в одну строку, ниже модель muted-fg до 2 строк · иконка 16 · bg, ring border, радиус 12, padding 12'),
-        (364, 440, 428, 'actions', 'две F1 равной ширины, gap 12 · «Отмена» слева, глагол справа (danger)'),
+        (364, 440, 428, 'actions', 'две F1 равной ширины, gap 12 · «Отмена» слева, глагол справа (danger; у нейтрального — primary)'),
         (137, 462, 492, 'focus', 'на «Отмена»: Enter нажимает Отмену · Tab и стрелки заперты в диалоге'),
     ], 440, 264, 648)
     stage = (f'<div style="position:relative;width:720px;height:648px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
@@ -67,9 +68,20 @@ def exit_specimen():
     return section('Прервать добавление? · выход после полезной работы', stage)
 
 
+def neutral_specimen():
+    dialog = dialog_card(*DISGUISE, verb_kind='primary', width='358px', tone='neutral')
+    stage = (f'<div style="position:relative;width:406px;height:360px;border-radius:8px;background:var(--bg);overflow:hidden;'
+             f'display:flex;align-items:center;justify-content:center;">'
+             f'<div style="position:absolute;inset:0;{SCRIM}"></div><div style="position:relative;">{dialog}</div>'
+             f'<span style="position:absolute;left:16px;top:16px;font:400 12px/16px {MONO};color:var(--muted-fg);">1 : 1 · 358</span></div>')
+    return section('Нейтральное подтверждение · Cross-platform NM35, смена облика', stage)
+
+
 def constraints():
     table = ctable([
-        ('when', ['Только деструктивное: необратимое действие или потеря сделанной работы. Всё остальное — sheet (F6) или drawer (F12).']),
+        ('when', ['Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.',
+                  'Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.',
+                  'Всё остальное — sheet (F6) или drawer (F12).']),
         ('title', ['Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Прервать добавление?».',
                    'Тело называет последствие — никогда не «Вы уверены?».',
                    'Переносится, до 2 строк, никогда не обрезается.',
@@ -79,7 +91,7 @@ def constraints():
                    'Локализованные заголовки подбираются под бюджет.']),
         ('exit', ['Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Прервать добавление?». Без такой работы закрытие мгновенное.',
                   'EN: «Stop adding?» · «Nothing will be saved.» · Cancel · Stop (danger).']),
-        ('actions', ['Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС. Без третьей кнопки и без ×.']),
+        ('actions', ['Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС; глагол danger, у нейтрального — primary. Без третьей кнопки и без ×.']),
         ('dismiss', ['«Отмена», Esc, системный back. Тап по скриму ничего не делает.']),
         ('focus', ['На «Отмена»: Enter нажимает «Отмену». Tab и стрелки заперты в диалоге.']),
         ('size', ['Попап и телефон: ширина колонки минус 16 с каждой стороны.',
@@ -99,16 +111,18 @@ def constraints():
             f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')
 
 
-def mini_dialog(icon_name, scope=False, width=196):
+def mini_dialog(icon_name, scope=False, width=196, neutral=False):
     scope_html = ''
     if scope:
         scope_html = (f'<div style="border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:flex-start;gap:4px;padding:8px;">'
                       f'{glyph("smartphone", 12, "var(--muted-fg)")}<div style="flex:1;display:flex;flex-direction:column;gap:4px;">{bar("44%", 4, "var(--strong-muted)")}{bar("90%", 4)}{bar("60%", 4)}</div></div>')
-    verb_btn = danger(bar('28px', 4, 'var(--accent-pink)'), height=24, radius=4)
+    verb_btn = (primary(bar('28px', 4, 'var(--divider)'), height=24, n=2, radius=4) if neutral
+                else danger(bar('28px', 4, 'var(--accent-pink)'), height=24, radius=4))
+    plate, ink = DIALOG_ICON['neutral' if neutral else 'destructive']
     return (f'<div style="width:{width}px;border-radius:12px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:12px;'
             f'display:flex;flex-direction:column;gap:8px;">'
-            f'<div style="width:24px;height:24px;border-radius:8px;background:var(--accent-bg-pink);display:flex;align-items:center;justify-content:center;">'
-            f'{glyph(icon_name, 16, "var(--accent-pink)")}</div>{bar("62%", 8, "var(--divider)")}'
+            f'<div style="width:24px;height:24px;border-radius:8px;background:{plate};display:flex;align-items:center;justify-content:center;">'
+            f'{glyph(icon_name, 16, ink)}</div>{bar("62%", 8, "var(--divider)")}'
             f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 5)}{bar("70%", 5)}</div>{scope_html}'
             f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">{secondary(bar("28px", 4, "var(--divider)"), height=24, radius=4)}{verb_btn}</div></div>')
 
@@ -153,11 +167,13 @@ def kinds():
                    f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 5)}{bar("64%", 5)}</div>'
                    f'<div style="margin:4px 4px 0;">{primary(bar("60px", 4, "var(--divider)"), height=24, n=2, radius=4)}</div></div></div>')
     banner = thumb(thumb_home(), banner_card)
+    neutral = thumb(thumb_home(), mini_dialog('visibility_off', neutral=True))
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
-            + kind(e2, 'Деструктивный', 'Extension New E2 · выход', 240)
-            + kind(e3b, 'Деструктивный + scope', 'Extension New E3b · удаление устройства', 240)
-            + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Stop adding?»', 240)
-            + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × tonal icon-btn 32 в углу — подложка поверх картинки, Esc и клик по скриму · картинка сверху · без тени', 240)
+            + kind(e2, 'Деструктивный', 'Extension New E2 · выход', 224)
+            + kind(e3b, 'Деструктивный + scope', 'Extension New E3b · удаление устройства', 224)
+            + kind(exit_kind, 'Выход после полезной работы', 'Cross-platform AS7 (drawer), AM7 (шторка) · «Stop adding?»', 224)
+            + kind(neutral, 'Нейтральное подтверждение', 'Cross-platform NM35 · смена облика · иконка без цвета, глагол primary', 224)
+            + kind(banner, 'Баннер · промо — исключение', 'Extension New G9 · × tonal icon-btn 32 в углу — подложка поверх картинки, Esc и клик по скриму · картинка сверху · без тени', 224)
             + '</div>')
     return section('Виды', grid)
 
@@ -171,6 +187,7 @@ def build():
         ('диалог на десктопе 400', 400, 24, '16px', None, False, 'Закрыть без добавления подписки и всех её проверенных серверов?'),
     ])
     body = (top + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{mid}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{neutral_specimen()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{titles}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>')
     return card(1240, body)

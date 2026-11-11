@@ -87,15 +87,15 @@ UIKIT.cards.F13 = () => (
             <circle cx="376" cy="168" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
             <line x1="112" y1="196" x2="432" y2="224" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="112" cy="196" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="240" y1="248" x2="432" y2="284" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <line x1="240" y1="248" x2="432" y2="300" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="240" cy="248" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="362" y1="286" x2="432" y2="344" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <line x1="362" y1="286" x2="432" y2="360" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="362" cy="286" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="364" y1="360" x2="432" y2="404" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <line x1="364" y1="360" x2="432" y2="420" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="364" cy="360" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="364" y1="440" x2="432" y2="496" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <line x1="364" y1="440" x2="432" y2="512" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="364" cy="440" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="137" y1="462" x2="432" y2="572" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <line x1="137" y1="462" x2="432" y2="588" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="137" cy="462" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
           </svg>
           <div style={{ position: 'absolute', left: 440, top: 52, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -108,25 +108,25 @@ UIKIT.cards.F13 = () => (
           </div>
           <div style={{ position: 'absolute', left: 440, top: 216, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>icon</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>бокс 40 r8 · глиф 24 · деструктив: accent-bg-pink + accent-pink</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>бокс 40 r8 · глиф 24 · деструктив: accent-bg-pink + accent-pink · нейтральный: surface2 + fg</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 276, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 292, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>title</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>title 16/24 · вопрос с глаголом · до 2 строк, не обрезается</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 336, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 352, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>body</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>body 14/20 · muted-fg · последствие, никогда не «Вы уверены?»</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 396, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 412, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>scope</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>необязательно · имя fg в одну строку, ниже модель muted-fg до 2 строк · иконка 16 · bg, ring border, радиус 12, padding 12</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 488, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 504, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>actions</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>две F1 равной ширины, gap 12 · «Отмена» слева, глагол справа (danger)</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>две F1 равной ширины, gap 12 · «Отмена» слева, глагол справа (danger; у нейтрального — primary)</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 564, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 580, width: 264, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>focus</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>на «Отмена»: Enter нажимает Отмену · Tab и стрелки заперты в диалоге</span>
           </div>
@@ -138,7 +138,9 @@ UIKIT.cards.F13 = () => (
           <div style={{ display: 'grid', gridTemplateColumns: '80px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>when</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Только деструктивное: необратимое действие или потеря сделанной работы. Всё остальное — sheet (F6) или drawer (F12).</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всё остальное — sheet (F6) или drawer (F12).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>title</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -157,7 +159,7 @@ UIKIT.cards.F13 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>actions</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС. Без третьей кнопки и без ×.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС; глагол danger, у нейтрального — primary. Без третьей кнопки и без ×.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>dismiss</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -395,6 +397,30 @@ UIKIT.cards.F13 = () => (
     </div>
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Нейтральное подтверждение · Cross-platform NM35, смена облика</span>
+        <div style={{ position: 'relative', width: 406, height: 360, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ position: 'absolute', inset: 0, background: 'var(--overlay)' }} />
+          <div style={{ position: 'relative' }}>
+            <div style={{ width: 358, borderRadius: 16, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, textAlign: 'left' }}>
+              <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <glitch-icon name="visibility_off" size="24" style={{ color: 'var(--fg)' }} />
+              </div>
+              <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Switch to Fast Weather?</span>
+              <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>The app closes. The VPN stays on.</span>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2 }}>
+                  <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
+                </div>
+                <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--bg)', boxShadow: '3px 3px 0 0 var(--accent-green),0 -3px 0 0 var(--accent-blue),-3px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Switch</div>
+              </div>
+            </div>
+          </div>
+          <span style={{ position: 'absolute', left: 16, top: 16, font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>1 : 1 · 358</span>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Заголовок — перенос и бюджет символов</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>Заголовок переносится, до 2 строк, и никогда не обрезается. Бюджет = ширина заголовка ÷ средняя ширина знака Tektur 400 16, вниз до кратного 4. Средняя — замер пяти русских и пяти английских заголовков с пробелами: общая ширина ÷ число знаков, 9.26 px у кириллицы против 8.10 у латиницы, поэтому счёт по кириллице. Локализованные заголовки подбираются под бюджет — перефразируем строку, кегль не уменьшаем.</span>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -426,7 +452,7 @@ UIKIT.cards.F13 = () => (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Виды</span>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 224 }}>
             <div style={{ position: 'relative', width: 220, height: 300, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--border)' }}>
               <div style={{ height: 32, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
                 <div style={{ width: 56, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
@@ -464,7 +490,7 @@ UIKIT.cards.F13 = () => (
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Деструктивный</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Extension New E2 · выход</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 224 }}>
             <div style={{ position: 'relative', width: 220, height: 300, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--border)' }}>
               <div style={{ height: 32, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
                 <div style={{ width: 56, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
@@ -510,7 +536,7 @@ UIKIT.cards.F13 = () => (
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Деструктивный + scope</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Extension New E3b · удаление устройства</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 224 }}>
             <div style={{ position: 'relative', width: 220, height: 300, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--border)' }}>
               <div style={{ height: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 12px' }}>
                 <div style={{ width: 20, height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
@@ -572,7 +598,45 @@ UIKIT.cards.F13 = () => (
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Выход после полезной работы</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform AS7 (drawer), AM7 (шторка) · «Stop adding?»</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 240 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 224 }}>
+            <div style={{ position: 'relative', width: 220, height: 300, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--border)' }}>
+              <div style={{ height: 32, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
+                <div style={{ width: 56, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                <div style={{ width: 12, height: 12, borderRadius: 999, background: 'var(--accent-bg-green)' }} />
+              </div>
+              <div style={{ position: 'absolute', left: 8, right: 8, top: 40, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ height: 32, borderRadius: 8, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
+                <div style={{ height: 32, borderRadius: 8, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
+                <div style={{ height: 32, borderRadius: 8, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
+              </div>
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: 8, display: 'flex', justifyContent: 'center' }}>
+                <div style={{ height: 32, width: 152, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
+              </div>
+              <div style={{ position: 'absolute', inset: 0, background: 'var(--overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: 196, borderRadius: 12, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div style={{ width: 24, height: 24, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
+                  </div>
+                  <div style={{ width: '62%', height: 8, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <div style={{ width: '100%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                    <div style={{ width: '70%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                      <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
+                    </div>
+                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--bg)', boxShadow: '2px 2px 0 0 var(--accent-green),0 -2px 0 0 var(--accent-blue),-2px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                      <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Нейтральное подтверждение</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform NM35 · смена облика · иконка без цвета, глагол primary</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 224 }}>
             <div style={{ position: 'relative', width: 220, height: 300, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', boxShadow: '0 0 0 1px var(--border)' }}>
               <div style={{ height: 32, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 8px' }}>
                 <div style={{ width: 56, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />

@@ -725,9 +725,9 @@ and run `apply.py`, never the card's file.
 
 - `ring` :5 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 186 more (22 cards, 176 frames)
 - `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 189 more (24 cards, 177 frames)
-- `aberration` :38 — UI-kit F1 — buttons. — used by K3, K16, K21, K26, K28, AS0, AS1, AS2, AS3, AS4, AS5, AS13 and 84 more (5 cards, 91 frames)
+- `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K16, K21, K26, K28, AS0, AS1, AS2, AS3, AS4, AS5 and 86 more (6 cards, 92 frames)
 - `ButtonBox` :77 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K23, K24, K25, K26 and 164 more (14 cards, 162 frames)
-- `BtnPrimary` :111 — UI-kit F1 — btn-primary. — used by K3, K16, K21, K26, K28, AS0, AS1, AS2, AS3, AS4, AS5, AS13 and 84 more (5 cards, 91 frames)
+- `BtnPrimary` :111 — UI-kit F1 — btn-primary. — used by K3, K14, K16, K21, K26, K28, AS0, AS1, AS2, AS3, AS4, AS5 and 86 more (6 cards, 92 frames)
 - `BtnSecondary` :118 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K23, K24, K25, K26, K28 and 160 more (13 cards, 159 frames)
 - `BtnSecondaryIcon` :125 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 20 more (1 cards, 31 frames)
 - `BtnDanger` :141 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 17 more (3 cards, 26 frames)
@@ -777,13 +777,13 @@ and run `apply.py`, never the card's file.
 - `DrawerBody` :1468 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
 - `RightDrawer` :1497 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
 - `DialogScope` :1536 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `Dialog` :1571 — UI-kit F13 — dialog. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `ToastTimer` :1636 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `Toast` :1644 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `ToastStack` :1675 — used by no card or frame
-- `InboxText` :1721 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :1735 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `SummaryRow` :1773 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
+- `Dialog` :1578 — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
+- `ToastTimer` :1644 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `Toast` :1652 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `ToastStack` :1683 — used by no card or frame
+- `InboxText` :1729 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :1743 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `SummaryRow` :1781 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
 
 ## Flow texts
 

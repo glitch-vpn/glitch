@@ -161,8 +161,13 @@ def scaled(html, width, height, scale, left, top):
             f'<div style="width:{width}px;height:{height}px;transform:scale({scale});transform-origin:0 0;">{html}</div></div>')
 
 
-def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width='100%', scope=None, focus=True, button_height=40):
-    """button_height: the phone's and the popup's default; DESK_CONTROL on the desktop."""
+# The icon box by the dialog's tone: destructive accent-pink on accent-bg-pink; neutral fg on surface2, no hue.
+DIALOG_ICON = {'destructive': ('var(--accent-bg-pink)', 'var(--accent-pink)'), 'neutral': ('var(--surface2)', 'var(--fg)')}
+
+
+def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width='100%', scope=None, focus=True, button_height=40, tone='destructive'):
+    """button_height: the phone's and the popup's default; DESK_CONTROL on the desktop. tone: destructive
+    (the danger verb) or neutral (the primary verb, an icon with no hue)."""
     scope_html = ''
     if scope:
         s_icon, s_name, s_meta = scope
@@ -175,10 +180,11 @@ def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width=
     if focus:
         cancel_btn = f'<div style="border-radius:8px;outline:2px solid var(--accent-blue);outline-offset:2px;">{cancel_btn}</div>'
     verb_btn = danger(verb, height=button_height) if verb_kind == 'danger' else primary(verb, height=button_height)
+    plate, ink = DIALOG_ICON[tone]
     return (f'<div style="width:{width};border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:24px;'
             f'display:flex;flex-direction:column;gap:16px;text-align:left;">'
-            f'<div style="width:40px;height:40px;border-radius:8px;background:var(--accent-bg-pink);display:flex;align-items:center;justify-content:center;">'
-            f'{glyph(icon_name, 24, "var(--accent-pink)")}</div>'
+            f'<div style="width:40px;height:40px;border-radius:8px;background:{plate};display:flex;align-items:center;justify-content:center;">'
+            f'{glyph(icon_name, 24, ink)}</div>'
             f'<span style="font:400 16px/24px {TEK};color:var(--fg);">{title}</span>'
             f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);">{text}</span>{scope_html}'
             f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">{cancel_btn}{verb_btn}</div></div>')

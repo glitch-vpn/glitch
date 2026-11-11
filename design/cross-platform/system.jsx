@@ -1566,9 +1566,17 @@ function DialogScope({ scope }) {
 // side elsewhere, and its height is its content's. On desktop the box is the window under its top
 // bar: the bar stays outside the scrim with its app buttons disabled (WinHeader `blocked`), and the
 // dialog opens the desktop scope of the page's tokens.
-// The icon sits on accent-bg-pink in accent-pink and the verb is the danger button. scope: the
-// affected object, as { icon, name, detail } or a name alone.
-function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, desktop = false }) {
+// tone destructive: the icon sits on accent-bg-pink in accent-pink and the verb is the danger button;
+// neutral, a confirmation of a step that destroys nothing but has a consequence to accept first (the
+// disguise closes the app): the icon in fg on surface2, with no hue, and the verb the primary button.
+// scope: the affected object, as { icon, name, detail } or a name alone.
+const DIALOG_TONE = {
+  destructive: { plate: 'var(--accent-bg-pink)', ink: 'var(--accent-pink)', Verb: BtnDanger },
+  neutral: { plate: 'var(--surface2)', ink: 'var(--fg)', Verb: BtnPrimary },
+};
+
+function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', desktop = false }) {
+  const look = DIALOG_TONE[tone];
   return (
     <div
       data-platform={desktop ? 'desktop' : undefined}
@@ -1600,8 +1608,8 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, desktop = f
         }}
       >
         {icon && (
-          <div style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--accent-bg-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={icon} size={24} color="var(--accent-pink)" />
+          <div style={{ width: 40, height: 40, borderRadius: 8, background: look.plate, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={icon} size={24} color={look.ink} />
           </div>
         )}
         <span style={CONTAINER_TITLE}>{title}</span>
@@ -1609,7 +1617,7 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, desktop = f
         {scope && <DialogScope scope={scope} />}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <BtnSecondary label={cancel} block />
-          <BtnDanger label={verb} block />
+          <look.Verb label={verb} block />
         </div>
       </div>
     </div>
