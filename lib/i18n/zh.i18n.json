@@ -194,7 +194,7 @@
       "inProvider": "在 $provider 中搜索"
     },
     "auto": {
-      "title": "Auto",
+      "title": "自动",
       "chip": "自动",
       "strategyAllProviders": "所有提供商：$strategy",
       "strategyInProvider": "$provider：$strategy",
@@ -472,7 +472,7 @@
         "choose": "选择",
         "addServer": "添加服务器",
         "exitNote": "流量从最后一个服务器流出",
-        "group": "$provider Auto",
+        "group": "$provider 自动",
         "missing": {
           "server": "未找到服务器，流量已拦截",
           "chain": "未找到代理链中的服务器，流量已拦截"
@@ -580,7 +580,7 @@
     },
     "engine": {
       "title": "引擎",
-      "auto": "AUTO",
+      "auto": "自动",
       "unavailable": "此版本未包含"
     },
     "mimic": {
@@ -596,7 +596,7 @@
       "direct": "直连",
       "proxy": "通过我的代理",
       "server": "通过服务器",
-      "providerReset": "更新现在通过 $provider Auto 进行",
+      "providerReset": "更新现在通过 $provider 自动选择",
       "ownReset": "更新现在直连",
       "proxyInvalid": "不是代理地址"
     },

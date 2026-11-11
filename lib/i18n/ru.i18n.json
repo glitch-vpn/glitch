@@ -198,7 +198,7 @@
       "inProvider": "Поиск: $provider"
     },
     "auto": {
-      "title": "Auto",
+      "title": "Авто",
       "chip": "Автоматически",
       "strategyAllProviders": "$strategy по всем провайдерам",
       "strategyInProvider": "$strategy: $provider",
@@ -488,7 +488,7 @@
         "choose": "Выбрать",
         "addServer": "Добавить сервер",
         "exitNote": "Трафик выходит через последний сервер",
-        "group": "$provider Auto",
+        "group": "Авто: $provider",
         "missing": {
           "server": "Сервер не найден, трафик заблокирован",
           "chain": "Сервер цепочки не найден, трафик заблокирован"
@@ -604,7 +604,7 @@
     },
     "engine": {
       "title": "Движок",
-      "auto": "AUTO",
+      "auto": "АВТО",
       "unavailable": "Нет в этой сборке"
     },
     "mimic": {
@@ -620,7 +620,7 @@
       "direct": "Напрямую",
       "proxy": "Через свой прокси",
       "server": "Через сервер",
-      "providerReset": "Обновления теперь идут через $provider Auto",
+      "providerReset": "Обновления теперь идут через Авто: $provider",
       "ownReset": "Теперь обновления идут напрямую",
       "proxyInvalid": "Это не адрес прокси"
     },

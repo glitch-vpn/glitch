@@ -723,7 +723,7 @@ class _Translations$serverSelection$auto$zh extends Translations$serverSelection
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Auto';
+	@override String get title => '自动';
 	@override String get chip => '自动';
 	@override String strategyAllProviders({required Object strategy}) => '所有提供商：${strategy}';
 	@override String strategyInProvider({required Object provider, required Object strategy}) => '${provider}：${strategy}';
@@ -983,7 +983,7 @@ class _Translations$settings$engine$zh extends Translations$settings$engine$en {
 
 	// Translations
 	@override String get title => '引擎';
-	@override String get auto => 'AUTO';
+	@override String get auto => '自动';
 	@override String get unavailable => '此版本未包含';
 }
 
@@ -1013,7 +1013,7 @@ class _Translations$settings$updates$zh extends Translations$settings$updates$en
 	@override String get direct => '直连';
 	@override String get proxy => '通过我的代理';
 	@override String get server => '通过服务器';
-	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} Auto 进行';
+	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} 自动选择';
 	@override String get ownReset => '更新现在直连';
 	@override String get proxyInvalid => '不是代理地址';
 }
@@ -1425,7 +1425,7 @@ class _Translations$settings$routing$route$zh extends Translations$settings$rout
 	@override String get choose => '选择';
 	@override String get addServer => '添加服务器';
 	@override String get exitNote => '流量从最后一个服务器流出';
-	@override String group({required Object provider}) => '${provider} Auto';
+	@override String group({required Object provider}) => '${provider} 自动';
 	@override late final _Translations$settings$routing$route$missing$zh missing = _Translations$settings$routing$route$missing$zh._(_root);
 }
 
@@ -1716,7 +1716,7 @@ extension on TranslationsZh {
 			'serverSelection.chooseProvider' => '选择提供商',
 			'serverSelection.search.all' => '按名称、协议或国家搜索',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
-			'serverSelection.auto.title' => 'Auto',
+			'serverSelection.auto.title' => '自动',
 			'serverSelection.auto.chip' => '自动',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '所有提供商：${strategy}',
 			'serverSelection.auto.strategyInProvider' => ({required Object provider, required Object strategy}) => '${provider}：${strategy}',
@@ -1909,7 +1909,7 @@ extension on TranslationsZh {
 			'settings.routing.route.choose' => '选择',
 			'settings.routing.route.addServer' => '添加服务器',
 			'settings.routing.route.exitNote' => '流量从最后一个服务器流出',
-			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
 			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
 			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
 			'settings.routing.entryKind.site' => '网站',
@@ -1980,7 +1980,7 @@ extension on TranslationsZh {
 			'settings.mode.standard' => '标准',
 			'settings.mode.advanced' => '高级',
 			'settings.engine.title' => '引擎',
-			'settings.engine.auto' => 'AUTO',
+			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',
 			'settings.mimic.title' => '伪装成其他应用',
 			'settings.mimic.description' => '更改应用名称和图标',
@@ -1992,7 +1992,7 @@ extension on TranslationsZh {
 			'settings.updates.direct' => '直连',
 			'settings.updates.proxy' => '通过我的代理',
 			'settings.updates.server' => '通过服务器',
-			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} Auto 进行',
+			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} 自动选择',
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.updates.proxyInvalid' => '不是代理地址',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',

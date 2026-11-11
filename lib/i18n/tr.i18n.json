@@ -194,7 +194,7 @@
       "inProvider": "$provider içinde ara"
     },
     "auto": {
-      "title": "Auto",
+      "title": "Otomatik",
       "chip": "Otomatik",
       "strategyAllProviders": "$strategy, tüm sağlayıcılarda",
       "strategyInProvider": "$strategy, $provider içinde",
@@ -472,7 +472,7 @@
         "choose": "Seç",
         "addServer": "Sunucu ekle",
         "exitNote": "Trafik son sunucudan çıkar",
-        "group": "$provider Auto",
+        "group": "$provider Otomatik",
         "missing": {
           "server": "Sunucu bulunamadı, trafik engellendi",
           "chain": "Zincirdeki sunucu bulunamadı, trafik engellendi"
@@ -580,7 +580,7 @@
     },
     "engine": {
       "title": "Motor",
-      "auto": "AUTO",
+      "auto": "OTOMATİK",
       "unavailable": "Bu derlemede yok"
     },
     "mimic": {
@@ -596,7 +596,7 @@
       "direct": "Doğrudan",
       "proxy": "Kendi proxy'm üzerinden",
       "server": "Bir sunucu üzerinden",
-      "providerReset": "Güncellemeler artık $provider Auto üzerinden gidiyor",
+      "providerReset": "Güncellemeler artık $provider Otomatik üzerinden gidiyor",
       "ownReset": "Güncellemeler artık doğrudan gidiyor",
       "proxyInvalid": "Proxy adresi değil"
     },

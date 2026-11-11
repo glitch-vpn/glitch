@@ -723,7 +723,7 @@ class _Translations$serverSelection$auto$tr extends Translations$serverSelection
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Auto';
+	@override String get title => 'Otomatik';
 	@override String get chip => 'Otomatik';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde';
@@ -983,7 +983,7 @@ class _Translations$settings$engine$tr extends Translations$settings$engine$en {
 
 	// Translations
 	@override String get title => 'Motor';
-	@override String get auto => 'AUTO';
+	@override String get auto => 'OTOMATİK';
 	@override String get unavailable => 'Bu derlemede yok';
 }
 
@@ -1013,7 +1013,7 @@ class _Translations$settings$updates$tr extends Translations$settings$updates$en
 	@override String get direct => 'Doğrudan';
 	@override String get proxy => 'Kendi proxy\'m üzerinden';
 	@override String get server => 'Bir sunucu üzerinden';
-	@override String providerReset({required Object provider}) => 'Güncellemeler artık ${provider} Auto üzerinden gidiyor';
+	@override String providerReset({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor';
 	@override String get ownReset => 'Güncellemeler artık doğrudan gidiyor';
 	@override String get proxyInvalid => 'Proxy adresi değil';
 }
@@ -1425,7 +1425,7 @@ class _Translations$settings$routing$route$tr extends Translations$settings$rout
 	@override String get choose => 'Seç';
 	@override String get addServer => 'Sunucu ekle';
 	@override String get exitNote => 'Trafik son sunucudan çıkar';
-	@override String group({required Object provider}) => '${provider} Auto';
+	@override String group({required Object provider}) => '${provider} Otomatik';
 	@override late final _Translations$settings$routing$route$missing$tr missing = _Translations$settings$routing$route$missing$tr._(_root);
 }
 
@@ -1716,7 +1716,7 @@ extension on TranslationsTr {
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
 			'serverSelection.search.all' => 'Ad, protokol veya ülkeye göre ara',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
-			'serverSelection.auto.title' => 'Auto',
+			'serverSelection.auto.title' => 'Otomatik',
 			'serverSelection.auto.chip' => 'Otomatik',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde',
@@ -1909,7 +1909,7 @@ extension on TranslationsTr {
 			'settings.routing.route.choose' => 'Seç',
 			'settings.routing.route.addServer' => 'Sunucu ekle',
 			'settings.routing.route.exitNote' => 'Trafik son sunucudan çıkar',
-			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
 			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
 			'settings.routing.route.missing.chain' => 'Zincirdeki sunucu bulunamadı, trafik engellendi',
 			'settings.routing.entryKind.site' => 'Site',
@@ -1980,7 +1980,7 @@ extension on TranslationsTr {
 			'settings.mode.standard' => 'Standart',
 			'settings.mode.advanced' => 'Gelişmiş',
 			'settings.engine.title' => 'Motor',
-			'settings.engine.auto' => 'AUTO',
+			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
 			'settings.mimic.title' => 'Uygulama olarak gizle',
 			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
@@ -1992,7 +1992,7 @@ extension on TranslationsTr {
 			'settings.updates.direct' => 'Doğrudan',
 			'settings.updates.proxy' => 'Kendi proxy\'m üzerinden',
 			'settings.updates.server' => 'Bir sunucu üzerinden',
-			'settings.updates.providerReset' => ({required Object provider}) => 'Güncellemeler artık ${provider} Auto üzerinden gidiyor',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor',
 			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
 			'settings.updates.proxyInvalid' => 'Proxy adresi değil',
 			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',

@@ -735,7 +735,7 @@ class _Translations$serverSelection$auto$ru extends Translations$serverSelection
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Auto';
+	@override String get title => 'Авто';
 	@override String get chip => 'Автоматически';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy} по всем провайдерам';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}: ${provider}';
@@ -1007,7 +1007,7 @@ class _Translations$settings$engine$ru extends Translations$settings$engine$en {
 
 	// Translations
 	@override String get title => 'Движок';
-	@override String get auto => 'AUTO';
+	@override String get auto => 'АВТО';
 	@override String get unavailable => 'Нет в этой сборке';
 }
 
@@ -1037,7 +1037,7 @@ class _Translations$settings$updates$ru extends Translations$settings$updates$en
 	@override String get direct => 'Напрямую';
 	@override String get proxy => 'Через свой прокси';
 	@override String get server => 'Через сервер';
-	@override String providerReset({required Object provider}) => 'Обновления теперь идут через ${provider} Auto';
+	@override String providerReset({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}';
 	@override String get ownReset => 'Теперь обновления идут напрямую';
 	@override String get proxyInvalid => 'Это не адрес прокси';
 }
@@ -1457,7 +1457,7 @@ class _Translations$settings$routing$route$ru extends Translations$settings$rout
 	@override String get choose => 'Выбрать';
 	@override String get addServer => 'Добавить сервер';
 	@override String get exitNote => 'Трафик выходит через последний сервер';
-	@override String group({required Object provider}) => '${provider} Auto';
+	@override String group({required Object provider}) => 'Авто: ${provider}';
 	@override late final _Translations$settings$routing$route$missing$ru missing = _Translations$settings$routing$route$missing$ru._(_root);
 }
 
@@ -1748,7 +1748,7 @@ extension on TranslationsRu {
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
 			'serverSelection.search.all' => 'Поиск по имени, протоколу или стране',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск: ${provider}',
-			'serverSelection.auto.title' => 'Auto',
+			'serverSelection.auto.title' => 'Авто',
 			'serverSelection.auto.chip' => 'Автоматически',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} по всем провайдерам',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}: ${provider}',
@@ -1941,7 +1941,7 @@ extension on TranslationsRu {
 			'settings.routing.route.choose' => 'Выбрать',
 			'settings.routing.route.addServer' => 'Добавить сервер',
 			'settings.routing.route.exitNote' => 'Трафик выходит через последний сервер',
-			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
+			'settings.routing.route.group' => ({required Object provider}) => 'Авто: ${provider}',
 			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
 			'settings.routing.route.missing.chain' => 'Сервер цепочки не найден, трафик заблокирован',
 			'settings.routing.entryKind.site' => 'Сайт',
@@ -2012,7 +2012,7 @@ extension on TranslationsRu {
 			'settings.mode.standard' => 'Стандартный',
 			'settings.mode.advanced' => 'Расширенный',
 			'settings.engine.title' => 'Движок',
-			'settings.engine.auto' => 'AUTO',
+			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
 			'settings.mimic.title' => 'Маскировка под приложение',
 			'settings.mimic.description' => 'Меняет название и значок приложения',
@@ -2024,7 +2024,7 @@ extension on TranslationsRu {
 			'settings.updates.direct' => 'Напрямую',
 			'settings.updates.proxy' => 'Через свой прокси',
 			'settings.updates.server' => 'Через сервер',
-			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через ${provider} Auto',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}',
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
 			'settings.updates.proxyInvalid' => 'Это не адрес прокси',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
