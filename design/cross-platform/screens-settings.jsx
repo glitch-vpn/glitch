@@ -156,10 +156,10 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // Settings main. scrollTo 'connection': the page runs out before CONNECTION can reach the top, so it
 // scrolls to the end, where all of CONNECTION and ABOUT stand above the nav. sheet: the F6 sheet at
 // MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
-// updates: the route updates download by, the Advanced mode's last row of CONNECTION (K15).
-// `scrollTo` shows the page at its end (ABOUT); `section` instead starts it at that section. dialog: an F13
-// dialog over the page at MOBILE_OVERLAY_BOX.
-function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast, updates }) {
+// advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates and killSwitch: what
+// CONNECTION's rows read (K15). `scrollTo` shows the page at its end (ABOUT); `section` instead starts it
+// at that section. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX.
+function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast, advanced = false, updates, killSwitch }) {
   const toEnd = useScrollToEnd(Boolean(scrollTo));
   const toSection = useScrollToSection(section);
   const scroller = section ? toSection : toEnd;
@@ -171,10 +171,10 @@ function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast,
           <Sections>
             <span style={{ ...T.display, color: 'var(--fg)' }}>Settings</span>
             <Section title="Interface">
-              <InterfaceGroup mode={updates ? 'advanced' : 'standard'} />
+              <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} />
             </Section>
             <PhoneAnnouncementSwitches />
-            <PhoneConnection updates={updates} />
+            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} />
             <Section title="About">
               <SupportRow form="phone" />
             </Section>
@@ -432,7 +432,7 @@ Object.assign(XP.screens, {
 
   NM1: () => <MobileSettings />,
   NM2: () => <MobileSettings scrollTo="connection" />,
-  NM33: () => <MobileSettings section="Connection" updates="direct" />,
+  NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
   NM3: () => <PhoneRouting />,
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,
   NM5: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" step="app" apps={SHEET_APPS} />} />,
@@ -455,13 +455,13 @@ Object.assign(XP.screens, {
   NM30: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RuleSheet type="domain" value="twitch.tv" outcome="route" target={ROUTE_TARGETS.server} />} />,
   NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
   NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
-  NM28: () => <MobileSettings scrollTo="connection" updates="direct" sheet={<FingerprintSheet value="chrome" />} />,
-  NM17: () => <MobileSettings scrollTo="connection" updates="direct" sheet={<UpdatesSheet />} />,
-  NM18: () => <MobileSettings scrollTo="connection" updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,
-  NM19: () => <MobileSettings scrollTo="connection" updates="server" sheet={<UpdatesSheet route="server" />} />,
-  NM20: () => <MobileSettings scrollTo="connection" updates="server" sheet={<UpdatesSheet route="server" picker />} />,
-  NM21: () => <MobileSettings scrollTo="connection" updates="server" toast={<Toast tone="warning" title={UPDATES_RESET.provider} width={MOBILE_TOAST_WIDTH} />} />,
-  NM22: () => <MobileSettings scrollTo="connection" updates="direct" toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
+  NM28: () => <MobileSettings scrollTo="connection" advanced sheet={<FingerprintSheet value="chrome" />} />,
+  NM17: () => <MobileSettings scrollTo="connection" advanced sheet={<UpdatesSheet />} />,
+  NM18: () => <MobileSettings scrollTo="connection" advanced updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,
+  NM19: () => <MobileSettings scrollTo="connection" advanced updates="server" sheet={<UpdatesSheet route="server" />} />,
+  NM20: () => <MobileSettings scrollTo="connection" advanced updates="server" sheet={<UpdatesSheet route="server" picker />} />,
+  NM21: () => <MobileSettings scrollTo="connection" advanced updates="server" toast={<Toast tone="warning" title={UPDATES_RESET.provider} width={MOBILE_TOAST_WIDTH} />} />,
+  NM22: () => <MobileSettings scrollTo="connection" advanced toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
 });
 
 // The diagnostics flow (screens-support.jsx) opens its wizard over these.

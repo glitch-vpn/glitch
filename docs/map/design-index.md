@@ -51,13 +51,13 @@ and run `apply.py`, never the card's file.
 - **K12** `design/cross-platform/kit-servers.jsx:983` — Таблица серверов advanced — строки, группы, чип Automatic
 - **K13** `design/cross-platform/kit-settings-page.jsx:143` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:442` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
-- **K15** `design/cross-platform/kit-settings-connection.jsx:220` — Подключение — HWID, IPv6, UDP и TLS fingerprint на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне стратегии балансировщика и фоновые загрузки только по Wi-Fi
+- **K15** `design/cross-platform/kit-settings-connection.jsx:236` — Подключение — HWID, IPv6, UDP и TLS fingerprint на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, стратегии балансировщика и фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1591` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст; исход — сервер, группа, цепочка, выбор Route to
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
 - **K19** `design/cross-platform/kit-settings-dns.jsx:238` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
 - **K20** `design/cross-platform/kit-settings-about.jsx:73` — О приложении — версии, копирование и вход в диагностику Support
-- **K21** `design/cross-platform/kit-settings-phone.jsx:241` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
+- **K21** `design/cross-platform/kit-settings-phone.jsx:240` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
 - **K22** `design/cross-platform/kit-info.jsx:657` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
 - **K23** `design/cross-platform/kit-info.jsx:720` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии
 - **K24** `design/cross-platform/kit-info.jsx:783` — Routing Inspector — тулбар, таблица соединений, строка, исход в цвете выхода; на телефоне строка в две линии
@@ -385,8 +385,9 @@ and run `apply.py`, never the card's file.
 - `UpdatesChoices` :144 — The container's body: on the phone the line saying what downloads, then the three routes as K16 choice rows, the chosen one carrying its proxy or its server. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
 - `UpdatesSheet` :163 — The setting's F6 sheet, without × on the phone. — used by K15, NM17, NM18, NM19, NM20
 - `UpdatesDrawer` :179 — The setting's F12 drawer on the desktop; `picker` as the sheet's. — used by NP15, NP16, NP17
-- `WifiOnlyRow` :195 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
-- `ConnectionGroup` :204 — The phone's CONNECTION section: one F19 group. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `KillSwitchRow` :203 — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `WifiOnlyRow` :208 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `ConnectionGroup` :216 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
 
 ### `design/cross-platform/kit-settings-dns.jsx`
 
@@ -453,14 +454,14 @@ and run `apply.py`, never the card's file.
 
 - `NavRow` :14 — used by K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20 and 9 more (1 cards, 20 frames)
 - `NavGroup` :20 — ids: the rows of one block — routing under CONNECTION, logs and inspector on the Info screen. — used by K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20 and 9 more (1 cards, 20 frames)
-- `PhoneConnection` :33 — The phone's CONNECTION: its settings' group, then 24 under it the block of Routing — the section's link, which opens a screen of its own; a group's DNS is pa… — used by NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20, NM21 and 7 more (0 cards, 19 frames)
-- `PhoneRuleRow` :58 — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 7 more (1 cards, 18 frames)
-- `PhoneRulesBar` :104 — Above the phone's rows: at rest the F1 secondary «Add rule» across the column and under it the filter chips; with a selection, the count and «Cancel» (F1 sec… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 7 more (1 cards, 18 frames)
-- `RuleFormField` :136 — One labelled field of the rule's form: the label in row-title, 8 under it the control. — used by K21, NM24, NM25, NM26, NM30
-- `RuleForm` :149 — The rule's form, the F6 sheet's body: Type (wrapping F1 buttons, 40), Value (the F2 field in code with its message line, never cut) and Action (the rule-out-… — used by K21, NM24, NM25, NM26, NM30
-- `RuleSheet` :171 — «Add rule» and a tap on a rule open this F6 sheet, without ×. — used by K21, NM24, NM25, NM26, NM30
-- `PhoneRoutingAdvanced` :207 — Advanced Routing on the phone's Routing screen, the desktop's columns stacked: the settings that belong to no group (Catch All, FakeIp) as one F19 block; the… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 7 more (1 cards, 18 frames)
-- `phoneStage` :239 — used by K21
+- `PhoneConnection` :32 — The phone's CONNECTION: its settings' group, then 24 under it the block of Routing — the section's link, which opens a screen of its own; a group's DNS is pa… — used by NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20, NM21 and 7 more (0 cards, 19 frames)
+- `PhoneRuleRow` :57 — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 7 more (1 cards, 18 frames)
+- `PhoneRulesBar` :103 — Above the phone's rows: at rest the F1 secondary «Add rule» across the column and under it the filter chips; with a selection, the count and «Cancel» (F1 sec… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 7 more (1 cards, 18 frames)
+- `RuleFormField` :135 — One labelled field of the rule's form: the label in row-title, 8 under it the control. — used by K21, NM24, NM25, NM26, NM30
+- `RuleForm` :148 — The rule's form, the F6 sheet's body: Type (wrapping F1 buttons, 40), Value (the F2 field in code with its message line, never cut) and Action (the rule-out-… — used by K21, NM24, NM25, NM26, NM30
+- `RuleSheet` :170 — «Add rule» and a tap on a rule open this F6 sheet, without ×. — used by K21, NM24, NM25, NM26, NM30
+- `PhoneRoutingAdvanced` :206 — Advanced Routing on the phone's Routing screen, the desktop's columns stacked: the settings that belong to no group (Catch All, FakeIp) as one F19 block; the… — used by K21, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9 and 7 more (1 cards, 18 frames)
+- `phoneStage` :238 — used by K21
 
 ### `design/cross-platform/kit-settings-routing.jsx`
 

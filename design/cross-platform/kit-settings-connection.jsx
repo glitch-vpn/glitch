@@ -1,5 +1,5 @@
 // Cross-platform app — K15, connection: HWID, IPv6 and UDP on desktop, and the phone's CONNECTION group
-// with the balancer strategies.
+// with the kill switch and the balancer strategies.
 
 // ── K15: connection ──
 
@@ -191,26 +191,42 @@ function UpdatesDrawer({ route = 'direct', server, picker = false }) {
   );
 }
 
+// ── K15: the kill switch on the phone ──
+
+// Android holds traffic while the VPN is down only through its own «Always-on VPN» with «Block connections
+// without VPN», which the user alone can turn on. So the row is not a toggle: it reads the state off the
+// service (Android 10 and later report always-on and lockdown to it; with lockdown on the system keeps the
+// service running, so a stopped service means Off) and a tap opens the system's VPN settings, ↗. On
+// Android 9 and earlier the state cannot be read, and the row shows no value (`on` null). Strings are drafts.
+const KILL_SWITCH = { icon: 'block', label: 'Kill switch', description: 'Set in Android VPN settings' };
+
+function KillSwitchRow({ on = false, state }) {
+  return <SettingsGroupRow icon={KILL_SWITCH.icon} label={KILL_SWITCH.label} description={KILL_SWITCH.description} value={on == null ? null : on ? 'On' : 'Off'} trail="external" state={state} />;
+}
+
 // The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48.
 function WifiOnlyRow({ on = false }) {
   return <SettingsGroupRow icon={BACKGROUND_WIFI_ONLY.icon} label={BACKGROUND_WIFI_ONLY.label} control={<Toggle on={on} />} />;
 }
 
-// The phone's CONNECTION section: one F19 group. Advanced holds HWID, IPv6 and UDP, the TLS fingerprint and
-// the Xray and Mihomo balancer strategies (K14), which the phone, with no engine control, keeps here; then
-// the background-download switch, the one row of both depths; in Advanced, last, the row of how updates
-// download. `updates`: the route, or null in Standard, which shows the background-download switch alone.
-// What Advanced set stays in force in Standard: the rows are hidden, their values are not reset.
-function ConnectionGroup({ values = CONNECTION_DEFAULTS, wifiOnly = false, updates = null, fingerprint = FROM_SERVER }) {
-  const advanced = Boolean(updates);
+// The phone's CONNECTION section: one F19 group, its rows depending on the mode. The balancer strategies
+// (K14) stand here because the phone has no engine control. What Advanced set stays in force in Standard:
+// the rows are hidden, their values are not reset. `updates`: the route of the Advanced row of how updates
+// download; `killSwitch`: the state the kill switch row reads (KillSwitchRow).
+function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false }) {
   return (
     <SettingsGroup>
-      {advanced && Object.keys(CONNECTION_SETTINGS).map((id) => (
-        <ConnectionRow key={id} id={id} on={values[id]} />
-      ))}
-      {advanced && <FingerprintRow value={fingerprint} />}
-      {advanced && <BalancerStrategyRow engine="xray" />}
-      {advanced && <BalancerStrategyRow engine="mihomo" />}
+      <KillSwitchRow on={killSwitch} />
+      {advanced && (
+        <>
+          {Object.keys(CONNECTION_SETTINGS).map((id) => (
+            <ConnectionRow key={id} id={id} on={values[id]} />
+          ))}
+          <FingerprintRow value={fingerprint} />
+          <BalancerStrategyRow engine="xray" />
+          <BalancerStrategyRow engine="mihomo" />
+        </>
+      )}
       <WifiOnlyRow on={wifiOnly} />
       {advanced && <UpdatesRouteRow route={updates} />}
     </SettingsGroup>
@@ -264,11 +280,21 @@ XP.specs.K15 = () => (
         </div>
       </Specimen>
     </div>
-    <Specimen caption="CONNECTION · phone — одна группа F19: Standard — только фоновые загрузки; Advanced — HWID, IPv6, UDP, TLS fingerprint, стратегии, фоновые загрузки, Download updates (переход Routing — следующий блок, K21)">
+    <Specimen caption="Kill switch · телефон — Off / On / Android 9 и ниже, состояние не прочитать / под курсором; нажатие открывает системные настройки VPN ↗">
+      <Stage width={PHONE_COLUMN + 32} padding={16}>
+        <SettingsGroup>
+          <KillSwitchRow />
+          <KillSwitchRow on />
+          <KillSwitchRow on={null} />
+          <KillSwitchRow state="hover" />
+        </SettingsGroup>
+      </Stage>
+    </Specimen>
+    <Specimen caption="CONNECTION · phone — одна группа F19: Standard — Kill switch и фоновые загрузки; Advanced — Kill switch, HWID, IPv6, UDP, TLS fingerprint, стратегии, фоновые загрузки, Download updates (переход Routing — следующий блок, K21)">
       <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup /></Section></div>
-          <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup updates="direct" /></Section></div>
+          <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup advanced killSwitch /></Section></div>
         </div>
       </Stage>
     </Specimen>
@@ -330,11 +356,12 @@ XP.specs.K15 = () => (
         {
           t: 'Телефон',
           items: [
-            'Секция CONNECTION — один блок, группа настроек F19. В Standard в нём одна строка — Background downloads on Wi-Fi only. В Advanced: Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; под ними TLS fingerprint; затем Xray balancer и Mihomo balancer (K14), строки 48 со значением и ⌄; за ними Background downloads on Wi-Fi only и последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
+            'Секция CONNECTION — один блок, группа настроек F19. В Standard в нём две строки — Kill switch и Background downloads on Wi-Fi only. В Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; под ними TLS fingerprint; затем Xray balancer и Mihomo balancer (K14), строки 48 со значением и ⌄; за ними Background downloads on Wi-Fi only и последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
             'HWID, IPv6, UDP и стратегии балансировщика — настройки Advanced (B-0368), на телефоне и на desktop. Что задано в Advanced, остаётся в силе в Standard: строки скрыты, значения не сбрасываются; стратегия, выбранная в Advanced, решает, как выбирает Auto и в Standard. Standard о скрытой включённой настройке ничего не пишет — ни строки, ни метки, как simple на desktop не пишет о вкладке Connection.',
             'Телефон: после стратегий балансировщика строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети; включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates, второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в любой сети.',
             'Телефон, только Advanced: под Disable UDP строка 48 «TLS fingerprint» (иконка shield_lock), справа значение и › 12; нажатие поднимает шторку F6 без × «TLS fingerprint», как Language: «From the server» и имена пунктами F18 48, текущий с check accent-green; выбор применяется и закрывает шторку. Движка на телефоне не выбрать — список как при Engine Auto. В Standard строки нет.',
-            'Иконки: person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system.jsx; переключение — по всей строке, у неё hover и pressed F19.',
+            'Kill switch (B-0379, ЧЕРНОВИК) — первая строка CONNECTION в обеих глубинах: иконка block, подпись «Kill switch», описание «Set in Android VPN settings», справа состояние body muted-fg — «On» или «Off» — и ↗ 12 (arrow_outward): строка уводит из приложения. Тоглера нет: держать трафик без VPN Android умеет только своим «Постоянным VPN» с «Блокировать соединения без VPN», и включает их сам пользователь; приложение этого сделать не может. Нажатие на всю строку открывает системные настройки VPN (Settings.ACTION_VPN_SETTINGS). Состояние — то, что сервис узнаёт у системы (Android 10 и выше: постоянный VPN и блокировка): «On» — включены оба, иначе «Off»; при блокировке система сама держит сервис запущенным, поэтому остановленный сервис значит «Off». На Android 9 и ниже состояние не прочитать — значения нет, строка только с описанием и ↗. Вернувшись из системных настроек, строка показывает новое состояние.',
+            'Иконки: block, person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system.jsx; переключение — по всей строке, у неё hover и pressed F19.',
           ],
         },
         {
@@ -366,6 +393,7 @@ Object.assign(window, {
   ConnectionRow,
   ConnectionGroup,
   WifiOnlyRow,
+  KillSwitchRow,
   UPDATES_SERVERS,
   UPDATES_RESET,
   UpdatesRouteRow,
