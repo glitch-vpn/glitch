@@ -147,6 +147,7 @@ class GeoSettingsController extends _$GeoSettingsController {
     final subscription = pipeline.watchTransfer(url).listen((transfer) {
       if (transfer == null) {
         _transfers.remove(kind);
+        if (known.isCompleted) unawaited(_readSource(kind, url));
       } else {
         _transfers[kind] = transfer;
       }
@@ -157,6 +158,37 @@ class GeoSettingsController extends _$GeoSettingsController {
       }
     });
     return known.future.then((_) => subscription);
+  }
+
+  /// Reads [kind]'s source again once a transfer of [url] ends, so a download
+  /// another caller ran shows its new date and size. The refusal and the failure
+  /// stay as the card holds them: only [refresh] knows its own outcome.
+  Future<void> _readSource(GeoTagKind kind, String url) async {
+    if (!ref.mounted) return;
+    final source = await ref.read(geoRepositoryProvider).sourceByUrl(url);
+    if (!ref.mounted) return;
+    final current = state.value;
+    if (current == null) return;
+    final card = _card(current, kind);
+    if (card.url != url) return;
+    state = AsyncData(
+      _replace(
+        current,
+        kind,
+        _withDownload(
+          GeoSourceView(
+            builtIn: card.builtIn,
+            url: card.url,
+            fetchedAt: source?.heldAt,
+            bytes: source?.upstreamBytes,
+            refusedTooLarge: source?.refusedTooLarge ?? false,
+            download: null,
+            failure: card.failure,
+          ),
+          kind,
+        ),
+      ),
+    );
   }
 
   void _showDownload(GeoTagKind kind) {

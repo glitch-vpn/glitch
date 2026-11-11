@@ -407,6 +407,28 @@ void main() {
       expect(container.read(args).value!.geoip.download, isNull);
     });
 
+    test('reads the source again when it ends, for its new date and '
+        'size', () async {
+      final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
+      final container = makeContainer(
+        db,
+        overrides: [geoPipelineProvider.overrideWithValue(pipeline)],
+      );
+      container.listen(args, (_, _) {});
+      final before = await container.read(args.future);
+      expect(before.geoip.fetchedAt, isNull);
+
+      await pipeline.publishAndSettle(geoipUrl, const GeoTransfer(received: 0));
+      final landed = DateTime.utc(2026, 8, 3, 9, 30);
+      await recordFetch(geoipUrl, landed);
+      await pipeline.publishAndSettle(geoipUrl, null);
+
+      final card = container.read(args).value!.geoip;
+      expect(card.download, isNull);
+      expect(card.fetchedAt!.isAtSameMomentAs(landed), isTrue);
+      expect(card.bytes, 1);
+    });
+
     test('is on the card that opens while it runs', () async {
       final pipeline = _FakePipeline(const Ok(GeoNotModified(1)));
       pipeline.publish(geositeUrl, const GeoTransfer(received: 7));
