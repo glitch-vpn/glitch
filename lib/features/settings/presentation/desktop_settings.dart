@@ -161,7 +161,17 @@ class _GeneralTab extends ConsumerWidget {
         DesktopSettingRow(
           icon: icons.mode,
           label: labels.mode.title,
-          control: ModeControl(advanced: preferences.desktopAdvanced),
+          controlAlignment: Alignment.centerRight,
+          control: ChoiceValue(
+            value: modeName(translations, preferences.desktopAdvanced),
+            glyph: icons.expand,
+          ),
+          onTap:
+              () => showModePanel(
+                context,
+                ref,
+                advanced: preferences.desktopAdvanced,
+              ),
         ),
         if (advanced) ...[
           DesktopSettingRow(

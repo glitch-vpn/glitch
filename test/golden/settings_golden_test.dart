@@ -195,6 +195,18 @@ void main() {
         );
       });
 
+      // NM34, NS9 and NP24: the Mode choice in its container.
+      testWidgets('settings mode ${shell.key} ${variant.key}', (tester) async {
+        await pumpSettings(tester, shell.value, variant.value);
+
+        await tap(tester, _labels.settings.mode.title);
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/settings_mode_$suffix.png'),
+        );
+      });
+
       if (shell.value == ShellMode.mobile) {
         // NM33: Advanced adds its rows to CONNECTION; the frame is cut at its end.
         testWidgets('settings advanced ${shell.key} ${variant.key}', (

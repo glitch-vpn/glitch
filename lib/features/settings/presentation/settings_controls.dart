@@ -26,50 +26,75 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import 'standard_routing_rows.dart';
 
-/// K14's Mode: Standard or Advanced. The desktop shell follows it; the phone's
-/// Routing and DNS take their depth from it. Standard is always Auto, so
-/// leaving Advanced puts a pinned engine back to Auto.
-class ModeControl extends ConsumerWidget {
-  const ModeControl({required this.advanced, this.plate = false, super.key});
-
-  final bool advanced;
-
-  /// A `surface2` plate with no ring, for a row of an F19 group.
-  final bool plate;
-
-  static const _itemWidth = 104.0;
-
-  Future<void> _select(
-    BuildContext context,
-    WidgetRef ref,
-    bool advanced,
-  ) async {
-    final report = repositoryFailureReporter(context);
-    final repository = ref.read(settingsRepositoryProvider);
-    final written = await repository.setDesktopAdvanced(advanced);
-    if (advanced || written is Err) {
-      report(written);
-      return;
-    }
-    report(await repository.setEngineMode(EngineMode.auto));
+/// K14's Mode: Standard or Advanced, written by a pick in [showModePanel]. The
+/// desktop shell follows it; the phone's Routing, DNS and CONNECTION rows take
+/// their depth from it. Standard is always Auto, so leaving Advanced puts a
+/// pinned engine back to Auto.
+Future<void> chooseMode(
+  BuildContext context,
+  WidgetRef ref,
+  bool advanced,
+) async {
+  final report = repositoryFailureReporter(context);
+  final repository = ref.read(settingsRepositoryProvider);
+  final written = await repository.setDesktopAdvanced(advanced);
+  if (advanced || written is Err) {
+    report(written);
+    return;
   }
+  report(await repository.setEngineMode(EngineMode.auto));
+}
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final labels = context.t.settings.mode;
+String modeName(Translations translations, bool advanced) =>
+    advanced
+        ? translations.settings.mode.advanced
+        : translations.settings.mode.standard;
 
-    return GlitchSegmented<bool>(
-      options: [
-        GlitchSegment(value: false, label: labels.standard),
-        GlitchSegment(value: true, label: labels.advanced),
-      ],
-      selected: advanced,
-      itemWidth: _itemWidth,
-      plate: plate,
-      onSelected: (value) => _select(context, ref, value),
-    );
-  }
+/// NM34, NS9 and NP24: the two modes as choice rows with what each shows, in a
+/// sheet on the phone and a drawer on the desktop. A pick applies the mode and
+/// closes; the current one only closes.
+Future<void> showModePanel(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool advanced,
+}) {
+  return showGlitchPanel<void>(
+    context,
+    mode: context.shellMode,
+    builder: (panel) {
+      final labels = panel.t.settings.mode;
+      final desktop = panel.shellMode.isDesktop;
+
+      Widget choice(bool value) => StandardChoiceRow(
+        label: modeName(panel.t, value),
+        description: switch ((desktop, value)) {
+          (false, false) => labels.description.phoneStandard,
+          (false, true) => labels.description.phoneAdvanced,
+          (true, false) => labels.description.desktopStandard,
+          (true, true) => labels.description.desktopAdvanced,
+        },
+        selected: value == advanced,
+        onTap: () async {
+          closeGlitchPanel(panel);
+          if (value == advanced) return;
+          await chooseMode(context, ref, value);
+        },
+      );
+
+      return GlitchPanelContent(
+        title: labels.title,
+        icon: panel.tokens.icons.mode,
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: panel.tokens.metrics.listGap,
+          children: [choice(false), choice(true)],
+        ),
+      );
+    },
+  );
 }
 
 /// K14's Engine: Auto or one pinned engine, written without validation; the

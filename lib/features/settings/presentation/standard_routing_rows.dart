@@ -267,7 +267,7 @@ String countryName(Translations t, String code) {
 }
 
 /// One choice of a set (K16, `ChoiceRow`): the F3 radio, an optional 24 lead,
-/// the label, and a hint at the end. The radio alone says which is picked. A
+/// the label, an optional wrapping [description] under it, and a hint at the end. The radio alone says which is picked. A
 /// choice that cannot be taken drops to 0.4 and says why in [hint].
 class StandardChoiceRow extends StatelessWidget {
   const StandardChoiceRow({
@@ -276,6 +276,7 @@ class StandardChoiceRow extends StatelessWidget {
     required this.onTap,
     this.lead,
     this.hint,
+    this.description,
     this.enabled = true,
     super.key,
   });
@@ -285,6 +286,10 @@ class StandardChoiceRow extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? lead;
   final String? hint;
+
+  /// A body-s `muted-fg` second line under the label that wraps and is never
+  /// cut; it makes the row the tall one, 56 on the phone and 48 on the desktop.
+  final String? description;
   final bool enabled;
 
   @override
@@ -310,10 +315,16 @@ class StandardChoiceRow extends StatelessWidget {
                 color: fill,
                 borderRadius: BorderRadius.circular(metrics.roundCard),
               ),
-          child: SizedBox(
-            height: metrics.listRow,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight:
+                  description == null ? metrics.listRow : metrics.listRowTall,
+            ),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+              padding: EdgeInsets.symmetric(
+                horizontal: metrics.spacingSm,
+                vertical: description == null ? 0 : metrics.spacingXs,
+              ),
               child: Row(
                 spacing: metrics.spacingSm,
                 children: [
@@ -329,13 +340,29 @@ class StandardChoiceRow extends StatelessWidget {
                   Expanded(
                     child: Opacity(
                       opacity: enabled ? 1 : 0.4,
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.rowTitle.copyWith(
-                          color: colors.fg,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: metrics.spacing2xs,
+                        children: [
+                          Text(
+                            label,
+                            maxLines: description == null ? 1 : null,
+                            overflow:
+                                description == null
+                                    ? TextOverflow.ellipsis
+                                    : null,
+                            style: tokens.typography.rowTitle.copyWith(
+                              color: colors.fg,
+                            ),
+                          ),
+                          if (description case final note?)
+                            Text(
+                              note,
+                              style: tokens.typography.bodyS.copyWith(
+                                color: colors.mutedFg,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

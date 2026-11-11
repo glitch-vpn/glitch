@@ -163,10 +163,14 @@ class _Home extends ConsumerWidget {
                   GlitchSettingsRow(
                     icon: icons.mode,
                     label: labels.mode.title,
-                    control: ModeControl(
-                      advanced: preferences.desktopAdvanced,
-                      plate: true,
-                    ),
+                    value: modeName(translations, preferences.desktopAdvanced),
+                    trail: GlitchRowTrail.link,
+                    onTap:
+                        () => showModePanel(
+                          context,
+                          ref,
+                          advanced: preferences.desktopAdvanced,
+                        ),
                   ),
                   GlitchSettingsRow(
                     icon: icons.language,

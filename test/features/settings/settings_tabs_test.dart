@@ -139,6 +139,12 @@ void main() {
       engineMode: EngineMode.mihomo,
     );
 
+    await tester.tap(find.text(_labels.settings.mode.title));
+    await pumpFrames(tester);
+    expect(
+      find.text(_labels.settings.mode.description.desktopAdvanced),
+      findsOneWidget,
+    );
     await tester.tap(find.text(_labels.settings.mode.standard));
     await pumpFrames(tester);
 
@@ -156,6 +162,8 @@ void main() {
       engineMode: EngineMode.xray,
     );
 
+    await tester.tap(find.text(_labels.settings.mode.title));
+    await pumpFrames(tester);
     await tester.tap(find.text(_labels.settings.mode.advanced));
     await pumpFrames(tester);
 
@@ -169,6 +177,47 @@ void main() {
 
     expect(find.text(_labels.settings.mode.title), findsOneWidget);
     expect(find.text(_labels.settings.engine.title), findsNothing);
+  });
+
+  testWidgets('the phone opens Mode as a sheet and a pick writes it', (
+    tester,
+  ) async {
+    await pumpSettings(tester, ShellMode.mobile, advanced: false);
+
+    await tester.tap(find.text(_labels.settings.mode.title));
+    await pumpFrames(tester);
+    expect(
+      find.text(_labels.settings.mode.description.phoneStandard),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_labels.settings.mode.description.phoneAdvanced),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text(_labels.settings.mode.advanced));
+    await pumpFrames(tester);
+
+    expect((await stored()).desktopAdvanced, isTrue);
+    expect(
+      find.text(_labels.settings.mode.description.phoneAdvanced),
+      findsNothing,
+    );
+  });
+
+  testWidgets('picking the current mode only closes the sheet', (tester) async {
+    await pumpSettings(tester, ShellMode.mobile, advanced: false);
+
+    await tester.tap(find.text(_labels.settings.mode.title));
+    await pumpFrames(tester);
+    await tester.tap(find.text(_labels.settings.mode.standard).last);
+    await pumpFrames(tester);
+
+    expect((await stored()).desktopAdvanced, isFalse);
+    expect(
+      find.text(_labels.settings.mode.description.phoneStandard),
+      findsNothing,
+    );
   });
 
   testWidgets('the phone opens Routing as a screen with a back button', (
