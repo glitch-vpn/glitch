@@ -1039,7 +1039,7 @@ class _Translations$settings$updates$ru extends Translations$settings$updates$en
 	@override String get server => 'Через сервер';
 	@override String providerReset({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}';
 	@override String get ownReset => 'Теперь обновления идут напрямую';
-	@override String get proxyInvalid => 'Это не адрес прокси';
+	@override String get proxyInvalid => 'Неверный адрес прокси';
 }
 
 // Path: settings.about
@@ -1185,9 +1185,9 @@ class _Translations$settings$routing$invalid$ru extends Translations$settings$ro
 	@override String get comma => 'Не должно содержать символы: ,';
 	@override String get regexpSpace => 'Рядом с запятой не может быть пробела';
 	@override String get other => 'Это правило нельзя применить';
-	@override String get domain => 'Это не домен';
-	@override String get ipAddress => 'Это не IP-адрес';
-	@override String get dnsServer => 'Это не адрес DNS-сервера';
+	@override String get domain => 'Неверный домен';
+	@override String get ipAddress => 'Неверный IP-адрес';
+	@override String get dnsServer => 'Неверный адрес DNS-сервера';
 }
 
 // Path: settings.routing.ruleKind
@@ -1837,9 +1837,9 @@ extension on TranslationsRu {
 			'settings.routing.invalid.comma' => 'Не должно содержать символы: ,',
 			'settings.routing.invalid.regexpSpace' => 'Рядом с запятой не может быть пробела',
 			'settings.routing.invalid.other' => 'Это правило нельзя применить',
-			'settings.routing.invalid.domain' => 'Это не домен',
-			'settings.routing.invalid.ipAddress' => 'Это не IP-адрес',
-			'settings.routing.invalid.dnsServer' => 'Это не адрес DNS-сервера',
+			'settings.routing.invalid.domain' => 'Неверный домен',
+			'settings.routing.invalid.ipAddress' => 'Неверный IP-адрес',
+			'settings.routing.invalid.dnsServer' => 'Неверный адрес DNS-сервера',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -2026,7 +2026,7 @@ extension on TranslationsRu {
 			'settings.updates.server' => 'Через сервер',
 			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}',
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
-			'settings.updates.proxyInvalid' => 'Это не адрес прокси',
+			'settings.updates.proxyInvalid' => 'Неверный адрес прокси',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
 			'settings.about.version' => ({required Object version}) => 'Версия ${version}',
 			'settings.about.support' => 'Поддержка',
