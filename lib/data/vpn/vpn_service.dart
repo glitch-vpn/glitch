@@ -259,11 +259,12 @@ class VpnService {
   var _subscriptionHosts = const <String>{};
   var _sessionServerHosts = const <String>{};
   var _sessionNames = const <String>{};
-  var _proxyNames = const <String>{};
+  var _sessionPoolNames = const <String>{};
   var _redactor = RecordRedactor(
     serverHosts: {},
     subscriptionHosts: {},
     proxyNames: {},
+    poolProxyNames: {},
   );
 
   /// Tells the service every stored server and the hosts every stored
@@ -287,28 +288,38 @@ class VpnService {
     _rebuildRedactor();
   }
 
-  void _knowSession(List<ParsedServer> servers) {
-    _sessionServerHosts = {for (final server in servers) server.host};
-    _sessionNames = mihomoProxyNames([
-      for (final server in servers)
-        (name: server.name, rawLink: server.rawLink),
-    ]);
+  /// The last connect: its [pool] is what mihomo names by remark, and the
+  /// [named] servers a route picks add their hosts and remarks to what is cut
+  /// from text.
+  void _knowSession({
+    required List<ParsedServer> pool,
+    required List<ParsedServer> named,
+  }) {
+    ProxyLink linkOf(ParsedServer server) => (
+      name: server.name,
+      rawLink: server.rawLink,
+    );
+    _sessionServerHosts = {
+      for (final server in [...pool, ...named]) server.host,
+    };
+    _sessionNames = mihomoProxyNames([...pool, ...named].map(linkOf));
+    _sessionPoolNames = mihomoPoolNames(pool.map(linkOf));
     _rebuildRedactor();
   }
 
   void _rebuildRedactor() {
-    _proxyNames = {..._storedProxyNames, ..._sessionNames};
     _redactor = RecordRedactor(
       serverHosts: {..._storedServerHosts, ..._sessionServerHosts},
       subscriptionHosts: _subscriptionHosts,
-      proxyNames: _proxyNames,
+      proxyNames: {..._storedProxyNames, ..._sessionNames},
+      poolProxyNames: _sessionPoolNames,
     );
   }
 
-  /// What mihomo may call a proxy of this session, for `routeOutcomeOf`: every
-  /// stored link's name and the last connect's. `routeOutcomeOf` applies it to
-  /// mihomo's events alone.
-  Set<String> get sessionProxyNames => _proxyNames;
+  /// What mihomo calls the last connect's own pool, for `routeOutcomeOf`, which
+  /// applies it to mihomo's events alone. A stored link outside that pool is
+  /// cut from text but never reads as the pool.
+  Set<String> get sessionProxyNames => _sessionPoolNames;
 
   /// The redactor for anything shared or copied, with the hosts and names above.
   RecordRedactor get recordRedactor => _redactor;
@@ -499,7 +510,7 @@ class VpnService {
       );
     }
 
-    _knowSession([...servers, ...named]);
+    _knowSession(pool: servers, named: named);
     if (providers.isNotEmpty) {
       rememberStored(
         providers: providers,

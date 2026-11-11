@@ -20,6 +20,7 @@ import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:mocktail/mocktail.dart';
@@ -597,7 +598,6 @@ void main() {
         );
         await pumpEventQueue();
 
-        expect(service.sessionProxyNames, contains('Berlin'));
         final detail = refusals.single.detail.value;
         expect(detail, isNot(contains('Berlin')));
         expect(detail, isNot(contains('provider-example')));
@@ -619,8 +619,76 @@ void main() {
         notification: testNotificationTexts,
         servers: [_server(ServerProtocol.vless)],
       );
-      expect(service.sessionProxyNames, contains('Berlin'));
+      expect(
+        service.recordRedactor.text('using Berlin').value,
+        isNot(contains('Berlin')),
+      );
+      expect(service.sessionProxyNames, isNot(contains('Berlin')));
     });
+
+    test('a stored remark masks text but never steers the verdict', () async {
+      final service = _Build(const {VpnEngine.mihomo}, core: core);
+      final stored = ProviderWithServers(
+        provider: subscriptionProvider(1, 'Remote'),
+        servers: [
+          savedServer(1, 'DIRECT'),
+          savedServer(2, 'rt-s5'),
+          savedServer(3, 'Stored only'),
+        ],
+      );
+      service.rememberStored(providers: [stored], subscriptionHosts: const {});
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        providers: [stored],
+      );
+
+      expect(
+        service.recordRedactor.text('dial Stored only rt-s5').value,
+        isNot(anyOf(contains('Stored only'), contains('rt-s5'))),
+      );
+      expect(service.sessionProxyNames, isEmpty);
+      String tag(String outbound) =>
+          service.recordRedactor
+              .connection(
+                VpnConnEvent(
+                  engine: 'mihomo',
+                  src: '',
+                  status: 'accepted',
+                  network: 'tcp',
+                  host: 'example.com',
+                  port: '443',
+                  inbound: 'tun',
+                  outbound: outbound,
+                  rule: '',
+                  at: DateTime.utc(2026),
+                ),
+              )
+              .outbound
+              .value;
+      expect(tag('DIRECT'), 'direct');
+      expect(tag('rt-s5'), 'rt-s5');
+    });
+
+    test(
+      'a reserved remark in the live pool reads as its renamed proxy',
+      () async {
+        final service = _Build(const {VpnEngine.mihomo}, core: core);
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: const [
+            ParsedServer(
+              rawLink: 'vless://uuid@hop.example.net:443?security=tls#DIRECT',
+              protocol: ServerProtocol.vless,
+              name: 'DIRECT',
+              host: 'hop.example.net',
+              port: 443,
+            ),
+          ],
+        );
+        expect(service.sessionProxyNames, {'DIRECT (2)'});
+      },
+    );
 
     test('a remark that does not decode neither fails a connect nor empties '
         'the redactor', () async {

@@ -69,4 +69,52 @@ void main() {
       expect(names, contains('Good Name'));
     });
   });
+
+  group('mihomoPoolNames', () {
+    test('names the pool as the core does, with a counter on a repeat', () {
+      final names = mihomoPoolNames([
+        _link('vless://u@a.example.com:443#Twin'),
+        _link('vless://u@b.example.com:443#Twin'),
+        _link('vless://u@c.example.com:443#Other'),
+      ]);
+      expect(names, {'Twin', 'Twin (2)', 'Other'});
+    });
+
+    test('a remark that is a reserved name is renamed, never the name', () {
+      for (final reserved in [
+        'DIRECT',
+        'REJECT',
+        'REJECT-DROP',
+        'PASS',
+        'PASS-RULE',
+        'COMPATIBLE',
+        'GLOBAL',
+        'vpn',
+      ]) {
+        final names = mihomoPoolNames([
+          _link('vless://u@h.example.com:443#$reserved'),
+        ]);
+        expect(names, {'$reserved (2)'}, reason: reserved);
+      }
+    });
+
+    test('a link with no readable remark gets no name of its own', () {
+      final names = mihomoPoolNames([
+        _link('vless://u@a.example.com:443'),
+        _link('vless://u@b.example.com:443#%zz'),
+        _link('vless://u@c.example.com:443#Named'),
+      ]);
+      expect(names, {'Named'});
+    });
+
+    test('a link with no remark takes proxy-N, which a remark of that name '
+        'then moves aside', () {
+      final names = mihomoPoolNames([
+        _link('vless://u@a.example.com:443#proxy-1'),
+        _link('vless://u@b.example.com:443'),
+        _link('vless://u@c.example.com:443#proxy-1'),
+      ]);
+      expect(names, {'proxy-1', 'proxy-1 (3)'});
+    });
+  });
 }

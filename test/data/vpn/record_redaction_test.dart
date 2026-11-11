@@ -14,6 +14,15 @@ final _redactor = RecordRedactor(
   serverHosts: {'node1.vpn-example.net', '198.51.100.7'},
   subscriptionHosts: {'sub.provider-example.org'},
   proxyNames: {'🇩🇪 Frankfurt Premium', 'DE [Premium] #1', 'Direct', 's5'},
+  poolProxyNames: {'🇩🇪 Frankfurt Premium', 'DE [Premium] #1', 'Direct', 's5'},
+);
+
+/// Stored remarks of servers the live session does not use.
+final _storedOnly = RecordRedactor(
+  serverHosts: {},
+  subscriptionHosts: {},
+  proxyNames: {'DIRECT', 'REJECT', 'rt-s5', 'Stored Node'},
+  poolProxyNames: {},
 );
 
 VpnLog _line(String message, {String component = 'core'}) => VpnLog(
@@ -199,6 +208,28 @@ void main() {
         );
         expect(shared.outbound.value, 'proxy', reason: remark);
       }
+    });
+
+    test('a stored remark outside the live pool never steers the verdict', () {
+      String outbound(String name) =>
+          _storedOnly
+              .connection(_connection(engine: 'mihomo', outbound: name))
+              .outbound
+              .value;
+      expect(outbound('DIRECT'), 'direct');
+      expect(outbound('REJECT'), 'block');
+      expect(outbound('rt-s5'), 'rt-s5');
+      expect(outbound('Stored Node'), '<other>');
+    });
+
+    test('a stored remark outside the live pool is still cut from text', () {
+      final out =
+          _storedOnly
+              .log(_line('dial Stored Node and rt-s5 then DIRECT'))
+              .message
+              .value;
+      expect(out, isNot(contains('Stored Node')));
+      expect(out, isNot(contains('rt-s5')));
     });
 
     test('an outbound that is no known tag goes out as a placeholder', () {

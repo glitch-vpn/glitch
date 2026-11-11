@@ -55,7 +55,8 @@ void main() {
       const Duration(milliseconds: 20),
       (_) => service.recordRedactor,
     ).firstWhere(
-      (_) => service.sessionProxyNames.contains('Frankfurt Premium'),
+      (redactor) =>
+          redactor.text('Frankfurt Premium').value != 'Frankfurt Premium',
     );
 
     final line = redactor.text(

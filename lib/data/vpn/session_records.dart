@@ -63,8 +63,8 @@ final _mihomoRoute = RegExp(r'^([^\[\]]+)\[(.*)\]$');
 /// (`proxy`, `proxy-N`, `direct`, `block`, `rt-s5`, ...) and mihomo's
 /// `GROUP[leaf]`, `DIRECT`, `REJECT`.
 ///
-/// [proxyNames] are the names mihomo gave the session's own proxies, which come
-/// from the links' `#remark`: a name there is the pool whatever it spells, so a
+/// [proxyNames] are the names mihomo gave the live session's own pool
+/// (`mihomoPoolNames`): a name there is the pool whatever it spells, so a
 /// remark of `Direct` or `s5` steers nothing. Empty for a session on xray.
 RouteOutcome routeOutcomeOf(
   VpnConnEvent event, {
@@ -110,46 +110,101 @@ RouteOutcome routeOutcomeOf(
 String _sanitizedName(String name) =>
     name.replaceAll(',', ' ').replaceAll('+', ' ').trim();
 
-/// The remark as written when it is not valid percent-encoding (a truncated
-/// escape, a non-hex one, bytes that are not UTF-8): a link's `#remark` is
-/// whatever a provider sent, and naming it must never throw.
-String _decodedRemark(String raw) {
+/// A stored link as naming a proxy reads it: its raw text and the name the app
+/// stored for it.
+typedef ProxyLink = ({String name, String rawLink});
+
+/// What the core's mihomo config reserves (`reservedNames` in `mihomoconfig`):
+/// the outbounds' names, the selector mihomo replaces and the balancer group.
+/// A link whose remark is one of these is named `<remark> (2)` instead.
+const _reservedProxyNames = {
+  'DIRECT',
+  'REJECT',
+  'REJECT-DROP',
+  'COMPATIBLE',
+  'PASS',
+  'PASS-RULE',
+  'GLOBAL',
+  'vpn',
+};
+
+String _fragmentOf(String rawLink) {
+  final hash = rawLink.indexOf('#');
+  return hash < 0 ? '' : rawLink.substring(hash + 1);
+}
+
+/// Null when [raw] is not valid percent-encoding (a truncated escape, a
+/// non-hex one, bytes that are not UTF-8): a link's `#remark` is whatever a
+/// provider sent, and reading it must never throw.
+String? _decodedRemark(String raw) {
   try {
     return Uri.decodeComponent(raw);
   } on ArgumentError {
-    return raw;
+    return null;
   } on FormatException {
-    return raw;
+    return null;
   }
 }
 
-/// The names mihomo may give these links' proxies, as the core's `ProxyNames`
-/// derives them: the `#remark` decoded, commas and plus signs read as spaces,
-/// and a counter on the second and later of one name. It adds the raw and the
-/// stored spelling too: a name too many is safe, one too few is a leak.
-Set<String> mihomoProxyNames(Iterable<({String name, String rawLink})> links) {
-  final names = <String>{};
-  final uses = <String, int>{};
+/// The remark the core names a link by, or empty when it falls back to
+/// `proxy-N`: Go's `url.Parse` refuses a fragment that does not decode.
+String _coreRemark(String rawLink) {
+  final decoded = _decodedRemark(_fragmentOf(rawLink));
+  return decoded == null ? '' : _sanitizedName(decoded);
+}
+
+/// The names the core gives a pool's proxies, in the core's own order and
+/// spelling (`ProxyNames`): a blank link is skipped but counts toward the
+/// `proxy-N` index, and a name already taken, or reserved, gets ` (2)`, ` (3)`.
+/// [fromRemark] is false for a `proxy-N` the core made up.
+List<({String name, bool fromRemark})> _corePoolNames(
+  Iterable<ProxyLink> links,
+) {
+  final taken = {..._reservedProxyNames};
+  final names = <({String name, bool fromRemark})>[];
+  var index = 0;
   for (final link in links) {
-    final hash = link.rawLink.indexOf('#');
-    final raw = hash < 0 ? '' : link.rawLink.substring(hash + 1);
-    final decoded = _decodedRemark(raw);
-    final primary = _sanitizedName(decoded);
+    final position = index++;
+    if (link.rawLink.trim().isEmpty) continue;
+    final remark = _coreRemark(link.rawLink);
+    final base = remark.isEmpty ? 'proxy-$position' : remark;
+    var candidate = base;
+    for (var counter = 2; taken.contains(candidate); counter++) {
+      candidate = '$base ($counter)';
+    }
+    taken.add(candidate);
+    names.add((name: candidate, fromRemark: remark.isNotEmpty));
+  }
+  return names;
+}
+
+/// What mihomo calls the proxies of a connect whose pool is [links], for the
+/// verdict of `routeOutcomeOf`. Only the live pool's own remarks: a name a
+/// stored link merely might have, or one of mihomo's reserved names, would let
+/// a remark of `DIRECT` or `rt-s5` read as the pool.
+Set<String> mihomoPoolNames(Iterable<ProxyLink> links) => {
+  for (final (:name, :fromRemark) in _corePoolNames(links))
+    if (fromRemark) name,
+};
+
+/// Every name mihomo may give these links' proxies, for masking text: what
+/// [mihomoPoolNames] reads, and the remark in its other spellings, raw and
+/// decoded, and the stored name too. A name too many is safe, one too few is a
+/// leak.
+Set<String> mihomoProxyNames(Iterable<ProxyLink> links) {
+  final stored = links.toList();
+  final names = <String>{};
+  for (final link in stored) {
+    final raw = _fragmentOf(link.rawLink);
     names.addAll({
-      primary,
+      _sanitizedName(_decodedRemark(raw) ?? raw),
       _sanitizedName(raw),
       raw,
       link.name,
       _sanitizedName(link.name),
     });
-    final unique = primary.isNotEmpty ? primary : _sanitizedName(link.name);
-    if (unique.isNotEmpty) uses[unique] = (uses[unique] ?? 0) + 1;
   }
-  uses.forEach((name, count) {
-    for (var counter = 2; counter <= count; counter++) {
-      names.add('$name ($counter)');
-    }
-  });
+  names.addAll(mihomoPoolNames(stored));
   return names..remove('');
 }
 

@@ -175,18 +175,23 @@ class RecordRedactor {
     required Set<String> serverHosts,
     required Set<String> subscriptionHosts,
     required Set<String> proxyNames,
+    required Set<String> poolProxyNames,
   }) : _storedHosts = _storedHostPattern({
          ...serverHosts,
          ...subscriptionHosts,
        }),
-       _proxyNames = proxyNames,
+       _poolProxyNames = poolProxyNames,
        _proxyNamePattern = _proxyNamePatternOf(proxyNames);
 
   final RegExp? _storedHosts;
 
-  /// What mihomo calls the session's own proxies (`VpnService.sessionProxyNames`):
-  /// the remarks of the links, which name servers and never leave.
-  final Set<String> _proxyNames;
+  /// What mihomo calls the live session's own pool (`VpnService.sessionProxyNames`),
+  /// which decides whether an outbound reads as the pool. Apart from the names
+  /// cut from text, so a stored remark steers no verdict.
+  final Set<String> _poolProxyNames;
+
+  /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
+  /// remarks of the links, which name servers and never leave, cut from text.
   final RegExp? _proxyNamePattern;
 
   SharedLogLine log(VpnLog line) => SharedLogLine._(
@@ -251,7 +256,7 @@ class RecordRedactor {
   /// Only a tag the core spells itself goes out; anything else is a name.
   String _outboundTag(VpnConnEvent event) => switch (routeOutcomeOf(
     event,
-    proxyNames: _proxyNames,
+    proxyNames: _poolProxyNames,
   )) {
     ProxyOutcome(poolIndex: null) => 'proxy',
     ProxyOutcome(:final poolIndex) => 'proxy-$poolIndex',
