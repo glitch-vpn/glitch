@@ -9,47 +9,6 @@ part of 'logs_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(logsSharer)
-final logsSharerProvider = LogsSharerProvider._();
-
-final class LogsSharerProvider
-    extends $FunctionalProvider<LogsSharer, LogsSharer, LogsSharer>
-    with $Provider<LogsSharer> {
-  LogsSharerProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'logsSharerProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$logsSharerHash();
-
-  @$internal
-  @override
-  $ProviderElement<LogsSharer> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  LogsSharer create(Ref ref) {
-    return logsSharer(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(LogsSharer value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<LogsSharer>(value),
-    );
-  }
-}
-
-String _$logsSharerHash() => r'b16aa7bedeaf279bf6c411a754a241ab775f4145';
-
 @ProviderFor(LogsController)
 final logsControllerProvider = LogsControllerProvider._();
 
@@ -82,7 +41,7 @@ final class LogsControllerProvider
   }
 }
 
-String _$logsControllerHash() => r'7d6eda7eff345ed4a546750f73d1a63d849ddd56';
+String _$logsControllerHash() => r'2fdbd8c8a7736fa4364740c9d860e40e52b5e068';
 
 abstract class _$LogsController extends $Notifier<LogsState> {
   LogsState build();

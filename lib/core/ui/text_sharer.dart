@@ -5,11 +5,12 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
 
-part 'link_sharer.g.dart';
+part 'text_sharer.g.dart';
 
-/// Hands a link to the system's share sheet as text.
-typedef LinkSharer = Future<void> Function(String link);
+/// Hands text to the system's share sheet. A caller passes only text it has
+/// already made safe to leave the device.
+typedef TextSharer = Future<void> Function(String text);
 
 @riverpod
-LinkSharer linkSharer(Ref ref) =>
-    (link) => SharePlus.instance.share(ShareParams(text: link));
+TextSharer textSharer(Ref ref) =>
+    (text) => SharePlus.instance.share(ShareParams(text: text));

@@ -756,7 +756,7 @@ exposes the window's actions as free functions; `home_shell.dart` passes them do
 
 A plugin's side effect that no screen hands down — the system share sheet, reached from a body
 several containers show — is reached through a `@riverpod` provider that returns the function
-(`linkSharerProvider`). The widget calls it with `ref.read`, and a test overrides the provider
+(`textSharerProvider`). The widget calls it with `ref.read`, and a test overrides the provider
 with a fake instead of reaching the plugin.
 
 ### 3.7 A menu builder is handed its inputs

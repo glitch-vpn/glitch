@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
+import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -170,7 +171,7 @@ void main() {
           overrides: [
             ...inspectorOverrides(vpn),
             if (shared != null)
-              inspectorSharerProvider.overrideWithValue(
+              textSharerProvider.overrideWithValue(
                 (text) async => shared.add(text),
               ),
           ],

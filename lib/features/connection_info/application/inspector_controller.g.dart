@@ -8,49 +8,6 @@ part of 'inspector_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-
-@ProviderFor(inspectorSharer)
-final inspectorSharerProvider = InspectorSharerProvider._();
-
-final class InspectorSharerProvider
-    extends
-        $FunctionalProvider<InspectorSharer, InspectorSharer, InspectorSharer>
-    with $Provider<InspectorSharer> {
-  InspectorSharerProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'inspectorSharerProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$inspectorSharerHash();
-
-  @$internal
-  @override
-  $ProviderElement<InspectorSharer> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  InspectorSharer create(Ref ref) {
-    return inspectorSharer(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(InspectorSharer value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<InspectorSharer>(value),
-    );
-  }
-}
-
-String _$inspectorSharerHash() => r'7805f4884369e6a6c4c7a02b0d15ce532b4216da';
-
 /// K24's list of routed connections. The core's inspector runs while something
 /// listens to this: it is switched on when the first listener arrives and off
 /// when the last one leaves — the tab changed, the screen popped, the shell
@@ -97,7 +54,7 @@ final class InspectorControllerProvider
 }
 
 String _$inspectorControllerHash() =>
-    r'940ee337e8d2a49ee965207cec45e83b30daeabd';
+    r'ff330d9d2831fb806b43c948cb2df750e019c455';
 
 /// K24's list of routed connections. The core's inspector runs while something
 /// listens to this: it is switched on when the first listener arrives and off

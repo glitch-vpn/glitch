@@ -14,11 +14,11 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_qr_code.dart';
 import '../../../core/ui/glitch_settings_group.dart';
+import '../../../core/ui/text_sharer.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/sources/link_label.dart';
 import '../../../data/sources/link_parser.dart' show isRawWireguardConfig;
 import '../../../i18n/translations.g.dart';
-import '../application/link_sharer.dart';
 
 /// Opens K29 in a container of its own, without ←: a drawer on the desktop, a
 /// sheet on the phone. The picker shows the same body in its own container.
@@ -105,7 +105,7 @@ class ShareServerBody extends ConsumerWidget {
                 GlitchButton.icon(
                   icon: tokens.icons.share,
                   semanticLabel: translations.accessibility.share,
-                  onPressed: () => ref.read(linkSharerProvider)(link),
+                  onPressed: () => ref.read(textSharerProvider)(link),
                 ),
               ],
               child: Text(

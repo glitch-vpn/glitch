@@ -4,6 +4,7 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
@@ -28,7 +29,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         vpnServiceProvider.overrideWithValue(service),
-        logsSharerProvider.overrideWithValue((text) async => shared.add(text)),
+        textSharerProvider.overrideWithValue((text) async => shared.add(text)),
       ],
     );
     addTearDown(container.dispose);

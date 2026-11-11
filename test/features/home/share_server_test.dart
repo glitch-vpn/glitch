@@ -10,7 +10,7 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_qr_code.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/features/home/application/link_sharer.dart';
+import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/features/home/presentation/share_server.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -46,7 +46,7 @@ void main() {
         ProviderWithServers(provider: manualProvider, servers: [_server]),
       ],
     ),
-    linkSharerProvider.overrideWithValue((link) async => shared.add(link)),
+    textSharerProvider.overrideWithValue((link) async => shared.add(link)),
   ];
 
   group('the share body', () {

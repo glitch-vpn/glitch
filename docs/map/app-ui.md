@@ -147,7 +147,7 @@ components and the containers, and this file does not repeat them.
   swaps its content to `ShareServerBody` with ← (`showServerSelection`); a table row opens the same body
   in a container of its own without ← (`showShareServer`). The link is the server's `rawLink` and holds
   its key: it is drawn as text and as the QR code (`GlitchQrCode`, `qr-paper`/`qr-ink`, pure Dart
-  `qr_flutter`) only there, goes out only through copy or `linkSharerProvider` (`share_plus`, the seam a
+  `qr_flutter`) only there, goes out only through copy or `textSharerProvider` (`share_plus`, the seam a
   test overrides), and is never logged.
 - Every close gesture — ×, Esc, a tap on the scrim, the swipe, the system back — goes through
   `Navigator.maybePop`, so a caller that must ask first (unfinished work, the exit dialog) wraps its
@@ -579,7 +579,7 @@ so they redact by construction, before the string is built.
 Logs (K23): `LogsController` (`connection_info/application`) holds the newest 500 lines of `VpnService.onLog`,
 the level, the search and the pause. Pause freezes the list while lines keep arriving; Resume shows them.
 Clear empties it. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.
-Share goes through `RecordRedactor.log` and `shareText`, never a `VpnLog` (`logsSharerProvider` is the seam a
+Share goes through `RecordRedactor.log` and `shareText`, never a `VpnLog` (`textSharerProvider`, shared with the inspector and the link, is the seam a
 test overrides). `LogsView` is the toolbar and the lazy list and takes `onSelected` for K25; `LogsScreen` is the
 phone's pushed screen, whose pause, Clear and Share sit in the header (`GlitchPushedScreen.actions`). Under
 muted tickers a golden that toggles or types needs `tickersEnabled`, since the provider rebuild runs on one.

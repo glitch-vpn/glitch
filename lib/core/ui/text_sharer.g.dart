@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'link_sharer.dart';
+part of 'text_sharer.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -9,43 +9,43 @@ part of 'link_sharer.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(linkSharer)
-final linkSharerProvider = LinkSharerProvider._();
+@ProviderFor(textSharer)
+final textSharerProvider = TextSharerProvider._();
 
-final class LinkSharerProvider
-    extends $FunctionalProvider<LinkSharer, LinkSharer, LinkSharer>
-    with $Provider<LinkSharer> {
-  LinkSharerProvider._()
+final class TextSharerProvider
+    extends $FunctionalProvider<TextSharer, TextSharer, TextSharer>
+    with $Provider<TextSharer> {
+  TextSharerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'linkSharerProvider',
+        name: r'textSharerProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$linkSharerHash();
+  String debugGetCreateSourceHash() => _$textSharerHash();
 
   @$internal
   @override
-  $ProviderElement<LinkSharer> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<TextSharer> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  LinkSharer create(Ref ref) {
-    return linkSharer(ref);
+  TextSharer create(Ref ref) {
+    return textSharer(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(LinkSharer value) {
+  Override overrideWithValue(TextSharer value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<LinkSharer>(value),
+      providerOverride: $SyncValueProvider<TextSharer>(value),
     );
   }
 }
 
-String _$linkSharerHash() => r'91ccca05613a2c8beecd30e98eb506b6454d69ad';
+String _$textSharerHash() => r'faa88df5a26f5e826587c2b10f97af9234581ec8';

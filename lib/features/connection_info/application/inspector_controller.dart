@@ -7,8 +7,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../../core/ui/text_sharer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -70,13 +70,6 @@ class InspectorState {
     query: query ?? this.query,
   );
 }
-
-/// Hands text to the system's share sheet.
-typedef InspectorSharer = Future<void> Function(String text);
-
-@riverpod
-InspectorSharer inspectorSharer(Ref ref) =>
-    (text) => SharePlus.instance.share(ShareParams(text: text));
 
 /// K24's list of routed connections. The core's inspector runs while something
 /// listens to this: it is switched on when the first listener arrives and off
@@ -147,7 +140,7 @@ class InspectorController extends _$InspectorController {
     ]);
   }
 
-  Future<void> share() => ref.read(inspectorSharerProvider)(shareText());
+  Future<void> share() => ref.read(textSharerProvider)(shareText());
 }
 
 /// What the stored servers and rules say a core id (`s12`, `g3`, `n7`, `c9`) is,

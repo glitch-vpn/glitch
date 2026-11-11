@@ -6,20 +6,13 @@ import 'dart:async';
 
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../../core/ui/text_sharer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
 
 part 'logs_controller.g.dart';
-
-/// Hands the shared log text to the system's share sheet.
-typedef LogsSharer = Future<void> Function(String text);
-
-@riverpod
-LogsSharer logsSharer(Ref ref) =>
-    (text) => SharePlus.instance.share(ShareParams(text: text));
 
 /// What K23 draws: the lines the screen holds, the level, the search and
 /// whether the stream is held.
@@ -123,6 +116,6 @@ class LogsController extends _$LogsController {
     final text = shareText([
       for (final line in state.visible) redactor.log(line),
     ]);
-    return ref.read(logsSharerProvider)(text);
+    return ref.read(textSharerProvider)(text);
   }
 }
