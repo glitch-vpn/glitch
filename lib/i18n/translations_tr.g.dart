@@ -119,7 +119,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Bağlanılacak bir şey yok';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor — bu sürümde yalnızca ${engines} var';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var';
 	@override String get permissionDenied => 'VPN izni reddedildi — bağlanmak için izin verin';
 	@override String get notificationPermissionDenied => 'Bildirim izni reddedildi — bağlanmak için izin verin';
 	@override String get tunnelSetupFailed => 'Tünel arayüzü oluşturulamadı';
@@ -423,6 +423,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$updates$tr updates = _Translations$settings$updates$tr._(_root);
 	@override String get backgroundWifiOnly => 'Arka plan indirmeleri yalnızca Wi-Fi\'de';
 	@override late final _Translations$settings$about$tr about = _Translations$settings$about$tr._(_root);
+	@override late final _Translations$settings$killSwitch$tr killSwitch = _Translations$settings$killSwitch$tr._(_root);
 }
 
 // Path: routingImport
@@ -622,6 +623,7 @@ class _Translations$home$status$tr extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Bağlı değil';
+	@override String get collecting => 'Bilgi toplanıyor';
 }
 
 // Path: addConfig.camera
@@ -763,6 +765,7 @@ class _Translations$serverSelection$shareRows$tr extends Translations$serverSele
 	// Translations
 	@override String get server => 'Sunucu';
 	@override String get link => 'Bağlantı';
+	@override String get config => 'Yapılandırma';
 }
 
 // Path: serverSelection.table
@@ -973,6 +976,7 @@ class _Translations$settings$mode$tr extends Translations$settings$mode$en {
 	@override String get title => 'Mod';
 	@override String get standard => 'Standart';
 	@override String get advanced => 'Gelişmiş';
+	@override late final _Translations$settings$mode$description$tr description = _Translations$settings$mode$description$tr._(_root);
 }
 
 // Path: settings.engine
@@ -999,6 +1003,7 @@ class _Translations$settings$mimic$tr extends Translations$settings$mimic$en {
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => 'Glitch VPN';
+	@override late final _Translations$settings$mimic$confirm$tr confirm = _Translations$settings$mimic$confirm$tr._(_root);
 }
 
 // Path: settings.updates
@@ -1028,6 +1033,19 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 	@override String version({required Object version}) => 'sürüm ${version}';
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
+}
+
+// Path: settings.killSwitch
+class _Translations$settings$killSwitch$tr extends Translations$settings$killSwitch$en {
+	_Translations$settings$killSwitch$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch';
+	@override String get description => 'Android VPN ayarlarında belirlenir';
+	@override String get on => 'Açık';
+	@override String get off => 'Kapalı';
 }
 
 // Path: routingLink.refused
@@ -1506,6 +1524,31 @@ class _Translations$settings$routing$filter$tr extends Translations$settings$rou
 	@override String get unsupported => 'Desteklenmeyen';
 }
 
+// Path: settings.mode.description
+class _Translations$settings$mode$description$tr extends Translations$settings$mode$description$en {
+	_Translations$settings$mode$description$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get phoneStandard => 'Yönlendirme listeleri ve DNS sunucusu';
+	@override String get phoneAdvanced => 'Kural grupları, DNS ve bağlantı ayarları';
+	@override String get desktopStandard => 'Sunucu düğmesi ve yönlendirme listeleri';
+	@override String get desktopAdvanced => 'Sunucu tablosu, kural grupları ve bağlantı ayarları';
+}
+
+// Path: settings.mimic.confirm
+class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimic$confirm$en {
+	_Translations$settings$mimic$confirm$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object identity}) => 'Şuna geçilsin mi: ${identity}?';
+	@override String get body => 'Uygulama kapanır. VPN açık kalır.';
+	@override String get action => 'Geç';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1589,7 +1632,7 @@ extension on TranslationsTr {
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'HATA',
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor — bu sürümde yalnızca ${engines} var',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var',
 			'connectFailure.permissionDenied' => 'VPN izni reddedildi — bağlanmak için izin verin',
 			'connectFailure.notificationPermissionDenied' => 'Bildirim izni reddedildi — bağlanmak için izin verin',
 			'connectFailure.tunnelSetupFailed' => 'Tünel arayüzü oluşturulamadı',
@@ -1629,6 +1672,7 @@ extension on TranslationsTr {
 			'home.deleteServer.message' => 'Sunucu silindi',
 			'home.deleteServer.undo' => 'Geri al',
 			'home.status.notConnected' => 'Bağlı değil',
+			'home.status.collecting' => 'Bilgi toplanıyor',
 			'addConfig.title' => 'Yapılandırma ekle',
 			'addConfig.submit' => 'Ekle',
 			'addConfig.added' => ({required Object count}) => '${count} eklendi',
@@ -1730,6 +1774,7 @@ extension on TranslationsTr {
 			'serverSelection.share' => 'Paylaş',
 			'serverSelection.shareRows.server' => 'Sunucu',
 			'serverSelection.shareRows.link' => 'Bağlantı',
+			'serverSelection.shareRows.config' => 'Yapılandırma',
 			'serverSelection.change' => 'Değiştir',
 			'serverSelection.unencrypted' => 'şifresiz',
 			'serverSelection.table.server' => 'Sunucu',
@@ -1975,6 +2020,10 @@ extension on TranslationsTr {
 			'settings.mode.title' => 'Mod',
 			'settings.mode.standard' => 'Standart',
 			'settings.mode.advanced' => 'Gelişmiş',
+			'settings.mode.description.phoneStandard' => 'Yönlendirme listeleri ve DNS sunucusu',
+			'settings.mode.description.phoneAdvanced' => 'Kural grupları, DNS ve bağlantı ayarları',
+			'settings.mode.description.desktopStandard' => 'Sunucu düğmesi ve yönlendirme listeleri',
+			'settings.mode.description.desktopAdvanced' => 'Sunucu tablosu, kural grupları ve bağlantı ayarları',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
@@ -1983,6 +2032,9 @@ extension on TranslationsTr {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.confirm.title' => ({required Object identity}) => 'Şuna geçilsin mi: ${identity}?',
+			'settings.mimic.confirm.body' => 'Uygulama kapanır. VPN açık kalır.',
+			'settings.mimic.confirm.action' => 'Geç',
 			'settings.updates.title' => 'Güncellemeleri indir',
 			'settings.updates.description' => 'Abonelikler ve geo dosyaları',
 			'settings.updates.direct' => 'Doğrudan',
@@ -1995,6 +2047,10 @@ extension on TranslationsTr {
 			'settings.about.version' => ({required Object version}) => 'sürüm ${version}',
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
+			'settings.killSwitch.title' => 'Kill switch',
+			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
+			'settings.killSwitch.on' => 'Açık',
+			'settings.killSwitch.off' => 'Kapalı',
 			'routingImport.title' => 'Yönlendirme profilini içe aktar',
 			'routingImport.name' => 'Ad',
 			'routingImport.rules' => 'Kurallar',

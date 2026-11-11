@@ -22,7 +22,7 @@
   },
   "connectFailure": {
     "nothingSelected": "没有可连接的服务器",
-    "noEngineCarriesGroup": "没有单个内核能同时支持 $protocols，此版本仅包含 $engines",
+    "noEngineCarriesGroup": "没有单个内核能同时支持 $protocols。此版本仅包含 $engines",
     "permissionDenied": "VPN 权限被拒绝 — 请允许后再连接",
     "notificationPermissionDenied": "通知权限被拒绝 — 请允许后再连接",
     "tunnelSetupFailed": "无法创建隧道接口",
@@ -78,7 +78,8 @@
       "undo": "撤销"
     },
     "status": {
-      "notConnected": "未连接"
+      "notConnected": "未连接",
+      "collecting": "正在收集信息"
     }
   },
   "addConfig": {
@@ -219,7 +220,8 @@
     "share": "分享",
     "shareRows": {
       "server": "服务器",
-      "link": "链接"
+      "link": "链接",
+      "config": "配置"
     },
     "change": "更改",
     "unencrypted": "未加密",
@@ -574,7 +576,13 @@
     "mode": {
       "title": "模式",
       "standard": "标准",
-      "advanced": "高级"
+      "advanced": "高级",
+      "description": {
+        "phoneStandard": "路由列表和 DNS 服务器",
+        "phoneAdvanced": "规则组、DNS 和连接设置",
+        "desktopStandard": "服务器按钮和路由列表",
+        "desktopAdvanced": "服务器表格、规则组和连接设置"
+      }
     },
     "engine": {
       "title": "引擎",
@@ -586,7 +594,12 @@
       "description": "更改应用名称和图标",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN"
+      "glitch": "Glitch VPN",
+      "confirm": {
+        "title": "切换为 $identity？",
+        "body": "应用将关闭，VPN 保持开启。",
+        "action": "切换"
+      }
     },
     "updates": {
       "title": "下载更新",
@@ -603,6 +616,12 @@
       "version": "版本 $version",
       "support": "支持",
       "collectDiagnostics": "收集诊断信息"
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "description": "在 Android VPN 设置中设置",
+      "on": "开启",
+      "off": "关闭"
     }
   },
   "routingImport": {

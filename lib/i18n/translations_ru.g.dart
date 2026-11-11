@@ -119,7 +119,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'Не к чему подключаться';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе — в этой сборке есть только ${engines}';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}';
 	@override String get permissionDenied => 'Разрешение на VPN отклонено — разрешите его, чтобы подключиться';
 	@override String get notificationPermissionDenied => 'Разрешение на уведомления отклонено — разрешите его, чтобы подключиться';
 	@override String get tunnelSetupFailed => 'Не удалось создать туннельный интерфейс';
@@ -431,6 +431,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$updates$ru updates = _Translations$settings$updates$ru._(_root);
 	@override String get backgroundWifiOnly => 'Фоновые загрузки только по Wi-Fi';
 	@override late final _Translations$settings$about$ru about = _Translations$settings$about$ru._(_root);
+	@override late final _Translations$settings$killSwitch$ru killSwitch = _Translations$settings$killSwitch$ru._(_root);
 }
 
 // Path: routingImport
@@ -634,6 +635,7 @@ class _Translations$home$status$ru extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'Не подключено';
+	@override String get collecting => 'Сбор информации';
 }
 
 // Path: addConfig.camera
@@ -779,6 +781,7 @@ class _Translations$serverSelection$shareRows$ru extends Translations$serverSele
 	// Translations
 	@override String get server => 'Сервер';
 	@override String get link => 'Ссылка';
+	@override String get config => 'Конфиг';
 }
 
 // Path: serverSelection.table
@@ -997,6 +1000,7 @@ class _Translations$settings$mode$ru extends Translations$settings$mode$en {
 	@override String get title => 'Режим';
 	@override String get standard => 'Стандартный';
 	@override String get advanced => 'Расширенный';
+	@override late final _Translations$settings$mode$description$ru description = _Translations$settings$mode$description$ru._(_root);
 }
 
 // Path: settings.engine
@@ -1023,6 +1027,7 @@ class _Translations$settings$mimic$ru extends Translations$settings$mimic$en {
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => 'Glitch VPN';
+	@override late final _Translations$settings$mimic$confirm$ru confirm = _Translations$settings$mimic$confirm$ru._(_root);
 }
 
 // Path: settings.updates
@@ -1052,6 +1057,19 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	@override String version({required Object version}) => 'Версия ${version}';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
+}
+
+// Path: settings.killSwitch
+class _Translations$settings$killSwitch$ru extends Translations$settings$killSwitch$en {
+	_Translations$settings$killSwitch$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch';
+	@override String get description => 'Включается в настройках VPN Android';
+	@override String get on => 'Вкл';
+	@override String get off => 'Выкл';
 }
 
 // Path: routingLink.refused
@@ -1538,6 +1556,31 @@ class _Translations$settings$routing$filter$ru extends Translations$settings$rou
 	@override String get unsupported => 'Не поддерживаются';
 }
 
+// Path: settings.mode.description
+class _Translations$settings$mode$description$ru extends Translations$settings$mode$description$en {
+	_Translations$settings$mode$description$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get phoneStandard => 'Списки маршрутизации и DNS-сервер';
+	@override String get phoneAdvanced => 'Группы правил, DNS и параметры подключения';
+	@override String get desktopStandard => 'Кнопка сервера и списки маршрутизации';
+	@override String get desktopAdvanced => 'Таблица серверов, группы правил и параметры подключения';
+}
+
+// Path: settings.mimic.confirm
+class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimic$confirm$en {
+	_Translations$settings$mimic$confirm$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object identity}) => 'Переключить на ${identity}?';
+	@override String get body => 'Приложение закроется. VPN продолжит работать.';
+	@override String get action => 'Переключить';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1621,7 +1664,7 @@ extension on TranslationsRu {
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ОШИБКА',
 			'connectFailure.nothingSelected' => 'Не к чему подключаться',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе — в этой сборке есть только ${engines}',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
 			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено — разрешите его, чтобы подключиться',
 			'connectFailure.notificationPermissionDenied' => 'Разрешение на уведомления отклонено — разрешите его, чтобы подключиться',
 			'connectFailure.tunnelSetupFailed' => 'Не удалось создать туннельный интерфейс',
@@ -1661,6 +1704,7 @@ extension on TranslationsRu {
 			'home.deleteServer.message' => 'Сервер удалён',
 			'home.deleteServer.undo' => 'Отмена',
 			'home.status.notConnected' => 'Не подключено',
+			'home.status.collecting' => 'Сбор информации',
 			'addConfig.title' => 'Добавление конфигурации',
 			'addConfig.submit' => 'Добавить',
 			'addConfig.added' => ({required Object count}) => 'Добавлено: ${count}',
@@ -1762,6 +1806,7 @@ extension on TranslationsRu {
 			'serverSelection.share' => 'Поделиться',
 			'serverSelection.shareRows.server' => 'Сервер',
 			'serverSelection.shareRows.link' => 'Ссылка',
+			'serverSelection.shareRows.config' => 'Конфиг',
 			'serverSelection.change' => 'Сменить',
 			'serverSelection.unencrypted' => 'без шифрования',
 			'serverSelection.table.server' => 'Сервер',
@@ -2007,6 +2052,10 @@ extension on TranslationsRu {
 			'settings.mode.title' => 'Режим',
 			'settings.mode.standard' => 'Стандартный',
 			'settings.mode.advanced' => 'Расширенный',
+			'settings.mode.description.phoneStandard' => 'Списки маршрутизации и DNS-сервер',
+			'settings.mode.description.phoneAdvanced' => 'Группы правил, DNS и параметры подключения',
+			'settings.mode.description.desktopStandard' => 'Кнопка сервера и списки маршрутизации',
+			'settings.mode.description.desktopAdvanced' => 'Таблица серверов, группы правил и параметры подключения',
 			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
@@ -2015,6 +2064,9 @@ extension on TranslationsRu {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.confirm.title' => ({required Object identity}) => 'Переключить на ${identity}?',
+			'settings.mimic.confirm.body' => 'Приложение закроется. VPN продолжит работать.',
+			'settings.mimic.confirm.action' => 'Переключить',
 			'settings.updates.title' => 'Загрузка обновлений',
 			'settings.updates.description' => 'Подписки и geo-файлы',
 			'settings.updates.direct' => 'Напрямую',
@@ -2027,6 +2079,10 @@ extension on TranslationsRu {
 			'settings.about.version' => ({required Object version}) => 'Версия ${version}',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
+			'settings.killSwitch.title' => 'Kill switch',
+			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
+			'settings.killSwitch.on' => 'Вкл',
+			'settings.killSwitch.off' => 'Выкл',
 			'routingImport.title' => 'Импорт профиля маршрутизации',
 			'routingImport.name' => 'Название',
 			'routingImport.rules' => 'Правила',

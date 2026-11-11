@@ -22,7 +22,7 @@
   },
   "connectFailure": {
     "nothingSelected": "No hay nada a lo que conectarse",
-    "noEngineCarriesGroup": "Ningún motor admite $protocols a la vez: esta compilación solo incluye $engines",
+    "noEngineCarriesGroup": "Ningún motor admite $protocols a la vez. Esta compilación solo incluye $engines",
     "permissionDenied": "Se denegó el permiso de VPN: concédelo para conectar",
     "notificationPermissionDenied": "Se denegó el permiso de notificaciones: concédelo para conectar",
     "tunnelSetupFailed": "No se pudo crear la interfaz del túnel",
@@ -78,7 +78,8 @@
       "undo": "Deshacer"
     },
     "status": {
-      "notConnected": "No conectado"
+      "notConnected": "No conectado",
+      "collecting": "Recopilando información"
     }
   },
   "addConfig": {
@@ -222,7 +223,8 @@
     "share": "Compartir",
     "shareRows": {
       "server": "Servidor",
-      "link": "Enlace"
+      "link": "Enlace",
+      "config": "Configuración"
     },
     "change": "Cambiar",
     "unencrypted": "sin cifrar",
@@ -580,7 +582,13 @@
     "mode": {
       "title": "Modo",
       "standard": "Estándar",
-      "advanced": "Avanzado"
+      "advanced": "Avanzado",
+      "description": {
+        "phoneStandard": "Listas de enrutamiento y servidor DNS",
+        "phoneAdvanced": "Grupos de reglas, DNS y ajustes de conexión",
+        "desktopStandard": "Botón de servidor y listas de enrutamiento",
+        "desktopAdvanced": "Tabla de servidores, grupos de reglas y ajustes de conexión"
+      }
     },
     "engine": {
       "title": "Motor",
@@ -592,7 +600,12 @@
       "description": "Cambia el nombre y el icono de la app",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN"
+      "glitch": "Glitch VPN",
+      "confirm": {
+        "title": "¿Cambiar a $identity?",
+        "body": "La app se cierra. La VPN sigue activa.",
+        "action": "Cambiar"
+      }
     },
     "updates": {
       "title": "Descargar actualizaciones",
@@ -609,6 +622,12 @@
       "version": "v. $version",
       "support": "Soporte",
       "collectDiagnostics": "Recopilar diagnóstico"
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "description": "Se configura en los ajustes de VPN de Android",
+      "on": "Activado",
+      "off": "Desactivado"
     }
   },
   "routingImport": {

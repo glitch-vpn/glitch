@@ -22,7 +22,7 @@
   },
   "connectFailure": {
     "nothingSelected": "Nichts zum Verbinden",
-    "noEngineCarriesGroup": "Keine einzelne Engine trägt $protocols zusammen — dieser Build enthält nur $engines",
+    "noEngineCarriesGroup": "Keine einzelne Engine trägt $protocols zusammen. Dieser Build enthält nur $engines",
     "permissionDenied": "Die VPN-Berechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden",
     "notificationPermissionDenied": "Die Benachrichtigungsberechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden",
     "tunnelSetupFailed": "Die Tunnel-Schnittstelle konnte nicht erstellt werden",
@@ -78,7 +78,8 @@
       "undo": "Rückgängig"
     },
     "status": {
-      "notConnected": "Nicht verbunden"
+      "notConnected": "Nicht verbunden",
+      "collecting": "Informationen werden gesammelt"
     }
   },
   "addConfig": {
@@ -222,7 +223,8 @@
     "share": "Teilen",
     "shareRows": {
       "server": "Server",
-      "link": "Link"
+      "link": "Link",
+      "config": "Konfiguration"
     },
     "change": "Ändern",
     "unencrypted": "unverschlüsselt",
@@ -580,7 +582,13 @@
     "mode": {
       "title": "Modus",
       "standard": "Standard",
-      "advanced": "Erweitert"
+      "advanced": "Erweitert",
+      "description": {
+        "phoneStandard": "Routing-Listen und DNS-Server",
+        "phoneAdvanced": "Regelgruppen, DNS und Verbindungseinstellungen",
+        "desktopStandard": "Server-Schaltfläche und Routing-Listen",
+        "desktopAdvanced": "Servertabelle, Regelgruppen und Verbindungseinstellungen"
+      }
     },
     "engine": {
       "title": "Engine",
@@ -592,7 +600,12 @@
       "description": "Ändert Namen und Symbol der App",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN"
+      "glitch": "Glitch VPN",
+      "confirm": {
+        "title": "Zu $identity wechseln?",
+        "body": "Die App wird geschlossen. Das VPN bleibt aktiv.",
+        "action": "Wechseln"
+      }
     },
     "updates": {
       "title": "Updates herunterladen",
@@ -609,6 +622,12 @@
       "version": "Version $version",
       "support": "Support",
       "collectDiagnostics": "Diagnose sammeln"
+    },
+    "killSwitch": {
+      "title": "Kill Switch",
+      "description": "In den Android-VPN-Einstellungen festgelegt",
+      "on": "An",
+      "off": "Aus"
     }
   },
   "routingImport": {

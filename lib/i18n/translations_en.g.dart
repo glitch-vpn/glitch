@@ -153,8 +153,8 @@ class Translations$connectFailure$en {
 	/// en: 'Nothing to connect to'
 	String get nothingSelected => 'Nothing to connect to';
 
-	/// en: 'No single engine carries $protocols together — this build ships $engines'
-	String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together — this build ships ${engines}';
+	/// en: 'No single engine carries $protocols together. This build ships $engines'
+	String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}';
 
 	/// en: 'VPN permission was declined — allow it to connect'
 	String get permissionDenied => 'VPN permission was declined — allow it to connect';
@@ -715,6 +715,7 @@ class Translations$settings$en {
 	String get backgroundWifiOnly => 'Background downloads on Wi-Fi only';
 
 	late final Translations$settings$about$en about = Translations$settings$about$en.internal(_root);
+	late final Translations$settings$killSwitch$en killSwitch = Translations$settings$killSwitch$en.internal(_root);
 }
 
 // Path: routingImport
@@ -1027,6 +1028,9 @@ class Translations$home$status$en {
 
 	/// en: 'Not connected'
 	String get notConnected => 'Not connected';
+
+	/// en: 'Collecting information'
+	String get collecting => 'Collecting information';
 }
 
 // Path: addConfig.camera
@@ -1249,6 +1253,9 @@ class Translations$serverSelection$shareRows$en {
 
 	/// en: 'Link'
 	String get link => 'Link';
+
+	/// en: 'Config'
+	String get config => 'Config';
 }
 
 // Path: serverSelection.table
@@ -1592,6 +1599,8 @@ class Translations$settings$mode$en {
 
 	/// en: 'Advanced'
 	String get advanced => 'Advanced';
+
+	late final Translations$settings$mode$description$en description = Translations$settings$mode$description$en.internal(_root);
 }
 
 // Path: settings.engine
@@ -1634,6 +1643,8 @@ class Translations$settings$mimic$en {
 
 	/// en: 'Glitch VPN'
 	String get glitch => 'Glitch VPN';
+
+	late final Translations$settings$mimic$confirm$en confirm = Translations$settings$mimic$confirm$en.internal(_root);
 }
 
 // Path: settings.updates
@@ -1685,6 +1696,27 @@ class Translations$settings$about$en {
 
 	/// en: 'Collect diagnostics'
 	String get collectDiagnostics => 'Collect diagnostics';
+}
+
+// Path: settings.killSwitch
+class Translations$settings$killSwitch$en {
+	Translations$settings$killSwitch$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Kill switch'
+	String get title => 'Kill switch';
+
+	/// en: 'Set in Android VPN settings'
+	String get description => 'Set in Android VPN settings';
+
+	/// en: 'On'
+	String get on => 'On';
+
+	/// en: 'Off'
+	String get off => 'Off';
 }
 
 // Path: routingLink.refused
@@ -2474,6 +2506,45 @@ class Translations$settings$routing$filter$en {
 	String get unsupported => 'Unsupported';
 }
 
+// Path: settings.mode.description
+class Translations$settings$mode$description$en {
+	Translations$settings$mode$description$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Routing lists and a DNS server'
+	String get phoneStandard => 'Routing lists and a DNS server';
+
+	/// en: 'Rule groups, DNS and connection settings'
+	String get phoneAdvanced => 'Rule groups, DNS and connection settings';
+
+	/// en: 'Server button and routing lists'
+	String get desktopStandard => 'Server button and routing lists';
+
+	/// en: 'Servers table, rule groups and connection settings'
+	String get desktopAdvanced => 'Servers table, rule groups and connection settings';
+}
+
+// Path: settings.mimic.confirm
+class Translations$settings$mimic$confirm$en {
+	Translations$settings$mimic$confirm$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Switch to $identity?'
+	String title({required Object identity}) => 'Switch to ${identity}?';
+
+	/// en: 'The app closes. The VPN stays on.'
+	String get body => 'The app closes. The VPN stays on.';
+
+	/// en: 'Switch'
+	String get action => 'Switch';
+}
+
 // Path: settings.routing.dns.hosts
 class Translations$settings$routing$dns$hosts$en {
 	Translations$settings$routing$dns$hosts$en.internal(this._root);
@@ -2603,7 +2674,7 @@ extension on Translations {
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'ERROR',
 			'connectFailure.nothingSelected' => 'Nothing to connect to',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together — this build ships ${engines}',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}',
 			'connectFailure.permissionDenied' => 'VPN permission was declined — allow it to connect',
 			'connectFailure.notificationPermissionDenied' => 'Notification permission was declined — allow it to connect',
 			'connectFailure.tunnelSetupFailed' => 'The tunnel interface could not be created',
@@ -2643,6 +2714,7 @@ extension on Translations {
 			'home.deleteServer.message' => 'Server deleted',
 			'home.deleteServer.undo' => 'Undo',
 			'home.status.notConnected' => 'Not connected',
+			'home.status.collecting' => 'Collecting information',
 			'addConfig.title' => 'Add configuration',
 			'addConfig.submit' => 'Add',
 			'addConfig.added' => ({required Object count}) => '${count} added',
@@ -2744,6 +2816,7 @@ extension on Translations {
 			'serverSelection.share' => 'Share',
 			'serverSelection.shareRows.server' => 'Server',
 			'serverSelection.shareRows.link' => 'Link',
+			'serverSelection.shareRows.config' => 'Config',
 			'serverSelection.change' => 'Change',
 			'serverSelection.unencrypted' => 'unencrypted',
 			'serverSelection.table.server' => 'Server',
@@ -2989,6 +3062,10 @@ extension on Translations {
 			'settings.mode.title' => 'Mode',
 			'settings.mode.standard' => 'Standard',
 			'settings.mode.advanced' => 'Advanced',
+			'settings.mode.description.phoneStandard' => 'Routing lists and a DNS server',
+			'settings.mode.description.phoneAdvanced' => 'Rule groups, DNS and connection settings',
+			'settings.mode.description.desktopStandard' => 'Server button and routing lists',
+			'settings.mode.description.desktopAdvanced' => 'Servers table, rule groups and connection settings',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',
@@ -2997,6 +3074,9 @@ extension on Translations {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.confirm.title' => ({required Object identity}) => 'Switch to ${identity}?',
+			'settings.mimic.confirm.body' => 'The app closes. The VPN stays on.',
+			'settings.mimic.confirm.action' => 'Switch',
 			'settings.updates.title' => 'Download updates',
 			'settings.updates.description' => 'Subscriptions and geo files',
 			'settings.updates.direct' => 'Direct',
@@ -3009,6 +3089,10 @@ extension on Translations {
 			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
+			'settings.killSwitch.title' => 'Kill switch',
+			'settings.killSwitch.description' => 'Set in Android VPN settings',
+			'settings.killSwitch.on' => 'On',
+			'settings.killSwitch.off' => 'Off',
 			'routingImport.title' => 'Import routing profile',
 			'routingImport.name' => 'Name',
 			'routingImport.rules' => 'Rules',

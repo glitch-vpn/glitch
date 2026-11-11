@@ -119,7 +119,7 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => 'No hay nada a lo que conectarse';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez: esta compilación solo incluye ${engines}';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}';
 	@override String get permissionDenied => 'Se denegó el permiso de VPN: concédelo para conectar';
 	@override String get notificationPermissionDenied => 'Se denegó el permiso de notificaciones: concédelo para conectar';
 	@override String get tunnelSetupFailed => 'No se pudo crear la interfaz del túnel';
@@ -425,6 +425,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override late final _Translations$settings$updates$es updates = _Translations$settings$updates$es._(_root);
 	@override String get backgroundWifiOnly => 'Descargas de fondo solo con Wi-Fi';
 	@override late final _Translations$settings$about$es about = _Translations$settings$about$es._(_root);
+	@override late final _Translations$settings$killSwitch$es killSwitch = _Translations$settings$killSwitch$es._(_root);
 }
 
 // Path: routingImport
@@ -625,6 +626,7 @@ class _Translations$home$status$es extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => 'No conectado';
+	@override String get collecting => 'Recopilando información';
 }
 
 // Path: addConfig.camera
@@ -767,6 +769,7 @@ class _Translations$serverSelection$shareRows$es extends Translations$serverSele
 	// Translations
 	@override String get server => 'Servidor';
 	@override String get link => 'Enlace';
+	@override String get config => 'Configuración';
 }
 
 // Path: serverSelection.table
@@ -979,6 +982,7 @@ class _Translations$settings$mode$es extends Translations$settings$mode$en {
 	@override String get title => 'Modo';
 	@override String get standard => 'Estándar';
 	@override String get advanced => 'Avanzado';
+	@override late final _Translations$settings$mode$description$es description = _Translations$settings$mode$description$es._(_root);
 }
 
 // Path: settings.engine
@@ -1005,6 +1009,7 @@ class _Translations$settings$mimic$es extends Translations$settings$mimic$en {
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => 'Glitch VPN';
+	@override late final _Translations$settings$mimic$confirm$es confirm = _Translations$settings$mimic$confirm$es._(_root);
 }
 
 // Path: settings.updates
@@ -1034,6 +1039,19 @@ class _Translations$settings$about$es extends Translations$settings$about$en {
 	@override String version({required Object version}) => 'v. ${version}';
 	@override String get support => 'Soporte';
 	@override String get collectDiagnostics => 'Recopilar diagnóstico';
+}
+
+// Path: settings.killSwitch
+class _Translations$settings$killSwitch$es extends Translations$settings$killSwitch$en {
+	_Translations$settings$killSwitch$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch';
+	@override String get description => 'Se configura en los ajustes de VPN de Android';
+	@override String get on => 'Activado';
+	@override String get off => 'Desactivado';
 }
 
 // Path: routingLink.refused
@@ -1514,6 +1532,31 @@ class _Translations$settings$routing$filter$es extends Translations$settings$rou
 	@override String get unsupported => 'No compatibles';
 }
 
+// Path: settings.mode.description
+class _Translations$settings$mode$description$es extends Translations$settings$mode$description$en {
+	_Translations$settings$mode$description$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get phoneStandard => 'Listas de enrutamiento y servidor DNS';
+	@override String get phoneAdvanced => 'Grupos de reglas, DNS y ajustes de conexión';
+	@override String get desktopStandard => 'Botón de servidor y listas de enrutamiento';
+	@override String get desktopAdvanced => 'Tabla de servidores, grupos de reglas y ajustes de conexión';
+}
+
+// Path: settings.mimic.confirm
+class _Translations$settings$mimic$confirm$es extends Translations$settings$mimic$confirm$en {
+	_Translations$settings$mimic$confirm$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object identity}) => '¿Cambiar a ${identity}?';
+	@override String get body => 'La app se cierra. La VPN sigue activa.';
+	@override String get action => 'Cambiar';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$es extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1597,7 +1640,7 @@ extension on TranslationsEs {
 			'connect.disconnect' => 'DESCONECTAR',
 			'connect.error' => 'ERROR',
 			'connectFailure.nothingSelected' => 'No hay nada a lo que conectarse',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez: esta compilación solo incluye ${engines}',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ningún motor admite ${protocols} a la vez. Esta compilación solo incluye ${engines}',
 			'connectFailure.permissionDenied' => 'Se denegó el permiso de VPN: concédelo para conectar',
 			'connectFailure.notificationPermissionDenied' => 'Se denegó el permiso de notificaciones: concédelo para conectar',
 			'connectFailure.tunnelSetupFailed' => 'No se pudo crear la interfaz del túnel',
@@ -1637,6 +1680,7 @@ extension on TranslationsEs {
 			'home.deleteServer.message' => 'Servidor eliminado',
 			'home.deleteServer.undo' => 'Deshacer',
 			'home.status.notConnected' => 'No conectado',
+			'home.status.collecting' => 'Recopilando información',
 			'addConfig.title' => 'Añadir configuración',
 			'addConfig.submit' => 'Añadir',
 			'addConfig.added' => ({required Object count}) => '${count} añadidos',
@@ -1738,6 +1782,7 @@ extension on TranslationsEs {
 			'serverSelection.share' => 'Compartir',
 			'serverSelection.shareRows.server' => 'Servidor',
 			'serverSelection.shareRows.link' => 'Enlace',
+			'serverSelection.shareRows.config' => 'Configuración',
 			'serverSelection.change' => 'Cambiar',
 			'serverSelection.unencrypted' => 'sin cifrar',
 			'serverSelection.table.server' => 'Servidor',
@@ -1983,6 +2028,10 @@ extension on TranslationsEs {
 			'settings.mode.title' => 'Modo',
 			'settings.mode.standard' => 'Estándar',
 			'settings.mode.advanced' => 'Avanzado',
+			'settings.mode.description.phoneStandard' => 'Listas de enrutamiento y servidor DNS',
+			'settings.mode.description.phoneAdvanced' => 'Grupos de reglas, DNS y ajustes de conexión',
+			'settings.mode.description.desktopStandard' => 'Botón de servidor y listas de enrutamiento',
+			'settings.mode.description.desktopAdvanced' => 'Tabla de servidores, grupos de reglas y ajustes de conexión',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'No está en esta compilación',
@@ -1991,6 +2040,9 @@ extension on TranslationsEs {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.confirm.title' => ({required Object identity}) => '¿Cambiar a ${identity}?',
+			'settings.mimic.confirm.body' => 'La app se cierra. La VPN sigue activa.',
+			'settings.mimic.confirm.action' => 'Cambiar',
 			'settings.updates.title' => 'Descargar actualizaciones',
 			'settings.updates.description' => 'Suscripciones y archivos geo',
 			'settings.updates.direct' => 'Directo',
@@ -2003,6 +2055,10 @@ extension on TranslationsEs {
 			'settings.about.version' => ({required Object version}) => 'v. ${version}',
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
+			'settings.killSwitch.title' => 'Kill switch',
+			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
+			'settings.killSwitch.on' => 'Activado',
+			'settings.killSwitch.off' => 'Desactivado',
 			'routingImport.title' => 'Importar perfil de enrutamiento',
 			'routingImport.name' => 'Nombre',
 			'routingImport.rules' => 'Reglas',

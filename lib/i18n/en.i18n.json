@@ -22,7 +22,7 @@
   },
   "connectFailure": {
     "nothingSelected": "Nothing to connect to",
-    "noEngineCarriesGroup": "No single engine carries $protocols together — this build ships $engines",
+    "noEngineCarriesGroup": "No single engine carries $protocols together. This build ships $engines",
     "permissionDenied": "VPN permission was declined — allow it to connect",
     "notificationPermissionDenied": "Notification permission was declined — allow it to connect",
     "tunnelSetupFailed": "The tunnel interface could not be created",
@@ -78,7 +78,8 @@
       "undo": "Undo"
     },
     "status": {
-      "notConnected": "Not connected"
+      "notConnected": "Not connected",
+      "collecting": "Collecting information"
     }
   },
   "addConfig": {
@@ -222,7 +223,8 @@
     "share": "Share",
     "shareRows": {
       "server": "Server",
-      "link": "Link"
+      "link": "Link",
+      "config": "Config"
     },
     "change": "Change",
     "unencrypted": "unencrypted",
@@ -580,7 +582,13 @@
     "mode": {
       "title": "Mode",
       "standard": "Standard",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "description": {
+        "phoneStandard": "Routing lists and a DNS server",
+        "phoneAdvanced": "Rule groups, DNS and connection settings",
+        "desktopStandard": "Server button and routing lists",
+        "desktopAdvanced": "Servers table, rule groups and connection settings"
+      }
     },
     "engine": {
       "title": "Engine",
@@ -592,7 +600,12 @@
       "description": "Changes the app's name and icon",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN"
+      "glitch": "Glitch VPN",
+      "confirm": {
+        "title": "Switch to $identity?",
+        "body": "The app closes. The VPN stays on.",
+        "action": "Switch"
+      }
     },
     "updates": {
       "title": "Download updates",
@@ -609,6 +622,12 @@
       "version": "ver. $version",
       "support": "Support",
       "collectDiagnostics": "Collect diagnostics"
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "description": "Set in Android VPN settings",
+      "on": "On",
+      "off": "Off"
     }
   },
   "routingImport": {

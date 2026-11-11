@@ -119,7 +119,7 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 
 	// Translations
 	@override String get nothingSelected => '没有可连接的服务器';
-	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}，此版本仅包含 ${engines}';
+	@override String noEngineCarriesGroup({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}';
 	@override String get permissionDenied => 'VPN 权限被拒绝 — 请允许后再连接';
 	@override String get notificationPermissionDenied => '通知权限被拒绝 — 请允许后再连接';
 	@override String get tunnelSetupFailed => '无法创建隧道接口';
@@ -423,6 +423,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$updates$zh updates = _Translations$settings$updates$zh._(_root);
 	@override String get backgroundWifiOnly => '仅在 Wi-Fi 下后台下载';
 	@override late final _Translations$settings$about$zh about = _Translations$settings$about$zh._(_root);
+	@override late final _Translations$settings$killSwitch$zh killSwitch = _Translations$settings$killSwitch$zh._(_root);
 }
 
 // Path: routingImport
@@ -622,6 +623,7 @@ class _Translations$home$status$zh extends Translations$home$status$en {
 
 	// Translations
 	@override String get notConnected => '未连接';
+	@override String get collecting => '正在收集信息';
 }
 
 // Path: addConfig.camera
@@ -763,6 +765,7 @@ class _Translations$serverSelection$shareRows$zh extends Translations$serverSele
 	// Translations
 	@override String get server => '服务器';
 	@override String get link => '链接';
+	@override String get config => '配置';
 }
 
 // Path: serverSelection.table
@@ -973,6 +976,7 @@ class _Translations$settings$mode$zh extends Translations$settings$mode$en {
 	@override String get title => '模式';
 	@override String get standard => '标准';
 	@override String get advanced => '高级';
+	@override late final _Translations$settings$mode$description$zh description = _Translations$settings$mode$description$zh._(_root);
 }
 
 // Path: settings.engine
@@ -999,6 +1003,7 @@ class _Translations$settings$mimic$zh extends Translations$settings$mimic$en {
 	@override String get weather => 'Fast Weather';
 	@override String get camera => 'Easy Cam';
 	@override String get glitch => 'Glitch VPN';
+	@override late final _Translations$settings$mimic$confirm$zh confirm = _Translations$settings$mimic$confirm$zh._(_root);
 }
 
 // Path: settings.updates
@@ -1028,6 +1033,19 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 	@override String version({required Object version}) => '版本 ${version}';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
+}
+
+// Path: settings.killSwitch
+class _Translations$settings$killSwitch$zh extends Translations$settings$killSwitch$en {
+	_Translations$settings$killSwitch$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kill switch';
+	@override String get description => '在 Android VPN 设置中设置';
+	@override String get on => '开启';
+	@override String get off => '关闭';
 }
 
 // Path: routingLink.refused
@@ -1506,6 +1524,31 @@ class _Translations$settings$routing$filter$zh extends Translations$settings$rou
 	@override String get unsupported => '不支持';
 }
 
+// Path: settings.mode.description
+class _Translations$settings$mode$description$zh extends Translations$settings$mode$description$en {
+	_Translations$settings$mode$description$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get phoneStandard => '路由列表和 DNS 服务器';
+	@override String get phoneAdvanced => '规则组、DNS 和连接设置';
+	@override String get desktopStandard => '服务器按钮和路由列表';
+	@override String get desktopAdvanced => '服务器表格、规则组和连接设置';
+}
+
+// Path: settings.mimic.confirm
+class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimic$confirm$en {
+	_Translations$settings$mimic$confirm$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object identity}) => '切换为 ${identity}？';
+	@override String get body => '应用将关闭，VPN 保持开启。';
+	@override String get action => '切换';
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1589,7 +1632,7 @@ extension on TranslationsZh {
 			'connect.disconnect' => '断开',
 			'connect.error' => '错误',
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
-			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}，此版本仅包含 ${engines}',
+			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}',
 			'connectFailure.permissionDenied' => 'VPN 权限被拒绝 — 请允许后再连接',
 			'connectFailure.notificationPermissionDenied' => '通知权限被拒绝 — 请允许后再连接',
 			'connectFailure.tunnelSetupFailed' => '无法创建隧道接口',
@@ -1629,6 +1672,7 @@ extension on TranslationsZh {
 			'home.deleteServer.message' => '服务器已删除',
 			'home.deleteServer.undo' => '撤销',
 			'home.status.notConnected' => '未连接',
+			'home.status.collecting' => '正在收集信息',
 			'addConfig.title' => '添加配置',
 			'addConfig.submit' => '添加',
 			'addConfig.added' => ({required Object count}) => '已添加 ${count} 个',
@@ -1730,6 +1774,7 @@ extension on TranslationsZh {
 			'serverSelection.share' => '分享',
 			'serverSelection.shareRows.server' => '服务器',
 			'serverSelection.shareRows.link' => '链接',
+			'serverSelection.shareRows.config' => '配置',
 			'serverSelection.change' => '更改',
 			'serverSelection.unencrypted' => '未加密',
 			'serverSelection.table.server' => '服务器',
@@ -1975,6 +2020,10 @@ extension on TranslationsZh {
 			'settings.mode.title' => '模式',
 			'settings.mode.standard' => '标准',
 			'settings.mode.advanced' => '高级',
+			'settings.mode.description.phoneStandard' => '路由列表和 DNS 服务器',
+			'settings.mode.description.phoneAdvanced' => '规则组、DNS 和连接设置',
+			'settings.mode.description.desktopStandard' => '服务器按钮和路由列表',
+			'settings.mode.description.desktopAdvanced' => '服务器表格、规则组和连接设置',
 			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',
@@ -1983,6 +2032,9 @@ extension on TranslationsZh {
 			'settings.mimic.weather' => 'Fast Weather',
 			'settings.mimic.camera' => 'Easy Cam',
 			'settings.mimic.glitch' => 'Glitch VPN',
+			'settings.mimic.confirm.title' => ({required Object identity}) => '切换为 ${identity}？',
+			'settings.mimic.confirm.body' => '应用将关闭，VPN 保持开启。',
+			'settings.mimic.confirm.action' => '切换',
 			'settings.updates.title' => '下载更新',
 			'settings.updates.description' => '订阅和 geo 文件',
 			'settings.updates.direct' => '直连',
@@ -1995,6 +2047,10 @@ extension on TranslationsZh {
 			'settings.about.version' => ({required Object version}) => '版本 ${version}',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
+			'settings.killSwitch.title' => 'Kill switch',
+			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
+			'settings.killSwitch.on' => '开启',
+			'settings.killSwitch.off' => '关闭',
 			'routingImport.title' => '导入路由配置',
 			'routingImport.name' => '名称',
 			'routingImport.rules' => '规则',

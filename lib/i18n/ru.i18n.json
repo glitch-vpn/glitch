@@ -22,7 +22,7 @@
   },
   "connectFailure": {
     "nothingSelected": "Не к чему подключаться",
-    "noEngineCarriesGroup": "Ни один движок не поддерживает $protocols вместе — в этой сборке есть только $engines",
+    "noEngineCarriesGroup": "Ни один движок не поддерживает $protocols вместе. В этой сборке только $engines",
     "permissionDenied": "Разрешение на VPN отклонено — разрешите его, чтобы подключиться",
     "notificationPermissionDenied": "Разрешение на уведомления отклонено — разрешите его, чтобы подключиться",
     "tunnelSetupFailed": "Не удалось создать туннельный интерфейс",
@@ -78,7 +78,8 @@
       "undo": "Отмена"
     },
     "status": {
-      "notConnected": "Не подключено"
+      "notConnected": "Не подключено",
+      "collecting": "Сбор информации"
     }
   },
   "addConfig": {
@@ -231,7 +232,8 @@
     "share": "Поделиться",
     "shareRows": {
       "server": "Сервер",
-      "link": "Ссылка"
+      "link": "Ссылка",
+      "config": "Конфиг"
     },
     "change": "Сменить",
     "unencrypted": "без шифрования",
@@ -598,7 +600,13 @@
     "mode": {
       "title": "Режим",
       "standard": "Стандартный",
-      "advanced": "Расширенный"
+      "advanced": "Расширенный",
+      "description": {
+        "phoneStandard": "Списки маршрутизации и DNS-сервер",
+        "phoneAdvanced": "Группы правил, DNS и параметры подключения",
+        "desktopStandard": "Кнопка сервера и списки маршрутизации",
+        "desktopAdvanced": "Таблица серверов, группы правил и параметры подключения"
+      }
     },
     "engine": {
       "title": "Движок",
@@ -610,7 +618,12 @@
       "description": "Меняет название и значок приложения",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN"
+      "glitch": "Glitch VPN",
+      "confirm": {
+        "title": "Переключить на $identity?",
+        "body": "Приложение закроется. VPN продолжит работать.",
+        "action": "Переключить"
+      }
     },
     "updates": {
       "title": "Загрузка обновлений",
@@ -627,6 +640,12 @@
       "version": "Версия $version",
       "support": "Поддержка",
       "collectDiagnostics": "Собрать диагностику"
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "description": "Включается в настройках VPN Android",
+      "on": "Вкл",
+      "off": "Выкл"
     }
   },
   "routingImport": {

@@ -22,7 +22,7 @@
   },
   "connectFailure": {
     "nothingSelected": "Bağlanılacak bir şey yok",
-    "noEngineCarriesGroup": "Tek bir motor $protocols protokollerini birlikte taşıyamıyor — bu sürümde yalnızca $engines var",
+    "noEngineCarriesGroup": "Tek bir motor $protocols protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca $engines var",
     "permissionDenied": "VPN izni reddedildi — bağlanmak için izin verin",
     "notificationPermissionDenied": "Bildirim izni reddedildi — bağlanmak için izin verin",
     "tunnelSetupFailed": "Tünel arayüzü oluşturulamadı",
@@ -78,7 +78,8 @@
       "undo": "Geri al"
     },
     "status": {
-      "notConnected": "Bağlı değil"
+      "notConnected": "Bağlı değil",
+      "collecting": "Bilgi toplanıyor"
     }
   },
   "addConfig": {
@@ -219,7 +220,8 @@
     "share": "Paylaş",
     "shareRows": {
       "server": "Sunucu",
-      "link": "Bağlantı"
+      "link": "Bağlantı",
+      "config": "Yapılandırma"
     },
     "change": "Değiştir",
     "unencrypted": "şifresiz",
@@ -574,7 +576,13 @@
     "mode": {
       "title": "Mod",
       "standard": "Standart",
-      "advanced": "Gelişmiş"
+      "advanced": "Gelişmiş",
+      "description": {
+        "phoneStandard": "Yönlendirme listeleri ve DNS sunucusu",
+        "phoneAdvanced": "Kural grupları, DNS ve bağlantı ayarları",
+        "desktopStandard": "Sunucu düğmesi ve yönlendirme listeleri",
+        "desktopAdvanced": "Sunucu tablosu, kural grupları ve bağlantı ayarları"
+      }
     },
     "engine": {
       "title": "Motor",
@@ -586,7 +594,12 @@
       "description": "Uygulamanın adını ve simgesini değiştirir",
       "weather": "Fast Weather",
       "camera": "Easy Cam",
-      "glitch": "Glitch VPN"
+      "glitch": "Glitch VPN",
+      "confirm": {
+        "title": "Şuna geçilsin mi: $identity?",
+        "body": "Uygulama kapanır. VPN açık kalır.",
+        "action": "Geç"
+      }
     },
     "updates": {
       "title": "Güncellemeleri indir",
@@ -603,6 +616,12 @@
       "version": "sürüm $version",
       "support": "Destek",
       "collectDiagnostics": "Tanılama topla"
+    },
+    "killSwitch": {
+      "title": "Kill switch",
+      "description": "Android VPN ayarlarında belirlenir",
+      "on": "Açık",
+      "off": "Kapalı"
     }
   },
   "routingImport": {
