@@ -10,6 +10,7 @@ import '../app/shell/shell_destination.dart';
 import '../core/layout/shell_mode.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
+import '../data/live_session.dart';
 import '../core/ui/connection_status.dart';
 import '../core/result.dart';
 import '../core/ui/glitch_drawer.dart';

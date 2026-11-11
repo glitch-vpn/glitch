@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../../data/live_session.dart' show ConnectionPhase;
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
@@ -12,14 +13,6 @@ import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
 import 'glitch_loader.dart';
 import 'keyboard_focus.dart';
-
-enum ConnectionPhase {
-  disconnected,
-  connecting,
-  connected,
-  disconnecting,
-  error,
-}
 
 /// The idle mascot is a flat silhouette; the connected one is the glitch
 /// animator over slightly larger artwork, which is why the two states have

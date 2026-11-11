@@ -5,7 +5,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';

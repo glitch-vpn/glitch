@@ -7,7 +7,6 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../core/ui/connect_button.dart' show ConnectionPhase;
 import '../core/utils/untrusted_input.dart';
 import 'data_providers.dart';
 import 'db/app_database.dart';
@@ -17,6 +16,15 @@ import 'sources/parsed_server.dart';
 import 'vpn/vpn_service.dart';
 
 part 'live_session.g.dart';
+
+/// Where the tunnel is in its life, as the app shows it.
+enum ConnectionPhase {
+  disconnected,
+  connecting,
+  connected,
+  disconnecting,
+  error,
+}
 
 @Riverpod(keepAlive: true)
 Stream<VpnStatusUpdate> vpnStatus(Ref ref) =>

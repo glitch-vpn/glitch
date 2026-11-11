@@ -11,7 +11,6 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/vpn/vpn_service.dart';
