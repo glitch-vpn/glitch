@@ -384,8 +384,8 @@ class _Translations$balancer$de extends Translations$balancer$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get xrayTitle => 'Balancer-Strategie für Xray';
-	@override String get mihomoTitle => 'Balancer-Strategie für Mihomo';
+	@override String get xrayTitle => 'Xray-Balancer';
+	@override String get mihomoTitle => 'Mihomo-Balancer';
 	@override String get kDefault => 'Standard';
 	@override String get leastping => 'Geringste Latenz';
 	@override String get random => 'Zufällig';
@@ -1019,7 +1019,7 @@ class _Translations$settings$updates$de extends Translations$settings$updates$en
 	@override String get direct => 'Direkt';
 	@override String get proxy => 'Über meinen Proxy';
 	@override String get server => 'Über einen Server';
-	@override String providerReset({required Object provider}) => 'Updates laufen jetzt über Auto von ${provider}';
+	@override String providerReset({required Object provider}) => 'Updates laufen jetzt über ${provider} Auto';
 	@override String get ownReset => 'Updates laufen jetzt direkt';
 	@override String get proxyInvalid => 'Keine Proxy-Adresse';
 }
@@ -1284,9 +1284,9 @@ class _Translations$settings$routing$dns$de extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
-	@override String get servers => 'DNS für Datenverkehr über das VPN';
-	@override String get directServers => 'DNS für Datenverkehr am VPN vorbei';
-	@override String get dotNote => 'DoT: nur mihomo';
+	@override String get servers => 'DNS über das VPN';
+	@override String get directServers => 'DNS am VPN vorbei';
+	@override String get dotNote => 'DoT: nur Mihomo';
 	@override late final _Translations$settings$routing$dns$hosts$de hosts = _Translations$settings$routing$dns$hosts$de._(_root);
 }
 
@@ -1771,8 +1771,8 @@ extension on TranslationsDe {
 			'routingRules.valueEmpty' => 'Der Wert darf nicht leer sein',
 			'routingRules.appCannotReject' => 'Eine App-Regel kann den Verkehr leiten, aber nicht blockieren',
 			'routingRules.entryInvalid' => ({required Object value}) => '„${value}“ ist keine Regel, die diese App anwenden kann',
-			'balancer.xrayTitle' => 'Balancer-Strategie für Xray',
-			'balancer.mihomoTitle' => 'Balancer-Strategie für Mihomo',
+			'balancer.xrayTitle' => 'Xray-Balancer',
+			'balancer.mihomoTitle' => 'Mihomo-Balancer',
 			'balancer.kDefault' => 'Standard',
 			'balancer.leastping' => 'Geringste Latenz',
 			'balancer.random' => 'Zufällig',
@@ -1855,9 +1855,9 @@ extension on TranslationsDe {
 			'settings.routing.fakeIp.title' => 'FakeIp aktivieren',
 			'settings.routing.fakeIp.description' => 'Zeigt Domains im Routing-Inspektor',
 			'settings.routing.dns.title' => 'DNS',
-			'settings.routing.dns.servers' => 'DNS für Datenverkehr über das VPN',
-			'settings.routing.dns.directServers' => 'DNS für Datenverkehr am VPN vorbei',
-			'settings.routing.dns.dotNote' => 'DoT: nur mihomo',
+			'settings.routing.dns.servers' => 'DNS über das VPN',
+			'settings.routing.dns.directServers' => 'DNS am VPN vorbei',
+			'settings.routing.dns.dotNote' => 'DoT: nur Mihomo',
 			'settings.routing.dns.hosts.title' => 'Eigene DNS-Einträge',
 			'settings.routing.dns.hosts.add' => 'Eintrag hinzufügen',
 			'settings.routing.dns.hosts.removed' => 'Eintrag entfernt',
@@ -2000,7 +2000,7 @@ extension on TranslationsDe {
 			'settings.updates.direct' => 'Direkt',
 			'settings.updates.proxy' => 'Über meinen Proxy',
 			'settings.updates.server' => 'Über einen Server',
-			'settings.updates.providerReset' => ({required Object provider}) => 'Updates laufen jetzt über Auto von ${provider}',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Updates laufen jetzt über ${provider} Auto',
 			'settings.updates.ownReset' => 'Updates laufen jetzt direkt',
 			'settings.updates.proxyInvalid' => 'Keine Proxy-Adresse',
 			'settings.backgroundWifiOnly' => 'Hintergrund-Downloads nur im WLAN',

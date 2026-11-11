@@ -194,7 +194,7 @@
       "inProvider": "在 $provider 中搜索"
     },
     "auto": {
-      "title": "自动",
+      "title": "Auto",
       "chip": "自动",
       "strategyAllProviders": "所有提供商：$strategy",
       "strategyInProvider": "$provider：$strategy",
@@ -270,8 +270,8 @@
     "entryInvalid": "「$value」不是本应用可以使用的规则"
   },
   "balancer": {
-    "xrayTitle": "Xray 负载策略",
-    "mihomoTitle": "Mihomo 负载策略",
+    "xrayTitle": "Xray 负载均衡",
+    "mihomoTitle": "Mihomo 负载均衡",
     "default": "默认",
     "leastping": "最低延迟",
     "random": "随机",
@@ -316,7 +316,7 @@
         "description": "没有任何规则匹配时流量的去向"
       },
       "userRules": "我的规则",
-      "providerRules": "提供者规则",
+      "providerRules": "提供商规则",
       "rulesLabel": "规则",
       "noRules": "无规则",
       "addRule": "添加规则",
@@ -386,9 +386,9 @@
       },
       "dns": {
         "title": "DNS",
-        "servers": "通过 VPN 的流量的 DNS",
-        "directServers": "绕过 VPN 的流量的 DNS",
-        "dotNote": "DoT：仅 mihomo",
+        "servers": "通过 VPN 的 DNS",
+        "directServers": "绕过 VPN 的 DNS",
+        "dotNote": "DoT：仅 Mihomo",
         "hosts": {
           "title": "自定义 DNS 记录",
           "add": "添加记录",
@@ -472,7 +472,7 @@
         "choose": "选择",
         "addServer": "添加服务器",
         "exitNote": "流量从最后一个服务器流出",
-        "group": "$provider 自动",
+        "group": "$provider Auto",
         "missing": {
           "server": "未找到服务器，流量已拦截",
           "chain": "未找到代理链中的服务器，流量已拦截"
@@ -563,7 +563,7 @@
     },
     "tlsFingerprint": {
       "title": "TLS 指纹",
-      "description": "替换各服务器自带的指纹",
+      "description": "替换服务器的指纹",
       "fromServer": "来自服务器"
     },
     "comingSoon": "尚不可用",
@@ -580,7 +580,7 @@
     },
     "engine": {
       "title": "引擎",
-      "auto": "自动",
+      "auto": "AUTO",
       "unavailable": "此版本未包含"
     },
     "mimic": {
@@ -596,7 +596,7 @@
       "direct": "直连",
       "proxy": "通过我的代理",
       "server": "通过服务器",
-      "providerReset": "更新现在通过 $provider 自动选择",
+      "providerReset": "更新现在通过 $provider Auto 进行",
       "ownReset": "更新现在直连",
       "proxyInvalid": "不是代理地址"
     },

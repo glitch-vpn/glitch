@@ -273,8 +273,8 @@
     "entryInvalid": "«$value» no es una regla que esta app pueda aplicar"
   },
   "balancer": {
-    "xrayTitle": "Estrategia del balanceador de Xray",
-    "mihomoTitle": "Estrategia del balanceador de Mihomo",
+    "xrayTitle": "Balanceador de Xray",
+    "mihomoTitle": "Balanceador de Mihomo",
     "default": "Predeterminada",
     "leastping": "Menor latencia",
     "random": "Aleatoria",
@@ -310,7 +310,7 @@
     },
     "hwid": {
       "title": "Compartir HWID con proveedores",
-      "description": "Permite a los proveedores aplicar límites de dispositivos"
+      "description": "Para el límite de dispositivos"
     },
     "routing": {
       "title": "Enrutamiento",
@@ -389,9 +389,9 @@
       },
       "dns": {
         "title": "DNS",
-        "servers": "DNS para el tráfico a través de la VPN",
-        "directServers": "DNS para el tráfico que omite la VPN",
-        "dotNote": "DoT: solo mihomo",
+        "servers": "DNS a través de la VPN",
+        "directServers": "DNS que omite la VPN",
+        "dotNote": "DoT: solo Mihomo",
         "hosts": {
           "title": "Registros DNS personalizados",
           "add": "Añadir registro",
@@ -502,8 +502,8 @@
         "other": "$n reglas más en modo Avanzado"
       },
       "namedInTable": {
-        "one": "$n regla que enruta a un servidor está en Tabla",
-        "other": "$n reglas que enrutan a un servidor están en Tabla"
+        "one": "$n regla con servidor está en Tabla",
+        "other": "$n reglas con servidor están en Tabla"
       },
       "adsPreset": "Anuncios y rastreadores",
       "ownServers": "Solo sus servidores",
@@ -599,14 +599,14 @@
     "updates": {
       "title": "Descargar actualizaciones",
       "description": "Suscripciones y archivos geo",
-      "direct": "Directamente",
+      "direct": "Directo",
       "proxy": "A través de mi proxy",
       "server": "A través de un servidor",
-      "providerReset": "Las actualizaciones ahora van por Auto de $provider",
+      "providerReset": "Las actualizaciones ahora van por $provider Auto",
       "ownReset": "Las actualizaciones ahora van directamente",
       "proxyInvalid": "No es una dirección de proxy"
     },
-    "backgroundWifiOnly": "Descargas en segundo plano solo con Wi-Fi",
+    "backgroundWifiOnly": "Descargas de fondo solo con Wi-Fi",
     "about": {
       "version": "v. $version",
       "support": "Soporte",

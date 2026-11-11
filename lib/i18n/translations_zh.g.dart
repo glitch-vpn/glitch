@@ -382,8 +382,8 @@ class _Translations$balancer$zh extends Translations$balancer$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get xrayTitle => 'Xray 负载策略';
-	@override String get mihomoTitle => 'Mihomo 负载策略';
+	@override String get xrayTitle => 'Xray 负载均衡';
+	@override String get mihomoTitle => 'Mihomo 负载均衡';
 	@override String get kDefault => '默认';
 	@override String get leastping => '最低延迟';
 	@override String get random => '随机';
@@ -723,7 +723,7 @@ class _Translations$serverSelection$auto$zh extends Translations$serverSelection
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '自动';
+	@override String get title => 'Auto';
 	@override String get chip => '自动';
 	@override String strategyAllProviders({required Object strategy}) => '所有提供商：${strategy}';
 	@override String strategyInProvider({required Object provider, required Object strategy}) => '${provider}：${strategy}';
@@ -854,7 +854,7 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get title => '路由';
 	@override late final _Translations$settings$routing$catchAll$zh catchAll = _Translations$settings$routing$catchAll$zh._(_root);
 	@override String get userRules => '我的规则';
-	@override String get providerRules => '提供者规则';
+	@override String get providerRules => '提供商规则';
 	@override String get rulesLabel => '规则';
 	@override String get noRules => '无规则';
 	@override String get addRule => '添加规则';
@@ -947,7 +947,7 @@ class _Translations$settings$tlsFingerprint$zh extends Translations$settings$tls
 
 	// Translations
 	@override String get title => 'TLS 指纹';
-	@override String get description => '替换各服务器自带的指纹';
+	@override String get description => '替换服务器的指纹';
 	@override String get fromServer => '来自服务器';
 }
 
@@ -983,7 +983,7 @@ class _Translations$settings$engine$zh extends Translations$settings$engine$en {
 
 	// Translations
 	@override String get title => '引擎';
-	@override String get auto => '自动';
+	@override String get auto => 'AUTO';
 	@override String get unavailable => '此版本未包含';
 }
 
@@ -1013,7 +1013,7 @@ class _Translations$settings$updates$zh extends Translations$settings$updates$en
 	@override String get direct => '直连';
 	@override String get proxy => '通过我的代理';
 	@override String get server => '通过服务器';
-	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} 自动选择';
+	@override String providerReset({required Object provider}) => '更新现在通过 ${provider} Auto 进行';
 	@override String get ownReset => '更新现在直连';
 	@override String get proxyInvalid => '不是代理地址';
 }
@@ -1277,9 +1277,9 @@ class _Translations$settings$routing$dns$zh extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
-	@override String get servers => '通过 VPN 的流量的 DNS';
-	@override String get directServers => '绕过 VPN 的流量的 DNS';
-	@override String get dotNote => 'DoT：仅 mihomo';
+	@override String get servers => '通过 VPN 的 DNS';
+	@override String get directServers => '绕过 VPN 的 DNS';
+	@override String get dotNote => 'DoT：仅 Mihomo';
 	@override late final _Translations$settings$routing$dns$hosts$zh hosts = _Translations$settings$routing$dns$hosts$zh._(_root);
 }
 
@@ -1425,7 +1425,7 @@ class _Translations$settings$routing$route$zh extends Translations$settings$rout
 	@override String get choose => '选择';
 	@override String get addServer => '添加服务器';
 	@override String get exitNote => '流量从最后一个服务器流出';
-	@override String group({required Object provider}) => '${provider} 自动';
+	@override String group({required Object provider}) => '${provider} Auto';
 	@override late final _Translations$settings$routing$route$missing$zh missing = _Translations$settings$routing$route$missing$zh._(_root);
 }
 
@@ -1716,7 +1716,7 @@ extension on TranslationsZh {
 			'serverSelection.chooseProvider' => '选择提供商',
 			'serverSelection.search.all' => '按名称、协议或国家搜索',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '在 ${provider} 中搜索',
-			'serverSelection.auto.title' => '自动',
+			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => '自动',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '所有提供商：${strategy}',
 			'serverSelection.auto.strategyInProvider' => ({required Object provider, required Object strategy}) => '${provider}：${strategy}',
@@ -1763,8 +1763,8 @@ extension on TranslationsZh {
 			'routingRules.valueEmpty' => '值不能为空',
 			'routingRules.appCannotReject' => '应用规则只能分流流量，不能拦截',
 			'routingRules.entryInvalid' => ({required Object value}) => '「${value}」不是本应用可以使用的规则',
-			'balancer.xrayTitle' => 'Xray 负载策略',
-			'balancer.mihomoTitle' => 'Mihomo 负载策略',
+			'balancer.xrayTitle' => 'Xray 负载均衡',
+			'balancer.mihomoTitle' => 'Mihomo 负载均衡',
 			'balancer.kDefault' => '默认',
 			'balancer.leastping' => '最低延迟',
 			'balancer.random' => '随机',
@@ -1796,7 +1796,7 @@ extension on TranslationsZh {
 			'settings.routing.catchAll.title' => '默认去向',
 			'settings.routing.catchAll.description' => '没有任何规则匹配时流量的去向',
 			'settings.routing.userRules' => '我的规则',
-			'settings.routing.providerRules' => '提供者规则',
+			'settings.routing.providerRules' => '提供商规则',
 			'settings.routing.rulesLabel' => '规则',
 			'settings.routing.noRules' => '无规则',
 			'settings.routing.addRule' => '添加规则',
@@ -1847,9 +1847,9 @@ extension on TranslationsZh {
 			'settings.routing.fakeIp.title' => '启用 FakeIp',
 			'settings.routing.fakeIp.description' => '在路由检查器中显示域名',
 			'settings.routing.dns.title' => 'DNS',
-			'settings.routing.dns.servers' => '通过 VPN 的流量的 DNS',
-			'settings.routing.dns.directServers' => '绕过 VPN 的流量的 DNS',
-			'settings.routing.dns.dotNote' => 'DoT：仅 mihomo',
+			'settings.routing.dns.servers' => '通过 VPN 的 DNS',
+			'settings.routing.dns.directServers' => '绕过 VPN 的 DNS',
+			'settings.routing.dns.dotNote' => 'DoT：仅 Mihomo',
 			'settings.routing.dns.hosts.title' => '自定义 DNS 记录',
 			'settings.routing.dns.hosts.add' => '添加记录',
 			'settings.routing.dns.hosts.removed' => '记录已移除',
@@ -1909,7 +1909,7 @@ extension on TranslationsZh {
 			'settings.routing.route.choose' => '选择',
 			'settings.routing.route.addServer' => '添加服务器',
 			'settings.routing.route.exitNote' => '流量从最后一个服务器流出',
-			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
 			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
 			'settings.routing.entryKind.site' => '网站',
@@ -1969,7 +1969,7 @@ extension on TranslationsZh {
 			'settings.disableUdp.title' => '禁用 UDP',
 			'settings.disableUdp.warning' => '会破坏 QUIC、DoH 和 WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
-			'settings.tlsFingerprint.description' => '替换各服务器自带的指纹',
+			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
@@ -1980,7 +1980,7 @@ extension on TranslationsZh {
 			'settings.mode.standard' => '标准',
 			'settings.mode.advanced' => '高级',
 			'settings.engine.title' => '引擎',
-			'settings.engine.auto' => '自动',
+			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => '此版本未包含',
 			'settings.mimic.title' => '伪装成其他应用',
 			'settings.mimic.description' => '更改应用名称和图标',
@@ -1992,7 +1992,7 @@ extension on TranslationsZh {
 			'settings.updates.direct' => '直连',
 			'settings.updates.proxy' => '通过我的代理',
 			'settings.updates.server' => '通过服务器',
-			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} 自动选择',
+			'settings.updates.providerReset' => ({required Object provider}) => '更新现在通过 ${provider} Auto 进行',
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.updates.proxyInvalid' => '不是代理地址',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',

@@ -273,8 +273,8 @@
     "entryInvalid": "„$value“ ist keine Regel, die diese App anwenden kann"
   },
   "balancer": {
-    "xrayTitle": "Balancer-Strategie für Xray",
-    "mihomoTitle": "Balancer-Strategie für Mihomo",
+    "xrayTitle": "Xray-Balancer",
+    "mihomoTitle": "Mihomo-Balancer",
     "default": "Standard",
     "leastping": "Geringste Latenz",
     "random": "Zufällig",
@@ -389,9 +389,9 @@
       },
       "dns": {
         "title": "DNS",
-        "servers": "DNS für Datenverkehr über das VPN",
-        "directServers": "DNS für Datenverkehr am VPN vorbei",
-        "dotNote": "DoT: nur mihomo",
+        "servers": "DNS über das VPN",
+        "directServers": "DNS am VPN vorbei",
+        "dotNote": "DoT: nur Mihomo",
         "hosts": {
           "title": "Eigene DNS-Einträge",
           "add": "Eintrag hinzufügen",
@@ -602,7 +602,7 @@
       "direct": "Direkt",
       "proxy": "Über meinen Proxy",
       "server": "Über einen Server",
-      "providerReset": "Updates laufen jetzt über Auto von $provider",
+      "providerReset": "Updates laufen jetzt über $provider Auto",
       "ownReset": "Updates laufen jetzt direkt",
       "proxyInvalid": "Keine Proxy-Adresse"
     },

@@ -384,8 +384,8 @@ class _Translations$balancer$es extends Translations$balancer$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get xrayTitle => 'Estrategia del balanceador de Xray';
-	@override String get mihomoTitle => 'Estrategia del balanceador de Mihomo';
+	@override String get xrayTitle => 'Balanceador de Xray';
+	@override String get mihomoTitle => 'Balanceador de Mihomo';
 	@override String get kDefault => 'Predeterminada';
 	@override String get leastping => 'Menor latencia';
 	@override String get random => 'Aleatoria';
@@ -423,7 +423,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override late final _Translations$settings$engine$es engine = _Translations$settings$engine$es._(_root);
 	@override late final _Translations$settings$mimic$es mimic = _Translations$settings$mimic$es._(_root);
 	@override late final _Translations$settings$updates$es updates = _Translations$settings$updates$es._(_root);
-	@override String get backgroundWifiOnly => 'Descargas en segundo plano solo con Wi-Fi';
+	@override String get backgroundWifiOnly => 'Descargas de fondo solo con Wi-Fi';
 	@override late final _Translations$settings$about$es about = _Translations$settings$about$es._(_root);
 }
 
@@ -845,7 +845,7 @@ class _Translations$settings$hwid$es extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => 'Compartir HWID con proveedores';
-	@override String get description => 'Permite a los proveedores aplicar límites de dispositivos';
+	@override String get description => 'Para el límite de dispositivos';
 }
 
 // Path: settings.routing
@@ -897,8 +897,8 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 		other: '${n} reglas más en modo Avanzado',
 	);
 	@override String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
-		one: '${n} regla que enruta a un servidor está en Tabla',
-		other: '${n} reglas que enrutan a un servidor están en Tabla',
+		one: '${n} regla con servidor está en Tabla',
+		other: '${n} reglas con servidor están en Tabla',
 	);
 	@override String get adsPreset => 'Anuncios y rastreadores';
 	@override String get ownServers => 'Solo sus servidores';
@@ -1016,10 +1016,10 @@ class _Translations$settings$updates$es extends Translations$settings$updates$en
 	// Translations
 	@override String get title => 'Descargar actualizaciones';
 	@override String get description => 'Suscripciones y archivos geo';
-	@override String get direct => 'Directamente';
+	@override String get direct => 'Directo';
 	@override String get proxy => 'A través de mi proxy';
 	@override String get server => 'A través de un servidor';
-	@override String providerReset({required Object provider}) => 'Las actualizaciones ahora van por Auto de ${provider}';
+	@override String providerReset({required Object provider}) => 'Las actualizaciones ahora van por ${provider} Auto';
 	@override String get ownReset => 'Las actualizaciones ahora van directamente';
 	@override String get proxyInvalid => 'No es una dirección de proxy';
 }
@@ -1284,9 +1284,9 @@ class _Translations$settings$routing$dns$es extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
-	@override String get servers => 'DNS para el tráfico a través de la VPN';
-	@override String get directServers => 'DNS para el tráfico que omite la VPN';
-	@override String get dotNote => 'DoT: solo mihomo';
+	@override String get servers => 'DNS a través de la VPN';
+	@override String get directServers => 'DNS que omite la VPN';
+	@override String get dotNote => 'DoT: solo Mihomo';
 	@override late final _Translations$settings$routing$dns$hosts$es hosts = _Translations$settings$routing$dns$hosts$es._(_root);
 }
 
@@ -1771,8 +1771,8 @@ extension on TranslationsEs {
 			'routingRules.valueEmpty' => 'El valor no puede estar vacío',
 			'routingRules.appCannotReject' => 'Una regla de aplicación puede enrutar el tráfico, pero no bloquearlo',
 			'routingRules.entryInvalid' => ({required Object value}) => '«${value}» no es una regla que esta app pueda aplicar',
-			'balancer.xrayTitle' => 'Estrategia del balanceador de Xray',
-			'balancer.mihomoTitle' => 'Estrategia del balanceador de Mihomo',
+			'balancer.xrayTitle' => 'Balanceador de Xray',
+			'balancer.mihomoTitle' => 'Balanceador de Mihomo',
 			'balancer.kDefault' => 'Predeterminada',
 			'balancer.leastping' => 'Menor latencia',
 			'balancer.random' => 'Aleatoria',
@@ -1799,7 +1799,7 @@ extension on TranslationsEs {
 			'settings.theme.lightCyan' => 'Claro cian',
 			'settings.scale.title' => 'Escala de la interfaz',
 			'settings.hwid.title' => 'Compartir HWID con proveedores',
-			'settings.hwid.description' => 'Permite a los proveedores aplicar límites de dispositivos',
+			'settings.hwid.description' => 'Para el límite de dispositivos',
 			'settings.routing.title' => 'Enrutamiento',
 			'settings.routing.catchAll.title' => 'Por defecto',
 			'settings.routing.catchAll.description' => 'A dónde va el tráfico cuando ninguna regla coincide',
@@ -1855,9 +1855,9 @@ extension on TranslationsEs {
 			'settings.routing.fakeIp.title' => 'Activar FakeIp',
 			'settings.routing.fakeIp.description' => 'Muestra los dominios en el Inspector de enrutamiento',
 			'settings.routing.dns.title' => 'DNS',
-			'settings.routing.dns.servers' => 'DNS para el tráfico a través de la VPN',
-			'settings.routing.dns.directServers' => 'DNS para el tráfico que omite la VPN',
-			'settings.routing.dns.dotNote' => 'DoT: solo mihomo',
+			'settings.routing.dns.servers' => 'DNS a través de la VPN',
+			'settings.routing.dns.directServers' => 'DNS que omite la VPN',
+			'settings.routing.dns.dotNote' => 'DoT: solo Mihomo',
 			'settings.routing.dns.hosts.title' => 'Registros DNS personalizados',
 			'settings.routing.dns.hosts.add' => 'Añadir registro',
 			'settings.routing.dns.hosts.removed' => 'Registro eliminado',
@@ -1930,7 +1930,7 @@ extension on TranslationsEs {
 			'settings.routing.entryLeftOut.android' => 'No compatible con Android',
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla más en modo Avanzado', other: '${n} reglas más en modo Avanzado', ), 
-			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla que enruta a un servidor está en Tabla', other: '${n} reglas que enrutan a un servidor están en Tabla', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en Tabla', other: '${n} reglas con servidor están en Tabla', ), 
 			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
 			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.priority' => 'Prioridad',
@@ -1997,13 +1997,13 @@ extension on TranslationsEs {
 			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.updates.title' => 'Descargar actualizaciones',
 			'settings.updates.description' => 'Suscripciones y archivos geo',
-			'settings.updates.direct' => 'Directamente',
+			'settings.updates.direct' => 'Directo',
 			'settings.updates.proxy' => 'A través de mi proxy',
 			'settings.updates.server' => 'A través de un servidor',
-			'settings.updates.providerReset' => ({required Object provider}) => 'Las actualizaciones ahora van por Auto de ${provider}',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Las actualizaciones ahora van por ${provider} Auto',
 			'settings.updates.ownReset' => 'Las actualizaciones ahora van directamente',
 			'settings.updates.proxyInvalid' => 'No es una dirección de proxy',
-			'settings.backgroundWifiOnly' => 'Descargas en segundo plano solo con Wi-Fi',
+			'settings.backgroundWifiOnly' => 'Descargas de fondo solo con Wi-Fi',
 			'settings.about.version' => ({required Object version}) => 'v. ${version}',
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',

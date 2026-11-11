@@ -194,7 +194,7 @@
       "inProvider": "$provider içinde ara"
     },
     "auto": {
-      "title": "Otomatik",
+      "title": "Auto",
       "chip": "Otomatik",
       "strategyAllProviders": "$strategy, tüm sağlayıcılarda",
       "strategyInProvider": "$strategy, $provider içinde",
@@ -270,8 +270,8 @@
     "entryInvalid": "\"$value\" bu uygulamanın uygulayabileceği bir kural değil"
   },
   "balancer": {
-    "xrayTitle": "Xray dengeleyici stratejisi",
-    "mihomoTitle": "Mihomo dengeleyici stratejisi",
+    "xrayTitle": "Xray dengeleyici",
+    "mihomoTitle": "Mihomo dengeleyici",
     "default": "Varsayılan",
     "leastping": "En düşük gecikme",
     "random": "Rastgele",
@@ -307,7 +307,7 @@
     },
     "hwid": {
       "title": "HWID'yi sağlayıcılarla paylaş",
-      "description": "Sağlayıcıların cihaz sınırını uygulamasına izin verir"
+      "description": "Cihaz sınırı için gerekli"
     },
     "routing": {
       "title": "Yönlendirme",
@@ -386,9 +386,9 @@
       },
       "dns": {
         "title": "DNS",
-        "servers": "VPN üzerinden geçen trafik için DNS",
-        "directServers": "VPN'i atlayan trafik için DNS",
-        "dotNote": "DoT: yalnızca mihomo",
+        "servers": "VPN üzerinden DNS",
+        "directServers": "VPN'i atlayan DNS",
+        "dotNote": "DoT: yalnızca Mihomo",
         "hosts": {
           "title": "Özel DNS kayıtları",
           "add": "Kayıt ekle",
@@ -472,7 +472,7 @@
         "choose": "Seç",
         "addServer": "Sunucu ekle",
         "exitNote": "Trafik son sunucudan çıkar",
-        "group": "$provider Otomatik",
+        "group": "$provider Auto",
         "missing": {
           "server": "Sunucu bulunamadı, trafik engellendi",
           "chain": "Zincirdeki sunucu bulunamadı, trafik engellendi"
@@ -580,7 +580,7 @@
     },
     "engine": {
       "title": "Motor",
-      "auto": "OTOMATİK",
+      "auto": "AUTO",
       "unavailable": "Bu derlemede yok"
     },
     "mimic": {
@@ -596,7 +596,7 @@
       "direct": "Doğrudan",
       "proxy": "Kendi proxy'm üzerinden",
       "server": "Bir sunucu üzerinden",
-      "providerReset": "Güncellemeler artık $provider Otomatik üzerinden gidiyor",
+      "providerReset": "Güncellemeler artık $provider Auto üzerinden gidiyor",
       "ownReset": "Güncellemeler artık doğrudan gidiyor",
       "proxyInvalid": "Proxy adresi değil"
     },

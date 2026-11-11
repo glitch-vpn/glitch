@@ -382,8 +382,8 @@ class _Translations$balancer$tr extends Translations$balancer$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get xrayTitle => 'Xray dengeleyici stratejisi';
-	@override String get mihomoTitle => 'Mihomo dengeleyici stratejisi';
+	@override String get xrayTitle => 'Xray dengeleyici';
+	@override String get mihomoTitle => 'Mihomo dengeleyici';
 	@override String get kDefault => 'Varsayılan';
 	@override String get leastping => 'En düşük gecikme';
 	@override String get random => 'Rastgele';
@@ -723,7 +723,7 @@ class _Translations$serverSelection$auto$tr extends Translations$serverSelection
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Otomatik';
+	@override String get title => 'Auto';
 	@override String get chip => 'Otomatik';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde';
@@ -841,7 +841,7 @@ class _Translations$settings$hwid$tr extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => 'HWID\'yi sağlayıcılarla paylaş';
-	@override String get description => 'Sağlayıcıların cihaz sınırını uygulamasına izin verir';
+	@override String get description => 'Cihaz sınırı için gerekli';
 }
 
 // Path: settings.routing
@@ -983,7 +983,7 @@ class _Translations$settings$engine$tr extends Translations$settings$engine$en {
 
 	// Translations
 	@override String get title => 'Motor';
-	@override String get auto => 'OTOMATİK';
+	@override String get auto => 'AUTO';
 	@override String get unavailable => 'Bu derlemede yok';
 }
 
@@ -1013,7 +1013,7 @@ class _Translations$settings$updates$tr extends Translations$settings$updates$en
 	@override String get direct => 'Doğrudan';
 	@override String get proxy => 'Kendi proxy\'m üzerinden';
 	@override String get server => 'Bir sunucu üzerinden';
-	@override String providerReset({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor';
+	@override String providerReset({required Object provider}) => 'Güncellemeler artık ${provider} Auto üzerinden gidiyor';
 	@override String get ownReset => 'Güncellemeler artık doğrudan gidiyor';
 	@override String get proxyInvalid => 'Proxy adresi değil';
 }
@@ -1277,9 +1277,9 @@ class _Translations$settings$routing$dns$tr extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
-	@override String get servers => 'VPN üzerinden geçen trafik için DNS';
-	@override String get directServers => 'VPN\'i atlayan trafik için DNS';
-	@override String get dotNote => 'DoT: yalnızca mihomo';
+	@override String get servers => 'VPN üzerinden DNS';
+	@override String get directServers => 'VPN\'i atlayan DNS';
+	@override String get dotNote => 'DoT: yalnızca Mihomo';
 	@override late final _Translations$settings$routing$dns$hosts$tr hosts = _Translations$settings$routing$dns$hosts$tr._(_root);
 }
 
@@ -1425,7 +1425,7 @@ class _Translations$settings$routing$route$tr extends Translations$settings$rout
 	@override String get choose => 'Seç';
 	@override String get addServer => 'Sunucu ekle';
 	@override String get exitNote => 'Trafik son sunucudan çıkar';
-	@override String group({required Object provider}) => '${provider} Otomatik';
+	@override String group({required Object provider}) => '${provider} Auto';
 	@override late final _Translations$settings$routing$route$missing$tr missing = _Translations$settings$routing$route$missing$tr._(_root);
 }
 
@@ -1716,7 +1716,7 @@ extension on TranslationsTr {
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
 			'serverSelection.search.all' => 'Ad, protokol veya ülkeye göre ara',
 			'serverSelection.search.inProvider' => ({required Object provider}) => '${provider} içinde ara',
-			'serverSelection.auto.title' => 'Otomatik',
+			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Otomatik',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde',
@@ -1763,8 +1763,8 @@ extension on TranslationsTr {
 			'routingRules.valueEmpty' => 'Değer boş olamaz',
 			'routingRules.appCannotReject' => 'Uygulama kuralı trafiği yönlendirir, engelleyemez',
 			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" bu uygulamanın uygulayabileceği bir kural değil',
-			'balancer.xrayTitle' => 'Xray dengeleyici stratejisi',
-			'balancer.mihomoTitle' => 'Mihomo dengeleyici stratejisi',
+			'balancer.xrayTitle' => 'Xray dengeleyici',
+			'balancer.mihomoTitle' => 'Mihomo dengeleyici',
 			'balancer.kDefault' => 'Varsayılan',
 			'balancer.leastping' => 'En düşük gecikme',
 			'balancer.random' => 'Rastgele',
@@ -1791,7 +1791,7 @@ extension on TranslationsTr {
 			'settings.theme.lightCyan' => 'Açık Camgöbeği',
 			'settings.scale.title' => 'Arayüz ölçeği',
 			'settings.hwid.title' => 'HWID\'yi sağlayıcılarla paylaş',
-			'settings.hwid.description' => 'Sağlayıcıların cihaz sınırını uygulamasına izin verir',
+			'settings.hwid.description' => 'Cihaz sınırı için gerekli',
 			'settings.routing.title' => 'Yönlendirme',
 			'settings.routing.catchAll.title' => 'Varsayılan yönlendirme',
 			'settings.routing.catchAll.description' => 'Hiçbir kural eşleşmediğinde trafiğin nereye gideceği',
@@ -1847,9 +1847,9 @@ extension on TranslationsTr {
 			'settings.routing.fakeIp.title' => 'FakeIp\'i etkinleştir',
 			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme Denetleyicisi\'nde gösterir',
 			'settings.routing.dns.title' => 'DNS',
-			'settings.routing.dns.servers' => 'VPN üzerinden geçen trafik için DNS',
-			'settings.routing.dns.directServers' => 'VPN\'i atlayan trafik için DNS',
-			'settings.routing.dns.dotNote' => 'DoT: yalnızca mihomo',
+			'settings.routing.dns.servers' => 'VPN üzerinden DNS',
+			'settings.routing.dns.directServers' => 'VPN\'i atlayan DNS',
+			'settings.routing.dns.dotNote' => 'DoT: yalnızca Mihomo',
 			'settings.routing.dns.hosts.title' => 'Özel DNS kayıtları',
 			'settings.routing.dns.hosts.add' => 'Kayıt ekle',
 			'settings.routing.dns.hosts.removed' => 'Kayıt kaldırıldı',
@@ -1909,7 +1909,7 @@ extension on TranslationsTr {
 			'settings.routing.route.choose' => 'Seç',
 			'settings.routing.route.addServer' => 'Sunucu ekle',
 			'settings.routing.route.exitNote' => 'Trafik son sunucudan çıkar',
-			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
 			'settings.routing.route.missing.chain' => 'Zincirdeki sunucu bulunamadı, trafik engellendi',
 			'settings.routing.entryKind.site' => 'Site',
@@ -1980,7 +1980,7 @@ extension on TranslationsTr {
 			'settings.mode.standard' => 'Standart',
 			'settings.mode.advanced' => 'Gelişmiş',
 			'settings.engine.title' => 'Motor',
-			'settings.engine.auto' => 'OTOMATİK',
+			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Bu derlemede yok',
 			'settings.mimic.title' => 'Uygulama olarak gizle',
 			'settings.mimic.description' => 'Uygulamanın adını ve simgesini değiştirir',
@@ -1992,7 +1992,7 @@ extension on TranslationsTr {
 			'settings.updates.direct' => 'Doğrudan',
 			'settings.updates.proxy' => 'Kendi proxy\'m üzerinden',
 			'settings.updates.server' => 'Bir sunucu üzerinden',
-			'settings.updates.providerReset' => ({required Object provider}) => 'Güncellemeler artık ${provider} Otomatik üzerinden gidiyor',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Güncellemeler artık ${provider} Auto üzerinden gidiyor',
 			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
 			'settings.updates.proxyInvalid' => 'Proxy adresi değil',
 			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',
