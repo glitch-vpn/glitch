@@ -18,6 +18,11 @@ import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
+// The shapes the core reports: a Go module pseudo-version for Xray-Core and an
+// alpha build's for Mihomo.
+const _xrayVersion = 'v1.260327.1-0.20261021115930-1b1647cd9ddf';
+const _mihomoVersion = 'v1.19.34-0.20261105120044-7e1c4f9a2b3d';
+
 List<Override> _overrides(
   ThemeVariant variant,
   CoreVersions versions, {
@@ -88,7 +93,7 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          const CoreVersions(xrayCore: '1.260204.0', mihomo: '1.19.15'),
+          const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
         );
 
         await expectLater(
@@ -103,7 +108,7 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          const CoreVersions(xrayCore: '1.260204.0'),
+          const CoreVersions(xrayCore: _xrayVersion),
         );
 
         await expectLater(

@@ -19,6 +19,11 @@ import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
+// The shapes the core reports: a Go module pseudo-version for Xray-Core and an
+// alpha build's for Mihomo.
+const _xrayVersion = 'v1.260327.1-0.20261021115930-1b1647cd9ddf';
+const _mihomoVersion = 'v1.19.34-0.20261105120044-7e1c4f9a2b3d';
+
 List<Override> _overrides(CoreVersions versions) => [
   coreVersionsProvider.overrideWith((ref) async => versions),
 ];
@@ -44,22 +49,41 @@ void main() {
   testWidgets('every engine that reported draws its version', (tester) async {
     await pumpAbout(
       tester,
-      const CoreVersions(xrayCore: '1.260204.0', mihomo: '1.19.15'),
+      const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
     );
 
     expect(find.text(version('1.0.1')), findsOneWidget);
-    expect(find.text(version('1.260204.0')), findsOneWidget);
-    expect(find.text(version('1.19.15')), findsOneWidget);
+    expect(find.text(version(_xrayVersion)), findsOneWidget);
+    expect(find.text(version(_mihomoVersion)), findsOneWidget);
   });
 
   testWidgets('a missing version reads as a dash and offers no copy', (
     tester,
   ) async {
-    await pumpAbout(tester, const CoreVersions(xrayCore: '1.260204.0'));
+    await pumpAbout(tester, const CoreVersions(xrayCore: _xrayVersion));
 
     expect(find.text(version('—')), findsOneWidget);
     // The app's and Xray-Core's rows only.
     expect(find.bySemanticsLabel(_labels.accessibility.copy), findsNWidgets(2));
+  });
+
+  testWidgets('a pseudo-version is drawn whole, in the column', (tester) async {
+    await pumpAbout(
+      tester,
+      const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
+    );
+
+    expect(tester.takeException(), isNull);
+    final column = tester.getRect(find.byType(AboutVersions));
+    for (final shown in [_xrayVersion, _mihomoVersion]) {
+      final text = find.textContaining(shown.substring(0, 12));
+      expect(text, findsOneWidget);
+      expect(
+        column.contains(tester.getRect(text).bottomRight),
+        isTrue,
+        reason: 'the version stays inside the block',
+      );
+    }
   });
 
   testWidgets('copy puts the version on the clipboard', (tester) async {
@@ -79,12 +103,12 @@ void main() {
         null,
       ),
     );
-    await pumpAbout(tester, const CoreVersions(mihomo: '1.19.15'));
+    await pumpAbout(tester, const CoreVersions(mihomo: _mihomoVersion));
 
     await tester.tap(find.bySemanticsLabel(_labels.accessibility.copy).last);
     await pumpFrames(tester);
 
-    expect(copied, '1.19.15');
+    expect(copied, _mihomoVersion);
   });
 
   testWidgets('Support is not drawn until diagnostics can open', (
@@ -122,7 +146,7 @@ void main() {
       const SettingsScreen(),
       overrides: [
         ..._overrides(
-          const CoreVersions(xrayCore: '1.260204.0', mihomo: '1.19.15'),
+          const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
         ),
         // A drift stream outlives the tree; the section it feeds is not under
         // test.
@@ -147,8 +171,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(version('1.0.1')), findsOneWidget);
-    expect(find.text(version('1.260204.0')), findsOneWidget);
-    expect(find.text(version('1.19.15')), findsOneWidget);
+    expect(find.text(version(_xrayVersion)), findsOneWidget);
+    expect(find.text(version(_mihomoVersion)), findsOneWidget);
     expect(find.text(_labels.settings.about.support), findsNothing);
   });
 }
