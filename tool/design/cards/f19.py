@@ -51,19 +51,26 @@ def compact(label):
             f'flex-shrink:0;color:var(--fg);font:500 12px/16px {TEK};white-space:nowrap;">{label}</div>')
 
 
+# Settings text wraps at a word's edge and is never cut: a title, a value, a description, a value row's label.
+WRAP = 'overflow-wrap:break-word;min-width:0;'
+
+
 def row(label, icon=None, description=None, tone='var(--muted-fg)', value=None, control='', trail=None, state='calm', danger=False, body=None, popup=False):
+    """value: the chosen value, the second line under the label in body-s muted-fg, so the label keeps the
+    row's width; a description is the same line's role. The row is at least 48 (56 with a second line;
+    40 and 48 in the popup) and grows by its lines, padding 8 (4 in the popup) above and below."""
     color = 'var(--danger)' if danger else 'var(--fg)'
     lead = glyph(icon, 16, color) if icon else ''
-    desc = (f'<span style="font:400 12px/16px {FIRA};color:{tone};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{description}</span>'
-            if description else '')
-    val = f'<span style="font:400 14px/20px {FIRA};color:var(--muted-fg);white-space:nowrap;flex-shrink:0;">{value}</span>' if value else ''
+    val = f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);{WRAP}">{value}</span>' if value else ''
+    desc = f'<span style="font:400 12px/16px {FIRA};color:{tone};{WRAP}">{description}</span>' if description else ''
     tail = glyph(TRAIL[trail], 12, 'var(--muted-fg)') if trail else ''
     line = (f'<div style="display:flex;align-items:center;gap:12px;min-width:0;{"min-height:24px;" if body else ""}">{lead}'
             f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">'
-            f'<span style="font:500 14px/20px {FIRA};color:{color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{label}</span>{desc}</div>'
-            f'{val}{control}{tail}</div>')
+            f'<span style="font:500 14px/20px {FIRA};color:{color};{WRAP}">{label}</span>{val}{desc}</div>'
+            f'{control}{tail}</div>')
     heights = (48, 40) if popup else (56, 48)
-    size = f'padding:{INSET}px;' if body else f'height:{heights[0] if description else heights[1]}px;padding:0 {INSET}px;'
+    pad = 4 if popup else 8
+    size = f'padding:{INSET}px;' if body else f'min-height:{heights[0] if description or value else heights[1]}px;padding:{pad}px {INSET}px;'
     return (f'<div style="{size}box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;{ROW_LOOK[state]}">'
             f'{line}{body or ""}</div>')
 
@@ -73,7 +80,7 @@ def value_row(label, value=None, control=None, actions=(), button_size=32):
     actions: ghost icon-btns at the right end of the label line, which takes their height, so the value below
     takes the row's whole width; button_size the phone's default, DESK_ICON_BTN on the desktop. With actions
     the top padding is 8: the phone's 48 hit areas end at the row's edge."""
-    lead = (f'<span style="flex:1;min-width:0;font:500 12px/16px {TEK};color:var(--muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{label}</span>')
+    lead = f'<span style="flex:1;font:500 12px/16px {TEK};color:var(--muted-fg);{WRAP}">{label}</span>'
     body = control or f'<span style="font:400 12px/16px {MONO};color:var(--fg);overflow-wrap:anywhere;">{value}</span>'
     tail = f'<div style="display:flex;gap:8px;flex-shrink:0;">{"".join(icon_btn(action, button_size) for action in actions)}</div>' if actions else ''
     line_height = f'min-height:{button_size}px;' if actions else ''
@@ -111,16 +118,16 @@ def anatomy():
               f'background:var(--bg);box-shadow:inset 0 0 0 1px var(--border);display:flex;flex-direction:column;">'
               f'{overline("Interface")}<div style="height:12px;"></div>{interface}<div style="height:24px;"></div>'
               f'{overline("Connection")}<div style="height:12px;"></div>{connection}</div>')
-    # Content starts at 40, 40: overline 40–56, block 68–272 (Mode 48, Language 48, App theme 12+24+12+48+12),
-    # overline 296–312, block 324–436 (two 56 rows). The block spans x 40–398.
+    # Content starts at 40, 40: overline 40–56, block 68–280 (Mode 48, Language 56, App theme 12+24+12+48+12),
+    # overline 304–320, block 332–444 (two 56 rows). The block spans x 40–398.
     marks = callouts([
         (112, 48, 40, 'overline секции', 'до блока 12 · блоки через 24'),
         (397, 72, 96, 'блок', 'заливка surface · без кольца · радиус 12, на десктопе 8'),
-        (392, 92, 152, 'строка 48', 'padding 0 12 · иконка 16 · gap 12 · row-title Fira Sans 500 14 · контрол, значение или шеврон'),
-        (392, 140, 232, 'hover', 'surface2 · pressed surface3 · disabled 0.4'),
-        (392, 164, 296, 'линия', '1px border, от левого края на 12'),
-        (392, 200, 360, 'высокая строка', 'padding 12 · строка подписи 24 · контрол через 12'),
-        (392, 352, 456, 'строка 56', 'описание в одну строку body-s muted-fg или danger'),
+        (392, 92, 152, 'строка 48', 'от 48 · padding 8 12 · иконка 16 · gap 12 · row-title Fira Sans 500 14 · справа контрол или шеврон'),
+        (392, 144, 232, 'hover · значение', 'выбранное значение — второй строкой под подписью · surface2 · pressed surface3'),
+        (392, 172, 304, 'линия', '1px border, от левого края на 12'),
+        (392, 208, 368, 'высокая строка', 'padding 12 · строка подписи 24 · контрол через 12'),
+        (392, 360, 464, 'строка 56', 'вторая строка body-s muted-fg или danger · текст переносится, не обрезается'),
     ], 440, 296, 576)
     stage = (f'<div style="position:relative;width:760px;height:576px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{column}{marks}</div>')
@@ -131,9 +138,11 @@ def constraints():
     return section('Ограничения', ctable([
         ('when', ['Сведения группируются в секции с заголовком — overline над одним блоком, до блока 12, блоки через 24 — в попапе и на телефоне. Вкладки настроек desktop (simple и advanced) рисуют секции overline и строками в колонке вкладки, без блока (NS, NP); блоки стоят в дровере desktop, см. «desktop».']),
         ('block', ['Заливка surface без кольца и тени: один признак на контейнер — заливка или кольцо, никогда оба. Радиус 12 на телефоне и в попапе, 8 на десктопе (--round-card).']),
-        ('row', ['48, с описанием в одну строку 56; padding 0 12, gap 12. Иконка 16, подпись row-title — Fira Sans 500 14/20 (Tektur — у кнопок, вкладок и заголовков), описание body-s muted-fg под ней, через 4.',
-                 'Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32 — на десктопе 28, F1 compact), значение body muted-fg, шеврон 12 muted-fg у правого отступа.']),
-        ('density', ['В попапе строки 40, на телефоне 48; с описанием — 48 и 56. Остальное одинаково.']),
+        ('row', ['От 48, со второй строкой от 56; padding 8 12, gap 12. Иконка 16, подпись row-title — Fira Sans 500 14/20 (Tektur — у кнопок, вкладок и заголовков); через 4 под ней вторая строка body-s: выбранное значение muted-fg или описание muted-fg (danger у опасности).',
+                 'Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32 — на десктопе 28, F1 compact) или шеврон 12 muted-fg у правого отступа — по центру строки. Значение справа не стоит: оно второй строкой, и подпись держит всю ширину.']),
+        ('wrap', ['Подпись, значение и описание переносятся по словам и никогда не обрезаются многоточием: каждая следующая строка подписи растит строку на 20, второй строки — на 16, padding сверху и снизу остаётся 8.',
+                  'Многоточие — только у имени сервера, провайдера, устройства или приложения в строке списка (F7), не у текста настроек.']),
+        ('density', ['В попапе строки от 40, на телефоне от 48; со второй строкой — от 48 и 56; padding 4 12 в попапе, 8 12 на телефоне. Остальное одинаково.']),
         ('trail', ['› — переход на свой экран, ⌄ — раскрывается на месте, ⌃ — раскрыто, ↗ — открывает браузер. Шеврона влево нет.']),
         ('line', ['1px border между строками, от левого края на 12 — padding строки, до правого края.']),
         ('tall', ['Крупный контрол — темы, масштаб, Mimic, раскрытый список языков — высокая строка того же блока: padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки.']),
@@ -142,7 +151,7 @@ def constraints():
         ('destructive', ['Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.']),
         ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
         ('desktop', ['В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),
-        ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;',
+        ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16, переносится;',
                    'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.',
                    'Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.']),
     ], key_width=88))
@@ -164,6 +173,36 @@ def states():
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
         for name, html in specimens)
     return section('Строка · состояния, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;{STAGE}">{cells}</div>')
+
+
+def wraps():
+    """The person's rows from the phone in Russian (2026-11-06), beside the same rows in English, at the
+    phone's column: every text wraps, a chosen value stands under its title."""
+    def connection(rows):
+        return group(rows)
+    english = connection([
+        row('Share HWID with providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
+        row('Disable UDP', 'phone_cancel', 'Breaks QUIC, DoH and WebRTC', tone='var(--danger)', control=toggle()),
+        row('Xray balancer strategy', 'vpn_lock', value='Least ping', trail='collapsed'),
+        row('Mihomo balancer strategy', 'vpn_lock', value='URL test', trail='collapsed'),
+        row('Background downloads on Wi-Fi only', 'mobiledata_arrows', control=toggle()),
+    ])
+    russian = connection([
+        row('Передавать HWID провайдерам', 'person_alert', 'Позволяет провайдерам ограничивать число устройств', control=toggle(True)),
+        row('Отключить UDP', 'phone_cancel', 'Нарушает работу QUIC, DoH и WebRTC', tone='var(--danger)', control=toggle()),
+        row('Стратегия балансировщика Xray', 'vpn_lock', value='Мин. задержка', trail='collapsed'),
+        row('Стратегия балансировщика Mihomo', 'vpn_lock', value='URL-тест', trail='collapsed'),
+        row('Фоновые загрузки только по Wi-Fi', 'mobiledata_arrows', control=toggle()),
+    ])
+    long = connection([
+        row('Фоновые загрузки геофайлов и подписок только по Wi-Fi', 'mobiledata_arrows', 'Загрузки, которые вы запускаете сами, идут по любой сети', control=toggle()),
+    ])
+    cells = ''.join(
+        f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{html}'
+        f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
+        for name, html in [('en · CONNECTION телефона', english), ('ru · те же строки: описание переносится, значение под подписью', russian),
+                           ('подпись в две строки и описание в две: строка 96', long)])
+    return section('Перенос · строки 358, текст не обрезается', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
 
 
 def values():
@@ -223,6 +262,7 @@ def build():
     ])
     body = (top
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{wraps()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{values()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>'
             + rules)

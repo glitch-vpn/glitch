@@ -1223,7 +1223,9 @@ const GROUP_ROW_LOOK = {
 // expands in place, ⌃ an expanded one, ↗ opens the browser. No chevron points left.
 const GROUP_TRAIL = { link: 'arrow_forward_ios', collapsed: 'keyboard_arrow_down', expanded: 'keyboard_arrow_up', external: 'arrow_outward' };
 
-const GROUP_ONE_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
+// Settings text is read, not skimmed: a title, a description, a value and a value row's label wrap at
+// a word's edge and are never cut with «…».
+const GROUP_WRAP = { overflowWrap: 'break-word', minWidth: 0 };
 
 // UI-kit F19 — the settings group: the items of one section in one block. A fill and no ring — one cue
 // per container — surface, radius 12 on the phone and 8 on the desktop (--round-card); between rows a
@@ -1243,14 +1245,18 @@ function SettingsGroup({ children, style }) {
   );
 }
 
-// UI-kit F19 — a row of the group: 48, or 56 with a one-line description (the phone's density; the
-// extension popup's is 40 and 48, `density` popup); padding 0 12, gap 12; the
-// icon 16, the label in the row-title role (Fira Sans 500 14/20) over the description in body-s (muted-fg, or `tone`), then at the
-// right the value in body muted-fg, the control, or the trailing glyph. `children` is a large control
-// (theme swatches, the scale, Mimic's tiles): the row grows to padding 12 — the label line 24, the
-// control 12 under it — and stays in the block. state: calm | hover | pressed | focus | disabled; hover
-// and pressed only on a row that navigates or acts. `danger` paints the icon and the label (Log out).
+// UI-kit F19 — a row of the group: at least 48, or 56 with a second line (the phone's density; the
+// extension popup's is 40 and 48, `density` popup); padding 8 12 (4 12 in the popup), gap 12; the icon 16,
+// the label in the row-title role (Fira Sans 500 14/20), 4 under it the second line in body-s — the
+// chosen value in muted-fg, or the description in muted-fg or `tone` — then at the right the control or
+// the trailing glyph, on the row's centre line. The label, the value and the description wrap and are
+// never cut: the row grows by 20 for each further line of the label and 16 for each of the second line.
+// `children` is a large control (theme swatches, the scale, Mimic's tiles): the row grows to padding 12 —
+// the label line 24, the control 12 under it — and stays in the block. state: calm | hover | pressed |
+// focus | disabled; hover and pressed only on a row that navigates or acts. `danger` paints the icon and
+// the label (Log out).
 const GROUP_ROW_HEIGHT = { phone: { plain: 48, described: 56 }, popup: { plain: 40, described: 48 } };
+const GROUP_ROW_PAD = { phone: 8, popup: 4 };
 
 function SettingsGroupRow({ icon, label, description, tone, value, control, trail, state = 'calm', danger = false, density = 'phone', children, style }) {
   const color = danger ? 'var(--danger)' : 'var(--fg)';
@@ -1259,10 +1265,10 @@ function SettingsGroupRow({ icon, label, description, tone, value, control, trai
     <div style={{ minHeight: tall ? 24 : undefined, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
       {icon && <Icon name={icon} size={16} color={color} />}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ ...T.rowTitle, color, ...GROUP_ONE_LINE }}>{label}</span>
-        {description && <span style={{ ...T.bodyS, color: tone || 'var(--muted-fg)', ...GROUP_ONE_LINE }}>{description}</span>}
+        <span style={{ ...T.rowTitle, color, ...GROUP_WRAP }}>{label}</span>
+        {value != null && <span style={{ ...T.bodyS, color: 'var(--muted-fg)', ...GROUP_WRAP }}>{value}</span>}
+        {description && <span style={{ ...T.bodyS, color: tone || 'var(--muted-fg)', ...GROUP_WRAP }}>{description}</span>}
       </div>
-      {value != null && <span style={{ ...T.body, color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: 0 }}>{value}</span>}
       {control}
       {trail && <Icon name={GROUP_TRAIL[trail]} size={12} color="var(--muted-fg)" />}
     </div>
@@ -1270,9 +1276,9 @@ function SettingsGroupRow({ icon, label, description, tone, value, control, trai
   return (
     <div
       style={{
-        height: tall ? undefined : GROUP_ROW_HEIGHT[density][description ? 'described' : 'plain'],
+        minHeight: tall ? undefined : GROUP_ROW_HEIGHT[density][description || value != null ? 'described' : 'plain'],
         boxSizing: 'border-box',
-        padding: tall ? GROUP_INSET : `0 ${GROUP_INSET}px`,
+        padding: tall ? GROUP_INSET : `${GROUP_ROW_PAD[density]}px ${GROUP_INSET}px`,
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -1299,7 +1305,7 @@ function SettingsGroupValueRow({ label, actions, control = false, children, styl
   return (
     <div style={{ boxSizing: 'border-box', padding: actions ? `8px ${GROUP_INSET}px ${GROUP_INSET}px` : GROUP_INSET, display: 'flex', flexDirection: 'column', gap: control ? 8 : 4, minWidth: 0, ...style }}>
       <div style={{ minHeight: actions ? 'var(--icon-btn)' : undefined, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-        <span style={{ ...T.labelS, color: 'var(--muted-fg)', flex: 1, ...GROUP_ONE_LINE }}>{label}</span>
+        <span style={{ ...T.labelS, color: 'var(--muted-fg)', flex: 1, ...GROUP_WRAP }}>{label}</span>
         {actions && <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>{actions}</div>}
       </div>
       {children}

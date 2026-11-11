@@ -12,11 +12,11 @@ UIKIT.cards.F19 = () => (
             <div style={{ height: 12 }} />
             <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 48, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="tune" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Mode</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Mode</span>
                     </div>
                     <div style={{ display: 'inline-flex', flexShrink: '0', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
                       <div style={{ minWidth: 88, height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Standard</div>
@@ -27,13 +27,13 @@ UIKIT.cards.F19 = () => (
               </div>
               <div style={{ position: 'relative' }}>
                 <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
                     </div>
-                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
                     <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
                 </div>
@@ -44,7 +44,7 @@ UIKIT.cards.F19 = () => (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, minHeight: 24 }}>
                     <glitch-icon name="dark_mode" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>App theme</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>App theme</span>
                     </div>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -69,12 +69,12 @@ UIKIT.cards.F19 = () => (
             <div style={{ height: 12 }} />
             <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID with providers</span>
-                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Lets providers enforce device limits</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Share HWID with providers</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Lets providers enforce device limits</span>
                     </div>
                     <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
                       <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
@@ -84,12 +84,12 @@ UIKIT.cards.F19 = () => (
               </div>
               <div style={{ position: 'relative' }}>
                 <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="phone_cancel" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Disable UDP</span>
-                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Breaks QUIC, DoH and WebRTC</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Disable UDP</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', overflowWrap: 'break-word', minWidth: 0 }}>Breaks QUIC, DoH and WebRTC</span>
                     </div>
                     <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
                       <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
@@ -106,14 +106,14 @@ UIKIT.cards.F19 = () => (
             <circle cx="397" cy="72" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
             <line x1="392" y1="92" x2="432" y2="156" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
             <circle cx="392" cy="92" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="392" y1="140" x2="432" y2="232" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-            <circle cx="392" cy="140" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="392" y1="164" x2="432" y2="296" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-            <circle cx="392" cy="164" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="392" y1="200" x2="432" y2="360" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-            <circle cx="392" cy="200" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-            <line x1="392" y1="352" x2="432" y2="456" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-            <circle cx="392" cy="352" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="144" x2="432" y2="232" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="144" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="172" x2="432" y2="304" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="172" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="208" x2="432" y2="368" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="208" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+            <line x1="392" y1="360" x2="432" y2="464" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+            <circle cx="392" cy="360" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
           </svg>
           <div style={{ position: 'absolute', left: 440, top: 32, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>overline секции</span>
@@ -125,23 +125,23 @@ UIKIT.cards.F19 = () => (
           </div>
           <div style={{ position: 'absolute', left: 440, top: 148, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>строка 48</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>padding 0 12 · иконка 16 · gap 12 · row-title Fira Sans 500 14 · контрол, значение или шеврон</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>от 48 · padding 8 12 · иконка 16 · gap 12 · row-title Fira Sans 500 14 · справа контрол или шеврон</span>
           </div>
           <div style={{ position: 'absolute', left: 440, top: 224, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>hover</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>surface2 · pressed surface3 · disabled 0.4</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>hover · значение</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>выбранное значение — второй строкой под подписью · surface2 · pressed surface3</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 288, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 296, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>линия</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>1px border, от левого края на 12</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 352, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 360, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>высокая строка</span>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>padding 12 · строка подписи 24 · контрол через 12</span>
           </div>
-          <div style={{ position: 'absolute', left: 440, top: 448, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 440, top: 456, width: 296, display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>строка 56</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>описание в одну строку body-s muted-fg или danger</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>вторая строка body-s muted-fg или danger · текст переносится, не обрезается</span>
           </div>
         </div>
       </div>
@@ -159,12 +159,17 @@ UIKIT.cards.F19 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>row</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>48, с описанием в одну строку 56; padding 0 12, gap 12. Иконка 16, подпись row-title — Fira Sans 500 14/20 (Tektur — у кнопок, вкладок и заголовков), описание body-s muted-fg под ней, через 4.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32 — на десктопе 28, F1 compact), значение body muted-fg, шеврон 12 muted-fg у правого отступа.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>От 48, со второй строкой от 56; padding 8 12, gap 12. Иконка 16, подпись row-title — Fira Sans 500 14/20 (Tektur — у кнопок, вкладок и заголовков); через 4 под ней вторая строка body-s: выбранное значение muted-fg или описание muted-fg (danger у опасности).</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Справа одно из: контрол (тоглер F3, чекбокс, сегменты 32 — на десктопе 28, F1 compact) или шеврон 12 muted-fg у правого отступа — по центру строки. Значение справа не стоит: оно второй строкой, и подпись держит всю ширину.</span>
+            </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>wrap</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Подпись, значение и описание переносятся по словам и никогда не обрезаются многоточием: каждая следующая строка подписи растит строку на 20, второй строки — на 16, padding сверху и снизу остаётся 8.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Многоточие — только у имени сервера, провайдера, устройства или приложения в строке списка (F7), не у текста настроек.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>density</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В попапе строки 40, на телефоне 48; с описанием — 48 и 56. Остальное одинаково.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В попапе строки от 40, на телефоне от 48; со второй строкой — от 48 и 56; padding 4 12 в попапе, 8 12 на телефоне. Остальное одинаково.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>trail</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -197,7 +202,7 @@ UIKIT.cards.F19 = () => (
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>value</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16, переносится;</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.</span>
             </div>
@@ -212,13 +217,13 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
                     </div>
-                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
                     <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
                 </div>
@@ -229,13 +234,13 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
                     </div>
-                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
                     <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
                 </div>
@@ -246,13 +251,13 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface3)' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, background: 'var(--surface3)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
                     </div>
-                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
                     <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
                 </div>
@@ -263,13 +268,13 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, outline: '2px solid var(--accent-blue)', outlineOffset: -2 }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, outline: '2px solid var(--accent-blue)', outlineOffset: -2 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
                     </div>
-                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
                     <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
                 </div>
@@ -280,13 +285,13 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, opacity: '0.4' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0, opacity: '0.4' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="language" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Language</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Language</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>English</span>
                     </div>
-                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', flexShrink: '0' }}>English</span>
                     <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
                 </div>
@@ -297,11 +302,11 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 48, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="logout" size="16" style={{ color: 'var(--danger)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Выйти</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--danger)', overflowWrap: 'break-word', minWidth: 0 }}>Выйти</span>
                     </div>
                   </div>
                 </div>
@@ -312,11 +317,11 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 40, padding: '4px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="devices" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Мои устройства</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Мои устройства</span>
                     </div>
                     <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
@@ -328,12 +333,12 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 264 }}>
             <div style={{ position: 'relative', width: 264, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                <div style={{ minHeight: 48, padding: '4px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="dark_mode" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Тема</span>
-                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Dark</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Тема</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Dark</span>
                     </div>
                     <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
                   </div>
@@ -347,6 +352,180 @@ UIKIT.cards.F19 = () => (
     </div>
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Перенос · строки 358, текст не обрезается</span>
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', padding: 16, borderRadius: 8, background: 'var(--bg)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Share HWID with providers</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Lets providers enforce device limits</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="phone_cancel" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Disable UDP</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', overflowWrap: 'break-word', minWidth: 0 }}>Breaks QUIC, DoH and WebRTC</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="vpn_lock" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Xray balancer strategy</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Least ping</span>
+                    </div>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="vpn_lock" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Mihomo balancer strategy</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>URL test</span>
+                    </div>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 48, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="mobiledata_arrows" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Background downloads on Wi-Fi only</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>en · CONNECTION телефона</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Передавать HWID провайдерам</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Позволяет провайдерам ограничивать число устройств</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="phone_cancel" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Отключить UDP</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', overflowWrap: 'break-word', minWidth: 0 }}>Нарушает работу QUIC, DoH и WebRTC</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="vpn_lock" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Стратегия балансировщика Xray</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Мин. задержка</span>
+                    </div>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="vpn_lock" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Стратегия балансировщика Mihomo</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>URL-тест</span>
+                    </div>
+                    <glitch-icon name="keyboard_arrow_down" size="12" style={{ color: 'var(--muted-fg)' }} />
+                  </div>
+                </div>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
+                <div style={{ minHeight: 48, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="mobiledata_arrows" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Фоновые загрузки только по Wi-Fi</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>ru · те же строки: описание переносится, значение под подписью</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <glitch-icon name="mobiledata_arrows" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Фоновые загрузки геофайлов и подписок только по Wi-Fi</span>
+                      <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Загрузки, которые вы запускаете сами, идут по любой сети</span>
+                    </div>
+                    <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
+                      <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>подпись в две строки и описание в две: строка 96</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Строка-значение · детали подписки, Cross-platform AS12, AM12, 1 : 1</span>
         <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', padding: 16, borderRadius: 8, background: 'var(--bg)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
@@ -354,7 +533,7 @@ UIKIT.cards.F19 = () => (
               <div style={{ position: 'relative' }}>
                 <div style={{ padding: '8px 12px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                   <div style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                    <span style={{ flex: '1', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Address</span>
                     <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
                       <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                         <glitch-icon name="visibility" size="16" style={{ color: 'var(--fg)' }} />
@@ -375,7 +554,7 @@ UIKIT.cards.F19 = () => (
               <div style={{ position: 'relative' }}>
                 <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                    <span style={{ flex: '1', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Address</span>
                   </div>
                   <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/routing/default.json</span>
                 </div>
@@ -384,7 +563,7 @@ UIKIT.cards.F19 = () => (
                 <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
                 <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Geoip.dat</span>
+                    <span style={{ flex: '1', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Geoip.dat</span>
                   </div>
                   <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://cdn.spellbox.io/geo/geoip.dat</span>
                 </div>
@@ -397,7 +576,7 @@ UIKIT.cards.F19 = () => (
               <div style={{ position: 'relative' }}>
                 <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
+                    <span style={{ flex: '1', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Interval</span>
                   </div>
                   <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
                     <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
@@ -425,12 +604,12 @@ UIKIT.cards.F19 = () => (
                 <div style={{ height: 12 }} />
                 <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
                   <div style={{ position: 'relative' }}>
-                    <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID with providers</span>
-                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Lets providers enforce device limits</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Share HWID with providers</span>
+                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Lets providers enforce device limits</span>
                         </div>
                         <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
                           <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--bg)' }} />
@@ -440,12 +619,12 @@ UIKIT.cards.F19 = () => (
                   </div>
                   <div style={{ position: 'relative' }}>
                     <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                    <div style={{ height: 56, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 56, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="globe_2_question" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Disable IPv6</span>
-                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Prevents IPv6 leaks</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Disable IPv6</span>
+                          <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Prevents IPv6 leaks</span>
                         </div>
                         <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, boxShadow: 'inset 0 0 0 1px var(--muted-fg)', display: 'flex', justifyContent: 'flex-start', flexShrink: '0' }}>
                           <div style={{ width: 16, height: 16, borderRadius: 999, background: 'var(--muted-fg)' }} />
@@ -457,11 +636,11 @@ UIKIT.cards.F19 = () => (
                 <div style={{ height: 24 }} />
                 <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
                   <div style={{ position: 'relative' }}>
-                    <div style={{ height: 48, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 48, padding: '8px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="route" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Routing</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Routing</span>
                         </div>
                         <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
                       </div>
@@ -478,11 +657,11 @@ UIKIT.cards.F19 = () => (
               <div style={{ width: 328, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
                 <div style={{ position: 'relative', width: 328, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
                   <div style={{ position: 'relative' }}>
-                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 40, padding: '4px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="devices" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Мои устройства</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Мои устройства</span>
                         </div>
                         <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
                       </div>
@@ -490,11 +669,11 @@ UIKIT.cards.F19 = () => (
                   </div>
                   <div style={{ position: 'relative' }}>
                     <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 40, padding: '4px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="cart" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Управление подпиской</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Управление подпиской</span>
                         </div>
                         <glitch-icon name="arrow_outward" size="12" style={{ color: 'var(--muted-fg)' }} />
                       </div>
@@ -502,11 +681,11 @@ UIKIT.cards.F19 = () => (
                   </div>
                   <div style={{ position: 'relative' }}>
                     <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 40, padding: '4px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="help_center" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Поддержка</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Поддержка</span>
                         </div>
                         <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
                       </div>
@@ -514,11 +693,11 @@ UIKIT.cards.F19 = () => (
                   </div>
                   <div style={{ position: 'relative' }}>
                     <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                    <div style={{ height: 40, padding: '0 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
+                    <div style={{ minHeight: 40, padding: '4px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="logout" size="16" style={{ color: 'var(--danger)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Выйти</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--danger)', overflowWrap: 'break-word', minWidth: 0 }}>Выйти</span>
                         </div>
                       </div>
                     </div>
@@ -555,7 +734,7 @@ UIKIT.cards.F19 = () => (
                   <div style={{ position: 'relative' }}>
                     <div style={{ padding: '8px 12px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                       <div style={{ minHeight: 28, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                        <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                        <span style={{ flex: '1', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Address</span>
                         <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
                           <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                             <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
@@ -576,7 +755,7 @@ UIKIT.cards.F19 = () => (
                   <div style={{ position: 'relative' }}>
                     <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                        <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
+                        <span style={{ flex: '1', font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', overflowWrap: 'break-word', minWidth: 0 }}>Interval</span>
                       </div>
                       <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
                         <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>

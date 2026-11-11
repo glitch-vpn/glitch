@@ -67,13 +67,14 @@ function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = nu
 // The desktop setting row of General: the lead icon and the label take what is left, the control sits in
 // a 360 column (a dropdown fills it, a segmented row or the swatches start at its left, a toggle ends
 // at its right). Min height 40, the desktop's row on its 32 grid; rows stand with no gap between them,
-// and a taller control (the scale) grows its row.
+// and a taller control (the scale) grows its row. The label wraps and is never cut: a longer one grows the
+// row by its lines, padding 4 above and below (a 32 control in a 40 row).
 function SettingRow({ icon, label, control, controlAlign = 'flex-start' }) {
   return (
-    <div style={{ minHeight: 40, display: 'flex', alignItems: 'center', gap: 24, minWidth: 0 }}>
+    <div style={{ minHeight: 40, boxSizing: 'border-box', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 24, minWidth: 0 }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
         {icon && <SettingsLeadIcon name={icon} />}
-        <span style={{ ...SET_LABEL, ...ONE_LINE }}>{label}</span>
+        <span style={{ ...SET_LABEL, overflowWrap: 'break-word', minWidth: 0 }}>{label}</span>
       </div>
       <div style={{ width: CONTROL_COLUMN, flexShrink: 0, display: 'flex', justifyContent: controlAlign }}>{control}</div>
     </div>
@@ -182,16 +183,28 @@ XP.specs.K13 = () => (
         <DescribedRow label="Disable UDP" danger="Breaks QUIC, DoH and WebRTC" control={<Toggle />} />
       </Stage>
     </Specimen>
-    <Specimen caption="settings group · phone — F19: строки секции в одном блоке, линии между ними">
-      <Stage width={PHONE_COLUMN + 32} padding={16}>
-        <Section title="Connection">
-          <SettingsGroup>
-            <SettingsGroupRow icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
-            <SettingsGroupRow icon="language" label="Language" value="English" trail="link" state="hover" />
-          </SettingsGroup>
-        </Section>
-      </Stage>
-    </Specimen>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="settings group · phone — F19: строки секции в одном блоке, линии между ними; значение под подписью">
+        <Stage width={PHONE_COLUMN + 32} padding={16}>
+          <Section title="Connection">
+            <SettingsGroup>
+              <SettingsGroupRow icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
+              <SettingsGroupRow icon="language" label="Language" value="English" trail="link" state="hover" />
+            </SettingsGroup>
+          </Section>
+        </Stage>
+      </Specimen>
+      <Specimen caption="settings group · phone · ru — подпись и описание переносятся, строка растёт">
+        <Stage width={PHONE_COLUMN + 32} padding={16}>
+          <Section title="Подключение">
+            <SettingsGroup>
+              <SettingsGroupRow icon="person_alert" label="Передавать HWID провайдерам" description="Позволяет провайдерам ограничивать число устройств" control={<Toggle on />} />
+              <SettingsGroupRow icon="vpn_lock" label="Стратегия балансировщика Mihomo" value="URL-тест" trail="collapsed" />
+            </SettingsGroup>
+          </Section>
+        </Stage>
+      </Specimen>
+    </div>
     <SpecRules
       columns={3}
       rules={[
@@ -207,6 +220,7 @@ XP.specs.K13 = () => (
           t: 'Строки desktop',
           items: [
             'General: ведущая иконка 16 в 32, подпись row-title, контрол в колонке 360 справа: выпадающий список её заполняет, сегменты и темы начинаются с её левого края, тоглер стоит у правого. Строка 40 — сетка 32 десктопа; строки идут без зазора, их делит собственный отступ; высокий контрол (масштаб) растит свою строку. Колонка 640 на simple и 792 на advanced остаётся читаемой: подпись и контрол не расходятся дальше колонки.',
+            'Текст настроек не обрезается: подпись строки General переносится и растит строку, padding 4 0 (контрол 32 в строке 40); у строки с описанием переносятся и подпись, и описание.',
             'Строка с описанием: подпись в колонке 240, в середине описание body-s muted-fg, под ним предупреждение accent-yellow или опасность danger, контрол в конце; padding 8 0 — с одной строкой описания 40. Подпись и текст сверху, контрол по центру первой строки.',
             'Строка с полем (FieldRow; серверы и записи DNS): подпись в колонке 240 по центру первой строки поля 32, поле — на остаток колонки, padding 8 0, без зазора между строками. Одна настройка — строка, не карточка (F19).',
           ],
@@ -214,7 +228,7 @@ XP.specs.K13 = () => (
         {
           t: 'Телефон',
           items: [
-            'Настройки одной секции — один блок, группа настроек F19 (UI-kit): заливка surface без кольца, радиус 12; подписи строк — Fira Sans 500 14/20; строки 48, с описанием 56, padding 0 12, между ними линия border с отступом 12 слева. Крупный контрол (темы, масштаб, Mimic) — высокая строка того же блока, не своя карточка.',
+            'Настройки одной секции — один блок, группа настроек F19 (UI-kit): заливка surface без кольца, радиус 12; подписи строк — Fira Sans 500 14/20; строки от 48, со второй строкой от 56, padding 8 12, между ними линия border с отступом 12 слева. Подпись, выбранное значение и описание переносятся и не обрезаются; значение — второй строкой под подписью, не справа, и подпись держит ширину строки (F19, «Перенос»). Крупный контрол (темы, масштаб, Mimic) — высокая строка того же блока, не своя карточка.',
             'Шеврон 12 muted-fg у правого отступа строки: › — переход на свой экран, ⌄ — раскрывается на месте, ⌃ — раскрыто, свернуть; шеврона влево нет.',
             'Заголовок секции (INTERFACE, CONNECTION, PROVIDERS RULES) — overline в muted-fg, до блока 12, блоки через 24. Отдельная карточка (SettingCard: заливка surface без кольца, радиус 12 на телефоне и 8 на десктопе, padding 12, шапка 32) — только у вещи со своим содержимым и состоянием: карточка подключения K22.',
           ],

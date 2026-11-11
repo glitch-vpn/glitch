@@ -49,7 +49,7 @@ and run `apply.py`, never the card's file.
 - **K10** `design/cross-platform/kit-servers.jsx:884` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка
 - **K11** `design/cross-platform/kit-servers.jsx:971` — Выбор сервера — choose-server: сводка подписки, серверы
 - **K12** `design/cross-platform/kit-servers.jsx:1060` — Таблица серверов advanced — строки, группы, чип Automatic
-- **K13** `design/cross-platform/kit-settings-page.jsx:143` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
+- **K13** `design/cross-platform/kit-settings-page.jsx:144` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:442` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
 - **K15** `design/cross-platform/kit-settings-connection.jsx:236` — Подключение — HWID, IPv6, UDP и TLS fingerprint на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, стратегии балансировщика и фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1591` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст; исход — сервер, группа, цепочка, выбор Route to
@@ -449,11 +449,11 @@ and run `apply.py`, never the card's file.
 
 - `SettingsTab` :28 — settings-desktop-menu-item: 32 tall (--tab), padding 0 12, radius 8, gap 8; icon 16 and the label (Tektur 500 14/20). — used by K13, NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NP1, NP18 and 33 more (1 cards, 44 frames)
 - `SettingsTabStrip` :57 — The strip at the top of the body, 40 (--tab-strip): padding 4 24 (the page's side padding) round the 32 tabs, which hug their labels at the left, 4 apart, an… — used by K13, NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NP1, NP18 and 33 more (1 cards, 44 frames)
-- `SettingRow` :71 — The desktop setting row of General: the lead icon and the label take what is left, the control sits in a 360 column (a dropdown fills it, a segmented row or… — used by K13, K14, K30, NS1, NS8, NS9, NP1, NP18, NP24
-- `DescribedRow` :90 — The desktop row with an explanation (Connection, FakeIp, Domain Strategy): the label in a 240 column (`labelWidth` widens it for a longer label), the descrip… — used by K13, K15, NP2, NP19, NP15, NP16, NP17
-- `FieldRow` :105 — The desktop row whose control is a field or a list of them (the DNS servers, the records): the label in the 240 column, centred on the field's first 32 line,… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12, NP13 and 5 more (2 cards, 15 frames)
-- `SettingCard` :118 — A stand-alone card: CARD's fill, padding 12, gap 8. — used by K22, IM1
-- `SectionOverline` :136 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K21, K26, K30, AS8, AS14, AS17, AS10 and 93 more (8 cards, 97 frames)
+- `SettingRow` :72 — The desktop setting row of General: the lead icon and the label take what is left, the control sits in a 360 column (a dropdown fills it, a segmented row or… — used by K13, K14, K30, NS1, NS8, NS9, NP1, NP18, NP24
+- `DescribedRow` :91 — The desktop row with an explanation (Connection, FakeIp, Domain Strategy): the label in a 240 column (`labelWidth` widens it for a longer label), the descrip… — used by K13, K15, NP2, NP19, NP15, NP16, NP17
+- `FieldRow` :106 — The desktop row whose control is a field or a list of them (the DNS servers, the records): the label in the 240 column, centred on the field's first 32 line,… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12, NP13 and 5 more (2 cards, 15 frames)
+- `SettingCard` :119 — A stand-alone card: CARD's fill, padding 12, gap 8. — used by K22, IM1
+- `SectionOverline` :137 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K21, K26, K30, AS8, AS14, AS17, AS10 and 93 more (8 cards, 97 frames)
 
 ### `design/cross-platform/kit-settings-phone.jsx`
 
@@ -766,22 +766,22 @@ and run `apply.py`, never the card's file.
 - `MenuItem` :1129 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K8, K10, K11, K12, K14, K15, K16, K19, K21, K26, AS8, AS14 and 101 more (10 cards, 103 frames)
 - `MenuPanel` :1156 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)
 - `Menu` :1184 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)
-- `SettingsGroup` :1232 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, AS8 and 96 more (11 cards, 97 frames)
-- `SettingsGroupRow` :1255 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, NS7, NP3, NP6 and 60 more (9 cards, 63 frames)
-- `SettingsGroupValueRow` :1298 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12 and 15 more (2 cards, 25 frames)
-- `CameraView` :1320 — used by AM8, AM9, AM19
-- `useMoreBelow` :1367 — Tracks whether a scrolling body still hides content below its fold. — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
-- `Sheet` :1398 — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
-- `DrawerBody` :1462 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
-- `RightDrawer` :1491 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
-- `DialogScope` :1530 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `Dialog` :1565 — UI-kit F13 — dialog. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `ToastTimer` :1630 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `Toast` :1638 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `ToastStack` :1669 — used by no card or frame
-- `InboxText` :1715 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :1729 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `SummaryRow` :1767 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
+- `SettingsGroup` :1234 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, AS8 and 96 more (11 cards, 97 frames)
+- `SettingsGroupRow` :1261 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, NS7, NP3, NP6 and 60 more (9 cards, 63 frames)
+- `SettingsGroupValueRow` :1304 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12 and 15 more (2 cards, 25 frames)
+- `CameraView` :1326 — used by AM8, AM9, AM19
+- `useMoreBelow` :1373 — Tracks whether a scrolling body still hides content below its fold. — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
+- `Sheet` :1404 — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
+- `DrawerBody` :1468 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
+- `RightDrawer` :1497 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
+- `DialogScope` :1536 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
+- `Dialog` :1571 — UI-kit F13 — dialog. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
+- `ToastTimer` :1636 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `Toast` :1644 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `ToastStack` :1675 — used by no card or frame
+- `InboxText` :1721 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :1735 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `SummaryRow` :1773 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
 
 ## Flow texts
 
