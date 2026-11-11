@@ -13,6 +13,7 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 final _redactor = RecordRedactor(
   serverHosts: {'node1.vpn-example.net', '198.51.100.7'},
   subscriptionHosts: {'sub.provider-example.org'},
+  proxyNames: {'🇩🇪 Frankfurt Premium', 'DE [Premium] #1', 'Direct', 's5'},
 );
 
 VpnLog _line(String message, {String component = 'core'}) => VpnLog(
@@ -120,6 +121,42 @@ void main() {
       expect(out, isNot(contains('hunter2')));
       expect(out, isNot(contains('abc.def')));
       expect(out, isNot(contains('0123456789abcdef')));
+    });
+  });
+
+  group('a proxy named by its link remark', () {
+    test('is not in a log line, bare or in brackets', () {
+      final out = _message(
+        '[TCP] example.com:443 using 🇩🇪 Frankfurt Premium, '
+        'then vpn[DE [Premium] #1] and rb-g3[rg-g3-0] and X[Other node]',
+      );
+      expect(out, isNot(contains('Frankfurt')));
+      expect(out, isNot(contains('Premium')));
+      expect(out, isNot(contains('Other node')));
+      expect(out, contains('example.com:443'));
+    });
+
+    test('goes out as the pool placeholder, whatever it spells', () {
+      for (final remark in ['🇩🇪 Frankfurt Premium', 'Direct', 's5']) {
+        final shared = _redactor.connection(
+          _connection(engine: 'mihomo', outbound: remark),
+        );
+        expect(shared.outbound.value, 'proxy', reason: remark);
+      }
+    });
+
+    test('an outbound that is no known tag goes out as a placeholder', () {
+      final shared = _redactor.connection(
+        _connection(engine: 'mihomo', outbound: '🇫🇷 Paris Secret'),
+      );
+      expect(shared.outbound.value, '<other>');
+    });
+
+    test('a named group of mihomo goes out as its id', () {
+      final shared = _redactor.connection(
+        _connection(engine: 'mihomo', outbound: 'rb-g3[rg-g3-0]'),
+      );
+      expect(shared.outbound.value, 'g3');
     });
   });
 

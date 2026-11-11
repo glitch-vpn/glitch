@@ -177,9 +177,24 @@ ExternalAddress _addressOf(String? value, String? error) => switch ((
   _ => const ExternalAddressPending(),
 };
 
-/// A refusal's reason names no stored server, so only what the core quotes
-/// itself (links, addresses, ids) is hidden.
-final _refusalRedactor = RecordRedactor(serverHosts: {}, subscriptionHosts: {});
+/// The names mihomo may give a link's proxy: the stored name, and the link's
+/// `#remark` as written and as decoded.
+Set<String> _proxyNamesOf(Iterable<ParsedServer> servers) {
+  final names = <String>{};
+  for (final server in servers) {
+    names.add(server.name);
+    final hash = server.rawLink.indexOf('#');
+    if (hash < 0) continue;
+    final remark = server.rawLink.substring(hash + 1);
+    names.add(remark);
+    try {
+      names.add(Uri.decodeComponent(remark));
+    } on FormatException {
+      // A remark that is not valid percent-encoding is only its raw form.
+    }
+  }
+  return names..remove('');
+}
 
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
@@ -241,9 +256,25 @@ class VpnService {
         final reason = update.reason!.trim();
         return EngineRefused(
           kind: engineRefusalKindOf(reason),
-          detail: _refusalRedactor.text(reason),
+          detail: _sessionRedactor.text(reason),
         );
       });
+
+  /// Hides what the last connect handed the core: its servers' hosts (a hop
+  /// error quotes `host:port`) and the names of its proxies. Before any
+  /// connect, as after a relaunch over a live tunnel, it knows neither.
+  RecordRedactor _sessionRedactor = RecordRedactor(
+    serverHosts: {},
+    subscriptionHosts: {},
+    proxyNames: {},
+  );
+
+  Set<String> _sessionProxyNames = const {};
+
+  /// What mihomo calls the proxies of the session this service connected, for
+  /// `routeOutcomeOf` and `RecordRedactor`. Empty on xray, whose tags carry no
+  /// names, and empty before a connect.
+  Set<String> get sessionProxyNames => _sessionProxyNames;
 
   /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
   Stream<VpnLog> get onLog => _core.onLogsChanged;
@@ -416,6 +447,18 @@ class VpnService {
         NoEngineCarriesGroup(protocols: protocols, available: available),
       );
     }
+
+    final proxyNames = _proxyNamesOf([...servers, ...named]);
+    _sessionProxyNames = engine == VpnEngine.mihomo ? proxyNames : const {};
+    _sessionRedactor = RecordRedactor(
+      serverHosts: {
+        for (final server in [...servers, ...named]) server.host,
+        for (final provider in providers)
+          for (final saved in provider.servers) saved.host,
+      },
+      subscriptionHosts: const {},
+      proxyNames: proxyNames,
+    );
 
     final strategy = balancerStrategyRunning(
       engine,

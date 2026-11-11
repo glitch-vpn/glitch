@@ -481,6 +481,49 @@ void main() {
     });
   });
 
+  group('a session on mihomo', () {
+    test('knows its proxies by their remarks and hides its hosts', () async {
+      final statuses = StreamController<VpnStatusUpdate>.broadcast();
+      when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+      final service = _Build(const {VpnEngine.mihomo}, core: core);
+      const server = ParsedServer(
+        rawLink:
+            'vless://uuid@hop.example.net:443?security=tls#%F0%9F%87%A9%F0%9F%87%AA%20Premium',
+        protocol: ServerProtocol.vless,
+        name: 'Premium',
+        host: 'hop.example.net',
+        port: 443,
+      );
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [server],
+      );
+      final refusals = <EngineRefused>[];
+      service.onEngineRefused.listen(refusals.add);
+
+      statuses.add(
+        VpnStatusUpdate.now(
+          VpnStatus.error,
+          reason: 'invalid config: dial hop.example.net:443 using Premium',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(service.sessionProxyNames, contains('🇩🇪 Premium'));
+      expect(refusals.single.detail.value, isNot(contains('hop.example')));
+      expect(refusals.single.detail.value, isNot(contains('Premium')));
+    });
+
+    test('on xray has no proxy names', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+      );
+      expect(service.sessionProxyNames, isEmpty);
+    });
+  });
+
   group('an engine that refuses the start', () {
     test('arrives as a failure with its kind and a redacted reason', () async {
       final statuses = StreamController<VpnStatusUpdate>.broadcast();

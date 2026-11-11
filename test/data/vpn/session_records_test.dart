@@ -20,19 +20,19 @@ VpnConnEvent _event(String outbound, {String status = 'accepted'}) =>
       at: DateTime.utc(2026),
     );
 
+RouteOutcome _outcome(VpnConnEvent event, {Set<String> names = const {}}) =>
+    routeOutcomeOf(event, proxyNames: names);
+
 void main() {
   group('routeOutcomeOf', () {
     test('xray tags', () {
-      expect(routeOutcomeOf(_event('proxy')), isA<ProxyOutcome>());
-      expect(
-        (routeOutcomeOf(_event('proxy')) as ProxyOutcome).poolIndex,
-        isNull,
-      );
-      expect((routeOutcomeOf(_event('proxy-3')) as ProxyOutcome).poolIndex, 3);
-      expect(routeOutcomeOf(_event('direct')), isA<DirectOutcome>());
-      expect(routeOutcomeOf(_event('block')), isA<BlockOutcome>());
-      expect(routeOutcomeOf(_event('exitecho')), isA<InternalOutcome>());
-      expect(routeOutcomeOf(_event('dns-out')), isA<InternalOutcome>());
+      expect(_outcome(_event('proxy')), isA<ProxyOutcome>());
+      expect((_outcome(_event('proxy')) as ProxyOutcome).poolIndex, isNull);
+      expect((_outcome(_event('proxy-3')) as ProxyOutcome).poolIndex, 3);
+      expect(_outcome(_event('direct')), isA<DirectOutcome>());
+      expect(_outcome(_event('block')), isA<BlockOutcome>());
+      expect(_outcome(_event('exitecho')), isA<InternalOutcome>());
+      expect(_outcome(_event('dns-out')), isA<InternalOutcome>());
     });
 
     test('a named target comes back as the id resolveRoutes made', () {
@@ -43,32 +43,71 @@ void main() {
         ('rc-c9', 'c9'),
         ('rb-n7', 'n7'),
       ]) {
-        expect((routeOutcomeOf(_event(tag)) as NamedTargetOutcome).coreId, id);
+        expect((_outcome(_event(tag)) as NamedTargetOutcome).coreId, id);
       }
     });
 
     test('mihomo spellings', () {
-      expect(routeOutcomeOf(_event('DIRECT')), isA<DirectOutcome>());
-      expect(routeOutcomeOf(_event('REJECT')), isA<BlockOutcome>());
-      expect(routeOutcomeOf(_event('PROXY[Frankfurt]')), isA<ProxyOutcome>());
+      expect(_outcome(_event('DIRECT')), isA<DirectOutcome>());
+      expect(_outcome(_event('REJECT')), isA<BlockOutcome>());
+      expect(_outcome(_event('PROXY[Frankfurt]')), isA<ProxyOutcome>());
       expect(
-        (routeOutcomeOf(_event('g3[Frankfurt]')) as NamedTargetOutcome).coreId,
+        (_outcome(_event('g3[Frankfurt]')) as NamedTargetOutcome).coreId,
         'g3',
       );
     });
 
     test('a rejected row with no outbound is a block', () {
+      expect(_outcome(_event('', status: 'rejected')), isA<BlockOutcome>());
+    });
+
+    test('a proxy named by its link remark is the pool, whatever it says', () {
+      const names = {
+        'Direct',
+        'reject',
+        'proxy-3',
+        's5',
+        '🇩🇪 Frankfurt Premium',
+      };
+      for (final remark in names) {
+        final event = VpnConnEvent(
+          engine: 'mihomo',
+          src: '',
+          status: 'accepted',
+          network: 'tcp',
+          host: 'example.com',
+          port: '443',
+          inbound: 'tun',
+          outbound: remark,
+          rule: '',
+          at: DateTime.utc(2026),
+        );
+        expect(
+          _outcome(event, names: names),
+          isA<ProxyOutcome>(),
+          reason: remark,
+        );
+        expect(
+          (_outcome(event, names: names) as ProxyOutcome).poolIndex,
+          isNull,
+          reason: remark,
+        );
+      }
       expect(
-        routeOutcomeOf(_event('', status: 'rejected')),
-        isA<BlockOutcome>(),
+        _outcome(_event('vpn[DE [Premium] #1]'), names: {'DE [Premium] #1'}),
+        isA<ProxyOutcome>(),
+      );
+    });
+
+    test('a named group of mihomo reads as its target', () {
+      expect(
+        (_outcome(_event('rb-g3[rg-g3-0]')) as NamedTargetOutcome).coreId,
+        'g3',
       );
     });
 
     test('an unknown tag is internal', () {
-      expect(
-        (routeOutcomeOf(_event('mystery')) as InternalOutcome).tag,
-        'mystery',
-      );
+      expect((_outcome(_event('mystery')) as InternalOutcome).tag, 'mystery');
     });
   });
 

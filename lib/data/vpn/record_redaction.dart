@@ -94,6 +94,8 @@ const _serverMark = '<server>';
 const _ipMark = '<ip>';
 const _idMark = '<id>';
 const _secretMark = '<redacted>';
+const _proxyMark = '<proxy>';
+const _otherMark = '<other>';
 
 final _url = RegExp(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\x27<>`]+');
 final _uuid = RegExp(
@@ -117,7 +119,34 @@ final _secretField = RegExp(
 
 final _longToken = RegExp(r'(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_=-]{32,}');
 
-final _bracketedName = RegExp(r'(?<=[A-Za-z0-9_-])\[[^\]\n]*\]');
+final _nameCharacter = RegExp(r'[A-Za-z0-9_-]');
+
+/// Drops what follows a word in square brackets, nested brackets included:
+/// mihomo writes `GROUP[leaf]`, and a leaf is the name of a server.
+String _dropBracketedNames(String value) {
+  final out = StringBuffer();
+  var index = 0;
+  while (index < value.length) {
+    final character = value[index];
+    if (character == '[' &&
+        index > 0 &&
+        _nameCharacter.hasMatch(value[index - 1])) {
+      var depth = 0;
+      var end = index;
+      for (; end < value.length; end++) {
+        if (value[end] == '[') depth++;
+        if (value[end] == ']' && --depth == 0) break;
+      }
+      if (end < value.length) {
+        index = end + 1;
+        continue;
+      }
+    }
+    out.write(character);
+    index++;
+  }
+  return out.toString();
+}
 
 /// Turns the core's records into what may leave the device. Never the other
 /// way: a screen draws the core's own records, and only what this makes is
@@ -126,12 +155,20 @@ class RecordRedactor {
   RecordRedactor({
     required Set<String> serverHosts,
     required Set<String> subscriptionHosts,
+    required Set<String> proxyNames,
   }) : _storedHosts = _storedHostPattern({
          ...serverHosts,
          ...subscriptionHosts,
-       });
+       }),
+       _proxyNames = proxyNames,
+       _proxyNamePattern = _proxyNamePatternOf(proxyNames);
 
   final RegExp? _storedHosts;
+
+  /// What mihomo calls the session's own proxies (`VpnService.sessionProxyNames`):
+  /// the remarks of the links, which name servers and never leave.
+  final Set<String> _proxyNames;
+  final RegExp? _proxyNamePattern;
 
   SharedLogLine log(VpnLog line) => SharedLogLine._(
     at: line.at,
@@ -157,10 +194,12 @@ class RecordRedactor {
 
   /// Free text from the core: a log message, a refusal's reason.
   RedactedText text(String raw) {
-    var out = raw.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
+    final named = _proxyNamePattern;
+    var out = named == null ? raw : raw.replaceAll(named, _proxyMark);
+    out = _dropBracketedNames(out);
+    out = out.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
     out = _hideStoredHosts(out);
     out = out.replaceAll(_uuid, _idMark);
-    out = out.replaceAll(_bracketedName, '');
     out = out.replaceAllMapped(_secretField, (m) => '${m[1]}$_secretMark');
     out = out.replaceAll(_ipv4, _ipMark);
     out = out.replaceAllMapped(_ipv6, (m) {
@@ -177,15 +216,30 @@ class RecordRedactor {
     return pattern == null ? value : value.replaceAll(pattern, _serverMark);
   }
 
-  String _outboundTag(VpnConnEvent event) => switch (routeOutcomeOf(event)) {
+  /// Only a tag the core spells itself goes out; anything else is a name.
+  String _outboundTag(VpnConnEvent event) => switch (routeOutcomeOf(
+    event,
+    proxyNames: _proxyNames,
+  )) {
     ProxyOutcome(poolIndex: null) => 'proxy',
     ProxyOutcome(:final poolIndex) => 'proxy-$poolIndex',
     DirectOutcome() => 'direct',
     BlockOutcome() => 'block',
     NamedTargetOutcome(:final coreId) =>
       routeIdOfOutboundTag(event.outbound) == null ? coreId : event.outbound,
-    InternalOutcome(:final tag) => text(tag).value,
+    InternalOutcome(:final tag) =>
+      tag.isEmpty || internalOutboundTags.contains(tag) ? tag : _otherMark,
   };
+}
+
+RegExp? _proxyNamePatternOf(Set<String> names) {
+  final sorted =
+      names.where((name) => name.isNotEmpty).toList()
+        ..sort((a, b) => b.length.compareTo(a.length));
+  if (sorted.isEmpty) return null;
+  return RegExp(
+    '(?<![A-Za-z0-9])(?:${sorted.map(RegExp.escape).join('|')})(?![A-Za-z0-9])',
+  );
 }
 
 /// A URL keeps its scheme, host and port: userinfo, path, query and fragment

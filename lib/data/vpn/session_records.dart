@@ -62,12 +62,33 @@ final _mihomoRoute = RegExp(r'^([^\[\]]+)\[(.*)\]$');
 /// Reads [VpnConnEvent.outbound] in either engine's spelling: xray's tags
 /// (`proxy`, `proxy-N`, `direct`, `block`, `rt-s5`, ...) and mihomo's
 /// `GROUP[leaf]`, `DIRECT`, `REJECT`.
-RouteOutcome routeOutcomeOf(VpnConnEvent event) {
+///
+/// [proxyNames] are the names mihomo gave the session's own proxies, which come
+/// from the links' `#remark`: a name there is the pool whatever it spells, so a
+/// remark of `Direct` or `s5` steers nothing. Empty for a session on xray.
+RouteOutcome routeOutcomeOf(
+  VpnConnEvent event, {
+  required Set<String> proxyNames,
+}) {
   final tag = event.outbound.trim();
   if (tag.isEmpty) {
     return event.status == 'rejected'
         ? const BlockOutcome()
         : const InternalOutcome('');
+  }
+  if (proxyNames.contains(tag) || proxyNames.contains(event.outbound)) {
+    return const ProxyOutcome(null);
+  }
+  final mihomo = _mihomoRoute.firstMatch(tag);
+  if (mihomo != null) {
+    final group = mihomo.group(1)!;
+    if (proxyNames.contains(group) || proxyNames.contains(mihomo.group(2)!)) {
+      return const ProxyOutcome(null);
+    }
+    final id = routeIdOfOutboundTag(group) ?? (isRouteId(group) ? group : null);
+    if (id != null) return NamedTargetOutcome(id);
+    final leaf = _poolTag.firstMatch(mihomo.group(2)!);
+    return ProxyOutcome(int.tryParse(leaf?.group(1) ?? ''));
   }
   switch (tag.toLowerCase()) {
     case 'direct':
@@ -79,15 +100,6 @@ RouteOutcome routeOutcomeOf(VpnConnEvent event) {
   if (pool != null) return ProxyOutcome(int.tryParse(pool.group(1) ?? ''));
   final named = routeIdOfOutboundTag(tag);
   if (named != null) return NamedTargetOutcome(named);
-  if (internalOutboundTags.contains(tag)) return InternalOutcome(tag);
-
-  final mihomo = _mihomoRoute.firstMatch(tag);
-  if (mihomo != null) {
-    final group = mihomo.group(1)!;
-    if (isRouteId(group)) return NamedTargetOutcome(group);
-    final leaf = _poolTag.firstMatch(mihomo.group(2)!);
-    return ProxyOutcome(int.tryParse(leaf?.group(1) ?? ''));
-  }
   if (isRouteId(tag)) return NamedTargetOutcome(tag);
   return InternalOutcome(tag);
 }
