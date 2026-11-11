@@ -273,8 +273,8 @@
     "entryInvalid": "\"$value\" is not a rule this app can apply"
   },
   "balancer": {
-    "xrayTitle": "Xray balancer strategy",
-    "mihomoTitle": "Mihomo balancer strategy",
+    "xrayTitle": "Xray balancer",
+    "mihomoTitle": "Mihomo balancer",
     "default": "Default",
     "leastping": "Least ping",
     "random": "Random",
@@ -309,7 +309,7 @@
       "title": "Interface scale"
     },
     "hwid": {
-      "title": "Share HWID to providers",
+      "title": "Share HWID with providers",
       "description": "Lets providers enforce device limits"
     },
     "routing": {
@@ -389,9 +389,9 @@
       },
       "dns": {
         "title": "DNS",
-        "servers": "DNS for traffic through the VPN",
-        "directServers": "DNS for traffic bypassing the VPN",
-        "dotNote": "DoT: mihomo only",
+        "servers": "DNS through VPN",
+        "directServers": "DNS bypassing VPN",
+        "dotNote": "DoT: Mihomo only",
         "hosts": {
           "title": "Custom DNS records",
           "add": "Add record",
@@ -502,8 +502,8 @@
         "other": "$n more rules in Advanced mode"
       },
       "namedInTable": {
-        "one": "$n rule that routes to a server is in Table",
-        "other": "$n rules that route to a server are in Table"
+        "one": "$n rule with a server is in Table",
+        "other": "$n rules with a server are in Table"
       },
       "adsPreset": "Ads and trackers",
       "ownServers": "Its servers only",
@@ -599,7 +599,7 @@
     "updates": {
       "title": "Download updates",
       "description": "Subscriptions and geo files",
-      "direct": "Directly",
+      "direct": "Direct",
       "proxy": "Through my proxy",
       "server": "Through a server",
       "providerReset": "Updates now go through $provider Auto",

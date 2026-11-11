@@ -637,11 +637,11 @@ class Translations$balancer$en {
 
 	// Translations
 
-	/// en: 'Xray balancer strategy'
-	String get xrayTitle => 'Xray balancer strategy';
+	/// en: 'Xray balancer'
+	String get xrayTitle => 'Xray balancer';
 
-	/// en: 'Mihomo balancer strategy'
-	String get mihomoTitle => 'Mihomo balancer strategy';
+	/// en: 'Mihomo balancer'
+	String get mihomoTitle => 'Mihomo balancer';
 
 	/// en: 'Default'
 	String get kDefault => 'Default';
@@ -1373,8 +1373,8 @@ class Translations$settings$hwid$en {
 
 	// Translations
 
-	/// en: 'Share HWID to providers'
-	String get title => 'Share HWID to providers';
+	/// en: 'Share HWID with providers'
+	String get title => 'Share HWID with providers';
 
 	/// en: 'Lets providers enforce device limits'
 	String get description => 'Lets providers enforce device limits';
@@ -1462,10 +1462,10 @@ class Translations$settings$routing$en {
 		other: '${n} more rules in Advanced mode',
 	);
 
-	/// en: '(one) {$n rule that routes to a server is in Table} (other) {$n rules that route to a server are in Table}'
+	/// en: '(one) {$n rule with a server is in Table} (other) {$n rules with a server are in Table}'
 	String namedInTable({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} rule that routes to a server is in Table',
-		other: '${n} rules that route to a server are in Table',
+		one: '${n} rule with a server is in Table',
+		other: '${n} rules with a server are in Table',
 	);
 
 	/// en: 'Ads and trackers'
@@ -1650,8 +1650,8 @@ class Translations$settings$updates$en {
 	/// en: 'Subscriptions and geo files'
 	String get description => 'Subscriptions and geo files';
 
-	/// en: 'Directly'
-	String get direct => 'Directly';
+	/// en: 'Direct'
+	String get direct => 'Direct';
 
 	/// en: 'Through my proxy'
 	String get proxy => 'Through my proxy';
@@ -2088,14 +2088,14 @@ class Translations$settings$routing$dns$en {
 	/// en: 'DNS'
 	String get title => 'DNS';
 
-	/// en: 'DNS for traffic through the VPN'
-	String get servers => 'DNS for traffic through the VPN';
+	/// en: 'DNS through VPN'
+	String get servers => 'DNS through VPN';
 
-	/// en: 'DNS for traffic bypassing the VPN'
-	String get directServers => 'DNS for traffic bypassing the VPN';
+	/// en: 'DNS bypassing VPN'
+	String get directServers => 'DNS bypassing VPN';
 
-	/// en: 'DoT: mihomo only'
-	String get dotNote => 'DoT: mihomo only';
+	/// en: 'DoT: Mihomo only'
+	String get dotNote => 'DoT: Mihomo only';
 
 	late final Translations$settings$routing$dns$hosts$en hosts = Translations$settings$routing$dns$hosts$en.internal(_root);
 }
@@ -2781,8 +2781,8 @@ extension on Translations {
 			'routingRules.valueEmpty' => 'Value cannot be empty',
 			'routingRules.appCannotReject' => 'An app rule can route traffic but not block it',
 			'routingRules.entryInvalid' => ({required Object value}) => '"${value}" is not a rule this app can apply',
-			'balancer.xrayTitle' => 'Xray balancer strategy',
-			'balancer.mihomoTitle' => 'Mihomo balancer strategy',
+			'balancer.xrayTitle' => 'Xray balancer',
+			'balancer.mihomoTitle' => 'Mihomo balancer',
 			'balancer.kDefault' => 'Default',
 			'balancer.leastping' => 'Least ping',
 			'balancer.random' => 'Random',
@@ -2808,7 +2808,7 @@ extension on Translations {
 			'settings.theme.lightRose' => 'Light Rose',
 			'settings.theme.lightCyan' => 'Light Cyan',
 			'settings.scale.title' => 'Interface scale',
-			'settings.hwid.title' => 'Share HWID to providers',
+			'settings.hwid.title' => 'Share HWID with providers',
 			'settings.hwid.description' => 'Lets providers enforce device limits',
 			'settings.routing.title' => 'Routing',
 			'settings.routing.catchAll.title' => 'Catch All',
@@ -2865,9 +2865,9 @@ extension on Translations {
 			'settings.routing.fakeIp.title' => 'Enable FakeIp',
 			'settings.routing.fakeIp.description' => 'Shows domains in Routing Inspector',
 			'settings.routing.dns.title' => 'DNS',
-			'settings.routing.dns.servers' => 'DNS for traffic through the VPN',
-			'settings.routing.dns.directServers' => 'DNS for traffic bypassing the VPN',
-			'settings.routing.dns.dotNote' => 'DoT: mihomo only',
+			'settings.routing.dns.servers' => 'DNS through VPN',
+			'settings.routing.dns.directServers' => 'DNS bypassing VPN',
+			'settings.routing.dns.dotNote' => 'DoT: Mihomo only',
 			'settings.routing.dns.hosts.title' => 'Custom DNS records',
 			'settings.routing.dns.hosts.add' => 'Add record',
 			'settings.routing.dns.hosts.removed' => 'Record removed',
@@ -2940,7 +2940,7 @@ extension on Translations {
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
-			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule that routes to a server is in Table', other: '${n} rules that route to a server are in Table', ), 
+			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
 			'settings.routing.adsPreset' => 'Ads and trackers',
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.priority' => 'Priority',
@@ -3007,7 +3007,7 @@ extension on Translations {
 			'settings.mimic.glitch' => 'Glitch VPN',
 			'settings.updates.title' => 'Download updates',
 			'settings.updates.description' => 'Subscriptions and geo files',
-			'settings.updates.direct' => 'Directly',
+			'settings.updates.direct' => 'Direct',
 			'settings.updates.proxy' => 'Through my proxy',
 			'settings.updates.server' => 'Through a server',
 			'settings.updates.providerReset' => ({required Object provider}) => 'Updates now go through ${provider} Auto',
