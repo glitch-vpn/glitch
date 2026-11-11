@@ -95,6 +95,37 @@ void main() {
       expect(find.byType(GlitchQrCode), findsOneWidget);
     });
 
+    testWidgets('puts the buttons on the label line and the value under it, '
+        'full width', (tester) async {
+      await pumpBody(tester);
+
+      final label = tester.getRect(
+        find.text(_labels.serverSelection.shareRows.link),
+      );
+      final copy = tester.getRect(findIconButton(_labels.accessibility.copy));
+      final share = tester.getRect(findIconButton(_labels.accessibility.share));
+      final value = tester.getRect(find.text(_link));
+
+      expect(copy.center.dy, closeTo(label.center.dy, 1));
+      expect(share.center.dy, closeTo(label.center.dy, 1));
+      expect(value.top, greaterThanOrEqualTo(copy.bottom));
+      expect(share.right, greaterThan(value.right));
+    });
+
+    testWidgets('names the row for a config and shows its lines whole', (
+      tester,
+    ) async {
+      const config = '[Interface]\nPrivateKey = key\nAddress = 10.8.0.2/32';
+      await pumpBody(tester, server: _server.copyWith(rawLink: config));
+
+      expect(
+        find.text(_labels.serverSelection.shareRows.config),
+        findsOneWidget,
+      );
+      expect(find.text(_labels.serverSelection.shareRows.link), findsNothing);
+      expect(find.text(config), findsOneWidget);
+    });
+
     testWidgets('copies the link and confirms it on the button itself', (
       tester,
     ) async {

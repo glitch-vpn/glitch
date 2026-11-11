@@ -259,9 +259,12 @@ class GlitchSettingsRow extends StatelessWidget {
   }
 }
 
-/// F19's value row: a fact read off a thing, such as an address or a link, with
-/// optional icon-button [actions] at the right. A [control] row holds a control
-/// across its width in place of a fact, `spacing-xs` under the label.
+/// F19's value row: a fact read off a thing, such as an address or a link. The
+/// icon-button [actions] stand at the right end of the label line, over the
+/// value, which takes the row's whole width: that line is as tall as an icon-btn
+/// with the label centred on it, and the row's top padding is `spacing-xs`. A
+/// [control] row holds a control across its width in place of a fact,
+/// `spacing-xs` under the label.
 class GlitchSettingsValueRow extends StatelessWidget {
   const GlitchSettingsValueRow({
     required this.label,
@@ -281,30 +284,36 @@ class GlitchSettingsValueRow extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
+    final hasActions = actions.isNotEmpty;
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: tokens.typography.labelS.copyWith(color: tokens.colors.mutedFg),
+    );
+
     return Padding(
-      padding: EdgeInsets.all(metrics.spacingSm),
-      child: Row(
-        spacing: metrics.spacingSm,
+      padding: EdgeInsets.fromLTRB(
+        metrics.spacingSm,
+        hasActions ? metrics.spacingXs : metrics.spacingSm,
+        metrics.spacingSm,
+        metrics.spacingSm,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: control ? metrics.spacingXs : metrics.spacing2xs,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: control ? metrics.spacingXs : metrics.spacing2xs,
-              children: [
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.labelS.copyWith(
-                    color: tokens.colors.mutedFg,
-                  ),
-                ),
-                child,
-              ],
-            ),
-          ),
-          if (actions.isNotEmpty)
-            Row(spacing: metrics.spacingXs, children: actions),
+          if (hasActions)
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: metrics.iconButton),
+              child: Row(
+                spacing: metrics.spacingXs,
+                children: [Expanded(child: labelText), ...actions],
+              ),
+            )
+          else
+            labelText,
+          child,
         ],
       ),
     );

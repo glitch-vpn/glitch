@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_qr_code.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/sources/link_label.dart';
+import '../../../data/sources/link_parser.dart' show isRawWireguardConfig;
 import '../../../i18n/translations.g.dart';
 import '../application/link_sharer.dart';
 
@@ -46,11 +47,17 @@ class ShareServerBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final translations = context.t;
-    final link = relabelLink(
-      server.rawLink,
-      server.name,
-      countryCode: server.countryCode,
-    );
+    // A server added from a WireGuard or AmneziaWG file is stored as that
+    // file, lines and all; it has no name to carry.
+    final isConfig = isRawWireguardConfig(server.rawLink);
+    final link =
+        isConfig
+            ? server.rawLink
+            : relabelLink(
+              server.rawLink,
+              server.name,
+              countryCode: server.countryCode,
+            );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -84,7 +91,10 @@ class ShareServerBody extends ConsumerWidget {
               ),
             ),
             GlitchSettingsValueRow(
-              label: translations.serverSelection.shareRows.link,
+              label:
+                  isConfig
+                      ? translations.serverSelection.shareRows.config
+                      : translations.serverSelection.shareRows.link,
               actions: [
                 GlitchButton.icon(
                   icon: tokens.icons.copy,
