@@ -249,6 +249,50 @@ final class VpnInitializationProvider
 
 String _$vpnInitializationHash() => r'676e160d9e7cb294c82c129104e9a01d08017d22';
 
+/// Every start the core refused after the connect returned Ok.
+
+@ProviderFor(engineRefusals)
+final engineRefusalsProvider = EngineRefusalsProvider._();
+
+/// Every start the core refused after the connect returned Ok.
+
+final class EngineRefusalsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EngineRefused>,
+          EngineRefused,
+          Stream<EngineRefused>
+        >
+    with $FutureModifier<EngineRefused>, $StreamProvider<EngineRefused> {
+  /// Every start the core refused after the connect returned Ok.
+  EngineRefusalsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'engineRefusalsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$engineRefusalsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<EngineRefused> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<EngineRefused> create(Ref ref) {
+    return engineRefusals(ref);
+  }
+}
+
+String _$engineRefusalsHash() => r'b4d9323b3c4034e28fc43795d2ef3c129ba08fb5';
+
 /// Read only once the library has loaded, and never an error: the service
 /// answers no versions for a core that did not start, so the page draws dashes.
 

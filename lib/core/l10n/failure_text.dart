@@ -12,6 +12,7 @@ import '../../data/sources/routing_link_import.dart';
 import '../../data/sources/routing_profile.dart';
 import '../../data/sources/rule_text.dart';
 import '../../data/vpn/installed_apps_source.dart';
+import '../../data/vpn/session_records.dart' show EngineRefusalKind;
 import '../../data/vpn/vpn_service.dart';
 import '../../i18n/translations.g.dart';
 import '../utils/untrusted_input.dart';
@@ -178,8 +179,16 @@ extension ConnectFailureText on ConnectFailure {
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,
     ),
-    // No string of its own yet; the nearest says the tunnel did not come up.
-    EngineRefused() => t.connectFailure.tunnelSetupFailed,
+    EngineRefused(:final kind, :final engine) => switch (kind) {
+      EngineRefusalKind.invalidOptions => t.connectFailure.invalidOptions,
+      EngineRefusalKind.invalidConfig => t.connectFailure.invalidConfig,
+      EngineRefusalKind.startFailed when engine != null => t.connectFailure
+          .engineStartFailed(engine: engine.name),
+      EngineRefusalKind.startFailed ||
+      EngineRefusalKind.other => t.connectFailure.other,
+      EngineRefusalKind.coreConflict => t.connectFailure.coreConflict,
+      EngineRefusalKind.tunnelNotPrepared => t.connectFailure.tunnelNotPrepared,
+    },
     CoreUnavailable() => t.connectFailure.coreUnavailable,
     ConfigsUnreadable() => t.connectFailure.configsUnreadable,
     SelectionNotSaved() => t.connectFailure.selectionNotSaved,

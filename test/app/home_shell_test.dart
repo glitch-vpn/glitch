@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
@@ -10,6 +11,9 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/vpn/record_redaction.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -44,6 +48,13 @@ Future<FakeVpnService> _pumpShell(
   );
   return service;
 }
+
+final _redactor = RecordRedactor(
+  serverHosts: {},
+  subscriptionHosts: {},
+  proxyNames: {},
+  poolProxyNames: {},
+);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -129,6 +140,47 @@ void main() {
       tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
       GlitchToastType.warning,
     );
+  });
+
+  group('a start the core refuses after the connect returned Ok', () {
+    testWidgets('is shown by its kind', (tester) async {
+      final vpn = await _pumpShell(tester);
+
+      vpn.emitEngineRefused(
+        EngineRefused(
+          kind: EngineRefusalKind.invalidConfig,
+          detail: _redactor.text('invalid config'),
+        ),
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(_labels.connectFailure.invalidConfig), findsOneWidget);
+      expect(
+        tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+        GlitchToastType.error,
+      );
+    });
+
+    testWidgets('logs the kind and never the detail', (tester) async {
+      final vpn = await _pumpShell(tester);
+      final printed = <String?>[];
+      final original = debugPrint;
+      debugPrint = (message, {wrapWidth}) => printed.add(message);
+      try {
+        vpn.emitEngineRefused(
+          EngineRefused(
+            kind: EngineRefusalKind.coreConflict,
+            detail: _redactor.text('conflict with the-detail-marker'),
+          ),
+        );
+        await pumpFrames(tester);
+      } finally {
+        debugPrint = original;
+      }
+
+      expect(printed.join(), contains('coreConflict'));
+      expect(printed.join(), isNot(contains('the-detail-marker')));
+    });
   });
 
   for (final entry in goldenShells.entries) {

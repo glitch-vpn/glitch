@@ -11,6 +11,8 @@ import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
+import 'package:glitch_vpn/data/vpn/record_redaction.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -91,7 +93,45 @@ final _routingLinkRefusals = <RoutingLinkRefusal>[
   const RoutingLinkGeoAddressRefused(GeoAddressKind.geoip),
 ];
 
+final _redactor = RecordRedactor(
+  serverHosts: {},
+  subscriptionHosts: {},
+  proxyNames: {},
+  poolProxyNames: {},
+);
+
+EngineRefused _refusal(EngineRefusalKind kind, {VpnEngine? engine}) =>
+    EngineRefused(kind: kind, detail: _redactor.text('reason'), engine: engine);
+
 void main() {
+  test('a refused start reads by its kind', () async {
+    final t = await AppLocale.en.build();
+    final labels = t.connectFailure;
+    final expected = {
+      EngineRefusalKind.invalidOptions: labels.invalidOptions,
+      EngineRefusalKind.invalidConfig: labels.invalidConfig,
+      EngineRefusalKind.coreConflict: labels.coreConflict,
+      EngineRefusalKind.tunnelNotPrepared: labels.tunnelNotPrepared,
+      EngineRefusalKind.other: labels.other,
+      EngineRefusalKind.startFailed: labels.other,
+    };
+    expect(expected.keys, unorderedEquals(EngineRefusalKind.values));
+    for (final MapEntry(:key, :value) in expected.entries) {
+      expect(_refusal(key).localized(t), value, reason: key.name);
+    }
+  });
+
+  test('a start the engine did not make names the engine', () async {
+    final t = await AppLocale.en.build();
+    expect(
+      _refusal(
+        EngineRefusalKind.startFailed,
+        engine: VpnEngine.mihomo,
+      ).localized(t),
+      t.connectFailure.engineStartFailed(engine: 'mihomo'),
+    );
+  });
+
   test('every connect failure has a message in every locale', () async {
     for (final locale in AppLocale.values) {
       final translations = await locale.build();

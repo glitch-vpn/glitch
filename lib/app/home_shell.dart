@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/layout/shell_mode.dart';
+import '../core/result.dart';
 import '../core/theme/glitch_tokens.dart';
 import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
@@ -40,6 +41,16 @@ class HomeShell extends ConsumerWidget {
     ref.listen(vpnInitializationProvider, (_, next) {
       final result = next.value;
       if (result != null) connectFailureReporter(context)(result);
+    });
+
+    // The core refuses a start after the connect has returned Ok, so no connect
+    // result carries it. Only the kind is logged: `debugPrint` survives a
+    // release build and the detail can quote a link or an address.
+    ref.listen(engineRefusalsProvider, (_, next) {
+      final refusal = next.value;
+      if (refusal == null) return;
+      debugPrint('Engine refused the start: ${refusal.kind.name}');
+      connectFailureReporter(context)(Err(refusal));
     });
 
     // A geo-prep failure of a connect is toasted from the shell, which outlives
