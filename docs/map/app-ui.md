@@ -196,6 +196,9 @@ components and the containers, and this file does not repeat them.
   `desktopAdvanced`, which moves the desktop shell and sets the phone's depth; leaving Advanced also writes the engine
   back to Auto, since Standard is always Auto and has no engine control. The engine control (advanced desktop only)
   writes `engineMode` unvalidated.
+- A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
+  updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
+  2026-11-11).
 - The TLS fingerprint (K15, NP19, NM28; Advanced only, on the Connection tab and the phone's CONNECTION group) writes
   `app_settings.tls_fingerprint` unvalidated; «From the server» is null. The select offers the pinned engine's names,
   and under Auto only those both engines list (`tlsFingerprintChoices`), so a stored name the current engine mode does
