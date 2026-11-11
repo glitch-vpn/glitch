@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../sources/vmess_link.dart';
@@ -134,18 +136,36 @@ String _fragmentOf(String rawLink) {
   return hash < 0 ? '' : rawLink.substring(hash + 1);
 }
 
-/// Null when [raw] is not valid percent-encoding (a truncated escape, a
-/// non-hex one, bytes that are not UTF-8): a link's `#remark` is whatever a
-/// provider sent, and reading it must never throw.
+/// The remark with its percent-escapes decoded as Go's `url.Parse` does: bytes
+/// that are not UTF-8 become U+FFFD. Null when an escape is truncated or not
+/// hex, which `url.Parse` refuses. A link's `#remark` is whatever a provider
+/// sent, and reading it must never throw.
 String? _decodedRemark(String raw) {
-  try {
-    return Uri.decodeComponent(raw);
-  } on ArgumentError {
-    return null;
-  } on FormatException {
-    return null;
+  final bytes = <int>[];
+  var position = 0;
+  while (position < raw.length) {
+    if (raw.codeUnitAt(position) == _percent) {
+      final byte =
+          position + 3 <= raw.length
+              ? int.tryParse(
+                raw.substring(position + 1, position + 3),
+                radix: 16,
+              )
+              : null;
+      if (byte == null) return null;
+      bytes.add(byte);
+      position += 3;
+    } else {
+      var end = raw.indexOf('%', position);
+      if (end < 0) end = raw.length;
+      bytes.addAll(utf8.encode(raw.substring(position, end)));
+      position = end;
+    }
   }
+  return utf8.decode(bytes, allowMalformed: true);
 }
+
+const _percent = 0x25;
 
 /// A vmess JSON link has no `#remark`: the core names the proxy by its `ps`,
 /// written as is, and only commas become spaces. A vmess link the core's

@@ -85,6 +85,12 @@ void main() {
       expect(names, isNot(contains('DIRECT')));
       expect(names, isNot(contains('REJECT')));
     });
+
+    test('decodes bytes that are not UTF-8 to U+FFFD, as Go does', () {
+      final link = _link('vless://u@h.example.com:443#Berlin%FFNode');
+      expect(mihomoProxyNames([link]), contains('Berlin\u{FFFD}Node'));
+      expect(mihomoPoolNames([link]), {'Berlin\u{FFFD}Node'});
+    });
   });
 
   group('mihomoPoolNames', () {
