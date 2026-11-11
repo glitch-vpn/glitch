@@ -380,6 +380,13 @@ class _LogListState extends State<_LogList> {
   void initState() {
     super.initState();
     _scroll.addListener(_trackFollowing);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToNewest());
+  }
+
+  void _jumpToNewest() {
+    if (_scroll.hasClients) {
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+    }
   }
 
   @override
@@ -397,11 +404,7 @@ class _LogListState extends State<_LogList> {
   void didUpdateWidget(_LogList oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_following && widget.lines.length != oldWidget.lines.length) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_scroll.hasClients) {
-          _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        }
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToNewest());
     }
   }
 

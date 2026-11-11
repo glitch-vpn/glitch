@@ -8,6 +8,7 @@ import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
@@ -92,5 +93,38 @@ void main() {
     await tester.tap(find.text('Logs'));
     await pumpFrames(tester);
     expect(find.text('Copy JSON'), findsNothing);
+  });
+
+  testWidgets('Logs opens on the newest line and follows it at the end', (
+    tester,
+  ) async {
+    for (var i = 0; i < 200; i++) {
+      vpn.loggedLines.add(
+        VpnLog(
+          at: DateTime.utc(2026, 11, 11, 12, 47, 4),
+          level: VpnLogLevel.info,
+          component: 'proxy',
+          message: 'line $i',
+        ),
+      );
+    }
+    await pumpPage(tester, ShellMode.mobile);
+    await pumpFrames(tester);
+    await tester.tap(find.text('Logs'));
+    await pumpFrames(tester);
+
+    expect(find.text('line 199'), findsOneWidget);
+    expect(find.text('line 0'), findsNothing);
+
+    vpn.emitLog(
+      VpnLog(
+        at: DateTime.utc(2026, 11, 11, 12, 47, 5),
+        level: VpnLogLevel.info,
+        component: 'proxy',
+        message: 'line 200',
+      ),
+    );
+    await pumpFrames(tester);
+    expect(find.text('line 200'), findsOneWidget);
   });
 }
