@@ -6,14 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
-- [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
-- [B-0374](backlog/B-0374-toast-action-below-text-and-height-cap.md) `design` `app-ui` A toast's action stands beside the close button, and its text is cut to one line
-- [B-0373](backlog/B-0373-home-startup-loader-moves-mascot.md) `app-ui` `copy` `design` The home's startup loader pushes the mascot, and the status line says «Not connected» meanwhile
-- [B-0370](backlog/B-0370-mode-choice-in-container.md) `design` `app-ui` `copy` The phone's Mode setting is a row that opens a sheet, with each mode described
-- [B-0369](backlog/B-0369-settings-text-wraps-not-cut.md) `design` `app-ui` `copy` Settings titles, descriptions and values are cut with an ellipsis in Russian
-- [B-0368](backlog/B-0368-connection-switches-are-advanced-only.md) `design` `app-ui` Disable IPv6, Disable UDP, Share HWID and the balancer strategies belong to Advanced
-- [B-0367](backlog/B-0367-share-actions-on-label-line.md) `app-ui` `design` `copy` Share's copy and share buttons sit on the field's label line, and the field is named for what it holds
 
 
 ## Next
@@ -126,6 +118,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
+- [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
+- [B-0374](backlog/B-0374-toast-action-below-text-and-height-cap.md) `design` `app-ui` A toast's action stands beside the close button, and its text is cut to one line
+- [B-0373](backlog/B-0373-home-startup-loader-moves-mascot.md) `app-ui` `copy` `design` The home's startup loader pushes the mascot, and the status line says «Not connected» meanwhile
+- [B-0370](backlog/B-0370-mode-choice-in-container.md) `design` `app-ui` `copy` The phone's Mode setting is a row that opens a sheet, with each mode described
+- [B-0369](backlog/B-0369-settings-text-wraps-not-cut.md) `design` `app-ui` `copy` Settings titles, descriptions and values are cut with an ellipsis in Russian
+- [B-0368](backlog/B-0368-connection-switches-are-advanced-only.md) `design` `app-ui` Disable IPv6, Disable UDP, Share HWID and the balancer strategies belong to Advanced
+- [B-0367](backlog/B-0367-share-actions-on-label-line.md) `app-ui` `design` `copy` Share's copy and share buttons sit on the field's label line, and the field is named for what it holds
 - [B-0379](backlog/B-0379-kill-switch-setting-on-the-phone.md) `design` `app-ui` `platform` `copy` A user finds the kill switch in the app on the phone
 - [B-0371](backlog/B-0371-app-icons-missing-in-routing.md) `design` `app-ui` `vpn` Apps have no icons in the phone's routing: not in the rules, not in the Add rule sheet
 - [B-0375](backlog/B-0375-own-servers-have-no-ping.md) `design` `app-ui` `vpn` «My own servers» show no ping, and nothing measures one
