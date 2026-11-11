@@ -187,6 +187,30 @@ void main() {
       );
       expect(shared.rule.value, 'ProcessName(<app>)');
     });
+
+    test('every spelling of a process rule is masked', () {
+      for (final (rule, masked) in [
+        ('ProcessName chrome.exe', 'ProcessName <app>'),
+        ('ProcessPath C:/Apps/chrome.exe', 'ProcessPath <app>'),
+        ('PackageName com.android.chrome', 'PackageName <app>'),
+        ('ProcessNameRegex(.*chrome.*)', 'ProcessNameRegex(<app>)'),
+        (r'ProcessPathRegex(^/opt/(a|b)/x$)', 'ProcessPathRegex(<app>)'),
+      ]) {
+        final shared = _redactor.connection(
+          _connection(engine: 'mihomo', rule: rule),
+        );
+        expect(shared.rule.value, masked, reason: rule);
+        expect(
+          _message('match $rule using DIRECT'),
+          'match $masked using DIRECT',
+          reason: rule,
+        );
+      }
+    });
+
+    test('a word after Process in prose is left alone', () {
+      expect(_message('Process terminated'), 'Process terminated');
+    });
   });
 
   group('a proxy named by its link remark', () {

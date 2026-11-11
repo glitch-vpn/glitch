@@ -115,8 +115,18 @@ final _ipv6 = RegExp(r'[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:]');
 
 final _appInParentheses = RegExp(r'(?<=:\d{1,5})\([^()\n]*\)');
 
+/// A rule's `ProcessName(chrome.exe)` and the regex forms, whose pattern may
+/// hold one level of parentheses of its own.
 final _appMatcher = RegExp(
-  r'\b(Process(?:Name|Path)?|PackageName|Package|AppName|UID)\([^)]*\)',
+  r'\b((?:Process|Package)(?:Name|Path)?(?:Regex)?|AppName|UID)'
+  r'\((?:[^()\n]|\([^()\n]*\))*\)',
+  caseSensitive: false,
+);
+
+/// The same rules written with a space, as mihomo's rule field prints them:
+/// `ProcessName chrome.exe`.
+final _appRuleField = RegExp(
+  r'\b((?:Process|Package)(?:Name|Path)(?:Regex)?|UID)(\s+)[^\s,;)]+',
   caseSensitive: false,
 );
 
@@ -245,6 +255,7 @@ class RecordRedactor {
   /// rule that matches one are masked.
   String _hideApps(String value) => value
       .replaceAllMapped(_appMatcher, (m) => '${m[1]}(<app>)')
+      .replaceAllMapped(_appRuleField, (m) => '${m[1]}${m[2]}<app>')
       .replaceAll(_appInParentheses, '(<app>)')
       .replaceAllMapped(_appField, (m) => '${m[1]}<app>');
 
