@@ -1,0 +1,211 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/vpn/record_redaction.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
+
+final _redactor = RecordRedactor(
+  serverHosts: {'node1.vpn-example.net', '198.51.100.7'},
+  subscriptionHosts: {'sub.provider-example.org'},
+);
+
+VpnLog _line(String message, {String component = 'core'}) => VpnLog(
+  at: DateTime.utc(2026, 11, 11, 10, 20, 30),
+  level: VpnLogLevel.info,
+  component: component,
+  message: message,
+);
+
+String _message(String raw) => _redactor.log(_line(raw)).message.value;
+
+VpnConnEvent _connection({
+  String engine = 'xray',
+  String src = '192.0.2.44:51234',
+  String host = 'example.com',
+  String outbound = 'proxy',
+  String rule = '',
+  String status = 'accepted',
+}) => VpnConnEvent(
+  engine: engine,
+  src: src,
+  status: status,
+  network: 'tcp',
+  host: host,
+  port: '443',
+  inbound: 'tun',
+  outbound: outbound,
+  rule: rule,
+  at: DateTime.utc(2026, 11, 11),
+);
+
+void main() {
+  group('log lines', () {
+    test('an xray line has its half-masked addresses and ids removed', () {
+      final out = _message(
+        'from 203.0.*.*:51234 accepted tcp:node1.vpn-example.net:443 '
+        '[tun >> proxy] email: 11111111-2222-3333-4444-555555555555',
+      );
+      expect(out, isNot(contains('203.0')));
+      expect(out, isNot(contains('node1.vpn-example.net')));
+      expect(out, isNot(contains('11111111')));
+      expect(out, contains('<server>:443'));
+      expect(out, contains('[tun >> proxy]'));
+    });
+
+    test('a mihomo line has its addresses masked and its leaf name cut', () {
+      final out = _message(
+        '[TCP] 192.0.2.44:51234(app.exe) --> www.example.com:443 '
+        'match Domain(example.com) using PROXY[Frankfurt node 3]',
+      );
+      expect(out, isNot(contains('192.0.2.44')));
+      expect(out, isNot(contains('Frankfurt')));
+      expect(out, contains('www.example.com:443'));
+      expect(out, contains('match Domain(example.com) using PROXY'));
+    });
+
+    test('an AWG line has its unmasked endpoint and IPv6 masked', () {
+      final out = _message(
+        'peer(abcd…wxyz) - Received handshake response from '
+        '198.51.100.7:51820 and [2001:db8:1::5]:51820, '
+        'key=dGVzdGtleXRlc3RrZXl0ZXN0a2V5dGVzdGtleTEyMw==',
+      );
+      expect(out, isNot(contains('198.51.100.7')));
+      expect(out, isNot(contains('2001:db8')));
+      expect(out, isNot(contains('dGVzdGtl')));
+      expect(out, contains('<server>:51820'));
+      expect(out, contains('<ip>'));
+    });
+
+    test('a time of day is not an address', () {
+      expect(_message('at 10:20:30 started'), 'at 10:20:30 started');
+    });
+
+    test('a URL keeps only its scheme, host and port', () {
+      final out = _message(
+        'fetch https://user:pw@api.example.org:8443/path/secret?token=abc#frag '
+        'and vless://11111111-2222-3333-4444-555555555555@node1.vpn-example.net:443'
+        '?pbk=AAAA&sid=1234#My%20Server failed',
+      );
+      expect(out, contains('https://api.example.org:8443 and'));
+      expect(out, contains('vless://<server>:443 failed'));
+      for (final leaked in ['user', 'pw', 'secret', 'abc', 'frag', 'pbk']) {
+        expect(out, isNot(contains(leaked)));
+      }
+    });
+
+    test('a subscription host is a server', () {
+      expect(
+        _message('GET sub.provider-example.org failed'),
+        'GET <server> failed',
+      );
+      expect(
+        _message('GET SUB.PROVIDER-EXAMPLE.ORG failed'),
+        'GET <server> failed',
+      );
+    });
+
+    test('keys, passwords and long tokens are removed', () {
+      final out = _message(
+        'private_key: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa '
+        'password=hunter2 Authorization: Bearer abc.def '
+        'blob 0123456789abcdef0123456789abcdef0123',
+      );
+      expect(out, isNot(contains('aaaaaa')));
+      expect(out, isNot(contains('hunter2')));
+      expect(out, isNot(contains('abc.def')));
+      expect(out, isNot(contains('0123456789abcdef')));
+    });
+  });
+
+  group('connections', () {
+    test('the source is not a field of the shared record', () {
+      final shared = _redactor.connection(_connection());
+      expect(jsonEncode(shared.toJson()), isNot(contains('192.0.2.44')));
+      expect(shared.toJson().keys, isNot(contains('src')));
+    });
+
+    test('the destination host and the rule stay', () {
+      final shared = _redactor.connection(
+        _connection(
+          engine: 'mihomo',
+          host: 'www.example.com',
+          outbound: 'PROXY[Frankfurt node 3]',
+          rule: 'DomainSuffix(example.com)',
+        ),
+      );
+      expect(shared.host.value, 'www.example.com');
+      expect(shared.rule.value, 'DomainSuffix(example.com)');
+    });
+
+    test('a stored server as the destination is hidden', () {
+      expect(
+        _redactor
+            .connection(_connection(host: 'node1.vpn-example.net'))
+            .host
+            .value,
+        '<server>',
+      );
+    });
+
+    test('an outbound goes out as its tag, never a resolved name', () {
+      String tag(String engine, String outbound) =>
+          _redactor
+              .connection(_connection(engine: engine, outbound: outbound))
+              .outbound
+              .value;
+      expect(tag('xray', 'rt-s12'), 'rt-s12');
+      expect(tag('xray', 'rg-g3-1'), 'rg-g3-1');
+      expect(tag('xray', 'proxy-2'), 'proxy-2');
+      expect(tag('xray', 'exitecho'), 'exitecho');
+      expect(tag('mihomo', 'g3[Frankfurt node 3]'), 'g3');
+      expect(tag('mihomo', 'PROXY[Frankfurt node 3]'), 'proxy');
+      expect(tag('mihomo', 'DIRECT'), 'direct');
+      expect(tag('mihomo', 'REJECT'), 'block');
+    });
+  });
+
+  group('what leaves', () {
+    test('share text and JSON hold the redacted record', () {
+      final line = _redactor.log(_line('dial 198.51.100.7:443'));
+      expect(
+        shareText([line]),
+        '2026-11-11T10:20:30.000Z info core: dial <server>:443',
+      );
+      expect(
+        jsonDecode(copyJson(line)),
+        containsPair('message', 'dial <server>:443'),
+      );
+      final connection = _redactor.connection(_connection(rule: 'MATCH'));
+      expect(
+        connectionsShareText([connection]),
+        '2026-11-11T00:00:00.000Z accepted xray tcp example.com:443 (tun) '
+        '-> proxy [MATCH]',
+      );
+      expect(jsonDecode(copyJson([connection, connection])), hasLength(2));
+    });
+
+    test('copy JSON refuses anything that is not a shared record', () {
+      expect(() => copyJson(_line('x')), throwsArgumentError);
+      expect(() => copyJson('plain'), throwsArgumentError);
+    });
+  });
+
+  test("the plugin's file logging is never turned on", () {
+    final offenders = [
+      for (final entity in Directory('lib').listSync(recursive: true))
+        if (entity is File &&
+            entity.path.endsWith('.dart') &&
+            RegExp(
+              r'configureLogging\(|fileLogging',
+            ).hasMatch(entity.readAsStringSync()))
+          entity.path,
+    ];
+    expect(offenders, isEmpty);
+  });
+}

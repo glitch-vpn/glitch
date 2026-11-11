@@ -1,0 +1,244 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
+
+import 'route_targets.dart';
+import 'session_records.dart';
+
+/// Text that went through [RecordRedactor]. The constructor is private to this
+/// library, so a string that left the device as a record's field was redacted
+/// on the way: the compiler refuses any other.
+extension type const RedactedText._(String value) {}
+
+/// A log line as it may leave the device.
+final class SharedLogLine {
+  const SharedLogLine._({
+    required this.at,
+    required this.level,
+    required this.component,
+    required this.message,
+  });
+
+  final DateTime at;
+  final VpnLogLevel level;
+  final RedactedText component;
+  final RedactedText message;
+
+  Map<String, Object?> toJson() => {
+    'at': at.toUtc().toIso8601String(),
+    'level': level.name,
+    'component': component.value,
+    'message': message.value,
+  };
+}
+
+/// A connection record as it may leave the device: the source address is not a
+/// field of it.
+final class SharedConnection {
+  const SharedConnection._({
+    required this.at,
+    required this.engine,
+    required this.status,
+    required this.network,
+    required this.port,
+    required this.inbound,
+    required this.host,
+    required this.outbound,
+    required this.rule,
+  });
+
+  final DateTime at;
+  final String engine;
+  final String status;
+  final String network;
+  final String port;
+  final String inbound;
+  final RedactedText host;
+  final RedactedText outbound;
+  final RedactedText rule;
+
+  Map<String, Object?> toJson() => {
+    'at': at.toUtc().toIso8601String(),
+    'engine': engine,
+    'status': status,
+    'network': network,
+    'host': host.value,
+    'port': port,
+    'inbound': inbound,
+    'outbound': outbound.value,
+    'rule': rule.value,
+  };
+}
+
+const _serverMark = '<server>';
+const _ipMark = '<ip>';
+const _idMark = '<id>';
+const _secretMark = '<redacted>';
+
+final _url = RegExp(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\x27<>`]+');
+final _uuid = RegExp(
+  r'\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b',
+);
+
+/// A dotted quad, whole or half-masked by the engine (`203.0.*.*`, `10.x.x.x`),
+/// as the core prints it.
+final _ipv4 = RegExp(
+  r'(?<![0-9A-Za-z.])(?:\d{1,3}|[*xX]{1,3})(?:\.(?:\d{1,3}|[*xX]{1,3})){3}(?![0-9A-Za-z])',
+);
+
+final _ipv6 = RegExp(
+  r'(?<![0-9A-Za-z:])[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*[0-9A-Fa-f:]',
+);
+
+final _secretField = RegExp(
+  r'(?<![A-Za-z])((?:private|public|preshared|pre-shared|secret|auth)?[_-]?(?:key|password|passwd|pass|token|secret|psk|pbk|authorization)["\x27]?\s*[:=]\s*)(?:Bearer\s+)?[^\s,;"\x27&]+',
+  caseSensitive: false,
+);
+
+final _longToken = RegExp(r'(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/_=-]{32,}');
+
+final _bracketedName = RegExp(r'(?<=[A-Za-z0-9_-])\[[^\]\n]*\]');
+
+/// Turns the core's records into what may leave the device. Never the other
+/// way: a screen draws the core's own records, and only what this makes is
+/// shared or copied.
+class RecordRedactor {
+  RecordRedactor({
+    required Set<String> serverHosts,
+    required Set<String> subscriptionHosts,
+  }) : _storedHosts = _storedHostPattern({
+         ...serverHosts,
+         ...subscriptionHosts,
+       });
+
+  final RegExp? _storedHosts;
+
+  SharedLogLine log(VpnLog line) => SharedLogLine._(
+    at: line.at,
+    level: line.level,
+    component: text(line.component),
+    message: text(line.message),
+  );
+
+  /// A record of the inspector: the source is dropped, the destination host and
+  /// the rule stay, and the outbound is a tag, never the name of a server or
+  /// group that the core resolved.
+  SharedConnection connection(VpnConnEvent event) => SharedConnection._(
+    at: event.at,
+    engine: event.engine,
+    status: event.status,
+    network: event.network,
+    port: event.port,
+    inbound: text(event.inbound).value,
+    host: RedactedText._(_hideStoredHosts(event.host)),
+    outbound: RedactedText._(_outboundTag(event)),
+    rule: RedactedText._(_hideStoredHosts(event.rule)),
+  );
+
+  /// Free text from the core: a log message, a refusal's reason.
+  RedactedText text(String raw) {
+    var out = raw.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
+    out = _hideStoredHosts(out);
+    out = out.replaceAll(_uuid, _idMark);
+    out = out.replaceAll(_bracketedName, '');
+    out = out.replaceAllMapped(_secretField, (m) => '${m[1]}$_secretMark');
+    out = out.replaceAll(_ipv4, _ipMark);
+    out = out.replaceAllMapped(_ipv6, (m) {
+      final found = m[0]!;
+      final colons = ':'.allMatches(found).length;
+      return found.contains('::') || colons >= 5 ? _ipMark : found;
+    });
+    out = out.replaceAll(_longToken, _secretMark);
+    return RedactedText._(out);
+  }
+
+  String _hideStoredHosts(String value) {
+    final pattern = _storedHosts;
+    return pattern == null ? value : value.replaceAll(pattern, _serverMark);
+  }
+
+  String _outboundTag(VpnConnEvent event) => switch (routeOutcomeOf(event)) {
+    ProxyOutcome(poolIndex: null) => 'proxy',
+    ProxyOutcome(:final poolIndex) => 'proxy-$poolIndex',
+    DirectOutcome() => 'direct',
+    BlockOutcome() => 'block',
+    NamedTargetOutcome(:final coreId) =>
+      routeIdOfOutboundTag(event.outbound) == null ? coreId : event.outbound,
+    InternalOutcome(:final tag) => text(tag).value,
+  };
+}
+
+/// A URL keeps its scheme, host and port: userinfo, path, query and fragment
+/// are where a link carries its credentials and names.
+String _urlHead(String url) {
+  final scheme = url.indexOf('://');
+  final rest = url.substring(scheme + 3);
+  var end = rest.length;
+  for (final stop in ['/', '?', '#']) {
+    final at = rest.indexOf(stop);
+    if (at >= 0 && at < end) end = at;
+  }
+  var authority = rest.substring(0, end);
+  authority = authority.substring(authority.lastIndexOf('@') + 1);
+  return '${url.substring(0, scheme + 3)}$authority';
+}
+
+RegExp? _storedHostPattern(Set<String> hosts) {
+  final names =
+      hosts
+          .map((host) => host.trim().toLowerCase())
+          .map(
+            (host) =>
+                host.startsWith('[') && host.endsWith(']')
+                    ? host.substring(1, host.length - 1)
+                    : host,
+          )
+          .where((host) => host.isNotEmpty)
+          .toSet()
+          .toList()
+        ..sort((a, b) => b.length.compareTo(a.length));
+  if (names.isEmpty) return null;
+  return RegExp(
+    '(?<![A-Za-z0-9_-])(?:${names.map(RegExp.escape).join('|')})(?![A-Za-z0-9_-]|\\.[A-Za-z0-9])',
+    caseSensitive: false,
+  );
+}
+
+/// The lines as plain text, one per line, oldest first as given.
+String shareText(Iterable<SharedLogLine> lines) => lines
+    .map((line) {
+      final source =
+          line.component.value.isEmpty ? '' : '${line.component.value}: ';
+      return '${line.at.toUtc().toIso8601String()} ${line.level.name} '
+          '$source${line.message.value}';
+    })
+    .join('\n');
+
+/// The connections as plain text, one per line.
+String connectionsShareText(Iterable<SharedConnection> connections) =>
+    connections
+        .map((c) {
+          final rule = c.rule.value.isEmpty ? '' : ' [${c.rule.value}]';
+          return '${c.at.toUtc().toIso8601String()} ${c.status} ${c.engine} '
+              '${c.network} ${c.host.value}:${c.port} (${c.inbound}) -> '
+              '${c.outbound.value}$rule';
+        })
+        .join('\n');
+
+/// A record, or a list of them, as JSON. Anything that is not a [SharedLogLine]
+/// or a [SharedConnection] is refused: Copy JSON has no other way to produce a
+/// string.
+String copyJson(Object record) {
+  Object? encode(Object value) => switch (value) {
+    SharedLogLine() => value.toJson(),
+    SharedConnection() => value.toJson(),
+    Iterable<Object>() => [for (final item in value) encode(item)],
+    _ => throw ArgumentError.value(value, 'record', 'is not a shared record'),
+  };
+  return const JsonEncoder.withIndent('  ').convert(encode(record));
+}
