@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0389](backlog/B-0389-country-names.md) `copy` `app-ui` The app names a country by its code where the pages write its name
 - [B-0388](backlog/B-0388-disguise-switch-loses-connection-state.md) `platform` `app-ui` After switching the disguise, the reopened app shows the VPN as off while it runs
 - [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
 - [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
@@ -82,7 +83,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0389](backlog/B-0389-country-names.md) `copy` `app-ui` The app names a country by its code where the pages write its name — waiting on the person's choice
 - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
 - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
 - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name

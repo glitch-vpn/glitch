@@ -19,3 +19,7 @@ the connection info, the server lists and the wizard. Where the names come from 
 a licence-checked package with localized names, the platform's own display names (Android's
 `Locale.getDisplayCountry` in the app's locale; Windows lacks a per-app equivalent), or the copy
 writing ~250 names in six locales.
+
+## Decided, 2026-11-11
+
+The person: a licence-checked package with localized country names (option 1).
