@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
 - [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
 
 
@@ -21,8 +20,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0346 private
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
-  - [B-0136](backlog/B-0136-logs.md) `app-ui` `vpn` Logs
-  - [B-0137](backlog/B-0137-routing-inspector.md) `app-ui` `vpn` The Routing Inspector
   - [B-0138](backlog/B-0138-record-details.md) `app-ui` Record details
   - [B-0139](backlog/B-0139-phones-info-screen-pushed-screens.md) `app-ui` The phone's Info screen and its pushed screens
 - [B-0074](backlog/B-0074-m8-user-hands-providers-support-report.md) `app-ui` `copy` `vpn` `data` `platform` M8: A user hands a provider's support a report, the way flow D draws it
@@ -117,6 +114,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
+- [B-0137](backlog/B-0137-routing-inspector.md) `app-ui` `vpn` The Routing Inspector
+- [B-0136](backlog/B-0136-logs.md) `app-ui` `vpn` Logs
 - [B-0388](backlog/B-0388-disguise-switch-loses-connection-state.md) `platform` `app-ui` After switching the disguise, the reopened app shows the VPN as off while it runs
 - [B-0389](backlog/B-0389-country-names.md) `copy` `app-ui` The app names a country by its code where the pages write its name
 - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
