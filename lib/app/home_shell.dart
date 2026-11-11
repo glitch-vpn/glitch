@@ -12,7 +12,10 @@ import '../core/ui/failure_reporter.dart';
 import '../core/ui/glitch_toast.dart';
 import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
+import '../features/connection_info/application/connection_info.dart';
+import '../features/connection_info/presentation/connection_info_page.dart';
 import '../features/home/application/home_notifier.dart';
+import '../features/home/application/live_node.dart';
 import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -98,29 +101,25 @@ class HomeShell extends ConsumerWidget {
             readLauncherIdentity: disguise.supported ? disguise.read : null,
             selectLauncherIdentity: disguise.supported ? disguise.select : null,
           ),
-          ShellDestination.info => _DestinationBody(destination: destination),
+          ShellDestination.info => ConnectionInfoPage(
+            selection: _connectionSelection(ref),
+          ),
         },
       ),
     );
   }
 }
 
-class _DestinationBody extends StatelessWidget {
-  const _DestinationBody({required this.destination});
-
-  final ShellDestination destination;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Center(
-      child: Text(
-        destination.label(context.t),
-        style: tokens.typography.headline.copyWith(
-          color: tokens.colors.mutedFg,
-        ),
-      ),
-    );
-  }
+/// What the home has selected, which names the node on the Info destination
+/// until the core's first report. Read here, since a feature never imports
+/// another.
+ConnectionSelection _connectionSelection(WidgetRef ref) {
+  final groups = ref.watch(configGroupsProvider).value ?? const [];
+  final home = ref.watch(homeControllerProvider);
+  final (:group, :server) = selectionIn(groups, home);
+  return ConnectionSelection(
+    provider: group?.provider,
+    server: server,
+    balancerSelected: home.balanced,
+  );
 }

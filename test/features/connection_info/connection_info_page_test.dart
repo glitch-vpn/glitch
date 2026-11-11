@@ -1,0 +1,96 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+
+import '../../support/fake_vpn_service.dart';
+import '../../support/inspector_host.dart';
+import '../../support/pump_screen.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  late FakeVpnService vpn;
+
+  setUp(() => vpn = FakeVpnService());
+
+  Future<void> pumpPage(WidgetTester tester, ShellMode mode) => pumpScreen(
+    tester,
+    const ConnectionInfoPage(),
+    mode: mode,
+    overrides: [
+      ...inspectorOverrides(vpn),
+      connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+        const ConnectionInfo(
+          phase: ConnectionPhase.disconnected,
+          node: null,
+          stats: null,
+          ipv4: AddressUnavailable(AddressPhrase.pending),
+          ipv6: AddressUnavailable(AddressPhrase.pending),
+        ),
+      ),
+    ],
+    settle: false,
+    tickersEnabled: true,
+  );
+
+  testWidgets('the inspector is on only while its tab is open', (tester) async {
+    await pumpPage(tester, ShellMode.desktopAdvanced);
+    await pumpFrames(tester);
+    expect(vpn.inspectorSwitches, isEmpty);
+
+    await tester.tap(find.text('Routing Inspector'));
+    await pumpFrames(tester);
+    expect(vpn.inspectorSwitches, [true]);
+
+    await tester.tap(find.text('Logs'));
+    await pumpFrames(tester);
+    expect(vpn.inspectorSwitches, [true, false]);
+  });
+
+  testWidgets('the phone\'s inspector is off once its screen is left', (
+    tester,
+  ) async {
+    await pumpPage(tester, ShellMode.mobile);
+    await pumpFrames(tester);
+
+    // The Info screen shows the connection card and the two entries.
+    expect(find.text('Connection info'), findsOneWidget);
+    expect(find.text('Logs'), findsOneWidget);
+
+    await tester.tap(find.text('Routing Inspector'));
+    await pumpFrames(tester);
+    expect(vpn.inspectorSwitches, [true]);
+
+    await tester.tap(find.byIcon(const AppIcons().collapse));
+    await pumpFrames(tester);
+    expect(vpn.inspectorSwitches, [true, false]);
+    expect(find.text('Connection info'), findsOneWidget);
+  });
+
+  testWidgets('a tapped record opens its details beside the table', (
+    tester,
+  ) async {
+    await pumpPage(tester, ShellMode.desktopAdvanced);
+    await pumpFrames(tester);
+    await tester.tap(find.text('Routing Inspector'));
+    await pumpFrames(tester);
+
+    vpn.emitConnection(connectionSamples[2]);
+    await pumpFrames(tester);
+    await tester.tap(find.text('netflix.com:443'));
+    await pumpFrames(tester);
+    expect(find.text('Copy JSON'), findsOneWidget);
+
+    // Leaving the tab drops the open record.
+    await tester.tap(find.text('Logs'));
+    await pumpFrames(tester);
+    expect(find.text('Copy JSON'), findsNothing);
+  });
+}

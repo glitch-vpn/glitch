@@ -103,6 +103,13 @@ class AppIcons {
   IconData get shareHwid => GlitchIcons.personAlert;
   IconData get routing => GlitchIcons.route;
   IconData get selectApp => GlitchIcons.categorySearch;
+
+  /// The Info destination's Logs entry (K21's link row, K13's tab).
+  IconData get logs => GlitchIcons.clarify;
+
+  /// The Routing Inspector's entry: the glyph of [selectApp], so it stays out of
+  /// [all].
+  IconData get inspector => GlitchIcons.categorySearch;
   IconData get dns => GlitchIcons.dns;
 
   /// An IP address or range as a routing entry (`lan`), and a block list's mark.
@@ -167,6 +174,7 @@ class AppIcons {
     shareHwid,
     routing,
     selectApp,
+    logs,
     dns,
     ipAddress,
     blocked,
