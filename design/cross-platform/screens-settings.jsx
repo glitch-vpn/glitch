@@ -245,6 +245,17 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NM27: () => <MobileSettings sheet={<LanguageSheet />} />,
+  NS9: () => (
+    <SettingsWindow tab="general" drawer={<ModeDrawer />}>
+      <SettingsPage><GeneralTab /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NP24: () => (
+    <SettingsWindow advanced tab="general" drawer={<ModeDrawer selected="advanced" />}>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
+    </SettingsWindow>
+  ),
+  NM34: () => <MobileSettings sheet={<ModeSheet />} />,
   NS1: () => (
     <SettingsWindow tab="general">
       <SettingsPage>

@@ -172,7 +172,7 @@ XP.specs.K13 = () => (
       <Specimen caption="setting row · desktop — иконка и подпись, контрол в колонке 360">
         <Stage platform="desktop" width={DESKTOP_SIMPLE_BODY + 32} padding="8px 16px">
           <LanguageDesktopRow />
-          <SettingRow icon="tune" label="Mode" control={<Toggle on />} controlAlign="flex-end" />
+          <SettingRow icon="dark_mode" label="App theme" control={<ThemePicker />} />
         </Stage>
       </Specimen>
     </div>

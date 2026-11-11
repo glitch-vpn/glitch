@@ -115,13 +115,7 @@ function UpdatesRouteRow({ route = 'direct', state }) {
 // the current route in body muted-fg and › 12; the whole row opens the drawer, so the drawer does not repeat
 // the description.
 function UpdatesDesktopRow({ route = 'direct' }) {
-  const control = (
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ ...T.body, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{UPDATES_ROUTES[route]}</span>
-      <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
-    </span>
-  );
-  return <DescribedRow label={UPDATES_ROUTE.label} description={UPDATES_ROUTE.description} control={control} />;
+  return <DescribedRow label={UPDATES_ROUTE.label} description={UPDATES_ROUTE.description} control={<OpensValue value={UPDATES_ROUTES[route]} />} />;
 }
 
 // What the chosen route holds, under its choice row and inset to its label (the row's 12, the radio 16 and

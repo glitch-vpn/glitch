@@ -66,20 +66,20 @@ function Segmented({ options, selected, itemWidth = 88, hover = null, fill = fal
   );
 }
 
-const MODE_OPTIONS = [
-  { id: 'standard', label: 'Standard' },
-  { id: 'advanced', label: 'Advanced' },
+// The two modes and what each shows, one line per platform: on the desktop Mode also switches the home and
+// the Connection tab, on the phone it sets Routing's depth and CONNECTION's rows (B-0368). The descriptions
+// are drafts.
+const MODES = [
+  { id: 'standard', label: 'Standard', description: { phone: 'Routing lists and a DNS server', desktop: 'Server button and routing lists' } },
+  { id: 'advanced', label: 'Advanced', description: { phone: 'Rule groups, DNS and connection settings', desktop: 'Servers table, rule groups and connection settings' } },
 ];
+const modeLabel = (id) => MODES.find((mode) => mode.id === id).label;
 
 const ENGINE_OPTIONS = [
   { id: 'auto', label: 'AUTO' },
   { id: 'xray', label: 'XRAY-CORE' },
   { id: 'mihomo', label: 'MIHOMO' },
 ];
-
-function ModeSegmented({ selected = 'standard', hover, plate = false }) {
-  return <Segmented options={MODE_OPTIONS} selected={selected} itemWidth={104} hover={hover} plate={plate} />;
-}
 
 // `unavailable`: engine ids the loaded binary does not link (settings.engine.unavailable on hover).
 function EngineSegmented({ selected = 'auto', unavailable = [], hover }) {
@@ -150,13 +150,16 @@ function SettingsSelect({ value, options = [], state = 'calm', width = '100%', h
 
 const LANGUAGES = ['English', 'Русский', 'Deutsch', 'Español', 'Türkçe', '中文'];
 
+// The end of a desktop row that opens a container: the current value in body muted-fg and › 12.
+const OpensValue = ({ value }) => (
+  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <span style={{ ...T.body, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{value}</span>
+    <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
+  </span>
+);
+
 function LanguageDesktopRow({ value = 'English' }) {
-  return <SettingRow icon="language" label="Language" controlAlign="flex-end" control={(
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span style={{ ...T.body, color: 'var(--muted-fg)' }}>{value}</span>
-      <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
-    </span>
-  )} />;
+  return <SettingRow icon="language" label="Language" controlAlign="flex-end" control={<OpensValue value={value} />} />;
 }
 
 function LanguageRow({ value = 'English' }) {
@@ -177,6 +180,29 @@ function LanguageSheet({ value = 'English' }) {
 
 function LanguageDrawer({ value = 'English' }) {
   return <RightDrawer title="Language"><LanguageChoices value={value} /></RightDrawer>;
+}
+
+// Mode, as Language: a row with the active mode and ›, opening the F6 sheet without × on the phone and the
+// F12 drawer on the desktop. Its body is the two modes as K16 choice rows with their descriptions, the
+// radio marking the active one; a pick applies and closes the container.
+function ModeDesktopRow({ selected = 'standard' }) {
+  return <SettingRow icon="tune" label="Mode" controlAlign="flex-end" control={<OpensValue value={modeLabel(selected)} />} />;
+}
+
+function ModeRow({ selected = 'standard', state }) {
+  return <SettingsGroupRow icon="tune" label="Mode" value={modeLabel(selected)} trail="link" state={state} />;
+}
+
+function ModeChoices({ selected = 'standard', platform = 'phone' }) {
+  return <ChoiceList selected={selected} options={MODES.map((mode) => ({ id: mode.id, label: mode.label, description: mode.description[platform] }))} />;
+}
+
+function ModeSheet({ selected = 'standard' }) {
+  return <Sheet title="Mode" icon="tune" close={false} maxHeight={PHONE_SHEET_MAX}><ModeChoices selected={selected} /></Sheet>;
+}
+
+function ModeDrawer({ selected = 'standard' }) {
+  return <RightDrawer title="Mode"><ModeChoices selected={selected} platform="desktop" /></RightDrawer>;
 }
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
@@ -326,12 +352,6 @@ function MimicRow({ selected = 'glitch' }) {
   );
 }
 
-// The phone's Mode: the first row of INTERFACE. It sets the depth of Routing, DNS included, and which rows
-// CONNECTION shows (K15).
-function ModeRow({ selected = 'standard' }) {
-  return <SettingsGroupRow icon="tune" label="Mode" control={<ModeSegmented selected={selected} plate />} />;
-}
-
 function ThemeRow({ selected = 'dark' }) {
   return (
     <SettingsGroupRow icon="dark_mode" label="App theme">
@@ -400,7 +420,7 @@ function BalancerStrategyRow({ engine = 'xray', value = BALANCER_DEFAULTS[engine
 function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <SettingRow icon="tune" label="Mode" control={<ModeSegmented selected={mode || (advanced ? 'advanced' : 'standard')} />} />
+      <ModeDesktopRow selected={mode || (advanced ? 'advanced' : 'standard')} />
       {advanced && <SettingRow icon="build" label="Engine" control={<EngineSegmented selected={engine} />} />}
       {advanced && balancerEngines(engine).map((id) => (
         <SettingRow key={id} icon="vpn_lock" label={BALANCER_LABELS[id]} control={<BalancerStrategySelect engine={id} value={strategies[id]} />} />
@@ -415,16 +435,11 @@ function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BAL
 XP.specs.K14 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Mode — Standard / Advanced, под курсором; на заливке группы F19 — плашка surface2 без кольца">
+      <Specimen caption="Сегменты на заливке группы F19 (Priority на телефоне) — плашка surface2 без кольца; под курсором surface3">
         {stageFor(280, (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <ModeSegmented selected="standard" />
-            <ModeSegmented selected="advanced" />
-            <ModeSegmented selected="standard" hover="advanced" />
-            <div style={{ ...CARD, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <ModeSegmented selected="standard" plate />
-              <ModeSegmented selected="standard" hover="advanced" plate />
-            </div>
+          <div style={{ ...CARD, padding: 12, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Segmented options={PRIORITY_OPTIONS} selected="mine" itemWidth={96} plate />
+            <Segmented options={PRIORITY_OPTIONS} selected="mine" hover="provider" itemWidth={96} plate />
           </div>
         ))}
       </Specimen>
@@ -436,6 +451,22 @@ XP.specs.K14 = () => (
             <EngineSegmented selected="auto" unavailable={['mihomo']} hover="xray" />
           </div>
         ))}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Mode · desktop — строка со значением и › открывает дровер F12 (NS9, NP24)">
+        {desktopStageFor(STAGE_SIMPLE, <ModeDesktopRow />)}
+      </Specimen>
+      <Specimen caption="Mode · phone — первая строка INTERFACE открывает шторку F6 (NM34); Advanced под курсором">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ModeRow /><ModeRow selected="advanced" state="hover" /></SettingsGroup>)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Mode · F6 телефона — строки выбора K16 с описанием, текущий отмечен радио">
+        {stageFor(PHONE_COLUMN + 32, <ModeChoices />)}
+      </Specimen>
+      <Specimen caption="Mode · F12 desktop — то же, описания desktop; выбран Advanced">
+        {desktopStageFor(SET_DRAWER_BODY + 32, <ModeChoices selected="advanced" platform="desktop" />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -511,9 +542,17 @@ XP.specs.K14 = () => (
         {
           t: 'Сегменты',
           items: [
-            'В UI-ките сегментов нет — эта карточка их задаёт. Ряд сегментов высотой 32 на телефоне и 28 на десктопе в кольце surface3 1px, радиус 8; на залитом контейнере (группа F19: Mode, Priority на телефоне) — плашка surface2 без кольца, под курсором сегмент surface3: у контейнера один признак; сегмент padding 0 12, ширина от 88 (Mode — от 104), подпись в одну строку — label-s, в ряду высотой 40 — label. Слова и названия продуктов (Engine: AUTO, XRAY-CORE…) никогда не моно; code-s — только значения Domain Strategy, это идентификаторы конфига.',
-            'Выбранный сегмент один для всех выборов, кроме выхода (Mode, Engine, Domain Strategy): заливка accent-bg-green, подпись accent-green. Остальные strong-muted на контейнере, под курсором surface2. Выбор выхода (K16) красится цветом своего выхода.',
-            'Mode «Standard | Advanced» — первая строка General в обоих режимах desktop, там он переключает и главную. На телефоне это первая строка группы INTERFACE, и она меняет глубину Routing (DNS — его часть) и строки CONNECTION (K15). Движок, которого нет в сборке, — 0.4 и подсказка «Not in this build».',
+            'В UI-ките сегментов нет — эта карточка их задаёт. Ряд сегментов высотой 32 на телефоне и 28 на десктопе в кольце surface3 1px, радиус 8; на залитом контейнере (группа F19: Priority на телефоне) — плашка surface2 без кольца, под курсором сегмент surface3: у контейнера один признак; сегмент padding 0 12, ширина от 88, подпись в одну строку — label-s, в ряду высотой 40 — label. Слова и названия продуктов (Engine: AUTO, XRAY-CORE…) никогда не моно; code-s — только значения Domain Strategy, это идентификаторы конфига.',
+            'Выбранный сегмент один для всех выборов, кроме выхода (Engine, Domain Strategy): заливка accent-bg-green, подпись accent-green. Остальные strong-muted на контейнере, под курсором surface2. Выбор выхода (K16) красится цветом своего выхода. Движок, которого нет в сборке, — 0.4 и подсказка «Not in this build».',
+          ],
+        },
+        {
+          t: 'Режим',
+          items: [
+            'Mode — первая строка General в обоих режимах desktop, там он переключает и главную, и вкладку Connection; на телефоне — первая строка группы INTERFACE, там он меняет глубину Routing (DNS — его часть) и строки CONNECTION (K15, B-0368). Строка, как Language: иконка tune, подпись, справа текущий режим (body muted-fg) и › 12 (B-0370).',
+            'Нажатие на строку открывает шторку F6 без × на телефоне (NM34) и дровер F12 в обоих режимах desktop (NS9, NP24), заголовок Mode. В теле два режима строками выбора K16 с описанием: радио, название row-title, под ним строка body-s muted-fg — что режим показывает; строка 56 на телефоне и 48 на desktop, описание переносится, а не обрезается. Текущий отмечен радио, без заливки. Без футера и вложенной карточки.',
+            'Описания свои у платформы, потому что режим меняет разное (ЧЕРНОВИКИ до копирайтера): телефон — Standard «Routing lists and a DNS server», Advanced «Rule groups, DNS and connection settings»; desktop — Standard «Server button and routing lists», Advanced «Servers table, rule groups and connection settings».',
+            'Выбор сразу применяет режим и закрывает контейнер; выбор текущего просто закрывает. Закрытие без выбора оставляет режим: на телефоне свайп вниз, Back или скрим, на desktop ×, Escape или скрим.',
           ],
         },
         {
@@ -550,12 +589,12 @@ XP.specs.K14 = () => (
 Object.assign(window, {
   Segmented,
   SELECT_RING,
-  ModeSegmented,
   EngineSegmented,
-  MODE_OPTIONS,
+  MODES,
   ENGINE_OPTIONS,
   SettingsSelect,
   LANGUAGES,
+  OpensValue,
   LanguageDesktopRow,
   LanguageRow,
   LanguageChoices,
@@ -563,7 +602,11 @@ Object.assign(window, {
   LanguageDrawer,
   THEMES,
   ThemePicker,
+  ModeDesktopRow,
   ModeRow,
+  ModeChoices,
+  ModeSheet,
+  ModeDrawer,
   ThemeRow,
   ScaleSlider,
   ScaleRow,

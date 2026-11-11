@@ -408,16 +408,19 @@ function Chip({ label, count, selected = false, tone }) {
 // has no ring. The radio alone says which is picked: the selected row keeps the row's look, with no
 // green fill, ring or label, so a choice does not shout louder than the setting it belongs to. A choice
 // that cannot be taken is 0.4 and says why in body-s muted at its end.
-function ChoiceRow({ label, lead, selected = false, disabled = false, hint }) {
+// `description`: a second line under the label, body-s muted-fg, which makes the row LIST_ROW_TALL and
+// wraps rather than cut.
+function ChoiceRow({ label, description, lead, selected = false, disabled = false, hint }) {
+  const text = <span style={{ ...SET_LABEL, color: 'var(--fg)', opacity: disabled ? 0.4 : 1, flex: 1, ...ONE_LINE }}>{label}</span>;
   return (
     <div
       role="radio"
       aria-checked={selected}
       aria-disabled={disabled || undefined}
       style={{
-        height: LIST_ROW,
+        minHeight: description ? LIST_ROW_TALL : LIST_ROW,
         boxSizing: 'border-box',
-        padding: '0 12px',
+        padding: description ? '8px 12px' : '0 12px',
         borderRadius: 12,
         display: 'flex',
         alignItems: 'center',
@@ -429,18 +432,23 @@ function ChoiceRow({ label, lead, selected = false, disabled = false, hint }) {
     >
       <Radio on={selected} state={disabled ? 'disabled' : 'calm'} />
       {lead && <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>{lead}</span>}
-      <span style={{ ...SET_LABEL, color: 'var(--fg)', opacity: disabled ? 0.4 : 1, flex: 1, ...ONE_LINE }}>{label}</span>
+      {description ? (
+        <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {text}
+          <span style={{ ...SET_DESCRIPTION, opacity: disabled ? 0.4 : 1 }}>{description}</span>
+        </span>
+      ) : text}
       {hint && <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>{hint}</span>}
     </div>
   );
 }
 
-// options: [{ id, label, lead, disabled, hint }]. Rows 8 apart on the phone, 0 on the desktop.
+// options: [{ id, label, description, lead, disabled, hint }]. Rows 8 apart on the phone, 0 on the desktop.
 function ChoiceList({ options, selected }) {
   return (
     <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
       {options.map((o) => (
-        <ChoiceRow key={o.id} label={o.label} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+        <ChoiceRow key={o.id} label={o.label} description={o.description} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
       ))}
     </div>
   );
@@ -1896,6 +1904,7 @@ Object.assign(window, {
   Sections,
   Chip,
   ChoiceRow,
+  PRIORITY_OPTIONS,
   ChoiceList,
   CountryMark,
   ROUTING_MODES,
