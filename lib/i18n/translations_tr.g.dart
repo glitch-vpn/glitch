@@ -1030,7 +1030,6 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String version({required Object version}) => 'sürüm ${version}';
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
 }
@@ -2044,7 +2043,6 @@ extension on TranslationsTr {
 			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
 			'settings.updates.proxyInvalid' => 'Proxy adresi değil',
 			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',
-			'settings.about.version' => ({required Object version}) => 'sürüm ${version}',
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
 			'settings.killSwitch.title' => 'Kill switch',

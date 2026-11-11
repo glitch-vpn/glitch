@@ -57,7 +57,7 @@ class AboutTab extends ConsumerWidget {
 }
 
 /// The versions as one F19 block of value rows. A version that is null reads
-/// «ver. —» and has nothing to copy.
+/// «—» and has nothing to copy.
 class AboutVersions extends StatelessWidget {
   const AboutVersions({required this.versions, super.key});
 
@@ -98,7 +98,7 @@ class _VersionRow extends StatelessWidget {
           ),
       ],
       child: Text(
-        context.t.settings.about.version(version: known ?? '—'),
+        known ?? '—',
         style: tokens.typography.codeS.copyWith(
           color: known == null ? colors.mutedFg : colors.strongMuted,
         ),

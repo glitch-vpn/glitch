@@ -618,8 +618,7 @@
       "proxyInvalid": "Not a proxy address"
     },
     "backgroundWifiOnly": "Background downloads on Wi-Fi only",
-    "about": {
-      "version": "ver. $version",
+    "about": {
       "support": "Support",
       "collectDiagnostics": "Collect diagnostics"
     },

@@ -1054,7 +1054,6 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String version({required Object version}) => 'Версия ${version}';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
 }
@@ -2076,7 +2075,6 @@ extension on TranslationsRu {
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
 			'settings.updates.proxyInvalid' => 'Неверный адрес прокси',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
-			'settings.about.version' => ({required Object version}) => 'Версия ${version}',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'settings.killSwitch.title' => 'Kill switch',

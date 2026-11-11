@@ -1036,7 +1036,6 @@ class _Translations$settings$about$es extends Translations$settings$about$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String version({required Object version}) => 'v. ${version}';
 	@override String get support => 'Soporte';
 	@override String get collectDiagnostics => 'Recopilar diagnóstico';
 }
@@ -2052,7 +2051,6 @@ extension on TranslationsEs {
 			'settings.updates.ownReset' => 'Las actualizaciones ahora van directamente',
 			'settings.updates.proxyInvalid' => 'No es una dirección de proxy',
 			'settings.backgroundWifiOnly' => 'Descargas de fondo solo con Wi-Fi',
-			'settings.about.version' => ({required Object version}) => 'v. ${version}',
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
 			'settings.killSwitch.title' => 'Kill switch',

@@ -612,8 +612,7 @@
       "proxyInvalid": "Proxy adresi değil"
     },
     "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
-    "about": {
-      "version": "sürüm $version",
+    "about": {
       "support": "Destek",
       "collectDiagnostics": "Tanılama topla"
     },

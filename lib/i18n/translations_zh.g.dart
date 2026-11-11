@@ -1030,7 +1030,6 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String version({required Object version}) => '版本 ${version}';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
 }
@@ -2044,7 +2043,6 @@ extension on TranslationsZh {
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.updates.proxyInvalid' => '不是代理地址',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
-			'settings.about.version' => ({required Object version}) => '版本 ${version}',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'settings.killSwitch.title' => '断网保护',

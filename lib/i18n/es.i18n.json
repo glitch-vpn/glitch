@@ -618,8 +618,7 @@
       "proxyInvalid": "No es una dirección de proxy"
     },
     "backgroundWifiOnly": "Descargas de fondo solo con Wi-Fi",
-    "about": {
-      "version": "v. $version",
+    "about": {
       "support": "Soporte",
       "collectDiagnostics": "Recopilar diagnóstico"
     },

@@ -44,17 +44,15 @@ void main() {
     await pumpFrames(tester);
   }
 
-  String version(String text) => _labels.settings.about.version(version: text);
-
   testWidgets('every engine that reported draws its version', (tester) async {
     await pumpAbout(
       tester,
       const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
     );
 
-    expect(find.text(version('1.0.1')), findsOneWidget);
-    expect(find.text(version(_xrayVersion)), findsOneWidget);
-    expect(find.text(version(_mihomoVersion)), findsOneWidget);
+    expect(find.text('1.0.1'), findsOneWidget);
+    expect(find.text(_xrayVersion), findsOneWidget);
+    expect(find.text(_mihomoVersion), findsOneWidget);
   });
 
   testWidgets('a missing version reads as a dash and offers no copy', (
@@ -62,7 +60,7 @@ void main() {
   ) async {
     await pumpAbout(tester, const CoreVersions(xrayCore: _xrayVersion));
 
-    expect(find.text(version('—')), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
     // The app's and Xray-Core's rows only.
     expect(find.bySemanticsLabel(_labels.accessibility.copy), findsNWidgets(2));
   });
@@ -170,9 +168,9 @@ void main() {
       find.text(_labels.settings.aboutSection.toUpperCase()),
       findsOneWidget,
     );
-    expect(find.text(version('1.0.1')), findsOneWidget);
-    expect(find.text(version(_xrayVersion)), findsOneWidget);
-    expect(find.text(version(_mihomoVersion)), findsOneWidget);
+    expect(find.text('1.0.1'), findsOneWidget);
+    expect(find.text(_xrayVersion), findsOneWidget);
+    expect(find.text(_mihomoVersion), findsOneWidget);
     expect(find.text(_labels.settings.about.support), findsNothing);
   });
 }

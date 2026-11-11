@@ -1688,9 +1688,6 @@ class Translations$settings$about$en {
 
 	// Translations
 
-	/// en: 'ver. $version'
-	String version({required Object version}) => 'ver. ${version}';
-
 	/// en: 'Support'
 	String get support => 'Support';
 
@@ -3086,7 +3083,6 @@ extension on Translations {
 			'settings.updates.ownReset' => 'Updates now go directly',
 			'settings.updates.proxyInvalid' => 'Not a proxy address',
 			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
-			'settings.about.version' => ({required Object version}) => 'ver. ${version}',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'settings.killSwitch.title' => 'Kill switch',

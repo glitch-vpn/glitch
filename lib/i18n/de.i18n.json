@@ -618,8 +618,7 @@
       "proxyInvalid": "Keine Proxy-Adresse"
     },
     "backgroundWifiOnly": "Hintergrund-Downloads nur im WLAN",
-    "about": {
-      "version": "Version $version",
+    "about": {
       "support": "Support",
       "collectDiagnostics": "Diagnose sammeln"
     },
