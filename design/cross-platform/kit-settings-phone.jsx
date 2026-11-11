@@ -76,7 +76,7 @@ function PhoneRuleRow({ type, value, outcome, target, message, unsupported = nul
       <span style={{ width: MOBILE_RULE_TYPE, flexShrink: 0, display: 'flex', marginTop: 4, opacity: dim }}>
         <KindChip kind={type} onSelected={checked} />
       </span>
-      <span style={{ ...RULE_VALUE, flex: 1, marginTop: 8, marginBottom: 8, opacity: dim }}>{breakAtTokens(value)}</span>
+      <RuleValue type={type} value={value} style={{ flex: 1, marginTop: 8, marginBottom: 8, opacity: dim }} />
       {outcome === 'route' ? (
         <span style={{ maxWidth: MOBILE_RULE_TARGET, minWidth: 0, display: 'flex', marginBottom: 8, ...firstLine }}>
           <RuleOutcome outcome={outcome} target={target} dim={dim} />
@@ -332,7 +332,7 @@ XP.specs.K21 = () => (
         {
           t: 'Правило',
           items: [
-            'Строка правила: от 40, padding 4 12, радиус 12, surface2, gap 8 — тег типа в колонке 72, значение code-s, выход code-s в своём accent в конце; ⋮ нет — нажатие открывает Edit rule. Чекбоксов в покое нет; в выборе у всех строк слева чекбокс F3, отмеченные — заливка surface3, на ступень выше surface2, без кольца.',
+            'Строка правила: от 40, padding 4 12, радиус 12, surface2, gap 8 — тег типа в колонке 72, значение code-s — у правила app с иконкой приложения 16 на первой строке, через 8 перед ним, — выход code-s в своём accent в конце; ⋮ нет — нажатие открывает Edit rule. Чекбоксов в покое нет; в выборе у всех строк слева чекбокс F3, отмеченные — заливка surface3, на ступень выше surface2, без кольца.',
             'Значение не режется (F2, «Ширина и перенос»): переносится на границе токена, строка растёт строками по 16; тег и выход остаются на первой строке.',
             'Исход с сервером (K16, B-0182) в конце строки, не шире 128, имя цели в fg со знаком: флаг и имя code-s, многоточие по F7; группа — vpn_lock 12 и «Glitch VPN Auto»; цепочка — серверы по одному в строке 16 с номером muted, строка растёт. Цели нет — кольцо danger, warning 12 и имя в danger, под строкой причина body-s danger от колонки значения.',
             'Ошибка — кольцо danger, причина под строкой body-s danger от колонки значения; бюджет — по ширине этой колонки, ошибка не обрезается.',

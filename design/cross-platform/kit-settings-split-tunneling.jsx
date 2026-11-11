@@ -14,7 +14,7 @@ function RuleTypeRow({ selected = 'direct' }) {
 }
 
 // routing-select-app's row, a list row: 56 on the phone and 48 on the desktop (LIST_ROW_TALL), padding
-// 0 12, radius 8, no fill or ring at rest — hover surface2, pressed surface3: a 32 disc for the app's icon,
+// 0 12, radius 8, no fill or ring at rest — hover surface2, pressed surface3: the app's icon, 32 (AppIcon),
 // the name in row-title over the exe or package in code-s muted-fg, the F3 checkbox. Rows stand 8 apart on
 // the phone and with no gap on the desktop. `conflict` names the opposite list that already holds the
 // app: the row grows by one body-s line in accent-yellow, «In Through VPN, moves here»; checking it moves
@@ -34,7 +34,7 @@ function AppRow({ name, id, checked = false, conflict = null, state = 'default' 
       }}
     >
       <div style={{ height: LIST_ROW_TALL, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-        <span style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--surface3)', boxShadow: ring('var(--border)'), flexShrink: 0 }} />
+        <AppIcon name={name} size={32} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ ...SET_LABEL, ...ONE_LINE }}>{name}</span>
           <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...ONE_LINE }}>{id}</span>
@@ -154,7 +154,7 @@ XP.specs.K18 = () => (
         {
           t: 'Строка приложения',
           items: [
-            'Строка списка: 56 на телефоне через 8, 48 в дровере без зазора; padding 0 12, радиус 8; ни заливки, ни кольца в покое — hover surface2, pressed surface3. Диск 32 под иконку приложения, имя row-title, exe или пакет code-s muted-fg, чекбокс F3 в слоте 32.',
+            'Строка списка: 56 на телефоне через 8, 48 в дровере без зазора; padding 0 12, радиус 8; ни заливки, ни кольца в покое — hover surface2, pressed surface3. Иконка приложения 32 (AppIcon: своя иконка по кругу, без неё — заглушка с grid_view), имя row-title, exe или пакет code-s muted-fg, чекбокс F3 в слоте 32.',
             'Сайт или приложение живёт в одном списке. Приложение из противоположного списка — строка растёт на одну строку body-s accent-yellow «In Through VPN, moves here» (или «In Bypass VPN, moves here»); отметить его — перенести. В шаге Site то же предупреждение стоит в строке сообщения поля F2.',
           ],
         },

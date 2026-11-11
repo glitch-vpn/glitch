@@ -137,6 +137,56 @@ const RULE_CELL = { ...T.codeS, color: 'var(--fg)', ...ONE_LINE };
 // A rule's value read back: never cut, it wraps at its tokens' edges (breakAtTokens) and its row grows.
 const RULE_VALUE = { ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP, minWidth: 0 };
 
+// An app's icon: the installed app's own artwork, clipped to a circle — 32 in the picker (K18), 24 in
+// Standard's rows and a provider's rule lines (K16), 16 before the value of an app rule in Advanced's
+// table and the phone's rule row (K16, K21). The artwork is the app's, the same in every theme. Until it
+// arrives, and for an app that has none or is not installed, the fallback: a surface3 disc with a border
+// ring and the App kind's grid_view in muted-fg — 16 in the 32, 12 in the 24, none in the 16.
+// APP_ART is made-up stand-in artwork for the pages, a brand colour and a glyph, never a real logo.
+const APP_ART = {
+  Telegram: { tint: 'var(--brand-blue)', glyph: 'send' },
+  'Google Chrome': { tint: 'var(--brand-green)', glyph: 'public' },
+  YouTube: { tint: 'var(--brand-pink)', glyph: 'play_arrow' },
+  Instagram: { tint: 'var(--brand-gold)', glyph: 'favorite' },
+  Discord: { tint: 'var(--brand-blue)', glyph: 'groups' },
+};
+const APP_GLYPH = { 32: 16, 24: 12, 16: 12 };
+const APP_FALLBACK_GLYPH = { 32: 16, 24: 12, 16: null };
+
+function AppIcon({ name, size = 24, style }) {
+  const art = APP_ART[name];
+  const glyph = art ? APP_GLYPH[size] : APP_FALLBACK_GLYPH[size];
+  return (
+    <span
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 999,
+        background: art ? art.tint : 'var(--surface3)',
+        boxShadow: art ? 'none' : ring('var(--border)'),
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+        ...style,
+      }}
+    >
+      {glyph && <Icon name={art ? art.glyph : 'grid_view'} size={glyph} color={art ? 'var(--main-dark-theme)' : 'var(--muted-fg)'} />}
+    </span>
+  );
+}
+
+// An app rule's value in Advanced: the 16 icon on the value's first line, 8 before it.
+function RuleValue({ type, value, style }) {
+  if (type !== 'app') return <span style={{ ...RULE_VALUE, ...style }}>{breakAtTokens(value)}</span>;
+  return (
+    <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0, ...style }}>
+      <AppIcon name={value} size={16} />
+      <span style={RULE_VALUE}>{breakAtTokens(value)}</span>
+    </span>
+  );
+}
+
 const RULE_FILTERS = [
   { id: 'all', label: 'All', count: 24 },
   { id: 'errors', label: 'Errors', count: 2 },
@@ -190,6 +240,9 @@ Object.assign(window, {
   parsedKind,
   RULE_CELL,
   RULE_VALUE,
+  APP_ART,
+  AppIcon,
+  RuleValue,
   RULE_FILTERS,
   SELECTION_ACTIONS,
 });

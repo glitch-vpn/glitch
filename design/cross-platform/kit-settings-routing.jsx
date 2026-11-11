@@ -483,11 +483,9 @@ const ENTRY_KIND = {
   ip: { icon: 'lan', tag: 'IP address' },
 };
 
-const APP_DISC = { width: 24, height: 24, borderRadius: 999, background: 'var(--surface3)', boxShadow: ring('var(--border)'), flexShrink: 0 };
-
-function EntryMark({ kind, flag, code }) {
+function EntryMark({ kind, value, flag, code }) {
   if (kind === 'country') return <CountryMark flag={flag} code={code} />;
-  if (kind === 'app') return <span style={APP_DISC} />;
+  if (kind === 'app') return <AppIcon name={value} size={24} />;
   return <Icon name={ENTRY_KIND[kind].icon} size={16} color="var(--fg)" />;
 }
 
@@ -557,7 +555,7 @@ function RemoveSlot({ grouped = false }) {
 function EntryRow({ kind, value, flag, code, status, grouped = false, state, ...progress }) {
   const dim = status === 'unsupported' ? 0.4 : 1;
   return (
-    <ListRow tall={Boolean(status)} grouped={grouped} state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} flag={flag} code={code} /></span>} trailing={<RemoveSlot grouped={grouped} />}>
+    <ListRow tall={Boolean(status)} grouped={grouped} state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<RemoveSlot grouped={grouped} />}>
       <ValueLine value={value} tag={ENTRY_KIND[kind].tag} dim={dim} />
       {status && <EntryStatus status={status} {...progress} />}
     </ListRow>
@@ -598,7 +596,7 @@ function ProviderRuleLine({ kind, value, outcome, flag, code }) {
   return (
     <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
       <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-        <EntryMark kind={kind} flag={flag} code={code} />
+        <EntryMark kind={kind} value={value} flag={flag} code={code} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <ValueLine value={value} tag={ENTRY_KIND[kind].tag} />
@@ -664,6 +662,7 @@ const STANDARD_PROVIDERS = [
     on: true,
     rules: [
       { kind: 'site', value: 'youtube.com', outcome: 'proxy' },
+      { kind: 'app', value: 'YouTube', outcome: 'proxy' },
       { kind: 'country', value: 'Russia', code: 'RU', outcome: 'direct' },
       { kind: 'ip', value: '192.168.0.0/16', outcome: 'direct' },
     ],
@@ -1340,7 +1339,7 @@ function RuleRow({ type, value, outcome, target, state = 'default', message, che
     >
       <Checkbox on={checked} />
       <span style={{ ...RULE_CELL, opacity: unsupported ? 0.4 : 1 }}>{type}</span>
-      <span style={{ ...RULE_VALUE, opacity: unsupported ? 0.4 : 1 }}>{breakAtTokens(value)}</span>
+      <RuleValue type={type} value={value} style={{ opacity: unsupported ? 0.4 : 1 }} />
       <span style={{ minWidth: 0, display: 'flex' }}>
         <RuleOutcome outcome={outcome} target={target} dim={unsupported ? 0.4 : 1} />
       </span>
@@ -1832,7 +1831,8 @@ XP.specs.K16 = () => (
             'Тулбар: на desktop одна строка 32 — F1 secondary «Add rule» слева, Routing mode «All through VPN | Selected only» у правого края колонки (сегменты подняты до 32, высоты кнопки). На телефоне «Add rule» во всю ширину, под ним через 8 сегменты во всю ширину.',
             'Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая — правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». В Standard группа провайдера всегда применяется только к своим серверам, правила пользователя — ко всем; «Applies to» нет, сохранённое «All servers» здесь не действует.',
             'Последняя секция — DNS SERVER (K19, DnsStandard): Standard не показывает вкладку Connection, а своей вкладки и экрана DNS нет.',
-            'Строка записи — строка списка: на desktop 40, со статусом 48, строки без зазора; padding 0 8 0 12, радиус 8; заливки и кольца в покое нет, hover surface2. Колонка 24 (public, диск приложения, флаг или код на плашке 24×16, lan), значение code-s и тег body-s muted (Site, App, Country, IP address), статус «Downloading…» с полосой, «IP only», причина, по которой запись не применяется, в muted с самой строкой в 0.4 — «Geo file missing», «Not supported on Android» (черновики), «Overrides Glitch VPN rule», × 12 в слоте 32.',
+            'Строка записи — строка списка: на desktop 40, со статусом 48, строки без зазора; padding 0 8 0 12, радиус 8; заливки и кольца в покое нет, hover surface2. Колонка 24 (public, иконка приложения 24, флаг или код на плашке 24×16, lan), значение code-s и тег body-s muted (Site, App, Country, IP address), статус «Downloading…» с полосой, «IP only», причина, по которой запись не применяется, в muted с самой строкой в 0.4 — «Geo file missing», «Not supported on Android» (черновики), «Overrides Glitch VPN rule», × 12 в слоте 32.',
+            'Правило app — и в списке Standard, и в строках правил провайдера — несёт иконку приложения 24 в колонке 24; в таблице Advanced (RuleRow) иконка 16 стоит на первой строке значения, через 8 перед ним. Иконка приложения — его собственная, установленного, обрезанная по кругу; одна и та же во всех темах. Пока не пришла, у приложения без иконки или не установленного — заглушка: диск surface3 с кольцом border и grid_view (глиф типа App) muted-fg — 16 в 32, 12 в 24, без глифа в 16. Рисунки на страницах — выдуманные заглушки, не логотипы.',
             'Телефон: строки одного списка — один блок, группа настроек F19: строка 48, со статусом 56, padding 0 12, линии border с отступом 12 между строками; × 12 кончается на отступе строки, как шеврон. BLOCK — пресет и записи в одном блоке. В PROVIDER RULES группы провайдеров остаются своими блоками surface — у группы своё содержимое; Priority под ними — блок из одной строки, сегменты в нём — плашка surface2 без кольца.',
           ],
         },
