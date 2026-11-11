@@ -4,7 +4,7 @@
 // ── K15: connection ──
 
 const CONNECTION_SETTINGS = {
-  hwid: { icon: 'person_alert', label: 'Share HWID to providers', description: HWID_DESCRIPTION },
+  hwid: { icon: 'person_alert', label: 'Share HWID with providers', description: HWID_DESCRIPTION },
   ipv6: { icon: 'globe_2_question', label: 'Disable IPv6', description: 'Prevents IPv6 leaks' },
   udp: { icon: 'phone_cancel', label: 'Disable UDP', danger: 'Breaks QUIC, DoH and WebRTC' },
 };
@@ -94,7 +94,7 @@ function ConnectionRow({ id, on = CONNECTION_DEFAULTS[id] }) {
 // user's own. Advanced only — the desktop's Connection tab, the phone's CONNECTION in Advanced: in Standard
 // they always try Auto across all of the user's servers, and the row is not shown. The strings are drafts.
 const UPDATES_ROUTE = { icon: 'download', label: 'Download updates', description: 'Subscriptions and geo files' };
-const UPDATES_ROUTES = { direct: 'Directly', proxy: 'Through my proxy', server: 'Through a server' };
+const UPDATES_ROUTES = { direct: 'Direct', proxy: 'Through my proxy', server: 'Through a server' };
 const UPDATES_PROXY = { value: 'socks5://me:pw@10.0.0.2:1080', placeholder: 'socks5://host:port', formats: 'http://, https://, socks5://' };
 const UPDATES_SERVERS = {
   picked: { title: 'Amsterdam 1', flag: './assets/images/flags/nl.png', provider: 'Glitch VPN', ping: 87 },
@@ -102,7 +102,7 @@ const UPDATES_SERVERS = {
 };
 // The notice when the chosen server goes, over Settings once the sheet is closed or on the next refresh:
 // a provider's server gone on a refresh falls back to that provider's Auto, a server of the user's own the
-// user deleted to Directly.
+// user deleted to Direct.
 const UPDATES_RESET = { provider: 'Updates now go through Glitch VPN Auto', own: 'Updates now go directly' };
 
 // The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the
@@ -238,7 +238,7 @@ XP.specs.K15 = () => (
         />
       </Stage>
     </Specimen>
-    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Download updates — Directly">
+    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Download updates — Direct">
       <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
         <ConnectionRows />
       </Stage>
@@ -285,7 +285,7 @@ XP.specs.K15 = () => (
           </SettingsGroup>
         </Stage>
       </Specimen>
-      <Specimen caption="шторка — Directly">
+      <Specimen caption="шторка — Direct">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <UpdatesSheet />
         </Stage>
@@ -333,7 +333,7 @@ XP.specs.K15 = () => (
         {
           t: 'Телефон',
           items: [
-            'Секция CONNECTION — один блок, группа настроек F19: Share HWID to providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; в Advanced под ними TLS fingerprint; затем Xray balancer strategy и Mihomo balancer strategy (K14), строки 48 со значением и ⌄; за ними Background downloads on Wi-Fi only и, в Advanced, последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
+            'Секция CONNECTION — один блок, группа настроек F19: Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; в Advanced под ними TLS fingerprint; затем Xray balancer и Mihomo balancer (K14), строки 48 со значением и ⌄; за ними Background downloads on Wi-Fi only и, в Advanced, последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
             'Телефон: после стратегий балансировщика строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети; включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates, второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в любой сети.',
             'Телефон, только Advanced: под Disable UDP строка 48 «TLS fingerprint» (иконка shield_lock), справа значение и › 12; нажатие поднимает шторку F6 без × «TLS fingerprint», как Language: «From the server» и имена пунктами F18 48, текущий с check accent-green; выбор применяется и закрывает шторку. Движка на телефоне не выбрать — список как при Engine Auto. В Standard строки нет.',
             'Иконки: person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system.jsx; переключение — по всей строке, у неё hover и pressed F19.',
@@ -342,10 +342,10 @@ XP.specs.K15 = () => (
         {
           t: 'Загрузка обновлений (телефон, B-0315)',
           items: [
-            'На Android приложение вне туннеля, поэтому подписки, профили маршрутизации и geo-файлы качаются напрямую. Только в Advanced последней строкой блока CONNECTION, под «Background downloads on Wi-Fi only», — «Download updates», 48, иконка download, справа текущее значение (Directly, Through my proxy, Through a server) и › 12. Нажатие поднимает шторку F6 без ×. Строки — ЧЕРНОВИКИ.',
+            'На Android приложение вне туннеля, поэтому подписки, профили маршрутизации и geo-файлы качаются напрямую. Только в Advanced последней строкой блока CONNECTION, под «Background downloads on Wi-Fi only», — «Download updates», 48, иконка download, справа текущее значение (Direct, Through my proxy, Through a server) и › 12. Нажатие поднимает шторку F6 без ×. Строки — ЧЕРНОВИКИ.',
             'Шторка «Download updates»: строка body-s muted «Subscriptions and geo files», через 12 три строки выбора K16 через 8 — радио, подпись; выбор применяется сразу, футера нет. Под выбранным вариантом — то, что он держит, с отступом до подписи (40): у Through my proxy поле F2 в code — адрес прокси одной строкой со схемой, логин и пароль внутри (socks5://user:pass@host:port), через 4 строка схем «http://, https://, socks5://» — она же строка сообщения поля, при ошибке на её месте причина в danger; у Through a server — выбранный сервер кнопкой главной (select-server-btn на плашке surface2, как в What applies): флаг, сервер, провайдер, пинг, ›. Сервер — часть варианта, а не отдельная настройка.',
             'Кнопка сервера заменяет содержимое той же шторки выбором с главной: Choose a provider с ←, затем серверы провайдера с ← (K10, K11); выбор возвращает к вариантам. Можно взять сервер или Auto провайдера (vpn_lock 16 на месте флага). Выбор держится, пока его не сменят.',
-            'Сервер провайдера пропал при обновлении подписки — выбор становится Auto этого провайдера, тост F8 warning «Updates now go through Glitch VPN Auto»; свой сервер пользователь удалил — выбор становится Directly, тост «Updates now go directly». Тосты без действия, 3 с, над настройками — после закрытия шторки или при следующем обновлении.',
+            'Сервер провайдера пропал при обновлении подписки — выбор становится Auto этого провайдера, тост F8 warning «Updates now go through Glitch VPN Auto»; свой сервер пользователь удалил — выбор становится Direct, тост «Updates now go directly». Тосты без действия, 3 с, над настройками — после закрытия шторки или при следующем обновлении.',
             'В Standard строки нет: обновления всегда идут через Auto по всем серверам пользователя. На Windows та же настройка — вкладка Connection, дровер (Desktop).',
           ],
         },

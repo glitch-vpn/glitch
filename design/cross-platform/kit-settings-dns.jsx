@@ -30,7 +30,7 @@ function DomainStrategyRow({ selected = 'asis', locked = false }) {
 }
 
 const DNS_FORMATS = 'IP[:port], https://, quic://, tls://, tcp://';
-const ENGINE_TAGS = ['DoT: mihomo only'];
+const ENGINE_TAGS = ['DoT: Mihomo only'];
 
 // The engines' limits on a server field, as tags: 24, padding 0 8, radius 8, surface3, body-s strong-muted.
 function EngineTags() {
@@ -43,7 +43,7 @@ function EngineTags() {
   );
 }
 
-const DNS_SERVER_LABEL = { servers: 'DNS for traffic through the VPN', direct: 'DNS for traffic bypassing the VPN' };
+const DNS_SERVER_LABEL = { servers: 'DNS through VPN', direct: 'DNS bypassing VPN' };
 
 // dns-server's body: an F2 field in code holding the servers, one per line, each wrapping at its tokens'
 // edges and never cut; 4 under it the formats in body-s muted-fg, which is the field's message line — on
@@ -295,14 +295,14 @@ XP.specs.K19 = () => (
           t: 'Standard',
           items: [
             'Отдельной вкладки и экрана DNS нет: в Standard выбор DNS-сервера — последняя секция Routing «DNS SERVER» (overline и строки), под PROVIDER RULES и ссылкой «N more rules in Advanced mode»; на desktop — в колонке 640, на телефоне — на экране Routing. Standard не показывает вкладку Connection, поэтому выбор живёт здесь.',
-            'Один список выбора, строки LIST_ROW — 48 на телефоне, 40 на десктопе — с радио F3: Automatic, Provider (0.4 и «Not set by provider», если провайдер не прислал сервер), Cloudflare, Quad9, AdGuard, Google (адрес — в конце строки), Custom. Только Custom открывает под строкой, через 4, поле F2; набранный адрес сохраняется, пока выбран другой вариант. Под полем через 4 строка форматов, через 8 тег движка «DoT: mihomo only». Свои записи — только в Advanced.',
+            'Один список выбора, строки LIST_ROW — 48 на телефоне, 40 на десктопе — с радио F3: Automatic, Provider (0.4 и «Not set by provider», если провайдер не прислал сервер), Cloudflare, Quad9, AdGuard, Google (адрес — в конце строки), Custom. Только Custom открывает под строкой, через 4, поле F2; набранный адрес сохраняется, пока выбран другой вариант. Под полем через 4 строка форматов, через 8 тег движка «DoT: Mihomo only». Свои записи — только в Advanced.',
             'Поле сервера (F2, «Ширина и перенос»): один сервер на строку, адрес DoH переносится на границе токена, поле растёт строками по 20, ничего не режется. Строка форматов — строка сообщения поля: при ошибке её место занимает сообщение в danger, кольцо поля danger («Not a DNS server address» — черновик строки).',
           ],
         },
         {
           t: 'Advanced · DNS группы',
           items: [
-            'DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split tunneling и Geo files, раскрывается на месте, как Geo files (K17): под строкой без карточки, с отступом до подписи (44), строки с полем — подпись в колонке 240, поле на остаток: DNS for traffic through the VPN, DNS for traffic bypassing the VPN, Domain Strategy (сегменты K14 32, под ними «Xray-Core only» и предупреждение), и только в группе по умолчанию (My rules) — Custom DNS records. Переключателя «Use provider DNS settings» нет (B-0314).',
+            'DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split tunneling и Geo files, раскрывается на месте, как Geo files (K17): под строкой без карточки, с отступом до подписи (44), строки с полем — подпись в колонке 240, поле на остаток: DNS through VPN, DNS bypassing VPN, Domain Strategy (сегменты K14 32, под ними «Xray-Core only» и предупреждение), и только в группе по умолчанию (My rules) — Custom DNS records. Переключателя «Use provider DNS settings» нет (B-0314).',
             'Какой DNS используется: первая по порядку включённая группа, которая применяется к серверу и задаёт DNS. Это читается в просмотре «See what applies to a server» (K16): секция DNS — серверы, Domain Strategy и «From <группа>». В самой секции DNS группы строки «чей DNS» и затемнения нет.',
             'FakeIp — настройка вне групп: сверху колонки групп Routing вместе с Catch All (K16), не здесь.',
             'Custom DNS records — записи строками: поле F2 домена и icon-btn delete_forever на его первой строке (на телефоне — только в режиме правки), через 4 поле адресов (по одному на строку), кончается там же, где поле домена; у обоих полей строки сообщения. Записи через 8 с линией border между ними, внизу ссылка F1 с иконкой «Add record» (черновик). JSON — только через Export группы и импорт в новую группу. Ошибка записи — кольцо danger и сообщение в строке своего поля («Not an IP address» — черновик).',

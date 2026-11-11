@@ -369,7 +369,7 @@ const BALANCER_STRATEGIES = {
   mihomo: ['URL test', 'Fallback', 'Load balance', 'Load balance (hash)'],
 };
 const strategiesFor = (engine) => BALANCER_STRATEGIES[engine === 'mihomo' ? 'mihomo' : 'xray'];
-const BALANCER_LABELS = { xray: 'Xray balancer strategy', mihomo: 'Mihomo balancer strategy' };
+const BALANCER_LABELS = { xray: 'Xray balancer', mihomo: 'Mihomo balancer' };
 const BALANCER_DEFAULTS = { xray: 'Least ping', mihomo: 'URL test' };
 // The strategy rows the engine setting shows: both under Auto, the pinned engine's alone otherwise.
 const balancerEngines = (engine) => (engine === 'auto' ? ['xray', 'mihomo'] : [engine === 'mihomo' ? 'mihomo' : 'xray']);
@@ -490,10 +490,10 @@ XP.specs.K14 = () => (
         ))}
       </Specimen>
     </div>
-    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer strategy, Language, App theme, Interface scale">
+    <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer, Language, App theme, Interface scale">
       {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced />, '8px 16px')}
     </Specimen>
-    <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer strategy">
+    <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer">
       {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced engine="mihomo" />, '8px 16px')}
     </Specimen>
     <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Mimic to app; справа Mode — Advanced">
@@ -519,7 +519,7 @@ XP.specs.K14 = () => (
           t: 'Стратегия балансировщика',
           items: [
             'Своя стратегия у каждого движка, для пулов, которые он ведёт: по всем провайдерам и внутри одного. Меню стратегии у строк Auto (K10–K12) нет; их подпись называет стратегию движка, на котором идёт пул: «Least ping across all providers».',
-            'Строки General на десктопе — 40 без зазора (K13); select 32, сегменты 28, темы 32. Desktop advanced: под Engine две строки, «Xray balancer strategy» и «Mihomo balancer strategy» (vpn_lock), у каждой селект 32 (высота контрола десктопа) в колонке 360; подпись называет движок. При Engine Auto стоят обе, друг под другом, на месте прежней одной; при выбранном движке — только его строка. Simple своих строк не показывает, как и Engine: действуют выбранные в advanced.',
+            'Строки General на десктопе — 40 без зазора (K13); select 32, сегменты 28, темы 32. Desktop advanced: под Engine две строки, «Xray balancer» и «Mihomo balancer» (vpn_lock), у каждой селект 32 (высота контрола десктопа) в колонке 360; подпись называет движок. При Engine Auto стоят обе, друг под другом, на месте прежней одной; при выбранном движке — только его строка. Simple своих строк не показывает, как и Engine: действуют выбранные в advanced.',
             'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION, Xray, затем Mihomo — под Disable UDP (в Advanced под TLS fingerprint), а за ними Background downloads on Wi-Fi only и, в Advanced, Download updates (K15); значение справа и ⌄, раскрывается на месте пунктами F18.',
             'Xray: Default, Least ping, Random, Round robin, по умолчанию «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash), по умолчанию «URL test» — стратегия самого движка. Текущая отмечена check accent-green.',
           ],

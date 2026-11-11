@@ -73,7 +73,7 @@ UIKIT.cards.F19 = () => (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
                     <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID to providers</span>
+                      <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID with providers</span>
                       <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Lets providers enforce device limits</span>
                     </div>
                     <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>
@@ -428,7 +428,7 @@ UIKIT.cards.F19 = () => (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                         <glitch-icon name="person_alert" size="16" style={{ color: 'var(--fg)' }} />
                         <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID to providers</span>
+                          <span style={{ font: "500 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Share HWID with providers</span>
                           <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Lets providers enforce device limits</span>
                         </div>
                         <div style={{ width: 36, height: 20, padding: 2, boxSizing: 'border-box', borderRadius: 999, background: 'var(--fg)', display: 'flex', justifyContent: 'flex-end', flexShrink: '0' }}>

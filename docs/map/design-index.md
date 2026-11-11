@@ -210,7 +210,7 @@ and run `apply.py`, never the card's file.
 - **NM19** `design/cross-platform/screens-settings.jsx:446` — N Настройки · Mobile · Download updates, сервер
 - **NM20** `design/cross-platform/screens-settings.jsx:447` — N Настройки · Mobile · Download updates, выбор сервера
 - **NM21** `design/cross-platform/screens-settings.jsx:448` — N Настройки · Mobile · Download updates, сброс на Auto
-- **NM22** `design/cross-platform/screens-settings.jsx:449` — N Настройки · Mobile · Download updates, сброс на Directly
+- **NM22** `design/cross-platform/screens-settings.jsx:449` — N Настройки · Mobile · Download updates, сброс на Direct
 - **US1** `design/cross-platform/screens-notifications.jsx:11` — U Уведомления · Desktop · simple · Объявление провайдера
 - **US2** `design/cross-platform/screens-notifications.jsx:12` — U Уведомления · Desktop · simple · Самое длинное объявление
 - **UP1** `design/cross-platform/screens-notifications.jsx:13` — U Уведомления · Desktop · advanced · Объявление провайдера

@@ -178,7 +178,7 @@ XP.specs.K13 = () => (
     </div>
     <Specimen caption="described row · desktop — подпись 240, описание и предупреждение, контрол в конце">
       <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
-        <DescribedRow label="Share HWID to providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
+        <DescribedRow label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
         <DescribedRow label="Disable UDP" danger="Breaks QUIC, DoH and WebRTC" control={<Toggle />} />
       </Stage>
     </Specimen>
@@ -186,7 +186,7 @@ XP.specs.K13 = () => (
       <Stage width={PHONE_COLUMN + 32} padding={16}>
         <Section title="Connection">
           <SettingsGroup>
-            <SettingsGroupRow icon="person_alert" label="Share HWID to providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
+            <SettingsGroupRow icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
             <SettingsGroupRow icon="language" label="Language" value="English" trail="link" state="hover" />
           </SettingsGroup>
         </Section>

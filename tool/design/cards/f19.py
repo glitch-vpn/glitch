@@ -100,7 +100,7 @@ def anatomy():
         row('App theme', 'dark_mode', body=swatches()),
     ])
     connection = group([
-        row('Share HWID to providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
+        row('Share HWID with providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
         row('Disable UDP', 'phone_cancel', 'Breaks QUIC, DoH and WebRTC', tone='var(--danger)', control=toggle()),
     ])
     column = (f'<div style="position:absolute;left:24px;top:24px;width:{PHONE + 32}px;box-sizing:border-box;padding:16px;border-radius:8px;'
@@ -182,7 +182,7 @@ def thumb(inner, width=PHONE, height=None):
 
 def kinds():
     phone = thumb(overline('Connection') + '<div style="height:12px;"></div>' + group([
-        row('Share HWID to providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
+        row('Share HWID with providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
         row('Disable IPv6', 'globe_2_question', 'Prevents IPv6 leaks', control=toggle()),
     ]) + '<div style="height:24px;"></div>' + group([row('Routing', 'route', trail='link')]), height=THUMB_H)
     popup = thumb(group([
