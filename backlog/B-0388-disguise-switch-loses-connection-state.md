@@ -16,3 +16,11 @@ the VPN as disconnected: the app does not reattach to the running session.
 
 Reopened from any launcher entry, the app reattaches to the running session as it does after an ordinary
 close (AF-02/reattach): the home shows Connected, the same server and the running timer.
+
+## Cause
+
+2026-11-11: not specific to the disguise. Any reopen over a live tunnel (AF-02/reattach: Back, then open
+again) read disconnected on d3c7fce1. The process outlives the activity; `initialize()` in the new isolate
+replays `connected` once onto a status stream that keeps no last value, and the home subscribed to
+`vpnStatusProvider` 0.6 s later, once the database had opened. Fixed in `lib/data/live_session.dart`:
+the provider emits the service's `status` when `initialize()` returns with nothing heard.

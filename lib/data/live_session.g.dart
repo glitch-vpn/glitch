@@ -46,7 +46,7 @@ final class VpnStatusProvider
   }
 }
 
-String _$vpnStatusHash() => r'b6c4d24cca6fb92709b9014682a8dbcbc22ef01e';
+String _$vpnStatusHash() => r'c6ef22176e689f0e093bec8ff2288f9b938995ab';
 
 @ProviderFor(vpnStats)
 final vpnStatsProvider = VpnStatsProvider._();

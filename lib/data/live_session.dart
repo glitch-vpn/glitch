@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -27,8 +29,27 @@ enum ConnectionPhase {
 }
 
 @Riverpod(keepAlive: true)
-Stream<VpnStatusUpdate> vpnStatus(Ref ref) =>
-    ref.watch(vpnServiceProvider).onStatusChanged;
+Stream<VpnStatusUpdate> vpnStatus(Ref ref) {
+  final service = ref.watch(vpnServiceProvider);
+  final updates = StreamController<VpnStatusUpdate>();
+  var heard = false;
+  final subscription = service.onStatusChanged.listen((update) {
+    heard = true;
+    updates.add(update);
+  });
+  // The status stream does not replay, and `initialize()` replays a live
+  // session once: a home that first listens after that (a relaunch over a live
+  // tunnel, where opening the database delays it) would never hear it. When
+  // the core has answered and said nothing, what it holds is the answer.
+  ref.watch(vpnInitializationProvider.future).whenComplete(() {
+    if (!heard && !updates.isClosed) updates.add(service.status);
+  });
+  ref.onDispose(() {
+    subscription.cancel();
+    updates.close();
+  });
+  return updates.stream;
+}
 
 @Riverpod(keepAlive: true)
 Stream<VpnStats> vpnStats(Ref ref) =>

@@ -203,6 +203,7 @@ areas:
       - lib/data/live_session.dart
       - lib/data/live_session.g.dart
       - lib/data/data_providers.g.dart
+      - test/data/connection_phase_test.dart
       - test/support/results.dart
       - test/support/provider_container.dart
     tests:
