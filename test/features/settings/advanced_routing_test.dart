@@ -119,21 +119,6 @@ void main() {
     expect(repository.scoped, [(3, true)]);
   });
 
-  testWidgets('applies a profile an http subscription parked, by a tap', (
-    tester,
-  ) async {
-    await pumpPage(tester);
-
-    await tester.tap(find.text('NotAVPN').first);
-    await pumpFrames(tester);
-    expect(find.text(labels.profile.pending), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(GlitchButton, labels.profile.apply));
-    await pumpFrames(tester);
-
-    expect(repository.applied, [4]);
-  });
-
   testWidgets('says how many entries a provider left out', (tester) async {
     await pumpPage(tester);
 

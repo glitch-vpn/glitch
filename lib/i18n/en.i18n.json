@@ -431,8 +431,6 @@
         "create": "Create"
       },
       "profile": {
-        "pending": "Routing profile not applied",
-        "apply": "Apply",
         "leftOut": {
           "one": "$n entry left out",
           "other": "$n entries left out"

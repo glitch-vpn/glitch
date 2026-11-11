@@ -87,10 +87,7 @@ class RoutingGroupView {
 
   bool get appliesToAllServers => group.appliesToAllServers;
 
-  /// Whether a provider's profile over http waits for the user's tap.
-  bool get hasPendingProfile => group.pendingProfile != null;
-
-  int get leftOutEntries => source.leftOutEntries;
+  int get leftOutEntries => group.droppedEntryCount;
 }
 
 /// The whole routing rule surface. "Not loaded" is the surrounding

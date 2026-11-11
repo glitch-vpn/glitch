@@ -1350,8 +1350,6 @@ class _Translations$settings$routing$profile$tr extends Translations$settings$ro
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get pending => 'Yönlendirme profili uygulanmadı';
-	@override String get apply => 'Uygula';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} kayıt hariç tutuldu',
 	);
@@ -1877,8 +1875,6 @@ extension on TranslationsTr {
 			'settings.routing.newGroup.fromFile' => 'Dosyadan içe aktar',
 			'settings.routing.newGroup.fromLink' => 'Bağlantıdan içe aktar',
 			'settings.routing.newGroup.create' => 'Oluştur',
-			'settings.routing.profile.pending' => 'Yönlendirme profili uygulanmadı',
-			'settings.routing.profile.apply' => 'Uygula',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kayıt hariç tutuldu', ), 
 			'settings.routing.preview.action' => 'Sunucuya uygulananları gör',
 			'settings.routing.preview.title' => 'Neler uygulanır',

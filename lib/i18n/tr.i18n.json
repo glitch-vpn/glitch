@@ -428,8 +428,6 @@
         "create": "Oluştur"
       },
       "profile": {
-        "pending": "Yönlendirme profili uygulanmadı",
-        "apply": "Uygula",
         "leftOut": {
           "other": "$n kayıt hariç tutuldu"
         }

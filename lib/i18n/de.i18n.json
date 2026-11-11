@@ -431,8 +431,6 @@
         "create": "Erstellen"
       },
       "profile": {
-        "pending": "Routingprofil nicht angewendet",
-        "apply": "Anwenden",
         "leftOut": {
           "one": "$n Eintrag ausgeschlossen",
           "other": "$n Einträge ausgeschlossen"

@@ -9,7 +9,6 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -18,7 +17,6 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/net/address_policy.dart' show storedGeoAddressAllowed;
 import '../../../i18n/translations.g.dart';
 import '../application/profile_files.dart';
 import '../application/routing_notifier.dart';
@@ -116,28 +114,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     if (mounted) announceRoutingChange(context, ref);
   }
 
-  /// The tap that applies a profile an http subscription parked. Its geo files
-  /// are fetched under the rule its subscription's address sets, as a delivery
-  /// over https would.
-  Future<void> _apply() async {
-    final report = repositoryFailureReporter(context);
-    final fetcher = ref.read(geoGroupFetcherProvider);
-    final providerId = _group.group.providerId;
-    final origin = _group.subscriptionOrigin;
-    final result = await ref
-        .read(ruleRepositoryProvider)
-        .applyPendingProfile(_group.id);
-    report(result);
-    if (result is! Ok) return;
-    if (providerId != null) {
-      fetcher.scheduleProvider(
-        providerId,
-        allowed: (url) => storedGeoAddressAllowed(origin, url),
-      );
-    }
-    if (mounted) announceRoutingChange(context, ref);
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -197,19 +173,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
           labels.group.providerReset,
           style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
-      if (group.hasPendingProfile) ...[
-        Text(
-          labels.profile.pending,
-          style: tokens.typography.bodyS.copyWith(color: colors.accentYellow),
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: GlitchButton.secondary(
-            label: labels.profile.apply,
-            onPressed: _apply,
-          ),
-        ),
-      ],
       if (group.isProvider && group.leftOutEntries > 0)
         Text(
           labels.profile.leftOut(n: group.leftOutEntries),

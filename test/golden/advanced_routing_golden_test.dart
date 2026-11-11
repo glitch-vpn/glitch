@@ -78,14 +78,6 @@ void main() {
         await expectPage(tester, 'routing_advanced_provider_$suffix');
       });
 
-      testWidgets('routing advanced pending ${shell.key} ${variant.key}', (
-        tester,
-      ) async {
-        await pump(tester, shell.value, variant.value);
-        await tapText(tester, 'NotAVPN');
-        await expectPage(tester, 'routing_advanced_pending_$suffix');
-      });
-
       testWidgets('routing advanced dns ${shell.key} ${variant.key}', (
         tester,
       ) async {

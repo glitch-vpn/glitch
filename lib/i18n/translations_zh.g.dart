@@ -1350,8 +1350,6 @@ class _Translations$settings$routing$profile$zh extends Translations$settings$ro
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get pending => '路由配置未应用';
-	@override String get apply => '应用';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '已排除 ${n} 个条目',
 	);
@@ -1877,8 +1875,6 @@ extension on TranslationsZh {
 			'settings.routing.newGroup.fromFile' => '从文件导入',
 			'settings.routing.newGroup.fromLink' => '从链接导入',
 			'settings.routing.newGroup.create' => '创建',
-			'settings.routing.profile.pending' => '路由配置未应用',
-			'settings.routing.profile.apply' => '应用',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个条目', ), 
 			'settings.routing.preview.action' => '查看适用于服务器的规则',
 			'settings.routing.preview.title' => '生效内容',

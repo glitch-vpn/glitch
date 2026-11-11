@@ -428,8 +428,6 @@
         "create": "创建"
       },
       "profile": {
-        "pending": "路由配置未应用",
-        "apply": "应用",
         "leftOut": {
           "other": "已排除 $n 个条目"
         }

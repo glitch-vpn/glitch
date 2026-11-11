@@ -1357,8 +1357,6 @@ class _Translations$settings$routing$profile$de extends Translations$settings$ro
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get pending => 'Routingprofil nicht angewendet';
-	@override String get apply => 'Anwenden';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: '${n} Eintrag ausgeschlossen',
 		other: '${n} Einträge ausgeschlossen',
@@ -1885,8 +1883,6 @@ extension on TranslationsDe {
 			'settings.routing.newGroup.fromFile' => 'Aus Datei importieren',
 			'settings.routing.newGroup.fromLink' => 'Über Link importieren',
 			'settings.routing.newGroup.create' => 'Erstellen',
-			'settings.routing.profile.pending' => 'Routingprofil nicht angewendet',
-			'settings.routing.profile.apply' => 'Anwenden',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Eintrag ausgeschlossen', other: '${n} Einträge ausgeschlossen', ), 
 			'settings.routing.preview.action' => 'Was für einen Server gilt',
 			'settings.routing.preview.title' => 'Was gilt',

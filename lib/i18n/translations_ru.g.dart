@@ -1378,8 +1378,6 @@ class _Translations$settings$routing$profile$ru extends Translations$settings$ro
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get pending => 'Профиль маршрутизации не применён';
-	@override String get apply => 'Применить';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Исключено ${n} записей',
 		one: 'Исключена ${n} запись',
@@ -1909,8 +1907,6 @@ extension on TranslationsRu {
 			'settings.routing.newGroup.fromFile' => 'Импорт из файла',
 			'settings.routing.newGroup.fromLink' => 'Импорт по ссылке',
 			'settings.routing.newGroup.create' => 'Создать',
-			'settings.routing.profile.pending' => 'Профиль маршрутизации не применён',
-			'settings.routing.profile.apply' => 'Применить',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Исключено ${n} записей', one: 'Исключена ${n} запись', few: 'Исключено ${n} записи', many: 'Исключено ${n} записей', other: 'Исключено ${n} записи', ), 
 			'settings.routing.preview.action' => 'Что применяется к серверу',
 			'settings.routing.preview.title' => 'Что применяется',

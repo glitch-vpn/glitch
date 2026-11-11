@@ -2216,12 +2216,6 @@ class Translations$settings$routing$profile$en {
 
 	// Translations
 
-	/// en: 'Routing profile not applied'
-	String get pending => 'Routing profile not applied';
-
-	/// en: 'Apply'
-	String get apply => 'Apply';
-
 	/// en: '(one) {$n entry left out} (other) {$n entries left out}'
 	String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} entry left out',
@@ -2895,8 +2889,6 @@ extension on Translations {
 			'settings.routing.newGroup.fromFile' => 'Import from file',
 			'settings.routing.newGroup.fromLink' => 'Import from link',
 			'settings.routing.newGroup.create' => 'Create',
-			'settings.routing.profile.pending' => 'Routing profile not applied',
-			'settings.routing.profile.apply' => 'Apply',
 			'settings.routing.profile.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} entry left out', other: '${n} entries left out', ), 
 			'settings.routing.preview.action' => 'See what applies to a server',
 			'settings.routing.preview.title' => 'What applies',

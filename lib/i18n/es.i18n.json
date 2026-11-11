@@ -431,8 +431,6 @@
         "create": "Crear"
       },
       "profile": {
-        "pending": "Perfil de enrutamiento sin aplicar",
-        "apply": "Aplicar",
         "leftOut": {
           "one": "$n entrada excluida",
           "other": "$n entradas excluidas"
