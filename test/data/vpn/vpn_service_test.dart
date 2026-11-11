@@ -564,6 +564,7 @@ void main() {
       await pumpEventQueue();
 
       expect(service.sessionPoolNames, contains('🇩🇪 Premium'));
+      expect(refusals.single.engine, VpnEngine.mihomo);
       expect(refusals.single.detail.value, isNot(contains('hop.example')));
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });

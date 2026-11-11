@@ -70,9 +70,13 @@ final class TunnelSetupFailed extends ConnectFailure {
 /// The core accepted the start and then refused it, which arrives on the status
 /// stream alone as `VpnStatus.error` with a reason ([VpnService.onEngineRefused]).
 final class EngineRefused extends ConnectFailure {
-  const EngineRefused({required this.kind, required this.detail});
+  const EngineRefused({required this.kind, required this.detail, this.engine});
 
   final EngineRefusalKind kind;
+
+  /// The engine the last connect of this process handed the start to; null
+  /// when the session predates this process.
+  final VpnEngine? engine;
 
   /// The core's reason, redacted: the text can quote a link or an address.
   final RedactedText detail;
@@ -228,6 +232,7 @@ class VpnService {
   final RoutingPlatform _platform;
   final InstalledAppsSource _installedAppsSource;
   Set<VpnEngine>? _available;
+  VpnEngine? _sessionEngineChoice;
   bool _unavailable = false;
   bool _initialized = false;
 
@@ -248,6 +253,7 @@ class VpnService {
         return EngineRefused(
           kind: engineRefusalKindOf(reason),
           detail: recordRedactor.text(reason),
+          engine: _sessionEngineChoice,
         );
       });
 
@@ -509,6 +515,7 @@ class VpnService {
       );
     }
 
+    _sessionEngineChoice = engine;
     _knowSession(pool: servers, named: named);
     if (providers.isNotEmpty) {
       rememberStored(

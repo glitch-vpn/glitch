@@ -97,8 +97,9 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   never turned on, so a log never reaches a file.
 - A status `error` with a reason is an engine refusal: `VpnService.onEngineRefused` reads its kind from
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
-  the last connect. A start the core accepts and then refuses throws nothing: the reason arrives on
-  the status stream alone.
+  the last connect, and the engine that connect chose (null for a session older than the process). A
+  start the core accepts and then refuses throws nothing: the reason arrives on the status stream
+  alone, and the shell toasts it by its kind (`failure_text.dart`), logging the kind only.
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which only `RecordRedactor` (`record_redaction.dart`) makes: the source is dropped, a stored server's
