@@ -1,0 +1,212 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../data/data_providers.dart';
+import '../../../data/db/tables.dart';
+import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/route_target.dart';
+import '../../../data/repositories/rule_repository.dart';
+import '../../../data/vpn/record_redaction.dart';
+import '../../../data/vpn/session_records.dart';
+
+part 'inspector_controller.g.dart';
+
+/// The most connections the list holds; the oldest go first.
+const inspectorCapacity = 1000;
+
+/// One connection as the list draws it: the core's event, untouched, and where
+/// it went in the app's terms.
+class InspectorRecord {
+  const InspectorRecord({required this.event, required this.outcome});
+
+  final VpnConnEvent event;
+  final RouteOutcome outcome;
+}
+
+class InspectorState {
+  const InspectorState({
+    this.records = const [],
+    this.paused = false,
+    this.query = '',
+  });
+
+  /// Oldest first, as the core reported them.
+  final List<InspectorRecord> records;
+
+  /// While held, [records] stays as it was; what arrives is kept and shown on
+  /// resume.
+  final bool paused;
+  final String query;
+
+  /// The rows the search leaves.
+  List<InspectorRecord> get visible {
+    final needle = query.trim().toLowerCase();
+    if (needle.isEmpty) return records;
+    return [
+      for (final record in records)
+        if (record.event.host.toLowerCase().contains(needle)) record,
+    ];
+  }
+
+  /// The RULE column exists only while the engine reports a rule: mihomo.
+  bool get reportsRule =>
+      records.any((record) => record.event.engine == 'mihomo');
+
+  InspectorState copyWith({
+    List<InspectorRecord>? records,
+    bool? paused,
+    String? query,
+  }) => InspectorState(
+    records: records ?? this.records,
+    paused: paused ?? this.paused,
+    query: query ?? this.query,
+  );
+}
+
+/// Hands text to the system's share sheet.
+typedef InspectorSharer = Future<void> Function(String text);
+
+@riverpod
+InspectorSharer inspectorSharer(Ref ref) =>
+    (text) => SharePlus.instance.share(ShareParams(text: text));
+
+/// K24's list of routed connections. The core's inspector runs while something
+/// listens to this: it is switched on when the first listener arrives and off
+/// when the last one leaves — the tab changed, the screen popped, the shell
+/// switched to simple — and while the app is in the background.
+@riverpod
+class InspectorController extends _$InspectorController {
+  var _held = <InspectorRecord>[];
+  var _closed = false;
+
+  @override
+  InspectorState build() {
+    final service = ref.watch(vpnServiceProvider);
+    _closed = false;
+    _held = [];
+
+    final subscription = service.onConnection.listen(_hear);
+    final lifecycle = AppLifecycleListener(
+      // The inspector cannot be left running in the background.
+      onHide: () => unawaited(service.setInspector(on: false)),
+      onShow: () => unawaited(service.setInspector(on: true)),
+    );
+    ref.onDispose(() {
+      _closed = true;
+      subscription.cancel();
+      lifecycle.dispose();
+      unawaited(service.setInspector(on: false));
+    });
+
+    // Nothing is switched on before the core has loaded.
+    ref.read(vpnInitializationProvider.future).then<void>((_) {
+      if (!_closed) unawaited(service.setInspector(on: true));
+    }, onError: (Object _) {});
+
+    return const InspectorState();
+  }
+
+  void _hear(VpnConnEvent event) {
+    final service = ref.read(vpnServiceProvider);
+    final record = InspectorRecord(
+      event: event,
+      outcome: routeOutcomeOf(event, poolNames: service.sessionPoolNames),
+    );
+    _held = [..._held, record];
+    if (_held.length > inspectorCapacity) {
+      _held = _held.sublist(_held.length - inspectorCapacity);
+    }
+    if (!state.paused) state = state.copyWith(records: _held);
+  }
+
+  void search(String query) => state = state.copyWith(query: query);
+
+  void togglePause() {
+    final paused = !state.paused;
+    state = state.copyWith(paused: paused, records: paused ? null : _held);
+  }
+
+  void clear() {
+    _held = [];
+    state = state.copyWith(records: const []);
+  }
+
+  /// What Share hands the system: the rows on the screen, through the redactor.
+  String shareText() {
+    final redactor = ref.read(vpnServiceProvider).recordRedactor;
+    return connectionsShareText([
+      for (final record in state.visible) redactor.connection(record.event),
+    ]);
+  }
+
+  Future<void> share() => ref.read(inspectorSharerProvider)(shareText());
+}
+
+/// What the stored servers and rules say a core id (`s12`, `g3`, `n7`, `c9`) is,
+/// so a connection a rule sent to a named server, group or chain is written by
+/// its name.
+class InspectorTargets {
+  const InspectorTargets({required this.providers, required this.ruleGroups});
+
+  final List<ProviderWithServers> providers;
+  final List<RuleGroupWithRules> ruleGroups;
+
+  /// Null when nothing stored answers to [coreId]; the id then reads as a
+  /// target that is gone.
+  RouteTarget? of(String coreId) {
+    if (coreId.length < 2) return null;
+    final number = int.tryParse(coreId.substring(1));
+    switch (coreId[0]) {
+      case 's':
+        final saved =
+            providers
+                .expand((entry) => entry.servers)
+                .where((server) => server.id == number)
+                .firstOrNull;
+        return RouteTarget.server(
+          serverId: saved?.id,
+          name: saved?.name ?? coreId,
+        );
+      case 'g':
+        final provider =
+            providers.where((entry) => entry.provider.id == number).firstOrNull;
+        return RouteTarget.group(
+          providerId: provider?.provider.id,
+          name: coreId,
+        );
+      case 'n':
+        return _ofRule(number, RuleTargetKind.providerName);
+      case 'c':
+        return _ofRule(number, RuleTargetKind.chain);
+    }
+    return null;
+  }
+
+  RouteTarget? _ofRule(int? ruleId, RuleTargetKind kind) {
+    for (final group in ruleGroups) {
+      final target = group.targets[ruleId];
+      if (target != null && target.kind == kind) return target;
+    }
+    return null;
+  }
+}
+
+/// The rule groups, which hold the targets a chain or a profile's name stands for.
+@riverpod
+Stream<List<RuleGroupWithRules>> inspectorRuleGroups(Ref ref) =>
+    ref.watch(ruleRepositoryProvider).watchGroups();
+
+@riverpod
+InspectorTargets inspectorTargets(Ref ref) => InspectorTargets(
+  providers:
+      ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[],
+  ruleGroups: ref.watch(inspectorRuleGroupsProvider).value ?? const [],
+);

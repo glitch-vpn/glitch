@@ -273,17 +273,20 @@ areas:
     checklists: [UC-02]
 
   - id: app-ui/connection-info
-    what: The connection strip over the advanced Info tabs and the phone's connection card (K22), over the live-session providers
+    what: The connection strip over the advanced Info tabs and the phone's connection card (K22), over the live-session providers, and the Routing Inspector (K24)
     paths:
       - lib/features/connection_info/**
       - test/golden/connection_info_golden_test.dart
       - test/golden/goldens/connection_strip_*
       - test/golden/goldens/connection_card_*
       - test/features/connection_info/**
+      - test/support/inspector_host.dart
       - test/golden/logs_golden_test.dart
+      - test/golden/inspector_golden_test.dart
       - test/golden/goldens/logs_*
+      - test/golden/goldens/inspector_*
     tests:
-      - flutter test test/golden/connection_info_golden_test.dart test/golden/logs_golden_test.dart test/features/connection_info
+      - flutter test test/golden/connection_info_golden_test.dart test/golden/logs_golden_test.dart test/golden/inspector_golden_test.dart test/features/connection_info
     checks: [AF-01/shells]
     checklists: [UC-02]
 
