@@ -157,8 +157,9 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // scrolls to the end, where all of CONNECTION and ABOUT stand above the nav. sheet: the F6 sheet at
 // MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
 // updates: the route updates download by, the Advanced mode's last row of CONNECTION (K15).
-// `scrollTo` shows the page at its end (ABOUT); `section` instead starts it at that section.
-function MobileSettings({ scrollTo = null, section = null, sheet, toast, updates }) {
+// `scrollTo` shows the page at its end (ABOUT); `section` instead starts it at that section. dialog: an F13
+// dialog over the page at MOBILE_OVERLAY_BOX.
+function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast, updates }) {
   const toEnd = useScrollToEnd(Boolean(scrollTo));
   const toSection = useScrollToSection(section);
   const scroller = section ? toSection : toEnd;
@@ -182,6 +183,7 @@ function MobileSettings({ scrollTo = null, section = null, sheet, toast, updates
       </div>
       <MobileNav active="settings" floating />
       {sheet && <div style={MOBILE_OVERLAY_BOX}>{sheet}</div>}
+      {dialog && <div style={MOBILE_OVERLAY_BOX}>{dialog}</div>}
       {toast && <div style={MOBILE_TOAST_BOX}>{toast}</div>}
     </div>
   );
@@ -256,6 +258,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NM34: () => <MobileSettings sheet={<ModeSheet />} />,
+  NM35: () => <MobileSettings dialog={<MimicDialog />} />,
   NS1: () => (
     <SettingsWindow tab="general">
       <SettingsPage>

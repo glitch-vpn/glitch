@@ -360,6 +360,13 @@ function ThemeRow({ selected = 'dark' }) {
   );
 }
 
+// A tap on a tile other than the active one asks first, since Android closes the app's window when the
+// launcher identity changes; the tunnel's service lives on in the same process. The strings are drafts.
+function MimicDialog({ to = 'weather' }) {
+  const app = MIMICS.find((mimic) => mimic.id === to);
+  return <Dialog icon="visibility_off" title={`Switch to ${app.name}?`} body="The app closes. The VPN stays on." verb="Switch" />;
+}
+
 // A taller row's control spans the block's width less the row's padding 12 at each side.
 const PHONE_ROW_INNER = PHONE_COLUMN - 24;
 
@@ -536,6 +543,11 @@ XP.specs.K14 = () => (
         </div>
       </Stage>
     </Specimen>
+    <Specimen caption="Mimic to app · диалог F13 перед сменой облика — нажата плитка Fast Weather (NM35)">
+      <Stage width={390} padding={0} style={{ position: 'relative', height: 320, overflow: 'hidden' }}>
+        <MimicDialog />
+      </Stage>
+    </Specimen>
     <SpecRules
       columns={3}
       rules={[
@@ -578,6 +590,7 @@ XP.specs.K14 = () => (
             'Темы: четыре образца высотой контрола — 32 на десктопе, 40 на телефоне (--control), радиус 8, глиф 16; на десктопе через 12, на телефоне делят ширину строки. В покое кольца нет: образец — свой цвет; кольцо только у выбранного, accent-green, под курсором — fg. Цвет образца — токены main-*-theme, одинаковые во всех темах; название — aria-label и подсказка.',
             'Масштаб: трек 4 в четырёх акцентах, отступ 12 с краёв, точки 12 → 18 с кольцом своего акцента; выбранная — заливка accent-green 14, её значение accent-green. Значения code 14/20 под точками. Фокус клавиатуры — на точке, а не на столбце точки со значением: кольцо F1 2px accent-blue с отступом 2 вокруг самой точки, круглое; значение под ней без кольца. Стрелки переносят выбор с точки на точку, фокус идёт с ним.',
             'Mimic to app (только телефон): плитки шириной 96, радиус 8, padding 8, gap 8; иконка приложения 32 — картинки app-icons из Figma (assets/images/mimic), под ней название label-s. Плитки без заливки и кольца; только выбранная — кольцо accent-green, как у выбранной темы.',
+            'Смена облика спрашивает (B-0378): нажатие на плитку, кроме выбранной, открывает диалог F13 над настройками (NM35) — иконка visibility_off, заголовок «Switch to Fast Weather?», текст «The app closes. The VPN stays on.», Cancel и Switch. Пока диалог открыт, кольцо остаётся на прежней плитке; Cancel оставляет облик, Switch применяет его — окно приложения закрывается, туннель продолжает работать. Строки — ЧЕРНОВИКИ до копирайтера.',
             'На телефоне темы, масштаб и Mimic — высокие строки группы INTERFACE (F19): padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки 334. Своей карточки у них нет.',
           ],
         },
@@ -611,6 +624,7 @@ Object.assign(window, {
   ScaleSlider,
   ScaleRow,
   MimicRow,
+  MimicDialog,
   InterfaceGroup,
   GeneralRows,
   BALANCER_STRATEGIES,
