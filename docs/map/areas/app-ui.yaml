@@ -279,8 +279,11 @@ areas:
       - test/golden/connection_info_golden_test.dart
       - test/golden/goldens/connection_strip_*
       - test/golden/goldens/connection_card_*
+      - test/features/connection_info/**
+      - test/golden/logs_golden_test.dart
+      - test/golden/goldens/logs_*
     tests:
-      - flutter test test/golden/connection_info_golden_test.dart
+      - flutter test test/golden/connection_info_golden_test.dart test/golden/logs_golden_test.dart test/features/connection_info
     checks: [AF-01/shells]
     checklists: [UC-02]
 
