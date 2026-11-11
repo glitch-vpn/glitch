@@ -210,6 +210,9 @@ areas:
       - lib/features/settings/presentation/desktop_setting_rows.dart
       - lib/features/settings/presentation/desktop_settings.dart
       - lib/features/settings/presentation/phone_settings.dart
+      - lib/features/settings/presentation/kill_switch_row.dart
+      - test/features/settings/kill_switch_row_test.dart
+      - test/support/fake_system_kill_switch.dart
       - lib/features/settings/presentation/routing_settings_body.dart
       - lib/features/settings/presentation/updates_panel.dart
       - lib/features/settings/presentation/announcement_switches_section.dart
@@ -236,11 +239,12 @@ areas:
       - test/golden/goldens/settings_language_*
       - test/golden/goldens/settings_mode_*
       - test/golden/goldens/settings_routing_screen_*
+      - test/golden/goldens/settings_kill_switch_*
       - test/golden/goldens/settings_fingerprint_*
       - test/golden/goldens/settings_updates_*
     tests:
       - flutter test test/features/settings/settings_mimic_test.dart test/golden/settings_mimic_golden_test.dart
-      - flutter test test/golden/settings_golden_test.dart test/golden/announcement_switches_golden_test.dart test/features/settings/announcement_switches_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/interface_scale_setting_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/tls_fingerprint_setting_test.dart
+      - flutter test test/golden/settings_golden_test.dart test/golden/announcement_switches_golden_test.dart test/features/settings/announcement_switches_test.dart test/features/settings/updates_setting_test.dart test/features/settings/updates_server_test.dart test/features/settings/balancer_strategy_setting_test.dart test/features/settings/interface_scale_setting_test.dart test/features/settings/setting_label_typography_test.dart test/features/settings/settings_tab_order_test.dart test/features/settings/settings_tabs_test.dart test/features/settings/tls_fingerprint_setting_test.dart test/features/settings/kill_switch_row_test.dart
     checks: [AF-01/shells]
     checklists: [UC-01, UC-02]
 
@@ -288,6 +292,7 @@ areas:
       - lib/core/ui/select_server_button.dart
       - lib/core/ui/selection_server_button.dart
       - lib/core/ui/choice_rows.dart
+      - lib/core/ui/app_icon.dart
       - lib/core/ui/subscription_status_bar.dart
       - lib/core/ui/subscriptions_footer.dart
       - lib/core/ui/chevron_text_button.dart
