@@ -281,6 +281,20 @@ function RenameActions() {
   );
 }
 
+// The phone's rename: ✓ and × leave the field, as F1 icon-btns 32 with a 16 glyph and the phone's 48 hit
+// area — × ghost, ✓ on the accent-bg-green plate in accent-green — 16 apart and 16 from the field, so the
+// hit areas meet and none covers the field. The field takes the rest of the row.
+const RENAME_TOUCH_GAP = 16;
+
+function RenameTouchActions({ disabled = false }) {
+  return (
+    <div style={{ display: 'flex', gap: RENAME_TOUCH_GAP, flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>
+      <IconBtn icon="close" />
+      <IconBtn icon="check" style={{ background: 'var(--accent-bg-green)', color: 'var(--accent-green)' }} />
+    </div>
+  );
+}
+
 function Caret() {
   return (
     <span
@@ -622,16 +636,18 @@ function ConfigEditor({ state, text, placeholder, folded }) {
 // body-s 16 line, always reserved so a message never moves what follows; it never wraps, and the copy
 // is written to the budget of the field's own width. `search` is body 14/20 in a filled field with no
 // ring and no message line, radius 8: 40 on the phone, 32 on the desktop; `size` compact is 32 on both,
-// for a phone toolbar whose controls share one height. `rename` is body 14/20 in a 32 field, padding 0 4 0 12, ending in × and ✓.
+// for a phone toolbar whose controls share one height. `rename` is body 14/20 in a 32 field, padding 0 4 0 12, ending in × and ✓;
+// `touch` is the phone's rename, the × and ✓ outside the field at the touch target's size (RenameTouchActions).
 // `messageLine` false drops the reserved line where the field replaces a row's text and the row keeps
 // its height. `singleLine` is F2's single-line `config`: 32 tall, the value kept on one line — only for
 // a value that fits the field in all six locales. Only `search` ellipsises; `app-input`, `rename` and
 // `singleLine` never cut a value, so one that does not fit runs out of the field, a defect of the frame.
 // `app-input` is the single-line text field: body 14/20 in the config field's box, with its message
 // line.
-function Field({ type = 'config', state = 'default', size = 'regular', value, message, placeholder, messageLine = true, singleLine = false, editor = false, folded, style }) {
+function Field({ type = 'config', state = 'default', size = 'regular', value, message, placeholder, messageLine = true, singleLine = false, editor = false, folded, touch = false, style }) {
   const search = type === 'search';
   const rename = type === 'rename';
+  const touchRename = rename && touch;
   const plain = search || rename || type === 'app-input';
   const oneLine = plain || singleLine;
   const sample = FIELD_SAMPLES[type][state];
@@ -648,7 +664,7 @@ function Field({ type = 'config', state = 'default', size = 'regular', value, me
         boxSizing: 'border-box',
         width: '100%',
         minHeight: height,
-        padding: search ? '0 12px' : rename ? '0 4px 0 12px' : '6px 12px',
+        padding: search ? '0 12px' : touchRename ? '0 12px' : rename ? '0 4px 0 12px' : '6px 12px',
         borderRadius: 8,
         background: 'var(--bg)',
         boxShadow: FIELD_RING[state],
@@ -682,16 +698,24 @@ function Field({ type = 'config', state = 'default', size = 'regular', value, me
           <Icon name="close" size={12} color="var(--muted-fg)" />
         </span>
       )}
-      {rename && <RenameActions />}
+      {rename && !touch && <RenameActions />}
     </div>
   );
   if (search) return field;
+  const input = touchRename ? (
+    <div style={{ display: 'flex', alignItems: 'center', gap: RENAME_TOUCH_GAP, minWidth: 0 }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex' }}>{field}</div>
+      <RenameTouchActions disabled={state === 'disabled'} />
+    </div>
+  ) : (
+    field
+  );
   // The editor gives way inside a container at its maximum height; every other field keeps its size.
   const sizing = editor ? { flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' } : { flexShrink: 0 };
-  if (!messageLine) return <div style={{ width: '100%', ...sizing, ...style }}>{field}</div>;
+  if (!messageLine) return <div style={{ width: '100%', ...sizing, ...style }}>{input}</div>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%', ...sizing, ...style }}>
-      {field}
+      {input}
       <span style={{ ...T.bodyS, height: 16, flexShrink: 0, color: FIELD_MESSAGE_COLOR[state] || 'var(--divider)', whiteSpace: 'nowrap' }}>{note}</span>
     </div>
   );

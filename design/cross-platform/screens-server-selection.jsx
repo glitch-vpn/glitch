@@ -183,6 +183,13 @@ const OwnServersSheet = () => (
   </Sheet>
 );
 
+// SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row.
+const RenameSheet = () => (
+  <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider="My own servers" mine touch renaming="Sindre Germany" />
+  </Sheet>
+);
+
 const SHARE_TITLE = 'Share';
 
 const ShareDrawer = ({ back = false }) => (
@@ -222,6 +229,7 @@ Object.assign(XP.screens, {
   SM8: () => <MobileServerHome sheet={<LeftOutSheet />} />,
   SM9: () => <MobileServerHome state="collecting" />,
   SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet />} />,
+  SM11: () => <MobileServerHome subscription={false} sheet={<RenameSheet />} />,
 });
 
 Object.assign(window, {

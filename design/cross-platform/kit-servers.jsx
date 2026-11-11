@@ -218,8 +218,9 @@ function TwoLines({ title, sub }) {
 
 // The F2 rename field in place of a row's text, focused; the row keeps its height, so the field
 // drops its message line.
-function RowRename({ value }) {
-  return <Field type="rename" state="focused" value={value} messageLine={false} style={{ flex: 1, minWidth: 0, width: 'auto' }} />;
+// `touch`: the phone's rename, its ✓ and × at the touch target's size beside the field (F2).
+function RowRename({ value, touch = false }) {
+  return <Field type="rename" state="focused" value={value} touch={touch} messageLine={false} style={{ flex: 1, minWidth: 0, width: 'auto' }} />;
 }
 
 const META_TONE = {
@@ -335,12 +336,21 @@ function LeftOut({ servers = LEFT_OUT, expanded = false, variant = 'list', state
 // the provider's best ping, and the chevron 12 in 32 that opens its servers. `choice` is the row of a
 // single choice among the providers (the diagnostics, K26): the F3 radio in the ⋮'s place, no ping or
 // chevron, and no picked fill — the radio alone marks the choice.
-function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, menuOpen = false, ...meta }) {
+// On the phone (`touch`) a rename takes the whole row: the ⋮, the ping and the chevron step aside for the
+// field and its two 48 targets, which leave the field 238 of the sheet's 334.
+function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, ...meta }) {
   if (choice) {
     return (
       <ListRow state={state}>
         <Radio on={selected} />
         <TwoLines title={name} sub={<MetaLine {...meta} />} />
+      </ListRow>
+    );
+  }
+  if (rename && touch) {
+    return (
+      <ListRow state={state} selected={selected}>
+        <RowRename value={name} touch />
       </ListRow>
     );
   }
@@ -358,7 +368,16 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
 
 // K11 — a server: flag 16, the name over its protocol line, the ping; ⋮ only on my own servers, and no
 // trailing slot on a provider's, where no row has one.
-function ServerRow({ flag, name, protocol, ping, mine = false, state, selected = false, rename = false, menuOpen = false }) {
+// On the phone (`touch`) a rename keeps the flag and takes the rest of the row: the ping and ⋮ step aside.
+function ServerRow({ flag, name, protocol, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false }) {
+  if (rename && touch) {
+    return (
+      <ListRow state={state} selected={selected}>
+        <Flag code={flag} />
+        <RowRename value={name} touch />
+      </ListRow>
+    );
+  }
   return (
     <ListRow state={state} selected={selected}>
       <Flag code={flag} />
@@ -385,7 +404,7 @@ const SEARCH_GAP = 12;
 // K10 — choose-provider: search, 12, the Auto row and the providers. `selected` is the provider of the
 // current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto` false leaves
 // out Auto across all providers, which a routing rule's target cannot be (K16).
-function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true }) {
+function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
       <Field type="search" placeholder="Search by name, protocol or country" />
@@ -399,7 +418,7 @@ function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = n
           <AutoRow selected={selected === 'Auto'} />
         )}
         {providers.map((p) => (
-          <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} />
+          <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} touch={touch} />
         ))}
       </div>
     </div>
@@ -488,7 +507,7 @@ function OwnServersHead({ count = '5 servers' }) {
 // K11 — choose-server, sorted by ping: the summary (My own servers have their head in its place; none
 // where a server is picked for something other than Home: `summary` null), the search, then the Auto row
 // and the servers, LIST_GAP apart; the three blocks gap 12.
-function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null }) {
+function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null, touch = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       {summary && (mine ? <OwnServersHead count={`${servers.length} servers`} /> : <SubscriptionSummary state={summary} />)}
@@ -496,7 +515,7 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
         <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={mine} selected={selected === 'Auto'} />
         {servers.map((s) => (
-          <ServerRow key={s.name} {...s} mine={mine} selected={selected === s.name} menuOpen={menu === s.name} rename={renaming === s.name} />
+          <ServerRow key={s.name} {...s} mine={mine} selected={selected === s.name} menuOpen={menu === s.name} rename={renaming === s.name} touch={touch} />
         ))}
       </div>
     </div>
@@ -877,6 +896,7 @@ XP.specs.K10 = () => (
           row('selected · hover', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="hover" /></Stage>),
           row('selected · pressed', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="pressed" /></Stage>),
           row('rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename /></Stage>),
+          row('rename · телефон', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[0]} rename touch /></Stage>),
           row('choice', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[2]} choice /></Stage>),
           row('choice · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} choice selected /></Stage>),
         ]}
@@ -922,6 +942,7 @@ XP.specs.K10 = () => (
             'default — без кольца и заливки: один признак на контейнер, строку выдаёт заливка под курсором. hover и pressed на ступень выше контейнера: drawer и шторка — surface, поэтому hover — surface2, pressed — surface3, как строки UI-kit F5. selected — провайдер текущего выбора: нейтральная заливка surface3, на ступень выше hover, без кольца и без цвета.',
             'Выбранная под курсором не меняется: hover и pressed её заливку не трогают.',
             'rename — поле F2 rename вместо имени и меты, в фокусе; строка не растёт, поэтому строки сообщения у поля здесь нет.',
+            'rename на телефоне — на всю строку: ⋮, пинг и шеврон уходят, у поля × и ✓ — icon-btn 32 с зоной касания 48 через 16 (F2, rename · телефон), поле 238 из 334. Сохраняют ✓, Done клавиатуры и уход фокуса; отменяют × и «назад» (SM11).',
           ],
         },
         {
@@ -967,6 +988,7 @@ XP.specs.K11 = () => (
           row('my server', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine /></Stage>),
           row('my · no country', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} flag={null} name="Home router" mine /></Stage>),
           row('my · rename', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename /></Stage>),
+          row('my · rename · телефон', <Stage width={SHEET_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerRow {...SERVERS[0]} mine rename touch /></Stage>),
           row('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow caption={autoAcross('Glitch VPN')} lead={16} trailing={false} selected /></Stage>),
           row('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow caption={autoAcross('SecureNet VPN', 'mihomo')} lead={16} trailing={false} /></Stage>),
         ]}
@@ -1022,7 +1044,7 @@ XP.specs.K11 = () => (
           t: 'Строка сервера',
           items: [
             'Флаг 16, имя row-title над строкой протокола K8, пинг K8; у сервера без страны (свой конфиг, имя без флага) на месте флага глиф public 12 в muted-fg, слот той же ширины; у серверов провайдера ⋮ нет, и слота 32 за пингом нет ни у одной строки, у Auto тоже — пинги стоят по одному правому краю. Слот 32 есть только в списке своих серверов (My own servers): там ⋮ у каждого сервера, а у Auto слот пустой.',
-            'Свой сервер — ⋮ справа → опции своих конфигов (F18) и состояние rename с полем F2.',
+            'Свой сервер — ⋮ справа → опции своих конфигов (F18) и состояние rename с полем F2. На телефоне rename занимает строку: флаг остаётся, пинг и ⋮ уходят, × и ✓ — icon-btn 32 с зоной касания 48 рядом с полем (F2, rename · телефон); так же у провайдера в K10.',
             'Состояния — как в K10: default без кольца и заливки, hover surface2, pressed surface3 (на ступень выше surface контейнера), selected — заливка surface3 без кольца.',
           ],
         },
