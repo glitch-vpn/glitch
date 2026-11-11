@@ -12,19 +12,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
-  - B-0066 private
   - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
   - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
   - B-0197 private
   - B-0343 private
   - B-0346 private
-  - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
-  - B-0306 private
-- [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
-- [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
-  - B-0279 private
-- [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
-- [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
   - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
@@ -48,12 +40,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0149](backlog/B-0149-about-checks-for-updates-tap.md) `platform` `release` About checks for updates on a tap
   - [B-0151](backlog/B-0151-androids-permission-consent-battery-paths.md) `platform` `app-ui` `copy` Android's permission, consent and battery paths
   - [B-0153](backlog/B-0153-notification-speaks-users-language.md) `platform` `copy` The notification speaks the user's language
-  - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
   - [B-0034](backlog/B-0034-window-opens-simple.md) `platform` The desktop window opens at the simple frame and grows when the setting arrives
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
   - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
   - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
-  - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
   - [B-0014](backlog/B-0014-release-workflow-proprietary-layout.md) `release` The release workflow still builds the proprietary app's layout
@@ -82,6 +72,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
   - [B-0380](backlog/B-0380-updates-through-a-server-walked-with-tunnel-windows.md) `vpn` `platform` `data` A download through a server is walked on Windows with a tunnel up
+  - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
+  - B-0066 private
+  - B-0306 private
+  - B-0279 private
+  - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
+  - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
 
 ## Later
 
@@ -133,6 +129,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
+- [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
+- [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
+- [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
+- [B-0365](backlog/B-0365-settings-copy-review.md) `copy` Review the wording of the completed settings flows
 - [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
 - B-0001 private
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole — 150 MB, cut to the rules' categories
@@ -148,7 +149,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0032](backlog/B-0032-mimic-to-app.md) `platform` `design` Changing the app's name and icon on the device needs artwork the design has not drawn — waiting on the person's choice
 
-- [B-0365](backlog/B-0365-settings-copy-review.md) `copy` Review the wording of the completed settings flows
 
 - [B-0364](backlog/B-0364-notifications-phone-drawer.md) `app-ui, design` Open the notification centre in a drawer on the phone
 

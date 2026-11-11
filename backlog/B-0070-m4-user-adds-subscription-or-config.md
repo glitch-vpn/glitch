@@ -32,3 +32,7 @@ B-0067 (B-0022's data half, B-0049's answer), B-0069; B-0150 for links from outs
 - B-0201 A subscription's details, when it is added and from the provider's menu
 - B-0198 The pages draw the drawer that merges a routing link into the user's rules
 - B-0114 A link from outside opens a confirmation that shows what it adds
+
+## Done, 2026-11-11
+
+Every card of the milestone is closed; the items that need an administrator moved to M11 (the person, 2026-11-11).

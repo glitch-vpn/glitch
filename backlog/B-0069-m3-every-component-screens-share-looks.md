@@ -39,3 +39,7 @@ Nothing; `tokens-sync` and `icons-sync` run first.
 - B-0214 An icon-only button has no accessible name
 - B-0109 The pages draw a provider's announcement in the app's inbox, and its switch in Settings
 - B-0195 Protocols are told apart without a colour each
+
+## Done, 2026-11-11
+
+Every card of the milestone is closed; the items that need an administrator moved to M11 (the person, 2026-11-11).
