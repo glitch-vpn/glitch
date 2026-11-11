@@ -66,12 +66,12 @@ function Segmented({ options, selected, itemWidth = 88, hover = null, fill = fal
   );
 }
 
-// The two modes and what each shows, one line per platform: on the desktop Mode also switches the home and
-// the Connection tab, on the phone it sets Routing's depth and CONNECTION's rows (B-0368). The descriptions
-// are drafts.
+// The two modes and what each offers, one line each, the same on the phone and the desktop: on the desktop
+// Mode also switches the home and the Connection tab, on the phone it sets Routing's depth and CONNECTION's
+// rows (B-0368, B-0370).
 const MODES = [
-  { id: 'standard', label: 'Standard', description: { phone: 'Routing lists and a DNS server', desktop: 'Server button and routing lists' } },
-  { id: 'advanced', label: 'Advanced', description: { phone: 'Rule groups, DNS and connection settings', desktop: 'Servers table, rule groups and connection settings' } },
+  { id: 'standard', label: 'Standard', description: 'Essential settings and simple route setup' },
+  { id: 'advanced', label: 'Advanced', description: 'Full control over routing, DNS and connection' },
 ];
 const modeLabel = (id) => MODES.find((mode) => mode.id === id).label;
 
@@ -193,8 +193,8 @@ function ModeRow({ selected = 'standard', state }) {
   return <SettingsGroupRow icon="tune" label="Mode" value={modeLabel(selected)} trail="link" state={state} />;
 }
 
-function ModeChoices({ selected = 'standard', platform = 'phone' }) {
-  return <ChoiceList selected={selected} options={MODES.map((mode) => ({ id: mode.id, label: mode.label, description: mode.description[platform] }))} />;
+function ModeChoices({ selected = 'standard' }) {
+  return <ChoiceList selected={selected} options={MODES.map((mode) => ({ id: mode.id, label: mode.label, description: mode.description }))} />;
 }
 
 function ModeSheet({ selected = 'standard' }) {
@@ -202,7 +202,7 @@ function ModeSheet({ selected = 'standard' }) {
 }
 
 function ModeDrawer({ selected = 'standard' }) {
-  return <RightDrawer title="Mode"><ModeChoices selected={selected} platform="desktop" /></RightDrawer>;
+  return <RightDrawer title="Mode"><ModeChoices selected={selected} /></RightDrawer>;
 }
 
 // Each swatch is the theme's own colour, the same in every theme (the main-*-theme tokens), with its
@@ -473,7 +473,7 @@ XP.specs.K14 = () => (
         {stageFor(PHONE_COLUMN + 32, <ModeChoices />)}
       </Specimen>
       <Specimen caption="Mode · F12 desktop — то же, описания desktop; выбран Advanced">
-        {desktopStageFor(SET_DRAWER_BODY + 32, <ModeChoices selected="advanced" platform="desktop" />)}
+        {desktopStageFor(SET_DRAWER_BODY + 32, <ModeChoices selected="advanced" />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -563,7 +563,7 @@ XP.specs.K14 = () => (
           items: [
             'Mode — первая строка General в обоих режимах desktop, там он переключает и главную, и вкладку Connection; на телефоне — первая строка группы INTERFACE, там он меняет глубину Routing (DNS — его часть) и строки CONNECTION (K15, B-0368). Строка, как Language: иконка tune, подпись и › 12; текущий режим на телефоне — второй строкой под подписью (body-s muted-fg, F19), на desktop — справа перед › (body muted-fg) (B-0370).',
             'Нажатие на строку открывает шторку F6 без × на телефоне (NM34) и дровер F12 в обоих режимах desktop (NS9, NP24), заголовок Mode. В теле два режима строками выбора K16 с описанием: радио, название row-title, под ним строка body-s muted-fg — что режим показывает; строка 56 на телефоне и 48 на desktop, описание переносится, а не обрезается. Текущий отмечен радио, без заливки. Без футера и вложенной карточки.',
-            'Описания свои у платформы, потому что режим меняет разное (ЧЕРНОВИКИ до копирайтера): телефон — Standard «Routing lists and a DNS server», Advanced «Rule groups, DNS and connection settings»; desktop — Standard «Server button and routing lists», Advanced «Servers table, rule groups and connection settings».',
+            'Описания одни на обе платформы: Standard «Essential settings and simple route setup», Advanced «Full control over routing, DNS and connection».',
             'Выбор сразу применяет режим и закрывает контейнер; выбор текущего просто закрывает. Закрытие без выбора оставляет режим: на телефоне свайп вниз, Back или скрим, на desktop ×, Escape или скрим.',
           ],
         },
