@@ -6,7 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0387](backlog/B-0387-about-engine-versions-do-not-fit.md) `app-ui` The About section's engine versions do not fit their rows
+- [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
 
 
 ## Next
@@ -19,7 +19,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0343 private
   - B-0346 private
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
-  - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
   - [B-0063](backlog/B-0063-connection-info-screen.md) `app-ui` `vpn` `copy` The Info destination draws the old panel, where the pages draw logs and the Routing Inspector
   - [B-0136](backlog/B-0136-logs.md) `app-ui` `vpn` Logs
   - [B-0137](backlog/B-0137-routing-inspector.md) `app-ui` `vpn` The Routing Inspector
@@ -119,6 +118,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0387](backlog/B-0387-about-engine-versions-do-not-fit.md) `app-ui` The About section's engine versions do not fit their rows
 - [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
 - [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
 - [B-0374](backlog/B-0374-toast-action-below-text-and-height-cap.md) `design` `app-ui` A toast's action stands beside the close button, and its text is cut to one line
