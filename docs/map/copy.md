@@ -36,6 +36,15 @@ The field's own words, the same everywhere: Routing mode, Bypass VPN, Domain / I
 «Reconnect» — every routing change reaches the engine on the next connect (`docs/map/vpn.md`). The
 design's annotations are not product copy.
 
+### How a translation reads
+
+The person, 2026-11-11: each locale reads as an app's interface written in that language, not as a
+translation of the English. Where the phrase would be said differently in the language, say it that
+way rather than word for word. Keep the terms the field uses untranslated as its users say them —
+VPN, DNS, IPv6, UDP, proxy, geo-файлы, HWID, TLS, Auto where the app names it so. No chat tone and no
+filler: no «Отлично!», no addressing the user with explanations, no sentence where a label does; a
+line says what the control does in the fewest words a settings screen would use.
+
 ### A translation fits the design
 
 When a translation overruns its slot, rephrase it. Never shrink the type, wrap, ellipsise or widen
