@@ -10,7 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
-- [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - B-0066 private
@@ -134,6 +133,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
 - B-0001 private
 - [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole — 150 MB, cut to the rules' categories
 - [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs — 3f4fc26a

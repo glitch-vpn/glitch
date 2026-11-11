@@ -66,3 +66,10 @@ for B-0104.
 - B-0192 `subscription.md` lists TUIC as supported
 - B-0193 The app reads `anytls://` links
 - B-0194 `subscription.md` lists AnyTLS
+
+## Done, 2026-11-10
+
+Every card above is done or has moved: the published pages' corrections (B-0025's page lines, B-0181) are
+in M11, made and published together before the release, the person's call. B-0025's app lines are all
+fixed, the last, 38g, checked on d3c7fce1 with the scope line that read the profile's name fixed in
+`9ff8c69b`. `flutter test test/data test/conformance`: 2284 passed, one skipped.
