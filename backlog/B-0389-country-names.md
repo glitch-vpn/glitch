@@ -23,3 +23,7 @@ writing ~250 names in six locales.
 ## Decided, 2026-11-11
 
 The person: a licence-checked package with localized country names (option 1).
+
+## Done, 2026-11-11
+
+66f7e09f..22aa608d: `common_locale_data` 2.2.1 (MIT and the Unicode licence v3, CLDR data bundled, no network code; pinned below 2.3.0, which needs Dart 3.12), read through `lib/core/l10n/country_names.dart` by the connection strip and card, the Add rule wizard and the routing rows; the wizard's fifteen copy keys are gone. Its licence reaches the in-app licences with B-0158.
