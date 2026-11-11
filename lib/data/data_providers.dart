@@ -9,6 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../core/theme/theme_variant.dart';
 import 'db/app_database.dart';
+import 'db/tables.dart' show ProviderKind;
 import 'geo/geo_blob_store.dart';
 import 'geo/geo_fetcher.dart';
 import 'geo/geo_group_fetcher.dart';
@@ -47,6 +48,41 @@ AppDatabase appDatabase(Ref ref) {
 @Riverpod(keepAlive: true)
 VpnService vpnService(Ref ref) =>
     VpnService(installedAppsSource: ref.watch(installedAppsSourceProvider));
+
+/// Tells [VpnService] every stored server and the hosts its subscriptions are
+/// fetched from, so what a refusal or a shared record hides does not depend on
+/// a connect having run in this process. A provider of its own and not part of
+/// [vpnService]: the repositories read the service, and the service cannot read
+/// them back.
+@Riverpod(keepAlive: true)
+void vpnStoredRecords(Ref ref) {
+  final service = ref.watch(vpnServiceProvider);
+  final subscriptions = ref.watch(subscriptionRepositoryProvider);
+  final watching = ref.watch(configRepositoryProvider).watchProviders().listen((
+    providers,
+  ) async {
+    final hosts = <String>{};
+    for (final entry in providers) {
+      if (entry.provider.kind != ProviderKind.subscription) continue;
+      try {
+        final row = await subscriptions.read(entry.provider.id);
+        for (final address in [
+          row?.url,
+          row?.fallbackUrl,
+          row?.autoroutingUrl,
+        ]) {
+          final host = address == null ? null : Uri.tryParse(address)?.host;
+          if (host != null && host.isNotEmpty) hosts.add(host);
+        }
+      } catch (_) {
+        // A subscription that cannot be read is hidden by what is stored
+        // of its servers; the next change of the providers asks again.
+      }
+    }
+    service.rememberStored(providers: providers, subscriptionHosts: hosts);
+  }, onError: (Object _) {});
+  ref.onDispose(watching.cancel);
+}
 
 @Riverpod(keepAlive: true)
 InstalledAppsSource installedAppsSource(Ref ref) => InstalledAppsSource();

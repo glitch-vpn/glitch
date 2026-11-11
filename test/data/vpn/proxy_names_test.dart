@@ -1,0 +1,49 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
+
+typedef _Link = ({String name, String rawLink});
+
+_Link _link(String rawLink, {String name = 'stored name'}) => (
+  name: name,
+  rawLink: rawLink,
+);
+
+void main() {
+  group('mihomoProxyNames', () {
+    test('reads the remark as the core does: decoded, commas and plus out', () {
+      final names = mihomoProxyNames([
+        _link(
+          'vless://u@h.example.com:443#%F0%9F%87%A9%F0%9F%87%AA+Frankfurt,%20Premium',
+        ),
+      ]);
+      expect(names, contains('🇩🇪 Frankfurt  Premium'));
+    });
+
+    test('keeps the raw remark and the stored name too', () {
+      final names = mihomoProxyNames([
+        _link('vless://u@h.example.com:443#Raw%20Remark', name: 'Shown name'),
+      ]);
+      expect(names, containsAll(['Raw Remark', 'Raw%20Remark', 'Shown name']));
+    });
+
+    test('names a duplicate the way the core does, with a counter', () {
+      final names = mihomoProxyNames([
+        _link('vless://u@a.example.com:443#Twin'),
+        _link('vless://u@b.example.com:443#Twin'),
+        _link('vless://u@c.example.com:443#Twin'),
+      ]);
+      expect(names, containsAll(['Twin', 'Twin (2)', 'Twin (3)']));
+    });
+
+    test('a link with no remark adds nothing but the stored name', () {
+      final names = mihomoProxyNames([
+        _link('vless://u@h.example.com:443', name: 'h.example.com'),
+      ]);
+      expect(names, {'h.example.com'});
+    });
+  });
+}

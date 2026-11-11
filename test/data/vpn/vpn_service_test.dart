@@ -566,14 +566,60 @@ void main() {
       expect(refusals.single.detail.value, isNot(contains('hop.example')));
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });
+  });
 
-    test('on xray has no proxy names', () async {
+  group('what the app has stored', () {
+    test(
+      'names and hosts count with no connect, as after a relaunch',
+      () async {
+        final statuses = StreamController<VpnStatusUpdate>.broadcast();
+        when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+        final service = VpnService(core: core);
+        service.rememberStored(
+          providers: [
+            ProviderWithServers(
+              provider: subscriptionProvider(1, 'Remote'),
+              servers: [savedServer(1, 'Berlin')],
+            ),
+          ],
+          subscriptionHosts: {'sub.provider-example.org'},
+        );
+        final refusals = <EngineRefused>[];
+        service.onEngineRefused.listen(refusals.add);
+
+        statuses.add(
+          VpnStatusUpdate.now(
+            VpnStatus.error,
+            reason:
+                'invalid config: dial Berlin.example.com:443 using Berlin '
+                'via sub.provider-example.org',
+          ),
+        );
+        await pumpEventQueue();
+
+        expect(service.sessionProxyNames, contains('Berlin'));
+        final detail = refusals.single.detail.value;
+        expect(detail, isNot(contains('Berlin')));
+        expect(detail, isNot(contains('provider-example')));
+      },
+    );
+
+    test('a connect adds to them and does not drop them', () async {
       final service = _Build(const {VpnEngine.xray}, core: core);
+      service.rememberStored(
+        providers: [
+          ProviderWithServers(
+            provider: subscriptionProvider(1, 'Remote'),
+            servers: [savedServer(1, 'Berlin')],
+          ),
+        ],
+        subscriptionHosts: const {},
+      );
       await service.connect(
         notification: testNotificationTexts,
         servers: [_server(ServerProtocol.vless)],
       );
-      expect(service.sessionProxyNames, isEmpty);
+      expect(service.sessionProxyNames, contains('Berlin'));
     });
   });
 

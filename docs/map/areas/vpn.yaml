@@ -14,12 +14,14 @@ areas:
       - lib/data/vpn/session_records.dart
       - lib/data/vpn/record_redaction.dart
       - test/data/vpn/session_records_test.dart
+      - test/data/vpn/proxy_names_test.dart
+      - test/data/vpn_stored_records_test.dart
       - test/data/vpn/record_redaction_test.dart
       - lib/data/vpn/system_kill_switch.dart
       - test/data/vpn/system_kill_switch_test.dart
       - test/support/fake_vpn_service.dart
     tests:
-      - flutter test test/data/vpn/vpn_service_test.dart test/data/vpn/tls_fingerprint_choices_test.dart test/data/vpn/system_kill_switch_test.dart test/data/vpn/session_records_test.dart test/data/vpn/record_redaction_test.dart test/app/app_container_test.dart
+      - flutter test test/data/vpn/vpn_service_test.dart test/data/vpn/tls_fingerprint_choices_test.dart test/data/vpn/system_kill_switch_test.dart test/data/vpn/session_records_test.dart test/data/vpn/proxy_names_test.dart test/data/vpn_stored_records_test.dart test/data/vpn/record_redaction_test.dart test/app/app_container_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-02/disconnect, AF-02/reattach]
     checklists: [UC-03, UC-07]
     risk: high

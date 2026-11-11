@@ -70,6 +70,8 @@ RouteOutcome routeOutcomeOf(
   VpnConnEvent event, {
   required Set<String> proxyNames,
 }) {
+  // xray's tags carry no remarks, so a name can only be mihomo's.
+  if (event.engine != 'mihomo') proxyNames = const {};
   final tag = event.outbound.trim();
   if (tag.isEmpty) {
     return event.status == 'rejected'
@@ -102,6 +104,45 @@ RouteOutcome routeOutcomeOf(
   if (named != null) return NamedTargetOutcome(named);
   if (isRouteId(tag)) return NamedTargetOutcome(tag);
   return InternalOutcome(tag);
+}
+
+/// Commas and plus signs are what the core turns into spaces in a remark.
+String _sanitizedName(String name) =>
+    name.replaceAll(',', ' ').replaceAll('+', ' ').trim();
+
+/// The names mihomo may give these links' proxies, as the core's `ProxyNames`
+/// derives them: the `#remark` decoded, commas and plus signs read as spaces,
+/// and a counter on the second and later of one name. It adds the raw and the
+/// stored spelling too: a name too many is safe, one too few is a leak.
+Set<String> mihomoProxyNames(Iterable<({String name, String rawLink})> links) {
+  final names = <String>{};
+  final uses = <String, int>{};
+  for (final link in links) {
+    final hash = link.rawLink.indexOf('#');
+    final raw = hash < 0 ? '' : link.rawLink.substring(hash + 1);
+    var decoded = raw;
+    try {
+      decoded = Uri.decodeComponent(raw);
+    } on FormatException {
+      // A remark that is not valid percent-encoding stays as written.
+    }
+    final primary = _sanitizedName(decoded);
+    names.addAll({
+      primary,
+      _sanitizedName(raw),
+      raw,
+      link.name,
+      _sanitizedName(link.name),
+    });
+    final unique = primary.isNotEmpty ? primary : _sanitizedName(link.name);
+    if (unique.isNotEmpty) uses[unique] = (uses[unique] ?? 0) + 1;
+  }
+  uses.forEach((name, count) {
+    for (var counter = 2; counter <= count; counter++) {
+      names.add('$name ($counter)');
+    }
+  });
+  return names..remove('');
 }
 
 /// How the core said a start was refused.

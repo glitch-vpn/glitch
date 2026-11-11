@@ -58,6 +58,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     // the database would leave both running against the closed one.
     ref.watch(refreshLifecycleProvider);
     ref.watch(pendingRemovalSweeperProvider);
+    ref.watch(vpnStoredRecordsProvider);
     ref.watch(geoSourceSweeperProvider);
     ref.watch(windowSizerProvider);
 

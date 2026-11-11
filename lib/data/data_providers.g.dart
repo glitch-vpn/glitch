@@ -91,6 +91,64 @@ final class VpnServiceProvider
 
 String _$vpnServiceHash() => r'ad4f61c8f84b5fa13e76b3feb44ad05954d47ac3';
 
+/// Tells [VpnService] every stored server and the hosts its subscriptions are
+/// fetched from, so what a refusal or a shared record hides does not depend on
+/// a connect having run in this process. A provider of its own and not part of
+/// [vpnService]: the repositories read the service, and the service cannot read
+/// them back.
+
+@ProviderFor(vpnStoredRecords)
+final vpnStoredRecordsProvider = VpnStoredRecordsProvider._();
+
+/// Tells [VpnService] every stored server and the hosts its subscriptions are
+/// fetched from, so what a refusal or a shared record hides does not depend on
+/// a connect having run in this process. A provider of its own and not part of
+/// [vpnService]: the repositories read the service, and the service cannot read
+/// them back.
+
+final class VpnStoredRecordsProvider
+    extends $FunctionalProvider<void, void, void>
+    with $Provider<void> {
+  /// Tells [VpnService] every stored server and the hosts its subscriptions are
+  /// fetched from, so what a refusal or a shared record hides does not depend on
+  /// a connect having run in this process. A provider of its own and not part of
+  /// [vpnService]: the repositories read the service, and the service cannot read
+  /// them back.
+  VpnStoredRecordsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'vpnStoredRecordsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$vpnStoredRecordsHash();
+
+  @$internal
+  @override
+  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  void create(Ref ref) {
+    return vpnStoredRecords(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(void value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<void>(value),
+    );
+  }
+}
+
+String _$vpnStoredRecordsHash() => r'd0631afaa68cca8af5a1bff020fb96ae5221ee2a';
+
 @ProviderFor(installedAppsSource)
 final installedAppsSourceProvider = InstalledAppsSourceProvider._();
 

@@ -6,19 +6,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
-VpnConnEvent _event(String outbound, {String status = 'accepted'}) =>
-    VpnConnEvent(
-      engine: 'xray',
-      src: '',
-      status: status,
-      network: 'tcp',
-      host: 'example.com',
-      port: '443',
-      inbound: 'tun',
-      outbound: outbound,
-      rule: '',
-      at: DateTime.utc(2026),
-    );
+VpnConnEvent _event(
+  String outbound, {
+  String status = 'accepted',
+  String engine = 'xray',
+}) => VpnConnEvent(
+  engine: engine,
+  src: '',
+  status: status,
+  network: 'tcp',
+  host: 'example.com',
+  port: '443',
+  inbound: 'tun',
+  outbound: outbound,
+  rule: '',
+  at: DateTime.utc(2026),
+);
 
 RouteOutcome _outcome(VpnConnEvent event, {Set<String> names = const {}}) =>
     routeOutcomeOf(event, proxyNames: names);
@@ -94,8 +97,18 @@ void main() {
         );
       }
       expect(
-        _outcome(_event('vpn[DE [Premium] #1]'), names: {'DE [Premium] #1'}),
+        _outcome(
+          _event('vpn[DE [Premium] #1]', engine: 'mihomo'),
+          names: {'DE [Premium] #1'},
+        ),
         isA<ProxyOutcome>(),
+      );
+    });
+
+    test('a name steers nothing on xray, whose tags carry no remarks', () {
+      expect(
+        _outcome(_event('direct'), names: {'direct'}),
+        isA<DirectOutcome>(),
       );
     });
 

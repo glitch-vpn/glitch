@@ -177,25 +177,6 @@ ExternalAddress _addressOf(String? value, String? error) => switch ((
   _ => const ExternalAddressPending(),
 };
 
-/// The names mihomo may give a link's proxy: the stored name, and the link's
-/// `#remark` as written and as decoded.
-Set<String> _proxyNamesOf(Iterable<ParsedServer> servers) {
-  final names = <String>{};
-  for (final server in servers) {
-    names.add(server.name);
-    final hash = server.rawLink.indexOf('#');
-    if (hash < 0) continue;
-    final remark = server.rawLink.substring(hash + 1);
-    names.add(remark);
-    try {
-      names.add(Uri.decodeComponent(remark));
-    } on FormatException {
-      // A remark that is not valid percent-encoding is only its raw form.
-    }
-  }
-  return names..remove('');
-}
-
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
 Future<Set<VpnEngine>> _linkedEngines() async =>
@@ -266,25 +247,71 @@ class VpnService {
         final reason = update.reason!.trim();
         return EngineRefused(
           kind: engineRefusalKindOf(reason),
-          detail: _sessionRedactor.text(reason),
+          detail: recordRedactor.text(reason),
         );
       });
 
-  /// Hides what the last connect handed the core: its servers' hosts (a hop
-  /// error quotes `host:port`) and the names of its proxies. Before any
-  /// connect, as after a relaunch over a live tunnel, it knows neither.
-  RecordRedactor _sessionRedactor = RecordRedactor(
+  // What is stored (told by [rememberStored]) and what the last connect handed
+  // the core. A session outlives the process, so a relaunch knows the stored
+  // records and no connect; a name or host too many is safe.
+  var _storedServerHosts = const <String>{};
+  var _storedProxyNames = const <String>{};
+  var _subscriptionHosts = const <String>{};
+  var _sessionServerHosts = const <String>{};
+  var _sessionNames = const <String>{};
+  var _proxyNames = const <String>{};
+  var _redactor = RecordRedactor(
     serverHosts: {},
     subscriptionHosts: {},
     proxyNames: {},
   );
 
-  Set<String> _sessionProxyNames = const {};
+  /// Tells the service every stored server and the hosts every stored
+  /// subscription is fetched from. A hop error quotes `host:port`, and mihomo
+  /// names a proxy by its link's remark, so what a refusal or a shared record
+  /// may carry is every stored one, not only what the last connect used.
+  void rememberStored({
+    required List<ProviderWithServers> providers,
+    required Set<String> subscriptionHosts,
+  }) {
+    _storedServerHosts = {
+      for (final provider in providers)
+        for (final saved in provider.servers) saved.host,
+    };
+    _storedProxyNames = mihomoProxyNames([
+      for (final provider in providers)
+        for (final saved in provider.servers)
+          (name: saved.name, rawLink: saved.rawLink),
+    ]);
+    _subscriptionHosts = subscriptionHosts;
+    _rebuildRedactor();
+  }
 
-  /// What mihomo calls the proxies of the session this service connected, for
-  /// `routeOutcomeOf` and `RecordRedactor`. Empty on xray, whose tags carry no
-  /// names, and empty before a connect.
-  Set<String> get sessionProxyNames => _sessionProxyNames;
+  void _knowSession(List<ParsedServer> servers) {
+    _sessionServerHosts = {for (final server in servers) server.host};
+    _sessionNames = mihomoProxyNames([
+      for (final server in servers)
+        (name: server.name, rawLink: server.rawLink),
+    ]);
+    _rebuildRedactor();
+  }
+
+  void _rebuildRedactor() {
+    _proxyNames = {..._storedProxyNames, ..._sessionNames};
+    _redactor = RecordRedactor(
+      serverHosts: {..._storedServerHosts, ..._sessionServerHosts},
+      subscriptionHosts: _subscriptionHosts,
+      proxyNames: _proxyNames,
+    );
+  }
+
+  /// What mihomo may call a proxy of this session, for `routeOutcomeOf`: every
+  /// stored link's name and the last connect's. `routeOutcomeOf` applies it to
+  /// mihomo's events alone.
+  Set<String> get sessionProxyNames => _proxyNames;
+
+  /// The redactor for anything shared or copied, with the hosts and names above.
+  RecordRedactor get recordRedactor => _redactor;
 
   /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
   Stream<VpnLog> get onLog => _core.onLogsChanged;
@@ -472,17 +499,13 @@ class VpnService {
       );
     }
 
-    final proxyNames = _proxyNamesOf([...servers, ...named]);
-    _sessionProxyNames = engine == VpnEngine.mihomo ? proxyNames : const {};
-    _sessionRedactor = RecordRedactor(
-      serverHosts: {
-        for (final server in [...servers, ...named]) server.host,
-        for (final provider in providers)
-          for (final saved in provider.servers) saved.host,
-      },
-      subscriptionHosts: const {},
-      proxyNames: proxyNames,
-    );
+    _knowSession([...servers, ...named]);
+    if (providers.isNotEmpty) {
+      rememberStored(
+        providers: providers,
+        subscriptionHosts: _subscriptionHosts,
+      );
+    }
 
     final strategy = balancerStrategyRunning(
       engine,
