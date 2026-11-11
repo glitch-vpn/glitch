@@ -4,6 +4,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../theme/glitch_metrics.dart';
+import '../theme/glitch_tokens.dart';
 import 'glitch_field.dart';
 
 /// Renaming happens where the name already is, so the field takes the place of
@@ -60,15 +62,34 @@ class _InlineNameFieldState extends State<InlineNameField> {
 
   @override
   Widget build(BuildContext context) {
-    return GlitchField(
+    final metrics = context.tokens.metrics;
+    final touch = metrics.density != GlitchDensity.desktop;
+
+    final field = GlitchField(
       type: GlitchFieldType.rename,
       controller: _controller,
       focusNode: _focus,
       autofocus: true,
       messageLine: false,
+      actionsOutside: touch,
       textInputAction: TextInputAction.done,
       onSubmitted: (_) => _submit(),
       onCancelled: _cancel,
+    );
+    if (!touch) return field;
+
+    // The phone's cross and check stand outside the field with 48 hit areas
+    // (F2, rename · phone), 16 from it: 8 of gap and the 8 their areas reach
+    // into. The row is as tall as an area so the areas fit it.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: metrics.iconButtonHit),
+      child: Row(
+        spacing: metrics.spacingXs,
+        children: [
+          Expanded(child: field),
+          RenameTouchActions(onCancelled: _cancel, onSubmitted: _submit),
+        ],
+      ),
     );
   }
 }

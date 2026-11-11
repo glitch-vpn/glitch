@@ -5,10 +5,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_hit_area.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
 
@@ -40,6 +42,7 @@ class GlitchField extends StatefulWidget {
     this.enabled = true,
     this.compact = false,
     this.minLines,
+    this.actionsOutside = false,
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
@@ -58,6 +61,10 @@ class GlitchField extends StatefulWidget {
        assert(
          minLines == null || type == GlitchFieldType.config,
          'only a config has a minimum of lines',
+       ),
+       assert(
+         !actionsOutside || type == GlitchFieldType.rename,
+         'only a rename has a cross and a check to move out of it',
        );
 
   static const regularHeight = 32.0;
@@ -96,6 +103,11 @@ class GlitchField extends StatefulWidget {
   /// The lines a config holds when empty, so a placeholder of that
   /// many lines shows whole. The field still grows a line at a time past it.
   final int? minLines;
+
+  /// The phone's rename (F2, rename · phone): the cross and the check are not
+  /// drawn in the field but beside it, as [RenameTouchActions] the caller lays
+  /// out, so a finger has room for them.
+  final bool actionsOutside;
   final bool autofocus;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -225,6 +237,9 @@ class _GlitchFieldState extends State<GlitchField> {
         left: metrics.spacingSm,
         right: clearVisible ? metrics.spacingXs : metrics.spacingSm,
       ),
+      GlitchFieldType.rename when widget.actionsOutside => EdgeInsets.symmetric(
+        horizontal: metrics.spacingSm,
+      ),
       GlitchFieldType.rename => EdgeInsets.only(
         left: metrics.spacingSm,
         right: metrics.spacing2xs,
@@ -280,6 +295,7 @@ class _GlitchFieldState extends State<GlitchField> {
           ],
         ],
       ),
+      GlitchFieldType.rename when widget.actionsOutside => editor,
       GlitchFieldType.rename => Row(
         children: [
           Expanded(child: editor),
@@ -547,6 +563,111 @@ class _FieldAction extends StatelessWidget {
               icon: icon,
               size: GlitchField.actionIconSize,
               color: color,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The phone's rename ends in two F1 icon-btns outside the field: a ghost cross
+/// and a check in `accent-green` on `accent-bg-green`, 32 each with a 48 hit
+/// area, 16 apart and 16 from the field, so the areas meet and none covers the
+/// field (F2, rename · phone). The row that holds them is 48 tall, which is what
+/// lets the hit areas reach past the 32.
+///
+/// They never take focus, and they count as inside the field's tap region: a
+/// rename commits on losing focus, so a tap on the cross must not first read as
+/// a tap away from the field.
+class RenameTouchActions extends StatelessWidget {
+  const RenameTouchActions({
+    required this.onCancelled,
+    required this.onSubmitted,
+    super.key,
+  });
+
+  final VoidCallback onCancelled;
+  final VoidCallback onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+
+    // A hit area reaches only as far as its parents' bounds do, so the 8 that
+    // each one adds beyond its 32 are inside this row: its height is the area's
+    // and the first 8 of its width are the cross's side of the gap to the field.
+    final reach = (metrics.iconButtonHit - metrics.iconButton) / 2;
+    return TextFieldTapRegion(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: metrics.iconButtonHit),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(width: reach),
+            _TouchAction(
+              icon: tokens.icons.close,
+              semanticLabel: context.t.common.cancel,
+              color: colors.mutedFg,
+              onPressed: onCancelled,
+            ),
+            SizedBox(width: metrics.spacingMd),
+            _TouchAction(
+              icon: tokens.icons.check,
+              semanticLabel: context.t.common.save,
+              color: colors.accentGreen,
+              fill: colors.accentBgGreen,
+              onPressed: onSubmitted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TouchAction extends StatelessWidget {
+  const _TouchAction({
+    required this.icon,
+    required this.semanticLabel,
+    required this.color,
+    required this.onPressed,
+    this.fill,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final Color color;
+  final Color? fill;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+
+    return GlitchHitArea(
+      minimum: metrics.iconButtonHit,
+      child: Semantics(
+        button: true,
+        label: semanticLabel,
+        child: SizedBox.square(
+          dimension: metrics.iconButton,
+          child: Material(
+            color: fill ?? Colors.transparent,
+            borderRadius: BorderRadius.circular(metrics.roundControl),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              canRequestFocus: false,
+              onTap: onPressed,
+              child: Center(
+                child: GlyphSlot(
+                  icon: icon,
+                  size: GlitchField.iconSize,
+                  color: color,
+                ),
+              ),
             ),
           ),
         ),

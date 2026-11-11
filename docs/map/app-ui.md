@@ -385,7 +385,13 @@ components and the containers, and this file does not repeat them.
   in from outside the list (or wraps to) into view. A long screen that must stay lazy scrolls to the
   focused control the same way.
 - Controls inside a field that commits on focus loss — a rename's ✓ and ✕ — take
-  `canRequestFocus: false`, or the commit runs before the cancel tap.
+  `canRequestFocus: false`, or the commit runs before the cancel tap. The phone's rename draws them
+  outside the field (`RenameTouchActions`), so they sit in a `TextFieldTapRegion` of their own: a tap
+  outside the field's region unfocuses it, and that commits before the cancel.
+- **An icon-btn's 48 hit area** is `GlitchHitArea`, which lets a pointer reach the child without the
+  layout growing. It reaches only as far as every parent's own bounds do, since a parent drops a pointer
+  outside its size before the child sees it: a row that holds an icon-btn is as tall as the area, and the
+  8 a hit area adds on a side lie inside the row's bounds.
 - Material's tooltip enforces a minimum height (24 on a desktop, 32 on Android) that stretches a
   custom box: set `constraints: BoxConstraints()`. It places a tooltip above or below its target,
   which for a rail item lands on the rail or the top bar; place it beside the item.

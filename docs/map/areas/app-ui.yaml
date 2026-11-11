@@ -97,6 +97,7 @@ areas:
       - test/features/home/share_server_test.dart
       - test/golden/share_server_golden_test.dart
       - test/golden/goldens/share_server_*
+      - test/golden/goldens/share_config_server_*
       - test/golden/select_server_golden_test.dart
       - test/golden/goldens/home_select_server_*
       - test/golden/goldens/select_server_button_*
@@ -297,6 +298,7 @@ areas:
       - test/golden/goldens/protocol_line_*
       - test/core/ui/traffic_bar_test.dart
       - test/core/ui/select_server_button_test.dart
+      - test/core/ui/inline_name_field_test.dart
       - test/core/ui/country_flag_test.dart
       - test/core/ui/list_edit_button_test.dart
       - test/core/ui/keyboard_settle_guard_test.dart
@@ -315,6 +317,8 @@ areas:
       - test/golden/goldens/glitch_button_*
       - test/golden/glitch_field_golden_test.dart
       - test/golden/goldens/glitch_field_*
+      - test/golden/inline_name_field_golden_test.dart
+      - test/golden/goldens/inline_rename_*
       - test/golden/goldens/glitch_menu_*
       - test/golden/goldens/glitch_outbound_segmented_*
       - test/golden/goldens/glitch_segmented_*
