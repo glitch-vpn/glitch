@@ -5,9 +5,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/launcher_identity.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_dialog.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/selectable_button_semantics.dart';
@@ -64,9 +67,21 @@ class _SettingsMimicState extends State<SettingsMimic> {
     }
   }
 
-  void _select(LauncherIdentity identity) {
+  Future<void> _select(LauncherIdentity identity, String name) async {
     if (_busy || identity == _selected) return;
-    _apply(() => widget.selectIdentity(identity));
+    final labels = context.t.settings.mimic.confirm;
+    final confirmed = await showGlitchDialog(
+      context,
+      title: labels.title(identity: name),
+      body: labels.body,
+      cancel: context.t.common.cancel,
+      verb: labels.action,
+      icon: context.tokens.icons.disguise,
+      tone: GlitchDialogTone.neutral,
+      mode: context.shellMode,
+    );
+    if (!confirmed || !mounted || _busy) return;
+    await _apply(() => widget.selectIdentity(identity));
   }
 
   @override
@@ -103,7 +118,10 @@ class _SettingsMimicState extends State<SettingsMimic> {
                   child: SelectableButtonSemantics(
                     label: names[identity]!,
                     selected: identity == _selected,
-                    onTap: _busy ? null : () => _select(identity),
+                    onTap:
+                        _busy
+                            ? null
+                            : () => _select(identity, names[identity]!),
                     child: Opacity(
                       opacity: _busy ? GlitchMetrics.disabledOpacity : 1,
                       child: GlitchSurface(
@@ -111,7 +129,10 @@ class _SettingsMimicState extends State<SettingsMimic> {
                         hovered: tokens.colors.surface,
                         pressed: tokens.colors.surface,
                         enabled: !_busy,
-                        onTap: _busy ? null : () => _select(identity),
+                        onTap:
+                            _busy
+                                ? null
+                                : () => _select(identity, names[identity]!),
                         ring:
                             identity == _selected
                                 ? tokens.colors.accentGreen

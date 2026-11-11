@@ -75,8 +75,12 @@ void main() {
       },
     );
     await tester.tap(find.text(t.settings.mimic.camera));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.settings.mimic.confirm.action));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(t.settings.mimic.weather));
+    await tester.pumpAndSettle();
+    expect(find.text(t.settings.mimic.confirm.action), findsNothing);
     expect(changes, 1);
     expectSelectableButton(tester, t.settings.mimic.glitch, selected: true);
     switched.complete(LauncherIdentity.camera);
@@ -103,6 +107,8 @@ void main() {
       );
       await tester.tap(find.text(t.settings.mimic.weather));
       await tester.pumpAndSettle();
+      await tester.tap(find.text(t.settings.mimic.confirm.action));
+      await tester.pumpAndSettle();
       expectSelectableButton(tester, t.settings.mimic.weather, selected: true);
       expect(find.text(t.connectionInfo.state.error), findsOneWidget);
       expect(find.textContaining('native details'), findsNothing);
@@ -112,6 +118,47 @@ void main() {
       semantics.dispose();
     },
   );
+
+  testWidgets('a tile asks first, and Cancel leaves the disguise as it is', (
+    tester,
+  ) async {
+    var changes = 0;
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async {
+        changes++;
+        return identity;
+      },
+    );
+
+    await tester.tap(find.text(t.settings.mimic.weather));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(t.settings.mimic.confirm.title(identity: 'Fast Weather')),
+      findsOneWidget,
+    );
+    expect(find.text(t.settings.mimic.confirm.body), findsOneWidget);
+    expect(changes, 0);
+
+    await tester.tap(find.text(t.common.cancel));
+    await tester.pumpAndSettle();
+    expect(changes, 0);
+    expect(find.text(t.settings.mimic.confirm.action), findsNothing);
+  });
+
+  testWidgets('the active tile asks nothing', (tester) async {
+    await pumpControl(
+      tester,
+      read: () async => LauncherIdentity.glitch,
+      select: (identity) async => identity,
+    );
+
+    await tester.tap(find.text(t.settings.mimic.glitch));
+    await tester.pumpAndSettle();
+
+    expect(find.text(t.settings.mimic.confirm.action), findsNothing);
+  });
 
   testWidgets('failed initial read can be retried', (tester) async {
     var fail = true;

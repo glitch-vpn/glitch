@@ -54,7 +54,9 @@ components and the containers, and this file does not repeat them.
 
 - K14's phone INTERFACE group places `SettingsMimic` after Scale. `HomeShell` supplies Android's
   read/select actions through `SettingsScreen` and `PhoneSettings`; the feature imports only the shared
-  `LauncherIdentity` value. Without those actions the row is absent. No platform channel is called on
+  `LauncherIdentity` value. Without those actions the row is absent. A tap on a tile other than the one in use first asks in a neutral F13
+  dialog (NM35: the app closes, the VPN stays on — walked on the phone with the tunnel up, the process and the tunnel
+  survive the switch); Cancel leaves the disguise. No platform channel is called on
   Windows. Identity tiles wait for native confirmation, block overlapping switches, and reread the
   identity after a failure; errors show localized copy, never native exception details.
 - The tile artwork in `assets/images/mimic/` copies the design SVGs. The adjacent PNG previews preserve
@@ -137,7 +139,8 @@ components and the containers, and this file does not repeat them.
   `showModalBottomSheet` or its own scrim. `showGlitchPanel(context, mode: context.shellMode, builder:)`
   takes one `GlitchPanelContent` and shows it as the phone's F6 sheet or the desktop's F12 drawer, so a
   caller never branches on the shell; a long list is a `GlitchPanelContent.slivers`, which scrolls as the
-  panel's one scroll and builds only the rows in view; `showGlitchDialog` is F13, for the destructive alone, and resolves
+  panel's one scroll and builds only the rows in view; `showGlitchDialog` is F13, destructive by default and `GlitchDialogTone.neutral` for a confirmation
+  that destroys nothing (the disguise switch: `fg` on `surface2`, the verb a primary), and resolves
   true only when the verb was chosen. The panel widgets (`GlitchSheet`, `GlitchDrawer`, `GlitchDialog`)
   hold the anatomy; the route holds the scrim, the size limits and F14's motion.
 - Share (K29) is the F18 menu item of a server of the user's own, and of none a provider gave. The picker

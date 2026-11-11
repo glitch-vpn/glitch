@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
@@ -789,6 +790,36 @@ void main() {
 
       expect(await result, isTrue);
       expect(find.byType(GlitchDialog), findsNothing);
+    });
+
+    testWidgets('a neutral dialog draws its verb as a primary button', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      final result = Completer<bool?>();
+      unawaited(
+        showGlitchDialog(
+          _homeContext(tester),
+          title: 'Switch to Fast Weather?',
+          cancel: 'Cancel',
+          verb: 'Switch',
+          mode: ShellMode.mobile,
+          tone: GlitchDialogTone.neutral,
+          body: 'The app closes. The VPN stays on.',
+        ).then(result.complete),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<GlitchButton>(find.widgetWithText(GlitchButton, 'Switch'))
+            .type,
+        GlitchButtonType.primary,
+      );
+      await tester.tap(find.text('Switch'));
+      await tester.pumpAndSettle();
+
+      expect(await result.future, isTrue);
     });
 
     testWidgets('Esc resolves false', (tester) async {

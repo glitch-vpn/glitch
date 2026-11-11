@@ -125,6 +125,7 @@ Future<bool> showGlitchDialog(
   IconData? icon,
   String? body,
   GlitchDialogScope? scope,
+  GlitchDialogTone tone = GlitchDialogTone.destructive,
 }) async {
   final confirmed = await Navigator.of(context).push<bool>(
     _DialogRoute(
@@ -135,6 +136,7 @@ Future<bool> showGlitchDialog(
         icon: icon,
         body: body,
         scope: scope,
+        tone: tone,
         desktop: mode.isDesktop,
       ),
       desktop: mode.isDesktop,

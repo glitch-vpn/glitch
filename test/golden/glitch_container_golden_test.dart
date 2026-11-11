@@ -181,6 +181,33 @@ void main() {
         await _expectGolden(tester, 'container_dialog_mobile_${variant.key}');
       });
 
+      // NM35: a confirmation of a step with a consequence, not a destructive one.
+      testWidgets('neutral dialog mobile', (tester) async {
+        await _pumpShell(
+          tester,
+          mode: ShellMode.mobile,
+          variant: variant.value,
+        );
+        await _show(
+          tester,
+          () => showGlitchDialog(
+            _homeContext(tester),
+            icon: _homeContext(tester).tokens.icons.disguise,
+            title: 'Switch to Fast Weather?',
+            body: 'The app closes. The VPN stays on.',
+            cancel: 'Cancel',
+            verb: 'Switch',
+            tone: GlitchDialogTone.neutral,
+            mode: ShellMode.mobile,
+          ),
+        );
+
+        await _expectGolden(
+          tester,
+          'container_dialog_neutral_mobile_${variant.key}',
+        );
+      });
+
       for (final shell in goldenShells.entries.where(
         (entry) => entry.value.isDesktop,
       )) {
