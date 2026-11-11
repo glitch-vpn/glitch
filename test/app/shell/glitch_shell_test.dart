@@ -10,6 +10,7 @@ import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_pushed_screen.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -80,6 +81,49 @@ void main() {
     await pumpScreen(tester, _shell());
 
     expect(tester.getRect(find.byType(GlitchTopBar)).top, _statusBar.top);
+  });
+
+  group('a pushed screen', () {
+    Widget pushed() => Builder(
+      builder:
+          (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(padding: _statusBar, viewPadding: _statusBar),
+            child: GlitchShell(
+              selected: ShellDestination.settings,
+              onSelected: (_) {},
+              onToggleTheme: () {},
+              body: GlitchPushedScreen(
+                title: 'Logs',
+                onBack: () {},
+                body: const SizedBox.expand(key: _bodyKey),
+              ),
+            ),
+          ),
+    );
+
+    testWidgets('takes the top bar place of the phone under the status bar', (
+      tester,
+    ) async {
+      await pumpScreen(tester, pushed());
+      await tester.pump();
+
+      expect(find.byType(GlitchTopBar), findsNothing);
+      expect(
+        tester.getTopLeft(find.byType(GlitchPushedScreen)).dy,
+        _statusBar.top,
+      );
+    });
+
+    testWidgets('leaves the desktop top bar, which holds the window controls', (
+      tester,
+    ) async {
+      await pumpScreen(tester, pushed(), mode: ShellMode.desktopAdvanced);
+      await tester.pump();
+
+      expect(find.byType(GlitchTopBar), findsOneWidget);
+    });
   });
 
   testWidgets('the window controls answer with their own callbacks', (

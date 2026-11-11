@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/glitch_pushed_screen.dart';
 
 import '../support/pump_screen.dart';
 
@@ -47,5 +49,35 @@ void main() {
         );
       });
     }
+  }
+
+  // The phone's pushed screen stands where the top bar was: the frames show its
+  // header alone at the top.
+  for (final variant in goldenVariants.entries) {
+    testWidgets('shell mobile pushed screen ${variant.key}', (tester) async {
+      await pumpScreen(
+        tester,
+        GlitchShell(
+          selected: ShellDestination.settings,
+          onSelected: (_) {},
+          onToggleTheme: () {},
+          body: GlitchPushedScreen(
+            title: 'Routing',
+            onBack: () {},
+            body: const _Placeholder(),
+          ),
+        ),
+        mode: ShellMode.mobile,
+        variant: variant.value,
+        settle: false,
+      );
+      await tester.pump();
+      await tester.pump();
+
+      await expectLater(
+        find.byType(GlitchShell),
+        matchesGoldenFile('goldens/shell_pushed_mobile_${variant.key}.png'),
+      );
+    });
   }
 }

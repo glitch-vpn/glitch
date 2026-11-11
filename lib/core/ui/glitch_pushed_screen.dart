@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'pushed_screen_presence.dart';
 
 /// K21's pushed screen: a 56 `surface` header with ← and the title, over
-/// [body], which fills the rest and brings its own scrolling.
-class GlitchPushedScreen extends StatelessWidget {
+/// [body], which fills the rest and brings its own scrolling. On the phone it
+/// takes the shell's top bar's place (`PushedScreenPresence`).
+class GlitchPushedScreen extends StatefulWidget {
   const GlitchPushedScreen({
     required this.title,
     required this.onBack,
@@ -28,7 +30,31 @@ class GlitchPushedScreen extends StatelessWidget {
   final List<Widget> actions;
 
   @override
+  State<GlitchPushedScreen> createState() => _GlitchPushedScreenState();
+}
+
+class _GlitchPushedScreenState extends State<GlitchPushedScreen> {
+  PushedScreenPresence? _presence;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_presence != null) return;
+    _presence = PushedScreenScope.maybeOf(context)?..enter();
+  }
+
+  @override
+  void dispose() {
+    _presence?.leave();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final title = widget.title;
+    final onBack = widget.onBack;
+    final actions = widget.actions;
+    final body = widget.body;
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 

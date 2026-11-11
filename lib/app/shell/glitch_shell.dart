@@ -8,6 +8,7 @@ import '../../core/layout/container_regions.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_drawer.dart';
+import '../../core/ui/pushed_screen_presence.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
 import 'shell_destination.dart';
@@ -67,6 +68,32 @@ class GlitchShell extends StatelessWidget {
     final railEdge = context.tokens.metrics.rail;
     final destinations = ShellDestination.of(mode);
 
+    return _PushedScreenHost(
+      builder:
+          (context, pushed) => _scaffold(
+            context,
+            mode: mode,
+            topInset: topInset,
+            railEdge: railEdge,
+            destinations: destinations,
+            // A pushed screen draws its own header: on the phone it takes the
+            // top bar's place, and the desktop's bar carries the window's
+            // controls.
+            hideTopBar: pushed && !desktop,
+          ),
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context, {
+    required ShellMode mode,
+    required double topInset,
+    required double railEdge,
+    required List<ShellDestination> destinations,
+    required bool hideTopBar,
+  }) {
+    final desktop = mode.isDesktop;
+
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
       body: Column(
@@ -76,16 +103,19 @@ class GlitchShell extends StatelessWidget {
           // time unless it is told the bar already paid it.
           SafeArea(
             bottom: false,
-            child: _TopBar(
-              mode: mode,
-              onAdd: onAdd,
-              onScanQr: onScanQr,
-              onNotifications: onNotifications,
-              unreadNotifications: unreadNotifications,
-              onDragWindow: onDragWindow,
-              onMinimize: onMinimize,
-              onClose: onClose,
-            ),
+            child:
+                hideTopBar
+                    ? const SizedBox.shrink()
+                    : _TopBar(
+                      mode: mode,
+                      onAdd: onAdd,
+                      onScanQr: onScanQr,
+                      onNotifications: onNotifications,
+                      unreadNotifications: unreadNotifications,
+                      onDragWindow: onDragWindow,
+                      onMinimize: onMinimize,
+                      onClose: onClose,
+                    ),
           ),
           Expanded(
             child:
@@ -153,6 +183,36 @@ class GlitchShell extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Holds the [PushedScreenPresence] of the page body and rebuilds [builder]
+/// when a pushed screen enters or leaves it.
+class _PushedScreenHost extends StatefulWidget {
+  const _PushedScreenHost({required this.builder});
+
+  final Widget Function(BuildContext context, bool pushed) builder;
+
+  @override
+  State<_PushedScreenHost> createState() => _PushedScreenHostState();
+}
+
+class _PushedScreenHostState extends State<_PushedScreenHost> {
+  final _presence = PushedScreenPresence();
+
+  @override
+  void dispose() {
+    _presence.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PushedScreenScope(
+    presence: _presence,
+    child: ListenableBuilder(
+      listenable: _presence,
+      builder: (context, _) => widget.builder(context, _presence.any),
+    ),
+  );
 }
 
 /// The page body, which the simple desktop lays out in the strip an open drawer

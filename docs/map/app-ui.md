@@ -582,7 +582,8 @@ Clear empties it, and `LogsClearedMark` (kept alive for the session) remembers t
 emptied, so reopening Logs seeds only what came after. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.
 Share goes through `RecordRedactor.log` and `shareText`, never a `VpnLog` (`textSharerProvider`, shared with the inspector and the link, is the seam a
 test overrides). `LogsView` is the toolbar and the lazy list and takes `onSelected` for K25; `LogsScreen` is the
-phone's pushed screen, whose pause, Clear and Share sit in the header (`GlitchPushedScreen.actions`). Under
+phone's pushed screen (every `GlitchPushedScreen` registers with the shell's `PushedScreenPresence`, and the
+phone shell hides its top bar while one stands, so the pushed header is the top of the frame), whose pause, Clear and Share sit in the header (`GlitchPushedScreen.actions`). Under
 muted tickers a golden that toggles or types needs `tickersEnabled`, since the provider rebuild runs on one.
 
 ### Its tests
