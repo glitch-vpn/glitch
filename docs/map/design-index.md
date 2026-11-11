@@ -768,22 +768,22 @@ and run `apply.py`, never the card's file.
 - `MenuItem` :1129 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K8, K10, K11, K12, K14, K15, K16, K19, K21, K26, AS8, AS14 and 101 more (10 cards, 103 frames)
 - `MenuPanel` :1156 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)
 - `Menu` :1184 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)
-- `SettingsGroup` :1234 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, AS8 and 96 more (11 cards, 97 frames)
-- `SettingsGroupRow` :1261 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, NS7, NP3, NP6 and 60 more (9 cards, 63 frames)
-- `SettingsGroupValueRow` :1304 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12 and 15 more (2 cards, 25 frames)
-- `CameraView` :1326 — used by AM8, AM9, AM19
-- `useMoreBelow` :1373 — Tracks whether a scrolling body still hides content below its fold. — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
-- `Sheet` :1404 — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
-- `DrawerBody` :1468 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
-- `RightDrawer` :1497 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
-- `DialogScope` :1536 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `Dialog` :1578 — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `ToastTimer` :1644 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `Toast` :1652 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `ToastStack` :1683 — used by no card or frame
-- `InboxText` :1729 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :1743 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `SummaryRow` :1781 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
+- `SettingsGroup` :1235 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, AS8 and 96 more (11 cards, 97 frames)
+- `SettingsGroupRow` :1262 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, NS7, NP3, NP6 and 60 more (9 cards, 63 frames)
+- `SettingsGroupValueRow` :1305 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12 and 15 more (2 cards, 25 frames)
+- `CameraView` :1327 — used by AM8, AM9, AM19
+- `useMoreBelow` :1374 — Tracks whether a scrolling body still hides content below its fold. — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
+- `Sheet` :1405 — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
+- `DrawerBody` :1469 — The body's scrollbar is thin and shows only under the pointer. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
+- `RightDrawer` :1498 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
+- `DialogScope` :1537 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
+- `Dialog` :1579 — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
+- `ToastTimer` :1645 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `Toast` :1653 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `ToastStack` :1684 — used by no card or frame
+- `InboxText` :1730 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :1744 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `SummaryRow` :1782 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
 
 ## Flow texts
 

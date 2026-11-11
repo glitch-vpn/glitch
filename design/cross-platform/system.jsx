@@ -1220,7 +1220,8 @@ const GROUP_ROW_LOOK = {
 };
 
 // The trailing glyph, 12 in muted-fg at the row's right padding: › opens a screen, ⌄ a row that
-// expands in place, ⌃ an expanded one, ↗ opens the browser. No chevron points left.
+// expands in place, ⌃ an expanded one, ↗ leaves the app: the browser or the system's settings. No chevron
+// points left.
 const GROUP_TRAIL = { link: 'arrow_forward_ios', collapsed: 'keyboard_arrow_down', expanded: 'keyboard_arrow_up', external: 'arrow_outward' };
 
 // Settings text is read, not skimmed: a title, a description, a value and a value row's label wrap at
