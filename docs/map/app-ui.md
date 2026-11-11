@@ -239,8 +239,7 @@ components and the containers, and this file does not repeat them.
 - Advanced Routing is `advanced_routing.dart`: one ordered list of groups (drag the handle; on the phone a long
   press), each saying where it applies, with Catch All and FakeIp over it and the selected group's content beside
   it (desktop: two columns that scroll apart) or under it (phone). `routing_settings_body.dart` is where the
-  depth is chosen. A group's content holds its «Applies to» (a provider's group), the profile an http
-  subscription parked with its Apply, Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
+  depth is chosen. A group's content holds its «Applies to» (a provider's group), Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
   the default group only) and its Rules. Rules are a table with an input row on the desktop and a sheet
   (`rule_form_sheet.dart`) on the phone, whose rows select after a long press; a rule the engine does not carry
   is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen.

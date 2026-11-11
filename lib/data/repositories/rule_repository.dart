@@ -45,15 +45,6 @@ class RuleGroupWithRules {
 
   /// Null for the user's own group.
   String? get label => group.name ?? providerName;
-
-  /// How many entries of the provider's profile the app leaves out: the parked
-  /// profile's count while one waits for the user, else the applied one's.
-  int get leftOutEntries {
-    final parked = group.pendingProfile;
-    if (parked == null) return group.droppedEntryCount;
-    return RuleGroupContent.fromCanonicalJson(parked)?.droppedEntryCount ??
-        group.droppedEntryCount;
-  }
 }
 
 /// Where the rules made from a provider's app list start in the group's order,
@@ -589,8 +580,6 @@ class RuleRepository {
   /// enabled switch is left alone because it is the user's rather than the
   /// provider's. The switch is read in the same transaction as the write, so a
   /// group switched off while its profile was being fetched still refuses it.
-  /// What was parked for the user's tap is superseded, and the digest of what
-  /// landed is kept to compare the next delivery with.
   Future<Result<ProviderGroupReplacement, RepositoryFailure>>
   replaceProviderGroup(
     int providerId,
@@ -613,204 +602,12 @@ class RuleRepository {
     ),
   );
 
-  /// Holds a profile that arrived over http until the user applies it; what is
-  /// applied stays in force meanwhile. The group is made, empty, when the
-  /// provider has none yet. A group switched off takes nothing.
-  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
-  parkProviderProfile(int providerId, RuleGroupContent content) => guardedWrite(
-    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
-      () async {
-        if (await _findProvider(providerId) == null) {
-          return Err(ProviderMissing(providerId));
-        }
-        final existing = await _findProviderGroup(providerId);
-        if (existing?.enabled == false) {
-          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
-        }
-        if (_refusedContent(content) case final failure?) return Err(failure);
-
-        // A list parked beside an earlier profile still waits for the tap.
-        final waiting = _parkedContent(existing)?.appRules;
-        await _writeParked(
-          providerId,
-          existing,
-          waiting == null || content.appRules != null
-              ? content
-              : content.withAppRules(waiting),
-        );
-        return const Ok(ProviderGroupReplacement.replaced);
-      },
-    ),
-  );
-
-  /// Holds the rules a provider's per-app list made until the user applies
-  /// them, in the same parked JSON as its profile; what is applied stays in
-  /// force. Where no profile waits, the group's applied one is parked beside the
-  /// list, so the tap changes only the list. A list the group already applies
-  /// leaves nothing waiting, and an empty one is a removal that waits. A group
-  /// switched off takes a list but not a removal of it, as
-  /// [replaceProviderAppList] does.
-  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
-  parkProviderAppList(
-    int providerId,
-    List<String> packages, {
-    required RuleOutcome outcome,
-  }) => guardedWrite(
-    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
-      () async {
-        if (await _findProvider(providerId) == null) {
-          return Err(ProviderMissing(providerId));
-        }
-        final existing = await _findProviderGroup(providerId);
-        final listed = [
-          for (final package in packages)
-            RuleSpec(kind: RuleKind.app, value: package, outcome: outcome),
-        ];
-        if (existing?.enabled == false && listed.isNotEmpty) {
-          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
-        }
-
-        final appliedList =
-            existing == null
-                ? const <RuleSpec>[]
-                : await _appliedRules(existing.id, fromAppList: true);
-        final parked = _parkedContent(existing);
-        if (_sameRules(appliedList, listed)) {
-          if (parked?.appRules != null) {
-            await _writeParked(
-              providerId,
-              existing,
-              parked!.withAppRules(null),
-            );
-          }
-          return const Ok(ProviderGroupReplacement.replaced);
-        }
-
-        final profile =
-            parked ??
-            (existing == null
-                ? const RuleGroupContent(rules: [])
-                : await _appliedContent(existing));
-        await _writeParked(providerId, existing, profile.withAppRules(listed));
-        return const Ok(ProviderGroupReplacement.replaced);
-      },
-    ),
-  );
-
-  RuleGroupContent? _parkedContent(RuleGroup? group) {
-    final parked = group?.pendingProfile;
-    return parked == null ? null : RuleGroupContent.fromCanonicalJson(parked);
-  }
-
-  bool _sameRules(List<RuleSpec> a, List<RuleSpec> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i].kind != b[i].kind ||
-          a[i].value != b[i].value ||
-          a[i].outcome != b[i].outcome) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  Future<List<RuleSpec>> _appliedRules(
-    int groupId, {
-    required bool fromAppList,
-  }) async => [
-    for (final rule
-        in await (_db.select(_db.rules)
-              ..where(
-                (r) =>
-                    r.groupId.equals(groupId) &
-                    r.fromAppList.equals(fromAppList),
-              )
-              ..orderBy([
-                (r) => OrderingTerm.asc(r.sortIndex),
-                (r) => OrderingTerm.asc(r.id),
-              ]))
-            .get())
-      RuleSpec(kind: rule.kind, value: rule.value, outcome: rule.outcome),
-  ];
-
-  /// The profile a group applies now, as parked content.
-  Future<RuleGroupContent> _appliedContent(RuleGroup group) async =>
-      RuleGroupContent(
-        rules: await _appliedRules(group.id, fromAppList: false),
-        name: group.name,
-        geoipUrl: group.geoipUrl,
-        geositeUrl: group.geositeUrl,
-        domainStrategy: group.domainStrategy,
-        dnsServers: group.dnsServers,
-        dnsDirectServers: group.dnsDirectServers,
-        droppedEntryCount: group.droppedEntryCount,
-      );
-
-  /// Writes [content] as the group's parked profile, making the group, empty and
-  /// at the end of the order, when the provider has none.
-  Future<void> _writeParked(
-    int providerId,
-    RuleGroup? existing,
-    RuleGroupContent content,
-  ) async {
-    final parked = Value(content.toCanonicalJson());
-    if (existing == null) {
-      await _db
-          .into(_db.ruleGroups)
-          .insert(
-            RuleGroupsCompanion.insert(
-              providerId: Value(providerId),
-              position: Value(await _nextProviderGroupPosition()),
-              pendingProfile: parked,
-            ),
-          );
-    } else {
-      await (_db.update(_db.ruleGroups)..where(
-        (g) => g.id.equals(existing.id),
-      )).write(RuleGroupsCompanion(pendingProfile: parked));
-    }
-  }
-
-  /// The user's tap: writes exactly what was parked, as an https delivery
-  /// would, and keeps its digest. Whether the group is switched on is not asked,
-  /// since the tap is the user's own act.
-  Future<Result<void, RepositoryFailure>> applyPendingProfile(int groupId) =>
-      guardedWrite(
-        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
-          final group = await _findGroup(groupId);
-          final providerId = group?.providerId;
-          final parked = group?.pendingProfile;
-          if (group == null || providerId == null || parked == null) {
-            return Err(RuleGroupMissing(groupId));
-          }
-
-          final content = RuleGroupContent.fromCanonicalJson(parked);
-          if (content == null) {
-            await (_db.update(_db.ruleGroups)..where(
-              (g) => g.id.equals(groupId),
-            )).write(const RuleGroupsCompanion(pendingProfile: Value(null)));
-            return Err(RuleGroupMissing(groupId));
-          }
-          if (_refusedContent(content) case final failure?) {
-            return Err(failure);
-          }
-
-          await _writeContent(providerId, group, content);
-          return const Ok(null);
-        }),
-      );
-
-  /// The digest of the profile last applied over https or by the tap.
-  Future<String?> appliedProfileDigest(int providerId) => guardedRead(
-    () async => (await _findProviderGroup(providerId))?.profileSha256,
-  );
-
   /// The caller has already left out what the app will not apply, so a rule
   /// that is refused here is a caller's mistake and refuses the write whole,
   /// named by its entry; a geo address that fails is reported without the
   /// URL, which is key material and never rides on a failure.
   RepositoryFailure? _refusedContent(RuleGroupContent content) {
-    for (final rule in [...content.rules, ...?content.appRules]) {
+    for (final rule in content.rules) {
       if (_applicable(rule.kind, rule.value, rule.outcome, null) case Err()) {
         return RuleEntryInvalid(rule.value);
       }
@@ -823,8 +620,7 @@ class RuleRepository {
 
   /// Writes [content] into the provider's group, made at the end of the order
   /// when there is none, and leaves the user's own columns — the switch, where
-  /// the group applies — as they are. The rules an app list made stay unless
-  /// [content] carries a list of its own.
+  /// the group applies — as they are. The rules an app list made stay.
   Future<void> _writeContent(
     int providerId,
     RuleGroup? existing,
@@ -839,8 +635,6 @@ class RuleRepository {
       dnsServers: Value(content.dnsServers),
       dnsDirectServers: Value(content.dnsDirectServers),
       droppedEntryCount: Value(content.droppedEntryCount),
-      pendingProfile: const Value(null),
-      profileSha256: Value(content.digest),
     );
 
     final int groupId;
@@ -874,12 +668,6 @@ class RuleRepository {
           ),
       ]);
     });
-    if (content.appRules case final listed?) {
-      await (_db.delete(_db.rules)..where(
-        (r) => r.groupId.equals(groupId) & r.fromAppList.equals(true),
-      )).go();
-      await _insertAppRules(groupId, listed);
-    }
     await recordGeoTagChecks(_db, groupId: groupId);
   }
 
@@ -996,8 +784,6 @@ class RuleRepository {
             dnsDirectServers: Value(null),
             dnsHosts: Value(null),
             droppedEntryCount: Value(0),
-            pendingProfile: Value(null),
-            profileSha256: Value(null),
           ),
         );
         return const Ok(null);
@@ -1189,10 +975,14 @@ class RuleRepository {
 
   /// A delivered group is labelled beside the provider that sent it, so it
   /// gets the room a provider's own name gets.
-  String? _clampedName(String? name) =>
-      name == null
-          ? null
-          : clampedForDisplay(name, maximum: Providers.nameLimit);
+  ///
+  /// A name that clamps to nothing is no name, so the group is labelled by its
+  /// provider as it is when the profile carries none.
+  String? _clampedName(String? name) {
+    if (name == null) return null;
+    final clamped = clampedForDisplay(name, maximum: Providers.nameLimit);
+    return clamped.isEmpty ? null : clamped;
+  }
 
   /// Where a provider's new group goes: the end of the order, except that a
   /// default group left last stays last, which is the order Standard's choice

@@ -64,7 +64,7 @@ entries is refused as one that carries nothing. The check reads the entries' tex
 cannot stop `regexp:.` or `keyword:.`, a wide tag of the default geo files (`geosite:geolocation-!cn`), a list of every
 country's `geoip` tag, a provider's own `geoip` file covering everything, or a cover that stops short of the public
 space; and a dropped `proxy` or `reject` exception can leave a broader `direct` matching more, which is the provider's to
-answer for. Over plain `http` the guard against an altered profile is the user's tap on it (B-0341), not this check. All of this holds for a
+answer for. Over plain `http` nothing else guards against an altered profile: the user's consent to the subscription covers it. All of this holds for a
 `routing` header and an `autorouting` profile alike, in either shape. How many were left out is
 `rule_groups.dropped_entry_count`, written with the group and zero on a withdrawal and on a group of the user's own, for the
 interface to show; `readProviderProfile` counts what the parser and the matcher check leave out on the worker that reads
@@ -149,35 +149,14 @@ it). `rule_groups.applies_to_all_servers` is the user's word on where a provider
 withdrawal and no refresh writes it. Any group's rules and DNS fields are editable by the user, a provider's
 included.
 
-A profile that arrives from a subscription not served over `https` (keyed on the stored subscription address, so a
-fallback or an `autorouting` address that is `https` never makes an `http` subscription's profile apply at once) is not applied: after the drop and
-dialable checks it is parked in `rule_groups.pending_profile` while what was applied stays in force. A provider's
-per-app list (`per-app-proxy-list`, in either mode) waits in the same text. `applyPendingProfile` writes exactly
-what was parked, as an `https` delivery would, and records `profile_sha256`, the digest of the last profile
-applied over `https` or by the tap. A profile whose digest equals it is applied again without asking; a `304`
-reads no profile; an `https` delivery supersedes what waits; a withdrawal drops it.
-`RuleGroupWithRules.leftOutEntries` is the parked profile's left-out count while one waits, else the applied one's.
-
-#### Parked profile
-
-`pending_profile` is JSON, the contract between the v25 migration, which writes it for a group whose subscription
-is `http://`, and `RuleRepository.parkProviderProfile` / `parkProviderAppList` / `applyPendingProfile`
-(`RuleGroupContent.toCanonicalJson` / `fromCanonicalJson`). One object with these keys, in this order:
-
-- `name`, `geoipUrl`, `geositeUrl`, `domainStrategy`, `dnsServers`, `dnsDirectServers`: a string or null.
-  `dnsServers` and `dnsDirectServers` stay the JSON-array strings the group stores.
-- `droppedEntryCount`: an integer.
-- `rules`: the profile's rules in group order (`sort_index`, then id), each `{kind, value, outcome}` with the
-  names of `RuleKind` and `RuleOutcome`.
-- `appRules`: present only when an app list waits; the same shape, `kind` `app`, in list order. Absent leaves the
-  applied list as it is; an empty array removes it on the tap.
-
-A parked profile leaves the group's own columns (name, geo addresses, strategy, resolvers, left-out count) and its
-`rules` cleared or untouched as they were, so the group applies nothing of it until the tap; the migration clears
-them, a refresh leaves them. `profile_sha256` is the SHA-256 of the same object without `appRules`, so a list
-waiting beside a profile does not change whether the profile is the one already applied. `fromCanonicalJson`
-returns null for text that is not this object, and the tap then drops it. Adding or renaming a key changes what
-every parked row means: write a migration for it.
+A provider's routing profile, its per-app list and their withdrawal apply at once, whatever the subscription's
+transport: the user consented to everything that provider sends over it when they added the subscription, the add
+flow warns about an `http` one, and removing the provider's own rules is part of that. There is no tap and nothing
+waits. A delivery replaces the group's rules, geo addresses, DNS and strategy together
+(`RuleRepository.replaceProviderGroup`), a `304` reads no profile, and a withdrawal empties the group
+(`clearProviderGroup`). A provider's group is named by the provider's own name: the delivered profile's `name` where
+it carries one (`rule_groups.name`), else the provider's name (`RuleGroupWithRules.label`); a name that clamps to
+nothing is no name, and the app never makes one up, a group made from a per-app list included.
 
 Each group of the user's own may carry resolvers and a domain strategy of its own (a link brings
 them); which group's answer a session uses is the order of the user's groups in
@@ -369,7 +348,7 @@ break device counting when a provider moves domains.
 - Plain-http subscriptions stay in the automatic refresh. A `routing` header on one can be injected on
   the path; the insecure mark warns about it, and the risk is accepted, bar the `direct` `ip` entries that name a whole
   address family on their own or together with space nobody routes to, which are left out on any transport; what else a
-  profile can send direct is not checked, and the guard there is the tap (B-0341), as the providers paragraph above says.
+  profile can send direct is not checked, as the providers paragraph above says.
 - An address a response names may reach the user's own network only when the subscription itself
   lives there. That covers every address a response names — the `autorouting` address, a profile's
   geo addresses, `fallback-url`, a profile's resolvers — and every redirect hop of a subscription
@@ -562,6 +541,9 @@ refresh added afterwards is not in the tunnel.
 - **A stored enum value the code no longer names is migrated, not read.** `EnumNameConverter` throws on a
   name it does not know, so removing a value of `EngineMode` takes a step that rewrites the stored one:
   schema 23 sets `app_settings.engine_mode = 'auto'` where it was `'awg'`, which `EngineMode` does not name.
+- Schema 31 drops `rule_groups.pending_profile` and `profile_sha256`: a group holding a profile parked by v25 to v30 gets it
+  written first, exactly as parked (the text is read in `app_database.dart`, not through `RuleGroupContent`), the rules of a
+  per-app list only when the parked text has `appRules`.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

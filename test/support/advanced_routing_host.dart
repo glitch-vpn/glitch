@@ -57,7 +57,6 @@ class RecordingRuleRepository extends RuleRepository {
 
   final reordered = <List<int>>[];
   final scoped = <(int, bool)>[];
-  final applied = <int>[];
   final added = <(int, RuleKind, String, RuleOutcome)>[];
   final updated = <(int, RuleOutcome?)>[];
   final deleted = <int>[];
@@ -77,14 +76,6 @@ class RecordingRuleRepository extends RuleRepository {
     bool everywhere,
   ) async {
     scoped.add((groupId, everywhere));
-    return const Ok(null);
-  }
-
-  @override
-  Future<Result<void, RepositoryFailure>> applyPendingProfile(
-    int groupId,
-  ) async {
-    applied.add(groupId);
     return const Ok(null);
   }
 
@@ -174,7 +165,6 @@ RoutingGroupView routingGroup({
   bool enabled = true,
   bool isDefault = false,
   bool everywhere = false,
-  String? pendingProfile,
   int droppedEntries = 0,
 }) {
   // A provider's group given no [providerName] is labelled by its provider; one
@@ -191,7 +181,6 @@ RoutingGroupView routingGroup({
       providerId: providerId,
       isDefault: isDefault,
       enabled: enabled,
-      pendingProfile: pendingProfile,
       name: isOwn || namedByProfile ? label : null,
     ),
     label: label,
@@ -200,8 +189,7 @@ RoutingGroupView routingGroup({
 }
 
 /// The default group, one of the user's own, a provider's on its own servers
-/// with entries left out, and a provider's on every server whose profile came
-/// over http and waits for the user.
+/// with entries left out, and a switched-off provider's on every server.
 RoutingState sampleRoutingState() => RoutingState(
   groups: [
     routingGroup(
@@ -273,7 +261,6 @@ RoutingState sampleRoutingState() => RoutingState(
       label: 'NotAVPN',
       enabled: false,
       everywhere: true,
-      pendingProfile: '{}',
       rules: const [],
     ),
   ],

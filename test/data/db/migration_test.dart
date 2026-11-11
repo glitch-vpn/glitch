@@ -13,12 +13,10 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
-import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
-import '../../support/results.dart';
 import 'schema/schema.dart';
 import 'schema/schema_v1.dart';
 import 'schema/schema_v2.dart';
@@ -48,6 +46,7 @@ import 'schema/schema_v26.dart';
 import 'schema/schema_v27.dart';
 import 'schema/schema_v28.dart';
 import 'schema/schema_v29.dart';
+import 'schema/schema_v30.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1490,7 +1489,7 @@ void main() {
       });
     });
 
-    test('parks an http provider\'s profile', () async {
+    test('leaves an http provider\'s group as it was', () async {
       final db = await upgraded(
         seedMore: (old) async {
           await old.customStatement(
@@ -1514,156 +1513,20 @@ void main() {
       final plain =
           await (db.select(db.ruleGroups)
             ..where((g) => g.id.equals(4))).getSingle();
-      expect(plain.name, isNull);
-      expect(plain.dnsServers, isNull);
-      expect(plain.droppedEntryCount, 0);
+      expect(plain.name, 'Provider');
+      expect(plain.dnsServers, '["1.1.1.1"]');
+      expect(plain.droppedEntryCount, 2);
       expect(plain.enabled, isFalse);
-      expect(plain.position, isNotNull);
-      expect(jsonDecode(plain.pendingProfile!), {
-        'name': 'Provider',
-        'geoipUrl': null,
-        'geositeUrl': null,
-        'domainStrategy': null,
-        'dnsServers': '["1.1.1.1"]',
-        'dnsDirectServers': null,
-        'droppedEntryCount': 2,
-        'rules': [
-          {'kind': 'domain', 'value': 'plain.example', 'outcome': 'direct'},
+      expect(
+        [
+          for (final rule
+              in await (db.select(db.rules)
+                    ..where((r) => r.groupId.equals(4))
+                    ..orderBy([(r) => OrderingTerm.asc(r.id)]))
+                  .get())
+            rule.value,
         ],
-        'appRules': [
-          {'kind': 'app', 'value': 'com.kept.app', 'outcome': 'direct'},
-        ],
-      });
-      expect(
-        await (db.select(db.rules)..where((r) => r.groupId.equals(4))).get(),
-        isEmpty,
-      );
-
-      final secure =
-          await (db.select(db.ruleGroups)
-            ..where((g) => g.id.equals(3))).getSingle();
-      expect(secure.pendingProfile, isNull);
-      expect(secure.name, 'Provider');
-      expect(secure.dnsServers, '["1.1.1.1"]');
-      expect(
-        (await (db.select(db.rules)..where((r) => r.groupId.equals(3))).get())
-            .single
-            .value,
-        'secure.example',
-      );
-    });
-
-    test(
-      'parks the rules in their own order, not the order of the rows',
-      () async {
-        final db = await upgraded(
-          seedMore: (old) async {
-            await old.customStatement(
-              'INSERT INTO subscriptions (provider_id, url) VALUES '
-              "(1, 'http://panel.example/sub')",
-            );
-            await old.customStatement(
-              "UPDATE rule_groups SET name = 'Provider' WHERE id = 4",
-            );
-            await old.customStatement(
-              'INSERT INTO rules (group_id, kind, value, outcome, sort_index) '
-              "VALUES (4, 'domain', 'second.example', 'direct', 5), "
-              "(4, 'domain', 'first.example', 'direct', 1)",
-            );
-          },
-        );
-
-        final parked =
-            await (db.select(db.ruleGroups)
-              ..where((g) => g.id.equals(4))).getSingle();
-        expect(
-          [
-            for (final rule
-                in (jsonDecode(parked.pendingProfile!) as Map)['rules'] as List)
-              (rule as Map)['value'],
-          ],
-          ['first.example', 'second.example'],
-        );
-      },
-    );
-
-    test('keeps a group\'s rules when parking it fails part way', () async {
-      final schema = await verifier.schemaAt(24);
-      final old = DatabaseAtV24(schema.newConnection());
-      await old.customStatement('INSERT INTO app_settings (id) VALUES (0)');
-      await old.customStatement(
-        "INSERT INTO providers (id, name, kind) VALUES (1, 'One', 'subscription')",
-      );
-      await old.customStatement(
-        "INSERT INTO rule_groups (id, provider_id, name) VALUES (1, 1, 'Provider')",
-      );
-      await old.customStatement(
-        'INSERT INTO subscriptions (provider_id, url) VALUES '
-        "(1, 'http://panel.example/sub')",
-      );
-      await old.customStatement(
-        'INSERT INTO rules (group_id, kind, value, outcome, from_app_list) '
-        "VALUES (1, 'domain', 'plain.example', 'direct', 0)",
-      );
-      // Only the update that parks clears the name.
-      await old.customStatement(
-        'CREATE TRIGGER refuse_parking BEFORE UPDATE ON rule_groups '
-        'WHEN OLD.name IS NOT NULL AND NEW.name IS NULL '
-        "BEGIN SELECT RAISE(ABORT, 'killed'); END",
-      );
-      await old.close();
-
-      final db = AppDatabase(schema.newConnection());
-      addTearDown(db.close);
-      await expectLater(
-        db.select(db.appSettings).get(),
-        throwsA(isA<DatabaseStepFailed>()),
-      );
-
-      final check = DatabaseAtV24(schema.newConnection());
-      addTearDown(check.close);
-      final left = await check.customSelect('SELECT value FROM rules').get();
-      expect(left.map((row) => row.read<String>('value')), ['plain.example']);
-    });
-
-    test('applies the profile it parked when the user taps', () async {
-      final db = await upgraded(
-        seedMore: (old) async {
-          await old.customStatement(
-            'INSERT INTO subscriptions (provider_id, url) VALUES '
-            "(1, 'http://panel.example/sub')",
-          );
-          await old.customStatement(
-            'UPDATE rule_groups SET name = ?, dns_servers = ?, '
-            "domain_strategy = 'AsIs', dropped_entry_count = 2 WHERE id = 4",
-            ['Provider', '["1.1.1.1"]'],
-          );
-          await old.customStatement(
-            'INSERT INTO rules (group_id, kind, value, outcome, from_app_list, '
-            'sort_index) VALUES '
-            "(4, 'domain', 'plain.example', 'direct', 0, 0), "
-            "(4, 'app', 'com.kept.app', 'direct', 1, 1000000)",
-          );
-        },
-      );
-      final repository = RuleRepository(db);
-
-      valueOf(await repository.applyPendingProfile(4));
-
-      final group =
-          await (db.select(db.ruleGroups)
-            ..where((g) => g.id.equals(4))).getSingle();
-      expect(group.pendingProfile, isNull);
-      expect(group.name, 'Provider');
-      expect(group.dnsServers, '["1.1.1.1"]');
-      expect(group.domainStrategy, 'AsIs');
-      expect(group.droppedEntryCount, 2);
-      expect(group.profileSha256, isNotNull);
-      final rules =
-          await (db.select(db.rules)..where((r) => r.groupId.equals(4))).get();
-      expect(
-        [for (final rule in rules) (rule.value, rule.fromAppList)],
-        [('plain.example', false), ('com.kept.app', true)],
+        ['plain.example', 'com.kept.app'],
       );
     });
 
@@ -1788,7 +1651,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 30);
+      await verifier.migrateAndValidate(db, 31);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
@@ -1814,7 +1677,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 30);
+      await verifier.migrateAndValidate(db, 31);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.updateRoute, UpdateRouteChoice.proxy);
@@ -1847,7 +1710,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 30);
+      await verifier.migrateAndValidate(db, 31);
 
       await expectLater(
         db.customStatement(
@@ -1863,7 +1726,7 @@ void main() {
       () async {
         final schema = await proxiedAtV29();
         final migrated = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(migrated, 30);
+        await verifier.migrateAndValidate(migrated, 31);
         await migrated.customStatement(
           'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
           [UpdateRouteChoice.server.name],
@@ -1872,7 +1735,7 @@ void main() {
 
         final reopened = AppDatabase(schema.newConnection());
         addTearDown(reopened.close);
-        await verifier.migrateAndValidate(reopened, 30);
+        await verifier.migrateAndValidate(reopened, 31);
 
         final settings =
             await reopened.select(reopened.appSettings).getSingle();
@@ -1882,6 +1745,190 @@ void main() {
       },
     );
   });
+
+  group('v31 applies the profiles an http subscription had parked', () {
+    Future<InitializedSchema> parkedAtV30() async {
+      final schema = await verifier.schemaAt(30);
+      final old = DatabaseAtV30(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO providers (id, name, kind) VALUES (1, ?, ?), (2, ?, ?)',
+        [
+          'Plain',
+          ProviderKind.subscription.name,
+          'Secure',
+          ProviderKind.subscription.name,
+        ],
+      );
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, provider_id, is_default, position, '
+        'name, dropped_entry_count, enabled, pending_profile, profile_sha256) '
+        "VALUES (1, NULL, 1, 0, NULL, 0, 1, NULL, NULL), "
+        "(2, 1, 0, 1, 'Applied', 0, 0, ?, 'digest'), "
+        "(3, 2, 0, 2, 'Secure', 0, 1, NULL, 'other')",
+        [
+          jsonEncode({
+            'name': 'Parked',
+            'geoipUrl': null,
+            'geositeUrl': 'https://geo.example/geosite.dat',
+            'domainStrategy': 'AsIs',
+            'dnsServers': '["1.1.1.1"]',
+            'dnsDirectServers': null,
+            'droppedEntryCount': 2,
+            'rules': [
+              {'kind': 'domain', 'value': 'first.example', 'outcome': 'direct'},
+              {'kind': 'domain', 'value': 'second.example', 'outcome': 'proxy'},
+            ],
+            'appRules': [
+              {'kind': 'app', 'value': 'com.parked.app', 'outcome': 'direct'},
+            ],
+          }),
+        ],
+      );
+      await old.customStatement(
+        'INSERT INTO rules (group_id, kind, value, outcome, sort_index, '
+        'from_app_list) VALUES '
+        "(2, 'domain', 'applied.example', 'proxy', 0, 0), "
+        "(2, 'app', 'com.applied.app', 'proxy', 1000000, 1), "
+        "(3, 'domain', 'secure.example', 'proxy', 0, 0)",
+      );
+      await old.close();
+      return schema;
+    }
+
+    Future<List<(String, bool)>> rulesOf(AppDatabase db, int groupId) async => [
+      for (final rule
+          in await (db.select(db.rules)
+                ..where((r) => r.groupId.equals(groupId))
+                ..orderBy([(r) => OrderingTerm.asc(r.sortIndex)]))
+              .get())
+        (rule.value, rule.fromAppList),
+    ];
+
+    test('writes the parked content exactly and drops the columns', () async {
+      final schema = await parkedAtV30();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 31);
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(2))).getSingle();
+      expect(group.name, 'Parked');
+      expect(group.geoipUrl, isNull);
+      expect(group.geositeUrl, 'https://geo.example/geosite.dat');
+      expect(group.domainStrategy, 'AsIs');
+      expect(group.dnsServers, '["1.1.1.1"]');
+      expect(group.dnsDirectServers, isNull);
+      expect(group.droppedEntryCount, 2);
+      expect(group.enabled, isFalse);
+      expect(group.position, 1);
+      expect(await rulesOf(db, 2), [
+        ('first.example', false),
+        ('second.example', false),
+        ('com.parked.app', true),
+      ]);
+    });
+
+    test('keeps the applied app list when the parked text has none', () async {
+      final schema = await parkedAtV30();
+      final old = DatabaseAtV30(schema.newConnection());
+      await old.customStatement(
+        'UPDATE rule_groups SET pending_profile = ? WHERE id = 2',
+        [
+          jsonEncode({
+            'name': 'Parked',
+            'geoipUrl': null,
+            'geositeUrl': null,
+            'domainStrategy': null,
+            'dnsServers': null,
+            'dnsDirectServers': null,
+            'droppedEntryCount': 0,
+            'rules': [
+              {'kind': 'domain', 'value': 'first.example', 'outcome': 'direct'},
+            ],
+          }),
+        ],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 31);
+
+      expect(await rulesOf(db, 2), [
+        ('first.example', false),
+        ('com.applied.app', true),
+      ]);
+    });
+
+    test('removes the applied app list when the parked one is empty', () async {
+      final schema = await parkedAtV30();
+      final old = DatabaseAtV30(schema.newConnection());
+      await old.customStatement(
+        'UPDATE rule_groups SET pending_profile = ? WHERE id = 2',
+        [
+          jsonEncode({
+            'name': null,
+            'geoipUrl': null,
+            'geositeUrl': null,
+            'domainStrategy': null,
+            'dnsServers': null,
+            'dnsDirectServers': null,
+            'droppedEntryCount': 0,
+            'rules': [],
+            'appRules': [],
+          }),
+        ],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 31);
+
+      expect(await rulesOf(db, 2), isEmpty);
+    });
+
+    test('leaves a group with nothing parked as it was', () async {
+      final schema = await parkedAtV30();
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 31);
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(3))).getSingle();
+      expect(group.name, 'Secure');
+      expect(await rulesOf(db, 3), [('secure.example', false)]);
+    });
+
+    test(
+      'drops text that is not a parked profile and keeps the group',
+      () async {
+        final schema = await parkedAtV30();
+        final old = DatabaseAtV30(schema.newConnection());
+        await old.customStatement(
+          "UPDATE rule_groups SET pending_profile = '{\"rules\": 1}' "
+          'WHERE id = 2',
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, 31);
+
+        final group =
+            await (db.select(db.ruleGroups)
+              ..where((g) => g.id.equals(2))).getSingle();
+        expect(group.name, 'Applied');
+        expect(await rulesOf(db, 2), [
+          ('applied.example', false),
+          ('com.applied.app', true),
+        ]);
+      },
+    );
+  });
+
   test('a step that sqlite refuses reports which step it was', () async {
     final schema = await verifier.schemaAt(8);
     final old = DatabaseAtV8(schema.newConnection());

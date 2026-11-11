@@ -1546,15 +1546,6 @@ void main() {
           domainStrategy: 'IPIfNonMatch',
         ),
       );
-      await repository.parkProviderProfile(
-        providerId,
-        const RuleGroupContent(
-          rules: [],
-          name: 'Parked',
-          domainStrategy: 'AsIs',
-        ),
-      );
-      await repository.applyPendingProfile(group);
       await repository.clearProviderGroup(providerId);
 
       expect((await row(group)).appliesToAllServers, isTrue);
@@ -1672,7 +1663,7 @@ void main() {
     });
   });
 
-  group('a provider profile that waits', () {
+  group("a provider's profile", () {
     const profile = RuleGroupContent(
       name: 'Remote rules',
       domainStrategy: 'IPIfNonMatch',
@@ -1681,7 +1672,7 @@ void main() {
       rules: [
         RuleSpec(
           kind: RuleKind.domain,
-          value: 'waits.example.com',
+          value: 'applies.example.com',
           outcome: RuleOutcome.direct,
         ),
       ],
@@ -1691,150 +1682,100 @@ void main() {
         (db.select(db.ruleGroups)
           ..where((g) => g.providerId.equals(providerId))).getSingle();
 
-    Future<void> park(int providerId) async =>
-        valueOf(await repository.parkProviderProfile(providerId, profile));
+    test('applies at once and is labelled by its own name', () async {
+      final providerId = await insertProvider('Remote');
 
-    Future<void> tap(int providerId) async => valueOf(
-      await repository.applyPendingProfile((await groupOf(providerId)).id),
-    );
-
-    test('is parked without touching what is applied', () async {
-      final providerId = await insertProvider();
-      await provisionGroup(providerId, const [
-        RuleSpec(
-          kind: RuleKind.domain,
-          value: 'applied.example.com',
-          outcome: RuleOutcome.proxy,
-        ),
-      ]);
-
-      await park(providerId);
+      valueOf(await repository.replaceProviderGroup(providerId, profile));
 
       final group = await groupOf(providerId);
-      expect(group.pendingProfile, profile.toCanonicalJson());
       expect(group.name, 'Remote rules');
-      expect(group.dnsServers, isNull);
-      expect((await db.select(db.rules).get()).map((r) => r.value), [
-        'applied.example.com',
-      ]);
+      expect(group.droppedEntryCount, 2);
+      final loaded = (await repository.loadGroups()).last;
+      expect(loaded.label, 'Remote rules');
+      expect(loaded.rules.map((r) => r.value), ['applies.example.com']);
     });
 
     test(
-      'creates the group at the end of the list when there is none',
+      'carrying no name leaves the group labelled by its provider',
       () async {
-        final providerId = await insertProvider();
+        final providerId = await insertProvider('Remote');
 
-        await park(providerId);
+        valueOf(
+          await repository.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(rules: [], domainStrategy: 'AsIs'),
+          ),
+        );
 
-        final last = (await repository.loadGroups()).last;
-        expect(last.group.providerId, providerId);
-        expect(last.rules, isEmpty);
-        expect(last.group.enabled, isTrue);
+        expect((await groupOf(providerId)).name, isNull);
+        expect((await repository.loadGroups()).last.label, 'Remote');
       },
     );
 
-    test('applies exactly what was parked and records its digest', () async {
+    test(
+      'a name that is nothing but invisible characters is no name',
+      () async {
+        final providerId = await insertProvider('Remote');
+
+        valueOf(
+          await repository.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(
+              rules: [],
+              name: '​‍',
+              domainStrategy: 'AsIs',
+            ),
+          ),
+        );
+
+        expect((await groupOf(providerId)).name, isNull);
+        expect((await repository.loadGroups()).last.label, 'Remote');
+      },
+    );
+
+    test(
+      'a group made from a per-app list is labelled by its provider',
+      () async {
+        final providerId = await insertProvider('Remote');
+
+        valueOf(
+          await repository.replaceProviderAppList(providerId, const [
+            'a.b',
+          ], outcome: RuleOutcome.direct),
+        );
+
+        expect((await groupOf(providerId)).name, isNull);
+        expect((await repository.loadGroups()).last.label, 'Remote');
+      },
+    );
+
+    test('is taken back at once, with the rules and the name', () async {
       final providerId = await insertProvider();
-      await park(providerId);
-
-      await tap(providerId);
-
-      final applied = await groupOf(providerId);
-      expect(applied.pendingProfile, isNull);
-      expect(applied.profileSha256, profile.digest);
-      expect(applied.name, 'Remote rules');
-      expect(applied.domainStrategy, 'IPIfNonMatch');
-      expect(applied.dnsServers, '["https://dns.example/q"]');
-      expect(applied.droppedEntryCount, 2);
-      expect((await db.select(db.rules).get()).map((r) => r.value), [
-        'waits.example.com',
-      ]);
-    });
-
-    test('keeps the rules an app list made when it is applied', () async {
-      final providerId = await insertProvider();
-      await repository.replaceProviderAppList(providerId, const [
-        'a.b',
-      ], outcome: RuleOutcome.direct);
-      await park(providerId);
-
-      await tap(providerId);
-
-      expect(
-        (await db.select(db.rules).get()).map((r) => r.value),
-        containsAll(['a.b', 'waits.example.com']),
-      );
-    });
-
-    test('a group with nothing parked refuses the tap', () async {
-      final group = await provisionGroup(await insertProvider(), const []);
-
-      expect(
-        failureOf(await repository.applyPendingProfile(group)),
-        isA<RuleGroupMissing>(),
-      );
-    });
-
-    test('is counted among the entries left out while it waits', () async {
-      final providerId = await insertProvider();
-      await repository.replaceProviderGroup(
-        providerId,
-        const RuleGroupContent(
-          rules: [],
-          name: 'x',
-          domainStrategy: 'AsIs',
-          droppedEntryCount: 5,
-        ),
-      );
-      expect((await repository.loadGroups()).last.leftOutEntries, 5);
-
-      await park(providerId);
-      expect((await repository.loadGroups()).last.leftOutEntries, 2);
-
-      await tap(providerId);
-      expect((await repository.loadGroups()).last.leftOutEntries, 2);
-    });
-
-    test('an https delivery supersedes it and records its digest', () async {
-      final providerId = await insertProvider();
-      await park(providerId);
-
-      await repository.replaceProviderGroup(providerId, profile);
-
-      final group = await groupOf(providerId);
-      expect(group.pendingProfile, isNull);
-      expect(group.profileSha256, profile.digest);
-    });
-
-    test("taking the provider's rules back drops what waits", () async {
-      final providerId = await insertProvider();
-      await park(providerId);
-      await tap(providerId);
-      await park(providerId);
+      valueOf(await repository.replaceProviderGroup(providerId, profile));
 
       valueOf(await repository.clearProviderGroup(providerId));
 
       final group = await groupOf(providerId);
-      expect(group.pendingProfile, isNull);
-      expect(group.profileSha256, isNull);
+      expect(group.name, isNull);
+      expect(group.domainStrategy, isNull);
+      expect(await db.select(db.rules).get(), isEmpty);
     });
 
-    test('a group switched off takes no parked profile', () async {
+    test('a group switched off takes no delivery', () async {
       final providerId = await insertProvider();
       final group = await provisionGroup(providerId, const []);
       await repository.setGroupEnabled(group, false);
 
       expect(
-        valueOf(await repository.parkProviderProfile(providerId, profile)),
+        valueOf(await repository.replaceProviderGroup(providerId, profile)),
         ProviderGroupReplacement.refusedSwitchedOff,
       );
-      expect((await groupOf(providerId)).pendingProfile, isNull);
     });
 
-    test('a rule the app refuses is not parked', () async {
+    test('a rule the app refuses is not written', () async {
       final providerId = await insertProvider();
 
-      final result = await repository.parkProviderProfile(
+      final result = await repository.replaceProviderGroup(
         providerId,
         const RuleGroupContent(
           rules: [
@@ -1848,135 +1789,6 @@ void main() {
       );
 
       expect(failureOf(result), isA<RuleEntryInvalid>());
-    });
-
-    group('with an app list', () {
-      Future<List<String>> appRules(int providerId) async => [
-        for (final rule
-            in await (db.select(db.rules)
-              ..where((r) => r.fromAppList.equals(true))).get())
-          rule.value,
-      ];
-
-      Future<void> parkApps(int providerId, List<String> apps) async => valueOf(
-        await repository.parkProviderAppList(
-          providerId,
-          apps,
-          outcome: RuleOutcome.direct,
-        ),
-      );
-
-      test('parks the list and leaves the applied one in force', () async {
-        final providerId = await insertProvider();
-        await repository.replaceProviderAppList(providerId, const [
-          'applied.app',
-        ], outcome: RuleOutcome.direct);
-
-        await parkApps(providerId, const ['waits.app']);
-
-        expect(await appRules(providerId), ['applied.app']);
-        expect((await groupOf(providerId)).pendingProfile, isNotNull);
-      });
-
-      test('applies the parked list with the tap', () async {
-        final providerId = await insertProvider();
-        await repository.replaceProviderAppList(providerId, const [
-          'applied.app',
-        ], outcome: RuleOutcome.direct);
-        await park(providerId);
-        await parkApps(providerId, const ['waits.app', 'also.app']);
-
-        await tap(providerId);
-
-        expect(await appRules(providerId), ['waits.app', 'also.app']);
-        expect(
-          (await db.select(db.rules).get())
-              .where((r) => !r.fromAppList)
-              .map((r) => r.value),
-          ['waits.example.com'],
-        );
-      });
-
-      test('is kept when a profile is parked after it', () async {
-        final providerId = await insertProvider();
-        await parkApps(providerId, const ['waits.app']);
-
-        await park(providerId);
-        await tap(providerId);
-
-        expect(await appRules(providerId), ['waits.app']);
-      });
-
-      test('is kept by the profile it was parked beside', () async {
-        final providerId = await insertProvider();
-        await park(providerId);
-        await parkApps(providerId, const ['waits.app']);
-
-        await park(providerId);
-        await tap(providerId);
-
-        expect(await appRules(providerId), ['waits.app']);
-      });
-
-      test('removes the applied list when an empty one is parked', () async {
-        final providerId = await insertProvider();
-        await repository.replaceProviderAppList(providerId, const [
-          'applied.app',
-        ], outcome: RuleOutcome.direct);
-
-        await parkApps(providerId, const []);
-        expect(await appRules(providerId), ['applied.app']);
-
-        await tap(providerId);
-        expect(await appRules(providerId), isEmpty);
-      });
-
-      test('parks nothing when the applied list is the same', () async {
-        final providerId = await insertProvider();
-        await repository.replaceProviderAppList(providerId, const [
-          'applied.app',
-        ], outcome: RuleOutcome.direct);
-
-        await parkApps(providerId, const ['applied.app']);
-
-        expect((await groupOf(providerId)).pendingProfile, isNull);
-      });
-
-      test('a group switched off takes no parked list', () async {
-        final providerId = await insertProvider();
-        final group = await provisionGroup(providerId, const []);
-        await repository.setGroupEnabled(group, false);
-
-        expect(
-          valueOf(
-            await repository.parkProviderAppList(providerId, const [
-              'waits.app',
-            ], outcome: RuleOutcome.direct),
-          ),
-          ProviderGroupReplacement.refusedSwitchedOff,
-        );
-        expect((await groupOf(providerId)).pendingProfile, isNull);
-      });
-
-      test('does not change the digest of the profile beside it', () async {
-        final providerId = await insertProvider();
-        await park(providerId);
-        await parkApps(providerId, const ['waits.app']);
-
-        await tap(providerId);
-
-        expect((await groupOf(providerId)).profileSha256, profile.digest);
-      });
-    });
-
-    test('is the content its canonical text reads back as', () {
-      final read =
-          RuleGroupContent.fromCanonicalJson(profile.toCanonicalJson())!;
-
-      expect(read.toCanonicalJson(), profile.toCanonicalJson());
-      expect(read.digest, profile.digest);
-      expect(RuleGroupContent.fromCanonicalJson('nope'), isNull);
-      expect(RuleGroupContent.fromCanonicalJson('{"rules": 1}'), isNull);
     });
   });
 }

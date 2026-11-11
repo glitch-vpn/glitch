@@ -55,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 30;
+  static const latestSchemaVersion = 31;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -380,8 +380,6 @@ class AppDatabase extends _$AppDatabase {
         await _step('upgrade-to-25', () async {
           await _addColumnOnce(m, ruleGroups, ruleGroups.appliesToAllServers);
           await _addColumnOnce(m, ruleGroups, ruleGroups.position);
-          await _addColumnOnce(m, ruleGroups, ruleGroups.pendingProfile);
-          await _addColumnOnce(m, ruleGroups, ruleGroups.profileSha256);
           await _addColumnOnce(m, appSettings, appSettings.standardDns);
 
           // A copy runs only while the first column below to be dropped among
@@ -455,10 +453,17 @@ class AppDatabase extends _$AppDatabase {
         // tables as the latest schema has them, so it runs after the last step.
         await _step('record-geo-tag-checks', () => recordGeoTagChecks(this));
       }
-      if (from < 25) {
-        // Reads `rule_groups` as the latest schema has it, so it runs after
-        // the last step.
-        await _step('park-http-profiles', _parkHttpProfiles);
+      // A database between v25 and v30 holds profiles parked for a tap that no
+      // longer exists. They are applied as parked, then the columns go.
+      if (from < 31) {
+        await _step('upgrade-to-31', () async {
+          final groupsAtV30 = Schema30(database: this).ruleGroups;
+          if (await _hasColumn('rule_groups', 'pending_profile')) {
+            await _applyParkedProfiles();
+          }
+          await _dropColumnOnce(m, groupsAtV30, groupsAtV30.pendingProfile);
+          await _dropColumnOnce(m, groupsAtV30, groupsAtV30.profileSha256);
+        });
       }
     },
     beforeOpen:
@@ -529,81 +534,145 @@ class AppDatabase extends _$AppDatabase {
     return const [];
   }
 
-  /// A profile that arrived over http waits for the user's tap, so what an http
-  /// subscription's group applied is parked and cleared, the rules its
-  /// provider's per-app list made among them: the group keeps its switch and
-  /// its position. The format of the parked text is `docs/map/data.md`,
-  /// *Parked profile*; it is written out here, not read from the content class,
-  /// so a later change to that class cannot change what this step wrote.
-  Future<void> _parkHttpProfiles() async {
-    final joined =
-        await (select(ruleGroups).join([
-          innerJoin(
-            subscriptions,
-            subscriptions.providerId.equalsExp(ruleGroups.providerId),
-          ),
-        ])..where(subscriptions.url.like('http://%'))).get();
+  /// Writes each profile a v25 to v30 database parked into its group, as the
+  /// repository writes a delivered one: the group's own columns and its profile
+  /// rules are replaced by the parked content, and the rules of a per-app list
+  /// only when the parked text carries one. The text is `{name, geoipUrl,
+  /// geositeUrl, domainStrategy, dnsServers, dnsDirectServers,
+  /// droppedEntryCount, rules, appRules?}`, each rule `{kind, value, outcome}`.
+  /// It is read here, not through a content class, so a later change to that
+  /// class cannot change what this step reads. Text that is not that object is
+  /// dropped with the column.
+  Future<void> _applyParkedProfiles() async {
+    final parkedRows =
+        await customSelect(
+          'SELECT id, pending_profile FROM rule_groups '
+          'WHERE pending_profile IS NOT NULL',
+        ).get();
 
-    for (final row in joined) {
-      final group = row.readTable(ruleGroups);
-      Future<List<RoutingRule>> appliedRules({required bool fromAppList}) =>
-          (select(rules)
-                ..where(
-                  (r) =>
-                      r.groupId.equals(group.id) &
-                      r.fromAppList.equals(fromAppList),
-                )
-                ..orderBy([
-                  (r) => OrderingTerm.asc(r.sortIndex),
-                  (r) => OrderingTerm.asc(r.id),
-                ]))
-              .get();
-      Map<String, String> ruleJson(RoutingRule rule) => {
-        'kind': rule.kind.name,
-        'value': rule.value,
-        'outcome': rule.outcome.name,
-      };
+    for (final row in parkedRows) {
+      final groupId = row.read<int>('id');
+      final parked = _parkedProfile(row.read<String>('pending_profile'));
+      if (parked == null) continue;
 
-      final applied = await appliedRules(fromAppList: false);
-      final appList = await appliedRules(fromAppList: true);
-      final carriesProfile =
-          applied.isNotEmpty ||
-          appList.isNotEmpty ||
-          group.domainStrategy != null ||
-          group.dnsServers != null ||
-          group.dnsDirectServers != null;
-      if (!carriesProfile) continue;
-
-      final parked = jsonEncode({
-        'name': group.name,
-        'geoipUrl': group.geoipUrl,
-        'geositeUrl': group.geositeUrl,
-        'domainStrategy': group.domainStrategy,
-        'dnsServers': group.dnsServers,
-        'dnsDirectServers': group.dnsDirectServers,
-        'droppedEntryCount': group.droppedEntryCount,
-        'rules': [for (final rule in applied) ruleJson(rule)],
-        if (appList.isNotEmpty)
-          'appRules': [for (final rule in appList) ruleJson(rule)],
-      });
-      // `onUpgrade` is not one transaction, and a run killed between the two
-      // writes would lose the group's rules with nothing parked.
       await transaction(() async {
-        await (delete(rules)..where((r) => r.groupId.equals(group.id))).go();
-        await (update(ruleGroups)..where((g) => g.id.equals(group.id))).write(
-          RuleGroupsCompanion(
-            pendingProfile: Value(parked),
-            name: const Value(null),
-            geoipUrl: const Value(null),
-            geositeUrl: const Value(null),
-            domainStrategy: const Value(null),
-            dnsServers: const Value(null),
-            dnsDirectServers: const Value(null),
-            droppedEntryCount: const Value(0),
-          ),
+        await customStatement(
+          'UPDATE rule_groups SET name = ?, geoip_url = ?, geosite_url = ?, '
+          'domain_strategy = ?, dns_servers = ?, dns_direct_servers = ?, '
+          'dropped_entry_count = ? WHERE id = ?',
+          [
+            parked.name,
+            parked.geoipUrl,
+            parked.geositeUrl,
+            parked.domainStrategy,
+            parked.dnsServers,
+            parked.dnsDirectServers,
+            parked.droppedEntryCount,
+            groupId,
+          ],
         );
+        await customStatement(
+          'DELETE FROM rules WHERE group_id = ? AND from_app_list = 0',
+          [groupId],
+        );
+        await _insertParkedRules(groupId, parked.rules, 0, fromAppList: false);
+        if (parked.appRules case final listed?) {
+          await customStatement(
+            'DELETE FROM rules WHERE group_id = ? AND from_app_list = 1',
+            [groupId],
+          );
+          await _insertParkedRules(
+            groupId,
+            listed,
+            _appListSortOffset,
+            fromAppList: true,
+          );
+        }
       });
     }
+    await recordGeoTagChecks(this);
+  }
+
+  Future<void> _insertParkedRules(
+    int groupId,
+    List<Map<String, String>> listed,
+    int firstSortIndex, {
+    required bool fromAppList,
+  }) async {
+    for (final (index, rule) in listed.indexed) {
+      await customStatement(
+        'INSERT INTO rules (group_id, kind, value, outcome, sort_index, '
+        'from_app_list) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          groupId,
+          rule['kind'],
+          rule['value'],
+          rule['outcome'],
+          firstSortIndex + index,
+          fromAppList ? 1 : 0,
+        ],
+      );
+    }
+  }
+
+  _ParkedProfile? _parkedProfile(String text) {
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic>) return null;
+      final count = decoded['droppedEntryCount'];
+      final profileRules = _parkedRules(decoded['rules']);
+      if (count is! int || profileRules == null) return null;
+      final listedApps = decoded['appRules'];
+      final appRules = listedApps == null ? null : _parkedRules(listedApps);
+      if (listedApps != null && appRules == null) return null;
+
+      String? optional(String key) {
+        final value = decoded[key];
+        if (value != null && value is! String) throw const FormatException();
+        return value as String?;
+      }
+
+      return _ParkedProfile(
+        name: optional('name'),
+        geoipUrl: optional('geoipUrl'),
+        geositeUrl: optional('geositeUrl'),
+        domainStrategy: optional('domainStrategy'),
+        dnsServers: optional('dnsServers'),
+        dnsDirectServers: optional('dnsDirectServers'),
+        droppedEntryCount: count,
+        rules: profileRules,
+        appRules: appRules,
+      );
+    } on FormatException {
+      return null;
+    }
+  }
+
+  List<Map<String, String>>? _parkedRules(Object? listed) {
+    if (listed is! List) return null;
+    final kinds = {for (final kind in RuleKind.values) kind.name};
+    final outcomes = {
+      for (final outcome in RuleOutcome.values)
+        if (outcome != RuleOutcome.route) outcome.name,
+    };
+    final parsed = <Map<String, String>>[];
+    for (final entry in listed) {
+      if (entry is! Map<String, dynamic>) return null;
+      final kind = entry['kind'];
+      final outcome = entry['outcome'];
+      final value = entry['value'];
+      if (!kinds.contains(kind) ||
+          !outcomes.contains(outcome) ||
+          value is! String) {
+        return null;
+      }
+      parsed.add({
+        'kind': kind as String,
+        'value': value,
+        'outcome': outcome as String,
+      });
+    }
+    return parsed;
   }
 
   Future<bool> _hasColumn(String table, String column) async {
@@ -690,4 +759,33 @@ void requireCipher(Database database) {
   final rows = database.select('PRAGMA cipher').rows;
   final scheme = rows.isEmpty || rows.first.isEmpty ? null : rows.first.first;
   if (scheme is! String || scheme.isEmpty) throw const DatabaseCipherMissing();
+}
+
+/// Where the rules made from a provider's per-app list start in a group's
+/// order: `RuleRepository` holds the same number (`_appListSortOffset`), and
+/// the step that applies a parked profile writes the list where it was.
+const _appListSortOffset = 1000000;
+
+class _ParkedProfile {
+  const _ParkedProfile({
+    required this.name,
+    required this.geoipUrl,
+    required this.geositeUrl,
+    required this.domainStrategy,
+    required this.dnsServers,
+    required this.dnsDirectServers,
+    required this.droppedEntryCount,
+    required this.rules,
+    required this.appRules,
+  });
+
+  final String? name;
+  final String? geoipUrl;
+  final String? geositeUrl;
+  final String? domainStrategy;
+  final String? dnsServers;
+  final String? dnsDirectServers;
+  final int droppedEntryCount;
+  final List<Map<String, String>> rules;
+  final List<Map<String, String>>? appRules;
 }

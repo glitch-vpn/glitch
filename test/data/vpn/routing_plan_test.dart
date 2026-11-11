@@ -166,32 +166,6 @@ void main() {
       );
     });
 
-    test('a parked profile is not in force', () {
-      final parked = ruleGroupWithRules(
-        id: 5,
-        provider: true,
-        providerId: _glitch,
-        dnsServers: _json(['https://applied.example/dns']),
-        pendingProfile: '{"dnsServers":["https://parked.example/dns"]}',
-        rules: [
-          routingRule(1, RuleKind.domain, 'applied.example', RuleOutcome.proxy),
-        ],
-      );
-      final plan = _plan([parked], scope: const ProviderServers(_glitch));
-
-      expect(plan.dns.servers, ['https://applied.example/dns']);
-      expect(
-        [
-          for (final planned in plan.rules[RuleOutcome.proxy]!)
-            planned.rule.value,
-        ],
-        ['applied.example'],
-      );
-      expect(_tiers(plan, const ProviderServers(_glitch)).single.proxy, [
-        'domain:applied.example',
-      ]);
-    });
-
     test('groups are read by position, not by the order they arrive in', () {
       expect(
         _ids(

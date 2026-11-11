@@ -359,8 +359,7 @@ are in force is decided once, by `groupsInForce` in `lib/data/vpn/routing_plan.d
 
 Each group in force is a tier of its own, in order. The group read first wins for a block too: a
 provider's `direct` above a user's `block` on the same address beats it. Blocks are not lifted above
-the order; the user orders the groups. A profile that arrived over http and waits for the user's tap
-(`pending_profile`) is not read: what was applied before stays in force.
+the order; the user orders the groups.
 
 `planRouting` turns the groups in force and the settings into one `RoutingPlan` — the groups, the DNS
 with the group each field came from, the rules that decide per outcome with the group each came from,

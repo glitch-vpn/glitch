@@ -1592,10 +1592,7 @@ void main() {
             'etag': '"v2"',
           },
         );
-        expect(await listedApps(id), {
-          ('com.first.app', RuleOutcome.direct),
-          ('com.second.app', RuleOutcome.direct),
-        });
+        expect(await listedApps(id), isEmpty);
         expect((await harness.rowOf(id)).etag, '"v1"');
 
         await harness.rules.setGroupEnabled(

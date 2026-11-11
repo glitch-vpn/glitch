@@ -154,3 +154,11 @@ Design: none for this half. Copy: none.
 Flows: from `dart run tool/areas.dart --files <changed>`; a live walk on the phone on both engines by the coordinator.
 Done when: each step's tests pass (`flutter test test/data test/conformance`), `flutter analyze` clean, the migration validated to 25, docs/map updated, a security review with the measurements above.
 Base: oss at 66bfe71c
+
+## Decision, 2026-11-11
+
+The person decided that a provider's routing profile, per-app list and their withdrawal apply at once,
+whatever the subscription's transport. The user consented when they added the subscription (the add flow
+already warns about an http one), so everything that provider sends over it later comes with that consent,
+removing its own rules included. There is no tap: `pending_profile` and `profile_sha256` are gone in schema
+v31, which applies a profile parked in v25 to v30 exactly as parked.

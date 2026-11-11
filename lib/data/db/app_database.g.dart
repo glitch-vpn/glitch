@@ -4825,28 +4825,6 @@ class $RuleGroupsTable extends RuleGroups
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _pendingProfileMeta = const VerificationMeta(
-    'pendingProfile',
-  );
-  @override
-  late final GeneratedColumn<String> pendingProfile = GeneratedColumn<String>(
-    'pending_profile',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _profileSha256Meta = const VerificationMeta(
-    'profileSha256',
-  );
-  @override
-  late final GeneratedColumn<String> profileSha256 = GeneratedColumn<String>(
-    'profile_sha256',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4863,8 +4841,6 @@ class $RuleGroupsTable extends RuleGroups
     droppedEntryCount,
     appliesToAllServers,
     position,
-    pendingProfile,
-    profileSha256,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4971,24 +4947,6 @@ class $RuleGroupsTable extends RuleGroups
         position.isAcceptableOrUnknown(data['position']!, _positionMeta),
       );
     }
-    if (data.containsKey('pending_profile')) {
-      context.handle(
-        _pendingProfileMeta,
-        pendingProfile.isAcceptableOrUnknown(
-          data['pending_profile']!,
-          _pendingProfileMeta,
-        ),
-      );
-    }
-    if (data.containsKey('profile_sha256')) {
-      context.handle(
-        _profileSha256Meta,
-        profileSha256.isAcceptableOrUnknown(
-          data['profile_sha256']!,
-          _profileSha256Meta,
-        ),
-      );
-    }
     return context;
   }
 
@@ -5060,14 +5018,6 @@ class $RuleGroupsTable extends RuleGroups
             DriftSqlType.int,
             data['${effectivePrefix}position'],
           )!,
-      pendingProfile: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}pending_profile'],
-      ),
-      profileSha256: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}profile_sha256'],
-      ),
     );
   }
 
@@ -5107,15 +5057,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
 
   /// The place in the one ordered list of groups; the lower is read first.
   final int position;
-
-  /// The JSON of a profile, and of a per-app list, delivered over http, which
-  /// waits for the user to apply it; what is applied stays in force meanwhile,
-  /// except for a group the v25 migration parked, whose own columns and rules it
-  /// cleared. The format is `docs/map/data.md`, *Parked profile*.
-  final String? pendingProfile;
-
-  /// The digest of the last profile applied over https or by the user's tap.
-  final String? profileSha256;
   const RuleGroup({
     required this.id,
     this.providerId,
@@ -5131,8 +5072,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     required this.droppedEntryCount,
     required this.appliesToAllServers,
     required this.position,
-    this.pendingProfile,
-    this.profileSha256,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5167,12 +5106,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     map['dropped_entry_count'] = Variable<int>(droppedEntryCount);
     map['applies_to_all_servers'] = Variable<bool>(appliesToAllServers);
     map['position'] = Variable<int>(position);
-    if (!nullToAbsent || pendingProfile != null) {
-      map['pending_profile'] = Variable<String>(pendingProfile);
-    }
-    if (!nullToAbsent || profileSha256 != null) {
-      map['profile_sha256'] = Variable<String>(profileSha256);
-    }
     return map;
   }
 
@@ -5213,14 +5146,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       droppedEntryCount: Value(droppedEntryCount),
       appliesToAllServers: Value(appliesToAllServers),
       position: Value(position),
-      pendingProfile:
-          pendingProfile == null && nullToAbsent
-              ? const Value.absent()
-              : Value(pendingProfile),
-      profileSha256:
-          profileSha256 == null && nullToAbsent
-              ? const Value.absent()
-              : Value(profileSha256),
     );
   }
 
@@ -5246,8 +5171,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
         json['appliesToAllServers'],
       ),
       position: serializer.fromJson<int>(json['position']),
-      pendingProfile: serializer.fromJson<String?>(json['pendingProfile']),
-      profileSha256: serializer.fromJson<String?>(json['profileSha256']),
     );
   }
   @override
@@ -5268,8 +5191,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       'droppedEntryCount': serializer.toJson<int>(droppedEntryCount),
       'appliesToAllServers': serializer.toJson<bool>(appliesToAllServers),
       'position': serializer.toJson<int>(position),
-      'pendingProfile': serializer.toJson<String?>(pendingProfile),
-      'profileSha256': serializer.toJson<String?>(profileSha256),
     };
   }
 
@@ -5288,8 +5209,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     int? droppedEntryCount,
     bool? appliesToAllServers,
     int? position,
-    Value<String?> pendingProfile = const Value.absent(),
-    Value<String?> profileSha256 = const Value.absent(),
   }) => RuleGroup(
     id: id ?? this.id,
     providerId: providerId.present ? providerId.value : this.providerId,
@@ -5309,10 +5228,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
     appliesToAllServers: appliesToAllServers ?? this.appliesToAllServers,
     position: position ?? this.position,
-    pendingProfile:
-        pendingProfile.present ? pendingProfile.value : this.pendingProfile,
-    profileSha256:
-        profileSha256.present ? profileSha256.value : this.profileSha256,
   );
   RuleGroup copyWithCompanion(RuleGroupsCompanion data) {
     return RuleGroup(
@@ -5345,14 +5260,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
               ? data.appliesToAllServers.value
               : this.appliesToAllServers,
       position: data.position.present ? data.position.value : this.position,
-      pendingProfile:
-          data.pendingProfile.present
-              ? data.pendingProfile.value
-              : this.pendingProfile,
-      profileSha256:
-          data.profileSha256.present
-              ? data.profileSha256.value
-              : this.profileSha256,
     );
   }
 
@@ -5372,9 +5279,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           ..write('dnsHosts: $dnsHosts, ')
           ..write('droppedEntryCount: $droppedEntryCount, ')
           ..write('appliesToAllServers: $appliesToAllServers, ')
-          ..write('position: $position, ')
-          ..write('pendingProfile: $pendingProfile, ')
-          ..write('profileSha256: $profileSha256')
+          ..write('position: $position')
           ..write(')'))
         .toString();
   }
@@ -5395,8 +5300,6 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     droppedEntryCount,
     appliesToAllServers,
     position,
-    pendingProfile,
-    profileSha256,
   );
   @override
   bool operator ==(Object other) =>
@@ -5415,9 +5318,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           other.dnsHosts == this.dnsHosts &&
           other.droppedEntryCount == this.droppedEntryCount &&
           other.appliesToAllServers == this.appliesToAllServers &&
-          other.position == this.position &&
-          other.pendingProfile == this.pendingProfile &&
-          other.profileSha256 == this.profileSha256);
+          other.position == this.position);
 }
 
 class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
@@ -5435,8 +5336,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
   final Value<int> droppedEntryCount;
   final Value<bool> appliesToAllServers;
   final Value<int> position;
-  final Value<String?> pendingProfile;
-  final Value<String?> profileSha256;
   const RuleGroupsCompanion({
     this.id = const Value.absent(),
     this.providerId = const Value.absent(),
@@ -5452,8 +5351,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.droppedEntryCount = const Value.absent(),
     this.appliesToAllServers = const Value.absent(),
     this.position = const Value.absent(),
-    this.pendingProfile = const Value.absent(),
-    this.profileSha256 = const Value.absent(),
   });
   RuleGroupsCompanion.insert({
     this.id = const Value.absent(),
@@ -5470,8 +5367,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.droppedEntryCount = const Value.absent(),
     this.appliesToAllServers = const Value.absent(),
     this.position = const Value.absent(),
-    this.pendingProfile = const Value.absent(),
-    this.profileSha256 = const Value.absent(),
   });
   static Insertable<RuleGroup> custom({
     Expression<int>? id,
@@ -5488,8 +5383,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Expression<int>? droppedEntryCount,
     Expression<bool>? appliesToAllServers,
     Expression<int>? position,
-    Expression<String>? pendingProfile,
-    Expression<String>? profileSha256,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5507,8 +5400,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       if (appliesToAllServers != null)
         'applies_to_all_servers': appliesToAllServers,
       if (position != null) 'position': position,
-      if (pendingProfile != null) 'pending_profile': pendingProfile,
-      if (profileSha256 != null) 'profile_sha256': profileSha256,
     });
   }
 
@@ -5527,8 +5418,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Value<int>? droppedEntryCount,
     Value<bool>? appliesToAllServers,
     Value<int>? position,
-    Value<String?>? pendingProfile,
-    Value<String?>? profileSha256,
   }) {
     return RuleGroupsCompanion(
       id: id ?? this.id,
@@ -5545,8 +5434,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
       appliesToAllServers: appliesToAllServers ?? this.appliesToAllServers,
       position: position ?? this.position,
-      pendingProfile: pendingProfile ?? this.pendingProfile,
-      profileSha256: profileSha256 ?? this.profileSha256,
     );
   }
 
@@ -5595,12 +5482,6 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
-    if (pendingProfile.present) {
-      map['pending_profile'] = Variable<String>(pendingProfile.value);
-    }
-    if (profileSha256.present) {
-      map['profile_sha256'] = Variable<String>(profileSha256.value);
-    }
     return map;
   }
 
@@ -5620,9 +5501,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
           ..write('dnsHosts: $dnsHosts, ')
           ..write('droppedEntryCount: $droppedEntryCount, ')
           ..write('appliesToAllServers: $appliesToAllServers, ')
-          ..write('position: $position, ')
-          ..write('pendingProfile: $pendingProfile, ')
-          ..write('profileSha256: $profileSha256')
+          ..write('position: $position')
           ..write(')'))
         .toString();
   }
@@ -11926,8 +11805,6 @@ typedef $$RuleGroupsTableCreateCompanionBuilder =
       Value<int> droppedEntryCount,
       Value<bool> appliesToAllServers,
       Value<int> position,
-      Value<String?> pendingProfile,
-      Value<String?> profileSha256,
     });
 typedef $$RuleGroupsTableUpdateCompanionBuilder =
     RuleGroupsCompanion Function({
@@ -11945,8 +11822,6 @@ typedef $$RuleGroupsTableUpdateCompanionBuilder =
       Value<int> droppedEntryCount,
       Value<bool> appliesToAllServers,
       Value<int> position,
-      Value<String?> pendingProfile,
-      Value<String?> profileSha256,
     });
 
 final class $$RuleGroupsTableReferences
@@ -12061,16 +11936,6 @@ class $$RuleGroupsTableFilterComposer
 
   ColumnFilters<int> get position => $composableBuilder(
     column: $table.position,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get pendingProfile => $composableBuilder(
-    column: $table.pendingProfile,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get profileSha256 => $composableBuilder(
-    column: $table.profileSha256,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12197,16 +12062,6 @@ class $$RuleGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get pendingProfile => $composableBuilder(
-    column: $table.pendingProfile,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get profileSha256 => $composableBuilder(
-    column: $table.profileSha256,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   $$ProvidersTableOrderingComposer get providerId {
     final $$ProvidersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12290,16 +12145,6 @@ class $$RuleGroupsTableAnnotationComposer
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
-
-  GeneratedColumn<String> get pendingProfile => $composableBuilder(
-    column: $table.pendingProfile,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get profileSha256 => $composableBuilder(
-    column: $table.profileSha256,
-    builder: (column) => column,
-  );
 
   $$ProvidersTableAnnotationComposer get providerId {
     final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
@@ -12392,8 +12237,6 @@ class $$RuleGroupsTableTableManager
                 Value<int> droppedEntryCount = const Value.absent(),
                 Value<bool> appliesToAllServers = const Value.absent(),
                 Value<int> position = const Value.absent(),
-                Value<String?> pendingProfile = const Value.absent(),
-                Value<String?> profileSha256 = const Value.absent(),
               }) => RuleGroupsCompanion(
                 id: id,
                 providerId: providerId,
@@ -12409,8 +12252,6 @@ class $$RuleGroupsTableTableManager
                 droppedEntryCount: droppedEntryCount,
                 appliesToAllServers: appliesToAllServers,
                 position: position,
-                pendingProfile: pendingProfile,
-                profileSha256: profileSha256,
               ),
           createCompanionCallback:
               ({
@@ -12428,8 +12269,6 @@ class $$RuleGroupsTableTableManager
                 Value<int> droppedEntryCount = const Value.absent(),
                 Value<bool> appliesToAllServers = const Value.absent(),
                 Value<int> position = const Value.absent(),
-                Value<String?> pendingProfile = const Value.absent(),
-                Value<String?> profileSha256 = const Value.absent(),
               }) => RuleGroupsCompanion.insert(
                 id: id,
                 providerId: providerId,
@@ -12445,8 +12284,6 @@ class $$RuleGroupsTableTableManager
                 droppedEntryCount: droppedEntryCount,
                 appliesToAllServers: appliesToAllServers,
                 position: position,
-                pendingProfile: pendingProfile,
-                profileSha256: profileSha256,
               ),
           withReferenceMapper:
               (p0) =>
