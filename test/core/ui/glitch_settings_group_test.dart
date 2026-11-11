@@ -65,6 +65,41 @@ void main() {
     expect(rowHeight(tester), 48);
   });
 
+  testWidgets('a value stands under the label as a second line', (
+    tester,
+  ) async {
+    await pumpRow(
+      tester,
+      const GlitchSettingsRow(label: 'Language', value: 'English'),
+    );
+    expect(rowHeight(tester), 56);
+    expect(
+      tester.getTopLeft(find.text('English')).dy,
+      greaterThan(tester.getBottomLeft(find.text('Language')).dy - 1),
+    );
+  });
+
+  testWidgets('a long label, value and description wrap and are not cut', (
+    tester,
+  ) async {
+    await pumpRow(
+      tester,
+      GlitchSettingsRow(
+        label: 'Stratégie de répartition de charge très longue pour Xray ' * 2,
+        value: 'Valeur choisie très longue qui ne tient pas sur une ligne ' * 2,
+        description:
+            'Description très longue qui ne tient pas sur une ligne ' * 2,
+        control: const SizedBox(width: 36, height: 20),
+      ),
+    );
+    for (final text in tester.widgetList<Text>(find.byType(Text))) {
+      expect(text.maxLines, isNull);
+      expect(text.overflow, isNot(TextOverflow.ellipsis));
+    }
+    expect(tester.takeException(), isNull);
+    expect(rowHeight(tester), greaterThan(56 + 20));
+  });
+
   testWidgets('a block is a fill and no ring unless it carries a tone', (
     tester,
   ) async {

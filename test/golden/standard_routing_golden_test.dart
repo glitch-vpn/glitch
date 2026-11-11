@@ -188,6 +188,8 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+    // The phone's home is longer than its frame: the link is scrolled to.
+    await tester.ensureVisible(find.text(_labels.settings.routing.title));
     await tester.tap(find.text(_labels.settings.routing.title));
     await pumpFrames(tester);
     // The flags decode off the frame; give them the event loop once.

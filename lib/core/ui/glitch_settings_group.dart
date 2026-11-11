@@ -86,7 +86,9 @@ class GlitchSettingsGroup extends StatelessWidget {
 }
 
 /// A row of [GlitchSettingsGroup]: an icon, the label over its description,
-/// then at the right the [value], a [control] or the [trail] glyph.
+/// then at the right a [control] or the [trail] glyph. The label, the [value]
+/// and the description wrap and are never cut; the chosen [value] is the
+/// second line under the label, not a column at the right.
 ///
 /// [child] is a large control — theme swatches, the scale, Mimic's tiles — and
 /// makes the row a tall one of the same block, never a card of its own.
@@ -95,8 +97,9 @@ class GlitchSettingsGroup extends StatelessWidget {
 /// toggle row toggles on the whole row, so it takes one too. A row with no
 /// [onTap] has no hover.
 ///
-/// A row stands `--control` + 8 tall, 48 on the phone and 40 on the desktop, and
-/// `--control` + 16 with a description.
+/// A row stands at least `--control` + 8 tall, 48 on the phone and 40 on the
+/// desktop, and `--control` + 16 with a second line; it grows by a line for each
+/// line its text wraps to, the padding above and below staying as it is.
 class GlitchSettingsRow extends StatelessWidget {
   const GlitchSettingsRow({
     required this.label,
@@ -117,6 +120,9 @@ class GlitchSettingsRow extends StatelessWidget {
   static const trailSize = 12.0;
   static const tallLabelHeight = 24.0;
 
+  /// The title's 20, 4 and the second line's 16.
+  static const twoLineHeight = 40.0;
+
   final String label;
   final IconData? icon;
   final String? description;
@@ -133,6 +139,11 @@ class GlitchSettingsRow extends StatelessWidget {
   final bool danger;
   final bool enabled;
   final Widget? child;
+
+  /// Half of what a described row has over its two lines, so the row's own
+  /// height is the padding plus the text: 8 on the phone and 4 on the desktop.
+  static double _verticalPadding(GlitchMetrics metrics) =>
+      (metrics.listRowTall - twoLineHeight * metrics.scale) / 2;
 
   IconData _trailGlyph(AppIcons icons) => switch (trail!) {
     GlitchRowTrail.link => icons.expand,
@@ -163,18 +174,21 @@ class GlitchSettingsRow extends StatelessWidget {
             children: [
               Text(
                 label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
                 style: tokens.typography.rowTitle.copyWith(color: tone),
               ),
+              if (value case final text?) ...[
+                SizedBox(height: tokens.metrics.spacing2xs),
+                Text(
+                  text,
+                  style: tokens.typography.bodyS.copyWith(
+                    color: colors.mutedFg,
+                  ),
+                ),
+              ],
               if (description case final note?) ...[
                 SizedBox(height: tokens.metrics.spacing2xs),
                 Text(
                   note,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
                   style: tokens.typography.bodyS.copyWith(
                     color: descriptionColor ?? colors.mutedFg,
                   ),
@@ -183,15 +197,6 @@ class GlitchSettingsRow extends StatelessWidget {
             ],
           ),
         ),
-        if (value case final text?) ...[
-          SizedBox(width: inset),
-          Text(
-            text,
-            maxLines: 1,
-            softWrap: false,
-            style: tokens.typography.body.copyWith(color: colors.mutedFg),
-          ),
-        ],
         if (control case final trailingControl?) ...[
           SizedBox(width: inset),
           trailingControl,
@@ -229,12 +234,15 @@ class GlitchSettingsRow extends StatelessWidget {
             : ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight:
-                    description == null
+                    description == null && value == null
                         ? tokens.metrics.listRow
                         : tokens.metrics.listRowTall,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: inset),
+                padding: EdgeInsets.symmetric(
+                  horizontal: inset,
+                  vertical: _verticalPadding(tokens.metrics),
+                ),
                 child: Align(alignment: Alignment.centerLeft, child: line),
               ),
             );

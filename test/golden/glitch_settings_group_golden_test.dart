@@ -51,6 +51,13 @@ void main() {
           onTap: () {},
         ),
         GlitchSettingsRow(
+          icon: icons.vpnLock,
+          label: 'Mihomo load balancer strategy for every subscription',
+          value: 'Load balance (consistent hash by destination)',
+          trail: GlitchRowTrail.collapsed,
+          onTap: () {},
+        ),
+        GlitchSettingsRow(
           icon: icons.shareHwid,
           label: 'Send HWID',
           description: 'Identifies this device to the provider',
