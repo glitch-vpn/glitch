@@ -578,7 +578,7 @@
       "standard": "Standart",
       "advanced": "Gelişmiş",
       "description": {
-        "standard": "Temel ayarlar ve kolay rota kurulumu",
+        "standard": "Temel ayarlar ve kolay yönlendirme",
         "advanced": "Yönlendirme, DNS ve bağlantı üzerinde tam kontrol"
       }
     },

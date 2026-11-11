@@ -1530,7 +1530,7 @@ class _Translations$settings$mode$description$tr extends Translations$settings$m
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get standard => 'Temel ayarlar ve kolay rota kurulumu';
+	@override String get standard => 'Temel ayarlar ve kolay yönlendirme';
 	@override String get advanced => 'Yönlendirme, DNS ve bağlantı üzerinde tam kontrol';
 }
 
@@ -2017,7 +2017,7 @@ extension on TranslationsTr {
 			'settings.mode.title' => 'Mod',
 			'settings.mode.standard' => 'Standart',
 			'settings.mode.advanced' => 'Gelişmiş',
-			'settings.mode.description.standard' => 'Temel ayarlar ve kolay rota kurulumu',
+			'settings.mode.description.standard' => 'Temel ayarlar ve kolay yönlendirme',
 			'settings.mode.description.advanced' => 'Yönlendirme, DNS ve bağlantı üzerinde tam kontrol',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',

@@ -584,7 +584,7 @@
       "standard": "Standard",
       "advanced": "Erweitert",
       "description": {
-        "standard": "Grundeinstellungen und einfache Routen-Einrichtung",
+        "standard": "Grundeinstellungen und einfaches Routing",
         "advanced": "Volle Kontrolle über Routing, DNS und Verbindung"
       }
     },

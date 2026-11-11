@@ -1538,7 +1538,7 @@ class _Translations$settings$mode$description$de extends Translations$settings$m
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get standard => 'Grundeinstellungen und einfache Routen-Einrichtung';
+	@override String get standard => 'Grundeinstellungen und einfaches Routing';
 	@override String get advanced => 'Volle Kontrolle über Routing, DNS und Verbindung';
 }
 
@@ -2025,7 +2025,7 @@ extension on TranslationsDe {
 			'settings.mode.title' => 'Modus',
 			'settings.mode.standard' => 'Standard',
 			'settings.mode.advanced' => 'Erweitert',
-			'settings.mode.description.standard' => 'Grundeinstellungen und einfache Routen-Einrichtung',
+			'settings.mode.description.standard' => 'Grundeinstellungen und einfaches Routing',
 			'settings.mode.description.advanced' => 'Volle Kontrolle über Routing, DNS und Verbindung',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
