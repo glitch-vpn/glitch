@@ -78,6 +78,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0390](backlog/B-0390-core-test-order-leak.md) `vpn` A core test fails when a routed xray config was built before it
 - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
 - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
 - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
