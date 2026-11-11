@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0388](backlog/B-0388-disguise-switch-loses-connection-state.md) `platform` `app-ui` After switching the disguise, the reopened app shows the VPN as off while it runs
 - [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
 - [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
-- [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
 
 
 ## Next
@@ -119,6 +118,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
 - [B-0387](backlog/B-0387-about-engine-versions-do-not-fit.md) `app-ui` The About section's engine versions do not fit their rows
 - [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
 - [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
