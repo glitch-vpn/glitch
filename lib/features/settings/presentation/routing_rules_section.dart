@@ -9,6 +9,7 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
@@ -626,13 +627,28 @@ class RuleRow extends ConsumerWidget {
     );
     // The desktop's 24 chip and 16 text share a centre line on the first line.
     final lineOffset = desktop ? 4 * scale : 0.0;
+    final valueText = Text(
+      displayValue,
+      style: tokens.typography.codeS.copyWith(color: colors.fg),
+    );
     final value = Expanded(
       child: Padding(
         padding: EdgeInsets.only(top: lineOffset),
-        child: Text(
-          displayValue,
-          style: tokens.typography.codeS.copyWith(color: colors.fg),
-        ),
+        child:
+            rule.kind == RuleKind.app
+                ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: tokens.metrics.spacingXs,
+                  children: [
+                    AppIcon(
+                      size: 16,
+                      artwork:
+                          ref.watch(installedAppIconProvider(rule.value)).value,
+                    ),
+                    Expanded(child: valueText),
+                  ],
+                )
+                : valueText,
       ),
     );
     // A named outcome is written as its target, in `fg` with its glyph: the

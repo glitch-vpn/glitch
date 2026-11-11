@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/glitch_section.dart';
@@ -175,32 +176,9 @@ class EntryMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
-
     return switch (kind) {
       StandardEntryKind.country => CountryMark(code: code ?? ''),
-      StandardEntryKind.app => DecoratedBox(
-        decoration: BoxDecoration(
-          color: tokens.colors.surface3,
-          shape: BoxShape.circle,
-          border: Border.all(color: tokens.colors.border, width: scale),
-        ),
-        child: SizedBox.square(
-          dimension: 24 * scale,
-          child:
-              icon == null
-                  ? null
-                  : ClipOval(
-                    child: Image.memory(
-                      icon!,
-                      width: 24 * scale,
-                      height: 24 * scale,
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                    ),
-                  ),
-        ),
-      ),
+      StandardEntryKind.app => AppIcon(size: 24, artwork: icon),
       StandardEntryKind.site => GlyphSlot(
         icon: tokens.icons.globe,
         size: 16,

@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../data/db/tables.dart';
@@ -78,7 +79,7 @@ class AppChoiceRow extends StatelessWidget {
                   child: Row(
                     spacing: metrics.spacingSm,
                     children: [
-                      _Disc(icon: icon),
+                      AppIcon(size: 32, artwork: icon),
                       Expanded(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -125,42 +126,6 @@ class AppChoiceRow extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Disc extends StatelessWidget {
-  const _Disc({required this.icon});
-
-  final Uint8List? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
-    final colors = context.tokens.colors;
-    final size = 32 * metrics.scale;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface3,
-        shape: BoxShape.circle,
-        border: Border.all(color: colors.border, width: metrics.scale),
-      ),
-      child: SizedBox.square(
-        dimension: size,
-        child:
-            icon == null
-                ? null
-                : ClipOval(
-                  child: Image.memory(
-                    icon!,
-                    width: size,
-                    height: size,
-                    fit: BoxFit.cover,
-                    gaplessPlayback: true,
-                  ),
-                ),
       ),
     );
   }

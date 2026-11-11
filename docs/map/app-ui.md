@@ -453,6 +453,9 @@ components and the containers, and this file does not repeat them.
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
   run that fails leaves the badges as they were.
+- **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle
+  of 32 (the picker), 24 (Standard's rows) or 16 (before the value of an Advanced rule, in `RuleRow` on both
+  shells). Without artwork it is a `surface3` disc with a `border` ring and the grid glyph, none at 16.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
   provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection
