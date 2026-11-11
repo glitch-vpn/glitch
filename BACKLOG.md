@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0387](backlog/B-0387-about-engine-versions-do-not-fit.md) `app-ui` The About section's engine versions do not fit their rows
 
 
 ## Next
