@@ -20,6 +20,7 @@ import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/data/data_providers.dart' show appVersionProvider;
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 const goldenShells = <String, ShellMode>{
@@ -135,6 +136,11 @@ Future<void> pumpScreen(
   AppLocale locale = AppLocale.en,
   List<Override> overrides = const [],
 
+  /// What `appVersionProvider` answers: the version is read once at the
+  /// composition root, and a screen that shows it (the phone's ABOUT) needs one.
+  /// A test overrides the provider through [overrides] no more than this does.
+  String appVersion = '1.0.1',
+
   /// False for screens holding an indefinite animation such as a progress
   /// spinner, which never lets `pumpAndSettle` finish.
   bool settle = true,
@@ -157,7 +163,10 @@ Future<void> pumpScreen(
 
   await tester.pumpWidget(
     ProviderScope(
-      overrides: overrides,
+      overrides: [
+        appVersionProvider.overrideWithValue(appVersion),
+        ...overrides,
+      ],
       child: TranslationProvider(
         child: ShellModeScope(
           mode: mode,

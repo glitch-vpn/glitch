@@ -64,6 +64,10 @@ class _RecordingSettings extends SettingsRepository {
   }
 }
 
+/// The sample provider's name, which the phone's ABOUT row also draws for the
+/// app: the picker's rows stand last in the tree, the settings page's first.
+final _provider = find.text('Glitch VPN');
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -188,7 +192,7 @@ void main() {
         );
         expect(choices, findsNothing);
 
-        await tester.tap(find.text('Glitch VPN'));
+        await tester.tap(_provider.last);
         await pumpFrames(tester);
         await tester.tap(find.text('Amsterdam'));
         await pumpFrames(tester);
@@ -197,7 +201,7 @@ void main() {
         expect(choices, findsNWidgets(3));
         expect(rowSelected(tester, serverRow), isTrue);
         expect(find.text('Amsterdam'), findsOneWidget);
-        expect(find.text('Glitch VPN'), findsOneWidget);
+        expect(_provider.first, findsOneWidget);
         expect(find.byType(CountryFlag), findsOneWidget);
       });
 
@@ -210,14 +214,14 @@ void main() {
         await pumpFrames(tester);
 
         await openPicker(tester, mode, choose);
-        await tester.tap(find.text('Glitch VPN'));
+        await tester.tap(_provider.last);
         await pumpFrames(tester);
         await tester.tap(find.text(_labels.serverSelection.auto.title));
         await pumpFrames(tester);
 
         expect(settings.selections, [const SelectedBalancer(42)]);
         expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
-        expect(find.text('Glitch VPN'), findsOneWidget);
+        expect(_provider.first, findsOneWidget);
       });
 
       testWidgets('Auto across every provider is stored as such', (
@@ -270,7 +274,7 @@ void main() {
         await pumpFrames(tester);
 
         await openPicker(tester, mode, choose);
-        await tester.tap(find.text('Glitch VPN'));
+        await tester.tap(_provider.last);
         await pumpFrames(tester);
         await tester.tap(find.text('Amsterdam'));
         await pumpFrames(tester);

@@ -72,7 +72,7 @@ void main() {
     testWidgets('${mode.name}: a switch for each provider with a '
         'subscription, on by default', (tester) async {
       await pumpSettings(tester, mode, {
-        1: subscriptionWithProvider(providerId: 1, providerName: 'Glitch VPN'),
+        1: subscriptionWithProvider(providerId: 1, providerName: 'Mug VPN'),
         2: subscriptionWithProvider(
           providerId: 2,
           providerName: 'SpeedyVPN',
@@ -84,7 +84,7 @@ void main() {
         find.text(_labels.settings.notificationsSection.toUpperCase()),
         findsOneWidget,
       );
-      expect(find.text('Glitch VPN'), findsOneWidget);
+      expect(find.text('Mug VPN'), findsOneWidget);
       expect(find.text('SpeedyVPN'), findsOneWidget);
     });
 
@@ -110,12 +110,12 @@ void main() {
       await pumpSettings(tester, mode, {
         providerId!: subscriptionWithProvider(
           providerId: providerId,
-          providerName: 'Glitch VPN',
+          providerName: 'Mug VPN',
         ),
       });
 
-      await tester.ensureVisible(find.text('Glitch VPN'));
-      await tester.tap(find.text('Glitch VPN'));
+      await tester.ensureVisible(find.text('Mug VPN'));
+      await tester.tap(find.text('Mug VPN'));
       await tester.pump();
 
       final stored = await tester.runAsync(() => repository.watchAll().first);

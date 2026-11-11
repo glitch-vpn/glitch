@@ -2,21 +2,24 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart' show SingleChildScrollView;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
+import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show CoreVersions, VpnEngine;
 
+import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
 List<Override> _overrides(CoreVersions versions) => [
-  appVersionProvider.overrideWithValue('1.0.1'),
   coreVersionsProvider.overrideWith((ref) async => versions),
 ];
 
@@ -110,5 +113,42 @@ void main() {
       find.text(_labels.settings.about.collectDiagnostics),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the phone settings home ends with the versions, and no Support '
+      'row', (tester) async {
+    await pumpScreen(
+      tester,
+      const SettingsScreen(),
+      overrides: [
+        ..._overrides(
+          const CoreVersions(xrayCore: '1.260204.0', mihomo: '1.19.15'),
+        ),
+        // A drift stream outlives the tree; the section it feeds is not under
+        // test.
+        subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+        preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
+        availableEnginesProvider.overrideWith(
+          (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
+        ),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -4000),
+    );
+    await pumpFrames(tester);
+
+    expect(
+      find.text(_labels.settings.aboutSection.toUpperCase()),
+      findsOneWidget,
+    );
+    expect(find.text(version('1.0.1')), findsOneWidget);
+    expect(find.text(version('1.260204.0')), findsOneWidget);
+    expect(find.text(version('1.19.15')), findsOneWidget);
+    expect(find.text(_labels.settings.about.support), findsNothing);
   });
 }

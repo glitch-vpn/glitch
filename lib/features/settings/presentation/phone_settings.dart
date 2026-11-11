@@ -24,6 +24,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/announcement_switches.dart';
+import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
@@ -120,6 +121,7 @@ class _Home extends ConsumerWidget {
     final labels = translations.settings;
     final icons = tokens.icons;
     final locale = TranslationProvider.of(context).locale;
+    final versions = ref.watch(coreVersionsProvider).value;
 
     Widget toggle({
       required IconData icon,
@@ -282,6 +284,21 @@ class _Home extends ConsumerWidget {
                 label: labels.routing.title,
                 trail: GlitchRowTrail.link,
                 onTap: onOpenRouting,
+              ),
+            ],
+          ),
+          GlitchSection(
+            title: labels.aboutSection,
+            children: [
+              AboutVersions(
+                versions: [
+                  (
+                    name: AboutTab.appName,
+                    version: ref.watch(appVersionProvider),
+                  ),
+                  (name: AboutTab.xrayName, version: versions?.xrayCore),
+                  (name: AboutTab.mihomoName, version: versions?.mihomo),
+                ],
               ),
             ],
           ),

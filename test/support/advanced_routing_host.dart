@@ -426,7 +426,6 @@ List<Override> advancedRoutingOverrides({
   ProfileFiles? files,
   List<ProviderWithServers>? providers,
 }) => [
-  appVersionProvider.overrideWithValue('0.0.0'),
   profileFilesProvider.overrideWithValue(files ?? FakeProfileFiles()),
   ruleRepositoryProvider.overrideWithValue(repository),
   vpnServiceProvider.overrideWithValue(vpn ?? FakeVpnService()),

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart' show SingleChildScrollView;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -34,12 +35,14 @@ List<Override> _overrides(
   availableEnginesProvider.overrideWith(
     (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
   ),
-  appVersionProvider.overrideWithValue('1.0.1'),
+  // A drift stream outlives the tree; the phone's announcement switches it
+  // feeds are not under test.
+  subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
   coreVersionsProvider.overrideWith((ref) async => versions),
 ];
 
-/// The About tab exists on the desktop shells only: the phone's ABOUT section
-/// is the Support row of the settings home.
+/// The desktop shells draw About as a tab; the phone draws it as the last
+/// section of the settings home, scrolled to.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -65,13 +68,18 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
-    await tester.tap(find.text(_labels.settings.tab.about));
+    if (mode == ShellMode.mobile) {
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(0, -4000),
+      );
+    } else {
+      await tester.tap(find.text(_labels.settings.tab.about));
+    }
     await pumpFrames(tester);
   }
 
   for (final shell in goldenShells.entries) {
-    if (shell.value == ShellMode.mobile) continue;
-
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 

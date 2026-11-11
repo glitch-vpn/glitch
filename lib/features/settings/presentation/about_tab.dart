@@ -23,9 +23,9 @@ class AboutTab extends ConsumerWidget {
   /// Opens the diagnostics wizard. The Support row is not drawn without it.
   final VoidCallback? onCollectDiagnostics;
 
-  static const _appName = 'Glitch VPN';
-  static const _xrayName = 'Xray-Core';
-  static const _mihomoName = 'Mihomo';
+  static const appName = 'Glitch VPN';
+  static const xrayName = 'Xray-Core';
+  static const mihomoName = 'Mihomo';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,9 +42,9 @@ class AboutTab extends ConsumerWidget {
           children: [
             AboutVersions(
               versions: [
-                (name: _appName, version: ref.watch(appVersionProvider)),
-                (name: _xrayName, version: versions?.xrayCore),
-                (name: _mihomoName, version: versions?.mihomo),
+                (name: appName, version: ref.watch(appVersionProvider)),
+                (name: xrayName, version: versions?.xrayCore),
+                (name: mihomoName, version: versions?.mihomo),
               ],
             ),
             if (onCollectDiagnostics case final collect?)
