@@ -162,3 +162,9 @@ whatever the subscription's transport. The user consented when they added the su
 already warns about an http one), so everything that provider sends over it later comes with that consent,
 removing its own rules included. There is no tap: `pending_profile` and `profile_sha256` are gone in schema
 v31, which applies a profile parked in v25 to v30 exactly as parked.
+
+## Decision, 2026-11-11 (later)
+
+The person decided that a provider's new routing replaces the old one in its group (the profile's rules,
+DNS, strategy, geo addresses and its per-app list) whether or not the user has switched the group off. The
+group's on/off switch stays as the user set it and a delivery never writes it. `docs/map/data.md` says so.

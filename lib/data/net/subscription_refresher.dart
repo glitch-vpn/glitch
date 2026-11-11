@@ -309,7 +309,7 @@ class SubscriptionRefresher {
   }) async {
     final applied = await _applyRoutingCarrier(providerId, metadata, source);
     final appList = await _applyAppList(providerId, metadata);
-    final setAside = applied.carrier == _Carrier.setAside || appList.setAside;
+    final setAside = appList.setAside;
     final traffic = metadata.userinfo;
     final hidden = traffic?.hidden ?? false;
 
@@ -355,7 +355,8 @@ class SubscriptionRefresher {
   /// on it. `routing-enable` is read first, so a response spelling it both ways
   /// withdraws rather than attaches.
   ///
-  /// A group the user switched off still takes a withdrawal, and nothing else.
+  /// A group the user switched off takes all of it: the switch is the user's
+  /// and a delivery never writes it.
   ///
   /// The `autorouting` address a response names comes back with the outcome, so
   /// the row keeps what the last response said: no address when it named none or
@@ -367,29 +368,24 @@ class SubscriptionRefresher {
   ) async {
     if (metadata.routingEnabled == false) {
       await _rules.clearProviderGroup(providerId);
-      return const _AppliedCarrier(_Carrier.read);
+      return const _AppliedCarrier();
     }
 
     final carrier = metadata.routing;
-    if (carrier == null) return const _AppliedCarrier(_Carrier.read);
+    if (carrier == null) return const _AppliedCarrier();
 
     final delivery = routingDeliveryFrom(carrier);
-    if (delivery == null) return const _AppliedCarrier(_Carrier.read);
+    if (delivery == null) return const _AppliedCarrier();
 
     switch (delivery) {
       case RoutingWithdrawn():
         await _rules.clearProviderGroup(providerId);
-        return const _AppliedCarrier(_Carrier.read);
+        return const _AppliedCarrier();
       case RoutingProfileDelivered(:final json):
-        if (await _switchedOff(providerId)) {
-          return const _AppliedCarrier(_Carrier.setAside);
-        }
-        final attached = await _attachProfile(providerId, json, source);
-        return _AppliedCarrier(attached.carrier, refusal: attached.refusal);
+        return _attachProfile(providerId, json, source);
       case RoutingProfileAt(:final url):
         final attached = await _applyProfileAt(providerId, url, source);
         return _AppliedCarrier(
-          attached.carrier,
           autoroutingUrl: _urlAllowed(url, source) ? url : null,
           refusal: attached.refusal,
         );
@@ -415,35 +411,18 @@ class SubscriptionRefresher {
           list.refused.isEmpty
               ? null
               : RoutingLinkRuleRefused(list.refused.first),
-      setAside: switch (written) {
-        Ok(value: ProviderGroupReplacement.replaced) => false,
-        Ok(value: ProviderGroupReplacement.refusedSwitchedOff) || Err() => true,
-      },
+      setAside: written is Err,
     );
   }
 
-  /// A group switched off is not dialled.
   Future<_AppliedCarrier> _applyProfileAt(
     int providerId,
     String url,
     NamingSource source,
   ) async {
-    if (await _switchedOff(providerId)) {
-      return const _AppliedCarrier(_Carrier.setAside);
-    }
     final fetched = await _profileAt(providerId, url, source);
-    if (fetched == null) return const _AppliedCarrier(_Carrier.read);
+    if (fetched == null) return const _AppliedCarrier();
     return _attachProfile(providerId, fetched.json, fetched.source);
-  }
-
-  /// A store that cannot say reads as off: the carrier is best-effort, and
-  /// dialling an address the user may have refused is the worse failure.
-  Future<bool> _switchedOff(int providerId) async {
-    try {
-      return await _rules.providerGroupSwitchedOff(providerId);
-    } on StoreFailure {
-      return true;
-    }
   }
 
   Future<_AppliedCarrier> _attachProfile(
@@ -460,26 +439,14 @@ class SubscriptionRefresher {
         );
     switch (read) {
       case Err(:final failure):
-        return _AppliedCarrier(
-          _Carrier.read,
-          refusal: RoutingLinkProfileRefused(failure),
-        );
+        return _AppliedCarrier(refusal: RoutingLinkProfileRefused(failure));
       case Ok(:final value):
         switch (_dialableContent(value, source)) {
           case Err(:final failure):
-            return _AppliedCarrier(_Carrier.read, refusal: failure);
+            return _AppliedCarrier(refusal: failure);
           case Ok(value: final content):
-            final replaced = await _rules.replaceProviderGroup(
-              providerId,
-              content,
-            );
-            return switch (replaced) {
-              Ok(value: ProviderGroupReplacement.refusedSwitchedOff) =>
-                const _AppliedCarrier(_Carrier.setAside),
-              Ok(value: ProviderGroupReplacement.replaced) =>
-                const _AppliedCarrier(_Carrier.read),
-              Err() => const _AppliedCarrier(_Carrier.read),
-            };
+            await _rules.replaceProviderGroup(providerId, content);
+            return const _AppliedCarrier();
         }
     }
   }
@@ -724,15 +691,8 @@ typedef _Read =
       SubscriptionMetadata metadata,
     });
 
-/// A carrier set aside for the user's switch keeps the response's validators
-/// out of the store: once the group is back on, a `304` to them would answer for
-/// a carrier this refresh never applied.
-enum _Carrier { read, setAside }
-
 class _AppliedCarrier {
-  const _AppliedCarrier(this.carrier, {this.autoroutingUrl, this.refusal});
-
-  final _Carrier carrier;
+  const _AppliedCarrier({this.autoroutingUrl, this.refusal});
 
   /// The address the response named and the app may dial, as it was written.
   final String? autoroutingUrl;

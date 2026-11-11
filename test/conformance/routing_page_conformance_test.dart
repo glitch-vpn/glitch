@@ -1561,21 +1561,28 @@ void main() {
         );
       });
 
-      test('is not stored in a group the user switched off', () async {
-        final id = await harness.create();
-        await deliverProfile(id, _profile(direct: ['kept.example']));
-        await harness.rules.setGroupEnabled(
-          (await groupOf(id))!.group.id,
-          false,
-        );
+      test(
+        'is stored in a group the user switched off, and leaves it off',
+        () async {
+          final id = await harness.create();
+          await deliverProfile(id, _profile(direct: ['kept.example']));
+          await harness.rules.setGroupEnabled(
+            (await groupOf(id))!.group.id,
+            false,
+          );
 
-        await serve(id, _vless, headers: bypass);
+          await serve(id, _vless, headers: bypass);
 
-        expect(await listedApps(id), isEmpty);
-      });
+          expect(await listedApps(id), {
+            ('com.first.app', RuleOutcome.direct),
+            ('com.second.app', RuleOutcome.direct),
+          });
+          expect((await groupOf(id))!.group.enabled, isFalse);
+        },
+      );
 
-      test('is set aside by a group switched off, and read again once it is '
-          'switched on', () async {
+      test('replaces the earlier list in a group switched off, which stays '
+          'off until the user switches it on', () async {
         final id = await harness.create();
         await serve(id, _vless, headers: {...bypass, 'etag': '"v1"'});
         await harness.rules.setGroupEnabled(
@@ -1592,20 +1599,16 @@ void main() {
             'etag': '"v2"',
           },
         );
-        expect(await listedApps(id), isEmpty);
-        expect((await harness.rowOf(id)).etag, '"v1"');
+
+        expect(await listedApps(id), {('com.third.app', RuleOutcome.direct)});
+        expect((await groupOf(id))!.group.enabled, isFalse);
+        expect((await harness.rowOf(id)).etag, '"v2"');
 
         await harness.rules.setGroupEnabled(
           (await groupOf(id))!.group.id,
           true,
         );
-        await serve(id, _vless, headers: {...bypass, 'etag': '"v2"'});
-
-        expect(await listedApps(id), {
-          ('com.first.app', RuleOutcome.direct),
-          ('com.second.app', RuleOutcome.direct),
-        });
-        expect((await harness.rowOf(id)).etag, '"v2"');
+        expect(await listedApps(id), {('com.third.app', RuleOutcome.direct)});
       });
 
       test('a failed write keeps the validators so the next refresh tries '

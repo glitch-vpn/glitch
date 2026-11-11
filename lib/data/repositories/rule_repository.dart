@@ -53,10 +53,6 @@ class RuleGroupWithRules {
 /// (`maximumPayloadBytes`), and a larger profile would interleave the two.
 const _appListSortOffset = 1000000;
 
-/// A group the user switched off takes no delivery: refusing it is not a
-/// failure the user is told about.
-enum ProviderGroupReplacement { replaced, refusedSwitchedOff }
-
 class RuleRepository {
   RuleRepository(this._db);
 
@@ -578,28 +574,21 @@ class RuleRepository {
 
   /// The rules and the metadata around them are replaced together, and the
   /// enabled switch is left alone because it is the user's rather than the
-  /// provider's. The switch is read in the same transaction as the write, so a
-  /// group switched off while its profile was being fetched still refuses it.
-  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
-  replaceProviderGroup(
+  /// provider's: a group switched off takes the new profile and stays off.
+  Future<Result<void, RepositoryFailure>> replaceProviderGroup(
     int providerId,
     RuleGroupContent content,
   ) => guardedWrite(
-    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
-      () async {
-        if (await _findProvider(providerId) == null) {
-          return Err(ProviderMissing(providerId));
-        }
-        final existing = await _findProviderGroup(providerId);
-        if (existing?.enabled == false) {
-          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
-        }
-        if (_refusedContent(content) case final failure?) return Err(failure);
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _findProvider(providerId) == null) {
+        return Err(ProviderMissing(providerId));
+      }
+      final existing = await _findProviderGroup(providerId);
+      if (_refusedContent(content) case final failure?) return Err(failure);
 
-        await _writeContent(providerId, existing, content);
-        return const Ok(ProviderGroupReplacement.replaced);
-      },
-    ),
+      await _writeContent(providerId, existing, content);
+      return const Ok(null);
+    }),
   );
 
   /// The caller has already left out what the app will not apply, so a rule
@@ -707,55 +696,40 @@ class RuleRepository {
   });
 
   /// Replaces only the rules an earlier list made; the profile's stay. An empty
-  /// list removes them. A group the user switched off takes the removal and
-  /// nothing else, which comes back as refused when there was a list to take,
-  /// and a provider with no group gets one, enabled, when there is something to
-  /// put in it.
-  Future<Result<ProviderGroupReplacement, RepositoryFailure>>
-  replaceProviderAppList(
+  /// list removes them. A group the user switched off takes the list and stays
+  /// off, and a provider with no group gets one, enabled, when there is
+  /// something to put in it.
+  Future<Result<void, RepositoryFailure>> replaceProviderAppList(
     int providerId,
     List<String> packages, {
     required RuleOutcome outcome,
   }) => guardedWrite(
-    () => _db.transaction<Result<ProviderGroupReplacement, RepositoryFailure>>(
-      () async {
-        if (await _findProvider(providerId) == null) {
-          return Err(ProviderMissing(providerId));
-        }
-        var group = await _findProviderGroup(providerId);
-        if (group != null) {
-          await (_db.delete(_db.rules)..where(
-            (r) => r.groupId.equals(group!.id) & r.fromAppList.equals(true),
-          )).go();
-        }
-        if (packages.isEmpty) {
-          return const Ok(ProviderGroupReplacement.replaced);
-        }
-        if (group?.enabled == false) {
-          return const Ok(ProviderGroupReplacement.refusedSwitchedOff);
-        }
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      if (await _findProvider(providerId) == null) {
+        return Err(ProviderMissing(providerId));
+      }
+      var group = await _findProviderGroup(providerId);
+      if (group != null) {
+        await (_db.delete(_db.rules)..where(
+          (r) => r.groupId.equals(group!.id) & r.fromAppList.equals(true),
+        )).go();
+      }
+      if (packages.isEmpty) return const Ok(null);
 
-        group ??= await _db
-            .into(_db.ruleGroups)
-            .insertReturning(
-              RuleGroupsCompanion.insert(
-                providerId: Value(providerId),
-                position: Value(await _nextProviderGroupPosition()),
-              ),
-            );
-        await _insertAppRules(group.id, [
-          for (final package in packages)
-            RuleSpec(kind: RuleKind.app, value: package, outcome: outcome),
-        ]);
-        return const Ok(ProviderGroupReplacement.replaced);
-      },
-    ),
-  );
-
-  /// A provider that never delivered has no group yet, and a first delivery
-  /// lands enabled.
-  Future<bool> providerGroupSwitchedOff(int providerId) => guardedRead(
-    () async => (await _findProviderGroup(providerId))?.enabled == false,
+      group ??= await _db
+          .into(_db.ruleGroups)
+          .insertReturning(
+            RuleGroupsCompanion.insert(
+              providerId: Value(providerId),
+              position: Value(await _nextProviderGroupPosition()),
+            ),
+          );
+      await _insertAppRules(group.id, [
+        for (final package in packages)
+          RuleSpec(kind: RuleKind.app, value: package, outcome: outcome),
+      ]);
+      return const Ok(null);
+    }),
   );
 
   /// Takes back everything a provider delivered — its rules and the geo, DNS and

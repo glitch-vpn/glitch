@@ -423,17 +423,6 @@ void main() {
         isA<RuleGroupMissing>(),
       );
     });
-
-    test("reads a provider's group as switched off only when it is", () async {
-      final providerId = await insertProvider();
-      expect(await repository.providerGroupSwitchedOff(providerId), isFalse);
-
-      final managed = await provisionGroup(providerId, const []);
-      expect(await repository.providerGroupSwitchedOff(providerId), isFalse);
-
-      await repository.setGroupEnabled(managed, false);
-      expect(await repository.providerGroupSwitchedOff(providerId), isTrue);
-    });
   });
 
   group('the geo urls of the user group', () {
@@ -702,20 +691,6 @@ void main() {
       expect(await db.select(db.ruleGroups).get(), hasLength(2));
     });
 
-    test('lands replaced when the user has not switched it off', () async {
-      final providerId = await insertProvider();
-
-      expect(
-        valueOf(
-          await repository.replaceProviderGroup(
-            providerId,
-            const RuleGroupContent(rules: [], name: 'Remote rules'),
-          ),
-        ),
-        ProviderGroupReplacement.replaced,
-      );
-    });
-
     test(
       'is labelled with its profile name, whatever a later one is called',
       () async {
@@ -742,32 +717,58 @@ void main() {
       },
     );
 
-    test('is refused while the user has it switched off', () async {
+    test('lands in a group the user switched off, which stays off', () async {
       final providerId = await insertProvider();
       final managed = await provisionGroup(providerId, const []);
       await repository.setGroupEnabled(managed, false);
 
-      final result = await repository.replaceProviderGroup(
-        providerId,
-        const RuleGroupContent(
-          name: 'Later rules',
-          rules: [
-            RuleSpec(
-              kind: RuleKind.domain,
-              value: 'example.com',
-              outcome: RuleOutcome.proxy,
-            ),
-          ],
+      valueOf(
+        await repository.replaceProviderGroup(
+          providerId,
+          const RuleGroupContent(
+            name: 'Later rules',
+            rules: [
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: 'example.com',
+                outcome: RuleOutcome.proxy,
+              ),
+            ],
+          ),
         ),
       );
 
-      expect(valueOf(result), ProviderGroupReplacement.refusedSwitchedOff);
       final group =
           await (db.select(db.ruleGroups)
             ..where((g) => g.id.equals(managed))).getSingle();
       expect(group.enabled, isFalse);
-      expect(group.name, 'Remote rules');
-      expect(await db.select(db.rules).get(), isEmpty);
+      expect(group.name, 'Later rules');
+      expect((await db.select(db.rules).get()).map((r) => r.value), [
+        'example.com',
+      ]);
+    });
+
+    test('replaces the app list of a group the user switched off', () async {
+      final providerId = await insertProvider();
+      final managed = await provisionGroup(providerId, const []);
+      valueOf(
+        await repository.replaceProviderAppList(providerId, const [
+          'a.b',
+        ], outcome: RuleOutcome.direct),
+      );
+      await repository.setGroupEnabled(managed, false);
+
+      valueOf(
+        await repository.replaceProviderAppList(providerId, const [
+          'c.d',
+        ], outcome: RuleOutcome.direct),
+      );
+
+      final group =
+          await (db.select(db.ruleGroups)
+            ..where((g) => g.id.equals(managed))).getSingle();
+      expect(group.enabled, isFalse);
+      expect((await db.select(db.rules).get()).map((r) => r.value), ['c.d']);
     });
 
     test(
@@ -1759,17 +1760,6 @@ void main() {
       expect(group.name, isNull);
       expect(group.domainStrategy, isNull);
       expect(await db.select(db.rules).get(), isEmpty);
-    });
-
-    test('a group switched off takes no delivery', () async {
-      final providerId = await insertProvider();
-      final group = await provisionGroup(providerId, const []);
-      await repository.setGroupEnabled(group, false);
-
-      expect(
-        valueOf(await repository.replaceProviderGroup(providerId, profile)),
-        ProviderGroupReplacement.refusedSwitchedOff,
-      );
     });
 
     test('a rule the app refuses is not written', () async {

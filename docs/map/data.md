@@ -71,11 +71,11 @@ interface to show; `readProviderProfile` counts what the parser and the matcher 
 the profile, and `_dialableContent` adds the addresses, resolvers and strategy, so nothing is read again on the interface's
 side. A structural fault (not JSON, not an object, a rule list that is not a list) refuses the profile whole. A group delivered on a `routing` header lands
 enabled: the user added the subscription, so they trust the provider, and the protection is the
-precedence setting and switching the group off by hand. A group switched off dials nothing at its
-`autorouting` address and takes no profile, one switched off mid-fetch included; a withdrawal still
-empties it. The response whose profile it set aside leaves the stored `ETag` and `Last-Modified` as
-they were, so the first refresh after the user switches it back on reads the carrier in full rather
-than taking a `304`.
+precedence setting and switching the group off by hand. A provider's new routing replaces the old in its group (the
+profile's rules, DNS, strategy, geo addresses and its per-app list) whether or not the user has switched
+the group off, and a delivery never writes the switch (the person, 2026-11-11): a group switched off
+dials its `autorouting` address, takes the profile and the list, and stays off, and switching it on puts
+exactly what is stored in force at the next connect. A withdrawal empties it the same way.
 
 A provider's `per-app-proxy-mode` and `per-app-proxy-list` (header or `#` lines) are read apart from the
 profile, on every response that applies a body, `200` and `402`; a `304` reads no headers and leaves them. `bypass`
@@ -88,9 +88,8 @@ commas, spaces and brackets trimmed, at most 500 apps, an entry only if it is an
 or more dot-joined segments of `[A-Za-z][A-Za-z0-9_]*`, 255 characters at most); the rest give no rules, and the
 first dropped entry is named on the status line. The app's own package ids are kept out of the split tunnel whatever names them
 (`docs/map/vpn.md`). The text is read in
-one linear scan and a list over 500 x 256 characters is refused unread. A group the user switched off takes
-the removal and no rules, and a list it could not take, or a write that failed, is set aside as a profile is:
-the stored validators stay, so the next refresh reads the headers again. How `on` reaches the tunnel is
+one linear scan and a list over 500 x 256 characters is refused unread. A group the user switched off takes the list like any other, and stays
+off; a write that failed is set aside: the stored validators stay, so the next refresh reads the headers again. How `on` reaches the tunnel is
 `docs/map/vpn.md`, *`app` rules and `process` rules take different paths*. Windows stores the rules and the assembler skips every `app:`
 rule there (`RoutingRulesService._supported`, no split tunnel off Android), so they have no effect.
 

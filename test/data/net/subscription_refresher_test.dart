@@ -16,7 +16,6 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
@@ -1317,39 +1316,25 @@ void main() {
       return id;
     }
 
-    test(
-      'keeps no validators from a response whose rules it skipped',
-      () async {
-        final id = await subscriptionWithGroupSwitchedOff();
-        final refresher = refresherWith([
-          fetchResponse(
-            200,
-            body: oneServerLink,
-            etag: '"v2"',
-            headers: {'routing': nativeRoutingBase64},
-          ),
-          fetchResponse(
-            200,
-            body: oneServerLink,
-            etag: '"v2"',
-            headers: {'routing': nativeRoutingBase64},
-          ),
-        ]);
+    test('takes the validators of a response whose rules it stored', () async {
+      final id = await subscriptionWithGroupSwitchedOff();
+      final refresher = refresherWith([
+        fetchResponse(
+          200,
+          body: oneServerLink,
+          etag: '"v2"',
+          headers: {'routing': nativeRoutingBase64},
+        ),
+        fetchResponse(304),
+      ]);
 
-        await refresher.refresh(id);
-        await switchGroup(id, on: true);
-        await refresher.refresh(id);
+      await refresher.refresh(id);
+      await refresher.refresh(id);
 
-        expect(
-          transport.calls[1].etag,
-          isNull,
-          reason: 'a 304 to it would hide the rules the user switched back on',
-        );
-        expect((await groupOf(id))!.name, 'example-rules');
-      },
-    );
+      expect(transport.calls[1].etag, '"v2"');
+    });
 
-    test('writes nothing when switched off during the profile fetch', () async {
+    test('stores a profile that arrives while it is switched off', () async {
       final id = await create();
       await seed(id);
 
@@ -1364,25 +1349,9 @@ void main() {
         ),
       ).refresh(id);
 
-      expect(transport.calls, hasLength(2));
-      expect((await groupOf(id))!.name, 'seeded');
-      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
-    });
-
-    test('a store that cannot say reads as switched off', () async {
-      final id = await create();
-
-      final result = await refresherOver(
-        FakeSubscriptionTransport([
-          fetchResponse(200, body: oneServerLink, headers: _autorouting),
-          fetchResponse(200, body: nativeRoutingBase64),
-        ]),
-        fakeRules: _UnreadableRules(db),
-      ).refresh(id);
-
-      expect(result, isA<Ok<RefreshOutcome, RepositoryFailure>>());
-      expect(dialed(), [_url]);
-      expect(await groupOf(id), isNull);
+      final group = (await groupOf(id))!;
+      expect(group.name, 'example-rules');
+      expect(group.enabled, isFalse);
     });
 
     test('routing-enable zero still empties it', () async {
@@ -1402,7 +1371,7 @@ void main() {
       expect(await rulesOf(id), isEmpty);
     });
 
-    test('fetches nothing from its autorouting address', () async {
+    test('reads its autorouting address and stays off', () async {
       final id = await subscriptionWithGroupSwitchedOff();
 
       await refresherWith([
@@ -1410,11 +1379,13 @@ void main() {
         fetchResponse(200, body: nativeRoutingBase64),
       ]).refresh(id);
 
-      expect(dialed(), [_url]);
-      expect((await groupOf(id))!.name, 'seeded');
+      expect(dialed(), [_url, 'https://p.example/r']);
+      final group = (await groupOf(id))!;
+      expect(group.name, 'example-rules');
+      expect(group.enabled, isFalse);
     });
 
-    test('writes no rules for an inline profile', () async {
+    test('stores an inline profile and stays off', () async {
       final id = await subscriptionWithGroupSwitchedOff();
 
       await refresherWith([
@@ -1425,27 +1396,13 @@ void main() {
         ),
       ]).refresh(id);
 
-      expect((await groupOf(id))!.name, 'seeded');
-      expect((await rulesOf(id)).map((r) => r.value), ['seed.example.com']);
-    });
-
-    test('fetches on the next refresh once switched back on', () async {
-      final id = await subscriptionWithGroupSwitchedOff();
-      final carrier = fetchResponse(
-        200,
-        body: oneServerLink,
-        headers: _autorouting,
+      final group = (await groupOf(id))!;
+      expect(group.name, 'example-rules');
+      expect(group.enabled, isFalse);
+      expect(
+        (await rulesOf(id)).map((r) => r.value),
+        isNot(contains('seed.example.com')),
       );
-      await refresherWith([carrier]).refresh(id);
-
-      await switchGroup(id, on: true);
-      await refresherWith([
-        carrier,
-        fetchResponse(200, body: nativeRoutingBase64),
-      ]).refresh(id);
-
-      expect(dialed(), [_url, 'https://p.example/r']);
-      expect((await groupOf(id))!.name, 'example-rules');
     });
   });
 
@@ -1727,7 +1684,7 @@ void main() {
       expect(await rulesOf(id), isEmpty);
     });
 
-    test('dials nothing while the group is switched off', () async {
+    test('reads the address while the group is switched off', () async {
       final id = await subscriptionNamingAnAddress();
       await switchGroup(id, on: false);
 
@@ -1736,27 +1693,11 @@ void main() {
         fetchResponse(200, body: changedProfile),
       ]).refresh(id);
 
-      expect(dialed(), [_url]);
-      expect((await groupOf(id))!.name, 'example-rules');
+      expect(dialed(), [_url, 'https://p.example/r']);
+      final group = (await groupOf(id))!;
+      expect(group.name, 'changed-rules');
+      expect(group.enabled, isFalse);
     });
-
-    test(
-      'reads the address again once the group is switched back on',
-      () async {
-        final id = await subscriptionNamingAnAddress();
-        await switchGroup(id, on: false);
-        await refresherWith([fetchResponse(304)]).refresh(id);
-        await switchGroup(id, on: true);
-
-        await refresherWith([
-          fetchResponse(304),
-          fetchResponse(200, body: changedProfile),
-        ]).refresh(id);
-
-        expect(dialed(), [_url, 'https://p.example/r']);
-        expect((await groupOf(id))!.name, 'changed-rules');
-      },
-    );
 
     test('does not keep an address a subscription may not name', () async {
       final id = await create();
@@ -2600,11 +2541,12 @@ void main() {
       await refresher.refresh(id);
       expect((await groupOf(id))!.enabled, isFalse);
 
-      // The provider re-delivering must not launder the refusal back to on.
+      // The provider re-delivering fills the group again and does not switch it on.
       await refresher.refresh(id);
       final back = (await groupOf(id))!;
       expect(back.enabled, isFalse);
-      expect(await rulesOf(id), isEmpty);
+      expect(back.name, 'example-rules');
+      expect(await rulesOf(id), isNotEmpty);
     });
 
     test('a body line lands as the provider group', () async {
@@ -2658,12 +2600,4 @@ void main() {
       );
     });
   });
-}
-
-class _UnreadableRules extends RuleRepository {
-  _UnreadableRules(super.db);
-
-  @override
-  Future<bool> providerGroupSwitchedOff(int providerId) async =>
-      throw const StoreUnreadable();
 }
