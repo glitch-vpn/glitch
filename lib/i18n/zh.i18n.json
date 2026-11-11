@@ -80,7 +80,8 @@
   "inspector": {
     "title": "路由检查器",
     "search": "搜索主机",
-    "networkHead": "网络"
+    "networkHead": "网络",
+    "hostHead": "主机"
   },
   "stream": {
     "pause": "暂停",

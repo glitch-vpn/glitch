@@ -80,7 +80,8 @@
   "inspector": {
     "title": "Yönlendirme denetimi",
     "search": "Hostlarda ara",
-    "networkHead": "Ağ"
+    "networkHead": "Ağ",
+    "hostHead": "Host"
   },
   "stream": {
     "pause": "Duraklat",

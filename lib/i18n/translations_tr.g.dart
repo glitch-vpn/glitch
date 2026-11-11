@@ -185,6 +185,7 @@ class _Translations$inspector$tr extends Translations$inspector$en {
 	@override String get title => 'Yönlendirme denetimi';
 	@override String get search => 'Hostlarda ara';
 	@override String get networkHead => 'Ağ';
+	@override String get hostHead => 'Host';
 }
 
 // Path: stream
@@ -1733,6 +1734,7 @@ extension on TranslationsTr {
 			'inspector.title' => 'Yönlendirme denetimi',
 			'inspector.search' => 'Hostlarda ara',
 			'inspector.networkHead' => 'Ağ',
+			'inspector.hostHead' => 'Host',
 			'stream.pause' => 'Duraklat',
 			'stream.resume' => 'Sürdür',
 			'stream.clear' => 'Temizle',
@@ -2183,9 +2185,9 @@ extension on TranslationsTr {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Yol',
 			'subscriptionMove.title' => 'Yeni abonelik adresi',
-			'subscriptionMove.row.current' => 'Mevcut',
 			_ => null,
 		} ?? switch (path) {
+			'subscriptionMove.row.current' => 'Mevcut',
 			'subscriptionMove.row.proposed' => 'Yeni',
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',

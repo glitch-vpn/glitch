@@ -80,7 +80,8 @@
   "inspector": {
     "title": "Routing Inspector",
     "search": "Search hosts",
-    "networkHead": "Net"
+    "networkHead": "Net",
+    "hostHead": "Host"
   },
   "stream": {
     "pause": "Pause",

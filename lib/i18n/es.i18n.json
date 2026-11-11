@@ -80,7 +80,8 @@
   "inspector": {
     "title": "Inspector de rutas",
     "search": "Buscar hosts",
-    "networkHead": "Red"
+    "networkHead": "Red",
+    "hostHead": "Host"
   },
   "stream": {
     "pause": "Pausar",

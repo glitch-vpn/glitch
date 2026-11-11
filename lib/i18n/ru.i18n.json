@@ -80,7 +80,8 @@
   "inspector": {
     "title": "Инспектор маршрутов",
     "search": "Поиск по хостам",
-    "networkHead": "Сеть"
+    "networkHead": "Сеть",
+    "hostHead": "Хост"
   },
   "stream": {
     "pause": "Пауза",

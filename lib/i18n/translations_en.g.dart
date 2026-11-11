@@ -283,6 +283,9 @@ class Translations$inspector$en {
 
 	/// en: 'Net'
 	String get networkHead => 'Net';
+
+	/// en: 'Host'
+	String get hostHead => 'Host';
 }
 
 // Path: stream
@@ -2808,6 +2811,7 @@ extension on Translations {
 			'inspector.title' => 'Routing Inspector',
 			'inspector.search' => 'Search hosts',
 			'inspector.networkHead' => 'Net',
+			'inspector.hostHead' => 'Host',
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Resume',
 			'stream.clear' => 'Clear',
@@ -3258,9 +3262,9 @@ extension on Translations {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Path',
 			'subscriptionMove.title' => 'New subscription address',
-			'subscriptionMove.row.current' => 'Current',
 			_ => null,
 		} ?? switch (path) {
+			'subscriptionMove.row.current' => 'Current',
 			'subscriptionMove.row.proposed' => 'New',
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',

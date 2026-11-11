@@ -185,6 +185,7 @@ class _Translations$inspector$ru extends Translations$inspector$en {
 	@override String get title => 'Инспектор маршрутов';
 	@override String get search => 'Поиск по хостам';
 	@override String get networkHead => 'Сеть';
+	@override String get hostHead => 'Хост';
 }
 
 // Path: stream
@@ -1765,6 +1766,7 @@ extension on TranslationsRu {
 			'inspector.title' => 'Инспектор маршрутов',
 			'inspector.search' => 'Поиск по хостам',
 			'inspector.networkHead' => 'Сеть',
+			'inspector.hostHead' => 'Хост',
 			'stream.pause' => 'Пауза',
 			'stream.resume' => 'Продолжить',
 			'stream.clear' => 'Очистить',
@@ -2215,9 +2217,9 @@ extension on TranslationsRu {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Путь',
 			'subscriptionMove.title' => 'Новый адрес подписки',
-			'subscriptionMove.row.current' => 'Текущий',
 			_ => null,
 		} ?? switch (path) {
+			'subscriptionMove.row.current' => 'Текущий',
 			'subscriptionMove.row.proposed' => 'Новый',
 			'subscriptionMove.move' => 'Перенести',
 			'subscriptionMove.keep' => 'Оставить текущий адрес',

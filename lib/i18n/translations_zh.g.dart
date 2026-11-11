@@ -185,6 +185,7 @@ class _Translations$inspector$zh extends Translations$inspector$en {
 	@override String get title => '路由检查器';
 	@override String get search => '搜索主机';
 	@override String get networkHead => '网络';
+	@override String get hostHead => '主机';
 }
 
 // Path: stream
@@ -1733,6 +1734,7 @@ extension on TranslationsZh {
 			'inspector.title' => '路由检查器',
 			'inspector.search' => '搜索主机',
 			'inspector.networkHead' => '网络',
+			'inspector.hostHead' => '主机',
 			'stream.pause' => '暂停',
 			'stream.resume' => '继续',
 			'stream.clear' => '清除',
@@ -2183,9 +2185,9 @@ extension on TranslationsZh {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => '路径',
 			'subscriptionMove.title' => '新的订阅地址',
-			'subscriptionMove.row.current' => '当前',
 			_ => null,
 		} ?? switch (path) {
+			'subscriptionMove.row.current' => '当前',
 			'subscriptionMove.row.proposed' => '新',
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',
