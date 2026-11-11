@@ -163,6 +163,16 @@ class ExternalAddressesController extends _$ExternalAddressesController {
   }
 }
 
+/// True from launch until the core has said what it is doing: `initialize()`
+/// replays a live session's status once it has registered the status port, and
+/// says nothing when there is no tunnel, so the end of that call is the signal,
+/// not the first event. Until then [connectionPhase] answers `disconnected`
+/// only because nothing has answered yet.
+@riverpod
+bool coreCollecting(Ref ref) =>
+    ref.watch(vpnInitializationProvider).isLoading &&
+    !ref.watch(vpnStatusProvider).hasValue;
+
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
   final status = ref.watch(vpnStatusProvider).value?.status;

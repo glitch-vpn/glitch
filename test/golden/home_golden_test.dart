@@ -4,9 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/pump_screen.dart';
 
@@ -41,6 +44,55 @@ void main() {
         matchesGoldenFile('goldens/connect_${phase.name}.png'),
       );
     });
+  }
+
+  // K9 `collecting`, SM9 and its desktop twin: the mascot at rest, dimmed, and
+  // «Collecting information» under it with its three dots, standing still because
+  // the tickers are muted. The name and traffic lines keep their place, empty.
+  for (final shell
+      in {
+        'mobile': ShellMode.mobile,
+        'simple': ShellMode.desktopSimple,
+      }.entries) {
+    for (final variant in goldenVariants.entries) {
+      testWidgets('home start ${shell.key} ${variant.key}', (tester) async {
+        await pumpScreen(
+          tester,
+          framed(
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 24,
+                children: [
+                  const ConnectButton(
+                    phase: ConnectionPhase.disconnected,
+                    label: 'CONNECT',
+                    dimmed: true,
+                    mascotSeed: 11,
+                    animate: false,
+                  ),
+                  ConnectionStatus(
+                    mode: shell.value,
+                    status: AppLocale.en.translations.home.status.collecting,
+                    collecting: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          mode: shell.value,
+          size: const Size(393, 500),
+          variant: variant.value,
+        );
+
+        await expectLater(
+          find.byKey(frameKey),
+          matchesGoldenFile(
+            'goldens/home_start_${shell.key}_${variant.key}.png',
+          ),
+        );
+      });
+    }
   }
 
   testWidgets('balancer strategy menu marks its choice with a check', (

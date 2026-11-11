@@ -28,10 +28,14 @@ class SessionFigures {
 ///
 /// The phone adds [session] to the status line and keeps the traffic line's
 /// height in every state; the desktop's session length lives in the status bar.
+///
+/// [collecting] is the start, before the core's first status: the [status] and
+/// three dots after it that come in one by one, with no name or traffic line.
 class ConnectionStatus extends StatelessWidget {
   const ConnectionStatus({
     required this.mode,
     required this.status,
+    this.collecting = false,
     this.isError = false,
     this.location,
     this.session,
@@ -45,6 +49,7 @@ class ConnectionStatus extends StatelessWidget {
 
   final ShellMode mode;
   final String status;
+  final bool collecting;
   final bool isError;
   final String? location;
 
@@ -72,12 +77,20 @@ class ConnectionStatus extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               spacing: metrics.spacingXs,
               children: [
-                Text(
-                  status,
-                  maxLines: 1,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: isError ? colors.danger : colors.mutedFg,
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      status,
+                      maxLines: 1,
+                      style: tokens.typography.bodyS.copyWith(
+                        color: isError ? colors.danger : colors.mutedFg,
+                      ),
+                    ),
+                    if (collecting) const _CollectingDots(),
+                  ],
                 ),
                 if (session != null)
                   Text(
@@ -128,6 +141,79 @@ class ConnectionStatus extends StatelessWidget {
                       ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// The three dots after the status: a slot of three dots' width, so the centred
+/// line never moves, and the dots come in one by one — none, one, two, three —
+/// 0.3s a step over a 1.2s cycle. With reduced motion all three stand still.
+class _CollectingDots extends StatefulWidget {
+  const _CollectingDots();
+
+  static const cycle = Duration(milliseconds: 1200);
+  static const steps = 4;
+
+  @override
+  State<_CollectingDots> createState() => _CollectingDotsState();
+}
+
+class _CollectingDotsState extends State<_CollectingDots>
+    with SingleTickerProviderStateMixin {
+  /// Starts on the last step, so a frame that never advances shows all three.
+  late final AnimationController _cycle = AnimationController(
+    vsync: this,
+    duration: _CollectingDots.cycle,
+    value: (_CollectingDots.steps - 1) / _CollectingDots.steps,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _cycle.stop();
+    } else if (!_cycle.isAnimating) {
+      _cycle.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _cycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final visible = tokens.colors.mutedFg;
+
+    return ExcludeSemantics(
+      child: AnimatedBuilder(
+        animation: _cycle,
+        builder: (context, _) {
+          final shown =
+              still
+                  ? _CollectingDots.steps - 1
+                  : (_cycle.value * _CollectingDots.steps).floor();
+          return Text.rich(
+            TextSpan(
+              children: [
+                for (var dot = 1; dot < _CollectingDots.steps; dot++)
+                  TextSpan(
+                    text: '.',
+                    style: TextStyle(
+                      color: dot <= shown ? visible : Colors.transparent,
+                    ),
+                  ),
+              ],
+            ),
+            maxLines: 1,
+            style: tokens.typography.bodyS,
+          );
+        },
       ),
     );
   }

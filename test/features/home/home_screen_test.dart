@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -11,6 +13,7 @@ import 'package:glitch_vpn/core/ui/connection_status.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/failure_reporter.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/glitch_loader.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -649,6 +652,109 @@ void main() {
 
       expect(find.text(_labels.connectionInfo.ipv4), findsNothing);
       expect(find.text(_labels.connectionInfo.provider), findsNothing);
+    });
+  });
+
+  group('the start, before the core has answered (K9 collecting, SM9)', () {
+    final mascot = find.byType(ConnectButton);
+    final loader = find.byType(GlitchLoader);
+
+    for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+      testWidgets('rests the mascot dimmed with the line «Collecting '
+          'information» on ${mode.name}, then reads the state without moving '
+          'it', (tester) async {
+        final initializing = Completer<void>();
+        final vpn = FakeVpnService()..initializing = initializing;
+        await pumpHome(
+          tester,
+          root: const HomeScreen(),
+          overrides: homeOverrides(
+            vpn: vpn,
+            groups: [
+              ProviderWithServers(
+                provider: manualProvider,
+                servers: [savedServer(1, 'A')],
+              ),
+            ],
+          ),
+          mode: mode,
+        );
+
+        expect(_status(tester).collecting, isTrue);
+        expect(_status(tester).status, _labels.home.status.collecting);
+        expect(_status(tester).location, isNull);
+        expect(tester.widget<ConnectButton>(mascot).dimmed, isTrue);
+        expect(tester.widget<ConnectButton>(mascot).onPressed, isNull);
+        expect(loader, findsNothing);
+        final resting = tester.getRect(mascot);
+
+        initializing.complete();
+        await pumpFrames(tester);
+
+        expect(_status(tester).collecting, isFalse);
+        expect(_status(tester).status, _labels.home.status.notConnected);
+        expect(tester.widget<ConnectButton>(mascot).dimmed, isFalse);
+        expect(tester.widget<ConnectButton>(mascot).onPressed, isNotNull);
+        expect(tester.getRect(mascot), resting);
+      });
+    }
+
+    testWidgets('ends on the first status of the core without waiting for '
+        'initialize', (tester) async {
+      final vpn = FakeVpnService()..initializing = Completer<void>();
+      await _pumpHome(tester, servers: [savedServer(1, 'A')], vpn: vpn);
+      expect(_status(tester).collecting, isTrue);
+
+      vpn.emit(VpnStatus.connected);
+      await pumpFrames(tester);
+
+      expect(_status(tester).collecting, isFalse);
+      expect(_status(tester).status, _labels.connectionInfo.state.connected);
+    });
+
+    testWidgets('draws no loader and no mascot on the phone while the saved '
+        'servers are read', (tester) async {
+      await pumpHome(
+        tester,
+        root: const HomeScreen(),
+        overrides: homeOverrides(
+          vpn: FakeVpnService(),
+          groupsStream: const Stream.empty(),
+        ),
+      );
+
+      expect(loader, findsNothing);
+      expect(mascot, findsNothing);
+    });
+
+    testWidgets('brings the dots in one by one, and all three with reduced '
+        'motion', (tester) async {
+      Future<int> shownDots() async {
+        final dots = tester.widget<Text>(
+          find.descendant(
+            of: find.byType(ConnectionStatus),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Text &&
+                  widget.textSpan is TextSpan &&
+                  (widget.textSpan! as TextSpan).children?.length == 3,
+            ),
+          ),
+        );
+        return (dots.textSpan! as TextSpan).children!
+            .where((span) => span.style?.color != Colors.transparent)
+            .length;
+      }
+
+      final vpn = FakeVpnService()..initializing = Completer<void>();
+      await _pumpHome(tester, servers: [savedServer(1, 'A')], vpn: vpn);
+
+      final seen = <int>{};
+      for (var step = 0; step < 8; step++) {
+        seen.add(await shownDots());
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(seen, {0, 1, 2, 3});
     });
   });
 

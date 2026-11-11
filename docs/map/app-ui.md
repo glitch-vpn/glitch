@@ -439,6 +439,12 @@ components and the containers, and this file does not repeat them.
   its height. The phone adds the session's timer beside the status and the traffic line under the location;
   the desktop leaves both to the status bar. The home draws no connection-info panel: the simple desktop's
   Details is the status bar's, and the phone's detail waits for the Info destination.
+  **The start** (`coreCollectingProvider`, SM9): from launch until `initialize()` has returned — the core
+  says nothing at launch when it has no tunnel, so its first event is no signal — or the first status event,
+  the mascot rests dimmed and unpressable and the line reads `home.status.collecting` with three dots that
+  `ConnectionStatus` draws itself (still with reduced motion). On the phone the saved servers set the
+  layout, so until `configGroupsProvider` has answered nothing is drawn: no loader, and a mascot that
+  appears where it stays.
 - **The still mascot** is F4's dog in its state's fill (`accent-bg-blue` idle, `accent-bg-yellow` connecting,
   `accent-bg-pink` error) with a 1px `border` outline; the phone's navigation pill
   stands alone, with no connect button beside it (SM1), because the mascot is the one connect control.

@@ -80,9 +80,14 @@ class FakeVpnService extends VpnService {
   @override
   VpnStatusUpdate get status => reportedStatus;
 
+  /// While set, [initialize] waits for it: the core has not said anything yet.
+  Completer<void>? initializing;
+
   @override
-  Future<Result<void, ConnectFailure>> initialize() async =>
-      unavailable ? const Err(CoreUnavailable()) : const Ok(null);
+  Future<Result<void, ConnectFailure>> initialize() async {
+    await initializing?.future;
+    return unavailable ? const Err(CoreUnavailable()) : const Ok(null);
+  }
 
   /// A native library that will not load, which every later call has to answer
   /// for rather than throw over.

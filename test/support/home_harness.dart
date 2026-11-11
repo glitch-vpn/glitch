@@ -33,6 +33,8 @@ AppDatabase inMemoryStore() {
 /// Without a [db] the test gets a store of its own, in memory, so the app's
 /// encrypted database is never opened.
 ///
+/// A [groupsStream] stands for a store that has not answered yet.
+///
 /// [groups] stays a plain stream even where [db] is a real store the test
 /// writes through: drift's own query streams outlive the widget tree and trip
 /// the harness on a pending timer.
@@ -40,6 +42,7 @@ List<Override> homeOverrides({
   required FakeVpnService vpn,
   AppDatabase? db,
   List<ProviderWithServers> groups = const [],
+  Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   ActiveConnection? active,
 }) => [
@@ -52,7 +55,9 @@ List<Override> homeOverrides({
   preferencesProvider.overrideWith(
     (ref) => Stream.value(fixtures.preferences()),
   ),
-  configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
+  configGroupsProvider.overrideWith(
+    (ref) => groupsStream ?? Stream.value(groups),
+  ),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
 ];
 

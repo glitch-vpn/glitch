@@ -12,7 +12,6 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/connection_status.dart';
-import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../core/ui/selection_server_button.dart';
 import '../../../core/ui/empty_state.dart';
@@ -62,8 +61,7 @@ class HomeScreen extends ConsumerWidget {
     final list = switch (groups) {
       AsyncValue(:final error?) => StoreFailureCard(error: error),
       AsyncValue(:final value?) when !anyServers(value) => const _EmptyHome(),
-      AsyncValue(hasValue: true) => const SizedBox.shrink(),
-      _ => const Center(child: GlitchLoader()),
+      _ => const SizedBox.shrink(),
     };
 
     if (context.shellMode.isDesktop) {
@@ -82,6 +80,11 @@ class HomeScreen extends ConsumerWidget {
         ),
       );
     }
+
+    // The saved servers set the phone's layout, and the mascot stands in its
+    // place from the first frame it is drawn: until they are read nothing is
+    // drawn, rather than a loader and a mascot that moves when they arrive.
+    if (!groups.hasValue && !groups.hasError) return const SizedBox.shrink();
 
     if (hasServers) {
       return PhoneHomeLayout(
@@ -120,8 +123,15 @@ class _ConnectSection extends ConsumerWidget {
     final live = ref.watch(liveConnectionProvider);
     final metrics = context.tokens.metrics;
 
-    final groups = ref.watch(configGroupsProvider).value ?? const [];
+    final groupsState = ref.watch(configGroupsProvider);
+    final groups = groupsState.value ?? const [];
     final hasServers = anyServers(groups);
+    // From launch until the core has said what it is doing and the saved
+    // servers are read, nothing is known: the mascot rests, dimmed and not
+    // pressable, and the line says so (K9 `collecting`, SM9).
+    final collecting =
+        ref.watch(coreCollectingProvider) ||
+        (!groupsState.hasValue && !groupsState.hasError);
     final (group: selectedGroup, server: selected) = selectionIn(groups, home);
     final node = liveNode(
       live: live,
@@ -136,13 +146,17 @@ class _ConnectSection extends ConsumerWidget {
       children: [
         ConnectButton(
           phase: phase,
-          dimmed: !hasServers,
+          dimmed: !hasServers || collecting,
           label: visorLabel(translations, phase),
-          onPressed: () => pressConnect(context, ref, onAddConfig: onAddConfig),
+          onPressed:
+              collecting
+                  ? null
+                  : () => pressConnect(context, ref, onAddConfig: onAddConfig),
         ),
         SizedBox(height: metrics.spacingLg),
         ConnectionStatus(
           mode: context.shellMode,
+          collecting: collecting,
           status: switch (phase) {
             ConnectionPhase.connected =>
               translations.connectionInfo.state.connected,
@@ -151,7 +165,9 @@ class _ConnectSection extends ConsumerWidget {
             ConnectionPhase.disconnecting =>
               translations.connectionInfo.state.disconnecting,
             ConnectionPhase.disconnected =>
-              translations.home.status.notConnected,
+              collecting
+                  ? translations.home.status.collecting
+                  : translations.home.status.notConnected,
             ConnectionPhase.error => translations.connectionInfo.state.error,
           },
           isError: phase == ConnectionPhase.error,

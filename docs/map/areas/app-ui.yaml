@@ -350,6 +350,7 @@ areas:
       - test/core/ui/glitch_effect_state_test.dart
       - test/golden/glitch_golden_test.dart
       - test/golden/goldens/connect_*
+      - test/golden/goldens/home_start_*
       - test/golden/goldens/glitch_logo.png
       - test/golden/goldens/glitch_mascot.png
     tests:

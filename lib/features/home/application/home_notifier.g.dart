@@ -399,6 +399,63 @@ abstract class _$ExternalAddressesController
   }
 }
 
+/// True from launch until the core has said what it is doing: `initialize()`
+/// replays a live session's status once it has registered the status port, and
+/// says nothing when there is no tunnel, so the end of that call is the signal,
+/// not the first event. Until then [connectionPhase] answers `disconnected`
+/// only because nothing has answered yet.
+
+@ProviderFor(coreCollecting)
+final coreCollectingProvider = CoreCollectingProvider._();
+
+/// True from launch until the core has said what it is doing: `initialize()`
+/// replays a live session's status once it has registered the status port, and
+/// says nothing when there is no tunnel, so the end of that call is the signal,
+/// not the first event. Until then [connectionPhase] answers `disconnected`
+/// only because nothing has answered yet.
+
+final class CoreCollectingProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// True from launch until the core has said what it is doing: `initialize()`
+  /// replays a live session's status once it has registered the status port, and
+  /// says nothing when there is no tunnel, so the end of that call is the signal,
+  /// not the first event. Until then [connectionPhase] answers `disconnected`
+  /// only because nothing has answered yet.
+  CoreCollectingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'coreCollectingProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$coreCollectingHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return coreCollecting(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$coreCollectingHash() => r'e8ed24cc31e6aa7ffd0790e3c6051366ed8b34ca';
+
 @ProviderFor(connectionPhase)
 final connectionPhaseProvider = ConnectionPhaseProvider._();
 
