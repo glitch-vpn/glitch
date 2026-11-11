@@ -635,7 +635,6 @@ class _Translations$connectionInfo$address$ru extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Ещё не получен';
-	@override String get unsupported => 'Недоступно на этом движке';
 	@override String get disabled => 'Отключено для этого сеанса';
 	@override String get failed => 'Не удалось определить';
 }
@@ -1742,7 +1741,6 @@ extension on TranslationsRu {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Ещё не получен',
-			'connectionInfo.address.unsupported' => 'Недоступно на этом движке',
 			'connectionInfo.address.disabled' => 'Отключено для этого сеанса',
 			'connectionInfo.address.failed' => 'Не удалось определить',
 			'connectionInfo.downloaded' => 'Загружено',
@@ -2217,9 +2215,9 @@ extension on TranslationsRu {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Путь',
 			'subscriptionMove.title' => 'Новый адрес подписки',
+			'subscriptionMove.row.current' => 'Текущий',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.row.current' => 'Текущий',
 			'subscriptionMove.row.proposed' => 'Новый',
 			'subscriptionMove.move' => 'Перенести',
 			'subscriptionMove.keep' => 'Оставить текущий адрес',

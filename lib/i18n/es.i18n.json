@@ -46,7 +46,6 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Aún sin informar",
-      "unsupported": "No disponible en este motor",
       "disabled": "Desactivado en esta sesión",
       "failed": "No se pudo determinar"
     },

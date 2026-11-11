@@ -623,7 +623,6 @@ class _Translations$connectionInfo$address$tr extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Henüz bildirilmedi';
-	@override String get unsupported => 'Bu motorda kullanılamıyor';
 	@override String get disabled => 'Bu oturum için kapalı';
 	@override String get failed => 'Belirlenemedi';
 }
@@ -1710,7 +1709,6 @@ extension on TranslationsTr {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Henüz bildirilmedi',
-			'connectionInfo.address.unsupported' => 'Bu motorda kullanılamıyor',
 			'connectionInfo.address.disabled' => 'Bu oturum için kapalı',
 			'connectionInfo.address.failed' => 'Belirlenemedi',
 			'connectionInfo.downloaded' => 'İndirilen',
@@ -2185,9 +2183,9 @@ extension on TranslationsTr {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Yol',
 			'subscriptionMove.title' => 'Yeni abonelik adresi',
+			'subscriptionMove.row.current' => 'Mevcut',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.row.current' => 'Mevcut',
 			'subscriptionMove.row.proposed' => 'Yeni',
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',

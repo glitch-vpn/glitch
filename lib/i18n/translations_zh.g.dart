@@ -623,7 +623,6 @@ class _Translations$connectionInfo$address$zh extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => '尚未获取';
-	@override String get unsupported => '此引擎不可用';
 	@override String get disabled => '本次会话已关闭';
 	@override String get failed => '无法获取';
 }
@@ -1710,7 +1709,6 @@ extension on TranslationsZh {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => '尚未获取',
-			'connectionInfo.address.unsupported' => '此引擎不可用',
 			'connectionInfo.address.disabled' => '本次会话已关闭',
 			'connectionInfo.address.failed' => '无法获取',
 			'connectionInfo.downloaded' => '已下载',
@@ -2185,9 +2183,9 @@ extension on TranslationsZh {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => '路径',
 			'subscriptionMove.title' => '新的订阅地址',
+			'subscriptionMove.row.current' => '当前',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.row.current' => '当前',
 			'subscriptionMove.row.proposed' => '新',
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',

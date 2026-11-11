@@ -46,7 +46,6 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Noch nicht gemeldet",
-      "unsupported": "Auf dieser Engine nicht verfügbar",
       "disabled": "Für diese Sitzung deaktiviert",
       "failed": "Konnte nicht ermittelt werden"
     },

@@ -12,7 +12,7 @@ import '../../../data/vpn/vpn_service.dart';
 part 'connection_info.g.dart';
 
 /// What a family's address slot says when the core reports none.
-enum AddressPhrase { pending, unsupported, disabled, failed }
+enum AddressPhrase { pending, disabled, failed }
 
 sealed class AddressReading {
   const AddressReading();

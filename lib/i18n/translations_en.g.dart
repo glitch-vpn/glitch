@@ -1056,9 +1056,6 @@ class Translations$connectionInfo$address$en {
 	/// en: 'Not reported yet'
 	String get pending => 'Not reported yet';
 
-	/// en: 'Not available on this engine'
-	String get unsupported => 'Not available on this engine';
-
 	/// en: 'Off for this session'
 	String get disabled => 'Off for this session';
 
@@ -2787,7 +2784,6 @@ extension on Translations {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Not reported yet',
-			'connectionInfo.address.unsupported' => 'Not available on this engine',
 			'connectionInfo.address.disabled' => 'Off for this session',
 			'connectionInfo.address.failed' => 'Could not be checked',
 			'connectionInfo.downloaded' => 'Downloaded',
@@ -3262,9 +3258,9 @@ extension on Translations {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Path',
 			'subscriptionMove.title' => 'New subscription address',
+			'subscriptionMove.row.current' => 'Current',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.row.current' => 'Current',
 			'subscriptionMove.row.proposed' => 'New',
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',

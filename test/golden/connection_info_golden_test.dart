@@ -51,13 +51,6 @@ final _states = <String, ConnectionInfo>{
     ipv4: const AddressUnavailable(AddressPhrase.pending),
     ipv6: const AddressUnavailable(AddressPhrase.pending),
   ),
-  'unsupported': ConnectionInfo(
-    phase: ConnectionPhase.connected,
-    node: _server,
-    stats: _stats,
-    ipv4: const AddressUnavailable(AddressPhrase.unsupported),
-    ipv6: const AddressUnavailable(AddressPhrase.unsupported),
-  ),
   'not-selected': const ConnectionInfo(
     phase: ConnectionPhase.disconnected,
     node: null,

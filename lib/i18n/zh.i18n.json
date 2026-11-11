@@ -46,7 +46,6 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "尚未获取",
-      "unsupported": "此引擎不可用",
       "disabled": "本次会话已关闭",
       "failed": "无法获取"
     },

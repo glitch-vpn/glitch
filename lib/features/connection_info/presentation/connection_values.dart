@@ -34,7 +34,6 @@ String addressPhrase(Translations translations, AddressPhrase phrase) {
   final phrases = translations.connectionInfo.address;
   return switch (phrase) {
     AddressPhrase.pending => phrases.pending,
-    AddressPhrase.unsupported => phrases.unsupported,
     AddressPhrase.disabled => phrases.disabled,
     AddressPhrase.failed => phrases.failed,
   };

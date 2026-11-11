@@ -626,7 +626,6 @@ class _Translations$connectionInfo$address$de extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Noch nicht gemeldet';
-	@override String get unsupported => 'Auf dieser Engine nicht verfügbar';
 	@override String get disabled => 'Für diese Sitzung deaktiviert';
 	@override String get failed => 'Konnte nicht ermittelt werden';
 }
@@ -1718,7 +1717,6 @@ extension on TranslationsDe {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Noch nicht gemeldet',
-			'connectionInfo.address.unsupported' => 'Auf dieser Engine nicht verfügbar',
 			'connectionInfo.address.disabled' => 'Für diese Sitzung deaktiviert',
 			'connectionInfo.address.failed' => 'Konnte nicht ermittelt werden',
 			'connectionInfo.downloaded' => 'Heruntergeladen',
@@ -2193,9 +2191,9 @@ extension on TranslationsDe {
 			'linkConfirm.row.sni' => 'SNI',
 			'linkConfirm.row.path' => 'Pfad',
 			'subscriptionMove.title' => 'Neue Abonnementadresse',
+			'subscriptionMove.row.current' => 'Aktuell',
 			_ => null,
 		} ?? switch (path) {
-			'subscriptionMove.row.current' => 'Aktuell',
 			'subscriptionMove.row.proposed' => 'Neu',
 			'subscriptionMove.move' => 'Verschieben',
 			'subscriptionMove.keep' => 'Aktuelle Adresse behalten',
