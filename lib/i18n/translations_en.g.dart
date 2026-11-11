@@ -2511,17 +2511,11 @@ class Translations$settings$mode$description$en {
 
 	// Translations
 
-	/// en: 'Routing lists and a DNS server'
-	String get phoneStandard => 'Routing lists and a DNS server';
+	/// en: 'Essential settings and simple route setup'
+	String get standard => 'Essential settings and simple route setup';
 
-	/// en: 'Rule groups, DNS and connection settings'
-	String get phoneAdvanced => 'Rule groups, DNS and connection settings';
-
-	/// en: 'Server button and routing lists'
-	String get desktopStandard => 'Server button and routing lists';
-
-	/// en: 'Servers table, rule groups and connection settings'
-	String get desktopAdvanced => 'Servers table, rule groups and connection settings';
+	/// en: 'Full control over routing, DNS and connection'
+	String get advanced => 'Full control over routing, DNS and connection';
 }
 
 // Path: settings.mimic.confirm
@@ -3059,10 +3053,8 @@ extension on Translations {
 			'settings.mode.title' => 'Mode',
 			'settings.mode.standard' => 'Standard',
 			'settings.mode.advanced' => 'Advanced',
-			'settings.mode.description.phoneStandard' => 'Routing lists and a DNS server',
-			'settings.mode.description.phoneAdvanced' => 'Rule groups, DNS and connection settings',
-			'settings.mode.description.desktopStandard' => 'Server button and routing lists',
-			'settings.mode.description.desktopAdvanced' => 'Servers table, rule groups and connection settings',
+			'settings.mode.description.standard' => 'Essential settings and simple route setup',
+			'settings.mode.description.advanced' => 'Full control over routing, DNS and connection',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Not in this build',

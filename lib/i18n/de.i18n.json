@@ -584,10 +584,8 @@
       "standard": "Standard",
       "advanced": "Erweitert",
       "description": {
-        "phoneStandard": "Routing-Listen und DNS-Server",
-        "phoneAdvanced": "Regelgruppen, DNS und Verbindungseinstellungen",
-        "desktopStandard": "Server-Schaltfläche und Routing-Listen",
-        "desktopAdvanced": "Servertabelle, Regelgruppen und Verbindungseinstellungen"
+        "standard": "Grundeinstellungen und einfache Routen-Einrichtung",
+        "advanced": "Volle Kontrolle über Routing, DNS und Verbindung"
       }
     },
     "engine": {

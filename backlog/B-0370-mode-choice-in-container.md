@@ -32,3 +32,5 @@ draws its own Mode row (line 162) and was not read for this.
 
 The descriptions are new copy in six locales (the `copywriter`) and say what Standard hides and
 Advanced shows, so they follow B-0368's decision. The pages draw the control today, so design first.
+
+2026-11-11, the person chose one description per mode, the same on the phone and the desktop: EN «Essential settings and simple route setup» / «Full control over routing, DNS and connection», RU «Основные настройки и понятная настройка маршрутов» / «Полный контроль над маршрутами, DNS и подключением»; `settings.mode.description.{standard,advanced}` in six locales replace the four per-platform keys.

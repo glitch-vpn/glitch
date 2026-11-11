@@ -1538,10 +1538,8 @@ class _Translations$settings$mode$description$es extends Translations$settings$m
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get phoneStandard => 'Listas de enrutamiento y servidor DNS';
-	@override String get phoneAdvanced => 'Grupos de reglas, DNS y ajustes de conexión';
-	@override String get desktopStandard => 'Botón de servidor y listas de enrutamiento';
-	@override String get desktopAdvanced => 'Tabla de servidores, grupos de reglas y ajustes de conexión';
+	@override String get standard => 'Ajustes esenciales y configuración sencilla de rutas';
+	@override String get advanced => 'Control total del enrutamiento, DNS y conexión';
 }
 
 // Path: settings.mimic.confirm
@@ -2027,10 +2025,8 @@ extension on TranslationsEs {
 			'settings.mode.title' => 'Modo',
 			'settings.mode.standard' => 'Estándar',
 			'settings.mode.advanced' => 'Avanzado',
-			'settings.mode.description.phoneStandard' => 'Listas de enrutamiento y servidor DNS',
-			'settings.mode.description.phoneAdvanced' => 'Grupos de reglas, DNS y ajustes de conexión',
-			'settings.mode.description.desktopStandard' => 'Botón de servidor y listas de enrutamiento',
-			'settings.mode.description.desktopAdvanced' => 'Tabla de servidores, grupos de reglas y ajustes de conexión',
+			'settings.mode.description.standard' => 'Ajustes esenciales y configuración sencilla de rutas',
+			'settings.mode.description.advanced' => 'Control total del enrutamiento, DNS y conexión',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'No está en esta compilación',

@@ -142,7 +142,7 @@ void main() {
     await tester.tap(find.text(_labels.settings.mode.title));
     await pumpFrames(tester);
     expect(
-      find.text(_labels.settings.mode.description.desktopAdvanced),
+      find.text(_labels.settings.mode.description.advanced),
       findsOneWidget,
     );
     await tester.tap(find.text(_labels.settings.mode.standard));
@@ -187,11 +187,11 @@ void main() {
     await tester.tap(find.text(_labels.settings.mode.title));
     await pumpFrames(tester);
     expect(
-      find.text(_labels.settings.mode.description.phoneStandard),
+      find.text(_labels.settings.mode.description.standard),
       findsOneWidget,
     );
     expect(
-      find.text(_labels.settings.mode.description.phoneAdvanced),
+      find.text(_labels.settings.mode.description.advanced),
       findsOneWidget,
     );
 
@@ -199,10 +199,7 @@ void main() {
     await pumpFrames(tester);
 
     expect((await stored()).desktopAdvanced, isTrue);
-    expect(
-      find.text(_labels.settings.mode.description.phoneAdvanced),
-      findsNothing,
-    );
+    expect(find.text(_labels.settings.mode.description.advanced), findsNothing);
   });
 
   testWidgets('picking the current mode only closes the sheet', (tester) async {
@@ -214,10 +211,7 @@ void main() {
     await pumpFrames(tester);
 
     expect((await stored()).desktopAdvanced, isFalse);
-    expect(
-      find.text(_labels.settings.mode.description.phoneStandard),
-      findsNothing,
-    );
+    expect(find.text(_labels.settings.mode.description.standard), findsNothing);
   });
 
   testWidgets('the phone opens Routing as a screen with a back button', (

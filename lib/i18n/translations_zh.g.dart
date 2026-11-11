@@ -1530,10 +1530,8 @@ class _Translations$settings$mode$description$zh extends Translations$settings$m
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get phoneStandard => '路由列表和 DNS 服务器';
-	@override String get phoneAdvanced => '规则组、DNS 和连接设置';
-	@override String get desktopStandard => '服务器按钮和路由列表';
-	@override String get desktopAdvanced => '服务器表格、规则组和连接设置';
+	@override String get standard => '基本设置和简单的路由配置';
+	@override String get advanced => '全面控制路由、DNS 和连接';
 }
 
 // Path: settings.mimic.confirm
@@ -2019,10 +2017,8 @@ extension on TranslationsZh {
 			'settings.mode.title' => '模式',
 			'settings.mode.standard' => '标准',
 			'settings.mode.advanced' => '高级',
-			'settings.mode.description.phoneStandard' => '路由列表和 DNS 服务器',
-			'settings.mode.description.phoneAdvanced' => '规则组、DNS 和连接设置',
-			'settings.mode.description.desktopStandard' => '服务器按钮和路由列表',
-			'settings.mode.description.desktopAdvanced' => '服务器表格、规则组和连接设置',
+			'settings.mode.description.standard' => '基本设置和简单的路由配置',
+			'settings.mode.description.advanced' => '全面控制路由、DNS 和连接',
 			'settings.engine.title' => '引擎',
 			'settings.engine.auto' => '自动',
 			'settings.engine.unavailable' => '此版本未包含',

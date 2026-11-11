@@ -65,16 +65,11 @@ Future<void> showModePanel(
     mode: context.shellMode,
     builder: (panel) {
       final labels = panel.t.settings.mode;
-      final desktop = panel.shellMode.isDesktop;
 
       Widget choice(bool value) => StandardChoiceRow(
         label: modeName(panel.t, value),
-        description: switch ((desktop, value)) {
-          (false, false) => labels.description.phoneStandard,
-          (false, true) => labels.description.phoneAdvanced,
-          (true, false) => labels.description.desktopStandard,
-          (true, true) => labels.description.desktopAdvanced,
-        },
+        description:
+            value ? labels.description.advanced : labels.description.standard,
         selected: value == advanced,
         onTap: () async {
           closeGlitchPanel(panel);

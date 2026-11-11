@@ -1538,10 +1538,8 @@ class _Translations$settings$mode$description$de extends Translations$settings$m
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get phoneStandard => 'Routing-Listen und DNS-Server';
-	@override String get phoneAdvanced => 'Regelgruppen, DNS und Verbindungseinstellungen';
-	@override String get desktopStandard => 'Server-Schaltfläche und Routing-Listen';
-	@override String get desktopAdvanced => 'Servertabelle, Regelgruppen und Verbindungseinstellungen';
+	@override String get standard => 'Grundeinstellungen und einfache Routen-Einrichtung';
+	@override String get advanced => 'Volle Kontrolle über Routing, DNS und Verbindung';
 }
 
 // Path: settings.mimic.confirm
@@ -2027,10 +2025,8 @@ extension on TranslationsDe {
 			'settings.mode.title' => 'Modus',
 			'settings.mode.standard' => 'Standard',
 			'settings.mode.advanced' => 'Erweitert',
-			'settings.mode.description.phoneStandard' => 'Routing-Listen und DNS-Server',
-			'settings.mode.description.phoneAdvanced' => 'Regelgruppen, DNS und Verbindungseinstellungen',
-			'settings.mode.description.desktopStandard' => 'Server-Schaltfläche und Routing-Listen',
-			'settings.mode.description.desktopAdvanced' => 'Servertabelle, Regelgruppen und Verbindungseinstellungen',
+			'settings.mode.description.standard' => 'Grundeinstellungen und einfache Routen-Einrichtung',
+			'settings.mode.description.advanced' => 'Volle Kontrolle über Routing, DNS und Verbindung',
 			'settings.engine.title' => 'Engine',
 			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Nicht in diesem Build',

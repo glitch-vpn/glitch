@@ -1530,10 +1530,8 @@ class _Translations$settings$mode$description$tr extends Translations$settings$m
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get phoneStandard => 'Yönlendirme listeleri ve DNS sunucusu';
-	@override String get phoneAdvanced => 'Kural grupları, DNS ve bağlantı ayarları';
-	@override String get desktopStandard => 'Sunucu düğmesi ve yönlendirme listeleri';
-	@override String get desktopAdvanced => 'Sunucu tablosu, kural grupları ve bağlantı ayarları';
+	@override String get standard => 'Temel ayarlar ve kolay rota kurulumu';
+	@override String get advanced => 'Yönlendirme, DNS ve bağlantı üzerinde tam kontrol';
 }
 
 // Path: settings.mimic.confirm
@@ -2019,10 +2017,8 @@ extension on TranslationsTr {
 			'settings.mode.title' => 'Mod',
 			'settings.mode.standard' => 'Standart',
 			'settings.mode.advanced' => 'Gelişmiş',
-			'settings.mode.description.phoneStandard' => 'Yönlendirme listeleri ve DNS sunucusu',
-			'settings.mode.description.phoneAdvanced' => 'Kural grupları, DNS ve bağlantı ayarları',
-			'settings.mode.description.desktopStandard' => 'Sunucu düğmesi ve yönlendirme listeleri',
-			'settings.mode.description.desktopAdvanced' => 'Sunucu tablosu, kural grupları ve bağlantı ayarları',
+			'settings.mode.description.standard' => 'Temel ayarlar ve kolay rota kurulumu',
+			'settings.mode.description.advanced' => 'Yönlendirme, DNS ve bağlantı üzerinde tam kontrol',
 			'settings.engine.title' => 'Motor',
 			'settings.engine.auto' => 'OTOMATİK',
 			'settings.engine.unavailable' => 'Bu derlemede yok',

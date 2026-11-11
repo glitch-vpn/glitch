@@ -578,10 +578,8 @@
       "standard": "标准",
       "advanced": "高级",
       "description": {
-        "phoneStandard": "路由列表和 DNS 服务器",
-        "phoneAdvanced": "规则组、DNS 和连接设置",
-        "desktopStandard": "服务器按钮和路由列表",
-        "desktopAdvanced": "服务器表格、规则组和连接设置"
+        "standard": "基本设置和简单的路由配置",
+        "advanced": "全面控制路由、DNS 和连接"
       }
     },
     "engine": {

@@ -1562,10 +1562,8 @@ class _Translations$settings$mode$description$ru extends Translations$settings$m
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get phoneStandard => 'Списки маршрутизации и DNS-сервер';
-	@override String get phoneAdvanced => 'Группы правил, DNS и параметры подключения';
-	@override String get desktopStandard => 'Кнопка сервера и списки маршрутизации';
-	@override String get desktopAdvanced => 'Таблица серверов, группы правил и параметры подключения';
+	@override String get standard => 'Основные настройки и понятная настройка маршрутов';
+	@override String get advanced => 'Полный контроль над маршрутами, DNS и подключением';
 }
 
 // Path: settings.mimic.confirm
@@ -2051,10 +2049,8 @@ extension on TranslationsRu {
 			'settings.mode.title' => 'Режим',
 			'settings.mode.standard' => 'Стандартный',
 			'settings.mode.advanced' => 'Расширенный',
-			'settings.mode.description.phoneStandard' => 'Списки маршрутизации и DNS-сервер',
-			'settings.mode.description.phoneAdvanced' => 'Группы правил, DNS и параметры подключения',
-			'settings.mode.description.desktopStandard' => 'Кнопка сервера и списки маршрутизации',
-			'settings.mode.description.desktopAdvanced' => 'Таблица серверов, группы правил и параметры подключения',
+			'settings.mode.description.standard' => 'Основные настройки и понятная настройка маршрутов',
+			'settings.mode.description.advanced' => 'Полный контроль над маршрутами, DNS и подключением',
 			'settings.engine.title' => 'Движок',
 			'settings.engine.auto' => 'АВТО',
 			'settings.engine.unavailable' => 'Нет в этой сборке',

@@ -197,7 +197,7 @@ components and the containers, and this file does not repeat them.
   Routing, About; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
   screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). Mode is a row
   with the active mode as its value, as Language is; a tap opens `showModePanel` (NM34, NS9, NP24): the F6 sheet on the phone
-  and the F12 drawer on the desktop, two `StandardChoiceRow`s each with a description (the platform's own, from
+  and the F12 drawer on the desktop, two `StandardChoiceRow`s each with a description (one text for both platforms, from
   `settings.mode.description.*`), and a pick writes
   `desktopAdvanced`, which moves the desktop shell and sets the phone's depth; leaving Advanced also writes the engine
   back to Auto, since Standard is always Auto and has no engine control. The engine control (advanced desktop only)

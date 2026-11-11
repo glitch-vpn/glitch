@@ -584,10 +584,8 @@
       "standard": "Estándar",
       "advanced": "Avanzado",
       "description": {
-        "phoneStandard": "Listas de enrutamiento y servidor DNS",
-        "phoneAdvanced": "Grupos de reglas, DNS y ajustes de conexión",
-        "desktopStandard": "Botón de servidor y listas de enrutamiento",
-        "desktopAdvanced": "Tabla de servidores, grupos de reglas y ajustes de conexión"
+        "standard": "Ajustes esenciales y configuración sencilla de rutas",
+        "advanced": "Control total del enrutamiento, DNS y conexión"
       }
     },
     "engine": {
