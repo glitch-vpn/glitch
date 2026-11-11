@@ -418,6 +418,7 @@ Object.assign(XP.screens, {
 
   NM1: () => <MobileSettings />,
   NM2: () => <MobileSettings scrollTo="connection" />,
+  NM33: () => <MobileSettings section="Connection" updates="direct" />,
   NM3: () => <PhoneRouting />,
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,
   NM5: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" step="app" apps={SHEET_APPS} />} />,

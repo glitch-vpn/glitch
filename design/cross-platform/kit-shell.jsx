@@ -831,7 +831,7 @@ XP.specs.K2 = () => (
           t: 'Мобильная навигация',
           items: [
             'На мобильном вместо rail — нижняя навигация F5 (UI-kit) в контейнере 120 с padding 32 / 16.',
-            'Три пункта — те же назначения, что у rail в advanced: home (активный, подпись Home), mobiledata_arrows, settings. Режим simple у телефона только меняет глубину Routing и DNS, поэтому пунктов всегда три. Пункт hard_drive скрыт.',
+            'Три пункта — те же назначения, что у rail в advanced: home (активный, подпись Home), mobiledata_arrows, settings. Режим у телефона меняет только глубину Routing (DNS — его часть) и строки CONNECTION, поэтому пунктов всегда три. Пункт hard_drive скрыт.',
           ],
         },
       ]}

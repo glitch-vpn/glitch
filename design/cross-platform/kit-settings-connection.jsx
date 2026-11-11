@@ -202,21 +202,23 @@ function WifiOnlyRow({ on = false }) {
   return <SettingsGroupRow icon={BACKGROUND_WIFI_ONLY.icon} label={BACKGROUND_WIFI_ONLY.label} control={<Toggle on={on} />} />;
 }
 
-// The phone's CONNECTION section: one F19 group of HWID, IPv6 and UDP, in Advanced the TLS fingerprint,
-// then the Xray and Mihomo balancer strategies (K14), which the phone, with no engine control, keeps here;
-// then the background-download switch, in both depths; in Advanced, last, the row of how updates download
-// (`updates`: the route, or null in Standard, which also leaves the fingerprint out).
+// The phone's CONNECTION section: one F19 group. Advanced holds HWID, IPv6 and UDP, the TLS fingerprint and
+// the Xray and Mihomo balancer strategies (K14), which the phone, with no engine control, keeps here; then
+// the background-download switch, the one row of both depths; in Advanced, last, the row of how updates
+// download. `updates`: the route, or null in Standard, which shows the background-download switch alone.
+// What Advanced set stays in force in Standard: the rows are hidden, their values are not reset.
 function ConnectionGroup({ values = CONNECTION_DEFAULTS, wifiOnly = false, updates = null, fingerprint = FROM_SERVER }) {
+  const advanced = Boolean(updates);
   return (
     <SettingsGroup>
-      {Object.keys(CONNECTION_SETTINGS).map((id) => (
+      {advanced && Object.keys(CONNECTION_SETTINGS).map((id) => (
         <ConnectionRow key={id} id={id} on={values[id]} />
       ))}
-      {updates && <FingerprintRow value={fingerprint} />}
-      <BalancerStrategyRow engine="xray" />
-      <BalancerStrategyRow engine="mihomo" />
+      {advanced && <FingerprintRow value={fingerprint} />}
+      {advanced && <BalancerStrategyRow engine="xray" />}
+      {advanced && <BalancerStrategyRow engine="mihomo" />}
       <WifiOnlyRow on={wifiOnly} />
-      {updates && <UpdatesRouteRow route={updates} />}
+      {advanced && <UpdatesRouteRow route={updates} />}
     </SettingsGroup>
   );
 }
@@ -268,11 +270,12 @@ XP.specs.K15 = () => (
         </div>
       </Specimen>
     </div>
-    <Specimen caption="CONNECTION · phone — те же настройки одной группой F19 (переход Routing — следующий блок, K21)">
-      <Stage width={PHONE_COLUMN + 32} padding={16}>
-        <Section title="Connection">
-          <ConnectionGroup />
-        </Section>
+    <Specimen caption="CONNECTION · phone — одна группа F19: Standard — только фоновые загрузки; Advanced — HWID, IPv6, UDP, TLS fingerprint, стратегии, фоновые загрузки, Download updates (переход Routing — следующий блок, K21)">
+      <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+          <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup /></Section></div>
+          <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup updates="direct" /></Section></div>
+        </div>
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -322,7 +325,7 @@ XP.specs.K15 = () => (
         {
           t: 'Desktop',
           items: [
-            'Вкладка Connection — только advanced. Три строки с описанием (K13): подпись 240, описание body-s muted-fg, тоглер F3 в конце.',
+            'Вкладка Connection — только advanced. Три строки с описанием (K13): подпись 240, описание body-s muted-fg, тоглер F3 в конце. В simple вкладки нет, а значения, заданные в advanced, остаются в силе (B-0368).',
             'Описание — одна короткая строка: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks». У Disable UDP описания нет, только строка в danger — «Breaks QUIC, DoH and WebRTC».',
             'По умолчанию HWID включён, IPv6 и UDP не отключены.',
             'Под Disable UDP — «TLS fingerprint» (B-0132, ЧЕРНОВИК): строка с описанием «Replaces the one each server sets» и в конце селект K14 200 × 32. По умолчанию «From the server» — каждый сервер берёт отпечаток из своей ссылки; дальше — имена uTLS движка (fingerprintsFor): при Engine Auto — общие для Xray-Core и Mihomo (chrome, firefox, safari, ios, android, edge, 360, qq, random, randomized), чтобы выбор держался на любом движке; при закреплённом движке — его список (у Xray ещё randomizednoalpn, unsafe; у Mihomo chrome120, firefox120, safari16). Открыт — панель F18 под полем по его ширине, пункты 32, текущий с check accent-green. При Engine AmneziaWG отпечатков нет: селект 0.4, описание «Not used by AmneziaWG».',
@@ -333,7 +336,8 @@ XP.specs.K15 = () => (
         {
           t: 'Телефон',
           items: [
-            'Секция CONNECTION — один блок, группа настроек F19: Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; в Advanced под ними TLS fingerprint; затем Xray balancer и Mihomo balancer (K14), строки 48 со значением и ⌄; за ними Background downloads on Wi-Fi only и, в Advanced, последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
+            'Секция CONNECTION — один блок, группа настроек F19. В Standard в нём одна строка — Background downloads on Wi-Fi only. В Advanced: Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; под ними TLS fingerprint; затем Xray balancer и Mihomo balancer (K14), строки 48 со значением и ⌄; за ними Background downloads on Wi-Fi only и последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
+            'HWID, IPv6, UDP и стратегии балансировщика — настройки Advanced (B-0368), на телефоне и на desktop. Что задано в Advanced, остаётся в силе в Standard: строки скрыты, значения не сбрасываются; стратегия, выбранная в Advanced, решает, как выбирает Auto и в Standard. Standard о скрытой включённой настройке ничего не пишет — ни строки, ни метки, как simple на desktop не пишет о вкладке Connection.',
             'Телефон: после стратегий балансировщика строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети; включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates, второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в любой сети.',
             'Телефон, только Advanced: под Disable UDP строка 48 «TLS fingerprint» (иконка shield_lock), справа значение и › 12; нажатие поднимает шторку F6 без × «TLS fingerprint», как Language: «From the server» и имена пунктами F18 48, текущий с check accent-green; выбор применяется и закрывает шторку. Движка на телефоне не выбрать — список как при Engine Auto. В Standard строки нет.',
             'Иконки: person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system.jsx; переключение — по всей строке, у неё hover и pressed F19.',
