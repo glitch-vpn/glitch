@@ -64,6 +64,23 @@ class ResolvedRoutes {
           : faultOfRule[ruleId] ?? RouteFault.missing;
 }
 
+final _routeId = RegExp(r'^[sgnc]\d{1,15}$');
+
+/// Whether [text] is an id `resolveRoutes` gives a target: a server `s12`, a
+/// group `g3`, a named group `n7`, a chain `c9`.
+bool isRouteId(String text) => _routeId.hasMatch(text);
+
+/// The core's own plumbing tags, which no rule names.
+const internalOutboundTags = {'exitecho', 'dns-out'};
+
+final _xrayRouteTag = RegExp(r'^(?:rt|rb|rg|rc)-([a-z0-9]{1,16})(?:-\d+)?$');
+
+/// The id of the target behind one of xray's tags: `rt-s5` the server, `rb-g3`
+/// the group's balancer, `rg-g3-0` one of its members, `rc-c9` a chain. Null for
+/// any other tag.
+String? routeIdOfOutboundTag(String tag) =>
+    _xrayRouteTag.firstMatch(tag)?.group(1);
+
 /// The engine a session runs: one that carries the pool and the servers rules
 /// name one by one, else the pool's own, whose named servers are then marked
 /// not carried. The connect and the marks on the rules table both settle it
