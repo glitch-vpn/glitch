@@ -12,8 +12,8 @@ import '../../../core/l10n/balancer_text.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_choice_item.dart';
+import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_toggle.dart';
@@ -373,8 +373,7 @@ class _StrategyRowState extends ConsumerState<_StrategyRow> {
   }
 }
 
-/// K21's pushed screen: a 56 `surface` header with ← and the title, over a
-/// body that scrolls.
+/// K21: Routing as a pushed screen over the settings home.
 class _RoutingScreen extends StatelessWidget {
   const _RoutingScreen({required this.onBack});
 
@@ -383,45 +382,10 @@ class _RoutingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ColoredBox(
-          color: tokens.colors.surface,
-          child: SizedBox(
-            height: 56 * metrics.scale,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-              child: Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  GlitchButton.icon(
-                    icon: tokens.icons.collapse,
-                    semanticLabel: context.t.accessibility.back,
-                    onPressed: onBack,
-                  ),
-                  Expanded(
-                    child: Text(
-                      context.t.settings.routing.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.title.copyWith(
-                        color: tokens.colors.fg,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: _PageScroll(child: RoutingSettingsBody(onOpenMode: onBack)),
-        ),
-      ],
+    return GlitchPushedScreen(
+      title: context.t.settings.routing.title,
+      onBack: onBack,
+      body: _PageScroll(child: RoutingSettingsBody(onOpenMode: onBack)),
     );
   }
 }
