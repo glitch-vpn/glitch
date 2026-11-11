@@ -356,20 +356,23 @@ void main() {
       expect(await heldTags(), {'ru'});
     });
 
-    test('a group switched on fetches what only it names', () async {
-      valueOf(await harness.rules.setGroupEnabled(groupId, false));
-      await read('ru');
-      serve();
-      start();
-      await settle();
-      expect(server.requests, isEmpty);
+    test(
+      'a group switched off is fetched, and switching it on needs no download',
+      () async {
+        valueOf(await harness.rules.setGroupEnabled(groupId, false));
+        await read('ru');
+        serve();
+        start();
+        await settle();
+        expect(server.requests, hasLength(1));
 
-      valueOf(await harness.rules.setGroupEnabled(groupId, true));
-      await settle();
+        valueOf(await harness.rules.setGroupEnabled(groupId, true));
+        await settle();
 
-      expect(server.requests, hasLength(1));
-      expect(await heldTags(), {'ru'});
-    });
+        expect(server.requests, hasLength(1));
+        expect(await heldTags(), {'ru'});
+      },
+    );
 
     test('a file stored whole is cut when the app starts', () async {
       await read('ru');

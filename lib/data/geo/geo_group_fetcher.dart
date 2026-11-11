@@ -24,7 +24,8 @@ const geoRecheckInterval = Duration(hours: 12);
 /// checked when its profile arrives and a file is revalidated on the refresh
 /// cadence.
 ///
-/// A switched-off group fetches nothing. Every fetch goes through
+/// A switched-off group is fetched like any other, so switching it on needs no
+/// download. Every fetch goes through
 /// [GeoPipeline.refreshSource], so it keeps the stored validators, and a
 /// failure leaves the previous file standing. Nothing here
 /// throws or is awaited by the caller: [idle] settles when the fetches started
@@ -145,7 +146,7 @@ class GeoGroupFetcher {
       if (background && !await _mayRunInBackground()) return;
       for (final entry in await _rules.loadGroups()) {
         final group = entry.group;
-        if (!wanted(group) || !group.enabled) continue;
+        if (!wanted(group)) continue;
         for (final (url, kind) in [
           (group.geoipUrl, GeoTagKind.ip),
           (group.geositeUrl, GeoTagKind.site),
@@ -190,7 +191,7 @@ class GeoGroupFetcher {
             address,
             kind,
             owner: updateOwnerOf(group.providerId),
-            download: group.enabled && allowed(address),
+            download: allowed(address),
             background: background,
           );
         }
@@ -207,10 +208,7 @@ class GeoGroupFetcher {
           address,
           kind,
           owner: const UserOwner(),
-          download: geoTagsWantedByUrl([
-            for (final entry in groups)
-              if (entry.group.enabled) entry,
-          ]).containsKey(address),
+          download: true,
           background: background,
         );
       }

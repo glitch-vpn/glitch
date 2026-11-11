@@ -56,7 +56,7 @@ void main() {
     return server;
   }
 
-  test('a group the user switched off fetches nothing', () async {
+  test('a group the user switched off is fetched like any other', () async {
     final server = await userGeoServer();
     valueOf(
       await harness.rules.setGroupEnabled(
@@ -68,7 +68,7 @@ void main() {
     fetcher.scheduleDefaultGroup();
     await fetcher.idle;
 
-    expect(server.requests, isEmpty);
+    expect(server.requests, isNotEmpty);
   });
 
   test(
