@@ -1588,26 +1588,89 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, desktop = f
 
 // ── F8 toast ──
 
-// UI-kit F8 — the app toast, one line: surface, a 1 px ring with an 8 left edge in the kind's colour,
-// radius 8, padding 0 8 0 12, gap 8; the title in label, then the action as an F1 secondary compact at
-// the right («Undo», «Reconnect»), then × as a dense ghost icon-btn 24 with a 12 glyph in muted-fg — the action is
-// what the toast offers, the × only dismisses it, so it stays the smaller; the 2 px timer in divider along the bottom. 48
-// tall on the phone, 40 on the desktop (--control + 8). `width`: the phone's column (358); left out, the
-// toast hugs its content from 328, as on the desktop. It hides after 3s, or 5s when it has an action.
-// tone: success | warning | error, and no other kind.
+// UI-kit F8 — the app toast: surface, a 1 px ring with an 8 left edge in the kind's colour, radius 8, a
+// 2 px timer in divider along the bottom; the title in label, the × a dense ghost icon-btn 24 with a 12
+// glyph in muted-fg — the action is what the toast offers, the × only dismisses it, so it stays the
+// smaller. It hides after 3s, or 5s when it has an action. tone: success | warning | error, and no other
+// kind. `width` is the phone's column (358) and draws the phone's toast: padding 12 8 12 12, the title
+// wrapping in full up to TOAST_LINES lines, the last of them ending in «…» past that, the × on the first
+// line, and the action under the text, 8 below it, an F1 secondary compact at the left; at least 48
+// (--control + 8), so a one-line toast with no action stays 48. Left out, it is the desktop's toast, one
+// line 40 tall that hugs its content from 328: padding 0 8 0 12, the title, then the action and the ×.
 const TOAST_TONE = { success: 'var(--accent-green)', warning: 'var(--accent-yellow)', error: 'var(--danger)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
+// Six lines of label 14/20: 146 with no action, 186 with one — under a quarter of the phone's height.
+const TOAST_LINES = 6;
 
-function Toast({ title, action, tone = 'warning', progress = 60, width }) {
+function ToastTimer({ progress }) {
   return (
-    <div role="status" style={{ position: 'relative', width: width ?? 'max-content', minWidth: width ? undefined : TOAST_MIN_WIDTH, maxWidth: '100%', height: TOAST_HEIGHT, boxSizing: 'border-box', background: 'var(--surface)', border: `1px solid ${TOAST_TONE[tone]}`, borderLeftWidth: 8, borderRadius: 8, padding: '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' }}>
+    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 }}>
+      <div style={{ height: '100%', width: `${progress}%`, background: 'var(--divider)' }} />
+    </div>
+  );
+}
+
+function Toast({ title, action, tone = 'warning', progress = 60, width, style }) {
+  const box = { position: 'relative', boxSizing: 'border-box', background: 'var(--surface)', border: `1px solid ${TOAST_TONE[tone]}`, borderLeftWidth: 8, borderRadius: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' };
+  if (width) {
+    return (
+      <div role="status" style={{ ...box, width, maxWidth: '100%', minHeight: TOAST_HEIGHT, padding: '12px 8px 12px 12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 8, ...style }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0 }}>
+          <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: TOAST_LINES, overflow: 'hidden' }}>{title}</span>
+          <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)', margin: '-2px 0' }} />
+        </div>
+        {action && <BtnSecondary label={action} size="compact" style={{ alignSelf: 'flex-start', flexShrink: 0 }} />}
+        <ToastTimer progress={progress} />
+      </div>
+    );
+  }
+  return (
+    <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: '100%', height: TOAST_HEIGHT, padding: '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
       <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
       {action && <BtnSecondary label={action} size="compact" style={{ flexShrink: 0 }} />}
       <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 2 }}>
-        <div style={{ height: '100%', width: `${progress}%`, background: 'var(--divider)' }} />
-      </div>
+      <ToastTimer progress={progress} />
+    </div>
+  );
+}
+
+// The phone's toast stack: the newest in front at its own height, and up to two older ones behind it,
+// cut to the front one's height with their content hidden, each peeking 8 more under its bottom edge at
+// scale .95 and .9 — so the stack hangs from the front toast whatever its height. `toasts` are the Toast
+// props, the newest first.
+const TOAST_STACK_DEPTH = 3;
+const TOAST_PEEK = 8;
+
+function ToastStack({ toasts, width }) {
+  const [front, ...behind] = toasts.slice(0, TOAST_STACK_DEPTH);
+  const peek = behind.length * TOAST_PEEK;
+  return (
+    <div style={{ position: 'relative', width, paddingBottom: peek }}>
+      {behind
+        .map((t, i) => (
+          <div
+            key={i}
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: peek,
+              boxSizing: 'border-box',
+              background: 'var(--surface)',
+              border: `1px solid ${TOAST_TONE[t.tone || 'warning']}`,
+              borderLeftWidth: 8,
+              borderRadius: 8,
+              boxShadow: '0 8px 20px var(--overlay-inv)',
+              transformOrigin: 'bottom center',
+              transform: `translateY(${(i + 1) * TOAST_PEEK}px) scale(${1 - (i + 1) * 0.05})`,
+            }}
+          />
+        ))
+        .reverse()}
+      <Toast {...front} width={width} />
     </div>
   );
 }
@@ -1722,6 +1785,8 @@ Object.assign(window, {
   RightDrawer,
   Dialog,
   Toast,
+  ToastStack,
+  TOAST_LINES,
   InboxCard,
   FOCUS_OUTLINE,
 });

@@ -293,7 +293,7 @@ UIKIT.cards.F8 = () => (
       </div>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-      <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>тост приложения · телефон 358 × 48 · desktop 40, по содержимому от 328</span>
+      <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>тост приложения · телефон 358, от 48, текст до 6 строк, действие под ним · desktop 40, по содержимому от 328</span>
       <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(2, 358px)', gap: '16px 24px', justifyContent: 'start', alignItems: 'start' }}>
         <Toast title="Rule removed" action="Undo" tone="success" width={358} />
         <Toast title="Profile imported" tone="success" progress={40} width={358} />
@@ -301,7 +301,12 @@ UIKIT.cards.F8 = () => (
         <Toast title="Subscription not updated" progress={40} width={358} />
         <Toast title="Could not connect" action="Retry" tone="error" width={358} />
         <Toast title="Network error" tone="error" progress={40} width={358} />
+        <Toast title="No single engine carries vless, hysteria2, tuic and awg together. This build ships Xray-Core and Mihomo" tone="error" progress={80} width={358} />
+        <Toast title="Applies on next connection. Groups that route to a server you removed block their traffic until you pick another server for them" action="Reconnect" progress={70} width={358} />
+        <Toast title="Your provider's routing profile could not be applied: three of its rules name geo files this build does not have, two name processes that do not exist on Android, and one names a server that is no longer in the subscription. The rest of the profile is in force" tone="error" progress={50} width={358} />
+        <ToastStack width={358} toasts={[{ title: 'Rule removed', action: 'Undo', tone: 'success', progress: 30 }, { title: 'Applies on next connection', action: 'Reconnect' }, { title: 'Could not connect', tone: 'error' }]} />
       </div>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>телефон: длинный текст переносится · 6 строк — предел, шестая кончается «…» (186 с действием, 146 без) · стопка из трёх: сзади два, по 8 под краем переднего</span>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
         <Toast title="Applies on next connection" action="Reconnect" />
         <Toast title="Rule removed" action="Undo" tone="success" progress={30} />
@@ -327,7 +332,10 @@ UIKIT.cards.F8 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Тост приложения</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Три вида по цвету обводки и полосы слева 8, других нет: успех — accent-green, требует внимания — accent-yellow, ошибка — danger.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Без действия скрывается через 3s, с действием — через 5s; полоска таймера идёт за это время. Копирование тоста не показывает — F1 «скопировано».</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Одна строка: заголовок label 14/20, справа действие — F1 secondary compact («Undo», «Reconnect»), за ней × — dense ghost icon-btn 24 с иконкой 12 в muted-fg: действие главнее закрытия. Высота 48 на телефоне, 40 на desktop; padding 0 8 0 12, gap 8. На телефоне ширина — колонка, 358; на desktop тост по содержимому, от 328.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Телефон — ширина колонки, 358; padding 12 8 12 12. Заголовок label 14/20 переносится целиком, справа на первой строке × — dense ghost icon-btn 24 с иконкой 12 в muted-fg. Действие — F1 secondary compact («Undo», «Reconnect») под текстом, через 8, слева: действие главнее закрытия. Минимум 48 — тост в одну строку без действия остаётся 48.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Предел — 6 строк текста: 146 без действия, 186 с действием, меньше четверти высоты телефона (791 dp — 23.5 %). Длиннее — шестая строка кончается «…». Бюджет сообщения — 200 знаков: Tektur 500 14 в строке 297 — латиница 7.08 px на знак, кириллица 6.68; с переносом по словам 200 латинских (220 кириллических) знаков занимают 6 строк. Китайский — около 14 px на знак, 126 знаков в 6 строках.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Стопка на телефоне — до трёх: новый спереди своей высоты, два старших за ним — высотой переднего, без содержимого, выглядывают на 8 и 16 под его нижним краем, scale .95 и .9. Стопка висит от нижнего края переднего, какой бы он ни был высоты; ушёл передний — следующий принимает свою высоту за 200ms.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Desktop — одна строка 40: заголовок, справа действие, за ним ×; padding 0 8 0 12, gap 8; тост по содержимому, от 328.</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Карточка в панели</span>

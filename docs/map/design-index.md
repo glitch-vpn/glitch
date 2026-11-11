@@ -770,10 +770,12 @@ and run `apply.py`, never the card's file.
 - `RightDrawer` :1467 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2, AP3 and 65 more (0 cards, 77 frames)
 - `DialogScope` :1506 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
 - `Dialog` :1541 — UI-kit F13 — dialog. — used by K14, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1 and 12 more (2 cards, 22 frames)
-- `Toast` :1602 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `InboxText` :1628 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :1642 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `SummaryRow` :1680 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
+- `ToastTimer` :1606 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `Toast` :1614 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `ToastStack` :1645 — used by no card or frame
+- `InboxText` :1691 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :1705 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `SummaryRow` :1743 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1
 
 ## Flow texts
 
