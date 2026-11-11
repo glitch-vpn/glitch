@@ -91,18 +91,25 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   succeeded: the plugin initialises itself when asked first, registering its callbacks a second time.
 - `VpnService.setLogLevel(LogLevelChoice)` wraps `setLogsVerbosity(level)`: `-1` off (the default),
   `0` errors, `1` info and warnings, `2` all — the OFF / ERRORS / INFO / DEBUG control. The level is
-  held in memory and is Off at every launch. The plugin's file logging (`configureLogging(toFile:)`) is
+  held in memory and is Off at every launch: the first `initialize()` that succeeds sends verbosity `-1`
+  and the inspector off, since the core keeps both as globals across an isolate restart and the Windows
+  service keeps them for its next client. The plugin's file logging (`configureLogging(toFile:)`) is
   never turned on, so a log never reaches a file.
 - A status `error` with a reason is an engine refusal: `VpnService.onEngineRefused` reads its kind from
-  the reason (`engineRefusalKindOf`) and carries the reason redacted. `ServiceConnect` has already
-  returned Ok by then.
+  the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
+  the last connect. A start the core accepts and then refuses throws nothing: the reason arrives on
+  the status stream alone.
 - `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which only `RecordRedactor` (`record_redaction.dart`) makes: the source is dropped, a stored server's
   or subscription's host is `<server>`, IP literals, URL userinfo, paths and queries, UUIDs, keys and
-  tokens are removed, and an outbound goes out as its tag, never the name of a server or group. The
-  destination host and the rule stay. `routeOutcomeOf` reads an outbound in xray's and mihomo's
-  spellings and turns `rt-`/`rb-`/`rg-`/`rc-` tags back into the ids `resolveRoutes` made.
+  tokens are removed, share links are dropped whole, the app behind a connection is masked, and an
+  outbound goes out as a tag of the core's own, else as a placeholder, never the name of a server or
+  group. The destination host and the rule stay. mihomo names a proxy by its link's `#remark`, so
+  `VpnService.sessionProxyNames` (empty on xray and before a connect) goes to `RecordRedactor` and
+  `routeOutcomeOf`: such a name reads as the pool and is cut from log lines. `routeOutcomeOf` reads an
+  outbound in xray's and mihomo's spellings and turns `rt-`/`rb-`/`rg-`/`rc-` tags back into the ids
+  `resolveRoutes` made.
 - `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `mihomo`) is
   null for an engine not in the build or one with no version stamped, and a failed read is all null.
   `VpnService.coreVersions()` reads it only after `initialize()` has succeeded, since a read before that
