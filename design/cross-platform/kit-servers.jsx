@@ -86,22 +86,44 @@ function ProtocolLine({ transport, network, unencrypted = false, compact = false
 
 // ── K9 ──
 
-const STATUS_WORD = { disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', error: 'Error' };
+const STATUS_WORD = { collecting: 'Collecting information', disconnected: 'Not connected', connecting: 'Connecting', connected: 'Connected', error: 'Error' };
+
+// The three dots after «Collecting information»: a slot of three dots' width, so the centred line never
+// moves, the dots coming in one by one — none, one, two, three — over 1.2s, 0.3s a step, and again
+// (st-dot1…3 on the page). With reduced motion all three stand still. The drawing starts the cycle at its
+// last step, so a still frame shows all three.
+const STATUS_DOTS_CYCLE = '1.2s';
+const STATUS_DOTS_PHASE = '-0.9s';
+
+function StatusDots() {
+  return (
+    <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+      {[1, 2, 3].map((n) => (
+        <span key={n} style={{ animation: `st-dot${n} ${STATUS_DOTS_CYCLE} step-end ${STATUS_DOTS_PHASE} infinite` }}>.</span>
+      ))}
+    </span>
+  );
+}
 
 // K9 — the status under the mascot, centred. Status in body-s (danger on error), the server's name in
 // headline fg; under a balancer, the pool («Balancing across 30 servers») until the core names the node.
 // Disconnected has no name: the line keeps its 28, empty. Mobile adds the session timer to the status
-// line and keeps the traffic line's 16 in every state.
+// line and keeps the traffic line's 16 in every state. `collecting` is the start, before the core's first
+// status: «Collecting information» and its dots, the name and traffic lines empty.
 function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB' }) {
   const connected = state === 'connected';
   const mobile = layout === 'mobile';
+  const named = state === 'connecting' || connected || state === 'error';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
       <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        {STATUS_WORD[state]}
+        <span>
+          {STATUS_WORD[state]}
+          {state === 'collecting' && <StatusDots />}
+        </span>
         {mobile && connected && <span style={{ ...T.codeS, color: 'var(--accent-green)' }}>{duration}</span>}
       </span>
-      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)' }}>{state === 'disconnected' ? null : location}</span>
+      <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)' }}>{named ? location : null}</span>
       {mobile && (
         <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 24, ...T.codeS, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>
           {connected && (
@@ -754,7 +776,7 @@ XP.specs.K8 = () => (
   </Spec>
 );
 
-const K9_STATES = ['disconnected', 'connecting', 'connected', 'error'];
+const K9_STATES = ['collecting', 'disconnected', 'connecting', 'connected', 'error'];
 const BALANCING = 'Balancing across 30 servers';
 
 XP.specs.K9 = () => (
@@ -796,6 +818,14 @@ XP.specs.K9 = () => (
             'Connecting, connected и ошибка после подключения называют выбранный или подключённый сервер — его имя, как в списке («Amsterdam 1»): флаг и разделитель за ним сняты, страна читается из флага. Место пользователя не пишется: для него нужен запрос IP-геолокации вне туннеля.',
             'Под балансировщиком (Auto) — пул, «Balancing across 30 servers» (connectionInfo.live.balancing), пока ядро не назвало узел; дальше — имя узла.',
             'Одна строка headline; длинное имя — с многоточием (F7).',
+          ],
+        },
+        {
+          t: 'Запуск',
+          items: [
+            'После старта приложения, пока ядро не прислало первый статус, строка статуса — «Collecting information» body-s muted-fg и три точки за ним; строки имени и трафика пустые, как без подключения. Пришёл статус — строка читает состояние.',
+            'Точки — в слоте шириной в три точки, поэтому строка по центру не сдвигается: появляются по одной — нет, одна, две, три — по 0.3s, цикл 1.2s, и снова. С reduced motion три точки стоят неподвижно.',
+            'Лоадера на главной нет: раскладку задают сохранённые серверы, они читаются с устройства первыми — маскот появляется сразу на своём месте и больше не двигается (SM9). Пока идёт сбор, маскот в покое на 60 % и не нажимается; с первым статусом — состояние F4 на 100 %.',
           ],
         },
       ]}

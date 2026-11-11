@@ -11,6 +11,7 @@ const FLAG_NL = './assets/images/flags/nl.png';
 // SS1 picked a Glitch VPN server through Auto, so choose-provider marks Glitch VPN and choose-server
 // marks its Auto row; SS2 runs through Mug VPN.
 const SELECTION = {
+  collecting: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Glitch VPN', ping: 1200 },
   disconnected: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Glitch VPN', ping: 1200 },
   connected: { title: 'Amsterdam 1', flag: FLAG_NL, auto: true, provider: 'Mug VPN', ping: 87 },
 };
@@ -130,15 +131,18 @@ const MOBILE_COLUMN_BOTTOM = 10;
 const MOBILE_COLUMN = { width: 370 };
 
 // subscription: false is a server of the user's own, which has no subscription and no status bar.
-// sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen).
+// sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
+// the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
+// and not pressable, K9 «Collecting information».
 function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false }) {
   const selection = subscription ? SELECTION[state] : { ...SELECTION[state], ...OWN_SERVER };
+  const collecting = state === 'collecting';
   return (
     <div style={FILL}>
       <MobileHeader unread={unread} />
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
-          <ConnectBtn state={state} />
+          <ConnectBtn state={collecting ? 'disconnected' : state} dimmed={collecting} />
           <ConnectionStatus layout="mobile" state={state} location={selection.title} />
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
@@ -209,6 +213,7 @@ Object.assign(XP.screens, {
   SM6: () => <MobileServerHome subscription={false} />,
   SM7: () => <MobileServerHome state="connected" subscription={false} />,
   SM8: () => <MobileServerHome sheet={<LeftOutSheet />} />,
+  SM9: () => <MobileServerHome state="collecting" />,
 });
 
 Object.assign(window, {
