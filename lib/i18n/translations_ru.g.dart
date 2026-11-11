@@ -390,8 +390,8 @@ class _Translations$balancer$ru extends Translations$balancer$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get xrayTitle => 'Стратегия балансировщика Xray';
-	@override String get mihomoTitle => 'Стратегия балансировщика Mihomo';
+	@override String get xrayTitle => 'Балансировщик Xray';
+	@override String get mihomoTitle => 'Балансировщик Mihomo';
 	@override String get kDefault => 'По умолчанию';
 	@override String get leastping => 'Мин. задержка';
 	@override String get random => 'Случайно';
@@ -484,7 +484,7 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get showAddress => 'Показать адрес';
 	@override String get hideAddress => 'Скрыть адрес';
 	@override String get moreOptions => 'Ещё';
-	@override String get removeServer => 'Убрать сервер';
+	@override String get removeServer => 'Удалить сервер';
 }
 
 // Path: notification
@@ -735,7 +735,7 @@ class _Translations$serverSelection$auto$ru extends Translations$serverSelection
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Авто';
+	@override String get title => 'Auto';
 	@override String get chip => 'Автоматически';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy} по всем провайдерам';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}: ${provider}';
@@ -857,7 +857,7 @@ class _Translations$settings$hwid$ru extends Translations$settings$hwid$en {
 
 	// Translations
 	@override String get title => 'Передавать HWID провайдерам';
-	@override String get description => 'Позволяет провайдерам ограничивать число устройств';
+	@override String get description => 'Нужен для лимита устройств';
 }
 
 // Path: settings.routing
@@ -893,8 +893,8 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override late final _Translations$settings$routing$newGroup$ru newGroup = _Translations$settings$routing$newGroup$ru._(_root);
 	@override late final _Translations$settings$routing$profile$ru profile = _Translations$settings$routing$profile$ru._(_root);
 	@override late final _Translations$settings$routing$preview$ru preview = _Translations$settings$routing$preview$ru._(_root);
-	@override String get chooseApps => 'Выберите приложения';
-	@override String get chooseProcesses => 'Выберите процессы';
+	@override String get chooseApps => 'Выбор приложений';
+	@override String get chooseProcesses => 'Выбор процессов';
 	@override String get appliesOnNextConnection => 'Применится при следующем подключении';
 	@override String get reconnect => 'Переподключить';
 	@override late final _Translations$settings$routing$mode$ru mode = _Translations$settings$routing$mode$ru._(_root);
@@ -922,7 +922,7 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get ownServers => 'Только его серверы';
 	@override String get priority => 'Приоритет';
 	@override String get removed => 'Правило удалено';
-	@override String get dragToReorder => 'Перетащите, чтобы изменить порядок';
+	@override String get dragToReorder => 'Перетащите для сортировки';
 	@override String get splitTunneling => 'Раздельное туннелирование';
 	@override late final _Translations$settings$routing$wizard$ru wizard = _Translations$settings$routing$wizard$ru._(_root);
 	@override late final _Translations$settings$routing$form$ru form = _Translations$settings$routing$form$ru._(_root);
@@ -960,7 +960,7 @@ class _Translations$settings$disableUdp$ru extends Translations$settings$disable
 
 	// Translations
 	@override String get title => 'Отключить UDP';
-	@override String get warning => 'Нарушает работу QUIC, DoH и WebRTC';
+	@override String get warning => 'Ломает QUIC, DoH и WebRTC';
 }
 
 // Path: settings.tlsFingerprint
@@ -1007,7 +1007,7 @@ class _Translations$settings$engine$ru extends Translations$settings$engine$en {
 
 	// Translations
 	@override String get title => 'Движок';
-	@override String get auto => 'АВТО';
+	@override String get auto => 'AUTO';
 	@override String get unavailable => 'Нет в этой сборке';
 }
 
@@ -1037,9 +1037,9 @@ class _Translations$settings$updates$ru extends Translations$settings$updates$en
 	@override String get direct => 'Напрямую';
 	@override String get proxy => 'Через свой прокси';
 	@override String get server => 'Через сервер';
-	@override String providerReset({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}';
+	@override String providerReset({required Object provider}) => 'Обновления теперь идут через ${provider} Auto';
 	@override String get ownReset => 'Теперь обновления идут напрямую';
-	@override String get proxyInvalid => 'Не адрес прокси';
+	@override String get proxyInvalid => 'Это не адрес прокси';
 }
 
 // Path: settings.about
@@ -1049,7 +1049,7 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String version({required Object version}) => 'вер. ${version}';
+	@override String version({required Object version}) => 'Версия ${version}';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
 }
@@ -1185,9 +1185,9 @@ class _Translations$settings$routing$invalid$ru extends Translations$settings$ro
 	@override String get comma => 'Не должно содержать символы: ,';
 	@override String get regexpSpace => 'Рядом с запятой не может быть пробела';
 	@override String get other => 'Это правило нельзя применить';
-	@override String get domain => 'Не домен';
-	@override String get ipAddress => 'Не IP-адрес';
-	@override String get dnsServer => 'Не адрес DNS-сервера';
+	@override String get domain => 'Это не домен';
+	@override String get ipAddress => 'Это не IP-адрес';
+	@override String get dnsServer => 'Это не адрес DNS-сервера';
 }
 
 // Path: settings.routing.ruleKind
@@ -1305,9 +1305,9 @@ class _Translations$settings$routing$dns$ru extends Translations$settings$routin
 
 	// Translations
 	@override String get title => 'DNS';
-	@override String get servers => 'DNS для трафика через VPN';
-	@override String get directServers => 'DNS для трафика в обход VPN';
-	@override String get dotNote => 'DoT: только mihomo';
+	@override String get servers => 'DNS через VPN';
+	@override String get directServers => 'DNS в обход VPN';
+	@override String get dotNote => 'DoT: только Mihomo';
 	@override late final _Translations$settings$routing$dns$hosts$ru hosts = _Translations$settings$routing$dns$hosts$ru._(_root);
 }
 
@@ -1450,14 +1450,14 @@ class _Translations$settings$routing$route$ru extends Translations$settings$rout
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Направить на';
+	@override String get title => 'Маршрут';
 	@override String get server => 'Сервер';
 	@override String get chain => 'Цепочка';
 	@override String get chooseServer => 'Выберите сервер';
 	@override String get choose => 'Выбрать';
 	@override String get addServer => 'Добавить сервер';
 	@override String get exitNote => 'Трафик выходит через последний сервер';
-	@override String group({required Object provider}) => '${provider} Авто';
+	@override String group({required Object provider}) => '${provider} Auto';
 	@override late final _Translations$settings$routing$route$missing$ru missing = _Translations$settings$routing$route$missing$ru._(_root);
 }
 
@@ -1748,7 +1748,7 @@ extension on TranslationsRu {
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
 			'serverSelection.search.all' => 'Поиск по имени, протоколу или стране',
 			'serverSelection.search.inProvider' => ({required Object provider}) => 'Поиск: ${provider}',
-			'serverSelection.auto.title' => 'Авто',
+			'serverSelection.auto.title' => 'Auto',
 			'serverSelection.auto.chip' => 'Автоматически',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} по всем провайдерам',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}: ${provider}',
@@ -1795,8 +1795,8 @@ extension on TranslationsRu {
 			'routingRules.valueEmpty' => 'Значение не может быть пустым',
 			'routingRules.appCannotReject' => 'Правило для приложения направляет трафик, но не блокирует его',
 			'routingRules.entryInvalid' => ({required Object value}) => '«${value}» — правило, которое приложение не может применить',
-			'balancer.xrayTitle' => 'Стратегия балансировщика Xray',
-			'balancer.mihomoTitle' => 'Стратегия балансировщика Mihomo',
+			'balancer.xrayTitle' => 'Балансировщик Xray',
+			'balancer.mihomoTitle' => 'Балансировщик Mihomo',
 			'balancer.kDefault' => 'По умолчанию',
 			'balancer.leastping' => 'Мин. задержка',
 			'balancer.random' => 'Случайно',
@@ -1823,7 +1823,7 @@ extension on TranslationsRu {
 			'settings.theme.lightCyan' => 'Светлая бирюзовая',
 			'settings.scale.title' => 'Масштаб интерфейса',
 			'settings.hwid.title' => 'Передавать HWID провайдерам',
-			'settings.hwid.description' => 'Позволяет провайдерам ограничивать число устройств',
+			'settings.hwid.description' => 'Нужен для лимита устройств',
 			'settings.routing.title' => 'Маршрутизация',
 			'settings.routing.catchAll.title' => 'По умолчанию',
 			'settings.routing.catchAll.description' => 'Куда идёт трафик, если ни одно правило не подошло',
@@ -1837,9 +1837,9 @@ extension on TranslationsRu {
 			'settings.routing.invalid.comma' => 'Не должно содержать символы: ,',
 			'settings.routing.invalid.regexpSpace' => 'Рядом с запятой не может быть пробела',
 			'settings.routing.invalid.other' => 'Это правило нельзя применить',
-			'settings.routing.invalid.domain' => 'Не домен',
-			'settings.routing.invalid.ipAddress' => 'Не IP-адрес',
-			'settings.routing.invalid.dnsServer' => 'Не адрес DNS-сервера',
+			'settings.routing.invalid.domain' => 'Это не домен',
+			'settings.routing.invalid.ipAddress' => 'Это не IP-адрес',
+			'settings.routing.invalid.dnsServer' => 'Это не адрес DNS-сервера',
 			'settings.routing.ruleKind.domain' => 'domain',
 			'settings.routing.ruleKind.full' => 'full',
 			'settings.routing.ruleKind.keyword' => 'keyword',
@@ -1879,9 +1879,9 @@ extension on TranslationsRu {
 			'settings.routing.fakeIp.title' => 'Включить FakeIp',
 			'settings.routing.fakeIp.description' => 'Показывает домены в инспекторе маршрутизации',
 			'settings.routing.dns.title' => 'DNS',
-			'settings.routing.dns.servers' => 'DNS для трафика через VPN',
-			'settings.routing.dns.directServers' => 'DNS для трафика в обход VPN',
-			'settings.routing.dns.dotNote' => 'DoT: только mihomo',
+			'settings.routing.dns.servers' => 'DNS через VPN',
+			'settings.routing.dns.directServers' => 'DNS в обход VPN',
+			'settings.routing.dns.dotNote' => 'DoT: только Mihomo',
 			'settings.routing.dns.hosts.title' => 'Свои DNS-записи',
 			'settings.routing.dns.hosts.add' => 'Добавить запись',
 			'settings.routing.dns.hosts.removed' => 'Запись удалена',
@@ -1922,8 +1922,8 @@ extension on TranslationsRu {
 			'settings.routing.preview.direct' => 'Напрямую',
 			'settings.routing.preview.proxy' => 'Прокси',
 			'settings.routing.preview.everythingElse' => 'Всё остальное',
-			'settings.routing.chooseApps' => 'Выберите приложения',
-			'settings.routing.chooseProcesses' => 'Выберите процессы',
+			'settings.routing.chooseApps' => 'Выбор приложений',
+			'settings.routing.chooseProcesses' => 'Выбор процессов',
 			'settings.routing.appliesOnNextConnection' => 'Применится при следующем подключении',
 			'settings.routing.reconnect' => 'Переподключить',
 			'settings.routing.mode.proxy' => 'Всё через VPN',
@@ -1934,14 +1934,14 @@ extension on TranslationsRu {
 			'settings.routing.outcome.direct' => 'Напрямую',
 			'settings.routing.outcome.proxy' => 'Прокси',
 			'settings.routing.outcome.block' => 'Блокировка',
-			'settings.routing.route.title' => 'Направить на',
+			'settings.routing.route.title' => 'Маршрут',
 			'settings.routing.route.server' => 'Сервер',
 			'settings.routing.route.chain' => 'Цепочка',
 			'settings.routing.route.chooseServer' => 'Выберите сервер',
 			'settings.routing.route.choose' => 'Выбрать',
 			'settings.routing.route.addServer' => 'Добавить сервер',
 			'settings.routing.route.exitNote' => 'Трафик выходит через последний сервер',
-			'settings.routing.route.group' => ({required Object provider}) => '${provider} Авто',
+			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
 			'settings.routing.route.missing.chain' => 'Сервер цепочки не найден, трафик заблокирован',
 			'settings.routing.entryKind.site' => 'Сайт',
@@ -1959,7 +1959,7 @@ extension on TranslationsRu {
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.priority' => 'Приоритет',
 			'settings.routing.removed' => 'Правило удалено',
-			'settings.routing.dragToReorder' => 'Перетащите, чтобы изменить порядок',
+			'settings.routing.dragToReorder' => 'Перетащите для сортировки',
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
 			'settings.routing.wizard.domain' => 'Домен',
@@ -1999,7 +1999,7 @@ extension on TranslationsRu {
 			'settings.disableIpv6.title' => 'Отключить IPv6',
 			'settings.disableIpv6.description' => 'Предотвращает утечки IPv6',
 			'settings.disableUdp.title' => 'Отключить UDP',
-			'settings.disableUdp.warning' => 'Нарушает работу QUIC, DoH и WebRTC',
+			'settings.disableUdp.warning' => 'Ломает QUIC, DoH и WebRTC',
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
@@ -2012,7 +2012,7 @@ extension on TranslationsRu {
 			'settings.mode.standard' => 'Стандартный',
 			'settings.mode.advanced' => 'Расширенный',
 			'settings.engine.title' => 'Движок',
-			'settings.engine.auto' => 'АВТО',
+			'settings.engine.auto' => 'AUTO',
 			'settings.engine.unavailable' => 'Нет в этой сборке',
 			'settings.mimic.title' => 'Маскировка под приложение',
 			'settings.mimic.description' => 'Меняет название и значок приложения',
@@ -2024,11 +2024,11 @@ extension on TranslationsRu {
 			'settings.updates.direct' => 'Напрямую',
 			'settings.updates.proxy' => 'Через свой прокси',
 			'settings.updates.server' => 'Через сервер',
-			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через Авто: ${provider}',
+			'settings.updates.providerReset' => ({required Object provider}) => 'Обновления теперь идут через ${provider} Auto',
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
-			'settings.updates.proxyInvalid' => 'Не адрес прокси',
+			'settings.updates.proxyInvalid' => 'Это не адрес прокси',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
-			'settings.about.version' => ({required Object version}) => 'вер. ${version}',
+			'settings.about.version' => ({required Object version}) => 'Версия ${version}',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'routingImport.title' => 'Импорт профиля маршрутизации',
@@ -2054,7 +2054,7 @@ extension on TranslationsRu {
 			'accessibility.showAddress' => 'Показать адрес',
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
-			'accessibility.removeServer' => 'Убрать сервер',
+			'accessibility.removeServer' => 'Удалить сервер',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

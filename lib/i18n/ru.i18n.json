@@ -198,7 +198,7 @@
       "inProvider": "Поиск: $provider"
     },
     "auto": {
-      "title": "Авто",
+      "title": "Auto",
       "chip": "Автоматически",
       "strategyAllProviders": "$strategy по всем провайдерам",
       "strategyInProvider": "$strategy: $provider",
@@ -282,8 +282,8 @@
     "entryInvalid": "«$value» — правило, которое приложение не может применить"
   },
   "balancer": {
-    "xrayTitle": "Стратегия балансировщика Xray",
-    "mihomoTitle": "Стратегия балансировщика Mihomo",
+    "xrayTitle": "Балансировщик Xray",
+    "mihomoTitle": "Балансировщик Mihomo",
     "default": "По умолчанию",
     "leastping": "Мин. задержка",
     "random": "Случайно",
@@ -319,7 +319,7 @@
     },
     "hwid": {
       "title": "Передавать HWID провайдерам",
-      "description": "Позволяет провайдерам ограничивать число устройств"
+      "description": "Нужен для лимита устройств"
     },
     "routing": {
       "title": "Маршрутизация",
@@ -338,9 +338,9 @@
         "comma": "Не должно содержать символы: ,",
         "regexpSpace": "Рядом с запятой не может быть пробела",
         "other": "Это правило нельзя применить",
-        "domain": "Не домен",
-        "ipAddress": "Не IP-адрес",
-        "dnsServer": "Не адрес DNS-сервера"
+        "domain": "Это не домен",
+        "ipAddress": "Это не IP-адрес",
+        "dnsServer": "Это не адрес DNS-сервера"
       },
       "ruleKind": {
         "domain": "domain",
@@ -398,9 +398,9 @@
       },
       "dns": {
         "title": "DNS",
-        "servers": "DNS для трафика через VPN",
-        "directServers": "DNS для трафика в обход VPN",
-        "dotNote": "DoT: только mihomo",
+        "servers": "DNS через VPN",
+        "directServers": "DNS в обход VPN",
+        "dotNote": "DoT: только Mihomo",
         "hosts": {
           "title": "Свои DNS-записи",
           "add": "Добавить запись",
@@ -462,8 +462,8 @@
         "proxy": "Прокси",
         "everythingElse": "Всё остальное"
       },
-      "chooseApps": "Выберите приложения",
-      "chooseProcesses": "Выберите процессы",
+      "chooseApps": "Выбор приложений",
+      "chooseProcesses": "Выбор процессов",
       "appliesOnNextConnection": "Применится при следующем подключении",
       "reconnect": "Переподключить",
       "mode": {
@@ -481,14 +481,14 @@
         "block": "Блокировка"
       },
       "route": {
-        "title": "Направить на",
+        "title": "Маршрут",
         "server": "Сервер",
         "chain": "Цепочка",
         "chooseServer": "Выберите сервер",
         "choose": "Выбрать",
         "addServer": "Добавить сервер",
         "exitNote": "Трафик выходит через последний сервер",
-        "group": "$provider Авто",
+        "group": "$provider Auto",
         "missing": {
           "server": "Сервер не найден, трафик заблокирован",
           "chain": "Сервер цепочки не найден, трафик заблокирован"
@@ -527,7 +527,7 @@
       "ownServers": "Только его серверы",
       "priority": "Приоритет",
       "removed": "Правило удалено",
-      "dragToReorder": "Перетащите, чтобы изменить порядок",
+      "dragToReorder": "Перетащите для сортировки",
       "splitTunneling": "Раздельное туннелирование",
       "wizard": {
         "step": "Шаг $step из $steps",
@@ -583,7 +583,7 @@
     },
     "disableUdp": {
       "title": "Отключить UDP",
-      "warning": "Нарушает работу QUIC, DoH и WebRTC"
+      "warning": "Ломает QUIC, DoH и WebRTC"
     },
     "tlsFingerprint": {
       "title": "TLS-отпечаток",
@@ -604,7 +604,7 @@
     },
     "engine": {
       "title": "Движок",
-      "auto": "АВТО",
+      "auto": "AUTO",
       "unavailable": "Нет в этой сборке"
     },
     "mimic": {
@@ -620,13 +620,13 @@
       "direct": "Напрямую",
       "proxy": "Через свой прокси",
       "server": "Через сервер",
-      "providerReset": "Обновления теперь идут через Авто: $provider",
+      "providerReset": "Обновления теперь идут через $provider Auto",
       "ownReset": "Теперь обновления идут напрямую",
-      "proxyInvalid": "Не адрес прокси"
+      "proxyInvalid": "Это не адрес прокси"
     },
     "backgroundWifiOnly": "Фоновые загрузки только по Wi-Fi",
     "about": {
-      "version": "вер. $version",
+      "version": "Версия $version",
       "support": "Поддержка",
       "collectDiagnostics": "Собрать диагностику"
     }
@@ -667,7 +667,7 @@
     "showAddress": "Показать адрес",
     "hideAddress": "Скрыть адрес",
     "moreOptions": "Ещё",
-    "removeServer": "Убрать сервер"
+    "removeServer": "Удалить сервер"
   },
   "notification": {
     "title": "Glitch VPN",
