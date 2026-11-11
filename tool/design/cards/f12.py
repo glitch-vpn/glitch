@@ -69,7 +69,7 @@ def platforms():
         [
             ['чтение, форма, шаги', 'sheet (F6)', 'sheet (F6)', 'drawer (F12)', 'drawer (F12)'],
             ['выбор и меню', 'sheet (F6)', 'sheet (F6)', 'по контенту: dropdown или drawer', 'по контенту: dropdown или drawer'],
-            ['деструктивное действие', 'dialog (F13)', 'dialog (F13)', 'dialog (F13) · top-bar вне скрима', 'dialog (F13) · top-bar вне скрима'],
+            ['деструктивное действие или уход из приложения', 'dialog (F13)', 'dialog (F13)', 'dialog (F13) · top-bar вне скрима', 'dialog (F13) · top-bar вне скрима'],
             ['промо при открытии', 'баннер (вид F13, G9)', '—', '—', '—'],
         ],
         '208px repeat(4,minmax(0,1fr))'))

@@ -56,7 +56,7 @@ of the project. Compared with the project as it was downloaded:
   is marked `data-missing`, a vector still to draw.
 - **Containers are one system.** The sheet (F6) is used in the extension popup and on the phone.
   The drawer (F12, up to 536 wide) is used on the desktop app in both modes and for the notification centre on the phone. The dialog (F13) is for
-  destructive actions only. Their motion is in F14. Scrims are a flat `--overlay` with no blur;
+  destructive actions, or a confirmation that leaves the app (its neutral variant). Their motion is in F14. Scrims are a flat `--overlay` with no blur;
   in the light themes it dims, as in dark. Each card follows the same format: anatomy with
   callouts, constraints, and kinds with screen ids.
 - **The mascot is one component everywhere.** It is built from `dog.svg` and the `vr_headset` visor

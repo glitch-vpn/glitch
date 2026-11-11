@@ -535,7 +535,7 @@ XP.specs.K14 = () => (
     <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer">
       {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced engine="mihomo" />, '8px 16px')}
     </Specimen>
-    <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Mimic to app; справа Mode — Advanced">
+    <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Mimic to app; справа Mode — Advanced второй строкой">
       <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={{ width: PHONE_COLUMN }}><Section title="Interface"><InterfaceGroup /></Section></div>
@@ -561,7 +561,7 @@ XP.specs.K14 = () => (
         {
           t: 'Режим',
           items: [
-            'Mode — первая строка General в обоих режимах desktop, там он переключает и главную, и вкладку Connection; на телефоне — первая строка группы INTERFACE, там он меняет глубину Routing (DNS — его часть) и строки CONNECTION (K15, B-0368). Строка, как Language: иконка tune, подпись, справа текущий режим (body muted-fg) и › 12 (B-0370).',
+            'Mode — первая строка General в обоих режимах desktop, там он переключает и главную, и вкладку Connection; на телефоне — первая строка группы INTERFACE, там он меняет глубину Routing (DNS — его часть) и строки CONNECTION (K15, B-0368). Строка, как Language: иконка tune, подпись и › 12; текущий режим на телефоне — второй строкой под подписью (body-s muted-fg, F19), на desktop — справа перед › (body muted-fg) (B-0370).',
             'Нажатие на строку открывает шторку F6 без × на телефоне (NM34) и дровер F12 в обоих режимах desktop (NS9, NP24), заголовок Mode. В теле два режима строками выбора K16 с описанием: радио, название row-title, под ним строка body-s muted-fg — что режим показывает; строка 56 на телефоне и 48 на desktop, описание переносится, а не обрезается. Текущий отмечен радио, без заливки. Без футера и вложенной карточки.',
             'Описания свои у платформы, потому что режим меняет разное (ЧЕРНОВИКИ до копирайтера): телефон — Standard «Routing lists and a DNS server», Advanced «Rule groups, DNS and connection settings»; desktop — Standard «Server button and routing lists», Advanced «Servers table, rule groups and connection settings».',
             'Выбор сразу применяет режим и закрывает контейнер; выбор текущего просто закрывает. Закрытие без выбора оставляет режим: на телефоне свайп вниз, Back или скрим, на desktop ×, Escape или скрим.',
