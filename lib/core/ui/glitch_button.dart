@@ -11,6 +11,7 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button_loader.dart';
 import 'glitch_button_look.dart';
+import 'glitch_hit_area.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
@@ -357,12 +358,18 @@ class _GlitchButtonState extends State<GlitchButton> {
               : ringed,
     );
 
-    return widget.dismisses
-        ? SizedBox.square(
-          dimension: tokens.metrics.iconButton,
-          child: Center(child: button),
-        )
-        : button;
+    final placed =
+        widget.dismisses
+            ? SizedBox.square(
+              dimension: tokens.metrics.iconButton,
+              child: Center(child: button),
+            )
+            : button;
+    // An icon-btn's visual is smaller than a finger: the phone's has a 48 hit
+    // area, and one that is 24 (dense) or in a 32 slot reaches it too.
+    return widget.type == GlitchButtonType.iconButton
+        ? GlitchHitArea(minimum: tokens.metrics.iconButtonHit, child: placed)
+        : placed;
   }
 }
 

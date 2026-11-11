@@ -384,6 +384,75 @@ void main() {
     });
   });
 
+  group('the icon button hit area', () {
+    Future<void> pumpIn(
+      WidgetTester tester,
+      GlitchButton button, {
+      required ShellMode mode,
+    }) => pumpScreen(
+      tester,
+      Center(child: button),
+      mode: mode,
+      tickersEnabled: true,
+    );
+
+    testWidgets('is 48 on the phone round a 32 button', (tester) async {
+      var taps = 0;
+      await pumpIn(
+        tester,
+        GlitchButton.icon(
+          icon: icons.copy,
+          semanticLabel: 'Copy',
+          onPressed: () => taps++,
+        ),
+        mode: ShellMode.mobile,
+      );
+      final box = tester.getRect(find.byType(GlitchButton));
+      expect(box.size, const Size.square(32));
+
+      await tester.tapAt(box.center + const Offset(22, 0));
+      await tester.tapAt(box.center + const Offset(0, -22));
+      expect(taps, 2);
+
+      await tester.tapAt(box.center + const Offset(26, 0));
+      expect(taps, 2);
+    });
+
+    testWidgets('reaches a dense dismiss to 48 as well', (tester) async {
+      var taps = 0;
+      await pumpIn(
+        tester,
+        GlitchButton.dismiss(
+          icon: icons.close,
+          semanticLabel: 'Remove',
+          onPressed: () => taps++,
+        ),
+        mode: ShellMode.mobile,
+      );
+      final slot = tester.getRect(find.byType(GlitchButton));
+
+      await tester.tapAt(slot.center + const Offset(0, 22));
+      expect(taps, 1);
+    });
+
+    testWidgets('stays 28 on the desktop', (tester) async {
+      var taps = 0;
+      await pumpIn(
+        tester,
+        GlitchButton.icon(
+          icon: icons.copy,
+          semanticLabel: 'Copy',
+          onPressed: () => taps++,
+        ),
+        mode: ShellMode.desktopSimple,
+      );
+      final box = tester.getRect(find.byType(GlitchButton));
+
+      await tester.tapAt(box.center + const Offset(18, 0));
+      expect(taps, 0);
+    });
+  });
+
   group('the link', () {
     testWidgets('turns from accent to foreground on hover, muted on press', (
       tester,
