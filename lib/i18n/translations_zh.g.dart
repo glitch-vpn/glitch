@@ -1579,7 +1579,6 @@ class _Translations$settings$routing$wizard$zh extends Translations$settings$rou
 	@override String get browse => '浏览…';
 	@override String get ruleType => '规则类型';
 	@override late final _Translations$settings$routing$wizard$movesHere$zh movesHere = _Translations$settings$routing$wizard$movesHere$zh._(_root);
-	@override late final _Translations$settings$routing$wizard$country$zh country = _Translations$settings$routing$wizard$country$zh._(_root);
 }
 
 // Path: settings.routing.form
@@ -1663,30 +1662,6 @@ class _Translations$settings$routing$wizard$movesHere$zh extends Translations$se
 	@override String get bypass => '将从“绕过 VPN”移入';
 	@override String get through => '将从“通过 VPN”移入';
 	@override String get block => '将从“拦截”移入';
-}
-
-// Path: settings.routing.wizard.country
-class _Translations$settings$routing$wizard$country$zh extends Translations$settings$routing$wizard$country$en {
-	_Translations$settings$routing$wizard$country$zh._(TranslationsZh root) : this._root = root, super.internal(root);
-
-	final TranslationsZh _root; // ignore: unused_field
-
-	// Translations
-	@override String get de => '德国';
-	@override String get ru => '俄罗斯';
-	@override String get cn => '中国';
-	@override String get ir => '伊朗';
-	@override String get tr => '土耳其';
-	@override String get by => '白俄罗斯';
-	@override String get kz => '哈萨克斯坦';
-	@override String get uz => '乌兹别克斯坦';
-	@override String get tm => '土库曼斯坦';
-	@override String get ae => '阿联酋';
-	@override String get sa => '沙特阿拉伯';
-	@override String get pk => '巴基斯坦';
-	@override String get eg => '埃及';
-	@override String get vn => '越南';
-	@override String get mm => '缅甸';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -2095,21 +2070,6 @@ extension on TranslationsZh {
 			'settings.routing.wizard.movesHere.bypass' => '将从“绕过 VPN”移入',
 			'settings.routing.wizard.movesHere.through' => '将从“通过 VPN”移入',
 			'settings.routing.wizard.movesHere.block' => '将从“拦截”移入',
-			'settings.routing.wizard.country.de' => '德国',
-			'settings.routing.wizard.country.ru' => '俄罗斯',
-			'settings.routing.wizard.country.cn' => '中国',
-			'settings.routing.wizard.country.ir' => '伊朗',
-			'settings.routing.wizard.country.tr' => '土耳其',
-			'settings.routing.wizard.country.by' => '白俄罗斯',
-			'settings.routing.wizard.country.kz' => '哈萨克斯坦',
-			'settings.routing.wizard.country.uz' => '乌兹别克斯坦',
-			'settings.routing.wizard.country.tm' => '土库曼斯坦',
-			'settings.routing.wizard.country.ae' => '阿联酋',
-			'settings.routing.wizard.country.sa' => '沙特阿拉伯',
-			'settings.routing.wizard.country.pk' => '巴基斯坦',
-			'settings.routing.wizard.country.eg' => '埃及',
-			'settings.routing.wizard.country.vn' => '越南',
-			'settings.routing.wizard.country.mm' => '缅甸',
 			'settings.routing.form.type' => '类型',
 			'settings.routing.form.value' => '值',
 			'settings.routing.form.action' => '操作',
@@ -2209,8 +2169,6 @@ extension on TranslationsZh {
 			'subscriptionDetails.section.updates' => '更新',
 			'subscriptionDetails.section.routingProfile' => '路由配置',
 			'subscriptionDetails.section.connection' => '连接',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionDetails.row.address' => '地址',
 			'subscriptionDetails.row.updated' => '已更新',
 			'subscriptionDetails.row.interval' => '间隔',
@@ -2226,6 +2184,8 @@ extension on TranslationsZh {
 			'linkConfirm.row.path' => '路径',
 			'subscriptionMove.title' => '新的订阅地址',
 			'subscriptionMove.row.current' => '当前',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => '新',
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',

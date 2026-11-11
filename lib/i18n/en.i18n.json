@@ -567,23 +567,6 @@
           "bypass": "Moves from Bypass VPN",
           "through": "Moves from Through VPN",
           "block": "Moves from Block"
-        },
-        "country": {
-          "de": "Germany",
-          "ru": "Russia",
-          "cn": "China",
-          "ir": "Iran",
-          "tr": "Turkey",
-          "by": "Belarus",
-          "kz": "Kazakhstan",
-          "uz": "Uzbekistan",
-          "tm": "Turkmenistan",
-          "ae": "UAE",
-          "sa": "Saudi Arabia",
-          "pk": "Pakistan",
-          "eg": "Egypt",
-          "vn": "Vietnam",
-          "mm": "Myanmar"
         }
       },
       "form": {

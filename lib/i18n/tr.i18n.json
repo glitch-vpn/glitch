@@ -561,23 +561,6 @@
           "bypass": "VPN dışında listesinden taşınır",
           "through": "VPN üzerinden listesinden taşınır",
           "block": "Engelle listesinden taşınır"
-        },
-        "country": {
-          "de": "Almanya",
-          "ru": "Rusya",
-          "cn": "Çin",
-          "ir": "İran",
-          "tr": "Türkiye",
-          "by": "Belarus",
-          "kz": "Kazakistan",
-          "uz": "Özbekistan",
-          "tm": "Türkmenistan",
-          "ae": "BAE",
-          "sa": "Suudi Arabistan",
-          "pk": "Pakistan",
-          "eg": "Mısır",
-          "vn": "Vietnam",
-          "mm": "Myanmar"
         }
       },
       "form": {

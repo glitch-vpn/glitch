@@ -1587,7 +1587,6 @@ class _Translations$settings$routing$wizard$es extends Translations$settings$rou
 	@override String get browse => 'Examinar…';
 	@override String get ruleType => 'Tipo de regla';
 	@override late final _Translations$settings$routing$wizard$movesHere$es movesHere = _Translations$settings$routing$wizard$movesHere$es._(_root);
-	@override late final _Translations$settings$routing$wizard$country$es country = _Translations$settings$routing$wizard$country$es._(_root);
 }
 
 // Path: settings.routing.form
@@ -1671,30 +1670,6 @@ class _Translations$settings$routing$wizard$movesHere$es extends Translations$se
 	@override String get bypass => 'Se moverá desde «Omite la VPN»';
 	@override String get through => 'Se moverá desde «Por la VPN»';
 	@override String get block => 'Se moverá desde «Bloquear»';
-}
-
-// Path: settings.routing.wizard.country
-class _Translations$settings$routing$wizard$country$es extends Translations$settings$routing$wizard$country$en {
-	_Translations$settings$routing$wizard$country$es._(TranslationsEs root) : this._root = root, super.internal(root);
-
-	final TranslationsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String get de => 'Alemania';
-	@override String get ru => 'Rusia';
-	@override String get cn => 'China';
-	@override String get ir => 'Irán';
-	@override String get tr => 'Turquía';
-	@override String get by => 'Bielorrusia';
-	@override String get kz => 'Kazajistán';
-	@override String get uz => 'Uzbekistán';
-	@override String get tm => 'Turkmenistán';
-	@override String get ae => 'EAU';
-	@override String get sa => 'Arabia Saudí';
-	@override String get pk => 'Pakistán';
-	@override String get eg => 'Egipto';
-	@override String get vn => 'Vietnam';
-	@override String get mm => 'Myanmar';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -2103,21 +2078,6 @@ extension on TranslationsEs {
 			'settings.routing.wizard.movesHere.bypass' => 'Se moverá desde «Omite la VPN»',
 			'settings.routing.wizard.movesHere.through' => 'Se moverá desde «Por la VPN»',
 			'settings.routing.wizard.movesHere.block' => 'Se moverá desde «Bloquear»',
-			'settings.routing.wizard.country.de' => 'Alemania',
-			'settings.routing.wizard.country.ru' => 'Rusia',
-			'settings.routing.wizard.country.cn' => 'China',
-			'settings.routing.wizard.country.ir' => 'Irán',
-			'settings.routing.wizard.country.tr' => 'Turquía',
-			'settings.routing.wizard.country.by' => 'Bielorrusia',
-			'settings.routing.wizard.country.kz' => 'Kazajistán',
-			'settings.routing.wizard.country.uz' => 'Uzbekistán',
-			'settings.routing.wizard.country.tm' => 'Turkmenistán',
-			'settings.routing.wizard.country.ae' => 'EAU',
-			'settings.routing.wizard.country.sa' => 'Arabia Saudí',
-			'settings.routing.wizard.country.pk' => 'Pakistán',
-			'settings.routing.wizard.country.eg' => 'Egipto',
-			'settings.routing.wizard.country.vn' => 'Vietnam',
-			'settings.routing.wizard.country.mm' => 'Myanmar',
 			'settings.routing.form.type' => 'Tipo',
 			'settings.routing.form.value' => 'Valor',
 			'settings.routing.form.action' => 'Acción',
@@ -2217,8 +2177,6 @@ extension on TranslationsEs {
 			'subscriptionDetails.section.updates' => 'Actualizaciones',
 			'subscriptionDetails.section.routingProfile' => 'Perfil de enrutamiento',
 			'subscriptionDetails.section.connection' => 'Conexión',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Dirección',
 			'subscriptionDetails.row.updated' => 'Actualizado',
 			'subscriptionDetails.row.interval' => 'Intervalo',
@@ -2234,6 +2192,8 @@ extension on TranslationsEs {
 			'linkConfirm.row.path' => 'Ruta',
 			'subscriptionMove.title' => 'Nueva dirección de suscripción',
 			'subscriptionMove.row.current' => 'Actual',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => 'Nueva',
 			'subscriptionMove.move' => 'Mover',
 			'subscriptionMove.keep' => 'Mantener la dirección actual',

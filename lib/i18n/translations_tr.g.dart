@@ -1579,7 +1579,6 @@ class _Translations$settings$routing$wizard$tr extends Translations$settings$rou
 	@override String get browse => 'Gözat…';
 	@override String get ruleType => 'Kural türü';
 	@override late final _Translations$settings$routing$wizard$movesHere$tr movesHere = _Translations$settings$routing$wizard$movesHere$tr._(_root);
-	@override late final _Translations$settings$routing$wizard$country$tr country = _Translations$settings$routing$wizard$country$tr._(_root);
 }
 
 // Path: settings.routing.form
@@ -1663,30 +1662,6 @@ class _Translations$settings$routing$wizard$movesHere$tr extends Translations$se
 	@override String get bypass => 'VPN dışında listesinden taşınır';
 	@override String get through => 'VPN üzerinden listesinden taşınır';
 	@override String get block => 'Engelle listesinden taşınır';
-}
-
-// Path: settings.routing.wizard.country
-class _Translations$settings$routing$wizard$country$tr extends Translations$settings$routing$wizard$country$en {
-	_Translations$settings$routing$wizard$country$tr._(TranslationsTr root) : this._root = root, super.internal(root);
-
-	final TranslationsTr _root; // ignore: unused_field
-
-	// Translations
-	@override String get de => 'Almanya';
-	@override String get ru => 'Rusya';
-	@override String get cn => 'Çin';
-	@override String get ir => 'İran';
-	@override String get tr => 'Türkiye';
-	@override String get by => 'Belarus';
-	@override String get kz => 'Kazakistan';
-	@override String get uz => 'Özbekistan';
-	@override String get tm => 'Türkmenistan';
-	@override String get ae => 'BAE';
-	@override String get sa => 'Suudi Arabistan';
-	@override String get pk => 'Pakistan';
-	@override String get eg => 'Mısır';
-	@override String get vn => 'Vietnam';
-	@override String get mm => 'Myanmar';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -2095,21 +2070,6 @@ extension on TranslationsTr {
 			'settings.routing.wizard.movesHere.bypass' => 'VPN dışında listesinden taşınır',
 			'settings.routing.wizard.movesHere.through' => 'VPN üzerinden listesinden taşınır',
 			'settings.routing.wizard.movesHere.block' => 'Engelle listesinden taşınır',
-			'settings.routing.wizard.country.de' => 'Almanya',
-			'settings.routing.wizard.country.ru' => 'Rusya',
-			'settings.routing.wizard.country.cn' => 'Çin',
-			'settings.routing.wizard.country.ir' => 'İran',
-			'settings.routing.wizard.country.tr' => 'Türkiye',
-			'settings.routing.wizard.country.by' => 'Belarus',
-			'settings.routing.wizard.country.kz' => 'Kazakistan',
-			'settings.routing.wizard.country.uz' => 'Özbekistan',
-			'settings.routing.wizard.country.tm' => 'Türkmenistan',
-			'settings.routing.wizard.country.ae' => 'BAE',
-			'settings.routing.wizard.country.sa' => 'Suudi Arabistan',
-			'settings.routing.wizard.country.pk' => 'Pakistan',
-			'settings.routing.wizard.country.eg' => 'Mısır',
-			'settings.routing.wizard.country.vn' => 'Vietnam',
-			'settings.routing.wizard.country.mm' => 'Myanmar',
 			'settings.routing.form.type' => 'Tür',
 			'settings.routing.form.value' => 'Değer',
 			'settings.routing.form.action' => 'Eylem',
@@ -2209,8 +2169,6 @@ extension on TranslationsTr {
 			'subscriptionDetails.section.updates' => 'Güncellemeler',
 			'subscriptionDetails.section.routingProfile' => 'Yönlendirme profili',
 			'subscriptionDetails.section.connection' => 'Bağlantı',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Adres',
 			'subscriptionDetails.row.updated' => 'Güncellendi',
 			'subscriptionDetails.row.interval' => 'Aralık',
@@ -2226,6 +2184,8 @@ extension on TranslationsTr {
 			'linkConfirm.row.path' => 'Yol',
 			'subscriptionMove.title' => 'Yeni abonelik adresi',
 			'subscriptionMove.row.current' => 'Mevcut',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => 'Yeni',
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',

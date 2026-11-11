@@ -567,23 +567,6 @@
           "bypass": "Se moverá desde «Omite la VPN»",
           "through": "Se moverá desde «Por la VPN»",
           "block": "Se moverá desde «Bloquear»"
-        },
-        "country": {
-          "de": "Alemania",
-          "ru": "Rusia",
-          "cn": "China",
-          "ir": "Irán",
-          "tr": "Turquía",
-          "by": "Bielorrusia",
-          "kz": "Kazajistán",
-          "uz": "Uzbekistán",
-          "tm": "Turkmenistán",
-          "ae": "EAU",
-          "sa": "Arabia Saudí",
-          "pk": "Pakistán",
-          "eg": "Egipto",
-          "vn": "Vietnam",
-          "mm": "Myanmar"
         }
       },
       "form": {

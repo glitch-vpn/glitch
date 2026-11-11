@@ -567,23 +567,6 @@
           "bypass": "Wird aus „Am VPN vorbei“ verschoben",
           "through": "Wird aus „Über das VPN“ verschoben",
           "block": "Wird aus „Blockieren“ verschoben"
-        },
-        "country": {
-          "de": "Deutschland",
-          "ru": "Russland",
-          "cn": "China",
-          "ir": "Iran",
-          "tr": "Türkei",
-          "by": "Belarus",
-          "kz": "Kasachstan",
-          "uz": "Usbekistan",
-          "tm": "Turkmenistan",
-          "ae": "VAE",
-          "sa": "Saudi-Arabien",
-          "pk": "Pakistan",
-          "eg": "Ägypten",
-          "vn": "Vietnam",
-          "mm": "Myanmar"
         }
       },
       "form": {
