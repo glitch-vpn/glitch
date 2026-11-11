@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';

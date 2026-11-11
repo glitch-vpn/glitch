@@ -29,6 +29,7 @@ import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
+import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, VpnNotificationTexts;

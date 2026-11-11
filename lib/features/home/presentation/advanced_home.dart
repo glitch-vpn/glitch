@@ -14,6 +14,7 @@ import '../../../core/ui/connect_button.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
+import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../application/subscription_status.dart';

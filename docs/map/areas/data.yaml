@@ -200,6 +200,8 @@ areas:
       - lib/data/data_providers.dart
       - lib/data/server_display_name.dart
       - lib/data/server_choice.dart
+      - lib/data/live_session.dart
+      - lib/data/live_session.g.dart
       - lib/data/data_providers.g.dart
       - test/support/results.dart
       - test/support/provider_container.dart

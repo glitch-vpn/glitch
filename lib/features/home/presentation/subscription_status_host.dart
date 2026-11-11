@@ -16,7 +16,7 @@ import '../../../core/ui/subscription_status_bar.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/home_notifier.dart';
+import '../../../data/live_session.dart';
 import '../application/subscription_status.dart';
 
 /// What K4 draws of the status bar's subscription in the form of [mode]'s

@@ -614,7 +614,9 @@ Areas: `docs/map/areas/data.yaml`.
   `server_selection.dart`, `update_route_resetter.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
   `repository_failure.dart`.
 - `lib/data/data_providers.dart` — the providers the app reads the data layer through;
-  `lib/data/pending_removal_sweeper.dart`.
+  `lib/data/pending_removal_sweeper.dart`; `lib/data/live_session.dart` — the providers of the live
+  session (`vpnStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
+  `connectionPhaseProvider`), read by the home and the Info destination alike.
 - `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
   arrived over the wire.
 - `docs/happ/` — Happ's own documentation, kept for reference.
