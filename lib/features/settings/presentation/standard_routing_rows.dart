@@ -242,30 +242,6 @@ String entryKindLabel(Translations t, StandardEntryKind kind) {
   };
 }
 
-/// What a country is called, from the codes the wizard names; any other code
-/// stands for itself.
-String countryName(Translations t, String code) {
-  final names = t.settings.routing.wizard.country;
-  return switch (code.toLowerCase()) {
-    'de' => names.de,
-    'ru' => names.ru,
-    'cn' => names.cn,
-    'ir' => names.ir,
-    'tr' => names.tr,
-    'by' => names.by,
-    'kz' => names.kz,
-    'uz' => names.uz,
-    'tm' => names.tm,
-    'ae' => names.ae,
-    'sa' => names.sa,
-    'pk' => names.pk,
-    'eg' => names.eg,
-    'vn' => names.vn,
-    'mm' => names.mm,
-    _ => code.toUpperCase(),
-  };
-}
-
 /// One choice of a set (K16, `ChoiceRow`): the F3 radio, an optional 24 lead,
 /// the label, an optional wrapping [description] under it, and a hint at the end. The radio alone says which is picked. A
 /// choice that cannot be taken drops to 0.4 and says why in [hint].

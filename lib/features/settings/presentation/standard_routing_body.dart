@@ -23,6 +23,7 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/rule_repository.dart';
+import '../../../core/l10n/country_names.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 import '../application/geo_settings_controller.dart';
@@ -328,7 +329,10 @@ class _EntryRow extends ConsumerWidget {
 
     final name = switch (entry.kind) {
       StandardEntryKind.app => appLabels[entry.value] ?? entry.value,
-      StandardEntryKind.country => countryName(t, entry.value),
+      StandardEntryKind.country => countryName(
+        entry.value,
+        t.$meta.locale.flutterLocale,
+      ),
       _ => entry.value,
     };
     final overridden = projection.overriddenProvider(entry);
@@ -571,7 +575,10 @@ class _ProviderRuleLine extends ConsumerWidget {
     final t = context.t;
     final name = switch (entry.kind) {
       StandardEntryKind.app => appLabels[entry.value] ?? entry.value,
-      StandardEntryKind.country => countryName(t, entry.value),
+      StandardEntryKind.country => countryName(
+        entry.value,
+        t.$meta.locale.flutterLocale,
+      ),
       _ => entry.value,
     };
     final accent = switch (entry.outcome) {

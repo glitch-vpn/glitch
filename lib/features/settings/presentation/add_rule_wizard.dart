@@ -20,6 +20,7 @@ import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/db/tables.dart';
+import '../../../core/l10n/country_names.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_rule_flow.dart';
 import '../application/app_picker_controller.dart';
@@ -271,7 +272,7 @@ List<Widget> _countrySlivers(
       itemBuilder: (context, index) {
         final code = _filtered(t, codes, flow.text)[index];
         return StandardChoiceRow(
-          label: countryName(t, code),
+          label: countryName(code, t.$meta.locale.flutterLocale),
           selected: flow.country == code,
           lead: CountryMark(code: code),
           onTap: () => flow.pickCountry(code),
@@ -286,7 +287,10 @@ List<String> _filtered(Translations t, List<String> codes, String query) {
   if (needle.isEmpty) return codes;
   return [
     for (final code in codes)
-      if (countryName(t, code).toLowerCase().contains(needle) ||
+      if (countryName(
+            code,
+            t.$meta.locale.flutterLocale,
+          ).toLowerCase().contains(needle) ||
           code.contains(needle))
         code,
   ];

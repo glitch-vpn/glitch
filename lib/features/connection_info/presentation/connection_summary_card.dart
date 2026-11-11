@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
+import '../../../core/l10n/country_names.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -76,7 +77,9 @@ class ConnectionSummaryCard extends ConsumerWidget {
                 spacing: metrics.spacingXs,
                 children: [
                   CountryFlag.row(countryCode: code),
-                  name(code.toUpperCase()),
+                  name(
+                    countryName(code, translations.$meta.locale.flutterLocale),
+                  ),
                 ],
               ),
               null => const NoValue(),

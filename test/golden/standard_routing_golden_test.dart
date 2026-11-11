@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/l10n/country_names.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
@@ -275,7 +276,10 @@ void main() {
 
         await tap(tester, _labels.settings.routing.addRule);
         await tap(tester, _labels.settings.routing.entryKind.country);
-        await tap(tester, _labels.settings.routing.wizard.country.ru);
+        await tap(
+          tester,
+          countryName('ru', _labels.$meta.locale.flutterLocale),
+        );
 
         await expectScreen(tester, 'standard_routing_add_country_$suffix');
       });

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/units.dart';
+import '../../../core/l10n/country_names.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
@@ -165,7 +166,10 @@ class _ServerSlot extends StatelessWidget {
         CountryFlag.row(countryCode: node.countryCode),
         Flexible(child: name(node.name ?? '', colors.fg)),
         if (node.countryCode case final code?)
-          name(code.toUpperCase(), colors.mutedFg),
+          name(
+            countryName(code, translations.$meta.locale.flutterLocale),
+            colors.mutedFg,
+          ),
       ],
     );
   }
