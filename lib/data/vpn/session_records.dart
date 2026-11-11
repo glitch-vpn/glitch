@@ -217,7 +217,9 @@ Set<String> mihomoProxyNames(Iterable<ProxyLink> links) {
     });
   }
   names.addAll(mihomoPoolNames(stored));
-  return names..remove('');
+  // The core renames a link whose remark is reserved, so the reserved name
+  // itself is never a proxy's and `using DIRECT` stays readable.
+  return names..removeAll({'', ..._reservedProxyNames});
 }
 
 /// How the core said a start was refused.

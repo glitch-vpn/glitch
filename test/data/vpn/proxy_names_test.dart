@@ -75,6 +75,18 @@ void main() {
     });
   });
 
+  group('mihomoProxyNames, as the core reads a remark', () {
+    test('never holds a reserved name: the core never uses one', () {
+      final names = mihomoProxyNames([
+        _link('vless://u@a.example.com:443#DIRECT', name: 'DIRECT'),
+        _link('vless://u@b.example.com:443#REJECT', name: 'Other'),
+      ]);
+      expect(names, containsAll(['DIRECT (2)', 'REJECT (2)', 'Other']));
+      expect(names, isNot(contains('DIRECT')));
+      expect(names, isNot(contains('REJECT')));
+    });
+  });
+
   group('mihomoPoolNames', () {
     test('names the pool as the core does, with a counter on a repeat', () {
       final names = mihomoPoolNames([
