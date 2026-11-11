@@ -257,7 +257,7 @@ class InspectorRow extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundRow),
+            borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
         height: height * metrics.scale,
@@ -316,7 +316,7 @@ class PhoneInspectorRow extends StatelessWidget {
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundRow),
+            borderRadius: BorderRadius.circular(metrics.roundCard),
           ),
       child: SizedBox(
         height: height * metrics.scale,

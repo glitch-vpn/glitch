@@ -38,7 +38,7 @@ class _StreamActions extends ConsumerWidget {
     );
 
     final pause = GlitchButton.icon(
-      icon: paused ? tokens.icons.resume : tokens.icons.pause,
+      icon: paused ? tokens.icons.resumeStream : tokens.icons.pauseStream,
       semanticLabel:
           paused ? translations.stream.resume : translations.stream.pause,
       onPressed: controller.togglePause,
@@ -205,54 +205,51 @@ class PhoneInspectorScreen extends ConsumerWidget {
       inspectorControllerProvider.select((state) => state.visible),
     );
 
-    return Material(
-      type: MaterialType.transparency,
-      child: GlitchPushedScreen(
-        title: context.t.inspector.title,
-        onBack: onBack,
-        actions: const [_StreamActions(phone: true)],
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: tokens.colors.border,
-                    width: metrics.scale,
+    return GlitchPushedScreen(
+      title: context.t.inspector.title,
+      onBack: onBack,
+      actions: const [_StreamActions(phone: true)],
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: tokens.colors.border,
+                  width: metrics.scale,
+                ),
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: metrics.spacingMd,
+                vertical: metrics.spacingSm,
+              ),
+              child: const _HostSearch(),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              padding: EdgeInsets.fromLTRB(
+                // A row's own 12 puts its text on the toolbar's 16.
+                metrics.spacing2xs,
+                metrics.spacingXs,
+                metrics.spacing2xs,
+                // The floating navigation's container.
+                120 * metrics.scale,
+              ),
+              itemCount: records.length,
+              itemExtent: PhoneInspectorRow.height * metrics.scale,
+              itemBuilder:
+                  (context, index) => PhoneInspectorRow(
+                    record: records[index],
+                    selected: identical(records[index].event, selected),
+                    onTap: () => onSelect(records[index].event),
                   ),
-                ),
-              ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: metrics.spacingMd,
-                  vertical: metrics.spacingSm,
-                ),
-                child: const _HostSearch(),
-              ),
             ),
-            Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.fromLTRB(
-                  // A row's own 12 puts its text on the toolbar's 16.
-                  metrics.spacing2xs,
-                  metrics.spacingXs,
-                  metrics.spacing2xs,
-                  // The floating navigation's container.
-                  120 * metrics.scale,
-                ),
-                itemCount: records.length,
-                itemExtent: PhoneInspectorRow.height * metrics.scale,
-                itemBuilder:
-                    (context, index) => PhoneInspectorRow(
-                      record: records[index],
-                      selected: identical(records[index].event, selected),
-                      onTap: () => onSelect(records[index].event),
-                    ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
