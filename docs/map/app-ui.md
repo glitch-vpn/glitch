@@ -608,6 +608,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
 - `lib/features/notifications/` — the notification centre; `lib/core/ui/glitch_inbox_card.dart` is F8's inbox card.
+- `lib/features/connection_info/` — K22: `ConnectionStrip` (advanced) and `ConnectionSummaryCard` (phone) over `connectionInfoProvider`, which reads `lib/data/live_session.dart`. The provider takes the home's selection as an argument, since a feature never imports the home.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
   the balancer strategy rows, one per engine (phone and advanced desktop; the simple desktop draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,

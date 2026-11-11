@@ -54,6 +54,9 @@ class AppIcons {
   IconData get download => GlitchIcons.download;
   IconData get upload => GlitchIcons.upload;
 
+  /// K22's session length, beside the clock value in the connection strip.
+  IconData get sessionTime => GlitchIcons.avgTime;
+
   IconData get externalLink => GlitchIcons.arrowOutward;
   IconData get search => GlitchIcons.search;
 
@@ -130,6 +133,7 @@ class AppIcons {
     share,
     download,
     upload,
+    sessionTime,
     externalLink,
     search,
     scanQr,

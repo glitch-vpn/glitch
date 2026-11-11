@@ -272,6 +272,17 @@ areas:
     checks: [AF-01/shells]
     checklists: [UC-02]
 
+  - id: app-ui/connection-info
+    what: The connection strip over the advanced Info tabs and the phone's connection card (K22), over the live-session providers
+    paths:
+      - lib/features/connection_info/**
+      - test/golden/connection_info_golden_test.dart
+      - test/golden/goldens/connection_strip_*
+    tests:
+      - flutter test test/golden/connection_info_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-02]
+
   - id: app-ui/kit
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:
