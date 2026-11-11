@@ -36,3 +36,7 @@ the group opens, or after the server is added. Related defects with ping, both a
 the route of the probe, are B-0269 and a private card.
 
 Design first: where the measurement is started, and what an own group's header looks like, is drawn on the pages and approved before any screen changes.
+
+## Decided, 2026-11-11
+
+By the coordinator: My own servers are measured as a subscription's servers are — on the pulse, right after a server is added, and whenever the app measures a subscription's servers today.

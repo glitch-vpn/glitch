@@ -36,3 +36,7 @@ screenshot a few seconds later has the mascot lower and the server button in pla
 Keeping one layout from the first frame is the fix; the dots are new copy in six locales, and an
 animation the design has not drawn (and reduced motion must still hold, as the mascot's does). Which
 signals end the state is open: the saved servers, the core's first status, or both.
+
+## Decided, 2026-11-11
+
+By the coordinator: the desktop simple home draws the same collecting state as SM9 (mascot at rest, dimmed, not pressable, «Collecting information» under it).

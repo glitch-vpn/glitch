@@ -39,3 +39,7 @@ Phone: remove a rule (Undo), or trigger a failure with a long message such as `n
 Design owns the height rule and the stack's behaviour with a tall toast. Whether the cap is a fraction
 of `MediaQuery` height or a line count is for the pages to say; a line count is easier to test, and at
 `label` 14/20 a fifth of 791 dp is about seven lines with the action row.
+
+## Decided, 2026-11-11
+
+By the coordinator: a toast without an action stays 48 tall; one with an action takes its action under the text (86 at one line).
