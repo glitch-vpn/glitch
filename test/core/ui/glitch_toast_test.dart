@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -96,6 +97,17 @@ final _dismiss = find.byWidgetPredicate(
   (widget) => widget is GlitchButton && widget.dismisses,
 );
 
+final _longMessage =
+    'A long message that has to be read in full, because it says which '
+        'engine carries which protocols and why the group cannot be built, and it '
+        'goes on for a good while longer than the six lines a toast may take, '
+        'repeating itself so that nothing of it fits: ' *
+    2;
+
+const _threeLineMessage =
+    'The engine you chose does not carry the protocols of this group, which '
+    'engine would';
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -128,30 +140,86 @@ void main() {
     (ShellMode.mobile, 48.0),
     (ShellMode.desktopSimple, 40.0),
   ]) {
-    testWidgets('a toast is one line ${height.toInt()} tall on ${mode.name}', (
-      tester,
-    ) async {
-      await pumpScreen(
-        tester,
-        _trigger(
-          message:
-              'A long server name that would wrap onto a second line '
-              'if the toast let it, and it does not',
-          actionLabel: 'Undo',
-          onAction: () {},
-        ),
-        mode: mode,
-      );
+    testWidgets('a short toast with no action is ${height.toInt()} tall on '
+        '${mode.name}', (tester) async {
+      await pumpScreen(tester, _trigger(message: 'Server removed'), mode: mode);
       await _tapTrigger(tester);
 
       final size = tester.getSize(find.byType(GlitchToast));
       expect(size.height, height);
       expect(
         size.width,
-        mode == ShellMode.mobile ? 390 - 32 : GlitchToast.maxWidth,
+        mode == ShellMode.mobile ? 390 - 32 : GlitchToast.minWidth,
       );
     });
   }
+
+  testWidgets('a long message on the desktop stays one line of 40', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _trigger(message: _longMessage, actionLabel: 'Undo', onAction: () {}),
+      mode: ShellMode.desktopSimple,
+    );
+    await _tapTrigger(tester);
+
+    final size = tester.getSize(find.byType(GlitchToast));
+    expect(size.height, 40);
+    expect(size.width, GlitchToast.maxWidth);
+  });
+
+  testWidgets('on the phone an action puts the toast at 86 under a short '
+      'text', (tester) async {
+    await pumpScreen(
+      tester,
+      _trigger(message: 'Server removed', actionLabel: 'Undo', onAction: () {}),
+    );
+    await _tapTrigger(tester);
+
+    expect(tester.getSize(find.byType(GlitchToast)).height, 86);
+    final text = tester.getRect(find.text('Server removed 0'));
+    final action = tester.getRect(_action);
+    expect(action.top, greaterThanOrEqualTo(text.bottom));
+    expect(action.left, tester.getRect(find.text('Server removed 0')).left);
+  });
+
+  testWidgets('on the phone the text wraps in full up to six lines, then ends '
+      'in an ellipsis', (tester) async {
+    await pumpScreen(tester, _trigger(message: _longMessage));
+    await _tapTrigger(tester);
+
+    // Six lines of 20 between the 12 paddings, and the ring.
+    expect(tester.getSize(find.byType(GlitchToast)).height, 146);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.textContaining('A long message'),
+    );
+    expect(paragraph.didExceedMaxLines, isTrue);
+  });
+
+  testWidgets('on the phone a long message and an action take 186', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _trigger(message: _longMessage, actionLabel: 'Undo', onAction: () {}),
+    );
+    await _tapTrigger(tester);
+
+    expect(tester.getSize(find.byType(GlitchToast)).height, 186);
+  });
+
+  testWidgets('a message of a few lines is not cut', (tester) async {
+    await pumpScreen(tester, _trigger(message: _threeLineMessage));
+    await _tapTrigger(tester);
+
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.textContaining('which engine'),
+    );
+    expect(paragraph.didExceedMaxLines, isFalse);
+    // Three lines of 20 between the 12 paddings, and the ring.
+    expect(tester.getSize(find.byType(GlitchToast)).height, 86);
+  });
 
   testWidgets('the desktop toast hugs a short text from 328', (tester) async {
     await pumpScreen(
@@ -212,7 +280,11 @@ void main() {
     await pumpScreen(tester, _trigger(count: 5));
     await _tapTrigger(tester);
 
-    expect(find.byType(GlitchToast), findsNWidgets(GlitchToast.stackDepth));
+    expect(find.byType(GlitchToast), findsOneWidget);
+    expect(
+      find.byType(GlitchToastBehind),
+      findsNWidgets(GlitchToast.stackDepth - 1),
+    );
     expect(find.text('Server not selected 4'), findsOneWidget);
     expect(find.text('Server not selected 0'), findsNothing);
   });
@@ -267,22 +339,27 @@ void main() {
     await pumpScreen(tester, _trigger(count: 3));
     await _tapTrigger(tester);
 
-    final newest = tester.getRect(
-      find.ancestor(
-        of: find.text('Server not selected 2'),
-        matching: find.byType(GlitchToast),
-      ),
-    );
-    final oldest = tester.getRect(
-      find.ancestor(
-        of: find.text('Server not selected 0'),
-        matching: find.byType(GlitchToast),
-      ),
-    );
+    final newest = tester.getRect(find.byType(GlitchToast));
+    final oldest = tester.getRect(find.byType(GlitchToastBehind).first);
+    final middle = tester.getRect(find.byType(GlitchToastBehind).last);
 
-    expect(newest.top, lessThan(oldest.top));
     expect(newest.top, greaterThanOrEqualTo(0));
+    expect(middle.bottom - newest.bottom, GlitchToast.stackPeek);
+    expect(oldest.bottom - newest.bottom, 2 * GlitchToast.stackPeek);
     expect(oldest.bottom, lessThan(ShellMode.mobile.frame.height));
+  });
+
+  testWidgets('the toasts behind a tall one are cut to its height', (
+    tester,
+  ) async {
+    await pumpScreen(tester, _trigger(message: _longMessage, count: 3));
+    await _tapTrigger(tester);
+
+    final front = tester.getSize(find.byType(GlitchToast));
+    final behind = tester.getSize(find.byType(GlitchToastBehind).first);
+
+    expect(behind.height, front.height);
+    expect(find.textContaining('A long message'), findsOneWidget);
   });
 
   for (final direction in {'right': 1.0, 'left': -1.0}.entries) {
@@ -385,12 +462,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the action is an F1 secondary compact after the text', (
-    tester,
-  ) async {
+  testWidgets('the action is an F1 secondary compact after the text on the '
+      'desktop', (tester) async {
     await pumpScreen(
       tester,
       _trigger(title: 'Rule removed', message: null, actionLabel: 'Undo'),
+      mode: ShellMode.desktopSimple,
     );
     await _tapTrigger(tester);
 
@@ -411,27 +488,46 @@ void main() {
     );
   });
 
-  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
-    testWidgets('the action and the × sit at the right edge on ${mode.name}', (
+  testWidgets('the phone puts the × on the first line and the action under '
+      'the text', (tester) async {
+    await pumpScreen(
       tester,
-    ) async {
-      await pumpScreen(
-        tester,
-        _trigger(message: 'Short', actionLabel: 'Undo', onAction: () {}),
-        mode: mode,
-      );
-      await _tapTrigger(tester);
+      _trigger(message: 'Short', actionLabel: 'Undo', onAction: () {}),
+    );
+    await _tapTrigger(tester);
 
-      final toast = tester.getRect(find.byType(GlitchToast));
-      final dismiss = tester.getRect(_dismiss);
-      // Only the row's end padding and the ring lie between the × and the edge.
-      expect(toast.right - dismiss.right, lessThanOrEqualTo(8));
-      expect(tester.getRect(_action).right, lessThan(dismiss.left));
-      expect(
-        tester.getRect(find.text('Short 0')).right,
-        lessThan(tester.getRect(_action).left),
-      );
-    });
+    final toast = tester.getRect(find.byType(GlitchToast));
+    final dismiss = tester.getRect(_dismiss);
+    final text = tester.getRect(find.text('Short 0'));
+    // Only the end padding and the ring lie between the × and the edge.
+    expect(toast.right - dismiss.right, lessThanOrEqualTo(8));
+    expect(dismiss.center.dy, closeTo(text.center.dy, 1));
+    expect(text.right, lessThan(dismiss.left));
+    expect(tester.getRect(_action).top, greaterThanOrEqualTo(text.bottom));
+  });
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopSimple]) {
+    if (mode == ShellMode.desktopSimple) {
+      testWidgets('the desktop puts the action and the × at the right edge', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          _trigger(message: 'Short', actionLabel: 'Undo', onAction: () {}),
+          mode: mode,
+        );
+        await _tapTrigger(tester);
+
+        final toast = tester.getRect(find.byType(GlitchToast));
+        final dismiss = tester.getRect(_dismiss);
+        expect(toast.right - dismiss.right, lessThanOrEqualTo(8));
+        expect(tester.getRect(_action).right, lessThan(dismiss.left));
+        expect(
+          tester.getRect(find.text('Short 0')).right,
+          lessThan(tester.getRect(_action).left),
+        );
+      });
+    }
 
     testWidgets('a toast stays above a container opened after it on '
         '${mode.name}', (tester) async {

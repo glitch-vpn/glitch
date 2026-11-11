@@ -15,16 +15,19 @@ import 'glitch_button.dart';
 /// copied says so itself (F1 «copied»).
 enum GlitchToastType { success, warning, error }
 
-/// One transient message, on one line: the text in the label role, then at the
-/// right an optional F1 secondary compact action and the dense ×, with an
-/// accent stripe eight pixels wide down its left edge and a bar along its
-/// bottom that drains as the toast times out. It is 48 tall on the phone and 40
-/// on the desktop (`--control` + 8); the phone's fills its column and the
-/// desktop's hugs its text from [minWidth].
+/// One transient message with an accent stripe eight pixels wide down its left
+/// edge and a bar along its bottom that drains as the toast times out.
 ///
-/// The line is the [message] where there is one, since it says more than a
-/// title does, and the [title] otherwise: two lines of text have no place on
-/// one line.
+/// On the phone it fills its column: the text in the label role wraps in full up
+/// to [maxLines], then ends in «…», with the dense × on its first line and the
+/// optional F1 secondary compact action under it. It is at least 48 tall
+/// (`--control` + 8), so a short message with no action stays 48 and one with an
+/// action is 86. On the desktop it is one line of 40 that hugs its text from
+/// [minWidth], the action and the × at the right.
+///
+/// The text is the [message] where there is one, since it says more than a
+/// title does, and the [title] otherwise: two lines of text have no place in
+/// one toast.
 class GlitchToast extends StatelessWidget {
   const GlitchToast({
     required this.type,
@@ -58,12 +61,16 @@ class GlitchToast extends StatelessWidget {
   static const swipeFling = 700.0;
   static const swipeSettle = Duration(milliseconds: 200);
 
+  /// The phone's text limit, which is 146 tall with no action and 186 with one:
+  /// under a quarter of the phone's height (F8, `TOAST_LINES`).
+  static const maxLines = 6;
+
   /// Older toasts stay on screen behind the newest one, each a step smaller and
-  /// peeking below the one in front. The ladder is measured from the design's
-  /// `stack` variant, which draws exactly three.
+  /// peeking below the one in front (F8's phone stack, which draws exactly
+  /// three).
   static const stackDepth = 3;
-  static const stackScales = [1.0, 0.955, 0.9025];
-  static const stackPeek = 11.0;
+  static const stackScales = [1.0, 0.95, 0.9];
+  static const stackPeek = 8.0;
 
   final GlitchToastType type;
   final String? title;
@@ -80,8 +87,6 @@ class GlitchToast extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final desktop = metrics.density == GlitchDensity.desktop;
-    // F8 rounds the toast like a control, not like a card.
-    final radius = metrics.roundControl;
 
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreen,
@@ -91,48 +96,157 @@ class GlitchToast extends StatelessWidget {
 
     final text = Text(
       message ?? title!,
-      maxLines: 1,
-      softWrap: false,
+      maxLines: desktop ? 1 : maxLines,
+      softWrap: !desktop,
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.label.copyWith(color: colors.fg),
     );
-
-    final row = Row(
-      spacing: metrics.spacingXs,
-      children: [
-        Expanded(child: text),
-        if (actionLabel case final label?)
-          GlitchButton.secondary(
-            label: label,
-            onPressed: onAction,
-            size: GlitchButtonSize.compact,
-          ),
-        GlitchButton.dismiss(
-          icon: tokens.icons.close,
-          semanticLabel: context.t.accessibility.close,
-          onPressed: onDismiss,
-        ),
-      ],
+    final action = switch (actionLabel) {
+      final label? => GlitchButton.secondary(
+        label: label,
+        onPressed: onAction,
+        size: GlitchButtonSize.compact,
+      ),
+      null => null,
+    };
+    final dismiss = GlitchButton.dismiss(
+      icon: tokens.icons.close,
+      semanticLabel: context.t.accessibility.close,
+      onPressed: onDismiss,
     );
 
     final insetStart = metrics.spacingSm - scale;
     final insetEnd = metrics.spacingXs - scale;
-    // The text takes what is left and pushes the action and the × to the right
-    // edge. The phone's row fills its column; the desktop's is as wide as its
-    // text but never under [minWidth], which `IntrinsicWidth` allows for a row
-    // whose text is flexible.
-    final line =
-        desktop
-            ? ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth:
-                    (minWidth - accentWidth - 1) * scale -
-                    insetStart -
-                    insetEnd,
+    final timer = PositionedDirectional(
+      start: 0,
+      end: 0,
+      bottom: 0,
+      height: progressHeight * scale,
+      child: FractionallySizedBox(
+        alignment: AlignmentDirectional.centerStart,
+        widthFactor: progress.clamp(0, 1),
+        child: ColoredBox(color: colors.divider),
+      ),
+    );
+
+    final Widget content;
+    if (desktop) {
+      // One line: the text takes what is left and pushes the action and the ×
+      // to the right edge. The toast is as wide as its text but never under
+      // [minWidth], which `IntrinsicWidth` allows for a row whose text is
+      // flexible.
+      final row = Row(
+        spacing: metrics.spacingXs,
+        children: [Expanded(child: text), if (action != null) action, dismiss],
+      );
+      content = SizedBox(
+        height: metrics.toast - 2 * scale,
+        child: Stack(
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: insetStart,
+                end: insetEnd,
               ),
-              child: IntrinsicWidth(child: row),
-            )
-            : row;
+              child: Align(
+                widthFactor: 1,
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth:
+                        (minWidth - accentWidth - 1) * scale -
+                        insetStart -
+                        insetEnd,
+                  ),
+                  child: IntrinsicWidth(child: row),
+                ),
+              ),
+            ),
+            timer,
+          ],
+        ),
+      );
+    } else {
+      // The text wraps in full up to [maxLines], the action stands under it, and
+      // the × sits on the first line, in the 32 slot of an icon-btn centred on
+      // it. A one-line toast with no action keeps the control's 48.
+      content = Stack(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: metrics.toast - 2 * scale),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                insetStart,
+                metrics.spacingSm,
+                insetEnd + metrics.iconButtonDense + metrics.spacingXs,
+                metrics.spacingSm,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: metrics.spacingXs,
+                  children: [text, if (action != null) action],
+                ),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            top: metrics.spacingSm - (metrics.iconButton - 20 * scale) / 2,
+            end: insetEnd - (metrics.iconButton - metrics.iconButtonDense) / 2,
+            child: dismiss,
+          ),
+          timer,
+        ],
+      );
+    }
+
+    return _ToastFrame(
+      accent: accent,
+      minWidth: desktop ? (minWidth - accentWidth - 1) * scale : 0,
+      child: content,
+    );
+  }
+}
+
+/// A toast behind the newest: its shape and its colour, cut to the height of the
+/// one in front, with its content hidden.
+class GlitchToastBehind extends StatelessWidget {
+  const GlitchToastBehind({required this.type, super.key});
+
+  final GlitchToastType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.tokens.colors;
+    final accent = switch (type) {
+      GlitchToastType.success => colors.accentGreen,
+      GlitchToastType.warning => colors.accentYellow,
+      GlitchToastType.error => colors.danger,
+    };
+    return _ToastFrame(accent: accent, minWidth: 0, child: const SizedBox());
+  }
+}
+
+class _ToastFrame extends StatelessWidget {
+  const _ToastFrame({
+    required this.accent,
+    required this.minWidth,
+    required this.child,
+  });
+
+  final Color accent;
+  final double minWidth;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    // F8 rounds the toast like a control, not like a card.
+    final radius = metrics.roundControl;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -147,49 +261,19 @@ class GlitchToast extends StatelessWidget {
           color: accent,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
-              accentWidth * scale,
+              GlitchToast.accentWidth * scale,
               scale,
               scale,
               scale,
             ),
             child: Material(
-              color: colors.surface,
+              color: tokens.colors.surface,
               borderRadius: BorderRadius.circular(radius - scale),
               clipBehavior: Clip.antiAlias,
+              // The stripe and the ring are outside this box.
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  // The stripe and the ring are outside this box.
-                  minWidth: desktop ? (minWidth - accentWidth - 1) * scale : 0,
-                ),
-                child: SizedBox(
-                  height: metrics.toast - 2 * scale,
-                  child: Stack(
-                    children: [
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: insetStart,
-                          end: insetEnd,
-                        ),
-                        child: Align(
-                          widthFactor: desktop ? 1 : null,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: line,
-                        ),
-                      ),
-                      PositionedDirectional(
-                        start: 0,
-                        end: 0,
-                        bottom: 0,
-                        height: progressHeight * scale,
-                        child: FractionallySizedBox(
-                          alignment: AlignmentDirectional.centerStart,
-                          widthFactor: progress.clamp(0, 1),
-                          child: ColoredBox(color: colors.divider),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                constraints: BoxConstraints(minWidth: minWidth),
+                child: child,
               ),
             ),
           ),
@@ -365,6 +449,8 @@ class _ToastLayer extends StatelessWidget {
                     desktop
                         ? BoxConstraints(maxWidth: GlitchToast.maxWidth * scale)
                         : const BoxConstraints(),
+                // The stack hangs from the newest toast, whatever its height: the
+                // older ones fill the box it makes.
                 child: Stack(
                   alignment: Alignment.topCenter,
                   clipBehavior: Clip.none,
@@ -396,26 +482,33 @@ class _ToastLayer extends StatelessWidget {
     // A key on the card alone is not enough: when a toast leaves, the widget
     // occupying a slot changes and everything under it is rebuilt from
     // scratch, which restarts the countdown of a card that was already halfway
-    // through. The key and a shape that does not vary with depth belong here.
-    return IgnorePointer(
-      key: ObjectKey(message),
-      ignoring: depth != 0,
-      child: Transform.translate(
-        offset: Offset(0, GlitchToast.stackPeek * depth * scale),
-        // Scaling about the edge the stack grows towards keeps the peek equal
-        // to the offset whatever the card behind happens to be tall.
-        child: Transform.scale(
-          scale: GlitchToast.stackScales[depth],
-          alignment: Alignment.bottomCenter,
-          child: SizedBox(
-            width: desktop ? null : double.infinity,
-            child: _ToastCard(
-              message: message,
-              front: depth == 0,
-              onDismiss: () => host.dismiss(message),
-            ),
-          ),
+    // through. The key belongs here.
+    final key = ObjectKey(message);
+    // Scaling about the edge the stack grows towards keeps the peek equal to
+    // the offset whatever height the newest card happens to be.
+    Widget peeking(Widget child) => Transform.translate(
+      offset: Offset(0, GlitchToast.stackPeek * depth * scale),
+      child: Transform.scale(
+        scale: GlitchToast.stackScales[depth],
+        alignment: Alignment.bottomCenter,
+        child: child,
+      ),
+    );
+
+    if (depth != 0) {
+      return Positioned.fill(
+        key: key,
+        child: IgnorePointer(
+          child: peeking(GlitchToastBehind(type: message.type)),
         ),
+      );
+    }
+    return SizedBox(
+      key: key,
+      width: desktop ? null : double.infinity,
+      child: _ToastCard(
+        message: message,
+        onDismiss: () => host.dismiss(message),
       ),
     );
   }
@@ -429,18 +522,12 @@ class _ToastLayer extends StatelessWidget {
 /// itself, and here the host owns that lifetime — so the throw is driven from
 /// this state and removal stays with the host, once.
 class _ToastCard extends StatefulWidget {
-  const _ToastCard({
-    required this.message,
-    required this.front,
-    required this.onDismiss,
-  });
+  const _ToastCard({required this.message, required this.onDismiss});
 
+  /// Only the card in front is a card: those behind it are drawn as bare
+  /// shapes, so one cannot expire back there and retire an undo the user was
+  /// never able to take.
   final _ToastMessage message;
-
-  /// Only the card in front counts down. A card behind it cannot be reached —
-  /// the stack ignores pointers below the top — so letting it expire back there
-  /// would retire an undo the user was never able to take.
-  final bool front;
 
   final VoidCallback onDismiss;
 
@@ -472,22 +559,11 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
             if (status != AnimationStatus.completed) return;
             if (_leaving) {
               _dismiss();
-            } else if (widget.front) {
+            } else {
               _countdown.forward();
             }
           });
-    if (widget.front) _countdown.forward();
-  }
-
-  @override
-  void didUpdateWidget(covariant _ToastCard oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.front == oldWidget.front) return;
-    if (widget.front) {
-      _countdown.forward();
-    } else {
-      _countdown.stop();
-    }
+    _countdown.forward();
   }
 
   @override

@@ -396,9 +396,11 @@ components and the containers, and this file does not repeat them.
 - **Toasts are one layer above the app's `Navigator`**, not an overlay entry: `GlitchToastLayer` wraps what
   `MaterialApp.builder` hands over, so a sheet, drawer or dialog pushed after a toast never covers it
   (F9). A toast is one of three kinds — success, warning, error — and a copy is no toast: the button
-  that copied says so (`confirmsCopy`, F1). A toast is one line (F8): 48 tall on the phone and the
-  column's width, 40 and hugging its text on the desktop, a `message` taking the line before a `title`,
-  an F1 secondary compact action and `GlitchButton.dismiss` after it. `GlitchToastMessenger.maybeOf` is null
+  that copied says so (`confirmsCopy`, F1). On the desktop a toast is one line of 40 that hugs its text,
+  with the F1 secondary compact action and `GlitchButton.dismiss` after it. On the phone it fills the
+  column, its text wraps up to `GlitchToast.maxLines` (6) and ends in «…», the × on the first line and the
+  action under the text: 48 tall for a short message, 86 with an action. A `message` takes the text before
+  a `title`. The toasts behind the newest are `GlitchToastBehind` shapes cut to its height. `GlitchToastMessenger.maybeOf` is null
   where a harness builds its own `MaterialApp` without the layer.
 - **A selected row is `surface3` with no ring** (`GlitchSurface.selected`), unchanged under the pointer;
   green stays on controls. A card or a settings group is a fill or a ring, never both, and a row, a

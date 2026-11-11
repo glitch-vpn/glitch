@@ -120,11 +120,24 @@ void main() {
                   actionLabel: 'Undo',
                   onAction: _noop,
                 ),
+                SizedBox(height: 16),
+                GlitchToast(
+                  type: GlitchToastType.error,
+                  message:
+                      'No engine carries every protocol of this group. '
+                      'Xray-Core cannot run hysteria2 or tuic servers, and '
+                      'Mihomo cannot run xhttp, so pick one engine that can '
+                      'carry the servers the group holds, or remove the '
+                      'servers it cannot, and connect again to apply it.',
+                  progress: 0.5,
+                  actionLabel: 'Retry',
+                  onAction: _noop,
+                ),
               ],
             ),
           ),
         ),
-        size: const Size(393, 520),
+        size: const Size(393, 720),
         variant: variant.value,
       );
 
