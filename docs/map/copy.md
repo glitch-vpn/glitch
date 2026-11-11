@@ -41,7 +41,7 @@ design's annotations are not product copy.
 The person, 2026-11-11: each locale reads as an app's interface written in that language, not as a
 translation of the English. Where the phrase would be said differently in the language, say it that
 way rather than word for word. Keep the terms the field uses untranslated as its users say them —
-VPN, DNS, IPv6, UDP, proxy, geo-файлы, HWID, TLS; a word the language has its own interface word
+VPN, DNS, IPv6, UDP, proxy, geo-файлы, HWID, TLS, the log levels Error / Info / Debug, inbound / outbound; a word the language has its own interface word
 for — «Авто» for Auto — takes that word. No chat tone and no
 filler: no «Отлично!», no addressing the user with explanations, no sentence where a label does; a
 line says what the control does in the fewest words a settings screen would use.
