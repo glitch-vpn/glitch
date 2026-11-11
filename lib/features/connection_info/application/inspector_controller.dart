@@ -79,18 +79,26 @@ class InspectorState {
 class InspectorController extends _$InspectorController {
   var _held = <InspectorRecord>[];
   var _closed = false;
+  var _hidden = false;
 
   @override
   InspectorState build() {
     final service = ref.watch(vpnServiceProvider);
     _closed = false;
+    _hidden = false;
     _held = [];
 
     final subscription = service.onConnection.listen(_hear);
     final lifecycle = AppLifecycleListener(
       // The inspector cannot be left running in the background.
-      onHide: () => unawaited(service.setInspector(on: false)),
-      onShow: () => unawaited(service.setInspector(on: true)),
+      onHide: () {
+        _hidden = true;
+        unawaited(service.setInspector(on: false));
+      },
+      onShow: () {
+        _hidden = false;
+        unawaited(service.setInspector(on: true));
+      },
     );
     ref.onDispose(() {
       _closed = true;
@@ -99,9 +107,11 @@ class InspectorController extends _$InspectorController {
       unawaited(service.setInspector(on: false));
     });
 
-    // Nothing is switched on before the core has loaded.
+    // Nothing is switched on before the core has loaded, nor while hidden: a
+    // hide before the load left the core's switch untouched, and the next show
+    // switches it on.
     ref.read(vpnInitializationProvider.future).then<void>((_) {
-      if (!_closed) unawaited(service.setInspector(on: true));
+      if (!_closed && !_hidden) unawaited(service.setInspector(on: true));
     }, onError: (Object _) {});
 
     return const InspectorState();
