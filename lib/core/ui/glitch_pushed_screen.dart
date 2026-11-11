@@ -32,46 +32,49 @@ class GlitchPushedScreen extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ColoredBox(
-          color: tokens.colors.surface,
-          child: SizedBox(
-            height: 56 * metrics.scale,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-              child: Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  GlitchButton.icon(
-                    icon: tokens.icons.collapse,
-                    semanticLabel: context.t.accessibility.back,
-                    onPressed: onBack,
-                  ),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.title.copyWith(
-                        color: tokens.colors.fg,
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ColoredBox(
+            color: tokens.colors.surface,
+            child: SizedBox(
+              height: 56 * metrics.scale,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+                child: Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    GlitchButton.icon(
+                      icon: tokens.icons.collapse,
+                      semanticLabel: context.t.accessibility.back,
+                      onPressed: onBack,
+                    ),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.title.copyWith(
+                          color: tokens.colors.fg,
+                        ),
                       ),
                     ),
-                  ),
-                  if (actions.isNotEmpty)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: metrics.spacingMd,
-                      children: actions,
-                    ),
-                ],
+                    if (actions.isNotEmpty)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: metrics.spacingMd,
+                        children: actions,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-        Expanded(child: body),
-      ],
+          Expanded(child: body),
+        ],
+      ),
     );
   }
 }

@@ -85,10 +85,15 @@ List<TargetPart> targetParts(
 /// glyph. A group is `vpn_lock` and `«<Provider> Auto»`; a chain is its servers one
 /// per line, each after its number. A target that is gone is `danger` with a
 /// `warning` in the flag's place.
+///
+/// [dense] sets it in a table cell: the glyph in the flag's 16 slot, the parts 4
+/// apart on one line, and a chain of three as its first and last servers with
+/// «…» between.
 class RouteTargetLine extends ConsumerWidget {
-  const RouteTargetLine({required this.target, super.key});
+  const RouteTargetLine({required this.target, this.dense = false, super.key});
 
   final RouteTarget target;
+  final bool dense;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,12 +116,14 @@ class RouteTargetLine extends ConsumerWidget {
           GlyphSlot(
             icon: tokens.icons.warning,
             size: CountryFlag.rowGlyphSize,
+            box: dense ? CountryFlag.rowWidth : null,
             color: colors.danger,
           )
         else if (part.isGroup)
           GlyphSlot(
             icon: tokens.icons.vpnLock,
             size: CountryFlag.rowGlyphSize,
+            box: dense ? CountryFlag.rowWidth : null,
             color: colors.fg,
           )
         else
@@ -135,6 +142,30 @@ class RouteTargetLine extends ConsumerWidget {
     );
 
     if (target.kind != RuleTargetKind.chain) return line(parts.single);
+    if (dense) {
+      final shown = [parts.first, if (parts.length > 2) null, parts.last];
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: tokens.metrics.spacing2xs,
+        children: [
+          for (final (index, part) in shown.indexed) ...[
+            if (index > 0)
+              GlyphSlot(
+                icon: tokens.icons.chainNext,
+                size: 12,
+                color: colors.mutedFg,
+              ),
+            if (part == null)
+              Text(
+                '…',
+                style: tokens.typography.codeS.copyWith(color: colors.mutedFg),
+              )
+            else
+              Flexible(child: line(part)),
+          ],
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

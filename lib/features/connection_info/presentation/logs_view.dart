@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/logs_controller.dart';
@@ -25,13 +26,6 @@ Color logLevelColor(GlitchColors colors, VpnLogLevel level) => switch (level) {
   VpnLogLevel.info => colors.accentBlue,
   VpnLogLevel.debug => colors.strongMuted,
 };
-
-String _clockTime(DateTime at) {
-  final local = at.toLocal();
-  String two(int value) => value.toString().padLeft(2, '0');
-  return '${two(local.hour)}:${two(local.minute)}:${two(local.second)}.'
-      '${local.millisecond.toString().padLeft(3, '0')}';
-}
 
 /// K23, IP1 and IM2 under the screen's header: the toolbar and the list of the
 /// core's lines. The desktop's toolbar carries the stream actions; the phone's
@@ -478,7 +472,10 @@ class _LogRow extends StatelessWidget {
           children: [
             SizedBox(
               width: _LogsTable.timeWidth * metrics.scale,
-              child: cell(_clockTime(line.at), colors.mutedFg),
+              child: cell(
+                formatTimeWithMilliseconds(line.at.toLocal()),
+                colors.mutedFg,
+              ),
             ),
             SizedBox(
               width: _LogsTable.levelWidth * metrics.scale,
@@ -533,7 +530,7 @@ class _PhoneLogRow extends StatelessWidget {
               spacing: metrics.spacingXs,
               children: [
                 Text(
-                  _clockTime(line.at),
+                  formatTimeWithMilliseconds(line.at.toLocal()),
                   maxLines: 1,
                   style: code.copyWith(color: colors.mutedFg),
                 ),

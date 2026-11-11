@@ -23,6 +23,7 @@ class AppIcons {
   IconData get settings => GlitchIcons.settings;
 
   IconData get connect => GlitchIcons.playArrow;
+
   IconData get disconnect => GlitchIcons.pause;
 
   /// Holds and resumes a stream (K23, K24).
@@ -47,6 +48,10 @@ class AppIcons {
   IconData get check => GlitchIcons.check;
 
   IconData get moveAddress => GlitchIcons.arrowForward;
+
+  /// Between the servers of a chain; the glyph of [moveAddress], so it stays out
+  /// of [all] too.
+  IconData get chainNext => GlitchIcons.arrowForward;
   IconData get close => GlitchIcons.close;
   IconData get minimize => GlitchIcons.remove; // K1 draws it as remove
   IconData get delete => GlitchIcons.deleteForever;

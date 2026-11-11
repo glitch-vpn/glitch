@@ -19,6 +19,11 @@ String formatDate(DateTime value) =>
 String formatTime(DateTime value) =>
     '${_pad(value.hour)}:${_pad(value.minute)}';
 
+/// `HH:mm:ss.SSS`, the form a stream of records is timed in.
+String formatTimeWithMilliseconds(DateTime value) =>
+    '${formatTime(value)}:${_pad(value.second)}.'
+    '${value.millisecond.toString().padLeft(3, '0')}';
+
 /// `dd.MM`.
 String formatDayAndMonth(DateTime value) =>
     '${_pad(value.day)}.${_pad(value.month)}';
