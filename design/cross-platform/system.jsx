@@ -1267,15 +1267,18 @@ function SettingsGroupRow({ icon, label, description, tone, value, control, trai
 // UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control
 // takes the row's width. Padding 12; the label in label-s muted-fg on a 16 line; 4 under it the value in its
 // own role (an address in code-s fg, wrapping where it must, never cut), or 8 under it the control at 32
-// across the row. `actions` (F1 ghost icon-btns, 8 apart: show, copy) sit at the right on the row's centre line.
+// across the row. `actions` (F1 ghost icon-btns, 8 apart: show, copy) stand at the right end of the label
+// line, which takes their height (--icon-btn: 32 on the phone, 28 on the desktop) with the label centred on
+// it; the row's top padding is then 8, so the phone's 48 hit areas end at the row's edge. The value under
+// the line takes the row's whole width.
 function SettingsGroupValueRow({ label, actions, control = false, children, style }) {
   return (
-    <div style={{ boxSizing: 'border-box', padding: GROUP_INSET, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, ...style }}>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: control ? 8 : 4 }}>
-        <span style={{ ...T.labelS, color: 'var(--muted-fg)', ...GROUP_ONE_LINE }}>{label}</span>
-        {children}
+    <div style={{ boxSizing: 'border-box', padding: actions ? `8px ${GROUP_INSET}px ${GROUP_INSET}px` : GROUP_INSET, display: 'flex', flexDirection: 'column', gap: control ? 8 : 4, minWidth: 0, ...style }}>
+      <div style={{ minHeight: actions ? 'var(--icon-btn)' : undefined, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <span style={{ ...T.labelS, color: 'var(--muted-fg)', flex: 1, ...GROUP_ONE_LINE }}>{label}</span>
+        {actions && <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>{actions}</div>}
       </div>
-      {actions && <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>{actions}</div>}
+      {children}
     </div>
   );
 }

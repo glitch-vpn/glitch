@@ -1101,6 +1101,14 @@ const SHARED_SERVER = {
   link: 'vless://5f2c1e9a-7b3d-4c8e-9a61-2d4f8b0c3e75@ams1.example.net:443?security=reality&type=xhttp&sni=www.microsoft.com&fp=chrome#Amsterdam%201',
 };
 
+// A server of the user's own that was added from a config, not a link: an AmneziaWG one. Its stored text
+// is the config, so the row that holds it is «Config». Made up: the keys are not real.
+const SHARED_CONFIG_SERVER = {
+  name: 'Home router',
+  protocol: { transport: 'awg' },
+  config: '[Interface]\nPrivateKey = yJ3kQm7vR2pX9wLc4tB8nF1hZ6sD0aGe5uKqWiYoTlE=\nAddress = 10.8.0.2/32\nJc = 4\nJmin = 40\nJmax = 70\n[Peer]\nPublicKey = Hq8mN2rT5vX0bC7kL1pZ9wD4sF6gJ3yAeUiOoRtYuIc=\nEndpoint = 203.0.113.24:51820\nAllowedIPs = 0.0.0.0/0, ::/0',
+};
+
 // A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart.
 function ServerNameRow({ label = 'Server', name, protocol }) {
   return (
@@ -1167,9 +1175,12 @@ function QrCode({ seed = 29 }) {
 }
 
 // Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by
-// name and protocol, and its link in full in code-s, wrapping, with copy (F1 «copied») and share, which
-// hands the link to the system's share sheet. The same content in the F12 drawer and the F6 sheet.
+// name and protocol, and the text it was added from in full in code-s, wrapping at its tokens: «Link» for
+// a link, «Config» for a config (its lines kept). Copy (F1 «copied») and share, which hands the text to the
+// system's share sheet, stand at the right end of that row's label line, so the text takes the row's whole
+// width. The same content in the F12 drawer and the F6 sheet.
 function ShareServer({ server = SHARED_SERVER, copied = false }) {
+  const text = server.config ?? server.link;
   const actions = (
     <>
       <IconBtn icon="copy" copied={copied} />
@@ -1181,8 +1192,8 @@ function ShareServer({ server = SHARED_SERVER, copied = false }) {
       <QrCode />
       <SettingsGroup style={{ alignSelf: 'stretch' }}>
         <ServerNameRow name={server.name} protocol={server.protocol} />
-        <SettingsGroupValueRow label="Link" actions={actions}>
-          <span style={{ ...T.codeS, color: 'var(--fg)', overflowWrap: 'anywhere' }}>{server.link}</span>
+        <SettingsGroupValueRow label={server.config ? 'Config' : 'Link'} actions={actions}>
+          <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{breakAtTokens(text)}</span>
         </SettingsGroupValueRow>
       </SettingsGroup>
     </div>
@@ -1197,6 +1208,9 @@ XP.specs.K29 = () => (
       </Specimen>
       <Specimen caption={`Share · тело шторки ${SHEET_BODY} · ссылка скопирована`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ShareServer copied /></Stage>
+      </Specimen>
+      <Specimen caption={`Share · тело шторки ${SHEET_BODY} · сервер из конфига AmneziaWG — строка «Config»`}>
+        <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ShareServer server={SHARED_CONFIG_SERVER} /></Stage>
       </Specimen>
     </div>
     <SpecRules
@@ -1213,14 +1227,15 @@ XP.specs.K29 = () => (
           t: 'Содержимое',
           items: [
             'QR-код 240 по центру колонки: тёмные модули на светлой подложке в каждой теме (--qr-ink, --qr-paper — производные от токенов, объявлены по [data-theme] рядом с переменными маскота), тихая зона 20, радиус 12, кольцо border.',
-            'Через 24 — один блок F19: строка-значение «Server» — имя body-s fg и через 8 протокол K8; строка-значение «Link» — ссылка целиком code-s fg, с переносом, без обрезки.',
-            'Справа у Link два icon-btn 32 через 8: copy — копия подтверждается самой кнопкой (F1 «скопировано»), без тоста; share — отдаёт ссылку системному «Поделиться».',
+            'Через 24 — один блок F19: строка-значение «Server» — имя body-s fg и через 8 протокол K8; под ней строка-значение с текстом, из которого сервер добавлен, целиком code-s fg, с переносом по токенам, без обрезки.',
+            'Подпись строки — по тому, что хранится: «Link» у ссылки, «Config» у конфига (сервер AmneziaWG или WireGuard, добавленный конфигом); строки конфига сохраняются. Что хранится — конфиг или ссылка — говорит парсер.',
+            'Два icon-btn 32 через 8 (28 на десктопе) стоят в правом конце строки подписи, над текстом, — строка подписи берёт их высоту, — а текст занимает всю ширину строки: copy — копия подтверждается самой кнопкой (F1 «скопировано»), без тоста; share — отдаёт текст системному «Поделиться».',
           ],
         },
         {
           t: 'Ссылка',
           items: [
-            'Ссылка — та, из которой сервер добавлен, с именем, которое дал ему пользователь. В ней ключ сервера: она покидает устройство только по копированию, share или чужой камерой с экрана.',
+            'Ссылка или конфиг — те, из которых сервер добавлен, с именем, которое дал ему пользователь. В них ключ сервера: текст покидает устройство только по копированию, share или чужой камерой с экрана.',
             'Действия «Done» нет: дровер закрывают ×, Esc и скрим, шторку — свайп, «назад» и скрим; ← возвращает к списку.',
           ],
         },
@@ -1231,6 +1246,7 @@ XP.specs.K29 = () => (
 
 Object.assign(window, {
   SHARED_SERVER,
+  SHARED_CONFIG_SERVER,
   ServerNameRow,
   QrCode,
   ShareServer,

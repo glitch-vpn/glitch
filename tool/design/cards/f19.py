@@ -70,12 +70,16 @@ def row(label, icon=None, description=None, tone='var(--muted-fg)', value=None, 
 
 def value_row(label, value=None, control=None, actions=(), button_size=32):
     """A fact under its label, or a control across the row: the subscription details (Cross-platform AS12, AM12).
-    actions: ghost icon-btns, button_size the phone's default; DESK_ICON_BTN on the desktop."""
-    lead = (f'<span style="font:500 12px/16px {TEK};color:var(--muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{label}</span>')
+    actions: ghost icon-btns at the right end of the label line, which takes their height, so the value below
+    takes the row's whole width; button_size the phone's default, DESK_ICON_BTN on the desktop. With actions
+    the top padding is 8: the phone's 48 hit areas end at the row's edge."""
+    lead = (f'<span style="flex:1;min-width:0;font:500 12px/16px {TEK};color:var(--muted-fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{label}</span>')
     body = control or f'<span style="font:400 12px/16px {MONO};color:var(--fg);overflow-wrap:anywhere;">{value}</span>'
     tail = f'<div style="display:flex;gap:8px;flex-shrink:0;">{"".join(icon_btn(action, button_size) for action in actions)}</div>' if actions else ''
-    return (f'<div style="padding:{INSET}px;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-width:0;">'
-            f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:{8 if control else 4}px;">{lead}{body}</div>{tail}</div>')
+    line_height = f'min-height:{button_size}px;' if actions else ''
+    padding = f'8px {INSET}px {INSET}px' if actions else f'{INSET}px'
+    return (f'<div style="padding:{padding};box-sizing:border-box;display:flex;flex-direction:column;gap:{8 if control else 4}px;min-width:0;">'
+            f'<div style="{line_height}display:flex;align-items:center;gap:12px;min-width:0;">{lead}{tail}</div>{body}</div>')
 
 
 def group(rows, width=PHONE, extra='', radius=12):
@@ -139,7 +143,8 @@ def constraints():
         ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
         ('desktop', ['В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),
         ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;',
-                   'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку. Действия (ghost icon-btn через 8: показать, копировать; 32 на телефоне, 28 на десктопе) справа, по центру строки.']),
+                   'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.',
+                   'Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.']),
     ], key_width=88))
 
 
@@ -162,13 +167,13 @@ def states():
 
 
 def values():
-    address = group([value_row('Address', 'https://spellbox.io/********', actions=('visibility_off', 'copy'))])
+    address = group([value_row('Address', 'https://spellbox.io/sub/8f3ac91e-2b7d-4c55-9e10-6a4f0d2c7b13', actions=('visibility', 'copy'))])
     profile = group([value_row('Address', 'https://spellbox.io/routing/default.json'), value_row('Geoip.dat', 'https://cdn.spellbox.io/geo/geoip.dat')])
     setting = group([value_row('Interval', control=segmented(['Auto', '1 h', '4 h', '12 h', '24 h'], 'Auto', fill=True))])
     cells = ''.join(
         f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{html}'
         f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
-        for name, html in [('адрес скрыт после хоста · показать, копировать', address), ('факты · значение под подписью', profile), ('контрол во всю строку · через 8', setting)])
+        for name, html in [('адрес показан · действия в строке подписи, значение во всю ширину', address), ('факты · значение под подписью', profile), ('контрол во всю строку · через 8', setting)])
     return section('Строка-значение · детали подписки, Cross-platform AS12, AM12, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
 
 

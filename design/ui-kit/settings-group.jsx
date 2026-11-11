@@ -198,7 +198,8 @@ UIKIT.cards.F19 = () => (
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>value</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16;</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку. Действия (ghost icon-btn через 8: показать, копировать; 32 на телефоне, 28 на десктопе) справа, по центру строки.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.</span>
             </div>
           </div>
         </div>
@@ -351,41 +352,41 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
             <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
-                    <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/********</span>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                      <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
+                <div style={{ padding: '8px 12px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                  <div style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                    <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
+                      <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                        <glitch-icon name="visibility" size="16" style={{ color: 'var(--fg)' }} />
+                      </div>
+                      <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                        <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
+                      </div>
                     </div>
-                    <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                      <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
-                    </div>
                   </div>
+                  <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/sub/8f3ac91e-2b7d-4c55-9e10-6a4f0d2c7b13</span>
                 </div>
               </div>
             </div>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>адрес скрыт после хоста · показать, копировать</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>адрес показан · действия в строке подписи, значение во всю ширину</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
             <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
-                    <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/routing/default.json</span>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
                   </div>
+                  <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/routing/default.json</span>
                 </div>
               </div>
               <div style={{ position: 'relative' }}>
                 <span style={{ position: 'absolute', zIndex: '1', left: 12, right: 0, top: 0, height: 1, background: 'var(--border)' }} />
-                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Geoip.dat</span>
-                    <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://cdn.spellbox.io/geo/geoip.dat</span>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Geoip.dat</span>
                   </div>
+                  <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://cdn.spellbox.io/geo/geoip.dat</span>
                 </div>
               </div>
             </div>
@@ -394,16 +395,16 @@ UIKIT.cards.F19 = () => (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
             <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
               <div style={{ position: 'relative' }}>
-                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                  <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
-                    <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
-                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
-                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>1 h</div>
-                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>4 h</div>
-                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>12 h</div>
-                      <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>24 h</div>
-                    </div>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
+                  </div>
+                  <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
+                    <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
+                    <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>1 h</div>
+                    <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>4 h</div>
+                    <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>12 h</div>
+                    <div style={{ flex: '1 1 0', height: 32, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>24 h</div>
                   </div>
                 </div>
               </div>
@@ -552,19 +553,19 @@ UIKIT.cards.F19 = () => (
                 <div style={{ height: 12 }} />
                 <div style={{ position: 'relative', width: 504, boxSizing: 'border-box', borderRadius: 8, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
                   <div style={{ position: 'relative' }}>
-                    <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                      <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
-                        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/********</span>
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
+                    <div style={{ padding: '8px 12px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                      <div style={{ minHeight: 28, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Address</span>
+                        <div style={{ display: 'flex', gap: 8, flexShrink: '0' }}>
+                          <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                            <glitch-icon name="visibility_off" size="16" style={{ color: 'var(--fg)' }} />
+                          </div>
+                          <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                            <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
+                          </div>
                         </div>
-                        <div style={{ width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                          <glitch-icon name="copy" size="16" style={{ color: 'var(--fg)' }} />
-                        </div>
                       </div>
+                      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)', overflowWrap: 'anywhere' }}>https://spellbox.io/********</span>
                     </div>
                   </div>
                 </div>
@@ -573,16 +574,16 @@ UIKIT.cards.F19 = () => (
                 <div style={{ height: 12 }} />
                 <div style={{ position: 'relative', width: 504, boxSizing: 'border-box', borderRadius: 8, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
                   <div style={{ position: 'relative' }}>
-                    <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                      <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
-                        <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
-                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
-                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>1 h</div>
-                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>4 h</div>
-                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>12 h</div>
-                          <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>24 h</div>
-                        </div>
+                    <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                        <span style={{ flex: '1', minWidth: 0, font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Interval</span>
+                      </div>
+                      <div style={{ display: 'flex', borderRadius: 8, boxShadow: 'inset 0 0 0 1px var(--surface3)', overflow: 'hidden' }}>
+                        <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--accent-bg-green)', color: 'var(--accent-green)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Auto</div>
+                        <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>1 h</div>
+                        <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>4 h</div>
+                        <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>12 h</div>
+                        <div style={{ flex: '1 1 0', height: 28, padding: '0 12px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', color: 'var(--strong-muted)', font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>24 h</div>
                       </div>
                     </div>
                   </div>
