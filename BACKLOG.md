@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0388](backlog/B-0388-disguise-switch-loses-connection-state.md) `platform` `app-ui` After switching the disguise, the reopened app shows the VPN as off while it runs
 - [B-0357](backlog/B-0357-engine-start-failure-goes-unnamed.md) `vpn` `app-ui` A connect the engine refuses leaves no trace of why
 - [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
 - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
