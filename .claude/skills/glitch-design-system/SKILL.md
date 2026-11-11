@@ -2294,14 +2294,18 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   says that a subscription update returns the provider's values. A provider's group has no records — they
   are only in the default group. A Domain Strategy locked because the engine is not Xray: the control 0.4
   and the note «Xray-Core only» in `accent-yellow`.
-- **K20 about:** one list, not a card per version: an F19 block (`surface`, no ring, radius 8 on the desktop), 400
-  wide, centred in the body, its rows Glitch VPN, Xray-Core, Mihomo divided by `border` lines. A row is 40
-  (the desktop's 32 grid), padding 0 6 0 12: the name in row-title at the left, «ver. 1.0.1» in code-s
-  `strong-muted` at the right, then `copy`, an F1 ghost icon-btn 28. A version the engine did not report
-  reads «ver. —» in `muted-fg` and there is nothing to copy: the button's place is empty. Copying is
+- **K20 about:** one list, not a card per version: an F19 block (`surface`, no ring, radius 8 on the desktop and 12
+  on the phone) of value rows (`SettingsGroupValueRow`), 400 wide and centred in the body on the desktop, the
+  column on the phone, its rows Glitch VPN, Xray-Core, Mihomo divided by `border` lines. The core reports an
+  engine's version as its Go module version, a release (`v1.19.33`) or a build's pseudo-version
+  (`v1.260327.1-0.20261021115930-1b1647cd9ddf`), with no spaces, so the version is the row's second line and
+  never shares the name's: the name in label-s `muted-fg` on the label line with `copy` at its right end, an F1
+  ghost icon-btn (28 on the desktop, 32 on the phone), and under it «ver. 1.0.1» in code-s `strong-muted`,
+  wrapping at its tokens' edge over as many 16 lines as it needs and never cut or shortened; copy takes the
+  whole string. A version the engine did not report reads «ver. —» in `muted-fg` with no button. Copying is
   confirmed by the icon itself, no F8 toast: `copy` turns into `check` `accent-green` for 1s, as the F1
-  «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. The Support
-  row is in Flow D.
+  «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. On the phone the
+  ABOUT section is this block and, 24 under it, the Support group (`AboutPhone`). The Support row is in Flow D.
 - **K21 screens:** in CONNECTION of the settings home, the connection settings are one F19 group (K15) and,
   24 under it, a second block: the Routing link row (icon 16, the label, › 12 `muted-fg` at the row's right
   inset, hover `surface2`) that opens a screen of its own. There is no DNS screen: DNS is part of Routing (in

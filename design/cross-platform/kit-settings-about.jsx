@@ -2,34 +2,37 @@
 
 // ── K20: about ──
 
+// What the core reports is a Go module version: a release (v1.19.33) or the pseudo-version of a build from
+// a commit, so the values are long and have no spaces; the app's own is short. The list draws them as given.
 const VERSIONS = [
   { name: 'Glitch VPN', version: '1.0.1' },
-  { name: 'Xray-Core', version: '1.260204.0' },
-  { name: 'Mihomo', version: '1.19.15' },
+  { name: 'Xray-Core', version: 'v1.260327.1-0.20261021115930-1b1647cd9ddf' },
+  { name: 'Mihomo', version: 'v1.19.34-0.20261105120044-7e1c4f9a2b3d' },
 ];
 
 const VERSIONS_WIDTH = 400;
 
-// One version, a row of the versions' list: 40 on the desktop (LIST_ROW), padding 0 6 0 12, gap 12; the
-// name in row-title, «ver. 1.0.1» in code-s strong-muted, then copy as an F1 ghost icon-btn (28) — a
-// copied row's icon turns into check in accent-green. With no version the row reads «ver. —» in muted-fg
-// and offers nothing to copy; the button's slot stays.
+// One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s
+// muted-fg on the label line, with copy at its right end as an F1 ghost icon-btn (28 on the desktop, 32 on
+// the phone); under it «ver. 1.0.1» in code-s strong-muted, wrapping at its tokens' edge (after / . : , —
+// breakAtTokens) over as many 16 lines as it needs, never cut or shortened. A copied row's icon turns into
+// check in accent-green. With no version the value reads «ver. —» in muted-fg and there is no button:
+// nothing to copy.
 function VersionRow({ name, version, copied = false }) {
   const known = version != null;
   return (
-    <div style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 6px 0 12px', display: 'flex', alignItems: 'center', gap: 12 }}>
-      <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{name}</span>
-      <span style={{ ...T.codeS, color: known ? 'var(--strong-muted)' : 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{known ? `ver. ${version}` : 'ver. —'}</span>
-      {known ? <IconBtn icon="copy" copied={copied} /> : <span style={{ width: 'var(--icon-btn)', flexShrink: 0 }} />}
-    </div>
+    <SettingsGroupValueRow label={name} actions={known ? <IconBtn icon="copy" copied={copied} /> : undefined}>
+      <span style={{ ...T.codeS, color: known ? 'var(--strong-muted)' : 'var(--muted-fg)', ...TOKEN_WRAP }}>{known ? breakAtTokens(`ver. ${version}`) : 'ver. —'}</span>
+    </SettingsGroupValueRow>
   );
 }
 
-// The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop) of the four rows,
-// divided by its lines, 400 wide and centred in the body. `copied` names the row just copied.
-function VersionsList({ versions = VERSIONS, copied = null }) {
+// The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of
+// the rows, divided by its lines. On the desktop 400 wide and centred in the body; on the phone the
+// column. `copied` names the row just copied.
+function VersionsList({ versions = VERSIONS, copied = null, form = 'desktop' }) {
   return (
-    <SettingsGroup style={{ width: VERSIONS_WIDTH, maxWidth: '100%', margin: '0 auto' }}>
+    <SettingsGroup style={form === 'phone' ? undefined : { width: VERSIONS_WIDTH, maxWidth: '100%', margin: '0 auto' }}>
       {versions.map((v) => (
         <VersionRow key={v.name} {...v} copied={v.name === copied} />
       ))}
@@ -70,6 +73,16 @@ function AboutTab({ copied = null }) {
   );
 }
 
+// The phone's ABOUT section: the versions, then Support, 24 apart, one F19 block each.
+function AboutPhone() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <VersionsList form="phone" />
+      <SupportRow form="phone" />
+    </div>
+  );
+}
+
 XP.specs.K20 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -79,8 +92,8 @@ XP.specs.K20 = () => (
       <Specimen caption="Glitch VPN скопирован — copy → check; Mihomo версию не сообщил">
         {desktopStageFor(VERSIONS_WIDTH + 48, <VersionsList copied="Glitch VPN" versions={[...VERSIONS.slice(0, 2), { name: 'Mihomo' }]} />, 24)}
       </Specimen>
-      <Specimen caption="Support · телефон — группа F19 секции ABOUT">
-        {stageFor(PHONE_COLUMN + 32, <SupportRow form="phone" />)}
+      <Specimen caption="ABOUT · телефон — версии и Support, группы F19">
+        {stageFor(PHONE_COLUMN + 32, <AboutPhone />)}
       </Specimen>
     </div>
     <SpecRules
@@ -89,9 +102,9 @@ XP.specs.K20 = () => (
         {
           t: 'Строки',
           items: [
-            'Один список, а не карточка на каждую версию: блок F19 (surface без кольца, радиус 8 на десктопе) шириной 400 по центру тела, строки Glitch VPN, Xray-Core, Mihomo разделены линиями border. Строка 40 — сетка десктопа, padding 0 6 0 12.',
-            'Имя — row-title слева; «ver. 1.0.1» — code-s strong-muted справа, за ним copy — F1 ghost icon-btn 28.',
-            'Версии нет — «ver. —» (settings.about.versionUnknown) в muted-fg, копировать нечего: место кнопки пусто.',
+            'Один список, а не карточка на каждую версию: блок F19 (surface без кольца, радиус 8 на десктопе) шириной 400 по центру тела, строки Glitch VPN, Xray-Core, Mihomo разделены линиями border. Строка — значение F19 (SettingsGroupValueRow): имя в label-s muted-fg, под ним значение.',
+            'Версия — как её сообщает ядро: у Xray-Core и Mihomo это версия Go-модуля, например v1.260327.1-0.20261021115930-1b1647cd9ddf, без пробелов. Поэтому она стоит второй строкой под именем («ver. …», code-s strong-muted), переносится по краю токена (после / . : ,) на столько строк по 16, сколько нужно, и не обрезается и не сокращается. Copy — F1 ghost icon-btn (28 на десктопе, 32 на телефоне) на строке имени, у правого края; копируется вся строка.',
+            'Версии нет — «ver. —» (settings.about.versionUnknown) в muted-fg, копировать нечего: кнопки нет.',
           ],
         },
         {
@@ -121,4 +134,5 @@ Object.assign(window, {
   VersionsList,
   SupportRow,
   AboutTab,
+  AboutPhone,
 });

@@ -176,7 +176,7 @@ function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast,
             <PhoneAnnouncementSwitches />
             <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} />
             <Section title="About">
-              <SupportRow form="phone" />
+              <AboutPhone />
             </Section>
           </Sections>
         </div>

@@ -56,7 +56,7 @@ and run `apply.py`, never the card's file.
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
 - **K19** `design/cross-platform/kit-settings-dns.jsx:238` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
-- **K20** `design/cross-platform/kit-settings-about.jsx:73` — О приложении — версии, копирование и вход в диагностику Support
+- **K20** `design/cross-platform/kit-settings-about.jsx:86` — О приложении — версии, копирование и вход в диагностику Support
 - **K21** `design/cross-platform/kit-settings-phone.jsx:240` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
 - **K22** `design/cross-platform/kit-info.jsx:657` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
 - **K23** `design/cross-platform/kit-info.jsx:720` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии
@@ -368,10 +368,11 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/kit-settings-about.jsx`
 
-- `VersionRow` :17 — One version, a row of the versions' list: 40 on the desktop (LIST_ROW), padding 0 6 0 12, gap 12; the name in row-title, «ver. — used by K20, NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
-- `VersionsList` :30 — The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop) of the four rows, divided by its lines, 400 wide and centred in the body. — used by K20, NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
-- `SupportRow` :44 — The entry to the diagnostics for a provider's support (K26–K28): «Support» and the F1 secondary «Collect diagnostics». — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
-- `AboutTab` :64 — The desktop About tab: the versions, 24, the support row, in one 400 column centred in the body. — used by K20, NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
+- `VersionRow` :21 — One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s muted-fg on the label line, with copy at its right e… — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
+- `VersionsList` :33 — The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of the rows, divided by its lines. — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
+- `SupportRow` :47 — The entry to the diagnostics for a provider's support (K26–K28): «Support» and the F1 secondary «Collect diagnostics». — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
+- `AboutTab` :67 — The desktop About tab: the versions, 24, the support row, in one 400 column centred in the body. — used by K20, NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
+- `AboutPhone` :77 — The phone's ABOUT section: the versions, then Support, 24 apart, one F19 block each. — used by K20, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20 and 8 more (1 cards, 19 frames)
 
 ### `design/cross-platform/kit-settings-connection.jsx`
 
@@ -735,8 +736,8 @@ and run `apply.py`, never the card's file.
 - `RenameActions` :271 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
 - `RenameTouchActions` :289 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
 - `Caret` :298 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `addressSpans` :321 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 129 more (16 cards, 125 frames)
-- `breakAtTokens` :327 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 129 more (16 cards, 125 frames)
+- `addressSpans` :321 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 142 more (17 cards, 137 frames)
+- `breakAtTokens` :327 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 142 more (17 cards, 137 frames)
 - `configFormat` :378 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
 - `withinHighlightLimit` :387 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
 - `flowSegments` :391 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
@@ -770,7 +771,7 @@ and run `apply.py`, never the card's file.
 - `Menu` :1184 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)
 - `SettingsGroup` :1235 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, AS8 and 96 more (11 cards, 97 frames)
 - `SettingsGroupRow` :1262 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, NS7, NP3, NP6 and 60 more (9 cards, 63 frames)
-- `SettingsGroupValueRow` :1305 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7, AP12 and 15 more (2 cards, 25 frames)
+- `SettingsGroupValueRow` :1305 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K20, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7 and 45 more (3 cards, 54 frames)
 - `CameraView` :1327 — used by AM8, AM9, AM19
 - `useMoreBelow` :1374 — Tracks whether a scrolling body still hides content below its fold. — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
 - `Sheet` :1405 — used by K15, K21, K25, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 59 more (3 cards, 68 frames)
