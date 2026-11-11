@@ -12,7 +12,6 @@ import 'package:glitch_vpn/app/os_link_listener.dart';
 import 'package:glitch_vpn/app/os_link_source.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -82,7 +81,6 @@ Future<void> _pump(WidgetTester tester, _FakeSource source) async {
         ],
       ),
       osLinkSourceProvider.overrideWithValue(source),
-      appVersionProvider.overrideWithValue('1.0.0'),
     ],
   );
 }
