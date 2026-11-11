@@ -207,35 +207,37 @@ class _Home extends ConsumerWidget {
               GlitchSettingsGroup(
                 children: [
                   const KillSwitchRow(),
-                  toggle(
-                    icon: icons.shareHwid,
-                    title: labels.hwid.title,
-                    description: labels.hwid.description,
-                    value: preferences.shareHwid,
-                    write:
-                        (repository) =>
-                            repository.setShareHwid(!preferences.shareHwid),
-                  ),
-                  toggle(
-                    icon: icons.disableIpv6,
-                    title: labels.disableIpv6.title,
-                    description: labels.disableIpv6.description,
-                    value: preferences.disableIpv6,
-                    write:
-                        (repository) =>
-                            repository.setDisableIpv6(!preferences.disableIpv6),
-                  ),
-                  toggle(
-                    icon: icons.disableUdp,
-                    title: labels.disableUdp.title,
-                    description: labels.disableUdp.warning,
-                    descriptionColor: tokens.colors.danger,
-                    value: preferences.disableUdp,
-                    write:
-                        (repository) =>
-                            repository.setDisableUdp(!preferences.disableUdp),
-                  ),
-                  if (preferences.desktopAdvanced)
+                  // Advanced's settings keep their values in Standard (B-0368).
+                  if (preferences.desktopAdvanced) ...[
+                    toggle(
+                      icon: icons.shareHwid,
+                      title: labels.hwid.title,
+                      description: labels.hwid.description,
+                      value: preferences.shareHwid,
+                      write:
+                          (repository) =>
+                              repository.setShareHwid(!preferences.shareHwid),
+                    ),
+                    toggle(
+                      icon: icons.disableIpv6,
+                      title: labels.disableIpv6.title,
+                      description: labels.disableIpv6.description,
+                      value: preferences.disableIpv6,
+                      write:
+                          (repository) => repository.setDisableIpv6(
+                            !preferences.disableIpv6,
+                          ),
+                    ),
+                    toggle(
+                      icon: icons.disableUdp,
+                      title: labels.disableUdp.title,
+                      description: labels.disableUdp.warning,
+                      descriptionColor: tokens.colors.danger,
+                      value: preferences.disableUdp,
+                      write:
+                          (repository) =>
+                              repository.setDisableUdp(!preferences.disableUdp),
+                    ),
                     GlitchSettingsRow(
                       icon: icons.shieldLock,
                       label: labels.tlsFingerprint.title,
@@ -253,10 +255,11 @@ class _Home extends ConsumerWidget {
                             preferences,
                           ),
                     ),
-                  for (final engine in strategyEnginesShown(
-                    preferences.engineMode,
-                  ))
-                    _StrategyRow(engine: engine, preferences: preferences),
+                    for (final engine in strategyEnginesShown(
+                      preferences.engineMode,
+                    ))
+                      _StrategyRow(engine: engine, preferences: preferences),
+                  ],
                   toggle(
                     // K15 draws this row with the glyph of Info (`mobiledata_arrows`).
                     icon: icons.info,

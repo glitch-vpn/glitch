@@ -27,11 +27,16 @@ void main() {
   setUp(() => db = AppDatabase.inMemory());
   tearDown(() => db.close());
 
-  List<Override> overrides({EngineMode engineMode = EngineMode.auto}) => [
+  List<Override> overrides({
+    EngineMode engineMode = EngineMode.auto,
+    bool advanced = false,
+  }) => [
     // A drift stream outlives the tree; the section it feeds is not under test.
     subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
     preferencesProvider.overrideWith(
-      (ref) => Stream.value(preferences(engineMode: engineMode)),
+      (ref) => Stream.value(
+        preferences(engineMode: engineMode, desktopAdvanced: advanced),
+      ),
     ),
     settingsRepositoryProvider.overrideWithValue(SettingsRepository(db)),
   ];
@@ -40,12 +45,13 @@ void main() {
     WidgetTester tester,
     ShellMode mode, {
     EngineMode engineMode = EngineMode.auto,
+    bool advanced = false,
   }) async {
     await pumpScreen(
       tester,
       const SettingsScreen(),
       mode: mode,
-      overrides: overrides(engineMode: engineMode),
+      overrides: overrides(engineMode: engineMode, advanced: advanced),
       // The screen shows its loader until the preferences stream emits, and
       // that stream rebuilds on a ticker: frames are pumped by hand instead.
       settle: false,
@@ -107,7 +113,7 @@ void main() {
   testWidgets('the phone opens the list in place and stores the pick', (
     tester,
   ) async {
-    await pumpSettings(tester, ShellMode.mobile);
+    await pumpSettings(tester, ShellMode.mobile, advanced: true);
 
     await scrollTo(tester, _labels.balancer.xrayTitle);
     expect(find.text(_labels.balancer.mihomoTitle), findsOneWidget);
@@ -121,7 +127,12 @@ void main() {
   });
 
   testWidgets('a pinned mihomo lists mihomo’s strategies only', (tester) async {
-    await pumpSettings(tester, ShellMode.mobile, engineMode: EngineMode.mihomo);
+    await pumpSettings(
+      tester,
+      ShellMode.mobile,
+      engineMode: EngineMode.mihomo,
+      advanced: true,
+    );
 
     await scrollTo(tester, _labels.balancer.mihomoTitle);
     expect(find.text(_labels.balancer.xrayTitle), findsNothing);
@@ -132,4 +143,26 @@ void main() {
     expect(find.text(_labels.balancer.fallback), findsOneWidget);
     expect(find.text(_labels.balancer.random), findsNothing);
   });
+
+  testWidgets(
+    'the phone in Standard draws none of Advanced’s connection rows',
+    (tester) async {
+      await pumpSettings(tester, ShellMode.mobile);
+
+      for (final title in [
+        _labels.balancer.xrayTitle,
+        _labels.balancer.mihomoTitle,
+        _labels.settings.hwid.title,
+        _labels.settings.disableIpv6.title,
+        _labels.settings.disableUdp.title,
+        _labels.settings.tlsFingerprint.title,
+      ]) {
+        expect(
+          find.text(title, skipOffstage: false),
+          findsNothing,
+          reason: title,
+        );
+      }
+    },
+  );
 }

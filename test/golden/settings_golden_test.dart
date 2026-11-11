@@ -195,6 +195,24 @@ void main() {
         );
       });
 
+      if (shell.value == ShellMode.mobile) {
+        // NM33: Advanced adds its rows to CONNECTION; the frame is cut at its end.
+        testWidgets('settings advanced ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            advanced: true,
+          );
+          await tester.ensureVisible(find.text(_labels.settings.updates.title));
+          await pumpFrames(tester);
+
+          await expectFrame(tester, 'settings_advanced_$suffix');
+        });
+      }
+
       if (shell.value == ShellMode.desktopAdvanced) {
         testWidgets('settings connection ${shell.key} ${variant.key}', (
           tester,
