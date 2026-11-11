@@ -252,20 +252,26 @@ enum EngineRefusalKind {
   other,
 }
 
-final _invalidOptions = RegExp(r'invalid[ _-]?options?');
-final _invalidConfig = RegExp(r'invalid[ _-]?config');
+final _enginePrefix = RegExp(r'^\[[^\]]*\]\s*');
 
-/// Reads the reason the plugin puts on `VpnStatus.error`: its own shapes
-/// (`EngineStart=<code>`, `prepareTunnel error: <code>`,
-/// `<step> failed: <Type>`) and the core's engine-error text.
+/// Reads the reason the plugin puts on `VpnStatus.error`: the core's
+/// `[<engine>] <message>` (`Start rejected`, `invalid opts`, `invalid config`,
+/// `Failed to start`), the plugin's own shapes (`EngineStart=<code>`,
+/// `prepareTunnel failed`, `prepareTunnel error: <code>`, `core conflict`) and
+/// any other refusal text as [EngineRefusalKind.other]. Only the leading words
+/// decide, since the text after them can quote anything.
 EngineRefusalKind engineRefusalKindOf(String reason) {
-  final text = reason.toLowerCase();
+  final text = reason.toLowerCase().trim().replaceFirst(_enginePrefix, '');
   if (text.startsWith('preparetunnel')) {
     return EngineRefusalKind.tunnelNotPrepared;
   }
-  if (text.startsWith('enginestart=')) return EngineRefusalKind.startFailed;
-  if (text.contains('conflict')) return EngineRefusalKind.coreConflict;
-  if (_invalidOptions.hasMatch(text)) return EngineRefusalKind.invalidOptions;
-  if (_invalidConfig.hasMatch(text)) return EngineRefusalKind.invalidConfig;
+  if (text.startsWith('enginestart=') || text.startsWith('failed to start')) {
+    return EngineRefusalKind.startFailed;
+  }
+  if (text.startsWith('start rejected') || text == 'core conflict') {
+    return EngineRefusalKind.coreConflict;
+  }
+  if (text.startsWith('invalid opts')) return EngineRefusalKind.invalidOptions;
+  if (text.startsWith('invalid config')) return EngineRefusalKind.invalidConfig;
   return EngineRefusalKind.other;
 }

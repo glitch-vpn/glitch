@@ -127,15 +127,51 @@ void main() {
   group('engineRefusalKindOf', () {
     test('every reason shape reads as its kind', () {
       for (final (reason, kind) in [
+        // The core: `[<engine>] <message>` on an engine error or a conflict.
+        (
+          '[Xray] Start rejected: another engine is running',
+          EngineRefusalKind.coreConflict,
+        ),
+        (
+          '[mihomo] Start rejected: another engine is running',
+          EngineRefusalKind.coreConflict,
+        ),
+        (
+          '[Xray] invalid opts: geoAssetsDir must be absolute',
+          EngineRefusalKind.invalidOptions,
+        ),
+        (
+          '[mihomo] invalid opts: bad dns mode',
+          EngineRefusalKind.invalidOptions,
+        ),
+        (
+          '[mihomo] invalid config: no proxies',
+          EngineRefusalKind.invalidConfig,
+        ),
+        (
+          '[Xray] Failed to start: the config is not valid',
+          EngineRefusalKind.startFailed,
+        ),
+        (
+          '[xray] Failed to start: invalid config conflict',
+          EngineRefusalKind.startFailed,
+        ),
+        ('[Xray] Failed to stop: timed out', EngineRefusalKind.other),
+        // The plugin.
+        ('core conflict', EngineRefusalKind.coreConflict),
         ('EngineStart=-3', EngineRefusalKind.startFailed),
         ('prepareTunnel failed', EngineRefusalKind.tunnelNotPrepared),
         ('prepareTunnel error: TUN_ERROR', EngineRefusalKind.tunnelNotPrepared),
-        ('core conflict', EngineRefusalKind.coreConflict),
-        ('another core is running: conflict', EngineRefusalKind.coreConflict),
-        ('invalid options: bad json', EngineRefusalKind.invalidOptions),
-        ('Invalid config: no outbounds', EngineRefusalKind.invalidConfig),
         ('EngineStart failed: StateError', EngineRefusalKind.other),
         ('Admin rights are required', EngineRefusalKind.other),
+        (
+          'Engine "awg" is not in this build (available: xray)',
+          EngineRefusalKind.other,
+        ),
+        (
+          'geoAssetsDir "geo" must be an absolute path',
+          EngineRefusalKind.other,
+        ),
       ]) {
         expect(engineRefusalKindOf(reason), kind, reason: reason);
       }

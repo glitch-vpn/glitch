@@ -773,7 +773,7 @@ void main() {
       statuses.add(
         VpnStatusUpdate.now(
           VpnStatus.error,
-          reason: 'invalid options near vless://u@198.51.100.7:443?x=1',
+          reason: '[Xray] invalid opts: vless://u@198.51.100.7:443?x=1',
         ),
       );
       await pumpEventQueue();
