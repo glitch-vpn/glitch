@@ -1042,7 +1042,7 @@ class _Translations$settings$killSwitch$zh extends Translations$settings$killSwi
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Kill switch';
+	@override String get title => '断网保护';
 	@override String get description => '在 Android VPN 设置中设置';
 	@override String get on => '开启';
 	@override String get off => '关闭';
@@ -2047,7 +2047,7 @@ extension on TranslationsZh {
 			'settings.about.version' => ({required Object version}) => '版本 ${version}',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
-			'settings.killSwitch.title' => 'Kill switch',
+			'settings.killSwitch.title' => '断网保护',
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
 			'settings.killSwitch.off' => '关闭',

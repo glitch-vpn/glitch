@@ -618,7 +618,7 @@
       "collectDiagnostics": "收集诊断信息"
     },
     "killSwitch": {
-      "title": "Kill switch",
+      "title": "断网保护",
       "description": "在 Android VPN 设置中设置",
       "on": "开启",
       "off": "关闭"
