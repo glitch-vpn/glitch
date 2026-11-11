@@ -15,7 +15,8 @@ import io.flutter.plugin.common.MethodChannel
  * Hands the `glitchvpn://` link an intent carries to Dart: once for the launch, then per new intent.
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
- * a limit, which a background download waits on when the user asked it to.
+ * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
+ * settings, where the user turns the always-on VPN and its lockdown on.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -39,6 +40,17 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleCamera)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, NETWORK_CHANNEL)
             .setMethodCallHandler(::handleNetwork)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_SETTINGS_CHANNEL)
+            .setMethodCallHandler(::handleSystemSettings)
+    }
+
+    private fun handleSystemSettings(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "openVpnSettings") {
+            startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+            result.success(null)
+        } else {
+            result.notImplemented()
+        }
     }
 
     private fun handleNetwork(call: MethodCall, result: MethodChannel.Result) {
@@ -79,5 +91,7 @@ class MainActivity : FlutterActivity() {
         const val CAMERA_CHANNEL = "app.glitch.vpn/camera"
         // The same name is in `background_download_gate.dart`.
         const val NETWORK_CHANNEL = "app.glitch.vpn/network"
+        // The same name is in `system_kill_switch.dart`.
+        const val SYSTEM_SETTINGS_CHANNEL = "app.glitch.vpn/system_settings"
     }
 }

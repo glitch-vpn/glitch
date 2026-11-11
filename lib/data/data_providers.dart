@@ -30,6 +30,7 @@ import 'repositories/settings_repository.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
 import 'vpn/installed_apps_source.dart';
+import 'vpn/system_kill_switch.dart';
 import 'vpn/vpn_service.dart';
 
 part 'data_providers.g.dart';
@@ -133,6 +134,11 @@ UpdateRoutes updateRoutes(Ref ref) => DownloadRoutes(
 
 @Riverpod(keepAlive: true)
 NetworkMeter networkMeter(Ref ref) => PlatformNetworkMeter();
+
+@Riverpod(keepAlive: true)
+SystemKillSwitch systemKillSwitch(Ref ref) => PlatformSystemKillSwitch(
+  onTunnelChanged: ref.watch(vpnServiceProvider).onStatusChanged,
+);
 
 @Riverpod(keepAlive: true)
 BackgroundDownloadGate backgroundGate(Ref ref) {

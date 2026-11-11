@@ -41,6 +41,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
   lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
   the answer reads metered while connected.
+- **The kill switch row's value is the plugin's `GlitchVpnCore.alwaysOn()`**, read in
+  `lib/data/vpn/system_kill_switch.dart`: On is always-on with «Block connections without VPN». Android
+  tells an app only through `VpnService.isAlwaysOn()` and `isLockdownEnabled()`, which answer while the
+  app's tunnel is up and from Android 10, so with no tunnel (or on Android 9) the row has no value. The
+  `always_on_vpn_app` and `always_on_vpn_lockdown` secure settings are not an alternative: from Android 12
+  they throw `SecurityException` for an app (measured on Android 13, MIUI). `MainActivity`'s channel
+  `app.glitch.vpn/system_settings` opens `Settings.ACTION_VPN_SETTINGS` on the row's tap.
 - Launcher identities are the three aliases under `${applicationId}.launcher.*`, targeting the enabled
   `MainActivity`; the activity keeps the deep-link filter and has no launcher filter. The native
   `LauncherDisguise` channel (`app.glitch.vpn/launcher`) answers `getIdentity` and `setIdentity` with

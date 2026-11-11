@@ -1,0 +1,62 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+
+/// What the phone's system does with traffic while no VPN is up: Android holds
+/// it only through «Always-on VPN» with «Block connections without VPN», which
+/// the user alone turns on in the system's VPN settings.
+abstract interface class SystemKillSwitch {
+  /// Whether the system holds traffic for this app; null where that cannot be
+  /// read. Android tells the app only while its tunnel is up and from Android
+  /// 10, so a disconnected phone, Android 9 and any other platform give null.
+  Future<bool?> isOn();
+
+  /// Fires when the tunnel comes up or goes down, which is when an answer
+  /// appears or goes.
+  Stream<void> get onTunnelChanged;
+
+  /// Opens the system's VPN settings.
+  Future<void> openSettings();
+}
+
+class PlatformSystemKillSwitch implements SystemKillSwitch {
+  PlatformSystemKillSwitch({
+    bool? isAndroid,
+    Future<VpnAlwaysOn?> Function()? readAlwaysOn,
+    this.onTunnelChanged = const Stream.empty(),
+  }) : _isAndroid = isAndroid ?? Platform.isAndroid,
+       _readAlwaysOn = readAlwaysOn ?? GlitchVpnCore.alwaysOn;
+
+  // The same name is `SYSTEM_SETTINGS_CHANNEL` in `MainActivity.kt`.
+  static const _channel = MethodChannel('app.glitch.vpn/system_settings');
+
+  final bool _isAndroid;
+  final Future<VpnAlwaysOn?> Function() _readAlwaysOn;
+
+  @override
+  final Stream<void> onTunnelChanged;
+
+  @override
+  Future<bool?> isOn() async {
+    if (!_isAndroid) return null;
+    final state = await _readAlwaysOn();
+    return state == null ? null : state.enabled && state.lockdown;
+  }
+
+  @override
+  Future<void> openSettings() async {
+    if (!_isAndroid) return;
+    try {
+      await _channel.invokeMethod<void>('openVpnSettings');
+    } on PlatformException {
+      // No settings page to show: the row stays as it was.
+    } on MissingPluginException {
+      // The same.
+    }
+  }
+}

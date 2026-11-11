@@ -710,6 +710,52 @@ final class NetworkMeterProvider
 
 String _$networkMeterHash() => r'2bcd70e0162d112d2eb4b2536da34d56d401b7ce';
 
+@ProviderFor(systemKillSwitch)
+final systemKillSwitchProvider = SystemKillSwitchProvider._();
+
+final class SystemKillSwitchProvider
+    extends
+        $FunctionalProvider<
+          SystemKillSwitch,
+          SystemKillSwitch,
+          SystemKillSwitch
+        >
+    with $Provider<SystemKillSwitch> {
+  SystemKillSwitchProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'systemKillSwitchProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$systemKillSwitchHash();
+
+  @$internal
+  @override
+  $ProviderElement<SystemKillSwitch> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SystemKillSwitch create(Ref ref) {
+    return systemKillSwitch(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SystemKillSwitch value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SystemKillSwitch>(value),
+    );
+  }
+}
+
+String _$systemKillSwitchHash() => r'562e2352c327ffdac5bf9ff9b186df56e726a798';
+
 @ProviderFor(backgroundGate)
 final backgroundGateProvider = BackgroundGateProvider._();
 
