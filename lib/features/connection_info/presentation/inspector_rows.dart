@@ -202,8 +202,7 @@ class InspectorTableHead extends StatelessWidget {
             context,
             time: caption(translations.record.time),
             network: caption(translations.inspector.networkHead),
-            // The head has no word for the host column yet.
-            host: const SizedBox.shrink(),
+            host: caption(translations.inspector.hostHead),
             source: caption(translations.record.source),
             inbound: caption(translations.record.inbound),
             outbound: caption(translations.record.outbound),
