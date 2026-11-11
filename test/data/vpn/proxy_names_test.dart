@@ -45,5 +45,28 @@ void main() {
       ]);
       expect(names, {'h.example.com'});
     });
+    test('a remark that is not valid percent-encoding is used as written', () {
+      for (final remark in [
+        '%E0%A4%A',
+        '%zz',
+        '%',
+        '%FF',
+        'a%2',
+        '%E0%A4%25A',
+      ]) {
+        final names = mihomoProxyNames([
+          _link('vless://u@h.example.com:443#$remark', name: 'stored'),
+        ]);
+        expect(names, containsAll([remark, 'stored']), reason: remark);
+      }
+    });
+
+    test('one undecodable remark keeps the other names in the set', () {
+      final names = mihomoProxyNames([
+        _link('vless://u@a.example.com:443#%zz'),
+        _link('vless://u@b.example.com:443#Good%20Name'),
+      ]);
+      expect(names, contains('Good Name'));
+    });
   });
 }

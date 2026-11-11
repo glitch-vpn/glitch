@@ -110,6 +110,19 @@ RouteOutcome routeOutcomeOf(
 String _sanitizedName(String name) =>
     name.replaceAll(',', ' ').replaceAll('+', ' ').trim();
 
+/// The remark as written when it is not valid percent-encoding (a truncated
+/// escape, a non-hex one, bytes that are not UTF-8): a link's `#remark` is
+/// whatever a provider sent, and naming it must never throw.
+String _decodedRemark(String raw) {
+  try {
+    return Uri.decodeComponent(raw);
+  } on ArgumentError {
+    return raw;
+  } on FormatException {
+    return raw;
+  }
+}
+
 /// The names mihomo may give these links' proxies, as the core's `ProxyNames`
 /// derives them: the `#remark` decoded, commas and plus signs read as spaces,
 /// and a counter on the second and later of one name. It adds the raw and the
@@ -120,12 +133,7 @@ Set<String> mihomoProxyNames(Iterable<({String name, String rawLink})> links) {
   for (final link in links) {
     final hash = link.rawLink.indexOf('#');
     final raw = hash < 0 ? '' : link.rawLink.substring(hash + 1);
-    var decoded = raw;
-    try {
-      decoded = Uri.decodeComponent(raw);
-    } on FormatException {
-      // A remark that is not valid percent-encoding stays as written.
-    }
+    final decoded = _decodedRemark(raw);
     final primary = _sanitizedName(decoded);
     names.addAll({
       primary,

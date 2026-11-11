@@ -621,6 +621,38 @@ void main() {
       );
       expect(service.sessionProxyNames, contains('Berlin'));
     });
+
+    test('a remark that does not decode neither fails a connect nor empties '
+        'the redactor', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      final providers = [
+        ProviderWithServers(
+          provider: subscriptionProvider(1, 'Remote'),
+          servers: [
+            savedServer(1, '%E0%A4%A'),
+            savedServer(2, '%zz'),
+            savedServer(3, 'Berlin'),
+          ],
+        ),
+      ];
+
+      service.rememberStored(providers: providers, subscriptionHosts: const {});
+      expect(
+        service.recordRedactor.text('using Berlin').value,
+        isNot(contains('Berlin')),
+      );
+
+      final result = await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        providers: providers,
+      );
+      expect(result, isA<Ok<void, ConnectFailure>>());
+      expect(
+        service.recordRedactor.text('using Berlin').value,
+        isNot(contains('Berlin')),
+      );
+    });
   });
 
   group('an engine that refuses the start', () {
