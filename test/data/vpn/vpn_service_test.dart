@@ -563,7 +563,7 @@ void main() {
       );
       await pumpEventQueue();
 
-      expect(service.sessionProxyNames, contains('🇩🇪 Premium'));
+      expect(service.sessionPoolNames, contains('🇩🇪 Premium'));
       expect(refusals.single.detail.value, isNot(contains('hop.example')));
       expect(refusals.single.detail.value, isNot(contains('Premium')));
     });
@@ -623,7 +623,7 @@ void main() {
         service.recordRedactor.text('using Berlin').value,
         isNot(contains('Berlin')),
       );
-      expect(service.sessionProxyNames, isNot(contains('Berlin')));
+      expect(service.sessionPoolNames, isNot(contains('Berlin')));
     });
 
     test('a stored remark masks text but never steers the verdict', () async {
@@ -647,7 +647,7 @@ void main() {
         service.recordRedactor.text('dial Stored only rt-s5').value,
         isNot(anyOf(contains('Stored only'), contains('rt-s5'))),
       );
-      expect(service.sessionProxyNames, isEmpty);
+      expect(service.sessionPoolNames, isEmpty);
       String tag(String outbound) =>
           service.recordRedactor
               .connection(
@@ -686,7 +686,7 @@ void main() {
             ),
           ],
         );
-        expect(service.sessionProxyNames, {'DIRECT (2)'});
+        expect(service.sessionPoolNames, {'DIRECT (2)'});
       },
     );
 
@@ -716,7 +716,7 @@ void main() {
         ],
       );
 
-      expect(service.sessionProxyNames, {'🇩🇪 Office  Berlin'});
+      expect(service.sessionPoolNames, {'🇩🇪 Office  Berlin'});
       expect(
         service.recordRedactor.text('using 🇩🇪 Office  Berlin').value,
         isNot(contains('Office')),

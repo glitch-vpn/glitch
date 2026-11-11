@@ -64,28 +64,28 @@ final _mihomoRoute = RegExp(r'^([^\[\]]+)\[(.*)\]$');
 /// (`proxy`, `proxy-N`, `direct`, `block`, `rt-s5`, ...) and mihomo's
 /// `GROUP[leaf]`, `DIRECT`, `REJECT`.
 ///
-/// [proxyNames] are the names mihomo gave the live session's own pool
+/// [poolNames] are the names mihomo gave the live session's own pool
 /// (`mihomoPoolNames`): a name there is the pool whatever it spells, so a
 /// remark of `Direct` or `s5` steers nothing. Empty for a session on xray.
 RouteOutcome routeOutcomeOf(
   VpnConnEvent event, {
-  required Set<String> proxyNames,
+  required Set<String> poolNames,
 }) {
   // xray's tags carry no remarks, so a name can only be mihomo's.
-  if (event.engine != 'mihomo') proxyNames = const {};
+  if (event.engine != 'mihomo') poolNames = const {};
   final tag = event.outbound.trim();
   if (tag.isEmpty) {
     return event.status == 'rejected'
         ? const BlockOutcome()
         : const InternalOutcome('');
   }
-  if (proxyNames.contains(tag) || proxyNames.contains(event.outbound)) {
+  if (poolNames.contains(tag) || poolNames.contains(event.outbound)) {
     return const ProxyOutcome(null);
   }
   final mihomo = _mihomoRoute.firstMatch(tag);
   if (mihomo != null) {
     final group = mihomo.group(1)!;
-    if (proxyNames.contains(group) || proxyNames.contains(mihomo.group(2)!)) {
+    if (poolNames.contains(group) || poolNames.contains(mihomo.group(2)!)) {
       return const ProxyOutcome(null);
     }
     final id = routeIdOfOutboundTag(group) ?? (isRouteId(group) ? group : null);
@@ -165,15 +165,15 @@ String _coreRemark(String rawLink) {
   return decoded == null ? '' : _sanitizedName(decoded);
 }
 
+typedef _PoolName = ({String name, bool fromRemark});
+
 /// The names the core gives a pool's proxies, in the core's own order and
 /// spelling (`ProxyNames`): a blank link is skipped but counts toward the
 /// `proxy-N` index, and a name already taken, or reserved, gets ` (2)`, ` (3)`.
 /// [fromRemark] is false for a `proxy-N` the core made up.
-List<({String name, bool fromRemark})> _corePoolNames(
-  Iterable<ProxyLink> links,
-) {
+List<_PoolName> _corePoolNames(Iterable<ProxyLink> links) {
   final taken = {..._reservedProxyNames};
-  final names = <({String name, bool fromRemark})>[];
+  final names = <_PoolName>[];
   var index = 0;
   for (final link in links) {
     final position = index++;

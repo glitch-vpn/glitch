@@ -195,9 +195,8 @@ class RecordRedactor {
 
   final RegExp? _storedHosts;
 
-  /// What mihomo calls the live session's own pool (`VpnService.sessionProxyNames`),
-  /// which decides whether an outbound reads as the pool. Apart from the names
-  /// cut from text, so a stored remark steers no verdict.
+  /// What mihomo calls the live session's own pool (`VpnService.sessionPoolNames`),
+  /// which decides whether an outbound reads as the pool.
   final Set<String> _poolProxyNames;
 
   /// Every name a stored link's proxy may carry (`mihomoProxyNames`): the
@@ -267,7 +266,7 @@ class RecordRedactor {
   /// Only a tag the core spells itself goes out; anything else is a name.
   String _outboundTag(VpnConnEvent event) => switch (routeOutcomeOf(
     event,
-    proxyNames: _poolProxyNames,
+    poolNames: _poolProxyNames,
   )) {
     ProxyOutcome(poolIndex: null) => 'proxy',
     ProxyOutcome(:final poolIndex) => 'proxy-$poolIndex',

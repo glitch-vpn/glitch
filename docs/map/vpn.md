@@ -107,16 +107,16 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   outbound goes out as a tag of the core's own, else as a placeholder, never the name of a server or
   group. The destination host and the rule stay. mihomo names a proxy by its link's `#remark`, and
   two sets of names follow from it, never one. `mihomoPoolNames` is the last connect's own pool as the
-  core's `ProxyNames` names it (a reserved name such as `DIRECT` is renamed `DIRECT (2)`, a repeat gets a
-  counter): `VpnService.sessionProxyNames` is that set, `routeOutcomeOf` reads it as the pool (applied
-  to mihomo's events alone), and nothing stored beyond the live pool can steer a verdict. `mihomoProxyNames`
-  is every name a stored link's proxy may carry, in every spelling: `VpnService.recordRedactor` cuts it
-  from text. A vmess JSON link has no `#`: its `ps` names the proxy, as the core reads it. A remark that does not decode
-  is used as written, and naming never throws. The masked set
-  and the hosts cover every stored server and the hosts of every stored subscription, told by
-  `vpnStoredRecordsProvider` through `rememberStored`, and the last connect's servers, so a relaunch over
-  a live tunnel hides the same. `routeOutcomeOf` reads an
-  outbound in xray's and mihomo's spellings and turns `rt-`/`rb-`/`rg-`/`rc-` tags back into the ids
+  core's `ProxyNames` names it (a reserved name such as `DIRECT` is renamed `DIRECT (2)`, a repeat gets
+  a counter): `VpnService.sessionPoolNames` is that set, `routeOutcomeOf` reads it as the pool (applied
+  to mihomo's events alone), and nothing stored beyond the live pool can steer a verdict.
+  `mihomoProxyNames` is every name a stored link's proxy may carry, in every spelling:
+  `VpnService.recordRedactor` cuts it from text. A vmess JSON link has no `#`: its `ps` names the
+  proxy, as the core reads it. A remark that does not decode is used as written, and naming never
+  throws. The masked set and the hosts cover every stored server and the hosts of every stored
+  subscription, told by `vpnStoredRecordsProvider` through `rememberStored`, and the last connect's
+  servers, so a relaunch over a live tunnel hides the same. `routeOutcomeOf` reads an outbound in
+  xray's and mihomo's spellings and turns `rt-`/`rb-`/`rg-`/`rc-` tags back into the ids
   `resolveRoutes` made.
 - `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `mihomo`) is
   null for an engine not in the build or one with no version stamped, and a failed read is all null.

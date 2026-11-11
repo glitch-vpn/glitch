@@ -258,7 +258,7 @@ class VpnService {
   var _storedProxyNames = const <String>{};
   var _subscriptionHosts = const <String>{};
   var _sessionServerHosts = const <String>{};
-  var _sessionNames = const <String>{};
+  var _sessionProxyNames = const <String>{};
   var _sessionPoolNames = const <String>{};
   var _redactor = RecordRedactor(
     serverHosts: {},
@@ -299,10 +299,9 @@ class VpnService {
       name: server.name,
       rawLink: server.rawLink,
     );
-    _sessionServerHosts = {
-      for (final server in [...pool, ...named]) server.host,
-    };
-    _sessionNames = mihomoProxyNames([...pool, ...named].map(linkOf));
+    final servers = [...pool, ...named];
+    _sessionServerHosts = {for (final server in servers) server.host};
+    _sessionProxyNames = mihomoProxyNames(servers.map(linkOf));
     _sessionPoolNames = mihomoPoolNames(pool.map(linkOf));
     _rebuildRedactor();
   }
@@ -311,7 +310,7 @@ class VpnService {
     _redactor = RecordRedactor(
       serverHosts: {..._storedServerHosts, ..._sessionServerHosts},
       subscriptionHosts: _subscriptionHosts,
-      proxyNames: {..._storedProxyNames, ..._sessionNames},
+      proxyNames: {..._storedProxyNames, ..._sessionProxyNames},
       poolProxyNames: _sessionPoolNames,
     );
   }
@@ -319,7 +318,7 @@ class VpnService {
   /// What mihomo calls the last connect's own pool, for `routeOutcomeOf`, which
   /// applies it to mihomo's events alone. A stored link outside that pool is
   /// cut from text but never reads as the pool.
-  Set<String> get sessionProxyNames => _sessionPoolNames;
+  Set<String> get sessionPoolNames => _sessionPoolNames;
 
   /// The redactor for anything shared or copied, with the hosts and names above.
   RecordRedactor get recordRedactor => _redactor;

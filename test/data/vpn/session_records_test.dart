@@ -24,7 +24,7 @@ VpnConnEvent _event(
 );
 
 RouteOutcome _outcome(VpnConnEvent event, {Set<String> names = const {}}) =>
-    routeOutcomeOf(event, proxyNames: names);
+    routeOutcomeOf(event, poolNames: names);
 
 void main() {
   group('routeOutcomeOf', () {
