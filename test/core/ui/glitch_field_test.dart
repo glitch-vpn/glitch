@@ -288,6 +288,14 @@ void main() {
       expect(controller.text, isEmpty);
       expect(changed, isEmpty);
     });
+
+    testWidgets('names its clear for assistive technology', (tester) async {
+      await pump(tester, type: GlitchFieldType.search);
+      await tester.enterText(find.byType(TextField), 'Amst');
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Clear'), findsOneWidget);
+    });
   });
 
   group('rename', () {

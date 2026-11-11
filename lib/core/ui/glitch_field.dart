@@ -289,6 +289,7 @@ class _GlitchFieldState extends State<GlitchField> {
             SizedBox(width: metrics.spacing2xs),
             _FieldAction(
               icon: tokens.icons.close,
+              semanticLabel: context.t.stream.clear,
               color: colors.mutedFg,
               onPressed: widget.enabled ? _clear : null,
             ),
@@ -302,12 +303,14 @@ class _GlitchFieldState extends State<GlitchField> {
           SizedBox(width: metrics.spacingXs),
           _FieldAction(
             icon: tokens.icons.close,
+            semanticLabel: context.t.common.cancel,
             color: colors.mutedFg,
             onPressed: widget.onCancelled,
           ),
           SizedBox(width: metrics.spacing2xs),
           _FieldAction(
             icon: tokens.icons.check,
+            semanticLabel: context.t.common.save,
             color: colors.accentGreen,
             fill: colors.accentBgGreen,
             onPressed:
@@ -533,12 +536,14 @@ class _Editor extends StatelessWidget {
 class _FieldAction extends StatelessWidget {
   const _FieldAction({
     required this.icon,
+    required this.semanticLabel,
     required this.color,
     required this.onPressed,
     this.fill,
   });
 
   final IconData icon;
+  final String semanticLabel;
   final Color color;
   final Color? fill;
   final VoidCallback? onPressed;
@@ -548,21 +553,27 @@ class _FieldAction extends StatelessWidget {
     final tokens = context.tokens;
     final zone = GlitchField.actionZone * tokens.metrics.scale;
 
-    return SizedBox(
-      width: zone,
-      height: zone,
-      child: Material(
-        color: fill ?? Colors.transparent,
-        borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          canRequestFocus: false,
-          onTap: onPressed,
-          child: Center(
-            child: GlyphSlot(
-              icon: icon,
-              size: GlitchField.actionIconSize,
-              color: color,
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: SizedBox(
+        width: zone,
+        height: zone,
+        child: Material(
+          color: fill ?? Colors.transparent,
+          borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            canRequestFocus: false,
+            onTap: onPressed,
+            child: Center(
+              child: GlyphSlot(
+                icon: icon,
+                size: GlitchField.actionIconSize,
+                color: color,
+              ),
             ),
           ),
         ),
