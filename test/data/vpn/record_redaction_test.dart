@@ -170,6 +170,11 @@ void main() {
     });
   });
 
+  test('a string cannot be cast into redacted text', () {
+    final Object plain = 'raw 198.51.100.9';
+    expect(() => plain as RedactedText, throwsA(isA<TypeError>()));
+  });
+
   group('what leaves', () {
     test('share text and JSON hold the redacted record', () {
       final line = _redactor.log(_line('dial 198.51.100.7:443'));

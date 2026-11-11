@@ -12,8 +12,23 @@ import 'session_records.dart';
 
 /// Text that went through [RecordRedactor]. The constructor is private to this
 /// library, so a string that left the device as a record's field was redacted
-/// on the way: the compiler refuses any other.
-extension type const RedactedText._(String value) {}
+/// on the way. A class rather than an extension type, since a cast or an
+/// implementing extension type would forge one from any string.
+final class RedactedText {
+  const RedactedText._(this.value);
+
+  final String value;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RedactedText && other.value == value;
+
+  @override
+  int get hashCode => value.hashCode;
+
+  @override
+  String toString() => value;
+}
 
 /// A log line as it may leave the device.
 final class SharedLogLine {
