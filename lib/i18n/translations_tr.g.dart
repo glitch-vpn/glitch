@@ -44,6 +44,10 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$connect$tr connect = _Translations$connect$tr._(_root);
 	@override late final _Translations$connectFailure$tr connectFailure = _Translations$connectFailure$tr._(_root);
 	@override late final _Translations$connectionInfo$tr connectionInfo = _Translations$connectionInfo$tr._(_root);
+	@override late final _Translations$logs$tr logs = _Translations$logs$tr._(_root);
+	@override late final _Translations$inspector$tr inspector = _Translations$inspector$tr._(_root);
+	@override late final _Translations$stream$tr stream = _Translations$stream$tr._(_root);
+	@override late final _Translations$record$tr record = _Translations$record$tr._(_root);
 	@override late final _Translations$home$tr home = _Translations$home$tr._(_root);
 	@override late final _Translations$addConfig$tr addConfig = _Translations$addConfig$tr._(_root);
 	@override late final _Translations$configImport$tr configImport = _Translations$configImport$tr._(_root);
@@ -127,6 +131,11 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String get coreUnavailable => 'VPN çekirdeği yüklenemedi';
 	@override String get configsUnreadable => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı';
 	@override String get selectionNotSaved => 'Seçim kaydedilemedi — bir sonraki açılışta kaybolacak';
+	@override String get invalidOptions => 'Motor bağlantı seçeneklerini reddetti';
+	@override String get invalidConfig => 'Sunucu yapılandırması motor için geçersiz';
+	@override String get coreConflict => 'Başka bir VPN çekirdeği zaten çalışıyor';
+	@override String get tunnelNotPrepared => 'Tünel hazırlanmadı';
+	@override String get other => 'Bağlantı başlatılamadı';
 }
 
 // Path: connectionInfo
@@ -136,6 +145,7 @@ class _Translations$connectionInfo$tr extends Translations$connectionInfo$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Bağlantı bilgisi';
 	@override String get provider => 'Sağlayıcı';
 	@override String get serverName => 'Sunucu Adı';
 	@override String get country => 'Ülke';
@@ -149,6 +159,66 @@ class _Translations$connectionInfo$tr extends Translations$connectionInfo$en {
 	@override String get notSelected => 'Sunucu seçilmedi';
 	@override late final _Translations$connectionInfo$live$tr live = _Translations$connectionInfo$live$tr._(_root);
 	@override late final _Translations$connectionInfo$state$tr state = _Translations$connectionInfo$state$tr._(_root);
+}
+
+// Path: logs
+class _Translations$logs$tr extends Translations$logs$en {
+	_Translations$logs$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Günlükler';
+	@override String get level => 'Log düzeyi';
+	@override String get levelHead => 'Düzey';
+	@override late final _Translations$logs$levels$tr levels = _Translations$logs$levels$tr._(_root);
+	@override String get search => 'Günlüklerde ara';
+}
+
+// Path: inspector
+class _Translations$inspector$tr extends Translations$inspector$en {
+	_Translations$inspector$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Yönlendirme denetimi';
+	@override String get search => 'Hostlarda ara';
+	@override String get networkHead => 'Ağ';
+}
+
+// Path: stream
+class _Translations$stream$tr extends Translations$stream$en {
+	_Translations$stream$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get pause => 'Duraklat';
+	@override String get resume => 'Sürdür';
+	@override String get clear => 'Temizle';
+}
+
+// Path: record
+class _Translations$record$tr extends Translations$record$en {
+	_Translations$record$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get time => 'Zaman';
+	@override String get level => 'Düzey';
+	@override String get component => 'Bileşen';
+	@override String get message => 'Mesaj';
+	@override String get network => 'Ağ';
+	@override String get source => 'Kaynak';
+	@override String get inbound => 'Inbound';
+	@override String get outbound => 'Outbound';
+	@override String get rule => 'Kural';
+	@override String get port => 'Port';
+	@override String get engine => 'Motor';
+	@override String get copyJson => 'JSON\'u kopyala';
+	@override String notReported({required Object engine}) => '${engine} bildirmiyor';
 }
 
 // Path: home
@@ -552,6 +622,7 @@ class _Translations$connectionInfo$address$tr extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Henüz bildirilmedi';
+	@override String get unsupported => 'Bu motorda kullanılamıyor';
 	@override String get disabled => 'Bu oturum için kapalı';
 	@override String get failed => 'Belirlenemedi';
 }
@@ -578,6 +649,19 @@ class _Translations$connectionInfo$state$tr extends Translations$connectionInfo$
 	@override String get disconnecting => 'Kesiliyor';
 	@override String get disconnected => 'Bağlı değil';
 	@override String get error => 'Hata';
+}
+
+// Path: logs.levels
+class _Translations$logs$levels$tr extends Translations$logs$levels$en {
+	_Translations$logs$levels$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Kapalı';
+	@override String get errors => 'Hata';
+	@override String get info => 'Bilgi';
+	@override String get debug => 'Debug';
 }
 
 // Path: home.empty
@@ -1283,7 +1367,7 @@ class _Translations$settings$routing$fakeIp$tr extends Translations$settings$rou
 
 	// Translations
 	@override String get title => 'FakeIp\'i etkinleştir';
-	@override String get description => 'Alan adlarını Yönlendirme Denetleyicisi\'nde gösterir';
+	@override String get description => 'Alan adlarını Yönlendirme denetimi\'nde gösterir';
 }
 
 // Path: settings.routing.dns
@@ -1637,6 +1721,12 @@ extension on TranslationsTr {
 			'connectFailure.coreUnavailable' => 'VPN çekirdeği yüklenemedi',
 			'connectFailure.configsUnreadable' => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı',
 			'connectFailure.selectionNotSaved' => 'Seçim kaydedilemedi — bir sonraki açılışta kaybolacak',
+			'connectFailure.invalidOptions' => 'Motor bağlantı seçeneklerini reddetti',
+			'connectFailure.invalidConfig' => 'Sunucu yapılandırması motor için geçersiz',
+			'connectFailure.coreConflict' => 'Başka bir VPN çekirdeği zaten çalışıyor',
+			'connectFailure.tunnelNotPrepared' => 'Tünel hazırlanmadı',
+			'connectFailure.other' => 'Bağlantı başlatılamadı',
+			'connectionInfo.title' => 'Bağlantı bilgisi',
 			'connectionInfo.provider' => 'Sağlayıcı',
 			'connectionInfo.serverName' => 'Sunucu Adı',
 			'connectionInfo.country' => 'Ülke',
@@ -1644,6 +1734,7 @@ extension on TranslationsTr {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Henüz bildirilmedi',
+			'connectionInfo.address.unsupported' => 'Bu motorda kullanılamıyor',
 			'connectionInfo.address.disabled' => 'Bu oturum için kapalı',
 			'connectionInfo.address.failed' => 'Belirlenemedi',
 			'connectionInfo.downloaded' => 'İndirilen',
@@ -1656,6 +1747,33 @@ extension on TranslationsTr {
 			'connectionInfo.state.disconnecting' => 'Kesiliyor',
 			'connectionInfo.state.disconnected' => 'Bağlı değil',
 			'connectionInfo.state.error' => 'Hata',
+			'logs.title' => 'Günlükler',
+			'logs.level' => 'Log düzeyi',
+			'logs.levelHead' => 'Düzey',
+			'logs.levels.off' => 'Kapalı',
+			'logs.levels.errors' => 'Hata',
+			'logs.levels.info' => 'Bilgi',
+			'logs.levels.debug' => 'Debug',
+			'logs.search' => 'Günlüklerde ara',
+			'inspector.title' => 'Yönlendirme denetimi',
+			'inspector.search' => 'Hostlarda ara',
+			'inspector.networkHead' => 'Ağ',
+			'stream.pause' => 'Duraklat',
+			'stream.resume' => 'Sürdür',
+			'stream.clear' => 'Temizle',
+			'record.time' => 'Zaman',
+			'record.level' => 'Düzey',
+			'record.component' => 'Bileşen',
+			'record.message' => 'Mesaj',
+			'record.network' => 'Ağ',
+			'record.source' => 'Kaynak',
+			'record.inbound' => 'Inbound',
+			'record.outbound' => 'Outbound',
+			'record.rule' => 'Kural',
+			'record.port' => 'Port',
+			'record.engine' => 'Motor',
+			'record.copyJson' => 'JSON\'u kopyala',
+			'record.notReported' => ({required Object engine}) => '${engine} bildirmiyor',
 			'home.balancer' => 'Dengeleyici',
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
 			'home.empty.title' => 'Sunucu yok',
@@ -1885,7 +2003,7 @@ extension on TranslationsTr {
 			'settings.routing.appliesTo' => 'Uygulandığı yer',
 			'settings.routing.orderNote' => 'Uygulanabilen ilk grup geçerlidir',
 			'settings.routing.fakeIp.title' => 'FakeIp\'i etkinleştir',
-			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme Denetleyicisi\'nde gösterir',
+			'settings.routing.fakeIp.description' => 'Alan adlarını Yönlendirme denetimi\'nde gösterir',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'VPN üzerinden DNS',
 			'settings.routing.dns.directServers' => 'VPN\'i atlayan DNS',
@@ -2091,6 +2209,8 @@ extension on TranslationsTr {
 			'subscriptionDetails.section.updates' => 'Güncellemeler',
 			'subscriptionDetails.section.routingProfile' => 'Yönlendirme profili',
 			'subscriptionDetails.section.connection' => 'Bağlantı',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Adres',
 			'subscriptionDetails.row.updated' => 'Güncellendi',
 			'subscriptionDetails.row.interval' => 'Aralık',

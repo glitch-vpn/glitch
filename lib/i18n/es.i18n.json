@@ -29,9 +29,15 @@
     "engineStartFailed": "El motor $engine no se inició",
     "coreUnavailable": "No se pudo cargar el núcleo de VPN",
     "configsUnreadable": "No se pudieron leer los servidores guardados, así que no se inició la conexión",
-    "selectionNotSaved": "No se pudo guardar la elección y se perderá en el próximo inicio"
+    "selectionNotSaved": "No se pudo guardar la elección y se perderá en el próximo inicio",
+    "invalidOptions": "El motor rechazó las opciones de conexión",
+    "invalidConfig": "La configuración del servidor no es válida para el motor",
+    "coreConflict": "Ya hay otro núcleo VPN en ejecución",
+    "tunnelNotPrepared": "El túnel no está preparado",
+    "other": "No se pudo iniciar la conexión"
   },
   "connectionInfo": {
+    "title": "Información de conexión",
     "provider": "Proveedor",
     "serverName": "Nombre del servidor",
     "country": "País",
@@ -40,6 +46,7 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Aún sin informar",
+      "unsupported": "No disponible en este motor",
       "disabled": "Desactivado en esta sesión",
       "failed": "No se pudo determinar"
     },
@@ -57,6 +64,43 @@
       "disconnected": "Desconectado",
       "error": "Error"
     }
+  },
+  "logs": {
+    "title": "Registros",
+    "level": "Nivel de log",
+    "levelHead": "Nivel",
+    "levels": {
+      "off": "Off",
+      "errors": "Error",
+      "info": "Info",
+      "debug": "Debug"
+    },
+    "search": "Buscar en registros"
+  },
+  "inspector": {
+    "title": "Inspector de rutas",
+    "search": "Buscar hosts",
+    "networkHead": "Red"
+  },
+  "stream": {
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "clear": "Borrar"
+  },
+  "record": {
+    "time": "Hora",
+    "level": "Nivel",
+    "component": "Componente",
+    "message": "Mensaje",
+    "network": "Red",
+    "source": "Origen",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "rule": "Regla",
+    "port": "Puerto",
+    "engine": "Motor",
+    "copyJson": "Copiar JSON",
+    "notReported": "$engine no lo informa"
   },
   "home": {
     "balancer": "Balanceador",
@@ -387,7 +431,7 @@
       "orderNote": "Gana el primer grupo que se aplica",
       "fakeIp": {
         "title": "Activar FakeIp",
-        "description": "Muestra los dominios en el Inspector de enrutamiento"
+        "description": "Muestra los dominios en el Inspector de rutas"
       },
       "dns": {
         "title": "DNS",
@@ -616,7 +660,7 @@
       "proxyInvalid": "No es una dirección de proxy"
     },
     "backgroundWifiOnly": "Descargas de fondo solo con Wi-Fi",
-    "about": {
+    "about": {
       "support": "Soporte",
       "collectDiagnostics": "Recopilar diagnóstico"
     },

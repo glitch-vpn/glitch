@@ -44,6 +44,10 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$connect$ru connect = _Translations$connect$ru._(_root);
 	@override late final _Translations$connectFailure$ru connectFailure = _Translations$connectFailure$ru._(_root);
 	@override late final _Translations$connectionInfo$ru connectionInfo = _Translations$connectionInfo$ru._(_root);
+	@override late final _Translations$logs$ru logs = _Translations$logs$ru._(_root);
+	@override late final _Translations$inspector$ru inspector = _Translations$inspector$ru._(_root);
+	@override late final _Translations$stream$ru stream = _Translations$stream$ru._(_root);
+	@override late final _Translations$record$ru record = _Translations$record$ru._(_root);
 	@override late final _Translations$home$ru home = _Translations$home$ru._(_root);
 	@override late final _Translations$addConfig$ru addConfig = _Translations$addConfig$ru._(_root);
 	@override late final _Translations$configImport$ru configImport = _Translations$configImport$ru._(_root);
@@ -127,6 +131,11 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String get coreUnavailable => 'Не удалось загрузить ядро VPN';
 	@override String get configsUnreadable => 'Не удалось прочитать сохранённые серверы, подключение не начато';
 	@override String get selectionNotSaved => 'Не удалось сохранить выбор — он пропадёт при следующем запуске';
+	@override String get invalidOptions => 'Движок отклонил параметры подключения';
+	@override String get invalidConfig => 'Конфигурация сервера недопустима для движка';
+	@override String get coreConflict => 'Другое ядро VPN уже запущено';
+	@override String get tunnelNotPrepared => 'Туннель не подготовлен';
+	@override String get other => 'Не удалось начать подключение';
 }
 
 // Path: connectionInfo
@@ -136,6 +145,7 @@ class _Translations$connectionInfo$ru extends Translations$connectionInfo$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Сведения о подключении';
 	@override String get provider => 'Провайдер';
 	@override String get serverName => 'Имя сервера';
 	@override String get country => 'Страна';
@@ -149,6 +159,66 @@ class _Translations$connectionInfo$ru extends Translations$connectionInfo$en {
 	@override String get notSelected => 'Сервер не выбран';
 	@override late final _Translations$connectionInfo$live$ru live = _Translations$connectionInfo$live$ru._(_root);
 	@override late final _Translations$connectionInfo$state$ru state = _Translations$connectionInfo$state$ru._(_root);
+}
+
+// Path: logs
+class _Translations$logs$ru extends Translations$logs$en {
+	_Translations$logs$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Логи';
+	@override String get level => 'Уровень';
+	@override String get levelHead => 'Level';
+	@override late final _Translations$logs$levels$ru levels = _Translations$logs$levels$ru._(_root);
+	@override String get search => 'Поиск по логам';
+}
+
+// Path: inspector
+class _Translations$inspector$ru extends Translations$inspector$en {
+	_Translations$inspector$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Инспектор маршрутов';
+	@override String get search => 'Поиск по хостам';
+	@override String get networkHead => 'Сеть';
+}
+
+// Path: stream
+class _Translations$stream$ru extends Translations$stream$en {
+	_Translations$stream$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get pause => 'Пауза';
+	@override String get resume => 'Продолжить';
+	@override String get clear => 'Очистить';
+}
+
+// Path: record
+class _Translations$record$ru extends Translations$record$en {
+	_Translations$record$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get time => 'Время';
+	@override String get level => 'Уровень';
+	@override String get component => 'Компонент';
+	@override String get message => 'Сообщение';
+	@override String get network => 'Сеть';
+	@override String get source => 'Источник';
+	@override String get inbound => 'Inbound';
+	@override String get outbound => 'Outbound';
+	@override String get rule => 'Правило';
+	@override String get port => 'Порт';
+	@override String get engine => 'Движок';
+	@override String get copyJson => 'Копировать JSON';
+	@override String notReported({required Object engine}) => '${engine} не сообщает';
 }
 
 // Path: home
@@ -564,6 +634,7 @@ class _Translations$connectionInfo$address$ru extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Ещё не получен';
+	@override String get unsupported => 'Недоступно на этом движке';
 	@override String get disabled => 'Отключено для этого сеанса';
 	@override String get failed => 'Не удалось определить';
 }
@@ -590,6 +661,19 @@ class _Translations$connectionInfo$state$ru extends Translations$connectionInfo$
 	@override String get disconnecting => 'Отключение';
 	@override String get disconnected => 'Отключено';
 	@override String get error => 'Ошибка';
+}
+
+// Path: logs.levels
+class _Translations$logs$levels$ru extends Translations$logs$levels$en {
+	_Translations$logs$levels$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Выкл.';
+	@override String get errors => 'Error';
+	@override String get info => 'Info';
+	@override String get debug => 'Debug';
 }
 
 // Path: home.empty
@@ -1311,7 +1395,7 @@ class _Translations$settings$routing$fakeIp$ru extends Translations$settings$rou
 
 	// Translations
 	@override String get title => 'Включить FakeIp';
-	@override String get description => 'Показывает домены в инспекторе маршрутизации';
+	@override String get description => 'Показывает домены в инспекторе маршрутов';
 }
 
 // Path: settings.routing.dns
@@ -1669,6 +1753,12 @@ extension on TranslationsRu {
 			'connectFailure.coreUnavailable' => 'Не удалось загрузить ядро VPN',
 			'connectFailure.configsUnreadable' => 'Не удалось прочитать сохранённые серверы, подключение не начато',
 			'connectFailure.selectionNotSaved' => 'Не удалось сохранить выбор — он пропадёт при следующем запуске',
+			'connectFailure.invalidOptions' => 'Движок отклонил параметры подключения',
+			'connectFailure.invalidConfig' => 'Конфигурация сервера недопустима для движка',
+			'connectFailure.coreConflict' => 'Другое ядро VPN уже запущено',
+			'connectFailure.tunnelNotPrepared' => 'Туннель не подготовлен',
+			'connectFailure.other' => 'Не удалось начать подключение',
+			'connectionInfo.title' => 'Сведения о подключении',
 			'connectionInfo.provider' => 'Провайдер',
 			'connectionInfo.serverName' => 'Имя сервера',
 			'connectionInfo.country' => 'Страна',
@@ -1676,6 +1766,7 @@ extension on TranslationsRu {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Ещё не получен',
+			'connectionInfo.address.unsupported' => 'Недоступно на этом движке',
 			'connectionInfo.address.disabled' => 'Отключено для этого сеанса',
 			'connectionInfo.address.failed' => 'Не удалось определить',
 			'connectionInfo.downloaded' => 'Загружено',
@@ -1688,6 +1779,33 @@ extension on TranslationsRu {
 			'connectionInfo.state.disconnecting' => 'Отключение',
 			'connectionInfo.state.disconnected' => 'Отключено',
 			'connectionInfo.state.error' => 'Ошибка',
+			'logs.title' => 'Логи',
+			'logs.level' => 'Уровень',
+			'logs.levelHead' => 'Level',
+			'logs.levels.off' => 'Выкл.',
+			'logs.levels.errors' => 'Error',
+			'logs.levels.info' => 'Info',
+			'logs.levels.debug' => 'Debug',
+			'logs.search' => 'Поиск по логам',
+			'inspector.title' => 'Инспектор маршрутов',
+			'inspector.search' => 'Поиск по хостам',
+			'inspector.networkHead' => 'Сеть',
+			'stream.pause' => 'Пауза',
+			'stream.resume' => 'Продолжить',
+			'stream.clear' => 'Очистить',
+			'record.time' => 'Время',
+			'record.level' => 'Уровень',
+			'record.component' => 'Компонент',
+			'record.message' => 'Сообщение',
+			'record.network' => 'Сеть',
+			'record.source' => 'Источник',
+			'record.inbound' => 'Inbound',
+			'record.outbound' => 'Outbound',
+			'record.rule' => 'Правило',
+			'record.port' => 'Порт',
+			'record.engine' => 'Движок',
+			'record.copyJson' => 'Копировать JSON',
+			'record.notReported' => ({required Object engine}) => '${engine} не сообщает',
 			'home.balancer' => 'Балансер',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
 			'home.empty.title' => 'Нет серверов',
@@ -1917,7 +2035,7 @@ extension on TranslationsRu {
 			'settings.routing.appliesTo' => 'Применяется к',
 			'settings.routing.orderNote' => 'Действует первая подходящая группа',
 			'settings.routing.fakeIp.title' => 'Включить FakeIp',
-			'settings.routing.fakeIp.description' => 'Показывает домены в инспекторе маршрутизации',
+			'settings.routing.fakeIp.description' => 'Показывает домены в инспекторе маршрутов',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'DNS через VPN',
 			'settings.routing.dns.directServers' => 'DNS в обход VPN',
@@ -2123,6 +2241,8 @@ extension on TranslationsRu {
 			'subscriptionDetails.section.updates' => 'Обновления',
 			'subscriptionDetails.section.routingProfile' => 'Профиль маршрутизации',
 			'subscriptionDetails.section.connection' => 'Подключение',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Адрес',
 			'subscriptionDetails.row.updated' => 'Обновлено',
 			'subscriptionDetails.row.interval' => 'Интервал',

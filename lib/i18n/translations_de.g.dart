@@ -44,6 +44,10 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$connect$de connect = _Translations$connect$de._(_root);
 	@override late final _Translations$connectFailure$de connectFailure = _Translations$connectFailure$de._(_root);
 	@override late final _Translations$connectionInfo$de connectionInfo = _Translations$connectionInfo$de._(_root);
+	@override late final _Translations$logs$de logs = _Translations$logs$de._(_root);
+	@override late final _Translations$inspector$de inspector = _Translations$inspector$de._(_root);
+	@override late final _Translations$stream$de stream = _Translations$stream$de._(_root);
+	@override late final _Translations$record$de record = _Translations$record$de._(_root);
 	@override late final _Translations$home$de home = _Translations$home$de._(_root);
 	@override late final _Translations$addConfig$de addConfig = _Translations$addConfig$de._(_root);
 	@override late final _Translations$configImport$de configImport = _Translations$configImport$de._(_root);
@@ -127,6 +131,11 @@ class _Translations$connectFailure$de extends Translations$connectFailure$en {
 	@override String get coreUnavailable => 'Der VPN-Kern konnte nicht geladen werden';
 	@override String get configsUnreadable => 'Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet';
 	@override String get selectionNotSaved => 'Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren';
+	@override String get invalidOptions => 'Die Engine hat die Verbindungsoptionen abgelehnt';
+	@override String get invalidConfig => 'Die Serverkonfiguration ist für die Engine ungültig';
+	@override String get coreConflict => 'Ein anderer VPN-Core läuft bereits';
+	@override String get tunnelNotPrepared => 'Der Tunnel wurde nicht vorbereitet';
+	@override String get other => 'Die Verbindung konnte nicht gestartet werden';
 }
 
 // Path: connectionInfo
@@ -136,6 +145,7 @@ class _Translations$connectionInfo$de extends Translations$connectionInfo$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Verbindungsinfo';
 	@override String get provider => 'Anbieter';
 	@override String get serverName => 'Servername';
 	@override String get country => 'Land';
@@ -149,6 +159,66 @@ class _Translations$connectionInfo$de extends Translations$connectionInfo$en {
 	@override String get notSelected => 'Kein Server ausgewählt';
 	@override late final _Translations$connectionInfo$live$de live = _Translations$connectionInfo$live$de._(_root);
 	@override late final _Translations$connectionInfo$state$de state = _Translations$connectionInfo$state$de._(_root);
+}
+
+// Path: logs
+class _Translations$logs$de extends Translations$logs$en {
+	_Translations$logs$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Logs';
+	@override String get level => 'Log-Level';
+	@override String get levelHead => 'Level';
+	@override late final _Translations$logs$levels$de levels = _Translations$logs$levels$de._(_root);
+	@override String get search => 'Logs durchsuchen';
+}
+
+// Path: inspector
+class _Translations$inspector$de extends Translations$inspector$en {
+	_Translations$inspector$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Routing-Inspektor';
+	@override String get search => 'Hosts suchen';
+	@override String get networkHead => 'Net';
+}
+
+// Path: stream
+class _Translations$stream$de extends Translations$stream$en {
+	_Translations$stream$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get pause => 'Pause';
+	@override String get resume => 'Fortsetzen';
+	@override String get clear => 'Leeren';
+}
+
+// Path: record
+class _Translations$record$de extends Translations$record$en {
+	_Translations$record$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get time => 'Zeit';
+	@override String get level => 'Level';
+	@override String get component => 'Komponente';
+	@override String get message => 'Meldung';
+	@override String get network => 'Netzwerk';
+	@override String get source => 'Quelle';
+	@override String get inbound => 'Inbound';
+	@override String get outbound => 'Outbound';
+	@override String get rule => 'Regel';
+	@override String get port => 'Port';
+	@override String get engine => 'Engine';
+	@override String get copyJson => 'JSON kopieren';
+	@override String notReported({required Object engine}) => 'Von ${engine} nicht gemeldet';
 }
 
 // Path: home
@@ -555,6 +625,7 @@ class _Translations$connectionInfo$address$de extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Noch nicht gemeldet';
+	@override String get unsupported => 'Auf dieser Engine nicht verfügbar';
 	@override String get disabled => 'Für diese Sitzung deaktiviert';
 	@override String get failed => 'Konnte nicht ermittelt werden';
 }
@@ -581,6 +652,19 @@ class _Translations$connectionInfo$state$de extends Translations$connectionInfo$
 	@override String get disconnecting => 'Trenne';
 	@override String get disconnected => 'Getrennt';
 	@override String get error => 'Fehler';
+}
+
+// Path: logs.levels
+class _Translations$logs$levels$de extends Translations$logs$levels$en {
+	_Translations$logs$levels$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Aus';
+	@override String get errors => 'Fehler';
+	@override String get info => 'Info';
+	@override String get debug => 'Debug';
 }
 
 // Path: home.empty
@@ -1645,6 +1729,12 @@ extension on TranslationsDe {
 			'connectFailure.coreUnavailable' => 'Der VPN-Kern konnte nicht geladen werden',
 			'connectFailure.configsUnreadable' => 'Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet',
 			'connectFailure.selectionNotSaved' => 'Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren',
+			'connectFailure.invalidOptions' => 'Die Engine hat die Verbindungsoptionen abgelehnt',
+			'connectFailure.invalidConfig' => 'Die Serverkonfiguration ist für die Engine ungültig',
+			'connectFailure.coreConflict' => 'Ein anderer VPN-Core läuft bereits',
+			'connectFailure.tunnelNotPrepared' => 'Der Tunnel wurde nicht vorbereitet',
+			'connectFailure.other' => 'Die Verbindung konnte nicht gestartet werden',
+			'connectionInfo.title' => 'Verbindungsinfo',
 			'connectionInfo.provider' => 'Anbieter',
 			'connectionInfo.serverName' => 'Servername',
 			'connectionInfo.country' => 'Land',
@@ -1652,6 +1742,7 @@ extension on TranslationsDe {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Noch nicht gemeldet',
+			'connectionInfo.address.unsupported' => 'Auf dieser Engine nicht verfügbar',
 			'connectionInfo.address.disabled' => 'Für diese Sitzung deaktiviert',
 			'connectionInfo.address.failed' => 'Konnte nicht ermittelt werden',
 			'connectionInfo.downloaded' => 'Heruntergeladen',
@@ -1664,6 +1755,33 @@ extension on TranslationsDe {
 			'connectionInfo.state.disconnecting' => 'Trenne',
 			'connectionInfo.state.disconnected' => 'Getrennt',
 			'connectionInfo.state.error' => 'Fehler',
+			'logs.title' => 'Logs',
+			'logs.level' => 'Log-Level',
+			'logs.levelHead' => 'Level',
+			'logs.levels.off' => 'Aus',
+			'logs.levels.errors' => 'Fehler',
+			'logs.levels.info' => 'Info',
+			'logs.levels.debug' => 'Debug',
+			'logs.search' => 'Logs durchsuchen',
+			'inspector.title' => 'Routing-Inspektor',
+			'inspector.search' => 'Hosts suchen',
+			'inspector.networkHead' => 'Net',
+			'stream.pause' => 'Pause',
+			'stream.resume' => 'Fortsetzen',
+			'stream.clear' => 'Leeren',
+			'record.time' => 'Zeit',
+			'record.level' => 'Level',
+			'record.component' => 'Komponente',
+			'record.message' => 'Meldung',
+			'record.network' => 'Netzwerk',
+			'record.source' => 'Quelle',
+			'record.inbound' => 'Inbound',
+			'record.outbound' => 'Outbound',
+			'record.rule' => 'Regel',
+			'record.port' => 'Port',
+			'record.engine' => 'Engine',
+			'record.copyJson' => 'JSON kopieren',
+			'record.notReported' => ({required Object engine}) => 'Von ${engine} nicht gemeldet',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Aktualisiert: ${date}',
 			'home.empty.title' => 'Keine Server',
@@ -2099,6 +2217,8 @@ extension on TranslationsDe {
 			'subscriptionDetails.section.updates' => 'Aktualisierungen',
 			'subscriptionDetails.section.routingProfile' => 'Routingprofil',
 			'subscriptionDetails.section.connection' => 'Verbindung',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Adresse',
 			'subscriptionDetails.row.updated' => 'Aktualisiert',
 			'subscriptionDetails.row.interval' => 'Intervall',

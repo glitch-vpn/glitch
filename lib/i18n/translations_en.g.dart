@@ -45,6 +45,10 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$connect$en connect = Translations$connect$en.internal(_root);
 	late final Translations$connectFailure$en connectFailure = Translations$connectFailure$en.internal(_root);
 	late final Translations$connectionInfo$en connectionInfo = Translations$connectionInfo$en.internal(_root);
+	late final Translations$logs$en logs = Translations$logs$en.internal(_root);
+	late final Translations$inspector$en inspector = Translations$inspector$en.internal(_root);
+	late final Translations$stream$en stream = Translations$stream$en.internal(_root);
+	late final Translations$record$en record = Translations$record$en.internal(_root);
 	late final Translations$home$en home = Translations$home$en.internal(_root);
 	late final Translations$addConfig$en addConfig = Translations$addConfig$en.internal(_root);
 	late final Translations$configImport$en configImport = Translations$configImport$en.internal(_root);
@@ -176,6 +180,21 @@ class Translations$connectFailure$en {
 
 	/// en: 'The choice could not be saved and will be gone at the next launch'
 	String get selectionNotSaved => 'The choice could not be saved and will be gone at the next launch';
+
+	/// en: 'The engine rejected the connection options'
+	String get invalidOptions => 'The engine rejected the connection options';
+
+	/// en: 'The server config is not valid for the engine'
+	String get invalidConfig => 'The server config is not valid for the engine';
+
+	/// en: 'Another VPN core is already running'
+	String get coreConflict => 'Another VPN core is already running';
+
+	/// en: 'The tunnel was not prepared'
+	String get tunnelNotPrepared => 'The tunnel was not prepared';
+
+	/// en: 'The connection could not be started'
+	String get other => 'The connection could not be started';
 }
 
 // Path: connectionInfo
@@ -185,6 +204,9 @@ class Translations$connectionInfo$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Connection info'
+	String get title => 'Connection info';
 
 	/// en: 'Provider'
 	String get provider => 'Provider';
@@ -220,6 +242,113 @@ class Translations$connectionInfo$en {
 
 	late final Translations$connectionInfo$live$en live = Translations$connectionInfo$live$en.internal(_root);
 	late final Translations$connectionInfo$state$en state = Translations$connectionInfo$state$en.internal(_root);
+}
+
+// Path: logs
+class Translations$logs$en {
+	Translations$logs$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Logs'
+	String get title => 'Logs';
+
+	/// en: 'Log level'
+	String get level => 'Log level';
+
+	/// en: 'Level'
+	String get levelHead => 'Level';
+
+	late final Translations$logs$levels$en levels = Translations$logs$levels$en.internal(_root);
+
+	/// en: 'Search logs'
+	String get search => 'Search logs';
+}
+
+// Path: inspector
+class Translations$inspector$en {
+	Translations$inspector$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Routing Inspector'
+	String get title => 'Routing Inspector';
+
+	/// en: 'Search hosts'
+	String get search => 'Search hosts';
+
+	/// en: 'Net'
+	String get networkHead => 'Net';
+}
+
+// Path: stream
+class Translations$stream$en {
+	Translations$stream$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Pause'
+	String get pause => 'Pause';
+
+	/// en: 'Resume'
+	String get resume => 'Resume';
+
+	/// en: 'Clear'
+	String get clear => 'Clear';
+}
+
+// Path: record
+class Translations$record$en {
+	Translations$record$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Time'
+	String get time => 'Time';
+
+	/// en: 'Level'
+	String get level => 'Level';
+
+	/// en: 'Component'
+	String get component => 'Component';
+
+	/// en: 'Message'
+	String get message => 'Message';
+
+	/// en: 'Network'
+	String get network => 'Network';
+
+	/// en: 'Source'
+	String get source => 'Source';
+
+	/// en: 'Inbound'
+	String get inbound => 'Inbound';
+
+	/// en: 'Outbound'
+	String get outbound => 'Outbound';
+
+	/// en: 'Rule'
+	String get rule => 'Rule';
+
+	/// en: 'Port'
+	String get port => 'Port';
+
+	/// en: 'Engine'
+	String get engine => 'Engine';
+
+	/// en: 'Copy JSON'
+	String get copyJson => 'Copy JSON';
+
+	/// en: 'Not reported by $engine'
+	String notReported({required Object engine}) => 'Not reported by ${engine}';
 }
 
 // Path: home
@@ -924,6 +1053,9 @@ class Translations$connectionInfo$address$en {
 	/// en: 'Not reported yet'
 	String get pending => 'Not reported yet';
 
+	/// en: 'Not available on this engine'
+	String get unsupported => 'Not available on this engine';
+
 	/// en: 'Off for this session'
 	String get disabled => 'Off for this session';
 
@@ -965,6 +1097,27 @@ class Translations$connectionInfo$state$en {
 
 	/// en: 'Error'
 	String get error => 'Error';
+}
+
+// Path: logs.levels
+class Translations$logs$levels$en {
+	Translations$logs$levels$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Off'
+	String get off => 'Off';
+
+	/// en: 'Errors'
+	String get errors => 'Errors';
+
+	/// en: 'Info'
+	String get info => 'Info';
+
+	/// en: 'Debug'
+	String get debug => 'Debug';
 }
 
 // Path: home.empty
@@ -2673,6 +2826,12 @@ extension on Translations {
 			'connectFailure.coreUnavailable' => 'The VPN core could not be loaded',
 			'connectFailure.configsUnreadable' => 'Saved servers could not be read, so the connection was not started',
 			'connectFailure.selectionNotSaved' => 'The choice could not be saved and will be gone at the next launch',
+			'connectFailure.invalidOptions' => 'The engine rejected the connection options',
+			'connectFailure.invalidConfig' => 'The server config is not valid for the engine',
+			'connectFailure.coreConflict' => 'Another VPN core is already running',
+			'connectFailure.tunnelNotPrepared' => 'The tunnel was not prepared',
+			'connectFailure.other' => 'The connection could not be started',
+			'connectionInfo.title' => 'Connection info',
 			'connectionInfo.provider' => 'Provider',
 			'connectionInfo.serverName' => 'Server Name',
 			'connectionInfo.country' => 'Country',
@@ -2680,6 +2839,7 @@ extension on Translations {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Not reported yet',
+			'connectionInfo.address.unsupported' => 'Not available on this engine',
 			'connectionInfo.address.disabled' => 'Off for this session',
 			'connectionInfo.address.failed' => 'Could not be checked',
 			'connectionInfo.downloaded' => 'Downloaded',
@@ -2692,6 +2852,33 @@ extension on Translations {
 			'connectionInfo.state.disconnecting' => 'Disconnecting',
 			'connectionInfo.state.disconnected' => 'Disconnected',
 			'connectionInfo.state.error' => 'Error',
+			'logs.title' => 'Logs',
+			'logs.level' => 'Log level',
+			'logs.levelHead' => 'Level',
+			'logs.levels.off' => 'Off',
+			'logs.levels.errors' => 'Errors',
+			'logs.levels.info' => 'Info',
+			'logs.levels.debug' => 'Debug',
+			'logs.search' => 'Search logs',
+			'inspector.title' => 'Routing Inspector',
+			'inspector.search' => 'Search hosts',
+			'inspector.networkHead' => 'Net',
+			'stream.pause' => 'Pause',
+			'stream.resume' => 'Resume',
+			'stream.clear' => 'Clear',
+			'record.time' => 'Time',
+			'record.level' => 'Level',
+			'record.component' => 'Component',
+			'record.message' => 'Message',
+			'record.network' => 'Network',
+			'record.source' => 'Source',
+			'record.inbound' => 'Inbound',
+			'record.outbound' => 'Outbound',
+			'record.rule' => 'Rule',
+			'record.port' => 'Port',
+			'record.engine' => 'Engine',
+			'record.copyJson' => 'Copy JSON',
+			'record.notReported' => ({required Object engine}) => 'Not reported by ${engine}',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
 			'home.empty.title' => 'No servers',
@@ -3127,6 +3314,8 @@ extension on Translations {
 			'subscriptionDetails.section.updates' => 'Updates',
 			'subscriptionDetails.section.routingProfile' => 'Routing profile',
 			'subscriptionDetails.section.connection' => 'Connection',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Address',
 			'subscriptionDetails.row.updated' => 'Updated',
 			'subscriptionDetails.row.interval' => 'Interval',

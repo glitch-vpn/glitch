@@ -44,6 +44,10 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$connect$es connect = _Translations$connect$es._(_root);
 	@override late final _Translations$connectFailure$es connectFailure = _Translations$connectFailure$es._(_root);
 	@override late final _Translations$connectionInfo$es connectionInfo = _Translations$connectionInfo$es._(_root);
+	@override late final _Translations$logs$es logs = _Translations$logs$es._(_root);
+	@override late final _Translations$inspector$es inspector = _Translations$inspector$es._(_root);
+	@override late final _Translations$stream$es stream = _Translations$stream$es._(_root);
+	@override late final _Translations$record$es record = _Translations$record$es._(_root);
 	@override late final _Translations$home$es home = _Translations$home$es._(_root);
 	@override late final _Translations$addConfig$es addConfig = _Translations$addConfig$es._(_root);
 	@override late final _Translations$configImport$es configImport = _Translations$configImport$es._(_root);
@@ -127,6 +131,11 @@ class _Translations$connectFailure$es extends Translations$connectFailure$en {
 	@override String get coreUnavailable => 'No se pudo cargar el núcleo de VPN';
 	@override String get configsUnreadable => 'No se pudieron leer los servidores guardados, así que no se inició la conexión';
 	@override String get selectionNotSaved => 'No se pudo guardar la elección y se perderá en el próximo inicio';
+	@override String get invalidOptions => 'El motor rechazó las opciones de conexión';
+	@override String get invalidConfig => 'La configuración del servidor no es válida para el motor';
+	@override String get coreConflict => 'Ya hay otro núcleo VPN en ejecución';
+	@override String get tunnelNotPrepared => 'El túnel no está preparado';
+	@override String get other => 'No se pudo iniciar la conexión';
 }
 
 // Path: connectionInfo
@@ -136,6 +145,7 @@ class _Translations$connectionInfo$es extends Translations$connectionInfo$en {
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Información de conexión';
 	@override String get provider => 'Proveedor';
 	@override String get serverName => 'Nombre del servidor';
 	@override String get country => 'País';
@@ -149,6 +159,66 @@ class _Translations$connectionInfo$es extends Translations$connectionInfo$en {
 	@override String get notSelected => 'Servidor no seleccionado';
 	@override late final _Translations$connectionInfo$live$es live = _Translations$connectionInfo$live$es._(_root);
 	@override late final _Translations$connectionInfo$state$es state = _Translations$connectionInfo$state$es._(_root);
+}
+
+// Path: logs
+class _Translations$logs$es extends Translations$logs$en {
+	_Translations$logs$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Registros';
+	@override String get level => 'Nivel de log';
+	@override String get levelHead => 'Nivel';
+	@override late final _Translations$logs$levels$es levels = _Translations$logs$levels$es._(_root);
+	@override String get search => 'Buscar en registros';
+}
+
+// Path: inspector
+class _Translations$inspector$es extends Translations$inspector$en {
+	_Translations$inspector$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Inspector de rutas';
+	@override String get search => 'Buscar hosts';
+	@override String get networkHead => 'Red';
+}
+
+// Path: stream
+class _Translations$stream$es extends Translations$stream$en {
+	_Translations$stream$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get pause => 'Pausar';
+	@override String get resume => 'Reanudar';
+	@override String get clear => 'Borrar';
+}
+
+// Path: record
+class _Translations$record$es extends Translations$record$en {
+	_Translations$record$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get time => 'Hora';
+	@override String get level => 'Nivel';
+	@override String get component => 'Componente';
+	@override String get message => 'Mensaje';
+	@override String get network => 'Red';
+	@override String get source => 'Origen';
+	@override String get inbound => 'Inbound';
+	@override String get outbound => 'Outbound';
+	@override String get rule => 'Regla';
+	@override String get port => 'Puerto';
+	@override String get engine => 'Motor';
+	@override String get copyJson => 'Copiar JSON';
+	@override String notReported({required Object engine}) => '${engine} no lo informa';
 }
 
 // Path: home
@@ -555,6 +625,7 @@ class _Translations$connectionInfo$address$es extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => 'Aún sin informar';
+	@override String get unsupported => 'No disponible en este motor';
 	@override String get disabled => 'Desactivado en esta sesión';
 	@override String get failed => 'No se pudo determinar';
 }
@@ -581,6 +652,19 @@ class _Translations$connectionInfo$state$es extends Translations$connectionInfo$
 	@override String get disconnecting => 'Desconectando';
 	@override String get disconnected => 'Desconectado';
 	@override String get error => 'Error';
+}
+
+// Path: logs.levels
+class _Translations$logs$levels$es extends Translations$logs$levels$en {
+	_Translations$logs$levels$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => 'Off';
+	@override String get errors => 'Error';
+	@override String get info => 'Info';
+	@override String get debug => 'Debug';
 }
 
 // Path: home.empty
@@ -1290,7 +1374,7 @@ class _Translations$settings$routing$fakeIp$es extends Translations$settings$rou
 
 	// Translations
 	@override String get title => 'Activar FakeIp';
-	@override String get description => 'Muestra los dominios en el Inspector de enrutamiento';
+	@override String get description => 'Muestra los dominios en el Inspector de rutas';
 }
 
 // Path: settings.routing.dns
@@ -1645,6 +1729,12 @@ extension on TranslationsEs {
 			'connectFailure.coreUnavailable' => 'No se pudo cargar el núcleo de VPN',
 			'connectFailure.configsUnreadable' => 'No se pudieron leer los servidores guardados, así que no se inició la conexión',
 			'connectFailure.selectionNotSaved' => 'No se pudo guardar la elección y se perderá en el próximo inicio',
+			'connectFailure.invalidOptions' => 'El motor rechazó las opciones de conexión',
+			'connectFailure.invalidConfig' => 'La configuración del servidor no es válida para el motor',
+			'connectFailure.coreConflict' => 'Ya hay otro núcleo VPN en ejecución',
+			'connectFailure.tunnelNotPrepared' => 'El túnel no está preparado',
+			'connectFailure.other' => 'No se pudo iniciar la conexión',
+			'connectionInfo.title' => 'Información de conexión',
 			'connectionInfo.provider' => 'Proveedor',
 			'connectionInfo.serverName' => 'Nombre del servidor',
 			'connectionInfo.country' => 'País',
@@ -1652,6 +1742,7 @@ extension on TranslationsEs {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => 'Aún sin informar',
+			'connectionInfo.address.unsupported' => 'No disponible en este motor',
 			'connectionInfo.address.disabled' => 'Desactivado en esta sesión',
 			'connectionInfo.address.failed' => 'No se pudo determinar',
 			'connectionInfo.downloaded' => 'Descargado',
@@ -1664,6 +1755,33 @@ extension on TranslationsEs {
 			'connectionInfo.state.disconnecting' => 'Desconectando',
 			'connectionInfo.state.disconnected' => 'Desconectado',
 			'connectionInfo.state.error' => 'Error',
+			'logs.title' => 'Registros',
+			'logs.level' => 'Nivel de log',
+			'logs.levelHead' => 'Nivel',
+			'logs.levels.off' => 'Off',
+			'logs.levels.errors' => 'Error',
+			'logs.levels.info' => 'Info',
+			'logs.levels.debug' => 'Debug',
+			'logs.search' => 'Buscar en registros',
+			'inspector.title' => 'Inspector de rutas',
+			'inspector.search' => 'Buscar hosts',
+			'inspector.networkHead' => 'Red',
+			'stream.pause' => 'Pausar',
+			'stream.resume' => 'Reanudar',
+			'stream.clear' => 'Borrar',
+			'record.time' => 'Hora',
+			'record.level' => 'Nivel',
+			'record.component' => 'Componente',
+			'record.message' => 'Mensaje',
+			'record.network' => 'Red',
+			'record.source' => 'Origen',
+			'record.inbound' => 'Inbound',
+			'record.outbound' => 'Outbound',
+			'record.rule' => 'Regla',
+			'record.port' => 'Puerto',
+			'record.engine' => 'Motor',
+			'record.copyJson' => 'Copiar JSON',
+			'record.notReported' => ({required Object engine}) => '${engine} no lo informa',
 			'home.balancer' => 'Balanceador',
 			'home.updated' => ({required Object date}) => 'Actualizado: ${date}',
 			'home.empty.title' => 'Sin servidores',
@@ -1893,7 +2011,7 @@ extension on TranslationsEs {
 			'settings.routing.appliesTo' => 'Se aplica a',
 			'settings.routing.orderNote' => 'Gana el primer grupo que se aplica',
 			'settings.routing.fakeIp.title' => 'Activar FakeIp',
-			'settings.routing.fakeIp.description' => 'Muestra los dominios en el Inspector de enrutamiento',
+			'settings.routing.fakeIp.description' => 'Muestra los dominios en el Inspector de rutas',
 			'settings.routing.dns.title' => 'DNS',
 			'settings.routing.dns.servers' => 'DNS a través de la VPN',
 			'settings.routing.dns.directServers' => 'DNS que omite la VPN',
@@ -2099,6 +2217,8 @@ extension on TranslationsEs {
 			'subscriptionDetails.section.updates' => 'Actualizaciones',
 			'subscriptionDetails.section.routingProfile' => 'Perfil de enrutamiento',
 			'subscriptionDetails.section.connection' => 'Conexión',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionDetails.row.address' => 'Dirección',
 			'subscriptionDetails.row.updated' => 'Actualizado',
 			'subscriptionDetails.row.interval' => 'Intervalo',

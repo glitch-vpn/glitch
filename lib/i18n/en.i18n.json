@@ -29,9 +29,15 @@
     "engineStartFailed": "The $engine engine did not start",
     "coreUnavailable": "The VPN core could not be loaded",
     "configsUnreadable": "Saved servers could not be read, so the connection was not started",
-    "selectionNotSaved": "The choice could not be saved and will be gone at the next launch"
+    "selectionNotSaved": "The choice could not be saved and will be gone at the next launch",
+    "invalidOptions": "The engine rejected the connection options",
+    "invalidConfig": "The server config is not valid for the engine",
+    "coreConflict": "Another VPN core is already running",
+    "tunnelNotPrepared": "The tunnel was not prepared",
+    "other": "The connection could not be started"
   },
   "connectionInfo": {
+    "title": "Connection info",
     "provider": "Provider",
     "serverName": "Server Name",
     "country": "Country",
@@ -40,6 +46,7 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Not reported yet",
+      "unsupported": "Not available on this engine",
       "disabled": "Off for this session",
       "failed": "Could not be checked"
     },
@@ -57,6 +64,43 @@
       "disconnected": "Disconnected",
       "error": "Error"
     }
+  },
+  "logs": {
+    "title": "Logs",
+    "level": "Log level",
+    "levelHead": "Level",
+    "levels": {
+      "off": "Off",
+      "errors": "Errors",
+      "info": "Info",
+      "debug": "Debug"
+    },
+    "search": "Search logs"
+  },
+  "inspector": {
+    "title": "Routing Inspector",
+    "search": "Search hosts",
+    "networkHead": "Net"
+  },
+  "stream": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "clear": "Clear"
+  },
+  "record": {
+    "time": "Time",
+    "level": "Level",
+    "component": "Component",
+    "message": "Message",
+    "network": "Network",
+    "source": "Source",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "rule": "Rule",
+    "port": "Port",
+    "engine": "Engine",
+    "copyJson": "Copy JSON",
+    "notReported": "Not reported by $engine"
   },
   "home": {
     "balancer": "Balancer",
@@ -616,7 +660,7 @@
       "proxyInvalid": "Not a proxy address"
     },
     "backgroundWifiOnly": "Background downloads on Wi-Fi only",
-    "about": {
+    "about": {
       "support": "Support",
       "collectDiagnostics": "Collect diagnostics"
     },

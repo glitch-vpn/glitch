@@ -29,9 +29,15 @@
     "engineStartFailed": "$engine motoru başlamadı",
     "coreUnavailable": "VPN çekirdeği yüklenemedi",
     "configsUnreadable": "Kayıtlı sunucular okunamadı, bağlantı başlatılmadı",
-    "selectionNotSaved": "Seçim kaydedilemedi — bir sonraki açılışta kaybolacak"
+    "selectionNotSaved": "Seçim kaydedilemedi — bir sonraki açılışta kaybolacak",
+    "invalidOptions": "Motor bağlantı seçeneklerini reddetti",
+    "invalidConfig": "Sunucu yapılandırması motor için geçersiz",
+    "coreConflict": "Başka bir VPN çekirdeği zaten çalışıyor",
+    "tunnelNotPrepared": "Tünel hazırlanmadı",
+    "other": "Bağlantı başlatılamadı"
   },
   "connectionInfo": {
+    "title": "Bağlantı bilgisi",
     "provider": "Sağlayıcı",
     "serverName": "Sunucu Adı",
     "country": "Ülke",
@@ -40,6 +46,7 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Henüz bildirilmedi",
+      "unsupported": "Bu motorda kullanılamıyor",
       "disabled": "Bu oturum için kapalı",
       "failed": "Belirlenemedi"
     },
@@ -57,6 +64,43 @@
       "disconnected": "Bağlı değil",
       "error": "Hata"
     }
+  },
+  "logs": {
+    "title": "Günlükler",
+    "level": "Log düzeyi",
+    "levelHead": "Düzey",
+    "levels": {
+      "off": "Kapalı",
+      "errors": "Hata",
+      "info": "Bilgi",
+      "debug": "Debug"
+    },
+    "search": "Günlüklerde ara"
+  },
+  "inspector": {
+    "title": "Yönlendirme denetimi",
+    "search": "Hostlarda ara",
+    "networkHead": "Ağ"
+  },
+  "stream": {
+    "pause": "Duraklat",
+    "resume": "Sürdür",
+    "clear": "Temizle"
+  },
+  "record": {
+    "time": "Zaman",
+    "level": "Düzey",
+    "component": "Bileşen",
+    "message": "Mesaj",
+    "network": "Ağ",
+    "source": "Kaynak",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "rule": "Kural",
+    "port": "Port",
+    "engine": "Motor",
+    "copyJson": "JSON'u kopyala",
+    "notReported": "$engine bildirmiyor"
   },
   "home": {
     "balancer": "Dengeleyici",
@@ -384,7 +428,7 @@
       "orderNote": "Uygulanabilen ilk grup geçerlidir",
       "fakeIp": {
         "title": "FakeIp'i etkinleştir",
-        "description": "Alan adlarını Yönlendirme Denetleyicisi'nde gösterir"
+        "description": "Alan adlarını Yönlendirme denetimi'nde gösterir"
       },
       "dns": {
         "title": "DNS",
@@ -610,7 +654,7 @@
       "proxyInvalid": "Proxy adresi değil"
     },
     "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
-    "about": {
+    "about": {
       "support": "Destek",
       "collectDiagnostics": "Tanılama topla"
     },

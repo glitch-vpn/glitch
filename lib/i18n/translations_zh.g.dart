@@ -44,6 +44,10 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$connect$zh connect = _Translations$connect$zh._(_root);
 	@override late final _Translations$connectFailure$zh connectFailure = _Translations$connectFailure$zh._(_root);
 	@override late final _Translations$connectionInfo$zh connectionInfo = _Translations$connectionInfo$zh._(_root);
+	@override late final _Translations$logs$zh logs = _Translations$logs$zh._(_root);
+	@override late final _Translations$inspector$zh inspector = _Translations$inspector$zh._(_root);
+	@override late final _Translations$stream$zh stream = _Translations$stream$zh._(_root);
+	@override late final _Translations$record$zh record = _Translations$record$zh._(_root);
 	@override late final _Translations$home$zh home = _Translations$home$zh._(_root);
 	@override late final _Translations$addConfig$zh addConfig = _Translations$addConfig$zh._(_root);
 	@override late final _Translations$configImport$zh configImport = _Translations$configImport$zh._(_root);
@@ -127,6 +131,11 @@ class _Translations$connectFailure$zh extends Translations$connectFailure$en {
 	@override String get coreUnavailable => '无法加载 VPN 内核';
 	@override String get configsUnreadable => '无法读取已保存的服务器，未启动连接';
 	@override String get selectionNotSaved => '无法保存所选项，下次启动时将丢失';
+	@override String get invalidOptions => '引擎拒绝了连接选项';
+	@override String get invalidConfig => '服务器配置对该引擎无效';
+	@override String get coreConflict => '另一个 VPN 内核已在运行';
+	@override String get tunnelNotPrepared => '隧道尚未准备好';
+	@override String get other => '无法开始连接';
 }
 
 // Path: connectionInfo
@@ -136,6 +145,7 @@ class _Translations$connectionInfo$zh extends Translations$connectionInfo$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => '连接信息';
 	@override String get provider => '提供方';
 	@override String get serverName => '服务器名称';
 	@override String get country => '国家';
@@ -149,6 +159,66 @@ class _Translations$connectionInfo$zh extends Translations$connectionInfo$en {
 	@override String get notSelected => '未选择服务器';
 	@override late final _Translations$connectionInfo$live$zh live = _Translations$connectionInfo$live$zh._(_root);
 	@override late final _Translations$connectionInfo$state$zh state = _Translations$connectionInfo$state$zh._(_root);
+}
+
+// Path: logs
+class _Translations$logs$zh extends Translations$logs$en {
+	_Translations$logs$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '日志';
+	@override String get level => '日志级别';
+	@override String get levelHead => '级别';
+	@override late final _Translations$logs$levels$zh levels = _Translations$logs$levels$zh._(_root);
+	@override String get search => '搜索日志';
+}
+
+// Path: inspector
+class _Translations$inspector$zh extends Translations$inspector$en {
+	_Translations$inspector$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '路由检查器';
+	@override String get search => '搜索主机';
+	@override String get networkHead => '网络';
+}
+
+// Path: stream
+class _Translations$stream$zh extends Translations$stream$en {
+	_Translations$stream$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get pause => '暂停';
+	@override String get resume => '继续';
+	@override String get clear => '清除';
+}
+
+// Path: record
+class _Translations$record$zh extends Translations$record$en {
+	_Translations$record$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get time => '时间';
+	@override String get level => '级别';
+	@override String get component => '组件';
+	@override String get message => '消息';
+	@override String get network => '网络';
+	@override String get source => '来源';
+	@override String get inbound => '入站';
+	@override String get outbound => '出站';
+	@override String get rule => '规则';
+	@override String get port => '端口';
+	@override String get engine => '引擎';
+	@override String get copyJson => '复制 JSON';
+	@override String notReported({required Object engine}) => '${engine} 未提供';
 }
 
 // Path: home
@@ -552,6 +622,7 @@ class _Translations$connectionInfo$address$zh extends Translations$connectionInf
 
 	// Translations
 	@override String get pending => '尚未获取';
+	@override String get unsupported => '此引擎不可用';
 	@override String get disabled => '本次会话已关闭';
 	@override String get failed => '无法获取';
 }
@@ -578,6 +649,19 @@ class _Translations$connectionInfo$state$zh extends Translations$connectionInfo$
 	@override String get disconnecting => '断开中';
 	@override String get disconnected => '未连接';
 	@override String get error => '错误';
+}
+
+// Path: logs.levels
+class _Translations$logs$levels$zh extends Translations$logs$levels$en {
+	_Translations$logs$levels$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get off => '关闭';
+	@override String get errors => '错误';
+	@override String get info => '信息';
+	@override String get debug => '调试';
 }
 
 // Path: home.empty
@@ -1637,6 +1721,12 @@ extension on TranslationsZh {
 			'connectFailure.coreUnavailable' => '无法加载 VPN 内核',
 			'connectFailure.configsUnreadable' => '无法读取已保存的服务器，未启动连接',
 			'connectFailure.selectionNotSaved' => '无法保存所选项，下次启动时将丢失',
+			'connectFailure.invalidOptions' => '引擎拒绝了连接选项',
+			'connectFailure.invalidConfig' => '服务器配置对该引擎无效',
+			'connectFailure.coreConflict' => '另一个 VPN 内核已在运行',
+			'connectFailure.tunnelNotPrepared' => '隧道尚未准备好',
+			'connectFailure.other' => '无法开始连接',
+			'connectionInfo.title' => '连接信息',
 			'connectionInfo.provider' => '提供方',
 			'connectionInfo.serverName' => '服务器名称',
 			'connectionInfo.country' => '国家',
@@ -1644,6 +1734,7 @@ extension on TranslationsZh {
 			'connectionInfo.ipv4' => 'IPv4',
 			'connectionInfo.ipv6' => 'IPv6',
 			'connectionInfo.address.pending' => '尚未获取',
+			'connectionInfo.address.unsupported' => '此引擎不可用',
 			'connectionInfo.address.disabled' => '本次会话已关闭',
 			'connectionInfo.address.failed' => '无法获取',
 			'connectionInfo.downloaded' => '已下载',
@@ -1656,6 +1747,33 @@ extension on TranslationsZh {
 			'connectionInfo.state.disconnecting' => '断开中',
 			'connectionInfo.state.disconnected' => '未连接',
 			'connectionInfo.state.error' => '错误',
+			'logs.title' => '日志',
+			'logs.level' => '日志级别',
+			'logs.levelHead' => '级别',
+			'logs.levels.off' => '关闭',
+			'logs.levels.errors' => '错误',
+			'logs.levels.info' => '信息',
+			'logs.levels.debug' => '调试',
+			'logs.search' => '搜索日志',
+			'inspector.title' => '路由检查器',
+			'inspector.search' => '搜索主机',
+			'inspector.networkHead' => '网络',
+			'stream.pause' => '暂停',
+			'stream.resume' => '继续',
+			'stream.clear' => '清除',
+			'record.time' => '时间',
+			'record.level' => '级别',
+			'record.component' => '组件',
+			'record.message' => '消息',
+			'record.network' => '网络',
+			'record.source' => '来源',
+			'record.inbound' => '入站',
+			'record.outbound' => '出站',
+			'record.rule' => '规则',
+			'record.port' => '端口',
+			'record.engine' => '引擎',
+			'record.copyJson' => '复制 JSON',
+			'record.notReported' => ({required Object engine}) => '${engine} 未提供',
 			'home.balancer' => '负载均衡',
 			'home.updated' => ({required Object date}) => '更新于：${date}',
 			'home.empty.title' => '没有服务器',
@@ -2091,6 +2209,8 @@ extension on TranslationsZh {
 			'subscriptionDetails.section.updates' => '更新',
 			'subscriptionDetails.section.routingProfile' => '路由配置',
 			'subscriptionDetails.section.connection' => '连接',
+			_ => null,
+		} ?? switch (path) {
 			'subscriptionDetails.row.address' => '地址',
 			'subscriptionDetails.row.updated' => '已更新',
 			'subscriptionDetails.row.interval' => '间隔',

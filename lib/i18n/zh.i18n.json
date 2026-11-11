@@ -29,9 +29,15 @@
     "engineStartFailed": "$engine 内核未能启动",
     "coreUnavailable": "无法加载 VPN 内核",
     "configsUnreadable": "无法读取已保存的服务器，未启动连接",
-    "selectionNotSaved": "无法保存所选项，下次启动时将丢失"
+    "selectionNotSaved": "无法保存所选项，下次启动时将丢失",
+    "invalidOptions": "引擎拒绝了连接选项",
+    "invalidConfig": "服务器配置对该引擎无效",
+    "coreConflict": "另一个 VPN 内核已在运行",
+    "tunnelNotPrepared": "隧道尚未准备好",
+    "other": "无法开始连接"
   },
   "connectionInfo": {
+    "title": "连接信息",
     "provider": "提供方",
     "serverName": "服务器名称",
     "country": "国家",
@@ -40,6 +46,7 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "尚未获取",
+      "unsupported": "此引擎不可用",
       "disabled": "本次会话已关闭",
       "failed": "无法获取"
     },
@@ -57,6 +64,43 @@
       "disconnected": "未连接",
       "error": "错误"
     }
+  },
+  "logs": {
+    "title": "日志",
+    "level": "日志级别",
+    "levelHead": "级别",
+    "levels": {
+      "off": "关闭",
+      "errors": "错误",
+      "info": "信息",
+      "debug": "调试"
+    },
+    "search": "搜索日志"
+  },
+  "inspector": {
+    "title": "路由检查器",
+    "search": "搜索主机",
+    "networkHead": "网络"
+  },
+  "stream": {
+    "pause": "暂停",
+    "resume": "继续",
+    "clear": "清除"
+  },
+  "record": {
+    "time": "时间",
+    "level": "级别",
+    "component": "组件",
+    "message": "消息",
+    "network": "网络",
+    "source": "来源",
+    "inbound": "入站",
+    "outbound": "出站",
+    "rule": "规则",
+    "port": "端口",
+    "engine": "引擎",
+    "copyJson": "复制 JSON",
+    "notReported": "$engine 未提供"
   },
   "home": {
     "balancer": "负载均衡",
@@ -610,7 +654,7 @@
       "proxyInvalid": "不是代理地址"
     },
     "backgroundWifiOnly": "仅在 Wi-Fi 下后台下载",
-    "about": {
+    "about": {
       "support": "支持",
       "collectDiagnostics": "收集诊断信息"
     },

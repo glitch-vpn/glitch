@@ -29,9 +29,15 @@
     "engineStartFailed": "Die Engine $engine ist nicht gestartet",
     "coreUnavailable": "Der VPN-Kern konnte nicht geladen werden",
     "configsUnreadable": "Gespeicherte Server konnten nicht gelesen werden, die Verbindung wurde nicht gestartet",
-    "selectionNotSaved": "Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren"
+    "selectionNotSaved": "Die Auswahl konnte nicht gespeichert werden und geht beim nächsten Start verloren",
+    "invalidOptions": "Die Engine hat die Verbindungsoptionen abgelehnt",
+    "invalidConfig": "Die Serverkonfiguration ist für die Engine ungültig",
+    "coreConflict": "Ein anderer VPN-Core läuft bereits",
+    "tunnelNotPrepared": "Der Tunnel wurde nicht vorbereitet",
+    "other": "Die Verbindung konnte nicht gestartet werden"
   },
   "connectionInfo": {
+    "title": "Verbindungsinfo",
     "provider": "Anbieter",
     "serverName": "Servername",
     "country": "Land",
@@ -40,6 +46,7 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Noch nicht gemeldet",
+      "unsupported": "Auf dieser Engine nicht verfügbar",
       "disabled": "Für diese Sitzung deaktiviert",
       "failed": "Konnte nicht ermittelt werden"
     },
@@ -57,6 +64,43 @@
       "disconnected": "Getrennt",
       "error": "Fehler"
     }
+  },
+  "logs": {
+    "title": "Logs",
+    "level": "Log-Level",
+    "levelHead": "Level",
+    "levels": {
+      "off": "Aus",
+      "errors": "Fehler",
+      "info": "Info",
+      "debug": "Debug"
+    },
+    "search": "Logs durchsuchen"
+  },
+  "inspector": {
+    "title": "Routing-Inspektor",
+    "search": "Hosts suchen",
+    "networkHead": "Net"
+  },
+  "stream": {
+    "pause": "Pause",
+    "resume": "Fortsetzen",
+    "clear": "Leeren"
+  },
+  "record": {
+    "time": "Zeit",
+    "level": "Level",
+    "component": "Komponente",
+    "message": "Meldung",
+    "network": "Netzwerk",
+    "source": "Quelle",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "rule": "Regel",
+    "port": "Port",
+    "engine": "Engine",
+    "copyJson": "JSON kopieren",
+    "notReported": "Von $engine nicht gemeldet"
   },
   "home": {
     "balancer": "Balancer",
@@ -616,7 +660,7 @@
       "proxyInvalid": "Keine Proxy-Adresse"
     },
     "backgroundWifiOnly": "Hintergrund-Downloads nur im WLAN",
-    "about": {
+    "about": {
       "support": "Support",
       "collectDiagnostics": "Diagnose sammeln"
     },

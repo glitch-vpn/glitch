@@ -29,9 +29,15 @@
     "engineStartFailed": "Движок $engine не запустился",
     "coreUnavailable": "Не удалось загрузить ядро VPN",
     "configsUnreadable": "Не удалось прочитать сохранённые серверы, подключение не начато",
-    "selectionNotSaved": "Не удалось сохранить выбор — он пропадёт при следующем запуске"
+    "selectionNotSaved": "Не удалось сохранить выбор — он пропадёт при следующем запуске",
+    "invalidOptions": "Движок отклонил параметры подключения",
+    "invalidConfig": "Конфигурация сервера недопустима для движка",
+    "coreConflict": "Другое ядро VPN уже запущено",
+    "tunnelNotPrepared": "Туннель не подготовлен",
+    "other": "Не удалось начать подключение"
   },
   "connectionInfo": {
+    "title": "Сведения о подключении",
     "provider": "Провайдер",
     "serverName": "Имя сервера",
     "country": "Страна",
@@ -40,6 +46,7 @@
     "ipv6": "IPv6",
     "address": {
       "pending": "Ещё не получен",
+      "unsupported": "Недоступно на этом движке",
       "disabled": "Отключено для этого сеанса",
       "failed": "Не удалось определить"
     },
@@ -57,6 +64,43 @@
       "disconnected": "Отключено",
       "error": "Ошибка"
     }
+  },
+  "logs": {
+    "title": "Логи",
+    "level": "Уровень",
+    "levelHead": "Level",
+    "levels": {
+      "off": "Выкл.",
+      "errors": "Error",
+      "info": "Info",
+      "debug": "Debug"
+    },
+    "search": "Поиск по логам"
+  },
+  "inspector": {
+    "title": "Инспектор маршрутов",
+    "search": "Поиск по хостам",
+    "networkHead": "Сеть"
+  },
+  "stream": {
+    "pause": "Пауза",
+    "resume": "Продолжить",
+    "clear": "Очистить"
+  },
+  "record": {
+    "time": "Время",
+    "level": "Уровень",
+    "component": "Компонент",
+    "message": "Сообщение",
+    "network": "Сеть",
+    "source": "Источник",
+    "inbound": "Inbound",
+    "outbound": "Outbound",
+    "rule": "Правило",
+    "port": "Порт",
+    "engine": "Движок",
+    "copyJson": "Копировать JSON",
+    "notReported": "$engine не сообщает"
   },
   "home": {
     "balancer": "Балансер",
@@ -396,7 +440,7 @@
       "orderNote": "Действует первая подходящая группа",
       "fakeIp": {
         "title": "Включить FakeIp",
-        "description": "Показывает домены в инспекторе маршрутизации"
+        "description": "Показывает домены в инспекторе маршрутов"
       },
       "dns": {
         "title": "DNS",
@@ -634,7 +678,7 @@
       "proxyInvalid": "Неверный адрес прокси"
     },
     "backgroundWifiOnly": "Фоновые загрузки только по Wi-Fi",
-    "about": {
+    "about": {
       "support": "Поддержка",
       "collectDiagnostics": "Собрать диагностику"
     },
