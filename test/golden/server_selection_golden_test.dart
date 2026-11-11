@@ -137,6 +137,7 @@ void main() {
       for (final (subject, servers) in [
         ('providers', false),
         ('servers', true),
+        ('own', false),
       ]) {
         testWidgets('$subject ${shell.key} ${variant.key}', (tester) async {
           await pumpPanelHost(
@@ -163,7 +164,18 @@ void main() {
             tester,
             builder:
                 (panelContext) =>
-                    servers
+                    subject == 'own'
+                        ? GlitchPanelContent(
+                          title: manualProvider.name,
+                          onBack: () {},
+                          body: ServerChoiceBody(
+                            providerId: manualProvider.id,
+                            now: _now,
+                            onShare: (_) {},
+                            onPicked: () {},
+                          ),
+                        )
+                        : servers
                         ? GlitchPanelContent(
                           title: _glitch.name,
                           onBack: () {},

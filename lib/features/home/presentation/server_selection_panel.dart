@@ -40,6 +40,7 @@ import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
 import 'subscription_details_body.dart';
+import 'own_servers_head.dart';
 import 'subscription_summary.dart';
 
 /// A provider whose servers the panel is showing.
@@ -417,12 +418,6 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     return renameServer(context, ref, serverId, name);
   }
 
-  Future<void> _measure(int providerId) async {
-    final report = repositoryFailureReporter(context);
-    final controller = ref.read(homeControllerProvider.notifier);
-    report(await controller.measurePings(providerId));
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -457,13 +452,21 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingSm,
       children: [
-        if (!mine && subscription != null)
+        if (mine)
+          OwnServersHead(
+            serverCount: group.servers.length,
+            measuring: home.pinging.contains(provider.id),
+            onMeasurePings:
+                () => measureProviderPings(context, ref, provider.id),
+          )
+        else if (subscription != null)
           SubscriptionSummary(
             subscription: subscription,
             now: widget.now,
             serverCount: group.servers.length,
             measuring: home.pinging.contains(provider.id),
-            onMeasurePings: () => _measure(provider.id),
+            onMeasurePings:
+                () => measureProviderPings(context, ref, provider.id),
             onOpenAccount: _opener(subscription.webPageUrl),
             onOpenSupport: _opener(subscription.supportUrl),
           ),

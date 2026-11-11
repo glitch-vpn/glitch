@@ -449,6 +449,10 @@ components and the containers, and this file does not repeat them.
   under its Auto line (`LeftOutPlacement.table`). The set is `autoLeftOutProvider`
   (`application/auto_left_out.dart`), the connect's own `narrowToEngine` taken before a connect from the
   stored servers, the engine mode and the build's engines; nothing is drawn when it is empty.
+  A ping is measured by the pulse: K11's summary for a subscription, `OwnServersHead` (the count and the
+  pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
+  starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
+  run that fails leaves the badges as they were.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
   provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection

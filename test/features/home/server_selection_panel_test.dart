@@ -21,6 +21,7 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/presentation/own_servers_head.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch_vpn/features/home/presentation/share_server.dart';
@@ -624,6 +625,34 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.byType(SubscriptionSummary), findsNothing);
+    });
+
+    testWidgets('heads the group of own configs with its count and the pulse', (
+      tester,
+    ) async {
+      await _openPickerFromHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A'), savedServer(2, 'B')],
+          ),
+        ],
+      );
+      await tester.tap(find.text(_labels.serverSelection.myOwnServers));
+      await pumpFrames(tester);
+
+      expect(
+        find.descendant(
+          of: find.byType(OwnServersHead),
+          matching: find.text(_labels.serverSelection.serverCount(n: 2)),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(_labels.serverSelection.summary.checkPing),
+        findsOneWidget,
+      );
     });
 
     testWidgets('goes back to the providers by the back arrow', (tester) async {

@@ -295,9 +295,27 @@ void main() {
     },
   );
 
+  test('a server just added is measured without a tap on the pulse', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await pumpEventQueue();
+
+    expect(vpn.pingedEngines, [null]);
+  });
+
+  test('a duplicate is not measured again', () async {
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await pumpEventQueue();
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    await pumpEventQueue();
+
+    expect(vpn.pingedEngines, [null]);
+  });
+
   group('a ping run and the pinned engine', () {
     Future<int> addProvider() async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      await pumpEventQueue();
+      vpn.pingedEngines.clear();
       return (await container.read(configRepositoryProvider).loadProviders())
           .single
           .provider

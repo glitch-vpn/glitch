@@ -66,6 +66,21 @@ void main() {
       expect(find.text(_labels.serverSelection.auto.chip), findsOneWidget);
     });
 
+    testWidgets('measures every group from the pulse of its header', (
+      tester,
+    ) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta', 'Gamma'],
+      );
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      expect(
+        find.bySemanticsLabel(_labels.serverSelection.summary.checkPing),
+        findsNWidgets(2),
+      );
+    });
+
     testWidgets('picks the server of a row', (tester) async {
       final store = await storeWithGroups(names: ['Alpha', 'Bravo']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);

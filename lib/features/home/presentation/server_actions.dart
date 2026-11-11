@@ -73,6 +73,17 @@ Future<void> renameServer(
   report(await repository.renameServer(serverId, name));
 }
 
+/// The pulse of K11's head and of K12's group header.
+Future<void> measureProviderPings(
+  BuildContext context,
+  WidgetRef ref,
+  int providerId,
+) async {
+  final report = repositoryFailureReporter(context);
+  final controller = ref.read(homeControllerProvider.notifier);
+  report(await controller.measurePings(providerId));
+}
+
 Future<void> deleteProvider(
   BuildContext context,
   WidgetRef ref,

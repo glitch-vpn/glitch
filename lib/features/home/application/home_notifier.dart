@@ -419,12 +419,25 @@ class HomeController extends _$HomeController {
 
   Future<AddConfigOutcome> addConfigs(String blob) async {
     final result = await ref.read(configRepositoryProvider).addConfigs(blob);
+    final added = result.added.firstOrNull;
+    if (added != null) unawaited(_measureAfterAdd(added.providerId));
     return AddConfigOutcome(
       added: result.added.length,
       duplicates: result.duplicates,
       rejected: result.rejected,
       unstored: result.unstored,
     );
+  }
+
+  /// A server just added shows a ping without a tap on the pulse. The run
+  /// happens beside the add, so a refused or failed one leaves the badges as
+  /// they are and the add unaffected.
+  Future<void> _measureAfterAdd(int providerId) async {
+    try {
+      await measurePings(providerId);
+    } on Object {
+      // The pulse measures again on request.
+    }
   }
 
   /// Creates the provider group under the address' host and waits for its first

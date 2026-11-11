@@ -18,6 +18,7 @@ import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -397,6 +398,12 @@ class _GroupTable extends ConsumerWidget {
           renaming: renamingProvider,
           showChip: group.servers.length > 1,
           chipSelected: balancerSelected,
+          measuring: ref.watch(
+            homeControllerProvider.select(
+              (home) => home.pinging.contains(provider.id),
+            ),
+          ),
+          onMeasurePings: () => measureProviderPings(context, ref, provider.id),
           menuItems: providerMenu(
             context,
             provider: provider,
@@ -447,9 +454,11 @@ class _GroupHeader extends StatelessWidget {
     required this.renaming,
     required this.showChip,
     required this.chipSelected,
+    required this.measuring,
     required this.menuItems,
     required this.onToggle,
     required this.onPickBalancer,
+    required this.onMeasurePings,
     required this.onRenamed,
     required this.onRenameCancelled,
   });
@@ -461,9 +470,11 @@ class _GroupHeader extends StatelessWidget {
   final bool renaming;
   final bool showChip;
   final bool chipSelected;
+  final bool measuring;
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onToggle;
   final VoidCallback onPickBalancer;
+  final VoidCallback onMeasurePings;
   final ValueChanged<String> onRenamed;
   final VoidCallback onRenameCancelled;
 
@@ -530,6 +541,12 @@ class _GroupHeader extends StatelessWidget {
                 ),
               ),
             ],
+            GlitchButton.icon(
+              icon: tokens.icons.measurePing,
+              semanticLabel: context.t.serverSelection.summary.checkPing,
+              loading: measuring,
+              onPressed: onMeasurePings,
+            ),
             if (showChip)
               _AutoChip(selected: chipSelected, onTap: onPickBalancer),
             MenuSlot(items: menuItems),
