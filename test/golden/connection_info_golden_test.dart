@@ -9,6 +9,7 @@ import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_strip.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/connection_summary_card.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../support/fixtures.dart';
@@ -69,8 +70,10 @@ final _states = <String, ConnectionInfo>{
 void main() {
   setUpAll(loadAppFonts);
 
-  // The advanced page's body width, 1180 less the rail.
+  // The strip is the advanced page's body width, 1180 less the rail; the card
+  // the phone's 358 column inside its 16 screen edges.
   const stripFrame = Size(1124, 40);
+  const cardFrame = Size(390, 400);
 
   for (final state in _states.entries) {
     for (final variant in goldenVariants.entries) {
@@ -94,6 +97,37 @@ void main() {
           find.byKey(frameKey),
           matchesGoldenFile(
             'goldens/connection_strip_advanced_${state.key}_${variant.key}.png',
+          ),
+        );
+      });
+
+      testWidgets('connection card ${state.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          framed(
+            const Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: ConnectionSummaryCard(),
+              ),
+            ),
+          ),
+          size: cardFrame,
+          variant: variant.value,
+          overrides: [
+            connectionInfoProvider(
+              ConnectionSelection.none,
+            ).overrideWithValue(state.value),
+          ],
+        );
+
+        await expectLater(
+          find.byKey(frameKey),
+          matchesGoldenFile(
+            'goldens/connection_card_mobile_${state.key}_${variant.key}.png',
           ),
         );
       });

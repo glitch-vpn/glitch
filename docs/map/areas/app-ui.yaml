@@ -278,6 +278,7 @@ areas:
       - lib/features/connection_info/**
       - test/golden/connection_info_golden_test.dart
       - test/golden/goldens/connection_strip_*
+      - test/golden/goldens/connection_card_*
     tests:
       - flutter test test/golden/connection_info_golden_test.dart
     checks: [AF-01/shells]
