@@ -4,7 +4,9 @@
 
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -16,9 +18,11 @@ import '../repositories/settings_repository.dart';
 import '../sources/parsed_server.dart';
 import 'engine_support.dart';
 import 'installed_apps_source.dart';
+import 'record_redaction.dart';
 import 'routing_plan.dart';
 import 'route_targets.dart';
 import 'routing_rules_service.dart';
+import 'session_records.dart';
 import 'server_relay.dart';
 
 sealed class ConnectFailure {
@@ -55,7 +59,23 @@ final class NotificationPermissionDenied extends ConnectFailure {
 }
 
 final class TunnelSetupFailed extends ConnectFailure {
-  const TunnelSetupFailed();
+  const TunnelSetupFailed({this.cause});
+
+  /// The runtime type of what the connect threw, when it was not a refusal the
+  /// plugin names. Only the type: the message of an FFI error can quote what it
+  /// was handed.
+  final String? cause;
+}
+
+/// The core accepted the start and then refused it, which arrives on the status
+/// stream alone as `VpnStatus.error` with a reason ([VpnService.onEngineRefused]).
+final class EngineRefused extends ConnectFailure {
+  const EngineRefused({required this.kind, required this.detail});
+
+  final EngineRefusalKind kind;
+
+  /// The core's reason, redacted: the text can quote a link or an address.
+  final RedactedText detail;
 }
 
 /// A rule routes to a named server, group or chain and the core in the build
@@ -157,6 +177,10 @@ ExternalAddress _addressOf(String? value, String? error) => switch ((
   _ => const ExternalAddressPending(),
 };
 
+/// A refusal's reason names no stored server, so only what the core quotes
+/// itself (links, addresses, ids) is hidden.
+final _refusalRedactor = RecordRedactor(serverHosts: {}, subscriptionHosts: {});
+
 typedef LinkedEngineReader = Future<Set<VpnEngine>> Function();
 
 Future<Set<VpnEngine>> _linkedEngines() async =>
@@ -204,6 +228,59 @@ class VpnService {
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
+
+  /// Every start the core refused after accepting it, as the plugin reports it:
+  /// a status `error` that carries a reason.
+  Stream<EngineRefused> get onEngineRefused => _core.onStatusChanged
+      .where(
+        (update) =>
+            update.status == VpnStatus.error &&
+            (update.reason?.trim().isNotEmpty ?? false),
+      )
+      .map((update) {
+        final reason = update.reason!.trim();
+        return EngineRefused(
+          kind: engineRefusalKindOf(reason),
+          detail: _refusalRedactor.text(reason),
+        );
+      });
+
+  /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
+  Stream<VpnLog> get onLog => _core.onLogsChanged;
+
+  /// The last lines the plugin kept (500). Held in memory only: the plugin's
+  /// file logging is never turned on.
+  List<VpnLog> get recentLogs => _core.recentLogs;
+
+  LogLevelChoice _logLevel = LogLevelChoice.off;
+
+  /// Off at every launch: nothing persists a level.
+  LogLevelChoice get logLevel => _logLevel;
+
+  Future<void> setLogLevel(LogLevelChoice level) async {
+    _logLevel = level;
+    await GlitchVpnCore.setLogsVerbosity(level.verbosity);
+  }
+
+  /// One event per routed connection while [setInspector] is on. The events
+  /// carry the source address, so only [RecordRedactor] hands them off the
+  /// device.
+  Stream<VpnConnEvent> get onConnection => _core.onConnEvent;
+
+  List<VpnConnEvent> get recentConnections => _core.recentConns;
+
+  /// Turns the per-connection events on or off. The plugin initialises itself
+  /// when asked first, registering its callbacks a second time, so nothing is
+  /// sent before [initialize] has succeeded.
+  Future<void> setInspector({required bool on}) async {
+    if (!_initialized) return;
+    try {
+      await GlitchVpnCore.setConnectionInspector(on);
+    } catch (_) {
+      // The inspector is a view onto the session; a core that refuses it has
+      // nothing to show and the connection is unaffected.
+    }
+  }
 
   VpnStatusUpdate get status => _core.status;
 
@@ -433,8 +510,8 @@ class VpnService {
       }
     } on PlatformException catch (error) {
       return Err(_connectFailureOf(error.code, engine));
-    } catch (_) {
-      return const Err(TunnelSetupFailed());
+    } catch (error) {
+      return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
     }
     return const Ok(null);
   }

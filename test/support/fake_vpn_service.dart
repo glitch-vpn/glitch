@@ -5,7 +5,9 @@
 import 'dart:async';
 
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -18,6 +20,7 @@ import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/server_relay.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
@@ -132,6 +135,61 @@ class FakeVpnService extends VpnService {
 
   @override
   Future<void> disconnect() async => disconnects++;
+
+  final _logs = StreamController<VpnLog>.broadcast();
+  final _connections = StreamController<VpnConnEvent>.broadcast();
+  final _refusals = StreamController<EngineRefused>.broadcast();
+
+  /// What the plugin's rings would hold.
+  final loggedLines = <VpnLog>[];
+  final loggedConnections = <VpnConnEvent>[];
+
+  /// Every level and inspector switch asked for, in order.
+  final logLevelsSet = <LogLevelChoice>[];
+  final inspectorSwitches = <bool>[];
+
+  LogLevelChoice _level = LogLevelChoice.off;
+
+  @override
+  LogLevelChoice get logLevel => _level;
+
+  @override
+  Stream<VpnLog> get onLog => _logs.stream;
+
+  @override
+  List<VpnLog> get recentLogs => List.unmodifiable(loggedLines);
+
+  @override
+  Future<void> setLogLevel(LogLevelChoice level) async {
+    _level = level;
+    logLevelsSet.add(level);
+  }
+
+  @override
+  Stream<VpnConnEvent> get onConnection => _connections.stream;
+
+  @override
+  List<VpnConnEvent> get recentConnections =>
+      List.unmodifiable(loggedConnections);
+
+  @override
+  Future<void> setInspector({required bool on}) async =>
+      inspectorSwitches.add(on);
+
+  @override
+  Stream<EngineRefused> get onEngineRefused => _refusals.stream;
+
+  void emitLog(VpnLog line) {
+    loggedLines.add(line);
+    _logs.add(line);
+  }
+
+  void emitConnection(VpnConnEvent event) {
+    loggedConnections.add(event);
+    _connections.add(event);
+  }
+
+  void emitEngineRefused(EngineRefused refusal) => _refusals.add(refusal);
 
   void emit(VpnStatus status) {
     reportedStatus = VpnStatusUpdate.now(status);

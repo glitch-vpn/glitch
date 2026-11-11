@@ -178,6 +178,8 @@ extension ConnectFailureText on ConnectFailure {
     EngineStartFailed(:final engine) => t.connectFailure.engineStartFailed(
       engine: engine.name,
     ),
+    // No string of its own yet; the nearest says the tunnel did not come up.
+    EngineRefused() => t.connectFailure.tunnelSetupFailed,
     CoreUnavailable() => t.connectFailure.coreUnavailable,
     ConfigsUnreadable() => t.connectFailure.configsUnreadable,
     SelectionNotSaved() => t.connectFailure.selectionNotSaved,

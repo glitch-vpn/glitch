@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -18,7 +19,9 @@ import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn_core/vpn_ip_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../support/fake_vpn_service.dart' show testNotificationTexts;
@@ -458,6 +461,53 @@ void main() {
         isA<TunnelSetupFailed>(),
       );
       expect(await failureFor('TUN_ERROR'), isA<TunnelSetupFailed>());
+    });
+
+    test('names the type of a throw that is not a refusal', () async {
+      answerConnectWith(StateError('boom 203.0.113.9'));
+      final service = _Build(const {VpnEngine.xray}, core: core);
+
+      final failure = failureOf(
+        await service.connect(
+          notification: testNotificationTexts,
+          servers: [_server(ServerProtocol.vless)],
+        ),
+      );
+
+      expect(
+        failure,
+        isA<TunnelSetupFailed>().having((f) => f.cause, 'cause', 'StateError'),
+      );
+    });
+  });
+
+  group('an engine that refuses the start', () {
+    test('arrives as a failure with its kind and a redacted reason', () async {
+      final statuses = StreamController<VpnStatusUpdate>.broadcast();
+      when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+      final service = VpnService(core: core);
+      final refusals = <EngineRefused>[];
+      service.onEngineRefused.listen(refusals.add);
+
+      statuses.add(VpnStatusUpdate.now(VpnStatus.connecting));
+      statuses.add(VpnStatusUpdate.now(VpnStatus.error));
+      statuses.add(
+        VpnStatusUpdate.now(VpnStatus.error, reason: 'EngineStart=-2'),
+      );
+      statuses.add(
+        VpnStatusUpdate.now(
+          VpnStatus.error,
+          reason: 'invalid options near vless://u@198.51.100.7:443?x=1',
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(refusals.map((r) => r.kind), [
+        EngineRefusalKind.startFailed,
+        EngineRefusalKind.invalidOptions,
+      ]);
+      expect(refusals.last.detail.value, isNot(contains('198.51')));
+      expect(refusals.last.detail.value, isNot(contains('x=1')));
     });
   });
 

@@ -86,10 +86,23 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   `ELEVATION_REQUIRED`, `PREPARE_TUNNEL_FAILED`, then Android's own (`DENIED`,
   `NOTIFICATIONS_DENIED`) and the engine start codes. The service maps `DENIED`, `NOTIFICATIONS_DENIED`
   and the engine start codes, and the rest read as a tunnel that never came up.
-- `setConnectionInspector(true)` is opt-in, drives the Routing Inspector alone, and is turned off on
-  leaving that screen.
-- `setLogsVerbosity(level)`: `-1` off (the default), `0` errors, `1` info and warnings, `2` all — the
-  OFF / ERRORS / INFO / DEBUG control.
+- `VpnService.setInspector(on:)` wraps `setConnectionInspector`, which is opt-in, drives the Routing
+  Inspector alone and is turned off on leaving that screen. It sends nothing before `initialize()` has
+  succeeded: the plugin initialises itself when asked first, registering its callbacks a second time.
+- `VpnService.setLogLevel(LogLevelChoice)` wraps `setLogsVerbosity(level)`: `-1` off (the default),
+  `0` errors, `1` info and warnings, `2` all — the OFF / ERRORS / INFO / DEBUG control. The level is
+  held in memory and is Off at every launch. The plugin's file logging (`configureLogging(toFile:)`) is
+  never turned on, so a log never reaches a file.
+- A status `error` with a reason is an engine refusal: `VpnService.onEngineRefused` reads its kind from
+  the reason (`engineRefusalKindOf`) and carries the reason redacted. `ServiceConnect` has already
+  returned Ok by then.
+- `VpnConnEvent` carries the source address and is not scrubbed by the core. Screens draw `VpnLog` and
+  `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
+  which only `RecordRedactor` (`record_redaction.dart`) makes: the source is dropped, a stored server's
+  or subscription's host is `<server>`, IP literals, URL userinfo, paths and queries, UUIDs, keys and
+  tokens are removed, and an outbound goes out as its tag, never the name of a server or group. The
+  destination host and the rule stay. `routeOutcomeOf` reads an outbound in xray's and mihomo's
+  spellings and turns `rt-`/`rb-`/`rg-`/`rc-` tags back into the ids `resolveRoutes` made.
 - `getCoreVersions()` never throws: a field of `CoreVersions` (`xrayCore`, `mihomo`) is
   null for an engine not in the build or one with no version stamped, and a failed read is all null.
   `VpnService.coreVersions()` reads it only after `initialize()` has succeeded, since a read before that
