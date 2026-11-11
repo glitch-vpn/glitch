@@ -56,8 +56,8 @@ class AboutTab extends ConsumerWidget {
   }
 }
 
-/// The versions as one F19 block. A version that is null reads «ver. —» and
-/// has nothing to copy.
+/// The versions as one F19 block of value rows. A version that is null reads
+/// «ver. —» and has nothing to copy.
 class AboutVersions extends StatelessWidget {
   const AboutVersions({required this.versions, super.key});
 
@@ -82,48 +82,25 @@ class _VersionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final metrics = tokens.metrics;
-    final about = context.t.settings.about;
     final known = version;
 
-    return SizedBox(
-      height: metrics.listRow,
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(
-          start: metrics.spacingSm,
-          // The copy button's own gap to the row's edge, equal above and beside.
-          end: (metrics.listRow - metrics.iconButton) / 2,
-        ),
-        child: Row(
-          spacing: metrics.spacingSm,
-          children: [
-            Expanded(
-              child: Text(
-                name,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: tokens.typography.rowTitle.copyWith(color: colors.fg),
-              ),
-            ),
-            Text(
-              about.version(version: known ?? '—'),
-              maxLines: 1,
-              softWrap: false,
-              style: tokens.typography.codeS.copyWith(
-                color: known == null ? colors.mutedFg : colors.strongMuted,
-              ),
-            ),
-            if (known != null)
-              GlitchButton.icon(
-                icon: tokens.icons.copy,
-                semanticLabel: context.t.accessibility.copy,
-                confirmsCopy: true,
-                onPressed: () => Clipboard.setData(ClipboardData(text: known)),
-              )
-            else
-              SizedBox(width: metrics.iconButton),
-          ],
+    // The core reports a Go module version, long and without spaces, so it is
+    // the row's second line and wraps rather than sharing the name's.
+    return GlitchSettingsValueRow(
+      label: name,
+      actions: [
+        if (known != null)
+          GlitchButton.icon(
+            icon: tokens.icons.copy,
+            semanticLabel: context.t.accessibility.copy,
+            confirmsCopy: true,
+            onPressed: () => Clipboard.setData(ClipboardData(text: known)),
+          ),
+      ],
+      child: Text(
+        context.t.settings.about.version(version: known ?? '—'),
+        style: tokens.typography.codeS.copyWith(
+          color: known == null ? colors.mutedFg : colors.strongMuted,
         ),
       ),
     );
