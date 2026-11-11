@@ -18,13 +18,18 @@ class GlitchQrCode extends StatelessWidget {
 
   final String data;
 
-  static bool _fits(String data) =>
-      QrValidator.validate(
-        data: data,
-        version: QrVersions.auto,
-        errorCorrectionLevel: QrErrorCorrectLevel.L,
-      ).status ==
-      QrValidationStatus.valid;
+  /// `QrValidator` answers valid for any length: the package builds the bit
+  /// buffer when the image is made, so the image is the only honest test.
+  static bool _fits(String data) {
+    try {
+      QrImage(
+        QrCode.fromData(data: data, errorCorrectLevel: QrErrorCorrectLevel.L),
+      );
+      return true;
+    } on InputTooLongException {
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
