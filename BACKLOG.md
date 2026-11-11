@@ -95,6 +95,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
 - [B-0362](backlog/B-0362-geo-rule-without-tag-falls-through.md) `vpn` `data` A block or proxy rule whose geo file was skipped or lacks the tag falls to the catch-all
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
 - [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
