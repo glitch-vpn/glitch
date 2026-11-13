@@ -8,6 +8,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
@@ -240,6 +241,7 @@ AppPreferences preferences({
   ServerSelection? updateServer,
   bool backgroundWifiOnly = false,
   ServerSelection? selection,
+  List<String> checkAddresses = defaultCheckAddresses,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -258,6 +260,7 @@ AppPreferences preferences({
   updateServer: updateServer,
   backgroundWifiOnly: backgroundWifiOnly,
   selection: selection,
+  checkAddresses: checkAddresses,
 );
 
 RoutingRule routingRule(
