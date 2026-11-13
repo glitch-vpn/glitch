@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -18,6 +17,7 @@ import '../../../data/vpn/diagnostics_report.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode;
 import '../../../data/vpn/routing_plan.dart';
 import 'diagnostics_restore.dart';
+import 'os_description.dart';
 
 part 'diagnostics_controller.g.dart';
 
@@ -171,6 +171,7 @@ class DiagnosticsController extends _$DiagnosticsController {
     } on Object {
       // A core that reports no versions leaves them out of the report.
     }
+    final os = await describeOperatingSystem();
     if (!ref.mounted) return;
 
     final report = DiagnosticsReport.of(
@@ -185,7 +186,7 @@ class DiagnosticsController extends _$DiagnosticsController {
           if (versions?.mihomo case final version?)
             VpnEngine.mihomo.name: version,
         },
-        os: '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+        os: os,
         engineMode: engineMode,
         routingMode: routingMode,
         providerName: providerName,

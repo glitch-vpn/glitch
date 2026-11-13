@@ -54,6 +54,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   `always_on_vpn_app` and `always_on_vpn_lockdown` secure settings are not an alternative: from Android 12
   they throw `SecurityException` for an app (measured on Android 13, MIUI). `MainActivity`'s channel
   `app.glitch.vpn/system_settings` opens `Settings.ACTION_VPN_SETTINGS` on the row's tap.
+  The same channel's `osRelease` answers `Build.VERSION.RELEASE`: a diagnostics report's `os` is `Android <release>`,
+  not `Platform.operatingSystemVersion`, which on Android is the kernel's string and names the firmware build
+  (`lib/features/diagnostics/application/os_description.dart`).
 - Launcher identities are the three aliases under `${applicationId}.launcher.*`, targeting the enabled
   `MainActivity`; the activity keeps the deep-link filter and has no launcher filter. The native
   `LauncherDisguise` channel (`app.glitch.vpn/launcher`) answers `getIdentity` and `setIdentity` with

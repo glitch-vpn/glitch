@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -18,7 +19,7 @@ import kotlin.concurrent.thread
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
- * settings, where the user turns the always-on VPN and its lockdown on. Writes a file the user picks
+ * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over.
  */
 class MainActivity : FlutterActivity() {
@@ -105,11 +106,13 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun handleSystemSettings(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method == "openVpnSettings") {
-            startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
-            result.success(null)
-        } else {
-            result.notImplemented()
+        when (call.method) {
+            "openVpnSettings" -> {
+                startActivity(Intent(Settings.ACTION_VPN_SETTINGS))
+                result.success(null)
+            }
+            "osRelease" -> result.success(Build.VERSION.RELEASE)
+            else -> result.notImplemented()
         }
     }
 
