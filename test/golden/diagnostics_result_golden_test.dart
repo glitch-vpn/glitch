@@ -66,14 +66,14 @@ final _cases = <_Case>[
   ),
 ];
 
-GlitchPanelContent _result(BuildContext context, _Case c) =>
+GlitchPanelContent _result(BuildContext context, _Case scenario) =>
     diagnosticsResultContent(
       context,
       mode: context.shellMode,
-      progress: c.run,
+      progress: scenario.run,
       footer: DiagnosticsResultActions(
-        report: sampleReport(c.run),
-        supportUrl: c.supportUrl,
+        report: sampleReport(scenario.run),
+        supportUrl: scenario.supportUrl,
         onHandedOver: () {},
       ),
     );
@@ -83,36 +83,39 @@ void main() {
 
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {
-      for (final c in _cases.where((c) => c.shells.contains(shell.key))) {
-        testWidgets('diagnostics result ${c.name} ${shell.key} ${variant.key}', (
-          tester,
-        ) async {
-          await pumpPanelHost(
-            tester,
-            mode: shell.value,
-            variant: variant.value,
-            overrides: [
-              reportFilesProvider.overrideWithValue(FakeReportFiles()),
-            ],
-          );
-          await showPanelOverHost(
-            tester,
-            builder: (panelContext) => _result(panelContext, c),
-          );
-          if (c.dialog) {
-            confirmDiscardReport(
-              tester.element(find.byType(DiagnosticsSummary)),
+      for (final scenario in _cases.where(
+        (scenario) => scenario.shells.contains(shell.key),
+      )) {
+        testWidgets(
+          'diagnostics result ${scenario.name} ${shell.key} ${variant.key}',
+          (tester) async {
+            await pumpPanelHost(
+              tester,
+              mode: shell.value,
+              variant: variant.value,
+              overrides: [
+                reportFilesProvider.overrideWithValue(FakeReportFiles()),
+              ],
             );
-            await tester.pumpAndSettle();
-          }
+            await showPanelOverHost(
+              tester,
+              builder: (panelContext) => _result(panelContext, scenario),
+            );
+            if (scenario.dialog) {
+              confirmDiscardReport(
+                tester.element(find.byType(DiagnosticsSummary)),
+              );
+              await tester.pumpAndSettle();
+            }
 
-          await expectLater(
-            find.byType(MaterialApp),
-            matchesGoldenFile(
-              'goldens/diagnostics_result_${c.name}_${shell.key}_${variant.key}.png',
-            ),
-          );
-        });
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                'goldens/diagnostics_result_${scenario.name}_${shell.key}_${variant.key}.png',
+              ),
+            );
+          },
+        );
       }
     }
   }

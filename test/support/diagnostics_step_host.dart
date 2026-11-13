@@ -4,14 +4,11 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/core/ui/glitch_step_bars.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
@@ -19,8 +16,8 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_panel.dart';
 import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_provider_step.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 
 import 'fixtures.dart';
 import 'panel_host.dart';
@@ -95,8 +92,8 @@ List<Override> diagnosticsOverrides({
 ];
 
 /// Opens the first step in the shell's container, the way the wizard's panel
-/// will hold it: the step bars over the body, «Run» as the footer. [onRun]
-/// hears the provider the user ran over.
+/// holds it, with «Run» as the footer. [onRun] hears the provider the user ran
+/// over.
 Future<void> pumpDiagnosticsStep(
   WidgetTester tester, {
   required FakeCheckSettings settings,
@@ -114,17 +111,9 @@ Future<void> pumpDiagnosticsStep(
   await showPanelOverHost(
     tester,
     builder:
-        (context) => GlitchPanelContent(
-          title: 'Diagnostics',
-          bodyKey: 'provider',
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.tokens.metrics.spacingSm,
-            children: [
-              const GlitchStepBars(step: 1, steps: 3, semanticLabel: 'Step 1'),
-              DiagnosticsProviderStep(now: diagnosticsNow),
-            ],
-          ),
+        (context) => diagnosticsProviderContent(
+          context,
+          now: diagnosticsNow,
           footer: DiagnosticsRunFooter(onRun: onRun),
         ),
   );

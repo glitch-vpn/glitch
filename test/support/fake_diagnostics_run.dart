@@ -4,8 +4,32 @@
 
 import 'dart:async';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch_vpn/data/net/check_client.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
+import 'package:glitch_vpn/features/diagnostics/application/diagnostics_restore.dart'
+    show diagnosticsStarterProvider;
+
+/// Starts each run as a [FakeDiagnosticsRun] holding [initial]'s state for the
+/// provider it was started over, and hands it to [onStarted].
+Override fakeDiagnosticsStarter({
+  required DiagnosticsProgress Function(ProviderWithServers provider) initial,
+  void Function(FakeDiagnosticsRun run)? onStarted,
+}) => diagnosticsStarterProvider.overrideWithValue(({
+  required vpn,
+  required client,
+  required provider,
+  required checkAddresses,
+  required preferences,
+  required restore,
+  required notification,
+}) {
+  final run = FakeDiagnosticsRun(client)..emit(initial(provider));
+  onStarted?.call(run);
+  return run;
+});
 
 /// A run a test drives by hand. Stopping it ends the stream with the last state
 /// marked stopped, as the real one does.

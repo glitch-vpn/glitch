@@ -54,19 +54,12 @@ void main() {
           ),
         ),
         diagnosticsRestoreProvider.overrideWithValue(() async => restores++),
-        diagnosticsStarterProvider.overrideWithValue(({
-          required vpn,
-          required client,
-          required provider,
-          required checkAddresses,
-          required preferences,
-          required restore,
-          required notification,
-        }) {
-          run = FakeDiagnosticsRun(client);
-          run.emit(sampleRun(count: provider.servers.length, checked: 0));
-          return run;
-        }),
+        fakeDiagnosticsStarter(
+          initial:
+              (provider) =>
+                  sampleRun(count: provider.servers.length, checked: 0),
+          onStarted: (started) => run = started,
+        ),
       ],
     );
     container.listen(preferencesProvider, (_, _) {});

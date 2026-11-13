@@ -11,29 +11,58 @@ import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
-/// A run of [count] servers: the first [checked] have a result, the ones named
-/// in [failures] failed with that kind, the rest still wait.
+/// A run of [count] servers: the first [checked] have a result, the one after
+/// is being checked when [checking], the ones named in [failures] failed with
+/// that kind, the rest still wait.
+///
+/// With [places], servers are named after those cities in turn, carry their
+/// country and timings, and each answer holds [checksPerServer] checks, of which
+/// [passedChecks] names how many a row passed (every one by default).
 DiagnosticsProgress sampleRun({
   int count = 30,
   int? checked,
+  bool checking = false,
   Map<int, DiagnosticFailureKind> failures = const {},
+  List<(String city, String countryCode)> places = const [],
+  int checksPerServer = 0,
+  Map<int, int> passedChecks = const {},
   bool stopped = false,
 }) => DiagnosticsProgress(
   stopped: stopped,
   servers: [
     for (var index = 0; index < count; index++)
-      _server(index, index < (checked ?? count), failures[index]),
+      _server(
+        index,
+        done: index < (checked ?? count),
+        checking: checking && index == (checked ?? count),
+        failure: failures[index],
+        place: places.isEmpty ? null : places[index % places.length],
+        placeRound: index ~/ (places.isEmpty ? 1 : places.length),
+        checksPerServer: checksPerServer,
+        passedChecks: passedChecks[index] ?? checksPerServer,
+      ),
   ],
 );
 
-ServerCheck _server(int index, bool done, DiagnosticFailureKind? failure) {
+ServerCheck _server(
+  int index, {
+  required bool done,
+  required bool checking,
+  required DiagnosticFailureKind? failure,
+  required (String, String)? place,
+  required int placeRound,
+  required int checksPerServer,
+  required int passedChecks,
+}) {
   final server = DiagnosticsServer(
     id: index,
-    name: 'Server $index',
+    name: place == null ? 'Server $index' : '${place.$1} ${placeRound + 1}',
     protocol: 'vless',
     host: 'node$index.vpn-example.net',
     port: 443,
+    countryCode: place?.$2,
   );
+  if (checking) return ServerChecking(server: server);
   if (!done) return ServerWaiting(server: server);
   if (failure != null) {
     return ServerFailed(
@@ -42,11 +71,21 @@ ServerCheck _server(int index, bool done, DiagnosticFailureKind? failure) {
       log: const [],
     );
   }
+  final ping = 48 + (index * 53) % 420;
   return ServerAnswered(
     server: server,
     engine: VpnEngine.xray,
-    connectMilliseconds: 400,
-    checks: const [],
+    pingMilliseconds: place == null ? null : ping,
+    connectMilliseconds:
+        place == null ? 400 : ping * 2 + 140 + (index * 31) % 90,
+    checks: [
+      for (var check = 0; check < checksPerServer; check++)
+        CheckResult(
+          address: 'https://example.com/$check',
+          status: check < passedChecks ? 204 : 503,
+          milliseconds: 80,
+        ),
+    ],
     log: const [],
   );
 }

@@ -11,7 +11,6 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
-import 'package:glitch_vpn/features/diagnostics/application/diagnostics_restore.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -57,19 +56,12 @@ void main() {
               (ref) async => const CoreVersions(core: '1.8.0'),
             ),
             reportFilesProvider.overrideWithValue(files),
-            diagnosticsStarterProvider.overrideWithValue(({
-              required vpn,
-              required client,
-              required provider,
-              required checkAddresses,
-              required preferences,
-              required restore,
-              required notification,
-            }) {
-              run = FakeDiagnosticsRun(client);
-              run.emit(sampleRun(count: provider.servers.length, checked: 0));
-              return run;
-            }),
+            fakeDiagnosticsStarter(
+              initial:
+                  (provider) =>
+                      sampleRun(count: provider.servers.length, checked: 0),
+              onStarted: (started) => run = started,
+            ),
           ],
         );
         host = pumped.context;
@@ -77,7 +69,7 @@ void main() {
         await pumpFrames(tester);
       }
 
-      Future<void> runAndStop(WidgetTester tester) async {
+      Future<void> startRun(WidgetTester tester) async {
         await tester.tap(
           find.widgetWithText(GlitchButton, _labels.diagnostics.run),
         );
@@ -97,7 +89,7 @@ void main() {
         tester,
       ) async {
         await open(tester);
-        await runAndStop(tester);
+        await startRun(tester);
         expect(
           find.widgetWithText(GlitchButton, _labels.diagnostics.stop),
           findsOneWidget,
@@ -116,7 +108,7 @@ void main() {
 
       testWidgets('the Stop button ends the run the same way', (tester) async {
         await open(tester);
-        await runAndStop(tester);
+        await startRun(tester);
 
         await tester.tap(
           find.widgetWithText(GlitchButton, _labels.diagnostics.stop),
@@ -134,7 +126,7 @@ void main() {
       testWidgets('a pop on an unsaved result asks; Cancel stays, Discard '
           'closes', (tester) async {
         await open(tester);
-        await runAndStop(tester);
+        await startRun(tester);
         await pop(tester);
         await pumpFrames(tester);
 
@@ -158,7 +150,7 @@ void main() {
         tester,
       ) async {
         await open(tester);
-        await runAndStop(tester);
+        await startRun(tester);
         await pop(tester);
         await pumpFrames(tester);
 
