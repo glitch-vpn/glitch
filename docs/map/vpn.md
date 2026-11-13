@@ -574,7 +574,10 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   under test or not at all, so no check address sees the user's own address.
 - The core holds one session, so the run takes it: a connection that was up drops for the run and
   comes back on the server that was selected once the run ends or is stopped. Stop, ×, Esc, a swipe
-  or back end it at once and keep what it collected for the report.
+  or back end it at once and keep what it collected for the report. The notification's Disconnect and a
+  revoke reach the plugin as one `onDisconnectPressed` (`VpnService.onDisconnectRequested`, from the handler
+  `initialize` registers; the run's own `disconnect` never does): the user turned the VPN off, so the run
+  ends as stopped and their session is not restored.
 - The report is one JSON file:
   - the app's, the core's and the engine's versions, the OS, the routing mode, the provider's name;
   - for each server its name, protocol and host, the ping, the connect result (the time, or the

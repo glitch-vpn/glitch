@@ -100,6 +100,7 @@ final class _Run implements DiagnosticsRun {
   final _listeners = <MultiStreamController<DiagnosticsProgress>>[];
   DiagnosticsProgress? _latest;
   bool _closed = false;
+  bool _userTurnedVpnOff = false;
   ServerRelay? _relay;
 
   @override
@@ -171,6 +172,14 @@ final class _Run implements DiagnosticsRun {
     };
     final previousLevel = vpn.logLevel;
 
+    // Our own disconnects never come through here, so a request is the user
+    // turning the VPN off (the notification's Disconnect, or a revoke): the run
+    // ends, and the session it took is not given back.
+    final disconnectRequests = vpn.onDisconnectRequested.listen((_) {
+      _userTurnedVpnOff = true;
+      if (!_stopSignal.isCompleted) _stopSignal.complete();
+    });
+
     try {
       await vpn.setLogLevel(LogLevelChoice.debug);
       if (userSessionWasUp) await vpn.disconnect();
@@ -190,11 +199,12 @@ final class _Run implements DiagnosticsRun {
       // Nothing escapes a run: what finished is kept, and the clean-up below
       // still runs.
     } finally {
+      unawaited(disconnectRequests.cancel());
       client.close();
       await _closeRelay();
       await _guarded(vpn.disconnect);
       await _guarded(() => vpn.setLogLevel(previousLevel));
-      if (userSessionWasUp) await _guarded(restore);
+      if (userSessionWasUp && !_userTurnedVpnOff) await _guarded(restore);
       _emit(servers, last: true);
       _closed = true;
       for (final listener in _listeners.toList()) {

@@ -495,6 +495,30 @@ void main() {
     });
   });
 
+  for (final phase in ['connecting', 'checking']) {
+    test('the user turning the VPN off while $phase ends the run for good', () {
+      fakeAsync((async) {
+        final h = _Harness();
+        h.vpn.emit(VpnStatus.connected);
+        async.flushMicrotasks();
+        if (phase == 'checking') h.client.holding = Completer<void>();
+        h.start();
+        _settle(async);
+        if (phase == 'checking') _connectAll(async, h);
+
+        h.vpn.emitDisconnectRequested();
+        h.vpn.emit(VpnStatus.disconnected);
+        _settle(async);
+
+        expect(h.latest.stopped, isTrue);
+        expect(h.streamClosed, isTrue);
+        expect(h.vpn.diagnosticsConnects, hasLength(1));
+        expect(h.restores, 0);
+        expect(h.vpn.openRelays, isEmpty);
+      });
+    });
+  }
+
   test('a late listener gets the latest state, then the end', () {
     fakeAsync((async) {
       final h = _Harness(servers: 1)..start();

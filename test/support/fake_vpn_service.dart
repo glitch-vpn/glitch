@@ -153,6 +153,14 @@ class FakeVpnService extends VpnService {
   /// Whether a diagnostics session came up and no disconnect followed.
   bool diagnosticsSessionUp = false;
 
+  final _disconnectRequests = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get onDisconnectRequested => _disconnectRequests.stream;
+
+  /// The notification's Disconnect, or the system revoking the tunnel.
+  void emitDisconnectRequested() => _disconnectRequests.add(null);
+
   /// What each diagnostics session was asked for, in order.
   final diagnosticsConnects = <DiagnosticsConnect>[];
 

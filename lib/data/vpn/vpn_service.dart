@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
@@ -238,6 +240,15 @@ class VpnService {
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
+  final _disconnectRequests = StreamController<void>.broadcast();
+
+  /// The user's Disconnect in the tunnel notification, or the system revoking
+  /// the tunnel: the plugin reports both as one request. A disconnect this
+  /// class makes itself ([disconnect]) is never one, so a reader can tell the
+  /// user turning the VPN off from its own teardown. Listened to after
+  /// [initialize].
+  Stream<void> get onDisconnectRequested => _disconnectRequests.stream;
+
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
   /// Every start the core refused after accepting it, as the plugin reports it:
@@ -411,6 +422,10 @@ class VpnService {
       return const Err(CoreUnavailable());
     }
     _unavailable = false;
+    GlitchVpnCore.registerDisconnectPressedHandler(() async {
+      _disconnectRequests.add(null);
+      await _core.disconnect();
+    });
     if (!_initialized) await _silenceCore();
     _initialized = true;
     return const Ok(null);
