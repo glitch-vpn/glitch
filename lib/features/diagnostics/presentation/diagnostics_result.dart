@@ -120,10 +120,7 @@ class DiagnosticsResultActions extends ConsumerWidget {
           .save(report.fileName, report.bytes);
       if (handedOver) onHandedOver();
     } on PlatformException {
-      toasts?.show(
-        type: GlitchToastType.error,
-        message: failureText,
-      );
+      toasts?.show(type: GlitchToastType.error, message: failureText);
     }
   }
 
