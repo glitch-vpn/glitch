@@ -543,6 +543,9 @@ refresh added afterwards is not in the tunnel.
 - Schema 31 drops `rule_groups.pending_profile` and `profile_sha256`: a group holding a profile parked by v25 to v30 gets it
   written first, exactly as parked (the text is read in `app_database.dart`, not through `RuleGroupContent`), the rules of a
   per-app list only when the parked text has `appRules`.
+- Schema 32 adds `app_settings.check_addresses`, a JSON list of the addresses a diagnostics run requests through
+  each server (`lib/data/net/check_addresses.dart`). Null is the six defaults and `[]` is no checks; an address that
+  fails `isValidCheckAddress` (fetchable, ASCII, public host, no credentials) is refused on write and dropped on read.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

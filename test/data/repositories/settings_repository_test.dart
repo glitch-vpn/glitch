@@ -8,6 +8,7 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
@@ -69,6 +70,52 @@ void main() {
     await repository.setBackgroundWifiOnly(true);
 
     expect((await repository.read()).backgroundWifiOnly, isTrue);
+  });
+
+  group('the check addresses', () {
+    test('are the defaults until chosen', () async {
+      expect((await repository.read()).checkAddresses, defaultCheckAddresses);
+    });
+
+    test('are stored in the order given', () async {
+      await repository.setCheckAddresses([
+        'https://b.example.com/',
+        'https://a.example.com/',
+      ]);
+
+      expect((await repository.read()).checkAddresses, [
+        'https://b.example.com/',
+        'https://a.example.com/',
+      ]);
+    });
+
+    test('can be an empty list', () async {
+      await repository.setCheckAddresses([]);
+
+      expect((await repository.read()).checkAddresses, isEmpty);
+    });
+
+    test('null returns them to the defaults', () async {
+      await repository.setCheckAddresses(['https://a.example.com/']);
+      await repository.setCheckAddresses(null);
+
+      expect((await repository.read()).checkAddresses, defaultCheckAddresses);
+    });
+
+    test(
+      'an address the user could not type is refused and nothing changes',
+      () async {
+        await repository.setCheckAddresses(['https://a.example.com/']);
+
+        expect(
+          () => repository.setCheckAddresses(['http://192.168.1.1/']),
+          throwsArgumentError,
+        );
+        expect((await repository.read()).checkAddresses, [
+          'https://a.example.com/',
+        ]);
+      },
+    );
   });
 
   test('switching to light keeps the chosen palette', () async {

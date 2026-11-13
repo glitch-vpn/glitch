@@ -238,6 +238,11 @@ class AppSettings extends Table {
         onDelete: KeyAction.setNull,
       )();
 
+  /// A JSON list of the addresses a diagnostics run requests through each server
+  /// under test (`check_addresses.dart`); null is the defaults, and an empty list
+  /// is no checks.
+  TextColumn get checkAddresses => text().nullable()();
+
   /// Whether a download nobody asked for waits for a network with no limit.
   BoolColumn get backgroundWifiOnly =>
       boolean().withDefault(const Constant(false))();

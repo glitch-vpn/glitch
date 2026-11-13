@@ -11,6 +11,7 @@ import '../../core/result.dart';
 import '../../core/theme/theme_variant.dart';
 import '../db/app_database.dart';
 import '../db/tables.dart';
+import '../net/check_addresses.dart';
 import '../vpn/engine_support.dart';
 import 'repository_failure.dart';
 import 'server_selection.dart';
@@ -38,6 +39,7 @@ class AppPreferences {
     this.tlsFingerprint,
     this.updateProxy,
     this.updateServer,
+    this.checkAddresses = defaultCheckAddresses,
   });
 
   final AppThemeMode themeMode;
@@ -69,6 +71,10 @@ class AppPreferences {
   /// choice. The writers that take the server away move the choice in the same
   /// transaction, so a reader never sees `server` without it.
   final ServerSelection? updateServer;
+
+  /// What a diagnostics run requests through each server under test; empty when
+  /// the user removed every address.
+  final List<String> checkAddresses;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -209,6 +215,18 @@ class SettingsRepository {
     }),
   );
 
+  /// Null returns the list to the defaults. Throws [ArgumentError] for an
+  /// address `isValidCheckAddress` refuses: the editor checks before it writes.
+  Future<Result<void, RepositoryFailure>> setCheckAddresses(
+    List<String>? addresses,
+  ) => _write(
+    AppSettingsCompanion(
+      checkAddresses: Value(
+        addresses == null ? null : encodeCheckAddresses(addresses),
+      ),
+    ),
+  );
+
   Future<Result<void, RepositoryFailure>> setBackgroundWifiOnly(bool on) =>
       _write(AppSettingsCompanion(backgroundWifiOnly: Value(on)));
 
@@ -317,6 +335,7 @@ class SettingsRepository {
               ? updateSelectionOf(row)
               : null,
       backgroundWifiOnly: row.backgroundWifiOnly,
+      checkAddresses: decodeCheckAddresses(row.checkAddresses),
     );
   }
 

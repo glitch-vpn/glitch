@@ -1827,6 +1827,17 @@ class $AppSettingsTable extends AppSettings
       'REFERENCES providers (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _checkAddressesMeta = const VerificationMeta(
+    'checkAddresses',
+  );
+  @override
+  late final GeneratedColumn<String> checkAddresses = GeneratedColumn<String>(
+    'check_addresses',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _backgroundWifiOnlyMeta =
       const VerificationMeta('backgroundWifiOnly');
   @override
@@ -1884,6 +1895,7 @@ class $AppSettingsTable extends AppSettings
     updateBalancerProviderId,
     updateAllProviders,
     updateServerProviderId,
+    checkAddresses,
     backgroundWifiOnly,
     desktopAdvanced,
   ];
@@ -2058,6 +2070,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('check_addresses')) {
+      context.handle(
+        _checkAddressesMeta,
+        checkAddresses.isAcceptableOrUnknown(
+          data['check_addresses']!,
+          _checkAddressesMeta,
+        ),
+      );
+    }
     if (data.containsKey('background_wifi_only')) {
       context.handle(
         _backgroundWifiOnlyMeta,
@@ -2209,6 +2230,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.int,
         data['${effectivePrefix}update_server_provider_id'],
       ),
+      checkAddresses: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}check_addresses'],
+      ),
       backgroundWifiOnly:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2310,6 +2335,11 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// provider.
   final int? updateServerProviderId;
 
+  /// A JSON list of the addresses a diagnostics run requests through each server
+  /// under test (`check_addresses.dart`); null is the defaults, and an empty list
+  /// is no checks.
+  final String? checkAddresses;
+
   /// Whether a download nobody asked for waits for a network with no limit.
   final bool backgroundWifiOnly;
 
@@ -2343,6 +2373,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.updateBalancerProviderId,
     required this.updateAllProviders,
     this.updateServerProviderId,
+    this.checkAddresses,
     required this.backgroundWifiOnly,
     required this.desktopAdvanced,
   });
@@ -2429,6 +2460,9 @@ class Settings extends DataClass implements Insertable<Settings> {
     if (!nullToAbsent || updateServerProviderId != null) {
       map['update_server_provider_id'] = Variable<int>(updateServerProviderId);
     }
+    if (!nullToAbsent || checkAddresses != null) {
+      map['check_addresses'] = Variable<String>(checkAddresses);
+    }
     map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly);
     map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
     return map;
@@ -2495,6 +2529,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           updateServerProviderId == null && nullToAbsent
               ? const Value.absent()
               : Value(updateServerProviderId),
+      checkAddresses:
+          checkAddresses == null && nullToAbsent
+              ? const Value.absent()
+              : Value(checkAddresses),
       backgroundWifiOnly: Value(backgroundWifiOnly),
       desktopAdvanced: Value(desktopAdvanced),
     );
@@ -2558,6 +2596,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       updateServerProviderId: serializer.fromJson<int?>(
         json['updateServerProviderId'],
       ),
+      checkAddresses: serializer.fromJson<String?>(json['checkAddresses']),
       backgroundWifiOnly: serializer.fromJson<bool>(json['backgroundWifiOnly']),
       desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
     );
@@ -2610,6 +2649,7 @@ class Settings extends DataClass implements Insertable<Settings> {
       ),
       'updateAllProviders': serializer.toJson<bool>(updateAllProviders),
       'updateServerProviderId': serializer.toJson<int?>(updateServerProviderId),
+      'checkAddresses': serializer.toJson<String?>(checkAddresses),
       'backgroundWifiOnly': serializer.toJson<bool>(backgroundWifiOnly),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
     };
@@ -2642,6 +2682,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<int?> updateBalancerProviderId = const Value.absent(),
     bool? updateAllProviders,
     Value<int?> updateServerProviderId = const Value.absent(),
+    Value<String?> checkAddresses = const Value.absent(),
     bool? backgroundWifiOnly,
     bool? desktopAdvanced,
   }) => Settings(
@@ -2694,6 +2735,8 @@ class Settings extends DataClass implements Insertable<Settings> {
         updateServerProviderId.present
             ? updateServerProviderId.value
             : this.updateServerProviderId,
+    checkAddresses:
+        checkAddresses.present ? checkAddresses.value : this.checkAddresses,
     backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
     desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
   );
@@ -2771,6 +2814,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.updateServerProviderId.present
               ? data.updateServerProviderId.value
               : this.updateServerProviderId,
+      checkAddresses:
+          data.checkAddresses.present
+              ? data.checkAddresses.value
+              : this.checkAddresses,
       backgroundWifiOnly:
           data.backgroundWifiOnly.present
               ? data.backgroundWifiOnly.value
@@ -2811,6 +2858,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('updateBalancerProviderId: $updateBalancerProviderId, ')
           ..write('updateAllProviders: $updateAllProviders, ')
           ..write('updateServerProviderId: $updateServerProviderId, ')
+          ..write('checkAddresses: $checkAddresses, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
@@ -2845,6 +2893,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     updateBalancerProviderId,
     updateAllProviders,
     updateServerProviderId,
+    checkAddresses,
     backgroundWifiOnly,
     desktopAdvanced,
   ]);
@@ -2878,6 +2927,7 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.updateBalancerProviderId == this.updateBalancerProviderId &&
           other.updateAllProviders == this.updateAllProviders &&
           other.updateServerProviderId == this.updateServerProviderId &&
+          other.checkAddresses == this.checkAddresses &&
           other.backgroundWifiOnly == this.backgroundWifiOnly &&
           other.desktopAdvanced == this.desktopAdvanced);
 }
@@ -2909,6 +2959,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<int?> updateBalancerProviderId;
   final Value<bool> updateAllProviders;
   final Value<int?> updateServerProviderId;
+  final Value<String?> checkAddresses;
   final Value<bool> backgroundWifiOnly;
   final Value<bool> desktopAdvanced;
   const AppSettingsCompanion({
@@ -2938,6 +2989,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.updateBalancerProviderId = const Value.absent(),
     this.updateAllProviders = const Value.absent(),
     this.updateServerProviderId = const Value.absent(),
+    this.checkAddresses = const Value.absent(),
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
@@ -2968,6 +3020,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.updateBalancerProviderId = const Value.absent(),
     this.updateAllProviders = const Value.absent(),
     this.updateServerProviderId = const Value.absent(),
+    this.checkAddresses = const Value.absent(),
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
   });
@@ -2998,6 +3051,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<int>? updateBalancerProviderId,
     Expression<bool>? updateAllProviders,
     Expression<int>? updateServerProviderId,
+    Expression<String>? checkAddresses,
     Expression<bool>? backgroundWifiOnly,
     Expression<bool>? desktopAdvanced,
   }) {
@@ -3036,6 +3090,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'update_all_providers': updateAllProviders,
       if (updateServerProviderId != null)
         'update_server_provider_id': updateServerProviderId,
+      if (checkAddresses != null) 'check_addresses': checkAddresses,
       if (backgroundWifiOnly != null)
         'background_wifi_only': backgroundWifiOnly,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
@@ -3069,6 +3124,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<int?>? updateBalancerProviderId,
     Value<bool>? updateAllProviders,
     Value<int?>? updateServerProviderId,
+    Value<String?>? checkAddresses,
     Value<bool>? backgroundWifiOnly,
     Value<bool>? desktopAdvanced,
   }) {
@@ -3103,6 +3159,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       updateAllProviders: updateAllProviders ?? this.updateAllProviders,
       updateServerProviderId:
           updateServerProviderId ?? this.updateServerProviderId,
+      checkAddresses: checkAddresses ?? this.checkAddresses,
       backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
     );
@@ -3211,6 +3268,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         updateServerProviderId.value,
       );
     }
+    if (checkAddresses.present) {
+      map['check_addresses'] = Variable<String>(checkAddresses.value);
+    }
     if (backgroundWifiOnly.present) {
       map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly.value);
     }
@@ -3249,6 +3309,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('updateBalancerProviderId: $updateBalancerProviderId, ')
           ..write('updateAllProviders: $updateAllProviders, ')
           ..write('updateServerProviderId: $updateServerProviderId, ')
+          ..write('checkAddresses: $checkAddresses, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced')
           ..write(')'))
@@ -9944,6 +10005,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int?> updateBalancerProviderId,
       Value<bool> updateAllProviders,
       Value<int?> updateServerProviderId,
+      Value<String?> checkAddresses,
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
     });
@@ -9975,6 +10037,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int?> updateBalancerProviderId,
       Value<bool> updateAllProviders,
       Value<int?> updateServerProviderId,
+      Value<String?> checkAddresses,
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
     });
@@ -10196,6 +10259,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get updateAllProviders => $composableBuilder(
     column: $table.updateAllProviders,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get checkAddresses => $composableBuilder(
+    column: $table.checkAddresses,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10439,6 +10507,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get checkAddresses => $composableBuilder(
+    column: $table.checkAddresses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get backgroundWifiOnly => $composableBuilder(
     column: $table.backgroundWifiOnly,
     builder: (column) => ColumnOrderings(column),
@@ -10671,6 +10744,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get checkAddresses => $composableBuilder(
+    column: $table.checkAddresses,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get backgroundWifiOnly => $composableBuilder(
     column: $table.backgroundWifiOnly,
     builder: (column) => column,
@@ -10858,6 +10936,7 @@ class $$AppSettingsTableTableManager
                 Value<int?> updateBalancerProviderId = const Value.absent(),
                 Value<bool> updateAllProviders = const Value.absent(),
                 Value<int?> updateServerProviderId = const Value.absent(),
+                Value<String?> checkAddresses = const Value.absent(),
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion(
@@ -10887,6 +10966,7 @@ class $$AppSettingsTableTableManager
                 updateBalancerProviderId: updateBalancerProviderId,
                 updateAllProviders: updateAllProviders,
                 updateServerProviderId: updateServerProviderId,
+                checkAddresses: checkAddresses,
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
               ),
@@ -10918,6 +10998,7 @@ class $$AppSettingsTableTableManager
                 Value<int?> updateBalancerProviderId = const Value.absent(),
                 Value<bool> updateAllProviders = const Value.absent(),
                 Value<int?> updateServerProviderId = const Value.absent(),
+                Value<String?> checkAddresses = const Value.absent(),
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
               }) => AppSettingsCompanion.insert(
@@ -10947,6 +11028,7 @@ class $$AppSettingsTableTableManager
                 updateBalancerProviderId: updateBalancerProviderId,
                 updateAllProviders: updateAllProviders,
                 updateServerProviderId: updateServerProviderId,
+                checkAddresses: checkAddresses,
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
               ),
