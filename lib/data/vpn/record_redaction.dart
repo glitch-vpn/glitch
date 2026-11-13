@@ -232,8 +232,8 @@ class RecordRedactor {
   SharedLogLine reportLog(VpnLog line, {required Set<String> keepHosts}) {
     final keep = {for (final host in keepHosts) host.trim().toLowerCase()};
     RedactedText mask(String raw) => RedactedText._(
-      text(raw).value.replaceAllMapped(_hostName, (m) {
-        final host = m[0]!;
+      text(raw).value.replaceAllMapped(_hostName, (match) {
+        final host = match[0]!;
         final extension = host.substring(host.lastIndexOf('.') + 1);
         if (_fileExtensions.contains(extension.toLowerCase())) return host;
         return keep.contains(host.toLowerCase()) ? host : _hostMark;

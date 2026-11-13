@@ -289,6 +289,16 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
     ref.watch(configRepositoryProvider).watchProviders();
 
+/// The providers that have a server, which is what a diagnostics run can be
+/// pointed at. Null while the stored groups load or when they failed to read.
+@riverpod
+List<ProviderWithServers>? providersWithServers(Ref ref) =>
+    ref
+        .watch(configGroupsProvider)
+        .value
+        ?.where((group) => group.servers.isNotEmpty)
+        .toList();
+
 /// The subscription state keyed by provider, so a card can look up its own
 /// without the address that authorises the fetch: the projection carries none.
 @riverpod

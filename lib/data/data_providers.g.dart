@@ -1435,6 +1435,62 @@ final class ConfigGroupsProvider
 
 String _$configGroupsHash() => r'd13a58d53db798be501bb3985e0b365348cbcb95';
 
+/// The providers that have a server, which is what a diagnostics run can be
+/// pointed at. Null while the stored groups load or when they failed to read.
+
+@ProviderFor(providersWithServers)
+final providersWithServersProvider = ProvidersWithServersProvider._();
+
+/// The providers that have a server, which is what a diagnostics run can be
+/// pointed at. Null while the stored groups load or when they failed to read.
+
+final class ProvidersWithServersProvider
+    extends
+        $FunctionalProvider<
+          List<ProviderWithServers>?,
+          List<ProviderWithServers>?,
+          List<ProviderWithServers>?
+        >
+    with $Provider<List<ProviderWithServers>?> {
+  /// The providers that have a server, which is what a diagnostics run can be
+  /// pointed at. Null while the stored groups load or when they failed to read.
+  ProvidersWithServersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'providersWithServersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$providersWithServersHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<ProviderWithServers>?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<ProviderWithServers>? create(Ref ref) {
+    return providersWithServers(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<ProviderWithServers>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<ProviderWithServers>?>(value),
+    );
+  }
+}
+
+String _$providersWithServersHash() =>
+    r'5297c7cf0244edf6fb3b636865ab3b1126078333';
+
 /// The subscription state keyed by provider, so a card can look up its own
 /// without the address that authorises the fetch: the projection carries none.
 

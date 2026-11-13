@@ -9,6 +9,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart';
 import '../vpn/diagnostics.dart';
 import '../vpn/server_relay.dart';
+import 'check_addresses.dart' show isValidCheckAddress;
 import 'routed_http_client.dart';
 import 'socks5_connector.dart';
 import 'update_route.dart';
@@ -52,22 +53,22 @@ class CheckClient {
     required ServerRelay through,
   }) async {
     final url = Uri.tryParse(address.trim());
-    if (url == null ||
-        !(url.scheme == 'http' || url.scheme == 'https') ||
-        url.host.isEmpty ||
-        url.userInfo.isNotEmpty ||
-        !isAsciiHost(url.host)) {
-      return _failed(address, FailureCode.address);
-    }
-    if (isLocalHost(url.host)) {
-      return _failed(address, FailureCode.localAddress);
+    if (url == null || !isValidCheckAddress(address)) {
+      final local =
+          url != null && isFetchableUrl(address) && isLocalHost(url.host);
+      return _failed(
+        address,
+        local
+            ? DiagnosticFailureCode.localAddress
+            : DiagnosticFailureCode.address,
+      );
     }
 
     final proxy = switch (ProxyAddress.parse(through.address)) {
       Ok(:final value) => value,
       Err() => null,
     };
-    if (proxy == null) return _failed(address, FailureCode.relay);
+    if (proxy == null) return _failed(address, DiagnosticFailureCode.relay);
 
     final stopwatch = Stopwatch()..start();
     try {
@@ -152,7 +153,7 @@ class CheckClient {
     ),
     SocketException() => const DiagnosticFailure(
       kind: DiagnosticFailureKind.refused,
-      code: FailureCode.relay,
+      code: DiagnosticFailureCode.relay,
     ),
     _ => DiagnosticFailure(
       kind: DiagnosticFailureKind.other,
@@ -181,11 +182,4 @@ class CheckClient {
     ),
     _ => DiagnosticFailure(kind: DiagnosticFailureKind.other, code: reason),
   };
-}
-
-/// The codes a check's own refusals carry.
-abstract final class FailureCode {
-  static const address = 'address';
-  static const localAddress = 'local_address';
-  static const relay = 'relay';
 }

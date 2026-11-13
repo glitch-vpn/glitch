@@ -87,10 +87,10 @@ class _Harness {
 void _settle(FakeAsync async) => async.elapse(const Duration(milliseconds: 1));
 
 /// Connects every server the run asks for, as the core would.
-void _connectAll(FakeAsync async, _Harness h, {int times = 1}) {
+void _connectAll(FakeAsync async, _Harness harness, {int times = 1}) {
   for (var i = 0; i < times; i++) {
     _settle(async);
-    h.vpn.emit(VpnStatus.connected);
+    harness.vpn.emit(VpnStatus.connected);
     _settle(async);
   }
 }
@@ -98,13 +98,13 @@ void _connectAll(FakeAsync async, _Harness h, {int times = 1}) {
 void main() {
   test('an empty server list ends at once', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 0)..start();
+      final harness = _Harness(servers: 0)..start();
       _settle(async);
-      expect(h.latest.servers, isEmpty);
-      expect(h.latest.ended, isTrue);
-      expect(h.streamClosed, isTrue);
-      expect(h.restores, 0);
-      expect(h.vpn.diagnosticsConnects, isEmpty);
+      expect(harness.latest.servers, isEmpty);
+      expect(harness.latest.ended, isTrue);
+      expect(harness.streamClosed, isTrue);
+      expect(harness.restores, 0);
+      expect(harness.vpn.diagnosticsConnects, isEmpty);
     });
   });
 
@@ -125,62 +125,65 @@ void main() {
 
   test('servers are checked in order, each answered after its checks', () {
     fakeAsync((async) {
-      final h = _Harness()..start();
+      final harness = _Harness()..start();
       _settle(async);
-      expect(h.states.first.servers.every((s) => s is ServerWaiting), isTrue);
-      expect(h.latest.servers[0], isA<ServerChecking>());
-      expect(h.latest.servers[1], isA<ServerWaiting>());
+      expect(
+        harness.states.first.servers.every((s) => s is ServerWaiting),
+        isTrue,
+      );
+      expect(harness.latest.servers[0], isA<ServerChecking>());
+      expect(harness.latest.servers[1], isA<ServerWaiting>());
 
-      h.vpn.emit(VpnStatus.connected);
+      harness.vpn.emit(VpnStatus.connected);
       _settle(async);
-      expect(h.latest.servers[0], isA<ServerAnswered>());
-      expect(h.latest.servers[1], isA<ServerChecking>());
+      expect(harness.latest.servers[0], isA<ServerAnswered>());
+      expect(harness.latest.servers[1], isA<ServerChecking>());
 
-      h.vpn.emit(VpnStatus.connected);
+      harness.vpn.emit(VpnStatus.connected);
       _settle(async);
-      expect(h.latest.servers.every((s) => s is ServerAnswered), isTrue);
-      expect(h.latest.stopped, isFalse);
-      expect(h.streamClosed, isTrue);
+      expect(harness.latest.servers.every((s) => s is ServerAnswered), isTrue);
+      expect(harness.latest.stopped, isFalse);
+      expect(harness.streamClosed, isTrue);
 
-      expect(h.vpn.diagnosticsConnects.map((c) => c.server.rawLink), [
-        h.linkOf(1),
-        h.linkOf(2),
+      expect(harness.vpn.diagnosticsConnects.map((c) => c.server.rawLink), [
+        harness.linkOf(1),
+        harness.linkOf(2),
       ]);
-      expect(h.vpn.diagnosticsConnects.first.probeUrl, _addresses.first);
-      expect(h.vpn.diagnosticsConnects.first.fingerprint, 'chrome');
-      expect(h.client.requested, [..._addresses, ..._addresses]);
-      final first = h.latest.servers[0] as ServerAnswered;
+      expect(harness.vpn.diagnosticsConnects.first.probeUrl, _addresses.first);
+      expect(harness.vpn.diagnosticsConnects.first.fingerprint, 'chrome');
+      expect(harness.client.requested, [..._addresses, ..._addresses]);
+      final first = harness.latest.servers[0] as ServerAnswered;
       expect(first.server.name, 's1');
       expect(first.checks.map((c) => c.address), _addresses);
       expect(first.checks.every((c) => c.passed), isTrue);
-      expect(h.vpn.pingedLinks, [
-        [h.linkOf(1)],
-        [h.linkOf(2)],
+      expect(harness.vpn.pingedLinks, [
+        [harness.linkOf(1)],
+        [harness.linkOf(2)],
       ]);
-      expect(h.vpn.pingedProbeUrls, [_addresses.first, _addresses.first]);
+      expect(harness.vpn.pingedProbeUrls, [_addresses.first, _addresses.first]);
     });
   });
 
   test('a failed ping is recorded and the server is still connected', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1);
-      h.vpn.pingDelays = {};
-      h.start();
-      _connectAll(async, h);
-      final answered = h.latest.servers.single as ServerAnswered;
+      final harness = _Harness(servers: 1);
+      harness.vpn.pingDelays = {};
+      harness.start();
+      _connectAll(async, harness);
+      final answered = harness.latest.servers.single as ServerAnswered;
       expect(answered.pingMilliseconds, isNull);
       expect(answered.pingFailure, isNotNull);
-      expect(h.vpn.diagnosticsConnects, hasLength(1));
+      expect(harness.vpn.diagnosticsConnects, hasLength(1));
     });
   });
 
   test('a ping that answers gives its delay', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1);
-      h.vpn.pingDelays = {'vless://uuid@s1.example.com:443#s1': 42};
-      h.start();
-      _connectAll(async, h);
-      final answered = h.latest.servers.single as ServerAnswered;
+      final harness = _Harness(servers: 1);
+      harness.vpn.pingDelays = {'vless://uuid@s1.example.com:443#s1': 42};
+      harness.start();
+      _connectAll(async, harness);
+      final answered = harness.latest.servers.single as ServerAnswered;
       expect(answered.pingMilliseconds, 42);
       expect(answered.pingFailure, isNull);
     });
@@ -188,32 +191,33 @@ void main() {
 
   test('a connect the core refuses fails the server and the run goes on', () {
     fakeAsync((async) {
-      final h = _Harness();
-      h.vpn.diagnosticsFailures[h.linkOf(1)] = const VpnPermissionDenied();
-      h.start();
+      final harness = _Harness();
+      harness.vpn.diagnosticsFailures[harness.linkOf(1)] =
+          const VpnPermissionDenied();
+      harness.start();
       _settle(async);
-      final failed = h.latest.servers[0] as ServerFailed;
+      final failed = harness.latest.servers[0] as ServerFailed;
       expect(failed.failure.kind, DiagnosticFailureKind.permissionDenied);
-      expect(h.latest.servers[1], isA<ServerChecking>());
+      expect(harness.latest.servers[1], isA<ServerChecking>());
     });
   });
 
   test('a refusal after the start fails the server with the core reason', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1)..start();
+      final harness = _Harness(servers: 1)..start();
       _settle(async);
-      h.vpn.emitDiagnosticsRefused(
+      harness.vpn.emitDiagnosticsRefused(
         EngineRefused(
           kind: EngineRefusalKind.invalidConfig,
-          detail: h.vpn.recordRedactor.text('bad config'),
+          detail: harness.vpn.recordRedactor.text('bad config'),
         ),
       );
       _settle(async);
-      final failed = h.latest.servers.single as ServerFailed;
+      final failed = harness.latest.servers.single as ServerFailed;
       expect(failed.failure.kind, DiagnosticFailureKind.engineRefused);
       expect(failed.failure.code, 'invalidConfig');
       expect(failed.engine, isNotNull);
-      expect(h.client.requested, isEmpty);
+      expect(harness.client.requested, isEmpty);
     });
   });
 
@@ -223,12 +227,14 @@ void main() {
   ]) {
     test('a $code status before connected fails the server at once', () {
       fakeAsync((async) {
-        final h = _Harness(servers: 1)..start();
+        final harness = _Harness(servers: 1)..start();
         _settle(async);
-        if (status == VpnStatus.disconnected) h.vpn.emit(VpnStatus.connecting);
-        h.vpn.emit(status);
+        if (status == VpnStatus.disconnected) {
+          harness.vpn.emit(VpnStatus.connecting);
+        }
+        harness.vpn.emit(status);
         _settle(async);
-        final failed = h.latest.servers.single as ServerFailed;
+        final failed = harness.latest.servers.single as ServerFailed;
         expect(failed.failure.kind, DiagnosticFailureKind.other);
         expect(failed.failure.code, code);
       });
@@ -237,72 +243,75 @@ void main() {
 
   test('a stale disconnected before this connect is ignored', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1)..start();
+      final harness = _Harness(servers: 1)..start();
       _settle(async);
-      h.vpn.emit(VpnStatus.disconnected);
-      h.vpn.emit(VpnStatus.connecting);
-      h.vpn.emit(VpnStatus.connected);
+      harness.vpn.emit(VpnStatus.disconnected);
+      harness.vpn.emit(VpnStatus.connecting);
+      harness.vpn.emit(VpnStatus.connected);
       _settle(async);
-      expect(h.latest.servers.single, isA<ServerAnswered>());
+      expect(harness.latest.servers.single, isA<ServerAnswered>());
     });
   });
 
   test('a session that never connects times out after twenty seconds', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1)..start();
+      final harness = _Harness(servers: 1)..start();
       async.elapse(const Duration(seconds: 19));
-      expect(h.latest.servers.single, isA<ServerChecking>());
+      expect(harness.latest.servers.single, isA<ServerChecking>());
       async.elapse(const Duration(seconds: 2));
-      final failed = h.latest.servers.single as ServerFailed;
+      final failed = harness.latest.servers.single as ServerFailed;
       expect(failed.failure.kind, DiagnosticFailureKind.timedOut);
-      expect(h.vpn.disconnects, greaterThan(0));
+      expect(harness.vpn.disconnects, greaterThan(0));
     });
   });
 
   test('the relay is closed after each server', () {
     fakeAsync((async) {
-      final h = _Harness()..start();
-      _connectAll(async, h, times: 2);
-      expect(h.vpn.relayLinks, [h.linkOf(1), h.linkOf(2)]);
-      expect(h.vpn.relayEngines.every((e) => e == VpnEngine.xray), isTrue);
-      expect(h.vpn.openRelays, isEmpty);
-      expect(h.client.relays.toSet(), hasLength(2));
+      final harness = _Harness()..start();
+      _connectAll(async, harness, times: 2);
+      expect(harness.vpn.relayLinks, [harness.linkOf(1), harness.linkOf(2)]);
+      expect(
+        harness.vpn.relayEngines.every((e) => e == VpnEngine.xray),
+        isTrue,
+      );
+      expect(harness.vpn.openRelays, isEmpty);
+      expect(harness.client.relays.toSet(), hasLength(2));
     });
   });
 
   test('a relay the core refuses fails every check with the relay code', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1);
-      h.vpn.relayRefusals[h.linkOf(1)] = const RelayRefused();
-      h.start();
-      _connectAll(async, h);
-      final answered = h.latest.servers.single as ServerAnswered;
+      final harness = _Harness(servers: 1);
+      harness.vpn.relayRefusals[harness.linkOf(1)] = const RelayRefused();
+      harness.start();
+      _connectAll(async, harness);
+      final answered = harness.latest.servers.single as ServerAnswered;
       expect(answered.checks, hasLength(2));
       for (final check in answered.checks) {
         expect(check.failure?.kind, DiagnosticFailureKind.other);
-        expect(check.failure?.code, FailureCode.relay);
+        expect(check.failure?.code, DiagnosticFailureCode.relay);
       }
-      expect(h.client.requested, isEmpty);
+      expect(harness.client.requested, isEmpty);
     });
   });
 
   test('the exit address is split by family', () {
     fakeAsync((async) {
-      final h = _Harness(
+      final harness = _Harness(
         servers: 1,
         addresses: const ['https://a.example/ip4', 'https://b.example/ip6'],
       );
-      h.client.answers['https://a.example/ip4'] = const CheckOutcome(
+      harness.client.answers['https://a.example/ip4'] = const CheckOutcome(
         result: CheckResult(address: 'https://a.example/ip4', status: 200),
         exitAddress: '203.0.113.7',
       );
-      h.client.answers['https://b.example/ip6'] = const CheckOutcome(
+      harness.client.answers['https://b.example/ip6'] = const CheckOutcome(
         result: CheckResult(address: 'https://b.example/ip6', status: 200),
         exitAddress: '2001:db8::7',
       );
-      h.start();
-      _connectAll(async, h);
-      final answered = h.latest.servers.single as ServerAnswered;
+      harness.start();
+      _connectAll(async, harness);
+      final answered = harness.latest.servers.single as ServerAnswered;
       expect(answered.exitIpv4, '203.0.113.7');
       expect(answered.exitIpv6, '2001:db8::7');
     });
@@ -310,7 +319,7 @@ void main() {
 
   test('log lines are redacted and kept per server', () {
     fakeAsync((async) {
-      final h = _Harness()..start();
+      final harness = _Harness()..start();
       _settle(async);
       VpnLog line(String message) => VpnLog(
         at: DateTime.utc(2026),
@@ -318,17 +327,19 @@ void main() {
         component: 'core',
         message: message,
       );
-      h.vpn.emitLog(line('dial uuid 0b1e8d52-2d4c-4f6e-9a3b-1c2d3e4f5a6b'));
+      harness.vpn.emitLog(
+        line('dial uuid 0b1e8d52-2d4c-4f6e-9a3b-1c2d3e4f5a6b'),
+      );
       _settle(async);
-      h.vpn.emit(VpnStatus.connected);
+      harness.vpn.emit(VpnStatus.connected);
       _settle(async);
-      h.vpn.emitLog(line('second server line'));
+      harness.vpn.emitLog(line('second server line'));
       _settle(async);
-      h.vpn.emit(VpnStatus.connected);
+      harness.vpn.emit(VpnStatus.connected);
       _settle(async);
 
-      final first = (h.latest.servers[0] as ServerAnswered).log;
-      final second = (h.latest.servers[1] as ServerAnswered).log;
+      final first = (harness.latest.servers[0] as ServerAnswered).log;
+      final second = (harness.latest.servers[1] as ServerAnswered).log;
       expect(first, hasLength(1));
       expect(first.single.message.value, isNot(contains('0b1e8d52')));
       expect(second.map((l) => l.message.value), ['second server line']);
@@ -339,7 +350,7 @@ void main() {
     'a log line masks hosts other apps visited and keeps those the run asked for',
     () {
       fakeAsync((async) {
-        final h = _Harness(servers: 1)..start();
+        final harness = _Harness(servers: 1)..start();
         _settle(async);
         VpnLog line(String message) => VpnLog(
           at: DateTime.utc(2026),
@@ -347,12 +358,12 @@ void main() {
           component: 'xray',
           message: message,
         );
-        h.vpn.emitLog(line('accepted tcp:bank.foreign-example.com:443'));
-        h.vpn.emitLog(line('dial tcp:one.example:443'));
+        harness.vpn.emitLog(line('accepted tcp:bank.foreign-example.com:443'));
+        harness.vpn.emitLog(line('dial tcp:one.example:443'));
         _settle(async);
-        h.vpn.emit(VpnStatus.connected);
+        harness.vpn.emit(VpnStatus.connected);
         _settle(async);
-        final log = (h.latest.servers.single as ServerAnswered).log;
+        final log = (harness.latest.servers.single as ServerAnswered).log;
         expect(log.map((l) => l.message.value), [
           'accepted tcp:<host>:443',
           'dial tcp:one.example:443',
@@ -363,10 +374,10 @@ void main() {
 
   test('a server log keeps the last three hundred lines', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1)..start();
+      final harness = _Harness(servers: 1)..start();
       _settle(async);
       for (var i = 0; i < 350; i++) {
-        h.vpn.emitLog(
+        harness.vpn.emitLog(
           VpnLog(
             at: DateTime.utc(2026),
             level: VpnLogLevel.info,
@@ -376,9 +387,9 @@ void main() {
         );
       }
       _settle(async);
-      h.vpn.emit(VpnStatus.connected);
+      harness.vpn.emit(VpnStatus.connected);
       _settle(async);
-      final log = (h.latest.servers.single as ServerAnswered).log;
+      final log = (harness.latest.servers.single as ServerAnswered).log;
       expect(log, hasLength(300));
       expect(log.first.message.value, 'line 50');
       expect(log.last.message.value, 'line 349');
@@ -387,84 +398,87 @@ void main() {
 
   test('the log level is Debug during the run and put back after', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1);
-      h.vpn.setLogLevel(LogLevelChoice.info);
-      h.vpn.logLevelsSet.clear();
-      h.start();
-      _connectAll(async, h);
-      expect(h.vpn.logLevelsSet, [LogLevelChoice.debug, LogLevelChoice.info]);
+      final harness = _Harness(servers: 1);
+      harness.vpn.setLogLevel(LogLevelChoice.info);
+      harness.vpn.logLevelsSet.clear();
+      harness.start();
+      _connectAll(async, harness);
+      expect(harness.vpn.logLevelsSet, [
+        LogLevelChoice.debug,
+        LogLevelChoice.info,
+      ]);
     });
   });
 
   test('a user session is dropped for the run and restored once after', () {
     fakeAsync((async) {
-      final h = _Harness();
-      h.vpn.emit(VpnStatus.connected);
+      final harness = _Harness();
+      harness.vpn.emit(VpnStatus.connected);
       async.flushMicrotasks();
-      h.start();
+      harness.start();
       _settle(async);
-      expect(h.vpn.disconnects, 1);
-      expect(h.restores, 0);
-      _connectAll(async, h, times: 2);
-      expect(h.restores, 1);
+      expect(harness.vpn.disconnects, 1);
+      expect(harness.restores, 0);
+      _connectAll(async, harness, times: 2);
+      expect(harness.restores, 1);
     });
   });
 
   test('restore is never called when nothing was up', () {
     fakeAsync((async) {
-      final h = _Harness()..start();
-      _connectAll(async, h, times: 2);
-      expect(h.restores, 0);
+      final harness = _Harness()..start();
+      _connectAll(async, harness, times: 2);
+      expect(harness.restores, 0);
     });
   });
 
   test('stop in the middle of a check ends the run and tidies up', () {
     fakeAsync((async) {
-      final h = _Harness();
-      h.vpn.emit(VpnStatus.connected);
+      final harness = _Harness();
+      harness.vpn.emit(VpnStatus.connected);
       async.flushMicrotasks();
-      h.client.holding = Completer<void>();
-      h.vpn.setLogLevel(LogLevelChoice.info);
-      h.vpn.logLevelsSet.clear();
-      h.start();
-      _connectAll(async, h);
-      expect(h.client.requested, hasLength(1));
+      harness.client.holding = Completer<void>();
+      harness.vpn.setLogLevel(LogLevelChoice.info);
+      harness.vpn.logLevelsSet.clear();
+      harness.start();
+      _connectAll(async, harness);
+      expect(harness.client.requested, hasLength(1));
 
       var stopped = false;
-      h.run.stop().then((_) => stopped = true);
+      harness.run.stop().then((_) => stopped = true);
       var again = false;
-      h.run.stop().then((_) => again = true);
+      harness.run.stop().then((_) => again = true);
       _settle(async);
 
       expect(stopped, isTrue);
       expect(again, isTrue);
-      expect(h.latest.stopped, isTrue);
-      expect(h.latest.servers[0], isA<ServerChecking>());
-      expect(h.latest.servers[1], isA<ServerWaiting>());
-      expect(h.client.closed, isTrue);
-      expect(h.vpn.openRelays, isEmpty);
-      expect(h.restores, 1);
-      expect(h.vpn.logLevelsSet.last, LogLevelChoice.info);
-      expect(h.streamClosed, isTrue);
-      expect(h.vpn.diagnosticsConnects, hasLength(1));
+      expect(harness.latest.stopped, isTrue);
+      expect(harness.latest.servers[0], isA<ServerChecking>());
+      expect(harness.latest.servers[1], isA<ServerWaiting>());
+      expect(harness.client.closed, isTrue);
+      expect(harness.vpn.openRelays, isEmpty);
+      expect(harness.restores, 1);
+      expect(harness.vpn.logLevelsSet.last, LogLevelChoice.info);
+      expect(harness.streamClosed, isTrue);
+      expect(harness.vpn.diagnosticsConnects, hasLength(1));
 
       var late = false;
-      h.run.stop().then((_) => late = true);
+      harness.run.stop().then((_) => late = true);
       _settle(async);
       expect(late, isTrue);
-      expect(h.restores, 1);
+      expect(harness.restores, 1);
     });
   });
 
   test('a stop while connecting does not restore when nothing was up', () {
     fakeAsync((async) {
-      final h = _Harness()..start();
+      final harness = _Harness()..start();
       _settle(async);
-      h.run.stop();
+      harness.run.stop();
       _settle(async);
-      expect(h.latest.stopped, isTrue);
-      expect(h.restores, 0);
-      expect(h.client.closed, isTrue);
+      expect(harness.latest.stopped, isTrue);
+      expect(harness.restores, 0);
+      expect(harness.client.closed, isTrue);
     });
   });
 
@@ -472,75 +486,75 @@ void main() {
     'a stop before the core connects waits for it and drops the session',
     () {
       fakeAsync((async) {
-        final h = _Harness(servers: 1);
-        h.vpn.diagnosticsConnecting = Completer<void>();
-        h.vpn.emit(VpnStatus.connected);
+        final harness = _Harness(servers: 1);
+        harness.vpn.diagnosticsConnecting = Completer<void>();
+        harness.vpn.emit(VpnStatus.connected);
         async.flushMicrotasks();
-        h.start();
+        harness.start();
         _settle(async);
         var stopped = false;
-        h.run.stop().then((_) => stopped = true);
+        harness.run.stop().then((_) => stopped = true);
         _settle(async);
         expect(stopped, isFalse);
 
-        h.vpn.diagnosticsConnecting!.complete();
+        harness.vpn.diagnosticsConnecting!.complete();
         _settle(async);
         expect(stopped, isTrue);
-        expect(h.vpn.diagnosticsSessionUp, isFalse);
-        expect(h.restores, 1);
-        expect(h.client.requested, isEmpty);
+        expect(harness.vpn.diagnosticsSessionUp, isFalse);
+        expect(harness.restores, 1);
+        expect(harness.client.requested, isEmpty);
       });
     },
   );
 
   test('a stop before the relay opens closes the relay that opens', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1);
-      h.vpn.relayOpening = Completer<void>();
-      h.start();
-      _connectAll(async, h);
-      h.run.stop();
+      final harness = _Harness(servers: 1);
+      harness.vpn.relayOpening = Completer<void>();
+      harness.start();
+      _connectAll(async, harness);
+      harness.run.stop();
       _settle(async);
-      h.vpn.relayOpening!.complete();
+      harness.vpn.relayOpening!.complete();
       _settle(async);
-      expect(h.streamClosed, isTrue);
-      expect(h.vpn.openRelays, isEmpty);
-      expect(h.client.requested, isEmpty);
-      expect(h.vpn.diagnosticsSessionUp, isFalse);
+      expect(harness.streamClosed, isTrue);
+      expect(harness.vpn.openRelays, isEmpty);
+      expect(harness.client.requested, isEmpty);
+      expect(harness.vpn.diagnosticsSessionUp, isFalse);
     });
   });
 
   for (final phase in ['connecting', 'checking']) {
     test('the user turning the VPN off while $phase ends the run for good', () {
       fakeAsync((async) {
-        final h = _Harness();
-        h.vpn.emit(VpnStatus.connected);
+        final harness = _Harness();
+        harness.vpn.emit(VpnStatus.connected);
         async.flushMicrotasks();
-        if (phase == 'checking') h.client.holding = Completer<void>();
-        h.start();
+        if (phase == 'checking') harness.client.holding = Completer<void>();
+        harness.start();
         _settle(async);
-        if (phase == 'checking') _connectAll(async, h);
+        if (phase == 'checking') _connectAll(async, harness);
 
-        h.vpn.emitDisconnectRequested();
-        h.vpn.emit(VpnStatus.disconnected);
+        harness.vpn.emitDisconnectRequested();
+        harness.vpn.emit(VpnStatus.disconnected);
         _settle(async);
 
-        expect(h.latest.stopped, isTrue);
-        expect(h.streamClosed, isTrue);
-        expect(h.vpn.diagnosticsConnects, hasLength(1));
-        expect(h.restores, 0);
-        expect(h.vpn.openRelays, isEmpty);
+        expect(harness.latest.stopped, isTrue);
+        expect(harness.streamClosed, isTrue);
+        expect(harness.vpn.diagnosticsConnects, hasLength(1));
+        expect(harness.restores, 0);
+        expect(harness.vpn.openRelays, isEmpty);
       });
     });
   }
 
   test('a late listener gets the latest state, then the end', () {
     fakeAsync((async) {
-      final h = _Harness(servers: 1)..start();
-      _connectAll(async, h);
+      final harness = _Harness(servers: 1)..start();
+      _connectAll(async, harness);
       final seen = <DiagnosticsProgress>[];
       var done = false;
-      h.run.progress.listen(seen.add, onDone: () => done = true);
+      harness.run.progress.listen(seen.add, onDone: () => done = true);
       _settle(async);
       expect(seen, hasLength(1));
       expect(seen.single.ended, isTrue);
@@ -550,13 +564,13 @@ void main() {
 
   test('a throw inside a server fails that server and the run goes on', () {
     fakeAsync((async) {
-      final h = _Harness();
-      h.client.answers.clear();
-      final throwing = _ThrowingOnce(h.client);
+      final harness = _Harness();
+      harness.client.answers.clear();
+      final throwing = _ThrowingOnce(harness.client);
       final run = startDiagnostics(
-        vpn: h.vpn,
+        vpn: harness.vpn,
         client: throwing,
-        provider: h.provider,
+        provider: harness.provider,
         checkAddresses: _addresses,
         preferences: preferences(),
         restore: () async {},
@@ -564,7 +578,7 @@ void main() {
       );
       final states = <DiagnosticsProgress>[];
       run.progress.listen(states.add);
-      _connectAll(async, h, times: 2);
+      _connectAll(async, harness, times: 2);
       final failed = states.last.servers[0] as ServerFailed;
       expect(failed.failure.kind, DiagnosticFailureKind.other);
       expect(failed.failure.code, 'StateError');

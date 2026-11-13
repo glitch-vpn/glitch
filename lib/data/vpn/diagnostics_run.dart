@@ -260,7 +260,7 @@ final class _Run implements DiagnosticsRun {
     try {
       final link = switch (parseLink(saved.rawLink)) {
         LinkParsed(:final server) => asPoolLink(server),
-        _ => null,
+        LinkFailed() => null,
       };
       if (link == null) {
         return ServerFailed(
@@ -286,12 +286,12 @@ final class _Run implements DiagnosticsRun {
         case Ok():
           pingFailure = const DiagnosticFailure(
             kind: DiagnosticFailureKind.unreachable,
-            code: 'ping',
+            code: DiagnosticFailureCode.ping,
           );
         case Err():
           pingFailure = const DiagnosticFailure(
             kind: DiagnosticFailureKind.other,
-            code: 'ping',
+            code: DiagnosticFailureCode.ping,
           );
       }
 
@@ -321,9 +321,9 @@ final class _Run implements DiagnosticsRun {
           case VpnStatus.connected:
             settle(const _SessionConnected());
           case VpnStatus.error when update.reason?.trim().isNotEmpty != true:
-            settle(_sessionFailedWith('error'));
+            settle(_sessionFailedWith(DiagnosticFailureCode.error));
           case VpnStatus.disconnected when connecting:
-            settle(_sessionFailedWith('disconnected'));
+            settle(_sessionFailedWith(DiagnosticFailureCode.disconnected));
           default:
         }
       });
@@ -365,14 +365,16 @@ final class _Run implements DiagnosticsRun {
       final outcome = await _unlessStopped(session.future);
       connectTimer.stop();
       timeout.cancel();
-      if (outcome is _SessionFailed) {
-        return ServerFailed(
-          server: described,
-          pingMilliseconds: pingMilliseconds,
-          failure: outcome.failure,
-          engine: engine,
-          log: List.of(log),
-        );
+      switch (outcome) {
+        case _SessionFailed(:final failure):
+          return ServerFailed(
+            server: described,
+            pingMilliseconds: pingMilliseconds,
+            failure: failure,
+            engine: engine,
+            log: List.of(log),
+          );
+        case _SessionConnected():
       }
       final checks = <CheckResult>[];
       String? exitIpv4;
@@ -389,7 +391,7 @@ final class _Run implements DiagnosticsRun {
                 address: address,
                 failure: const DiagnosticFailure(
                   kind: DiagnosticFailureKind.other,
-                  code: FailureCode.relay,
+                  code: DiagnosticFailureCode.relay,
                 ),
               ),
             );

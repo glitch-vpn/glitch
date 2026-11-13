@@ -77,10 +77,11 @@ final class DiagnosticsReport {
 
   String get fileName {
     String two(int value) => value.toString().padLeft(2, '0');
-    final t = _createdAt;
+    final created = _createdAt;
     final date =
-        '${t.year.toString().padLeft(4, '0')}${two(t.month)}${two(t.day)}';
-    final time = '${two(t.hour)}${two(t.minute)}${two(t.second)}';
+        '${created.year.toString().padLeft(4, '0')}${two(created.month)}${two(created.day)}';
+    final time =
+        '${two(created.hour)}${two(created.minute)}${two(created.second)}';
     return 'glitch-vpn-diagnostics-$date-$time.json';
   }
 

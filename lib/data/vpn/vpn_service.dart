@@ -665,9 +665,6 @@ class VpnService {
   /// the core's own liveness probe for the session, and [notification] the
   /// words of the tunnel notification.
   ///
-  /// Answers the engine the session runs on, which a relay for the same server
-  /// is opened on too.
-  ///
   /// Refusals of the session go to [onDiagnosticsRefused] alone, until the next
   /// [connect] or [disconnect]. Answers the engine the session runs on, which
   /// a relay for the same server is opened on too.

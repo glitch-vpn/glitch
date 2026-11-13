@@ -30,6 +30,30 @@ enum DiagnosticFailureKind {
   other,
 }
 
+/// The short machine codes a failure of a report carries, kept apart from the
+/// [DiagnosticFailureKind] they refine.
+abstract final class DiagnosticFailureCode {
+  static const ping = 'ping';
+
+  /// The session ended in the core's error status with no reason.
+  static const error = 'error';
+  static const disconnected = 'disconnected';
+  static const tunnelSetup = 'tunnelSetup';
+  static const vpnPermission = 'vpn';
+  static const notificationPermission = 'notifications';
+
+  /// A check address that is not an http or https address of a public host.
+  static const address = 'address';
+  static const localAddress = 'local_address';
+
+  /// The relay to the server did not carry the request.
+  static const relay = 'relay';
+
+  /// The engine accepted the start and did not come up.
+  static String engineStartFailed(VpnEngine engine) =>
+      '${engine.name}StartFailed';
+}
+
 /// One failure: its [kind], a short machine [code] where the source has one,
 /// and the core's [reason], which is redacted since it can quote a link.
 final class DiagnosticFailure {
@@ -43,11 +67,11 @@ final class DiagnosticFailure {
         ),
         VpnPermissionDenied() => const DiagnosticFailure(
           kind: DiagnosticFailureKind.permissionDenied,
-          code: 'vpn',
+          code: DiagnosticFailureCode.vpnPermission,
         ),
         NotificationPermissionDenied() => const DiagnosticFailure(
           kind: DiagnosticFailureKind.permissionDenied,
-          code: 'notifications',
+          code: DiagnosticFailureCode.notificationPermission,
         ),
         EngineRefused(:final kind, :final detail) => DiagnosticFailure(
           kind: DiagnosticFailureKind.engineRefused,
@@ -56,11 +80,11 @@ final class DiagnosticFailure {
         ),
         EngineStartFailed(:final engine) => DiagnosticFailure(
           kind: DiagnosticFailureKind.engineRefused,
-          code: '${engine.name}StartFailed',
+          code: DiagnosticFailureCode.engineStartFailed(engine),
         ),
         TunnelSetupFailed(:final cause) => DiagnosticFailure(
           kind: DiagnosticFailureKind.other,
-          code: cause ?? 'tunnelSetup',
+          code: cause ?? DiagnosticFailureCode.tunnelSetup,
         ),
         NothingSelected() ||
         RouteTargetsNotInBuild() ||
@@ -120,6 +144,13 @@ sealed class ServerCheck {
   const ServerCheck({required this.server});
 
   final DiagnosticsServer server;
+
+  /// Whether the server has been answered or has failed, as opposed to waiting
+  /// or being checked.
+  bool get hasOutcome => switch (this) {
+    ServerAnswered() || ServerFailed() => true,
+    ServerWaiting() || ServerChecking() => false,
+  };
 }
 
 final class ServerWaiting extends ServerCheck {
@@ -184,8 +215,7 @@ final class DiagnosticsProgress {
   final bool stopped;
 
   /// Servers with an outcome.
-  int get finished =>
-      servers.where((s) => s is ServerAnswered || s is ServerFailed).length;
+  int get finished => servers.where((check) => check.hasOutcome).length;
 
   bool get ended => stopped || finished == servers.length;
 }
