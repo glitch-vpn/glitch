@@ -271,18 +271,22 @@ class _ChecksPassed extends StatelessWidget {
 
 /// The head and the servers' rows, scrolling by themselves while the progress
 /// line above stays. [visibleRows] fixes the list's height to that many rows
-/// (the phone's sheet); without it the list takes the height its column gives
-/// and shows a whole number of rows, so both cuts fall between rows. The row
-/// being checked stays in view with two rows after it.
+/// (the phone's run step); without it the list takes the height its column
+/// gives and shows a whole number of rows, so both cuts fall between rows. The
+/// row being checked stays in view with two rows after it. [inBody] lays every
+/// row out in the host's own scrolling body, with no scroller of its own (the
+/// phone's result).
 class DiagnosticsServerList extends StatefulWidget {
   const DiagnosticsServerList({
     required this.servers,
     this.visibleRows,
+    this.inBody = false,
     super.key,
   });
 
   final List<ServerCheck> servers;
   final int? visibleRows;
+  final bool inBody;
 
   @override
   State<DiagnosticsServerList> createState() => _DiagnosticsServerListState();
@@ -345,6 +349,18 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
             ),
           ),
         ),
+      );
+    }
+
+    if (widget.inBody) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const DiagnosticsListHead(),
+          for (final check in widget.servers)
+            SizedBox(height: row, child: DiagnosticServerRow(check: check)),
+        ],
       );
     }
 

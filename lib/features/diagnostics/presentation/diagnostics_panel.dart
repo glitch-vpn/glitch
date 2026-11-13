@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -228,8 +226,8 @@ class _ExitGuard extends StatelessWidget {
 
 /// Step 3 as the panel composes it: the step bars, the summary, the list head
 /// and the rows of the servers checked, then [footer]'s actions. The desktop
-/// drawer lets the list fill the body; the phone's sheet gives it its own
-/// height.
+/// drawer lets the list fill the body; the phone's sheet carries every row in
+/// its own scrolling body.
 @visibleForTesting
 GlitchPanelContent diagnosticsResultContent(
   BuildContext context, {
@@ -281,13 +279,7 @@ GlitchPanelContent diagnosticsResultContent(
           spacing: metrics.spacingSm,
           children: [
             head,
-            DiagnosticsServerList(
-              servers: checked,
-              visibleRows: math.max(
-                1,
-                math.min(checked.length, DiagnosticsRunLayout.phoneRows),
-              ),
-            ),
+            DiagnosticsServerList(servers: checked, inBody: true),
           ],
         ),
       );
