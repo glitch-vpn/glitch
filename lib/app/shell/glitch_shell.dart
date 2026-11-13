@@ -100,23 +100,22 @@ class GlitchShell extends StatelessWidget {
         children: [
           // A `SafeArea` pads itself and leaves the inset in the `MediaQuery`
           // its siblings read, so the body below takes the status bar a second
-          // time unless it is told the bar already paid it.
-          SafeArea(
-            bottom: false,
-            child:
-                hideTopBar
-                    ? const SizedBox.shrink()
-                    : _TopBar(
-                      mode: mode,
-                      onAdd: onAdd,
-                      onScanQr: onScanQr,
-                      onNotifications: onNotifications,
-                      unreadNotifications: unreadNotifications,
-                      onDragWindow: onDragWindow,
-                      onMinimize: onMinimize,
-                      onClose: onClose,
-                    ),
-          ),
+          // time unless it is told the bar already paid it. A pushed screen
+          // pays the inset itself, behind its own header's fill.
+          if (!hideTopBar)
+            SafeArea(
+              bottom: false,
+              child: _TopBar(
+                mode: mode,
+                onAdd: onAdd,
+                onScanQr: onScanQr,
+                onNotifications: onNotifications,
+                unreadNotifications: unreadNotifications,
+                onDragWindow: onDragWindow,
+                onMinimize: onMinimize,
+                onClose: onClose,
+              ),
+            ),
           Expanded(
             child:
                 desktop

@@ -51,6 +51,50 @@ void main() {
     }
   }
 
+  // A phone's status bar inset belongs to the pushed header's `surface`, not to
+  // the page's `bg` above it; the other goldens zero the inset out.
+  for (final variant in goldenVariants.entries) {
+    testWidgets(
+      'shell mobile pushed screen under a status bar ${variant.key}',
+      (tester) async {
+        const statusBar = EdgeInsets.only(top: 48);
+        await pumpScreen(
+          tester,
+          Builder(
+            builder:
+                (context) => MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(padding: statusBar, viewPadding: statusBar),
+                  child: GlitchShell(
+                    selected: ShellDestination.settings,
+                    onSelected: (_) {},
+                    onToggleTheme: () {},
+                    body: GlitchPushedScreen(
+                      title: 'Routing',
+                      onBack: () {},
+                      body: const _Placeholder(),
+                    ),
+                  ),
+                ),
+          ),
+          mode: ShellMode.mobile,
+          variant: variant.value,
+          settle: false,
+        );
+        await tester.pump();
+        await tester.pump();
+
+        await expectLater(
+          find.byType(GlitchShell),
+          matchesGoldenFile(
+            'goldens/shell_pushed_status_bar_mobile_${variant.key}.png',
+          ),
+        );
+      },
+    );
+  }
+
   // The phone's pushed screen stands where the top bar was: the frames show its
   // header alone at the top.
   for (final variant in goldenVariants.entries) {

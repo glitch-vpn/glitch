@@ -103,16 +103,33 @@ void main() {
           ),
     );
 
-    testWidgets('takes the top bar place of the phone under the status bar', (
+    testWidgets('paints its header behind the status bar of the phone', (
       tester,
     ) async {
       await pumpScreen(tester, pushed());
       await tester.pump();
 
       expect(find.byType(GlitchTopBar), findsNothing);
+      expect(tester.getTopLeft(find.byType(GlitchPushedScreen)).dy, 0);
+
+      final header = find.descendant(
+        of: find.byType(GlitchPushedScreen),
+        matching: find.byType(ColoredBox),
+      );
+      final surface = tester.element(header.first).tokens.colors.surface;
+      expect(tester.widget<ColoredBox>(header.first).color, surface);
       expect(
-        tester.getTopLeft(find.byType(GlitchPushedScreen)).dy,
-        _statusBar.top,
+        tester.getSize(header.first).height,
+        _statusBar.top + 56,
+        reason: 'the header owns the status bar inset and keeps its 56',
+      );
+      expect(
+        tester
+            .getTopLeft(
+              find.byIcon(tester.element(header.first).tokens.icons.collapse),
+            )
+            .dy,
+        greaterThanOrEqualTo(_statusBar.top),
       );
     });
 
