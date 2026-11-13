@@ -445,12 +445,16 @@ areas:
     checklists: []
 
   - id: app-ui/diagnostics
-    what: How a diagnostics report leaves the app, as a saved file or through the share sheet
+    what: The diagnostics wizard's provider step and check addresses, and how a report leaves the app, as a saved file or through the share sheet
     paths:
       - lib/features/diagnostics/**
       - test/features/diagnostics/**
+      - test/support/diagnostics_step_host.dart
+      - test/golden/diagnostics_provider_step_golden_test.dart
+      - test/golden/goldens/diagnostics_step_*
     tests:
       - flutter test test/features/diagnostics
+      - flutter test test/golden/diagnostics_provider_step_golden_test.dart
     checks: []
     checklists: []
 
