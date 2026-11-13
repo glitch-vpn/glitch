@@ -55,6 +55,7 @@ class CheckClient {
     if (url == null ||
         !(url.scheme == 'http' || url.scheme == 'https') ||
         url.host.isEmpty ||
+        url.userInfo.isNotEmpty ||
         !isAsciiHost(url.host)) {
       return _failed(address, FailureCode.address);
     }

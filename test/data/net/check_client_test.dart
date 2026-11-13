@@ -288,6 +288,22 @@ void main() {
     });
   });
 
+  group('an address with userinfo', () {
+    for (final address in [
+      'https://user:secret@example.com/',
+      'https://user@example.com/',
+    ]) {
+      test('$address is refused before the relay is asked', () async {
+        final relay = await relayTo(null);
+
+        final outcome = await newClient().get(address, through: relay.relay);
+
+        expect(outcome.result.failure?.code, 'address');
+        expect(relay.requested, isEmpty);
+      });
+    }
+  });
+
   group('a failed check', () {
     test('is a timeout when nothing answers in time', () async {
       final server = await upstream((request) {});
