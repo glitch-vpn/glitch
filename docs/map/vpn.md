@@ -600,7 +600,14 @@ Areas: `docs/map/areas/vpn.yaml`.
 
 - `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
   `availableEngines`, `measurePings`, `updateNotificationTexts`, `registerSystemStartHandler`; the
-  one class that holds `GlitchVpnCore`.
+  one class that holds `GlitchVpnCore`. `connectForDiagnostics` is a run's session, given the notification
+  texts by its caller: no routing, DNS or split tunnelling and no exit echo, and its refusals reach `onDiagnosticsRefused`, never
+  `onEngineRefused`, until the next `connect` or `disconnect`.
+- `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
+  `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
+- `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, no
+  redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
+  network refused unrequested.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.
 - `lib/data/vpn/routing_rules_service.dart` — `RoutingRulesService.assemble`,
   `ruleSupport`, the offer set per platform (`offerableRuleKinds`).

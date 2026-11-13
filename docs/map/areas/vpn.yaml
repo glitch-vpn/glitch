@@ -36,6 +36,17 @@ areas:
     checks: [AF-02/connect]
     checklists: []
 
+  - id: vpn/diagnostics
+    what: The types of a diagnostics run and the check client that requests the user's check addresses through a server's relay
+    paths:
+      - lib/data/vpn/diagnostics.dart
+      - lib/data/net/check_client.dart
+      - test/data/net/check_client_test.dart
+    tests:
+      - flutter test test/data/net/check_client_test.dart
+    checks: [AF-02/connect]
+    checklists: []
+
   - id: vpn/routing
     what: The routing plan (groups in force, DNS by field), the tiers, split-tunnel derivation and per-rule support
     paths:
