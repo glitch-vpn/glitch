@@ -620,7 +620,8 @@ Areas: `docs/map/areas/vpn.yaml`.
   the report form, and ends on `stop()` with the log level put back. A server cut off by a stop stays
   `ServerChecking` in the final progress.
 - `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, timed
-  to the SOCKS5 reply (`CheckOutcome.connectMilliseconds`, from `connectThroughSocks5`'s `onReplied`), no
+  to its response headers (`CheckOutcome.connectMilliseconds`: the first connection through the server, its
+  handshake included), no
   redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
   network refused unrequested.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.

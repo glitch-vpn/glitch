@@ -157,6 +157,24 @@ void main() {
       },
     );
 
+    test(
+      'times connect to the response headers, not the SOCKS reply',
+      () async {
+        final server = await upstream((request) async {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+          request.response.close();
+        });
+        final relay = await relayTo(server);
+
+        final outcome = await newClient().get(
+          'http://check.example.com/',
+          through: relay.relay,
+        );
+
+        expect(outcome.connectMilliseconds, greaterThanOrEqualTo(250));
+      },
+    );
+
     test('sends the fixed user agent and no cookie or login', () async {
       HttpHeaders? seen;
       final server = await upstream((request) {
@@ -357,7 +375,7 @@ void main() {
       );
 
       expect(outcome.result.failure?.kind, DiagnosticFailureKind.closed);
-      expect(outcome.connectMilliseconds, isNotNull);
+      expect(outcome.connectMilliseconds, isNull);
     });
 
     test(

@@ -30,10 +30,6 @@ class RoutedHttpClient {
   HttpClient? _client;
   UpdateRoute? _built;
 
-  /// Told how long each SOCKS5 dial took to the proxy's reply, for whichever
-  /// request is dialling.
-  void Function(Duration elapsed)? onSocksReplied;
-
   /// The client for [route]. Throws [UpdateRouteUnusable] when the route names
   /// no way to dial.
   HttpClient obtain(UpdateRoute route) {
@@ -84,12 +80,8 @@ class RoutedHttpClient {
   void _dialThroughSocks5(HttpClient client, ProxyAddress proxy) {
     client.findProxy = (_) => 'DIRECT';
     client.connectionFactory =
-        (url, proxyHost, proxyPort) => connectThroughSocks5(
-          url,
-          proxy,
-          timeout: _connectionTimeout,
-          onReplied: (elapsed) => onSocksReplied?.call(elapsed),
-        );
+        (url, proxyHost, proxyPort) =>
+            connectThroughSocks5(url, proxy, timeout: _connectionTimeout);
   }
 
   bool _sameRoute(UpdateRoute a, UpdateRoute b) => switch ((a, b)) {

@@ -16,8 +16,8 @@ import 'update_route.dart';
 
 /// What one check came to: the [result] a report holds, and the [exitAddress]
 /// the response named when its whole body was an IP literal. [connectMilliseconds]
-/// is the time from the request to the relay's reply to the CONNECT through the
-/// server, null when no reply came.
+/// is the time from the request to the response's headers: the first connection
+/// through the server, its handshake included. Null when no response came.
 final class CheckOutcome {
   const CheckOutcome({
     required this.result,
@@ -78,9 +78,6 @@ class CheckClient {
     if (proxy == null) return _failed(address, DiagnosticFailureCode.relay);
 
     final stopwatch = Stopwatch()..start();
-    int? connectMilliseconds;
-    _clients.onSocksReplied =
-        (elapsed) => connectMilliseconds ??= elapsed.inMilliseconds;
     try {
       final client = _clients.obtain(RelayedUpdates(proxy));
       final outcome = await _request(
@@ -89,18 +86,11 @@ class CheckClient {
         address,
         stopwatch,
       ).timeout(_timeout);
-      return CheckOutcome(
-        result: outcome.result,
-        exitAddress: outcome.exitAddress,
-        connectMilliseconds: connectMilliseconds,
-      );
+      return outcome;
     } on Object catch (error) {
       return CheckOutcome(
         result: CheckResult(address: address, failure: _failureOf(error)),
-        connectMilliseconds: connectMilliseconds,
       );
-    } finally {
-      _clients.onSocksReplied = null;
     }
   }
 
@@ -115,6 +105,7 @@ class CheckClient {
       ..followRedirects = false
       ..headers.set(HttpHeaders.acceptHeader, '*/*');
     final response = await request.close();
+    final connectMilliseconds = stopwatch.elapsedMilliseconds;
 
     final body = <int>[];
     var kept = true;
@@ -134,6 +125,7 @@ class CheckClient {
         milliseconds: stopwatch.elapsedMilliseconds,
       ),
       exitAddress: kept ? _literalOf(body) : null,
+      connectMilliseconds: connectMilliseconds,
     );
   }
 
