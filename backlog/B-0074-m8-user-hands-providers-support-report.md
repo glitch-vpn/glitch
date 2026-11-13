@@ -111,3 +111,51 @@ and requests the check addresses through it; `connect` is the time the first che
 split, the notification texts, the geo folder), the restore after a run, the disconnect-pressed handler,
 the window-close guard, the stop on hide, and the «The VPN disconnects during the run» warning — the
 design goes back without it.
+
+## Done
+
+oss dfb2d819..f1737a93, with libglitchcore v0.2.17 (1e4b825, the core's own tag in `GetCoreVersions`) and
+glitch_vpn_core_plugin v0.2.18 (a6ba872, `CoreVersions.core`). The check addresses: 4e974612, 161f202c,
+65e261db, c21a4498. The run, the check client and the report: 67727b29, ce96b414, 5d73d19d, d6c245d4,
+then relay-only in 4a0a394e..01da3c69 and 08f8e1d6. The steps, the panel and the Support row: 08b3fe18,
+49ed362c, c744aa3f, 7fa8c6f9, 64e061f3, 6a4be9a8, c7430e1d..847cf108. The security review's fixes:
+aab03fe7..549c9b43, 5f5ed6a7..dc6b40f2, 129070b7. The clean-up after the style review: a60f305c..7a04e030.
+Esc in a container whose content swaps: f1737a93; Windows named by build: 55167595.
+
+Verified: the whole suite (4458 passed, 1 skipped), analyze, the areas check, slang unchanged. Walked on the
+phone (relay-only, oss 01da3c69): 21 servers of a real subscription in about 80 s with the VPN connected
+throughout (141 samples, one network) and with it off, Stop in 1.5 s, Save, a report with no link, key,
+foreign host or path. Walked on Windows unelevated: no UAC, 21 servers in about 65 s, × and Stop, Save,
+the window's × mid-run quits in 0.3 s. Not walked: Esc after Run on a real Windows build (widget tests
+only), Share and the support link on Windows.
+
+## Cost
+
+| Role | Model | Tokens | Tools | Minutes | Blocking findings |
+|---|---|---|---|---|---|
+| domain-dev, check addresses (A) | Sonnet | 108 714 | 43 | 9 | 0 |
+| domain-dev, contract and vpn (B) | Sonnet | 160 242 | 51 | 12 | 2 (sent back) |
+| domain-dev, core version (P, last round) | Sonnet | 87 032 | 17 | 1 | 1 (from the core review before it) |
+| copywriter (B-0141) | Sonnet | 151 234 | 102 | 26 | 0 |
+| fullstack, report files (G) | Sonnet | 78 718 | 16 | 4 | 0 |
+| domain-dev, the run (D) | Sonnet | 130 876 | 41 | 7 | 1 (stale disconnect) |
+| domain-dev, the report (E) | Sonnet | 91 110 | 24 | 4 | 0 |
+| domain-dev, provider step (F) | Sonnet | 315 863 | 112 | 14 | 0 |
+| domain-dev, result step (I) | Sonnet | 295 232 | 104 | 10 | 0 |
+| domain-dev, panel and run step (H) | Sonnet | 407 124 | 184 | 25 | 0 |
+| security-reviewer | Opus | 213 956 | 97 | 13 | 5 |
+| golden reader | Sonnet | 242 874 | 71 | 5 | 2 |
+| fullstack, goldens and drawer scrollbar | Sonnet | 261 144 | 69 | 13 | 1 (fade against the pages) |
+| domain-dev, security fixes in the run | Sonnet | 137 018 | 44 | 8 | 0 |
+| fullstack, security fixes in the app | Sonnet | 114 489 | 41 | 10 | 0 |
+| style-reviewer | Opus | 180 625 | 19 | 3 | 15 |
+| fullstack, style clean-up and walk fixes | Sonnet | 242 769 | 123 | 23 | 0 |
+| qa, phone (session run) ×2 | Opus | 379 112 | 210 | 39 | 1 (geo folder) |
+| qa, Windows (session run) | Opus | 151 665 | 69 | 12 | 1 (UAC per server) |
+| domain-dev, relay-only rework | Sonnet | 230 872 | 107 | 21 | 0 |
+| qa, phone and Windows (relay-only) | Opus | 344 836 | 179 | 32 | 3 |
+| fullstack, Windows walk fixes | Sonnet | 93 641 | 26 | 9 | 0 |
+
+Earlier rounds of lane P, before this session's summary, are not counted. The session-per-server run cost
+the security fixes W2–W4, the walks that found the geo folder and UAC, and the rework; a run that never
+touches the connection was the cheaper design from the start.

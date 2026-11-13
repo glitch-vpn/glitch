@@ -6,11 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0064](backlog/B-0064-support-diagnostics.md) `vpn` `data` `app-ui` A user cannot hand a provider's support anything to go on
-- [B-0142](backlog/B-0142-diagnostics-check-addresses-users-change.md) `data` Diagnostics' check addresses are the user's to change
-- [B-0141](backlog/B-0141-copy-for-flow-d.md) `copy` Copy for flow D
-
-
 ## Next
 
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
@@ -20,11 +15,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0197 private
   - B-0343 private
   - B-0346 private
-- [B-0074](backlog/B-0074-m8-user-hands-providers-support-report.md) `app-ui` `copy` `vpn` `data` `platform` M8: A user hands a provider's support a report, the way flow D draws it
-  - [B-0143](backlog/B-0143-diagnostics-report.md) `vpn` `data` The diagnostics report
-  - [B-0144](backlog/B-0144-support-row-provider-step.md) `app-ui` The Support row and the provider step
-  - [B-0145](backlog/B-0145-diagnostics-run-step.md) `app-ui` The diagnostics run step
-  - [B-0146](backlog/B-0146-diagnostics-result.md) `app-ui` `platform` The diagnostics result
 - [B-0075](backlog/B-0075-m9-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M9: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
@@ -118,6 +108,14 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0074](backlog/B-0074-m8-user-hands-providers-support-report.md) `app-ui` `copy` `vpn` `data` `platform` M8: A user hands a provider's support a report, the way flow D draws it
+- [B-0064](backlog/B-0064-support-diagnostics.md) `vpn` `data` `app-ui` A user cannot hand a provider's support anything to go on
+- [B-0141](backlog/B-0141-copy-for-flow-d.md) `copy` Copy for flow D
+- [B-0142](backlog/B-0142-diagnostics-check-addresses-users-change.md) `data` Diagnostics' check addresses are the user's to change
+- [B-0143](backlog/B-0143-diagnostics-report.md) `vpn` `data` The diagnostics report
+- [B-0144](backlog/B-0144-support-row-provider-step.md) `app-ui` The Support row and the provider step
+- [B-0145](backlog/B-0145-diagnostics-run-step.md) `app-ui` The diagnostics run step
+- [B-0146](backlog/B-0146-diagnostics-result.md) `app-ui` `platform` The diagnostics result
 - [B-0073](backlog/B-0073-m7-connection-info-logs-routing-inspector.md) `app-ui` `copy` `vpn` M7: Connection info, logs and the Routing Inspector, the way flow I draws them
 - [B-0140](backlog/B-0140-what-share-copy-json-hand-over.md) `vpn` `app-ui` What Share and Copy JSON hand over is redacted by construction
 - [B-0139](backlog/B-0139-phones-info-screen-pushed-screens.md) `app-ui` The phone's Info screen and its pushed screens
@@ -130,29 +128,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0389](backlog/B-0389-country-names.md) `copy` `app-ui` The app names a country by its code where the pages write its name
 - [B-0135](backlog/B-0135-copy-for-flow-i.md) `copy` Copy for flow I
 - [B-0387](backlog/B-0387-about-engine-versions-do-not-fit.md) `app-ui` The About section's engine versions do not fit their rows
-- [B-0378](backlog/B-0378-mimic-switch-warns-before-closing.md) `app-ui` `copy` `design` Changing the disguise warns that the app will close and the VPN keeps running
-- [B-0376](backlog/B-0376-rename-field-buttons-too-small.md) `design` `app-ui` The rename field's check and cross cannot be hit on the phone
-- [B-0374](backlog/B-0374-toast-action-below-text-and-height-cap.md) `design` `app-ui` A toast's action stands beside the close button, and its text is cut to one line
-- [B-0373](backlog/B-0373-home-startup-loader-moves-mascot.md) `app-ui` `copy` `design` The home's startup loader pushes the mascot, and the status line says «Not connected» meanwhile
-- [B-0370](backlog/B-0370-mode-choice-in-container.md) `design` `app-ui` `copy` The phone's Mode setting is a row that opens a sheet, with each mode described
-- [B-0369](backlog/B-0369-settings-text-wraps-not-cut.md) `design` `app-ui` `copy` Settings titles, descriptions and values are cut with an ellipsis in Russian
-- [B-0368](backlog/B-0368-connection-switches-are-advanced-only.md) `design` `app-ui` Disable IPv6, Disable UDP, Share HWID and the balancer strategies belong to Advanced
-- [B-0367](backlog/B-0367-share-actions-on-label-line.md) `app-ui` `design` `copy` Share's copy and share buttons sit on the field's label line, and the field is named for what it holds
-- [B-0379](backlog/B-0379-kill-switch-setting-on-the-phone.md) `design` `app-ui` `platform` `copy` A user finds the kill switch in the app on the phone
-- [B-0371](backlog/B-0371-app-icons-missing-in-routing.md) `design` `app-ui` `vpn` Apps have no icons in the phone's routing: not in the rules, not in the Add rule sheet
-- [B-0375](backlog/B-0375-own-servers-have-no-ping.md) `design` `app-ui` `vpn` «My own servers» show no ping, and nothing measures one
-- [B-0372](backlog/B-0372-phone-settings-lacks-about.md) `app-ui` The phone's Settings has no About section
-- [B-0383](backlog/B-0383-geo-card-keeps-old-date-after-background-download.md) `app-ui` A geo card keeps its old date and size after a background download ends
-- [B-0366](backlog/B-0366-qr-too-long-for-awg-config.md) `app-ui` Sharing an AmneziaWG config throws QrInputTooLongException
-- [B-0072](backlog/B-0072-m6-settings-both-depths-way-flow.md) `app-ui` `copy` `vpn` `data` `design` `platform` M6: Settings, in both depths, the way flow N draws them
-- [B-0071](backlog/B-0071-m5-user-picks-provider-server-way.md) `app-ui` `copy` `data` `vpn` M5: A user picks a provider and a server the way flow S draws it
-- [B-0070](backlog/B-0070-m4-user-adds-subscription-or-config.md) `app-ui` `copy` `data` `platform` M4: A user adds a subscription or a config the way flow A draws it
-- [B-0069](backlog/B-0069-m3-every-component-screens-share-looks.md) `app-ui` `copy` `design` M3: Every component the screens share looks as the UI-kit draws it
-- [B-0365](backlog/B-0365-settings-copy-review.md) `copy` Review the wording of the completed settings flows
-- [B-0067](backlog/B-0067-m1-every-subscription-profile-link-behaves.md) `data` `vpn` M1: Every subscription, profile and link behaves as the published pages say
-- B-0001 private
-- [B-0324](backlog/B-0324-geo-files-150mb-used-categories.md) `data` `vpn` Geo files are capped at 40 MB and kept whole — 150 MB, cut to the rules' categories
-- [B-0352](backlog/B-0352-geo-card-misses-background-download.md) `app-ui` `data` The geo card shows «downloading 0 B» while a background download runs — 3f4fc26a
 
 - [B-0382](backlog/B-0382-server-choice-warns-about-http-subscriptions.md) `design` `app-ui` `copy` Under «Through a server» a line warns that http subscriptions are visible to the server — not wanted
 
