@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0141](backlog/B-0141-copy-for-flow-d.md) `copy` Copy for flow D
 
 
 ## Next
@@ -18,7 +19,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0343 private
   - B-0346 private
 - [B-0074](backlog/B-0074-m8-user-hands-providers-support-report.md) `app-ui` `copy` `vpn` `data` `platform` M8: A user hands a provider's support a report, the way flow D draws it
-  - [B-0141](backlog/B-0141-copy-for-flow-d.md) `copy` Copy for flow D
   - [B-0064](backlog/B-0064-support-diagnostics.md) `vpn` `data` `app-ui` A user cannot hand a provider's support anything to go on
   - [B-0142](backlog/B-0142-diagnostics-check-addresses-users-change.md) `data` Diagnostics' check addresses are the user's to change
   - [B-0143](backlog/B-0143-diagnostics-report.md) `vpn` `data` The diagnostics report
