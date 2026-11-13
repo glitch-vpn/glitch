@@ -73,3 +73,7 @@ T4 logs (B-0136), T5 inspector (B-0137), T6 B-0357's app half. 3 — T7 K25 reco
 Info screen and the shell (B-0139). Security review: T1's redactor against recorded lines of each engine
 and refusal reasons; the inspector off on every way out; file logging never on; every share and copy path
 through `Shared*`.
+
+## Done, 2026-11-13
+
+Walked on d3c7fce1 at 8896b4b5 and 33f915a9: the connection card, Logs (live level, Clear, newest first), the Routing Inspector with sniffed domains (core v0.2.16, plugin v0.2.17), record details, Copy JSON and Share read back with no server host or name, exit or device address, or link; the inspector off on every way out; pushed screens own the status bar. Security review three rounds on the redactor and one on the share paths. Not walked: FakeIp domain naming on the phone (covered by the core's live test), Windows (AF-01/inspector desktop).
