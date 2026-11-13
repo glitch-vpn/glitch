@@ -100,3 +100,14 @@ session per server; on Windows without the service or elevation each server's co
 accepting it relaunches the app elevated and loses the run (walk of c21a4498). The alternative keeps the
 user's VPN up and checks each server through a relay only — no TUN, no elevation, no traffic of other apps
 through the server under test, no restore — at the cost of not testing the tunnel's own start.
+
+## Decision, 2026-11-13: a run checks through relays only
+
+The person: a check of something not tied to the tunnel, the kill switch or UAC has no reason to run in a
+tunnel; what cannot be seen without them goes to the pre-release checks (M11). So a run never touches the
+user's connection: per server it measures the ping, opens a relay on the engine that carries the server,
+and requests the check addresses through it; `connect` is the time the first check took to get through the
+server (the SOCKS5 reply). Gone with it: the diagnostics session (`connectForDiagnostics`, its refusal
+split, the notification texts, the geo folder), the restore after a run, the disconnect-pressed handler,
+the window-close guard, the stop on hide, and the «The VPN disconnects during the run» warning — the
+design goes back without it.
