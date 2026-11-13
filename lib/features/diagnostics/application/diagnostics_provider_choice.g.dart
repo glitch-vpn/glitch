@@ -119,4 +119,4 @@ final class PickedDiagnosticsProviderProvider
 }
 
 String _$pickedDiagnosticsProviderHash() =>
-    r'06c9a41524a2d67d2d7a6c9c9b02c07486e86d07';
+    r'2f40c2879810d74dbec5d3f06624349248aacc26';

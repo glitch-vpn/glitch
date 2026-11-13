@@ -10,8 +10,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/repositories/config_repository.dart'
-    show ProviderWithServers;
 import '../../../i18n/translations.g.dart';
 
 /// K20's About tab: the app's version and each engine's in one list, copyable,
@@ -114,11 +112,7 @@ class _VersionRow extends StatelessWidget {
 
 /// Whether any provider has a server a diagnostics run could check.
 bool hasServersToCheck(WidgetRef ref) =>
-    ref
-        .watch(configGroupsProvider)
-        .value
-        ?.any((ProviderWithServers group) => group.servers.isNotEmpty) ??
-    false;
+    ref.watch(providersWithServersProvider)?.isNotEmpty ?? false;
 
 /// The phone's Support row (K20, NM2): an F19 group of one row, `support_agent`,
 /// the label, and the F1 secondary compact at its end.

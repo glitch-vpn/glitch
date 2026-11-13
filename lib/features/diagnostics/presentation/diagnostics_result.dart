@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
+import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -31,7 +32,7 @@ class DiagnosticsSummary extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final t = context.t.diagnostics;
+    final texts = context.t.diagnostics;
 
     final answering = run.servers.whereType<ServerAnswered>().length;
     final failed = run.servers.whereType<ServerFailed>().toList();
@@ -40,7 +41,11 @@ class DiagnosticsSummary extends StatelessWidget {
 
     final counts = <DiagnosticFailureKind, int>{};
     for (final server in failed) {
-      counts.update(server.failure.kind, (n) => n + 1, ifAbsent: () => 1);
+      counts.update(
+        server.failure.kind,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
     }
 
     return Column(
@@ -48,12 +53,12 @@ class DiagnosticsSummary extends StatelessWidget {
       spacing: metrics.spacingXs,
       children: [
         Text(
-          t.answering(n: checked, answering: answering),
+          texts.answering(n: checked, answering: answering),
           style: tokens.typography.title.copyWith(color: colors.fg),
         ),
         if (stoppedEarly)
           Text(
-            t.stoppedAt(n: run.servers.length, checked: checked),
+            texts.stoppedAt(n: run.servers.length, checked: checked),
             style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
           ),
         if (counts.isNotEmpty)
@@ -99,10 +104,6 @@ class DiagnosticsResultActions extends ConsumerWidget {
     this.openUrl = openExternalUrl,
     super.key,
   });
-
-  /// The primary's 3 px aberration stays inside the column: the main button
-  /// stands that far in from the right edge (the page's `PRIMARY_INSET`).
-  static const aberrationInset = 3.0;
 
   final DiagnosticsReport report;
   final VoidCallback onHandedOver;
@@ -176,7 +177,7 @@ class DiagnosticsResultActions extends ConsumerWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                  right: aberrationInset * metrics.scale,
+                  right: GlitchEffects.buttonPrimaryReach * metrics.scale,
                 ),
                 child: desktop ? saveButton : shareButton,
               ),

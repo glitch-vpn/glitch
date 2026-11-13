@@ -25,12 +25,7 @@ class DiagnosticsProviderChoice extends _$DiagnosticsProviderChoice {
 @riverpod
 int? pickedDiagnosticsProvider(Ref ref) {
   final providers =
-      ref
-          .watch(configGroupsProvider)
-          .value
-          ?.where((group) => group.servers.isNotEmpty)
-          .toList() ??
-      const <ProviderWithServers>[];
+      ref.watch(providersWithServersProvider) ?? const <ProviderWithServers>[];
   bool listed(int id) => providers.any((group) => group.provider.id == id);
 
   final picked = ref.watch(diagnosticsProviderChoiceProvider);

@@ -56,6 +56,39 @@ Future<void> showDiagnosticsPanel(BuildContext context) async {
   }
 }
 
+GlitchStepBars _stepBars(BuildContext context, int step) => GlitchStepBars(
+  step: step,
+  steps: _steps,
+  semanticLabel: context.t.settings.routing.wizard.step(
+    step: step,
+    steps: _steps,
+  ),
+);
+
+Widget _stack(BuildContext context, List<Widget> children) => Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  spacing: context.tokens.metrics.spacingSm,
+  children: children,
+);
+
+/// Step 1 as the panel composes it: the step bars, the providers and the check
+/// addresses, then [footer]'s «Run». [now] is the moment the providers' facts
+/// are read against.
+@visibleForTesting
+GlitchPanelContent diagnosticsProviderContent(
+  BuildContext context, {
+  required DateTime now,
+  required Widget footer,
+}) => GlitchPanelContent(
+  title: context.t.diagnostics.title,
+  bodyKey: 'provider',
+  body: _stack(context, [
+    _stepBars(context, 1),
+    DiagnosticsProviderStep(now: now),
+  ]),
+  footer: footer,
+);
+
 GlitchPanelContent _content(
   BuildContext context, {
   required ProviderContainer container,
@@ -67,23 +100,14 @@ GlitchPanelContent _content(
   final controller = container.read(diagnosticsControllerProvider.notifier);
   final state = container.read(diagnosticsControllerProvider);
 
-  Widget bars(int step) => GlitchStepBars(
-    step: step,
-    steps: _steps,
-    semanticLabel: t.settings.routing.wizard.step(step: step, steps: _steps),
-  );
+  Widget bars(int step) => _stepBars(context, step);
 
-  Widget stack(List<Widget> children) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: metrics.spacingSm,
-    children: children,
-  );
+  Widget stack(List<Widget> children) => _stack(context, children);
 
   return switch (state) {
-    DiagnosticsSteps() => GlitchPanelContent(
-      title: t.diagnostics.title,
-      bodyKey: 'provider',
-      body: stack([bars(1), DiagnosticsProviderStep(now: now)]),
+    DiagnosticsSteps() => diagnosticsProviderContent(
+      context,
+      now: now,
       footer: _ExitGuard(
         container: container,
         child: DiagnosticsRunFooter(
@@ -217,15 +241,7 @@ GlitchPanelContent diagnosticsResultContent(
 }) {
   final t = context.t;
   final metrics = context.tokens.metrics;
-  final checked =
-      progress.servers
-          .where(
-            (check) => switch (check) {
-              ServerAnswered() || ServerFailed() => true,
-              ServerWaiting() || ServerChecking() => false,
-            },
-          )
-          .toList();
+  final checked = progress.servers.where((check) => check.hasOutcome).toList();
   final head = Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: metrics.spacingSm,

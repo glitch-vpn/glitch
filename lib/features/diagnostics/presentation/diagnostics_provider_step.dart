@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -21,15 +22,6 @@ import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/diagnostics_provider_choice.dart';
 import 'check_addresses_section.dart';
-
-/// The providers a diagnostics run can be pointed at: each one with servers.
-/// `null` while the stored groups load.
-List<ProviderWithServers>? _providersWithServers(WidgetRef ref) =>
-    ref
-        .watch(configGroupsProvider)
-        .value
-        ?.where((group) => group.servers.isNotEmpty)
-        .toList();
 
 /// K26, the body of the diagnostics wizard's first step: the providers as K10's
 /// choice rows, then the check addresses and the F5 warning. The panel that
@@ -77,7 +69,7 @@ class DiagnosticsProviderList extends ConsumerWidget {
     if (groups case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
     }
-    final providers = _providersWithServers(ref);
+    final providers = ref.watch(providersWithServersProvider);
     if (providers == null) return const Center(child: GlitchLoader());
 
     final subscriptions =
@@ -164,15 +156,14 @@ class DiagnosticsRunFooter extends ConsumerWidget {
   /// The provider to run over, as the stored groups hold it now.
   final ValueChanged<ProviderWithServers> onRun;
 
-  static const aberrationInset = 3.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final chosenId = ref.watch(pickedDiagnosticsProviderProvider);
     final chosen =
         [
-          for (final group in _providersWithServers(ref) ?? const [])
+          for (final group
+              in ref.watch(providersWithServersProvider) ?? const [])
             if (group.provider.id == chosenId) group,
         ].firstOrNull;
     final hasAddresses =
@@ -181,7 +172,7 @@ class DiagnosticsRunFooter extends ConsumerWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: aberrationInset * tokens.metrics.scale,
+        horizontal: GlitchEffects.buttonPrimaryReach * tokens.metrics.scale,
       ),
       child: GlitchButton.primary(
         label: context.t.diagnostics.run,

@@ -31,6 +31,9 @@ class CheckAddressesSection extends ConsumerStatefulWidget {
 }
 
 class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
+  /// The height of the section's head row, and the box its chevron sits in.
+  static const _headExtent = 32.0;
+
   bool _expanded = false;
   bool _editing = false;
 
@@ -51,7 +54,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
       spacing: metrics.spacingSm,
       children: [
         SizedBox(
-          height: 32 * metrics.scale,
+          height: _headExtent * metrics.scale,
           child: Row(
             spacing: metrics.spacingXs,
             children: [
@@ -85,7 +88,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
                           ? tokens.icons.chevronUp
                           : tokens.icons.chevronDown,
                   size: GlitchMetrics.chevronGlyphSize,
-                  box: 32,
+                  box: _headExtent,
                   color: tokens.colors.mutedFg,
                 ),
               ),

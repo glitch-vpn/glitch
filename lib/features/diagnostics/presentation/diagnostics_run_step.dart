@@ -289,6 +289,9 @@ class DiagnosticsServerList extends StatefulWidget {
 }
 
 class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
+  /// The rows kept in view after the one being checked.
+  static const _rowsAfterChecking = 2;
+
   final _scroll = ScrollController();
   double _viewport = 0;
 
@@ -311,7 +314,7 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
     );
     if (checking < 0) return;
     final row = DiagnosticsRunLayout.rowHeight * context.tokens.metrics.scale;
-    final wanted = (checking + 3) * row - _viewport;
+    final wanted = (checking + 1 + _rowsAfterChecking) * row - _viewport;
     final offset = math.max(0.0, (wanted / row).ceil() * row);
     _scroll.jumpTo(math.min(offset, _scroll.position.maxScrollExtent));
   }
