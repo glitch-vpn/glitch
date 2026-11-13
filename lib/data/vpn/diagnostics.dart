@@ -2,8 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show VpnEngine, VpnNotificationTexts;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../net/check_client.dart';
 import '../repositories/config_repository.dart' show ProviderWithServers;
@@ -11,7 +10,7 @@ import '../repositories/settings_repository.dart';
 import 'record_redaction.dart';
 import 'vpn_service.dart';
 
-/// What a probe or a connect of a diagnostics run failed on, in the words a
+/// What a probe or a check of a diagnostics run failed on, in the words a
 /// provider's support reads rather than the ones of a network stack.
 enum DiagnosticFailureKind {
   timedOut,
@@ -24,9 +23,8 @@ enum DiagnosticFailureKind {
   /// The server's protocol or options are ones no engine of this build carries.
   notCarried,
 
-  /// The core accepted the start and then refused it.
+  /// The core refused to open the relay for the server.
   engineRefused,
-  permissionDenied,
   other,
 }
 
@@ -35,66 +33,18 @@ enum DiagnosticFailureKind {
 abstract final class DiagnosticFailureCode {
   static const ping = 'ping';
 
-  /// The session ended in the core's error status with no reason.
-  static const error = 'error';
-  static const disconnected = 'disconnected';
-  static const tunnelSetup = 'tunnelSetup';
-  static const vpnPermission = 'vpn';
-  static const notificationPermission = 'notifications';
-
   /// A check address that is not an http or https address of a public host.
   static const address = 'address';
   static const localAddress = 'local_address';
 
   /// The relay to the server did not carry the request.
   static const relay = 'relay';
-
-  /// The engine accepted the start and did not come up.
-  static String engineStartFailed(VpnEngine engine) =>
-      '${engine.name}StartFailed';
 }
 
 /// One failure: its [kind], a short machine [code] where the source has one,
 /// and the core's [reason], which is redacted since it can quote a link.
 final class DiagnosticFailure {
   const DiagnosticFailure({required this.kind, this.code, this.reason});
-
-  /// What a refused connect of a diagnostics session says, one kind per refusal.
-  factory DiagnosticFailure.ofConnect(ConnectFailure failure) =>
-      switch (failure) {
-        NoEngineCarriesGroup() => const DiagnosticFailure(
-          kind: DiagnosticFailureKind.notCarried,
-        ),
-        VpnPermissionDenied() => const DiagnosticFailure(
-          kind: DiagnosticFailureKind.permissionDenied,
-          code: DiagnosticFailureCode.vpnPermission,
-        ),
-        NotificationPermissionDenied() => const DiagnosticFailure(
-          kind: DiagnosticFailureKind.permissionDenied,
-          code: DiagnosticFailureCode.notificationPermission,
-        ),
-        EngineRefused(:final kind, :final detail) => DiagnosticFailure(
-          kind: DiagnosticFailureKind.engineRefused,
-          code: kind.name,
-          reason: detail,
-        ),
-        EngineStartFailed(:final engine) => DiagnosticFailure(
-          kind: DiagnosticFailureKind.engineRefused,
-          code: DiagnosticFailureCode.engineStartFailed(engine),
-        ),
-        TunnelSetupFailed(:final cause) => DiagnosticFailure(
-          kind: DiagnosticFailureKind.other,
-          code: cause ?? DiagnosticFailureCode.tunnelSetup,
-        ),
-        NothingSelected() ||
-        RouteTargetsNotInBuild() ||
-        RouteRuleUnresolved() ||
-        CoreUnavailable() ||
-        ConfigsUnreadable() ||
-        SelectionNotSaved() => const DiagnosticFailure(
-          kind: DiagnosticFailureKind.other,
-        ),
-      };
 
   final DiagnosticFailureKind kind;
   final String? code;
@@ -161,7 +111,7 @@ final class ServerChecking extends ServerCheck {
   const ServerChecking({required super.server});
 }
 
-/// The session came up. [checks] holds what each check address gave, passed or
+/// The relay opened. [checks] holds what each check address gave, passed or
 /// not; [exitIpv4] and [exitIpv6] are read from the checks that return one.
 final class ServerAnswered extends ServerCheck {
   const ServerAnswered({
@@ -179,8 +129,11 @@ final class ServerAnswered extends ServerCheck {
   final int? pingMilliseconds;
   final DiagnosticFailure? pingFailure;
 
-  /// The engine the session ran on.
+  /// The engine the relay ran on.
   final VpnEngine engine;
+
+  /// How long the first check took to get through the server: from its request
+  /// to the relay's reply to the CONNECT.
   final int connectMilliseconds;
   final List<CheckResult> checks;
   final String? exitIpv4;
@@ -188,7 +141,7 @@ final class ServerAnswered extends ServerCheck {
   final List<SharedLogLine> log;
 }
 
-/// The session did not come up.
+/// No check got an answer from the server, or the relay did not open.
 final class ServerFailed extends ServerCheck {
   const ServerFailed({
     required super.server,
@@ -230,10 +183,7 @@ abstract interface class DiagnosticsRun {
 }
 
 /// Starts a run over [provider]'s servers. [checkAddresses] are the user's list;
-/// nothing else is ever requested. [geoAssetsDir] is the folder of geo files the
-/// user's own session reads, or empty when it reads none. [restore] reconnects
-/// what the run took down and is called only when a session was up at the
-/// start.
+/// nothing else is ever requested.
 typedef DiagnosticsStarter =
     DiagnosticsRun Function({
       required VpnService vpn,
@@ -241,7 +191,4 @@ typedef DiagnosticsStarter =
       required ProviderWithServers provider,
       required List<String> checkAddresses,
       required AppPreferences preferences,
-      required String geoAssetsDir,
-      required Future<void> Function() restore,
-      required VpnNotificationTexts notification,
     });

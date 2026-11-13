@@ -595,13 +595,8 @@ the F6 sheet without ×, with `GlitchStepBars(step, 3)` over each step: the prov
 `onCollectDiagnostics`, which About draws as the Support row on the desktop and as `PhoneSupportGroup` on
 the phone, disabled while no provider has servers. `DiagnosticsController` (auto-disposed, kept alive by the
 panel's listener) holds steps, running or finished and builds the report once when the run's stream ends; it
-never reconnects. The run puts the user's connection back, through `diagnosticsRestoreProvider`, which
-`app_container.dart` overrides with the home's reconnect as it does `routingReconnectProvider`. Closing the
-panel, hiding the app (`AppLifecycleListener.onHide`) or disposing the controller stops a running run. On the
-desktop every way the window closes (× , Alt+F4, the taskbar) is held by `guardWindowClose` (`desktop_window.dart`,
-set up in `main`) until `stopDiagnosticsRun` has let the run finish its clean-up, for 15 seconds at most, and
-then destroys the window: a session left up in the core would be reattached on the next launch as the user's.
-Logoff, shutdown and a killed process cannot be held.
+never touches the user's connection: a run checks through relays. Closing the panel or disposing the controller
+stops a running run; a relay dies with the process, so no window-close hold exists.
 Every way out of the panel reaches one `PopScope` in the footer through `maybePop`: while running it stops the
 run and lets the panel move to the result, on a result not yet saved or shared it asks «Discard the report?»,
 after a hand-over it closes. The server list scrolls by itself, so it absorbs its scroll notifications: the

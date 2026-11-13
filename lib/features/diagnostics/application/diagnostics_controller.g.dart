@@ -8,27 +8,21 @@ part of 'diagnostics_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The diagnostics wizard's state. Starting a run takes the user's connection
-/// down and the run itself puts it back (`startDiagnostics`); this controller
-/// only starts the run and stops it, so it never reconnects by itself. A run
-/// does not outlive the wizard: disposing the controller, hiding the app or the
-/// desktop window closing (`stopDiagnosticsRun`) stops it.
+/// The diagnostics wizard's state. A run checks through relays and leaves the
+/// user's connection alone; this controller only starts it and stops it. A run
+/// does not outlive the wizard: disposing the controller stops it.
 
 @ProviderFor(DiagnosticsController)
 final diagnosticsControllerProvider = DiagnosticsControllerProvider._();
 
-/// The diagnostics wizard's state. Starting a run takes the user's connection
-/// down and the run itself puts it back (`startDiagnostics`); this controller
-/// only starts the run and stops it, so it never reconnects by itself. A run
-/// does not outlive the wizard: disposing the controller, hiding the app or the
-/// desktop window closing (`stopDiagnosticsRun`) stops it.
+/// The diagnostics wizard's state. A run checks through relays and leaves the
+/// user's connection alone; this controller only starts it and stops it. A run
+/// does not outlive the wizard: disposing the controller stops it.
 final class DiagnosticsControllerProvider
     extends $NotifierProvider<DiagnosticsController, DiagnosticsState> {
-  /// The diagnostics wizard's state. Starting a run takes the user's connection
-  /// down and the run itself puts it back (`startDiagnostics`); this controller
-  /// only starts the run and stops it, so it never reconnects by itself. A run
-  /// does not outlive the wizard: disposing the controller, hiding the app or the
-  /// desktop window closing (`stopDiagnosticsRun`) stops it.
+  /// The diagnostics wizard's state. A run checks through relays and leaves the
+  /// user's connection alone; this controller only starts it and stops it. A run
+  /// does not outlive the wizard: disposing the controller stops it.
   DiagnosticsControllerProvider._()
     : super(
         from: null,
@@ -57,13 +51,11 @@ final class DiagnosticsControllerProvider
 }
 
 String _$diagnosticsControllerHash() =>
-    r'32c0bb4e7046d454b7a72a3bcfc87ecf0c7dfbba';
+    r'b444dbe68e2984c28b98c735ebf261534dd18980';
 
-/// The diagnostics wizard's state. Starting a run takes the user's connection
-/// down and the run itself puts it back (`startDiagnostics`); this controller
-/// only starts the run and stops it, so it never reconnects by itself. A run
-/// does not outlive the wizard: disposing the controller, hiding the app or the
-/// desktop window closing (`stopDiagnosticsRun`) stops it.
+/// The diagnostics wizard's state. A run checks through relays and leaves the
+/// user's connection alone; this controller only starts it and stops it. A run
+/// does not outlive the wizard: disposing the controller stops it.
 
 abstract class _$DiagnosticsController extends $Notifier<DiagnosticsState> {
   DiagnosticsState build();

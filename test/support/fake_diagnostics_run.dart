@@ -9,7 +9,7 @@ import 'package:glitch_vpn/data/net/check_client.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
-import 'package:glitch_vpn/features/diagnostics/application/diagnostics_restore.dart'
+import 'package:glitch_vpn/features/diagnostics/application/diagnostics_starter.dart'
     show diagnosticsStarterProvider;
 
 /// Starts each run as a [FakeDiagnosticsRun] holding [initial]'s state for the
@@ -23,12 +23,8 @@ Override fakeDiagnosticsStarter({
   required provider,
   required checkAddresses,
   required preferences,
-  required geoAssetsDir,
-  required restore,
-  required notification,
 }) {
-  final run = FakeDiagnosticsRun(client, geoAssetsDir: geoAssetsDir)
-    ..emit(initial(provider));
+  final run = FakeDiagnosticsRun(client)..emit(initial(provider));
   onStarted?.call(run);
   return run;
 });
@@ -36,12 +32,9 @@ Override fakeDiagnosticsStarter({
 /// A run a test drives by hand. Stopping it ends the stream with the last state
 /// marked stopped, as the real one does.
 class FakeDiagnosticsRun implements DiagnosticsRun {
-  FakeDiagnosticsRun(this.client, {this.geoAssetsDir = ''});
+  FakeDiagnosticsRun(this.client);
 
   final CheckClient client;
-
-  /// The folder of geo files the run was started with.
-  final String geoAssetsDir;
   final _progress = StreamController<DiagnosticsProgress>();
   DiagnosticsProgress? latest;
   int stops = 0;

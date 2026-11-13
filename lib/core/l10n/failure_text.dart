@@ -218,7 +218,6 @@ String diagnosticFailureText(DiagnosticFailureKind kind, Translations t) {
     DiagnosticFailureKind.closed => labels.closed,
     DiagnosticFailureKind.notCarried => labels.notCarried,
     DiagnosticFailureKind.engineRefused => labels.engineRefused,
-    DiagnosticFailureKind.permissionDenied => labels.permissionDenied,
     DiagnosticFailureKind.other => labels.other,
   };
 }

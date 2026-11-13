@@ -4,15 +4,11 @@
 
 import 'dart:convert';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/l10n/notification_texts.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/features/diagnostics/application/diagnostics_controller.dart';
-import 'package:glitch_vpn/features/diagnostics/application/diagnostics_restore.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
 import '../../support/diagnostics_run.dart';
@@ -25,7 +21,6 @@ import '../../support/provider_container.dart';
 void main() {
   late AppDatabase db;
   late FakeDiagnosticsRun run;
-  late int restores;
   late ProviderContainer container;
   late ProviderSubscription<DiagnosticsState> wizard;
 
@@ -38,7 +33,6 @@ void main() {
     WidgetTester tester, {
     List<String> checkAddresses = const ['https://example.com/ping'],
   }) async {
-    restores = 0;
     container = makeContainer(
       db,
       overrides: [
@@ -53,7 +47,6 @@ void main() {
             mihomo: 'v4.5.6',
           ),
         ),
-        diagnosticsRestoreProvider.overrideWithValue(() async => restores++),
         fakeDiagnosticsStarter(
           initial:
               (provider) =>
@@ -75,7 +68,6 @@ void main() {
   Future<void> start(WidgetTester tester) async {
     await controller().run(
       groupOf(manualProvider, 3),
-      notification: notificationTexts(AppLocale.en.buildSync()),
       providerName: 'Example Provider',
     );
     await tester.pump();
@@ -91,30 +83,6 @@ void main() {
 
     expect(state(), isA<DiagnosticsRunning>());
     expect((state() as DiagnosticsRunning).progress?.servers, hasLength(3));
-    expect(run.geoAssetsDir, isEmpty);
-  });
-
-  testWidgets('the app quitting stops a running run and waits for it', (
-    tester,
-  ) async {
-    await open(tester);
-    await start(tester);
-
-    await stopDiagnosticsRun(container);
-
-    expect(run.stops, 1);
-  });
-
-  testWidgets('the app quitting with no wizard open builds nothing', (
-    tester,
-  ) async {
-    await open(tester);
-    wizard.close();
-    await tester.pump(const Duration(milliseconds: 1));
-
-    await stopDiagnosticsRun(container);
-
-    expect(container.exists(diagnosticsControllerProvider), isFalse);
   });
 
   testWidgets('a run with no check address does not start', (tester) async {
@@ -177,16 +145,6 @@ void main() {
     );
   });
 
-  testWidgets('the controller never reconnects: the run does', (tester) async {
-    await open(tester);
-    await start(tester);
-    await run.end();
-    await tester.pump();
-    await tester.pump();
-
-    expect(restores, 0);
-  });
-
   testWidgets('stop ends the run and the result holds what was collected', (
     tester,
   ) async {
@@ -226,20 +184,5 @@ void main() {
     await tester.idle();
 
     expect(run.stops, 1);
-  });
-
-  testWidgets('hiding the app stops a running run', (tester) async {
-    await open(tester);
-    await start(tester);
-
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    await tester.pump();
-    await tester.pump();
-
-    expect(run.stops, 1);
-    expect(state(), isA<DiagnosticsFinished>());
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   });
 }

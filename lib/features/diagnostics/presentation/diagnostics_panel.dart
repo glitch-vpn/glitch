@@ -7,7 +7,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/l10n/notification_texts.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
@@ -114,7 +113,6 @@ GlitchPanelContent _content(
           onRun:
               (provider) => controller.run(
                 provider,
-                notification: notificationTexts(t),
                 providerName: providerDisplayName(t, provider.provider),
               ),
         ),

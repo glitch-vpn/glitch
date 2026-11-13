@@ -240,28 +240,11 @@ class VpnService {
 
   Stream<VpnStatusUpdate> get onStatusChanged => _core.onStatusChanged;
 
-  final _disconnectRequests = StreamController<void>.broadcast();
-
-  /// The user's Disconnect in the tunnel notification, or the system revoking
-  /// the tunnel: the plugin reports both as one request. A disconnect this
-  /// class makes itself ([disconnect]) is never one, so a reader can tell the
-  /// user turning the VPN off from its own teardown. Listened to after
-  /// [initialize].
-  Stream<void> get onDisconnectRequested => _disconnectRequests.stream;
-
   Stream<VpnStats> get onStatsChanged => _core.onStatsChanged;
 
   /// Every start the core refused after accepting it, as the plugin reports it:
-  /// a status `error` that carries a reason. A refusal of a diagnostics session
-  /// is not among them ([onDiagnosticsRefused]): only the user's own session
-  /// reaches whoever reads this, and nothing of it is ever hidden.
-  Stream<EngineRefused> get onEngineRefused =>
-      _refusals().where((_) => !_diagnosticsSession);
-
-  /// The refusals of a diagnostics session ([connectForDiagnostics]), and only
-  /// those.
-  Stream<EngineRefused> get onDiagnosticsRefused =>
-      _refusals().where((_) => _diagnosticsSession);
+  /// a status `error` that carries a reason.
+  Stream<EngineRefused> get onEngineRefused => _refusals();
 
   Stream<EngineRefused> _refusals() => _core.onStatusChanged
       .where(
@@ -277,11 +260,6 @@ class VpnService {
           engine: _sessionEngineChoice,
         );
       });
-
-  /// Set by [connectForDiagnostics]; cleared by the next [connect] and by
-  /// [disconnect], so a refusal the user's own session meets is never taken for
-  /// the run's.
-  bool _diagnosticsSession = false;
 
   // What is stored (told by [rememberStored]) and what the last connect handed
   // the core. A session outlives the process, so a relaunch knows the stored
@@ -422,10 +400,6 @@ class VpnService {
       return const Err(CoreUnavailable());
     }
     _unavailable = false;
-    GlitchVpnCore.registerDisconnectPressedHandler(() async {
-      _disconnectRequests.add(null);
-      await _core.disconnect();
-    });
     if (!_initialized) await _silenceCore();
     _initialized = true;
     return const Ok(null);
@@ -516,7 +490,6 @@ class VpnService {
   }) async {
     if (servers.isEmpty) return const Err(NothingSelected());
     if (_unavailable) return const Err(CoreUnavailable());
-    _diagnosticsSession = false;
 
     final available = await availableEngines();
     final protocols = servers.map((s) => s.protocol).toSet();
@@ -656,74 +629,6 @@ class VpnService {
 
   Future<void> disconnect() async {
     await _core.disconnect();
-    _diagnosticsSession = false;
-  }
-
-  /// A session for one server of a diagnostics run: the pool is [server] alone,
-  /// with no routing, DNS or split tunnelling, and the core's exit echo off,
-  /// since it would dial a public service the user did not list. [probeUrl] is
-  /// the core's own liveness probe for the session, [geoAssetsDir] the folder
-  /// of geo files the user's own session reads (xray keeps the matchers of a
-  /// session that ran before in the process and reloads them from this folder),
-  /// and [notification] the words of the tunnel notification.
-  ///
-  /// Refusals of the session go to [onDiagnosticsRefused] alone, until the next
-  /// [connect] or [disconnect]. Answers the engine the session runs on, which
-  /// a relay for the same server is opened on too.
-  Future<Result<VpnEngine, ConnectFailure>> connectForDiagnostics(
-    ParsedServer server,
-    EngineMode engineMode,
-    String? fingerprint,
-    String probeUrl, {
-    required String geoAssetsDir,
-    required VpnNotificationTexts notification,
-  }) async {
-    if (_unavailable) return const Err(CoreUnavailable());
-
-    final available = await availableEngines();
-    final engine = sessionEngine(
-      pool: [server],
-      named: const [],
-      available: available,
-      mode: engineMode,
-    );
-    if (engine == null) {
-      return Err(
-        NoEngineCarriesGroup(
-          protocols: {server.protocol},
-          available: available,
-        ),
-      );
-    }
-
-    _diagnosticsSession = true;
-    _sessionEngineChoice = engine;
-    _knowSession(pool: [server], named: const []);
-
-    final acceptedFingerprint =
-        fingerprint != null && fingerprintsFor(engine).contains(fingerprint)
-            ? fingerprint
-            : '';
-
-    await _requestNotificationPermission();
-
-    try {
-      await _core.connect(
-        engine: engine,
-        config: server.rawLink,
-        notification: notification,
-        balancerStrategy: '',
-        fingerprint: acceptedFingerprint,
-        probeUrl: probeUrl,
-        resolveExternalIp: false,
-        geoAssetsDir: geoAssetsDir,
-      );
-    } on PlatformException catch (error) {
-      return Err(_connectFailureOf(error.code, engine));
-    } catch (error) {
-      return Err(TunnelSetupFailed(cause: error.runtimeType.toString()));
-    }
-    return Ok(engine);
   }
 
   /// The notification follows the session and never decides it, so a refusal

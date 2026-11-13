@@ -19,24 +19,12 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart'
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
-import 'package:glitch_vpn/data/vpn/engine_support.dart'
-    show EngineMode, engineFor;
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/server_relay.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
 final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
-
-typedef DiagnosticsConnect =
-    ({
-      ParsedServer server,
-      EngineMode engineMode,
-      String? fingerprint,
-      String probeUrl,
-      String geoAssetsDir,
-      VpnNotificationTexts notification,
-    });
 
 /// Stands in for the plugin, which needs a loaded native library the moment it
 /// is asked anything. Records what a connection was asked to carry.
@@ -148,60 +136,6 @@ class FakeVpnService extends VpnService {
   @override
   Future<void> disconnect() async {
     disconnects++;
-    diagnosticsSessionUp = false;
-  }
-
-  /// Whether a diagnostics session came up and no disconnect followed.
-  bool diagnosticsSessionUp = false;
-
-  final _disconnectRequests = StreamController<void>.broadcast();
-
-  @override
-  Stream<void> get onDisconnectRequested => _disconnectRequests.stream;
-
-  /// The notification's Disconnect, or the system revoking the tunnel.
-  void emitDisconnectRequested() => _disconnectRequests.add(null);
-
-  /// What each diagnostics session was asked for, in order.
-  final diagnosticsConnects = <DiagnosticsConnect>[];
-
-  /// What [connectForDiagnostics] answers per server link; a link not in it
-  /// connects.
-  final diagnosticsFailures = <String, ConnectFailure>{};
-
-  /// Held for a session to connect only when a test releases it.
-  Completer<void>? diagnosticsConnecting;
-
-  final _diagnosticsRefusals = StreamController<EngineRefused>.broadcast();
-
-  @override
-  Stream<EngineRefused> get onDiagnosticsRefused => _diagnosticsRefusals.stream;
-
-  void emitDiagnosticsRefused(EngineRefused refusal) =>
-      _diagnosticsRefusals.add(refusal);
-
-  @override
-  Future<Result<VpnEngine, ConnectFailure>> connectForDiagnostics(
-    ParsedServer server,
-    EngineMode engineMode,
-    String? fingerprint,
-    String probeUrl, {
-    required String geoAssetsDir,
-    required VpnNotificationTexts notification,
-  }) async {
-    diagnosticsConnects.add((
-      server: server,
-      engineMode: engineMode,
-      fingerprint: fingerprint,
-      probeUrl: probeUrl,
-      geoAssetsDir: geoAssetsDir,
-      notification: notification,
-    ));
-    await diagnosticsConnecting?.future;
-    final refused = diagnosticsFailures[server.rawLink];
-    if (refused != null) return Err(refused);
-    diagnosticsSessionUp = true;
-    return Ok(engineFor(engineMode) ?? engines.first);
   }
 
   final _logs = StreamController<VpnLog>.broadcast();

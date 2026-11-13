@@ -4,23 +4,18 @@
 
 import 'dart:async';
 
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
-    show CoreVersions, VpnEngine, VpnNotificationTexts;
+    show CoreVersions, VpnEngine;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_client.dart';
 import '../../../data/repositories/config_repository.dart';
-import '../../../data/repositories/settings_repository.dart'
-    show AppPreferences;
-import '../../../data/repositories/store_failure.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../data/vpn/diagnostics_report.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode;
 import '../../../data/vpn/routing_plan.dart';
-import '../../../data/vpn/session_geo.dart';
-import 'diagnostics_restore.dart';
+import 'diagnostics_starter.dart';
 import 'os_description.dart';
 
 part 'diagnostics_controller.g.dart';
@@ -44,8 +39,7 @@ final class DiagnosticsRunning extends DiagnosticsState {
   final DiagnosticsProgress? progress;
 }
 
-/// Step 3: the run has ended, finished or stopped, and the user's connection has
-/// been put back. [handedOver] is set once the report went to a file or a share
+/// Step 3: the run has ended, finished or stopped. [handedOver] is set once the report went to a file or a share
 /// target.
 final class DiagnosticsFinished extends DiagnosticsState {
   const DiagnosticsFinished({
@@ -68,21 +62,9 @@ final class DiagnosticsFinished extends DiagnosticsState {
   );
 }
 
-/// Ends a run still going in [container] and waits for its clean-up: the
-/// session is disconnected, the log level restored and the user's connection
-/// put back. The app calls it before its process ends, since a session left up
-/// in the core is reattached on the next launch as if it were the user's. It
-/// does not build a controller that is not there.
-Future<void> stopDiagnosticsRun(ProviderContainer container) async {
-  if (!container.exists(diagnosticsControllerProvider)) return;
-  await container.read(diagnosticsControllerProvider.notifier).stop();
-}
-
-/// The diagnostics wizard's state. Starting a run takes the user's connection
-/// down and the run itself puts it back (`startDiagnostics`); this controller
-/// only starts the run and stops it, so it never reconnects by itself. A run
-/// does not outlive the wizard: disposing the controller, hiding the app or the
-/// desktop window closing (`stopDiagnosticsRun`) stops it.
+/// The diagnostics wizard's state. A run checks through relays and leaves the
+/// user's connection alone; this controller only starts it and stops it. A run
+/// does not outlive the wizard: disposing the controller stops it.
 @riverpod
 class DiagnosticsController extends _$DiagnosticsController {
   DiagnosticsRun? _run;
@@ -90,9 +72,7 @@ class DiagnosticsController extends _$DiagnosticsController {
 
   @override
   DiagnosticsState build() {
-    final lifecycle = AppLifecycleListener(onHide: () => unawaited(stop()));
     ref.onDispose(() {
-      lifecycle.dispose();
       unawaited(_progress?.cancel());
       final run = _run;
       _run = null;
@@ -105,7 +85,6 @@ class DiagnosticsController extends _$DiagnosticsController {
   /// [providerName] is what the report calls the provider.
   Future<void> run(
     ProviderWithServers provider, {
-    required VpnNotificationTexts notification,
     required String providerName,
   }) async {
     switch (state) {
@@ -117,9 +96,6 @@ class DiagnosticsController extends _$DiagnosticsController {
     final preferences = ref.read(preferencesProvider).value;
     if (preferences == null || preferences.checkAddresses.isEmpty) return;
 
-    final geoAssetsDir = await _geoAssetsDirectory(preferences);
-    if (!ref.mounted || state is! DiagnosticsSteps) return;
-
     state = DiagnosticsRunning(provider: provider);
     final run = ref.read(diagnosticsStarterProvider)(
       vpn: ref.read(vpnServiceProvider),
@@ -127,9 +103,6 @@ class DiagnosticsController extends _$DiagnosticsController {
       provider: provider,
       checkAddresses: preferences.checkAddresses,
       preferences: preferences,
-      geoAssetsDir: geoAssetsDir,
-      restore: ref.read(diagnosticsRestoreProvider),
-      notification: notification,
     );
     _run = run;
 
@@ -151,23 +124,6 @@ class DiagnosticsController extends _$DiagnosticsController {
             ),
           ),
     );
-  }
-
-  /// The geo files the user's own session reads, which xray reloads from this
-  /// folder when the run's sessions start. Empty when the store cannot be read.
-  Future<String> _geoAssetsDirectory(AppPreferences preferences) async {
-    if (preferences.selection == null) return '';
-    try {
-      return await sessionGeoDirectory(
-        selection: preferences.selection,
-        providers: await ref.read(configRepositoryProvider).loadProviders(),
-        ruleGroups: await ref.read(ruleRepositoryProvider).loadGroups(),
-        depth: routingDepthOf(preferences),
-        pipeline: () => ref.read(geoPipelineProvider),
-      );
-    } on StoreFailure {
-      return '';
-    }
   }
 
   /// Ends the run at once; the result follows with what was collected. Does

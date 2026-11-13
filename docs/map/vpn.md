@@ -567,21 +567,21 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 
 - The user starts a run (Settings › About › Support, «Collect diagnostics») and picks one provider,
   My own included; nothing starts it on its own.
-- It pings every server of that provider (`measurePings`, no connection), then connects to each in
-  turn and, through it, requests each check address. By default these are the no-content pages of
+- It pings every server of that provider (`measurePings`, no connection), then opens a relay to each in
+  turn, on the engine that carries the server, and, through it, requests each check address. By default these are the no-content pages of
   Google, Cloudflare, Microsoft and Apple and the echo of the exit's IPv4 and IPv6. The list is shown
   and can be changed, as the geo addresses can. A check never goes out directly: through the server
   under test or not at all, so no check address sees the user's own address.
-- The core holds one session, so the run takes it: a connection that was up drops for the run and
-  comes back on the server that was selected once the run ends or is stopped. Stop, ×, Esc, a swipe
-  or back end it at once and keep what it collected for the report. The notification's Disconnect and a
-  revoke reach the plugin as one `onDisconnectPressed` (`VpnService.onDisconnectRequested`, from the handler
-  `initialize` registers; the run's own `disconnect` never does): the user turned the VPN off, so the run
-  ends as stopped and their session is not restored.
+- The run never touches the user's connection: no tunnel, no TUN, no elevation, no traffic of other
+  apps through the server under test, nothing to restore. What only a tunnel shows (its own start, the
+  kill switch) is the pre-release checks'. Stop, ×, Esc, a swipe or back end it at once and keep what
+  it collected for the report; a relay dies with the process, so quitting needs no hold.
 - The report is one JSON file:
   - the app's, the core's and the engine's versions, the OS, the routing mode, the provider's name;
-  - for each server its name, protocol and host, the ping, the connect result (the time, or the
-    failure's type and code), each check's status and time, and the exit address;
+  - for each server its name, protocol and host, the ping, the connect time (the first check's, from
+    its request to the relay's SOCKS5 reply through the server; a server none of whose checks got an
+    HTTP status has the first check's failure instead), each check's status and time, and the exit
+    address;
   - the core's log for the run at Debug, redacted by construction (`docs/map/app-ui.md`, *Connection
     info, logs and the inspector*) and in the report form, `RecordRedactor.reportLog`: the session is a
     full-device tunnel, so every host name is masked (`<host>`) except the check addresses' hosts and the
@@ -605,22 +605,22 @@ Areas: `docs/map/areas/vpn.yaml`.
 
 - `lib/data/vpn/vpn_service.dart` — `VpnService`: `initialize`, `connect`, `disconnect`,
   `availableEngines`, `measurePings`, `updateNotificationTexts`, `registerSystemStartHandler`; the
-  one class that holds `GlitchVpnCore`. `connectForDiagnostics` is a run's session, given the notification
-  texts by its caller: no routing, DNS or split tunnelling and no exit echo, and its refusals reach `onDiagnosticsRefused`, never
-  `onEngineRefused`, until the next `connect` or `disconnect`. It takes the geo folder of the user's own session
-  (`sessionGeoDirectory` in `lib/data/vpn/session_geo.dart`, which the home's connect builds its geo files with too), since
-  xray keeps that session's geo matchers in the process and reloads them from the folder the next start names.
+  one class that holds `GlitchVpnCore`. It registers no disconnect-pressed handler: the plugin's default
+  stands.
 - `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
   `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
 - `lib/data/vpn/diagnostics_report.dart` — `DiagnosticsReport.of`: a run as the JSON file the user saves,
   format `glitch-vpn-diagnostics`, `version: 1`. Servers are name, protocol, host and port only, every
   check address is `scheme://host:port`, log lines are `SharedLogLine`s.
-- `lib/data/vpn/diagnostics_run.dart` — `startDiagnostics`, the run itself: it takes the core's session (a user
-  session is noted, dropped and restored only if it was up), checks each server in turn (ping, connect with a 20 s
-  wait, relay, check addresses), keeps each server's last 300 log lines in the report form, and ends on `stop()` with the
-  log level put back. A server cut off by a stop stays `ServerChecking` in the final progress. A refusal's
-  reason goes through the same report form as a log line (`RecordRedactor.reportForm`).
-- `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, no
+- `lib/data/vpn/diagnostics_run.dart` — `startDiagnostics`, the run itself: per server the ping, the engine
+  (`sessionEngine` over the server alone; none is `notCarried`), `openRelay` on it (`RelaysNotInBuild` is
+  `notCarried`, `RelayRefused` `engineRefused`) and each check address through `CheckClient.get`, the relay
+  closed after the server. A server none of whose checks got a status is `ServerFailed` with the first check's
+  failure. It keeps each server's last 300 log lines that name the server's host or a check address's host, in
+  the report form, and ends on `stop()` with the log level put back. A server cut off by a stop stays
+  `ServerChecking` in the final progress.
+- `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, timed
+  to the SOCKS5 reply (`CheckOutcome.connectMilliseconds`, from `connectThroughSocks5`'s `onReplied`), no
   redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
   network refused unrequested.
 - `lib/app/system_start.dart` — `onVpnSystemStart`, the connect Android's system start asks for.

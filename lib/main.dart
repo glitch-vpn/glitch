@@ -15,7 +15,6 @@ import 'core/l10n/plural_resolvers.dart';
 import 'core/layout/shell_mode.dart';
 import 'core/result.dart';
 import 'data/data_providers.dart';
-import 'features/diagnostics/application/diagnostics_controller.dart';
 import 'features/diagnostics/application/report_files.dart';
 import 'i18n/translations.g.dart';
 
@@ -28,7 +27,6 @@ Future<void> main() async {
   final container = await appContainer();
   adoptUiContainer(container);
   unawaited(clearSharedReports());
-  await guardWindowClose(() => stopDiagnosticsRun(container));
   unawaited(_registerSystemStart(container));
 
   runApp(
