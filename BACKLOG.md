@@ -81,6 +81,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
 - [B-0396](backlog/B-0396-add-subscription-done-turns-red.md) `app-ui` Done on the add-subscription stepper's last step turns a brand-red fill
 - [B-0397](backlog/B-0397-add-subscription-two-scrollbars.md) `app-ui` The add-subscription stepper's last step shows two scrollbars
+- [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
 - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
 - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
 - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
