@@ -3,10 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:path/path.dart' as p;
+import 'package:share_plus/share_plus.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,5 +64,66 @@ void main() {
       ).save('report.json', bytes),
       throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'BUSY')),
     );
+  });
+
+  group('share', () {
+    late Directory temporary;
+    final sharedPaths = <String>[];
+
+    setUp(() {
+      temporary = Directory.systemTemp.createTempSync('report_files_test');
+      sharedPaths.clear();
+    });
+    tearDown(() {
+      temporary.deleteSync(recursive: true);
+    });
+
+    SystemReportFiles files() => SystemReportFiles(
+      temporaryDirectory: () async => temporary,
+      shareSheet: (params) async {
+        sharedPaths.addAll(params.files!.map((file) => file.path));
+        return const ShareResult('', ShareResultStatus.success);
+      },
+    );
+
+    test(
+      'writes the report into the diagnostics folder and shares its path',
+      () async {
+        await files().share('report.json', bytes);
+
+        final path = sharedPaths.single;
+        expect(p.dirname(path), p.join(temporary.path, 'diagnostics'));
+        expect(File(path).readAsBytesSync(), bytes);
+      },
+    );
+
+    test('empties the folder before the next share, not after one', () async {
+      await files().share('first.json', bytes);
+      final first = sharedPaths.single;
+      expect(File(first).existsSync(), isTrue);
+
+      await files().share('second.json', bytes);
+
+      expect(File(first).existsSync(), isFalse);
+      expect(File(sharedPaths.last).existsSync(), isTrue);
+    });
+
+    test('clearSharedReports empties the folder and leaves the rest', () async {
+      await files().share('report.json', bytes);
+      final other = File(p.join(temporary.path, 'other.txt'))
+        ..writeAsStringSync('x');
+
+      await clearSharedReports(temporaryDirectory: () async => temporary);
+
+      expect(
+        Directory(p.join(temporary.path, 'diagnostics')).existsSync(),
+        isFalse,
+      );
+      expect(other.existsSync(), isTrue);
+    });
+
+    test('clearSharedReports with no folder does nothing', () async {
+      await clearSharedReports(temporaryDirectory: () async => temporary);
+    });
   });
 }

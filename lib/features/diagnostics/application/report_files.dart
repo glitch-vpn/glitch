@@ -6,12 +6,33 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
 
 part 'report_files.g.dart';
 
 const _jsonMimeType = 'application/json';
+const _sharedReportsFolder = 'diagnostics';
+
+typedef TemporaryDirectory = Future<Directory> Function();
+typedef ShareSheet = Future<ShareResult> Function(ShareParams params);
+
+Future<ShareResult> _shareThroughSystem(ShareParams params) =>
+    SharePlus.instance.share(params);
+
+/// Empties the folder a shared report is written to. A share target may read
+/// the file after the sheet has returned, so this runs before the next share
+/// and once at app start, never right after one.
+Future<void> clearSharedReports({
+  TemporaryDirectory temporaryDirectory = getTemporaryDirectory,
+}) async {
+  final folder = Directory(
+    p.join((await temporaryDirectory()).path, _sharedReportsFolder),
+  );
+  if (await folder.exists()) await folder.delete(recursive: true);
+}
 
 /// Where a diagnostics report leaves the app: a file the user picks or the
 /// system's share sheet. The bytes stay in memory until then. It is the seam a
@@ -25,13 +46,20 @@ abstract interface class ReportFiles {
 }
 
 class SystemReportFiles implements ReportFiles {
-  const SystemReportFiles({bool? savesThroughSystemDocuments})
-    : _savesThroughSystemDocuments = savesThroughSystemDocuments;
+  const SystemReportFiles({
+    bool? savesThroughSystemDocuments,
+    TemporaryDirectory temporaryDirectory = getTemporaryDirectory,
+    ShareSheet shareSheet = _shareThroughSystem,
+  }) : _savesThroughSystemDocuments = savesThroughSystemDocuments,
+       _temporaryDirectory = temporaryDirectory,
+       _shareSheet = shareSheet;
 
   static const _documents = MethodChannel('app.glitch.vpn/documents');
 
   /// Null reads the platform: Android saves through its document picker.
   final bool? _savesThroughSystemDocuments;
+  final TemporaryDirectory _temporaryDirectory;
+  final ShareSheet _shareSheet;
 
   @override
   Future<bool> save(String name, Uint8List bytes) async {
@@ -64,11 +92,15 @@ class SystemReportFiles implements ReportFiles {
 
   @override
   Future<bool> share(String name, Uint8List bytes) async {
-    final result = await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile.fromData(bytes, mimeType: _jsonMimeType, name: name)],
-        fileNameOverrides: [name],
-      ),
+    await clearSharedReports(temporaryDirectory: _temporaryDirectory);
+    final folder = Directory(
+      p.join((await _temporaryDirectory()).path, _sharedReportsFolder),
+    );
+    await folder.create(recursive: true);
+    final file = File(p.join(folder.path, name));
+    await file.writeAsBytes(bytes, flush: true);
+    final result = await _shareSheet(
+      ShareParams(files: [XFile(file.path, mimeType: _jsonMimeType)]),
     );
     return result.status != ShareResultStatus.dismissed;
   }

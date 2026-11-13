@@ -607,6 +607,10 @@ run and lets the panel move to the result, on a result not yet saved or shared i
 after a hand-over it closes. The server list scrolls by itself, so it absorbs its scroll notifications: the
 sheet's «more below» fade must not hear them. `diagnosticsStarterProvider` is the seam a test replaces with a
 fake run (`test/support/fake_diagnostics_run.dart`).
+Share writes the report itself into `<temporary directory>/diagnostics/` and shares the path, since
+`share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share
+and once at app start (`clearSharedReports`, called in `main`), not when the sheet returns: the target may
+read the file later.
 
 ### Its tests
 
