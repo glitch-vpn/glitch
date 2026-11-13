@@ -221,6 +221,41 @@ void main() {
     });
   });
 
+  test('a refusal reason reads as the same text does in a log line', () {
+    fakeAsync((async) {
+      const message =
+          'Failed to start: reset geoip lists for '
+          '"/data/user/0/app.glitch.vpn.debug/no_backup/glitch_vpn_core": '
+          'failed to open geoip.dat';
+      final harness = _Harness(servers: 1)..start();
+      _settle(async);
+      harness.vpn.emitDiagnosticsRefused(
+        EngineRefused(
+          kind: EngineRefusalKind.invalidConfig,
+          detail: harness.vpn.recordRedactor.text(message),
+        ),
+      );
+      _settle(async);
+
+      final failed = harness.latest.servers.single as ServerFailed;
+      final asLogLine = harness.vpn.recordRedactor.reportLog(
+        VpnLog(
+          at: DateTime.utc(2026),
+          level: VpnLogLevel.error,
+          component: 'core',
+          message: message,
+        ),
+        keepHosts: {
+          harness.provider.servers.single.host,
+          'one.example',
+          'two.example',
+        },
+      );
+      expect(failed.failure.reason, asLogLine.message);
+      expect(failed.failure.reason!.value, isNot(contains('app.glitch.vpn')));
+    });
+  });
+
   for (final (status, code) in [
     (VpnStatus.error, 'error'),
     (VpnStatus.disconnected, 'disconnected'),

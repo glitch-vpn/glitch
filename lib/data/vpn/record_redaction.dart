@@ -229,21 +229,26 @@ class RecordRedactor {
   /// hosts, which is the user's own log; here every host name is masked except
   /// [keepHosts], the ones the run itself asked for, since a full-device
   /// tunnel logs every app's connections.
-  SharedLogLine reportLog(VpnLog line, {required Set<String> keepHosts}) {
+  SharedLogLine reportLog(VpnLog line, {required Set<String> keepHosts}) =>
+      SharedLogLine._(
+        at: line.at,
+        level: line.level,
+        component: reportForm(line.component, keepHosts: keepHosts),
+        message: reportForm(line.message, keepHosts: keepHosts),
+      );
+
+  /// Free text for a file handed to a third party: [text], then every host
+  /// name masked except [keepHosts]. A log line and a failure's reason of the
+  /// same text read the same.
+  RedactedText reportForm(String raw, {required Set<String> keepHosts}) {
     final keep = {for (final host in keepHosts) host.trim().toLowerCase()};
-    RedactedText mask(String raw) => RedactedText._(
+    return RedactedText._(
       text(raw).value.replaceAllMapped(_hostName, (match) {
         final host = match[0]!;
         final extension = host.substring(host.lastIndexOf('.') + 1);
         if (_fileExtensions.contains(extension.toLowerCase())) return host;
         return keep.contains(host.toLowerCase()) ? host : _hostMark;
       }),
-    );
-    return SharedLogLine._(
-      at: line.at,
-      level: line.level,
-      component: mask(line.component),
-      message: mask(line.message),
     );
   }
 

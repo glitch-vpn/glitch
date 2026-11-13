@@ -301,6 +301,20 @@ final class _Run implements DiagnosticsRun {
           if (Uri.tryParse(address)?.host case final host? when host.isNotEmpty)
             host,
       };
+      DiagnosticFailure refused(ConnectFailure failure) {
+        final connectFailure = DiagnosticFailure.ofConnect(failure);
+        final reason = connectFailure.reason;
+        if (reason == null) return connectFailure;
+        return DiagnosticFailure(
+          kind: connectFailure.kind,
+          code: connectFailure.code,
+          reason: vpn.recordRedactor.reportForm(
+            reason.value,
+            keepHosts: keepHosts,
+          ),
+        );
+      }
+
       logSubscription = vpn.onLog.listen((line) {
         log.add(vpn.recordRedactor.reportLog(line, keepHosts: keepHosts));
         if (log.length > diagnosticsLogLimit) log.removeAt(0);
@@ -328,8 +342,7 @@ final class _Run implements DiagnosticsRun {
         }
       });
       refusalSubscription = vpn.onDiagnosticsRefused.listen(
-        (refusal) =>
-            settle(_SessionFailed(DiagnosticFailure.ofConnect(refusal))),
+        (refusal) => settle(_SessionFailed(refused(refusal))),
       );
       timeout = Timer(
         diagnosticsConnectTimeout,
@@ -356,7 +369,7 @@ final class _Run implements DiagnosticsRun {
           return ServerFailed(
             server: described,
             pingMilliseconds: pingMilliseconds,
-            failure: DiagnosticFailure.ofConnect(failure),
+            failure: refused(failure),
             log: List.of(log),
           );
         case Ok(:final value):
