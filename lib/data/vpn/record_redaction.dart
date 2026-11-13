@@ -238,8 +238,7 @@ class RecordRedactor {
       );
 
   /// Free text for a file handed to a third party: [text], then every host
-  /// name masked except [keepHosts]. A log line and a failure's reason of the
-  /// same text read the same.
+  /// name masked except [keepHosts].
   RedactedText reportForm(String raw, {required Set<String> keepHosts}) {
     final keep = {for (final host in keepHosts) host.trim().toLowerCase()};
     return RedactedText._(

@@ -105,8 +105,7 @@
       "connect": {
         "failure": {
           "kind": "engineRefused",
-          "code": "config",
-          "reason": "rejected <link>"
+          "code": "config"
         }
       },
       "log": [

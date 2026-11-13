@@ -103,7 +103,6 @@ String _bareAddress(String address) {
 Map<String, Object?> _failureJson(DiagnosticFailure failure) => {
   'kind': failure.kind.name,
   if (failure.code != null) 'code': failure.code,
-  if (failure.reason != null) 'reason': failure.reason!.value,
 };
 
 Map<String, Object?> _serverJson(ServerCheck check) {

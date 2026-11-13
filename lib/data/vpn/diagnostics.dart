@@ -42,13 +42,11 @@ abstract final class DiagnosticFailureCode {
 }
 
 /// One failure: its [kind], a short machine [code] where the source has one,
-/// and the core's [reason], which is redacted since it can quote a link.
 final class DiagnosticFailure {
-  const DiagnosticFailure({required this.kind, this.code, this.reason});
+  const DiagnosticFailure({required this.kind, this.code});
 
   final DiagnosticFailureKind kind;
   final String? code;
-  final RedactedText? reason;
 }
 
 /// A server of the provider under test as a report names it: never its link.

@@ -130,8 +130,6 @@ DiagnosticsProgress _run({bool stopped = false}) => DiagnosticsProgress(
       failure: DiagnosticFailure(
         kind: DiagnosticFailureKind.engineRefused,
         code: 'config',
-        reason:
-            _log('rejected vless://secret@node2.vpn-example.net:8443').message,
       ),
       log: [_log('engine refused the config', component: 'mihomo')],
     ),
@@ -279,11 +277,5 @@ void main() {
         isEmpty,
       );
     }
-  });
-
-  test('the failure reason is the redacted text, never the raw link', () {
-    final text = utf8.decode(DiagnosticsReport.of(_run(), _context).bytes);
-    expect(text, isNot(contains('secret@')));
-    expect(text, isNot(contains('vless://secret')));
   });
 }

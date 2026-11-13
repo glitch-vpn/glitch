@@ -372,19 +372,5 @@ void main() {
         expect(outcome.result.failure?.code, 'relay');
       },
     );
-
-    test(
-      'carries no message of the stack, which can name the relay login',
-      () async {
-        final relay = await relayTo(null, replyCode: 5);
-
-        final outcome = await newClient().get(
-          'http://check.example.com/',
-          through: relay.relay,
-        );
-
-        expect(outcome.result.failure?.reason, isNull);
-      },
-    );
   });
 }
