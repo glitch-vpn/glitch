@@ -1,0 +1,124 @@
+{
+  "format": "glitch-vpn-diagnostics",
+  "version": 1,
+  "createdAt": "2026-11-13T09:30:05.000Z",
+  "app": "0.4.2",
+  "core": "1.8.0",
+  "engines": {
+    "xray": "25.10.15",
+    "mihomo": "1.19.2"
+  },
+  "os": "Android 13",
+  "engineMode": "auto",
+  "routingMode": "standard",
+  "provider": "Example Provider",
+  "serversTotal": 4,
+  "stopped": true,
+  "checks": [
+    "https://connectivity.example.net:443",
+    "http://captive.example.net:80",
+    "https://ip.example.net:443"
+  ],
+  "servers": [
+    {
+      "name": "Frankfurt 1",
+      "protocol": "vless",
+      "host": "node1.vpn-example.net",
+      "port": 443,
+      "engine": "xray",
+      "status": "answered",
+      "ping": {
+        "ms": 48
+      },
+      "connect": {
+        "ms": 910
+      },
+      "checks": [
+        {
+          "address": "https://connectivity.example.net:443",
+          "status": 204,
+          "ms": 120,
+          "passed": true
+        },
+        {
+          "address": "http://captive.example.net:80",
+          "status": 302,
+          "ms": 95,
+          "passed": false
+        },
+        {
+          "address": "https://ip.example.net:443",
+          "passed": false,
+          "failure": {
+            "kind": "timedOut",
+            "code": "deadline"
+          }
+        }
+      ],
+      "exit": {
+        "ipv4": "203.0.113.9",
+        "ipv6": "2001:db8::9"
+      },
+      "log": [
+        {
+          "at": "2026-11-13T09:30:05.000Z",
+          "level": "info",
+          "component": "core",
+          "message": "start <server>:443 vless"
+        },
+        {
+          "at": "2026-11-13T09:30:05.000Z",
+          "level": "info",
+          "component": "xray",
+          "message": "dial <server>:443"
+        }
+      ]
+    },
+    {
+      "name": "Amsterdam 2",
+      "protocol": "vless",
+      "host": "node2.vpn-example.net",
+      "port": 8443,
+      "engine": "mihomo",
+      "status": "failed",
+      "ping": {
+        "ms": 61
+      },
+      "connect": {
+        "failure": {
+          "kind": "engineRefused",
+          "code": "config",
+          "reason": "rejected <link>"
+        }
+      },
+      "log": [
+        {
+          "at": "2026-11-13T09:30:05.000Z",
+          "level": "info",
+          "component": "mihomo",
+          "message": "engine refused the config"
+        }
+      ]
+    },
+    {
+      "name": "Oslo 3",
+      "protocol": "ss",
+      "host": "node3.vpn-example.net",
+      "port": 443,
+      "status": "failed",
+      "connect": {
+        "failure": {
+          "kind": "notCarried"
+        }
+      },
+      "log": []
+    },
+    {
+      "name": "Madrid 4",
+      "protocol": "vless",
+      "host": "node4.vpn-example.net",
+      "port": 443,
+      "status": "notChecked"
+    }
+  ]
+}

@@ -605,6 +605,9 @@ Areas: `docs/map/areas/vpn.yaml`.
   `onEngineRefused`, until the next `connect` or `disconnect`.
 - `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
   `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
+- `lib/data/vpn/diagnostics_report.dart` — `DiagnosticsReport.of`: a run as the JSON file the user saves,
+  format `glitch-vpn-diagnostics`, `version: 1`. Servers are name, protocol, host and port only, every
+  check address is `scheme://host:port`, log lines are `SharedLogLine`s.
 - `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, no
   redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
   network refused unrequested.
