@@ -695,6 +695,56 @@
       "profile": "Профиль отклонён"
     }
   },
+  "diagnostics": {
+    "title": "Диагностика",
+    "checkAddresses": "Адреса проверки",
+    "addAddress": "Добавить адрес",
+    "addressRemoved": "Адрес удалён",
+    "runWarning": "VPN отключается на время диагностики",
+    "run": "Запустить",
+    "stop": "Остановить",
+    "waiting": "Ожидание",
+    "connect": "Коннект",
+    "checks": "Тесты",
+    "progress": {
+      "zero": "$done из $n серверов",
+      "one": "$done из $n сервера",
+      "few": "$done из $n серверов",
+      "many": "$done из $n серверов",
+      "other": "$done из $n серверов"
+    },
+    "answering": {
+      "zero": "Доступно $answering из $n серверов",
+      "one": "Доступно $answering из $n сервера",
+      "few": "Доступно $answering из $n серверов",
+      "many": "Доступно $answering из $n серверов",
+      "other": "Доступно $answering из $n серверов"
+    },
+    "stoppedAt": {
+      "zero": "Остановлено: $checked из $n серверов",
+      "one": "Остановлено: $checked из $n сервера",
+      "few": "Остановлено: $checked из $n серверов",
+      "many": "Остановлено: $checked из $n серверов",
+      "other": "Остановлено: $checked из $n серверов"
+    },
+    "openProviderSupport": "Открыть поддержку провайдера",
+    "failure": {
+      "refused": "Соединение отклонено",
+      "unreachable": "Недоступен",
+      "tlsHandshake": "Сбой TLS-рукопожатия",
+      "nameNotResolved": "Сбой DNS-запроса",
+      "closed": "Соединение закрыто",
+      "notCarried": "Протокол не поддерживается",
+      "engineRefused": "Отказ движка",
+      "permissionDenied": "Разрешение отклонено",
+      "other": "Не удалось подключиться"
+    },
+    "discard": {
+      "title": "Удалить отчёт?",
+      "body": "Он ещё не сохранён и не отправлен.",
+      "verb": "Удалить"
+    }
+  },
   "accessibility": {
     "add": "Добавить конфигурацию",
     "scanQr": "Сканировать QR-код",

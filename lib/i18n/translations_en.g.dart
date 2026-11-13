@@ -66,6 +66,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$settings$en settings = Translations$settings$en.internal(_root);
 	late final Translations$routingImport$en routingImport = Translations$routingImport$en.internal(_root);
 	late final Translations$routingLink$en routingLink = Translations$routingLink$en.internal(_root);
+	late final Translations$diagnostics$en diagnostics = Translations$diagnostics$en.internal(_root);
 	late final Translations$accessibility$en accessibility = Translations$accessibility$en.internal(_root);
 	late final Translations$notification$en notification = Translations$notification$en.internal(_root);
 	late final Translations$notificationCentre$en notificationCentre = Translations$notificationCentre$en.internal(_root);
@@ -891,6 +892,69 @@ class Translations$routingLink$en {
 
 	// Translations
 	late final Translations$routingLink$refused$en refused = Translations$routingLink$refused$en.internal(_root);
+}
+
+// Path: diagnostics
+class Translations$diagnostics$en {
+	Translations$diagnostics$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Diagnostics'
+	String get title => 'Diagnostics';
+
+	/// en: 'Check addresses'
+	String get checkAddresses => 'Check addresses';
+
+	/// en: 'Add address'
+	String get addAddress => 'Add address';
+
+	/// en: 'Address removed'
+	String get addressRemoved => 'Address removed';
+
+	/// en: 'The VPN disconnects during the run'
+	String get runWarning => 'The VPN disconnects during the run';
+
+	/// en: 'Run'
+	String get run => 'Run';
+
+	/// en: 'Stop'
+	String get stop => 'Stop';
+
+	/// en: 'Waiting'
+	String get waiting => 'Waiting';
+
+	/// en: 'Connect'
+	String get connect => 'Connect';
+
+	/// en: 'Checks'
+	String get checks => 'Checks';
+
+	/// en: '(one) {$done of $n server} (other) {$done of $n servers}'
+	String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${done} of ${n} server',
+		other: '${done} of ${n} servers',
+	);
+
+	/// en: '(one) {$answering of $n server answering} (other) {$answering of $n servers answering}'
+	String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${answering} of ${n} server answering',
+		other: '${answering} of ${n} servers answering',
+	);
+
+	/// en: '(one) {Stopped at $checked of $n server} (other) {Stopped at $checked of $n servers}'
+	String stoppedAt({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Stopped at ${checked} of ${n} server',
+		other: 'Stopped at ${checked} of ${n} servers',
+	);
+
+	/// en: 'Open provider support'
+	String get openProviderSupport => 'Open provider support';
+
+	late final Translations$diagnostics$failure$en failure = Translations$diagnostics$failure$en.internal(_root);
+	late final Translations$diagnostics$discard$en discard = Translations$diagnostics$discard$en.internal(_root);
 }
 
 // Path: accessibility
@@ -1888,6 +1952,60 @@ class Translations$routingLink$refused$en {
 
 	/// en: 'Profile refused'
 	String get profile => 'Profile refused';
+}
+
+// Path: diagnostics.failure
+class Translations$diagnostics$failure$en {
+	Translations$diagnostics$failure$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Connection refused'
+	String get refused => 'Connection refused';
+
+	/// en: 'Unreachable'
+	String get unreachable => 'Unreachable';
+
+	/// en: 'TLS handshake failed'
+	String get tlsHandshake => 'TLS handshake failed';
+
+	/// en: 'DNS lookup failed'
+	String get nameNotResolved => 'DNS lookup failed';
+
+	/// en: 'Connection closed'
+	String get closed => 'Connection closed';
+
+	/// en: 'Protocol not supported'
+	String get notCarried => 'Protocol not supported';
+
+	/// en: 'Engine refused'
+	String get engineRefused => 'Engine refused';
+
+	/// en: 'Permission declined'
+	String get permissionDenied => 'Permission declined';
+
+	/// en: 'Connection failed'
+	String get other => 'Connection failed';
+}
+
+// Path: diagnostics.discard
+class Translations$diagnostics$discard$en {
+	Translations$diagnostics$discard$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Discard the report?'
+	String get title => 'Discard the report?';
+
+	/// en: 'It is not saved or shared yet.'
+	String get body => 'It is not saved or shared yet.';
+
+	/// en: 'Discard'
+	String get verb => 'Discard';
 }
 
 // Path: notification.units
@@ -3209,6 +3327,32 @@ extension on Translations {
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',
+			'diagnostics.title' => 'Diagnostics',
+			'diagnostics.checkAddresses' => 'Check addresses',
+			'diagnostics.addAddress' => 'Add address',
+			'diagnostics.addressRemoved' => 'Address removed',
+			'diagnostics.runWarning' => 'The VPN disconnects during the run',
+			'diagnostics.run' => 'Run',
+			'diagnostics.stop' => 'Stop',
+			'diagnostics.waiting' => 'Waiting',
+			'diagnostics.connect' => 'Connect',
+			'diagnostics.checks' => 'Checks',
+			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${done} of ${n} server', other: '${done} of ${n} servers', ), 
+			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${answering} of ${n} server answering', other: '${answering} of ${n} servers answering', ), 
+			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Stopped at ${checked} of ${n} server', other: 'Stopped at ${checked} of ${n} servers', ), 
+			'diagnostics.openProviderSupport' => 'Open provider support',
+			'diagnostics.failure.refused' => 'Connection refused',
+			'diagnostics.failure.unreachable' => 'Unreachable',
+			'diagnostics.failure.tlsHandshake' => 'TLS handshake failed',
+			'diagnostics.failure.nameNotResolved' => 'DNS lookup failed',
+			'diagnostics.failure.closed' => 'Connection closed',
+			'diagnostics.failure.notCarried' => 'Protocol not supported',
+			'diagnostics.failure.engineRefused' => 'Engine refused',
+			'diagnostics.failure.permissionDenied' => 'Permission declined',
+			'diagnostics.failure.other' => 'Connection failed',
+			'diagnostics.discard.title' => 'Discard the report?',
+			'diagnostics.discard.body' => 'It is not saved or shared yet.',
+			'diagnostics.discard.verb' => 'Discard',
 			'accessibility.add' => 'Add configuration',
 			'accessibility.scanQr' => 'Scan QR code',
 			'accessibility.notifications' => 'Notifications',
@@ -3233,6 +3377,8 @@ extension on Translations {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.title' => 'Notifications',
 			'notificationCentre.empty' => 'No notifications',
 			'notificationCentre.time.now' => 'Just now',
@@ -3259,8 +3405,6 @@ extension on Translations {
 			'linkConfirm.row.path' => 'Path',
 			'subscriptionMove.title' => 'New subscription address',
 			'subscriptionMove.row.current' => 'Current',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => 'New',
 			'subscriptionMove.move' => 'Move',
 			'subscriptionMove.keep' => 'Keep current address',

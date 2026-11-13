@@ -674,6 +674,47 @@
       "profile": "Profil abgelehnt"
     }
   },
+  "diagnostics": {
+    "title": "Diagnose",
+    "checkAddresses": "Prüfadressen",
+    "addAddress": "Adresse hinzufügen",
+    "addressRemoved": "Adresse entfernt",
+    "runWarning": "Das VPN wird während der Diagnose getrennt",
+    "run": "Starten",
+    "stop": "Stoppen",
+    "waiting": "Wartet",
+    "connect": "Aufbau",
+    "checks": "Tests",
+    "progress": {
+      "one": "$done von $n Server",
+      "other": "$done von $n Server"
+    },
+    "answering": {
+      "one": "$answering von $n Server antwortet",
+      "other": "$answering von $n Server antworten"
+    },
+    "stoppedAt": {
+      "one": "Gestoppt bei $checked von $n Server",
+      "other": "Gestoppt bei $checked von $n Server"
+    },
+    "openProviderSupport": "Anbieter-Support öffnen",
+    "failure": {
+      "refused": "Verbindung abgelehnt",
+      "unreachable": "Nicht erreichbar",
+      "tlsHandshake": "TLS-Handshake fehlgeschlagen",
+      "nameNotResolved": "DNS-Auflösung fehlgeschlagen",
+      "closed": "Verbindung geschlossen",
+      "notCarried": "Protokoll nicht unterstützt",
+      "engineRefused": "Engine hat abgelehnt",
+      "permissionDenied": "Berechtigung abgelehnt",
+      "other": "Verbindung fehlgeschlagen"
+    },
+    "discard": {
+      "title": "Bericht verwerfen?",
+      "body": "Er ist noch nicht gespeichert oder geteilt.",
+      "verb": "Verwerfen"
+    }
+  },
   "accessibility": {
     "add": "Konfiguration hinzufügen",
     "scanQr": "QR-Code scannen",

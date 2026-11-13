@@ -667,6 +667,44 @@
       "profile": "Profil reddedildi"
     }
   },
+  "diagnostics": {
+    "title": "Tanılama",
+    "checkAddresses": "Kontrol adresleri",
+    "addAddress": "Adres ekle",
+    "addressRemoved": "Adres kaldırıldı",
+    "runWarning": "Tanılama sırasında VPN bağlantısı kesilir",
+    "run": "Çalıştır",
+    "stop": "Durdur",
+    "waiting": "Bekliyor",
+    "connect": "Bağlantı",
+    "checks": "Test",
+    "progress": {
+      "other": "$done / $n sunucu"
+    },
+    "answering": {
+      "other": "$answering / $n sunucu yanıt veriyor"
+    },
+    "stoppedAt": {
+      "other": "Durduruldu: $checked / $n sunucu"
+    },
+    "openProviderSupport": "Sağlayıcı desteğini aç",
+    "failure": {
+      "refused": "Bağlantı reddedildi",
+      "unreachable": "Erişilemiyor",
+      "tlsHandshake": "TLS el sıkışması başarısız",
+      "nameNotResolved": "DNS sorgusu başarısız",
+      "closed": "Bağlantı kapatıldı",
+      "notCarried": "Protokol desteklenmiyor",
+      "engineRefused": "Motor reddetti",
+      "permissionDenied": "İzin reddedildi",
+      "other": "Bağlanılamadı"
+    },
+    "discard": {
+      "title": "Rapor silinsin mi?",
+      "body": "Henüz kaydedilmedi veya paylaşılmadı.",
+      "verb": "Sil"
+    }
+  },
   "accessibility": {
     "add": "Yapılandırma ekle",
     "scanQr": "QR kodunu tara",

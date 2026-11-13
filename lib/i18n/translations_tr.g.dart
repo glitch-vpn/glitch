@@ -65,6 +65,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$settings$tr settings = _Translations$settings$tr._(_root);
 	@override late final _Translations$routingImport$tr routingImport = _Translations$routingImport$tr._(_root);
 	@override late final _Translations$routingLink$tr routingLink = _Translations$routingLink$tr._(_root);
+	@override late final _Translations$diagnostics$tr diagnostics = _Translations$diagnostics$tr._(_root);
 	@override late final _Translations$accessibility$tr accessibility = _Translations$accessibility$tr._(_root);
 	@override late final _Translations$notification$tr notification = _Translations$notification$tr._(_root);
 	@override late final _Translations$notificationCentre$tr notificationCentre = _Translations$notificationCentre$tr._(_root);
@@ -523,6 +524,37 @@ class _Translations$routingLink$tr extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$tr refused = _Translations$routingLink$refused$tr._(_root);
+}
+
+// Path: diagnostics
+class _Translations$diagnostics$tr extends Translations$diagnostics$en {
+	_Translations$diagnostics$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Tanılama';
+	@override String get checkAddresses => 'Kontrol adresleri';
+	@override String get addAddress => 'Adres ekle';
+	@override String get addressRemoved => 'Adres kaldırıldı';
+	@override String get runWarning => 'Tanılama sırasında VPN bağlantısı kesilir';
+	@override String get run => 'Çalıştır';
+	@override String get stop => 'Durdur';
+	@override String get waiting => 'Bekliyor';
+	@override String get connect => 'Bağlantı';
+	@override String get checks => 'Test';
+	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${done} / ${n} sunucu',
+	);
+	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${answering} / ${n} sunucu yanıt veriyor',
+	);
+	@override String stoppedAt({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: 'Durduruldu: ${checked} / ${n} sunucu',
+	);
+	@override String get openProviderSupport => 'Sağlayıcı desteğini aç';
+	@override late final _Translations$diagnostics$failure$tr failure = _Translations$diagnostics$failure$tr._(_root);
+	@override late final _Translations$diagnostics$discard$tr discard = _Translations$diagnostics$discard$tr._(_root);
 }
 
 // Path: accessibility
@@ -1142,6 +1174,36 @@ class _Translations$routingLink$refused$tr extends Translations$routingLink$refu
 	@override String get resolvers => 'DNS sunucu listesi reddedildi';
 	@override String get domainStrategy => 'Alan Adı Stratejisi reddedildi';
 	@override String get profile => 'Profil reddedildi';
+}
+
+// Path: diagnostics.failure
+class _Translations$diagnostics$failure$tr extends Translations$diagnostics$failure$en {
+	_Translations$diagnostics$failure$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get refused => 'Bağlantı reddedildi';
+	@override String get unreachable => 'Erişilemiyor';
+	@override String get tlsHandshake => 'TLS el sıkışması başarısız';
+	@override String get nameNotResolved => 'DNS sorgusu başarısız';
+	@override String get closed => 'Bağlantı kapatıldı';
+	@override String get notCarried => 'Protokol desteklenmiyor';
+	@override String get engineRefused => 'Motor reddetti';
+	@override String get permissionDenied => 'İzin reddedildi';
+	@override String get other => 'Bağlanılamadı';
+}
+
+// Path: diagnostics.discard
+class _Translations$diagnostics$discard$tr extends Translations$diagnostics$discard$en {
+	_Translations$diagnostics$discard$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Rapor silinsin mi?';
+	@override String get body => 'Henüz kaydedilmedi veya paylaşılmadı.';
+	@override String get verb => 'Sil';
 }
 
 // Path: notification.units
@@ -2134,6 +2196,32 @@ extension on TranslationsTr {
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			'routingLink.refused.profile' => 'Profil reddedildi',
+			'diagnostics.title' => 'Tanılama',
+			'diagnostics.checkAddresses' => 'Kontrol adresleri',
+			'diagnostics.addAddress' => 'Adres ekle',
+			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
+			'diagnostics.runWarning' => 'Tanılama sırasında VPN bağlantısı kesilir',
+			'diagnostics.run' => 'Çalıştır',
+			'diagnostics.stop' => 'Durdur',
+			'diagnostics.waiting' => 'Bekliyor',
+			'diagnostics.connect' => 'Bağlantı',
+			'diagnostics.checks' => 'Test',
+			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${done} / ${n} sunucu', ), 
+			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${answering} / ${n} sunucu yanıt veriyor', ), 
+			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Durduruldu: ${checked} / ${n} sunucu', ), 
+			'diagnostics.openProviderSupport' => 'Sağlayıcı desteğini aç',
+			'diagnostics.failure.refused' => 'Bağlantı reddedildi',
+			'diagnostics.failure.unreachable' => 'Erişilemiyor',
+			'diagnostics.failure.tlsHandshake' => 'TLS el sıkışması başarısız',
+			'diagnostics.failure.nameNotResolved' => 'DNS sorgusu başarısız',
+			'diagnostics.failure.closed' => 'Bağlantı kapatıldı',
+			'diagnostics.failure.notCarried' => 'Protokol desteklenmiyor',
+			'diagnostics.failure.engineRefused' => 'Motor reddetti',
+			'diagnostics.failure.permissionDenied' => 'İzin reddedildi',
+			'diagnostics.failure.other' => 'Bağlanılamadı',
+			'diagnostics.discard.title' => 'Rapor silinsin mi?',
+			'diagnostics.discard.body' => 'Henüz kaydedilmedi veya paylaşılmadı.',
+			'diagnostics.discard.verb' => 'Sil',
 			'accessibility.add' => 'Yapılandırma ekle',
 			'accessibility.scanQr' => 'QR kodunu tara',
 			'accessibility.notifications' => 'Bildirimler',
@@ -2158,6 +2246,8 @@ extension on TranslationsTr {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.title' => 'Bildirimler',
 			'notificationCentre.empty' => 'Bildirim yok',
 			'notificationCentre.time.now' => 'Az önce',
@@ -2184,8 +2274,6 @@ extension on TranslationsTr {
 			'linkConfirm.row.path' => 'Yol',
 			'subscriptionMove.title' => 'Yeni abonelik adresi',
 			'subscriptionMove.row.current' => 'Mevcut',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => 'Yeni',
 			'subscriptionMove.move' => 'Taşı',
 			'subscriptionMove.keep' => 'Mevcut adresi koru',

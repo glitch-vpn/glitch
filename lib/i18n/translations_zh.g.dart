@@ -65,6 +65,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$settings$zh settings = _Translations$settings$zh._(_root);
 	@override late final _Translations$routingImport$zh routingImport = _Translations$routingImport$zh._(_root);
 	@override late final _Translations$routingLink$zh routingLink = _Translations$routingLink$zh._(_root);
+	@override late final _Translations$diagnostics$zh diagnostics = _Translations$diagnostics$zh._(_root);
 	@override late final _Translations$accessibility$zh accessibility = _Translations$accessibility$zh._(_root);
 	@override late final _Translations$notification$zh notification = _Translations$notification$zh._(_root);
 	@override late final _Translations$notificationCentre$zh notificationCentre = _Translations$notificationCentre$zh._(_root);
@@ -523,6 +524,37 @@ class _Translations$routingLink$zh extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$zh refused = _Translations$routingLink$refused$zh._(_root);
+}
+
+// Path: diagnostics
+class _Translations$diagnostics$zh extends Translations$diagnostics$en {
+	_Translations$diagnostics$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '诊断';
+	@override String get checkAddresses => '检测地址';
+	@override String get addAddress => '添加地址';
+	@override String get addressRemoved => '地址已移除';
+	@override String get runWarning => '运行期间 VPN 会断开';
+	@override String get run => '运行';
+	@override String get stop => '停止';
+	@override String get waiting => '等待中';
+	@override String get connect => '连接';
+	@override String get checks => '检测';
+	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${done} / ${n} 个服务器',
+	);
+	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${answering} / ${n} 个服务器有响应',
+	);
+	@override String stoppedAt({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '已停止：${checked} / ${n} 个服务器',
+	);
+	@override String get openProviderSupport => '打开提供商支持页';
+	@override late final _Translations$diagnostics$failure$zh failure = _Translations$diagnostics$failure$zh._(_root);
+	@override late final _Translations$diagnostics$discard$zh discard = _Translations$diagnostics$discard$zh._(_root);
 }
 
 // Path: accessibility
@@ -1142,6 +1174,36 @@ class _Translations$routingLink$refused$zh extends Translations$routingLink$refu
 	@override String get resolvers => 'DNS 服务器列表被拒绝';
 	@override String get domainStrategy => '域名策略被拒绝';
 	@override String get profile => '配置文件被拒绝';
+}
+
+// Path: diagnostics.failure
+class _Translations$diagnostics$failure$zh extends Translations$diagnostics$failure$en {
+	_Translations$diagnostics$failure$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get refused => '连接被拒绝';
+	@override String get unreachable => '无法访问';
+	@override String get tlsHandshake => 'TLS 握手失败';
+	@override String get nameNotResolved => 'DNS 解析失败';
+	@override String get closed => '连接已关闭';
+	@override String get notCarried => '不支持该协议';
+	@override String get engineRefused => '内核拒绝启动';
+	@override String get permissionDenied => '权限被拒绝';
+	@override String get other => '连接失败';
+}
+
+// Path: diagnostics.discard
+class _Translations$diagnostics$discard$zh extends Translations$diagnostics$discard$en {
+	_Translations$diagnostics$discard$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '放弃报告？';
+	@override String get body => '报告尚未保存或分享。';
+	@override String get verb => '放弃';
 }
 
 // Path: notification.units
@@ -2134,6 +2196,32 @@ extension on TranslationsZh {
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',
+			'diagnostics.title' => '诊断',
+			'diagnostics.checkAddresses' => '检测地址',
+			'diagnostics.addAddress' => '添加地址',
+			'diagnostics.addressRemoved' => '地址已移除',
+			'diagnostics.runWarning' => '运行期间 VPN 会断开',
+			'diagnostics.run' => '运行',
+			'diagnostics.stop' => '停止',
+			'diagnostics.waiting' => '等待中',
+			'diagnostics.connect' => '连接',
+			'diagnostics.checks' => '检测',
+			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${done} / ${n} 个服务器', ), 
+			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${answering} / ${n} 个服务器有响应', ), 
+			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已停止：${checked} / ${n} 个服务器', ), 
+			'diagnostics.openProviderSupport' => '打开提供商支持页',
+			'diagnostics.failure.refused' => '连接被拒绝',
+			'diagnostics.failure.unreachable' => '无法访问',
+			'diagnostics.failure.tlsHandshake' => 'TLS 握手失败',
+			'diagnostics.failure.nameNotResolved' => 'DNS 解析失败',
+			'diagnostics.failure.closed' => '连接已关闭',
+			'diagnostics.failure.notCarried' => '不支持该协议',
+			'diagnostics.failure.engineRefused' => '内核拒绝启动',
+			'diagnostics.failure.permissionDenied' => '权限被拒绝',
+			'diagnostics.failure.other' => '连接失败',
+			'diagnostics.discard.title' => '放弃报告？',
+			'diagnostics.discard.body' => '报告尚未保存或分享。',
+			'diagnostics.discard.verb' => '放弃',
 			'accessibility.add' => '添加配置',
 			'accessibility.scanQr' => '扫描二维码',
 			'accessibility.notifications' => '通知',
@@ -2158,6 +2246,8 @@ extension on TranslationsZh {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.title' => '通知',
 			'notificationCentre.empty' => '没有通知',
 			'notificationCentre.time.now' => '刚刚',
@@ -2184,8 +2274,6 @@ extension on TranslationsZh {
 			'linkConfirm.row.path' => '路径',
 			'subscriptionMove.title' => '新的订阅地址',
 			'subscriptionMove.row.current' => '当前',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => '新',
 			'subscriptionMove.move' => '迁移',
 			'subscriptionMove.keep' => '保留当前地址',

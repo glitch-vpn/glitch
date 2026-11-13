@@ -65,6 +65,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$settings$ru settings = _Translations$settings$ru._(_root);
 	@override late final _Translations$routingImport$ru routingImport = _Translations$routingImport$ru._(_root);
 	@override late final _Translations$routingLink$ru routingLink = _Translations$routingLink$ru._(_root);
+	@override late final _Translations$diagnostics$ru diagnostics = _Translations$diagnostics$ru._(_root);
 	@override late final _Translations$accessibility$ru accessibility = _Translations$accessibility$ru._(_root);
 	@override late final _Translations$notification$ru notification = _Translations$notification$ru._(_root);
 	@override late final _Translations$notificationCentre$ru notificationCentre = _Translations$notificationCentre$ru._(_root);
@@ -535,6 +536,49 @@ class _Translations$routingLink$ru extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$ru refused = _Translations$routingLink$refused$ru._(_root);
+}
+
+// Path: diagnostics
+class _Translations$diagnostics$ru extends Translations$diagnostics$en {
+	_Translations$diagnostics$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Диагностика';
+	@override String get checkAddresses => 'Адреса проверки';
+	@override String get addAddress => 'Добавить адрес';
+	@override String get addressRemoved => 'Адрес удалён';
+	@override String get runWarning => 'VPN отключается на время диагностики';
+	@override String get run => 'Запустить';
+	@override String get stop => 'Остановить';
+	@override String get waiting => 'Ожидание';
+	@override String get connect => 'Коннект';
+	@override String get checks => 'Тесты';
+	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${done} из ${n} серверов',
+		one: '${done} из ${n} сервера',
+		few: '${done} из ${n} серверов',
+		many: '${done} из ${n} серверов',
+		other: '${done} из ${n} серверов',
+	);
+	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Доступно ${answering} из ${n} серверов',
+		one: 'Доступно ${answering} из ${n} сервера',
+		few: 'Доступно ${answering} из ${n} серверов',
+		many: 'Доступно ${answering} из ${n} серверов',
+		other: 'Доступно ${answering} из ${n} серверов',
+	);
+	@override String stoppedAt({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Остановлено: ${checked} из ${n} серверов',
+		one: 'Остановлено: ${checked} из ${n} сервера',
+		few: 'Остановлено: ${checked} из ${n} серверов',
+		many: 'Остановлено: ${checked} из ${n} серверов',
+		other: 'Остановлено: ${checked} из ${n} серверов',
+	);
+	@override String get openProviderSupport => 'Открыть поддержку провайдера';
+	@override late final _Translations$diagnostics$failure$ru failure = _Translations$diagnostics$failure$ru._(_root);
+	@override late final _Translations$diagnostics$discard$ru discard = _Translations$diagnostics$discard$ru._(_root);
 }
 
 // Path: accessibility
@@ -1166,6 +1210,36 @@ class _Translations$routingLink$refused$ru extends Translations$routingLink$refu
 	@override String get resolvers => 'Список DNS-серверов отклонён';
 	@override String get domainStrategy => 'Стратегия доменов отклонена';
 	@override String get profile => 'Профиль отклонён';
+}
+
+// Path: diagnostics.failure
+class _Translations$diagnostics$failure$ru extends Translations$diagnostics$failure$en {
+	_Translations$diagnostics$failure$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get refused => 'Соединение отклонено';
+	@override String get unreachable => 'Недоступен';
+	@override String get tlsHandshake => 'Сбой TLS-рукопожатия';
+	@override String get nameNotResolved => 'Сбой DNS-запроса';
+	@override String get closed => 'Соединение закрыто';
+	@override String get notCarried => 'Протокол не поддерживается';
+	@override String get engineRefused => 'Отказ движка';
+	@override String get permissionDenied => 'Разрешение отклонено';
+	@override String get other => 'Не удалось подключиться';
+}
+
+// Path: diagnostics.discard
+class _Translations$diagnostics$discard$ru extends Translations$diagnostics$discard$en {
+	_Translations$diagnostics$discard$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Удалить отчёт?';
+	@override String get body => 'Он ещё не сохранён и не отправлен.';
+	@override String get verb => 'Удалить';
 }
 
 // Path: notification.units
@@ -2166,6 +2240,32 @@ extension on TranslationsRu {
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			'routingLink.refused.profile' => 'Профиль отклонён',
+			'diagnostics.title' => 'Диагностика',
+			'diagnostics.checkAddresses' => 'Адреса проверки',
+			'diagnostics.addAddress' => 'Добавить адрес',
+			'diagnostics.addressRemoved' => 'Адрес удалён',
+			'diagnostics.runWarning' => 'VPN отключается на время диагностики',
+			'diagnostics.run' => 'Запустить',
+			'diagnostics.stop' => 'Остановить',
+			'diagnostics.waiting' => 'Ожидание',
+			'diagnostics.connect' => 'Коннект',
+			'diagnostics.checks' => 'Тесты',
+			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${done} из ${n} серверов', one: '${done} из ${n} сервера', few: '${done} из ${n} серверов', many: '${done} из ${n} серверов', other: '${done} из ${n} серверов', ), 
+			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Доступно ${answering} из ${n} серверов', one: 'Доступно ${answering} из ${n} сервера', few: 'Доступно ${answering} из ${n} серверов', many: 'Доступно ${answering} из ${n} серверов', other: 'Доступно ${answering} из ${n} серверов', ), 
+			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Остановлено: ${checked} из ${n} серверов', one: 'Остановлено: ${checked} из ${n} сервера', few: 'Остановлено: ${checked} из ${n} серверов', many: 'Остановлено: ${checked} из ${n} серверов', other: 'Остановлено: ${checked} из ${n} серверов', ), 
+			'diagnostics.openProviderSupport' => 'Открыть поддержку провайдера',
+			'diagnostics.failure.refused' => 'Соединение отклонено',
+			'diagnostics.failure.unreachable' => 'Недоступен',
+			'diagnostics.failure.tlsHandshake' => 'Сбой TLS-рукопожатия',
+			'diagnostics.failure.nameNotResolved' => 'Сбой DNS-запроса',
+			'diagnostics.failure.closed' => 'Соединение закрыто',
+			'diagnostics.failure.notCarried' => 'Протокол не поддерживается',
+			'diagnostics.failure.engineRefused' => 'Отказ движка',
+			'diagnostics.failure.permissionDenied' => 'Разрешение отклонено',
+			'diagnostics.failure.other' => 'Не удалось подключиться',
+			'diagnostics.discard.title' => 'Удалить отчёт?',
+			'diagnostics.discard.body' => 'Он ещё не сохранён и не отправлен.',
+			'diagnostics.discard.verb' => 'Удалить',
 			'accessibility.add' => 'Добавить конфигурацию',
 			'accessibility.scanQr' => 'Сканировать QR-код',
 			'accessibility.notifications' => 'Уведомления',
@@ -2190,6 +2290,8 @@ extension on TranslationsRu {
 			'notification.units.megabytes' => 'МБ',
 			'notification.units.gigabytes' => 'ГБ',
 			'notification.units.terabytes' => 'ТБ',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.title' => 'Уведомления',
 			'notificationCentre.empty' => 'Нет уведомлений',
 			'notificationCentre.time.now' => 'Только что',
@@ -2216,8 +2318,6 @@ extension on TranslationsRu {
 			'linkConfirm.row.path' => 'Путь',
 			'subscriptionMove.title' => 'Новый адрес подписки',
 			'subscriptionMove.row.current' => 'Текущий',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => 'Новый',
 			'subscriptionMove.move' => 'Перенести',
 			'subscriptionMove.keep' => 'Оставить текущий адрес',

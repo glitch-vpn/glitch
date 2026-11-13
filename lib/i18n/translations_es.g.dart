@@ -65,6 +65,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$settings$es settings = _Translations$settings$es._(_root);
 	@override late final _Translations$routingImport$es routingImport = _Translations$routingImport$es._(_root);
 	@override late final _Translations$routingLink$es routingLink = _Translations$routingLink$es._(_root);
+	@override late final _Translations$diagnostics$es diagnostics = _Translations$diagnostics$es._(_root);
 	@override late final _Translations$accessibility$es accessibility = _Translations$accessibility$es._(_root);
 	@override late final _Translations$notification$es notification = _Translations$notification$es._(_root);
 	@override late final _Translations$notificationCentre$es notificationCentre = _Translations$notificationCentre$es._(_root);
@@ -526,6 +527,40 @@ class _Translations$routingLink$es extends Translations$routingLink$en {
 
 	// Translations
 	@override late final _Translations$routingLink$refused$es refused = _Translations$routingLink$refused$es._(_root);
+}
+
+// Path: diagnostics
+class _Translations$diagnostics$es extends Translations$diagnostics$en {
+	_Translations$diagnostics$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Diagnóstico';
+	@override String get checkAddresses => 'Direcciones de prueba';
+	@override String get addAddress => 'Añadir dirección';
+	@override String get addressRemoved => 'Dirección eliminada';
+	@override String get runWarning => 'La VPN se desconecta durante la ejecución';
+	@override String get run => 'Ejecutar';
+	@override String get stop => 'Detener';
+	@override String get waiting => 'En espera';
+	@override String get connect => 'Conexión';
+	@override String get checks => 'Test';
+	@override String progress({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${done} de ${n} servidor',
+		other: '${done} de ${n} servidores',
+	);
+	@override String answering({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${answering} de ${n} servidor responde',
+		other: '${answering} de ${n} servidores responden',
+	);
+	@override String stoppedAt({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Detenido en ${checked} de ${n} servidor',
+		other: 'Detenido en ${checked} de ${n} servidores',
+	);
+	@override String get openProviderSupport => 'Abrir soporte del proveedor';
+	@override late final _Translations$diagnostics$failure$es failure = _Translations$diagnostics$failure$es._(_root);
+	@override late final _Translations$diagnostics$discard$es discard = _Translations$diagnostics$discard$es._(_root);
 }
 
 // Path: accessibility
@@ -1148,6 +1183,36 @@ class _Translations$routingLink$refused$es extends Translations$routingLink$refu
 	@override String get resolvers => 'Lista de servidores DNS rechazada';
 	@override String get domainStrategy => 'Estrategia de dominio rechazada';
 	@override String get profile => 'Perfil rechazado';
+}
+
+// Path: diagnostics.failure
+class _Translations$diagnostics$failure$es extends Translations$diagnostics$failure$en {
+	_Translations$diagnostics$failure$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get refused => 'Conexión rechazada';
+	@override String get unreachable => 'Inaccesible';
+	@override String get tlsHandshake => 'Error en el handshake TLS';
+	@override String get nameNotResolved => 'Error de resolución DNS';
+	@override String get closed => 'Conexión cerrada';
+	@override String get notCarried => 'Protocolo no compatible';
+	@override String get engineRefused => 'El motor lo rechazó';
+	@override String get permissionDenied => 'Permiso denegado';
+	@override String get other => 'Error de conexión';
+}
+
+// Path: diagnostics.discard
+class _Translations$diagnostics$discard$es extends Translations$diagnostics$discard$en {
+	_Translations$diagnostics$discard$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '¿Descartar el informe?';
+	@override String get body => 'Aún no se ha guardado ni compartido.';
+	@override String get verb => 'Descartar';
 }
 
 // Path: notification.units
@@ -2142,6 +2207,32 @@ extension on TranslationsEs {
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
 			'routingLink.refused.profile' => 'Perfil rechazado',
+			'diagnostics.title' => 'Diagnóstico',
+			'diagnostics.checkAddresses' => 'Direcciones de prueba',
+			'diagnostics.addAddress' => 'Añadir dirección',
+			'diagnostics.addressRemoved' => 'Dirección eliminada',
+			'diagnostics.runWarning' => 'La VPN se desconecta durante la ejecución',
+			'diagnostics.run' => 'Ejecutar',
+			'diagnostics.stop' => 'Detener',
+			'diagnostics.waiting' => 'En espera',
+			'diagnostics.connect' => 'Conexión',
+			'diagnostics.checks' => 'Test',
+			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${done} de ${n} servidor', other: '${done} de ${n} servidores', ), 
+			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${answering} de ${n} servidor responde', other: '${answering} de ${n} servidores responden', ), 
+			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Detenido en ${checked} de ${n} servidor', other: 'Detenido en ${checked} de ${n} servidores', ), 
+			'diagnostics.openProviderSupport' => 'Abrir soporte del proveedor',
+			'diagnostics.failure.refused' => 'Conexión rechazada',
+			'diagnostics.failure.unreachable' => 'Inaccesible',
+			'diagnostics.failure.tlsHandshake' => 'Error en el handshake TLS',
+			'diagnostics.failure.nameNotResolved' => 'Error de resolución DNS',
+			'diagnostics.failure.closed' => 'Conexión cerrada',
+			'diagnostics.failure.notCarried' => 'Protocolo no compatible',
+			'diagnostics.failure.engineRefused' => 'El motor lo rechazó',
+			'diagnostics.failure.permissionDenied' => 'Permiso denegado',
+			'diagnostics.failure.other' => 'Error de conexión',
+			'diagnostics.discard.title' => '¿Descartar el informe?',
+			'diagnostics.discard.body' => 'Aún no se ha guardado ni compartido.',
+			'diagnostics.discard.verb' => 'Descartar',
 			'accessibility.add' => 'Añadir configuración',
 			'accessibility.scanQr' => 'Escanear código QR',
 			'accessibility.notifications' => 'Notificaciones',
@@ -2166,6 +2257,8 @@ extension on TranslationsEs {
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.title' => 'Notificaciones',
 			'notificationCentre.empty' => 'Sin notificaciones',
 			'notificationCentre.time.now' => 'Ahora mismo',
@@ -2192,8 +2285,6 @@ extension on TranslationsEs {
 			'linkConfirm.row.path' => 'Ruta',
 			'subscriptionMove.title' => 'Nueva dirección de suscripción',
 			'subscriptionMove.row.current' => 'Actual',
-			_ => null,
-		} ?? switch (path) {
 			'subscriptionMove.row.proposed' => 'Nueva',
 			'subscriptionMove.move' => 'Mover',
 			'subscriptionMove.keep' => 'Mantener la dirección actual',

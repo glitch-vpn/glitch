@@ -674,6 +674,47 @@
       "profile": "Perfil rechazado"
     }
   },
+  "diagnostics": {
+    "title": "Diagnóstico",
+    "checkAddresses": "Direcciones de prueba",
+    "addAddress": "Añadir dirección",
+    "addressRemoved": "Dirección eliminada",
+    "runWarning": "La VPN se desconecta durante la ejecución",
+    "run": "Ejecutar",
+    "stop": "Detener",
+    "waiting": "En espera",
+    "connect": "Conexión",
+    "checks": "Test",
+    "progress": {
+      "one": "$done de $n servidor",
+      "other": "$done de $n servidores"
+    },
+    "answering": {
+      "one": "$answering de $n servidor responde",
+      "other": "$answering de $n servidores responden"
+    },
+    "stoppedAt": {
+      "one": "Detenido en $checked de $n servidor",
+      "other": "Detenido en $checked de $n servidores"
+    },
+    "openProviderSupport": "Abrir soporte del proveedor",
+    "failure": {
+      "refused": "Conexión rechazada",
+      "unreachable": "Inaccesible",
+      "tlsHandshake": "Error en el handshake TLS",
+      "nameNotResolved": "Error de resolución DNS",
+      "closed": "Conexión cerrada",
+      "notCarried": "Protocolo no compatible",
+      "engineRefused": "El motor lo rechazó",
+      "permissionDenied": "Permiso denegado",
+      "other": "Error de conexión"
+    },
+    "discard": {
+      "title": "¿Descartar el informe?",
+      "body": "Aún no se ha guardado ni compartido.",
+      "verb": "Descartar"
+    }
+  },
   "accessibility": {
     "add": "Añadir configuración",
     "scanQr": "Escanear código QR",
