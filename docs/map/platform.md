@@ -44,8 +44,9 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **A diagnostics report is saved through `MainActivity`'s channel `app.glitch.vpn/documents`**:
   `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
   file the user picks and answers true, or false when the dialog is closed; a second call while one is
-  open answers `BUSY`, a failed write `WRITE_FAILED`. Nothing is written before the user picks
-  (`lib/features/diagnostics/application/report_files.dart`).
+  open answers `BUSY`, a failed write `WRITE_FAILED`, and a phone with no documents UI `NO_PICKER` (the
+  pending call is cleared, so the next Save is not `BUSY`); Dart treats every error as the
+  save-failed toast. Nothing is written before the user picks (`lib/features/diagnostics/application/report_files.dart`).
 - **The kill switch row's value is the plugin's `GlitchVpnCore.alwaysOn()`**, read in
   `lib/data/vpn/system_kill_switch.dart`: On is always-on with «Block connections without VPN». Android
   tells an app only through `VpnService.isAlwaysOn()` and `isLockdownEnabled()`, which answer while the

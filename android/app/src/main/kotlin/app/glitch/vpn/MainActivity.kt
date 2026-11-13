@@ -67,7 +67,13 @@ class MainActivity : FlutterActivity() {
             type = call.argument<String>("mimeType")
             putExtra(Intent.EXTRA_TITLE, call.argument<String>("name"))
         }
-        startActivityForResult(intent, CREATE_DOCUMENT_REQUEST)
+        try {
+            startActivityForResult(intent, CREATE_DOCUMENT_REQUEST)
+        } catch (error: Exception) {
+            pendingDocument = null
+            pendingDocumentBytes = null
+            result.error("NO_PICKER", null, null)
+        }
     }
 
     @Deprecated("Deprecated in Java")

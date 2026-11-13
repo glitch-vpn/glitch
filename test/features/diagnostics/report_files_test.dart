@@ -66,6 +66,19 @@ void main() {
     );
   });
 
+  test('save on Android passes a missing picker on', () async {
+    answer((call) async => throw PlatformException(code: 'NO_PICKER'));
+
+    expect(
+      const SystemReportFiles(
+        savesThroughSystemDocuments: true,
+      ).save('report.json', bytes),
+      throwsA(
+        isA<PlatformException>().having((e) => e.code, 'code', 'NO_PICKER'),
+      ),
+    );
+  });
+
   group('share', () {
     late Directory temporary;
     final sharedPaths = <String>[];
