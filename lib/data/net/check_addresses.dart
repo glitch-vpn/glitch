@@ -10,10 +10,10 @@ import '../../core/utils/untrusted_input.dart';
 /// no-content pages of Google, Cloudflare, Microsoft and Apple, then the echo of
 /// the exit's IPv4 and of its IPv6. The user can change the list.
 const defaultCheckAddresses = [
-  'https://www.gstatic.com/generate_204',
+  'https://www.google.com/generate_204',
   'https://cp.cloudflare.com/generate_204',
-  'https://www.msftconnecttest.com/connecttest.txt',
-  'https://captive.apple.com/hotspot-detect.html',
+  'http://www.msftconnecttest.com/connecttest.txt',
+  'http://captive.apple.com/hotspot-detect.html',
   'https://api.ipify.org',
   'https://api6.ipify.org',
 ];
