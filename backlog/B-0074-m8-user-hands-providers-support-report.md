@@ -121,6 +121,8 @@ then relay-only in 4a0a394e..01da3c69 and 08f8e1d6. The steps, the panel and the
 49ed362c, c744aa3f, 7fa8c6f9, 64e061f3, 6a4be9a8, c7430e1d..847cf108. The security review's fixes:
 aab03fe7..549c9b43, 5f5ed6a7..dc6b40f2, 129070b7. The clean-up after the style review: a60f305c..7a04e030.
 Esc in a container whose content swaps: f1737a93; Windows named by build: 55167595.
+The pages and the digest brought to the build: ed0eeedd, e94e0bbc, bfd12973; the phone's result list
+scrolls with the sheet as DM4 draws it: 574f99ec.
 
 Verified: the whole suite (4458 passed, 1 skipped), analyze, the areas check, slang unchanged. Walked on the
 phone (relay-only, oss 01da3c69): 21 servers of a real subscription in about 80 s with the VPN connected
