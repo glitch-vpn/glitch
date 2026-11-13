@@ -120,6 +120,7 @@ class GlitchInitialFocus extends StatefulWidget {
 
 class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
   final _fallback = FocusNode(skipTraversal: true);
+  bool _refocusScheduled = false;
 
   @override
   void initState() {
@@ -131,6 +132,26 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
         ..addPostFrameCallback((_) => _focus())
         ..scheduleFrame();
     });
+    FocusManager.instance.addListener(_refocusWhenAbandoned);
+  }
+
+  /// Content that swaps itself out takes its focused widget with it, and focus
+  /// falls to the route's scope, above the node that hears Esc. Focus rests
+  /// on this container's own node once the frame has settled, if this
+  /// container's scope holds focus with nothing inside it focused.
+  void _refocusWhenAbandoned() {
+    if (_refocusScheduled || !mounted) return;
+    _refocusScheduled = true;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _refocusScheduled = false;
+        if (!mounted) return;
+        final scope = FocusScope.of(context);
+        if (scope.hasFocus && scope.focusedChild == null) {
+          _fallback.requestFocus();
+        }
+      })
+      ..scheduleFrame();
   }
 
   void _focus() {
@@ -149,6 +170,7 @@ class _GlitchInitialFocusState extends State<GlitchInitialFocus> {
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_refocusWhenAbandoned);
     _fallback.dispose();
     super.dispose();
   }

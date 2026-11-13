@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -144,6 +145,32 @@ void main() {
         await pumpFrames(tester);
 
         expect(title, findsNothing);
+      });
+
+      Future<void> escape(WidgetTester tester) async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await pumpFrames(tester);
+      }
+
+      testWidgets('Esc after Run stops the run', (tester) async {
+        await open(tester);
+        await startRun(tester);
+
+        await escape(tester);
+        await pumpFrames(tester);
+
+        expect(run.stops, 1);
+      });
+
+      testWidgets('Esc on an unsaved result asks to discard', (tester) async {
+        await open(tester);
+        await startRun(tester);
+        await escape(tester);
+        await pumpFrames(tester);
+
+        await escape(tester);
+
+        expect(find.text(_labels.diagnostics.discard.title), findsOneWidget);
       });
 
       testWidgets('after a hand-over a pop closes without asking', (
