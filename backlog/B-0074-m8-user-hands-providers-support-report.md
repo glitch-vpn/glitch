@@ -79,3 +79,24 @@ channel. W2 — H the controller, the panel, the run step and the About/Settings
 result step (B-0146). W3 — goldens, maps, a walk on the phone and Windows, the security review (the report
 against a real Debug run's raw log; the check client; every probe only to the user's list; the documents
 channel; refusals of the user's own session never hidden).
+
+## Status, 2026-11-13 (oss e6538d74)
+
+Built and merged: the check addresses (schema 32, the design's six defaults, at most 10), the run
+(`diagnostics_run.dart`), the check client, the report (`diagnostics_report.dart`, version 1), Save and
+Share (`report_files.dart`, Android's documents channel), the three steps, the panel and the Support row on
+every shell; core v0.2.17 and plugin v0.2.18 report the core's own tag. The security review's findings are
+fixed: other apps' hosts masked in the report's log and reasons, a stop before the core's connect takes the
+session down, the notification's Disconnect ends the run without a restore, a quit waits for the clean-up,
+a shared report lives in one app-owned temporary folder emptied before each share and at launch.
+
+Walked on the phone twice: all 21 servers of a real subscription reach the checks, the VPN is back about
+0.7 s after Stop, the saved report holds no link, key, foreign host or path, Share and the support link
+work, the notification's Disconnect leaves the VPN off. Not walked: Esc, ×, scrim and swipe during a run
+on the desktop.
+
+Waiting on the person: how a run reaches a server. A run takes the user's VPN down and brings up a full
+session per server; on Windows without the service or elevation each server's connect raises UAC, and
+accepting it relaunches the app elevated and loses the run (walk of c21a4498). The alternative keeps the
+user's VPN up and checks each server through a relay only — no TUN, no elevation, no traffic of other apps
+through the server under test, no restore — at the cost of not testing the tunnel's own start.
