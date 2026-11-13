@@ -7,13 +7,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show CoreVersions, VpnEngine;
 
+import '../../support/diagnostics_step_host.dart';
 import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
@@ -117,24 +121,46 @@ void main() {
     expect(find.text(_labels.settings.about.support), findsNothing);
   });
 
-  testWidgets('Support draws its row once diagnostics can open', (
-    tester,
+  Future<void> pumpSupport(
+    WidgetTester tester,
+    List<ProviderWithServers> groups,
   ) async {
     await pumpScreen(
       tester,
       AboutTab(onCollectDiagnostics: () {}),
       mode: ShellMode.desktopSimple,
-      overrides: _overrides(const CoreVersions()),
+      overrides: [
+        ..._overrides(const CoreVersions()),
+        configGroupsProvider.overrideWith((ref) => Stream.value(groups)),
+      ],
       settle: false,
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+  }
+
+  final collectButton = find.widgetWithText(
+    GlitchButton,
+    _labels.settings.about.collectDiagnostics,
+  );
+
+  testWidgets('Support draws its row once diagnostics can open', (
+    tester,
+  ) async {
+    await pumpSupport(tester, threeProviders());
 
     expect(find.text(_labels.settings.about.support), findsOneWidget);
-    expect(
-      find.text(_labels.settings.about.collectDiagnostics),
-      findsOneWidget,
-    );
+    expect(collectButton, findsOneWidget);
+    expect(tester.widget<GlitchButton>(collectButton).onPressed, isNotNull);
+  });
+
+  testWidgets('Collect diagnostics is disabled while no provider has servers', (
+    tester,
+  ) async {
+    await pumpSupport(tester, [groupOf(manualProvider, 0)]);
+
+    expect(collectButton, findsOneWidget);
+    expect(tester.widget<GlitchButton>(collectButton).onPressed, isNull);
   });
 
   testWidgets('the phone settings home ends with the versions, and no Support '

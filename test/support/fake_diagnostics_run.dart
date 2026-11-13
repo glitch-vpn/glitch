@@ -1,0 +1,40 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:glitch_vpn/data/net/check_client.dart';
+import 'package:glitch_vpn/data/vpn/diagnostics.dart';
+
+/// A run a test drives by hand. Stopping it ends the stream with the last state
+/// marked stopped, as the real one does.
+class FakeDiagnosticsRun implements DiagnosticsRun {
+  FakeDiagnosticsRun(this.client);
+
+  final CheckClient client;
+  final _progress = StreamController<DiagnosticsProgress>();
+  DiagnosticsProgress? latest;
+  int stops = 0;
+
+  @override
+  Stream<DiagnosticsProgress> get progress => _progress.stream;
+
+  void emit(DiagnosticsProgress state) {
+    latest = state;
+    _progress.add(state);
+  }
+
+  Future<void> end({bool stopped = false}) async {
+    final last = latest!;
+    emit(DiagnosticsProgress(servers: last.servers, stopped: stopped));
+    client.close();
+    await _progress.close();
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    if (!_progress.isClosed) await end(stopped: true);
+  }
+}
