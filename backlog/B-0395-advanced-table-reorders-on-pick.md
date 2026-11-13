@@ -28,7 +28,7 @@ Desktop, Advanced mode, two or more providers with servers: pick a server in the
 `backlog/B-0119-advanced-servers-table.md` (Done: «groups by last use»); the `glitch-design-system` skill's
 K12 line («always by last use»).
 
-## Notes
+## Decision
 
-Ask the person which order replaces it (the user's own order of the providers, as the store keeps it, is
-the obvious one) before building.
+The person, 2026-11-13: the groups stand in the order they were added. The user's own group goes to the
+very top when the user adds a server to it, and a pick never moves anything.
