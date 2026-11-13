@@ -41,6 +41,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
   lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
   the answer reads metered while connected.
+- **A diagnostics report is saved through `MainActivity`'s channel `app.glitch.vpn/documents`**:
+  `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
+  file the user picks and answers true, or false when the dialog is closed; a second call while one is
+  open answers `BUSY`, a failed write `WRITE_FAILED`. Nothing is written before the user picks
+  (`lib/features/diagnostics/application/report_files.dart`).
 - **The kill switch row's value is the plugin's `GlitchVpnCore.alwaysOn()`**, read in
   `lib/data/vpn/system_kill_switch.dart`: On is always-on with «Block connections without VPN». Android
   tells an app only through `VpnService.isAlwaysOn()` and `isLockdownEnabled()`, which answer while the

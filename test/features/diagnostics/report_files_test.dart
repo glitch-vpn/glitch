@@ -1,0 +1,65 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('app.glitch.vpn/documents');
+  final bytes = Uint8List.fromList(utf8.encode('{"a":1}'));
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
+  });
+
+  void answer(Future<Object?> Function(MethodCall call) handler) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, handler);
+  }
+
+  test('save on Android asks the system to create a JSON document', () async {
+    MethodCall? seen;
+    answer((call) async {
+      seen = call;
+      return true;
+    });
+
+    final written = await const SystemReportFiles(
+      savesThroughSystemDocuments: true,
+    ).save('report.json', bytes);
+
+    expect(written, isTrue);
+    expect(seen!.method, 'createDocument');
+    final arguments = seen!.arguments as Map;
+    expect(arguments['name'], 'report.json');
+    expect(arguments['mimeType'], 'application/json');
+    expect(arguments['bytes'], bytes);
+  });
+
+  test('save on Android answers false when the user cancels', () async {
+    answer((call) async => false);
+
+    final written = await const SystemReportFiles(
+      savesThroughSystemDocuments: true,
+    ).save('report.json', bytes);
+
+    expect(written, isFalse);
+  });
+
+  test('save on Android passes a platform failure on', () async {
+    answer((call) async => throw PlatformException(code: 'BUSY'));
+
+    expect(
+      const SystemReportFiles(
+        savesThroughSystemDocuments: true,
+      ).save('report.json', bytes),
+      throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'BUSY')),
+    );
+  });
+}

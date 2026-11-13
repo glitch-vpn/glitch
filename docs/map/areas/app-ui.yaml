@@ -444,6 +444,16 @@ areas:
     checks: []
     checklists: []
 
+  - id: app-ui/diagnostics
+    what: How a diagnostics report leaves the app, as a saved file or through the share sheet
+    paths:
+      - lib/features/diagnostics/**
+      - test/features/diagnostics/**
+    tests:
+      - flutter test test/features/diagnostics
+    checks: []
+    checklists: []
+
   - id: app-ui/gallery
     what: The component gallery, a second entry point drawing the kit with fake data
     paths:

@@ -1,6 +1,7 @@
 package app.glitch.vpn
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
@@ -10,17 +11,21 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import kotlin.concurrent.thread
 
 /**
  * Hands the `glitchvpn://` link an intent carries to Dart: once for the launch, then per new intent.
  * Answers the QR scanner's two questions the camera plugin cannot: whether the system would still show
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
- * settings, where the user turns the always-on VPN and its lockdown on.
+ * settings, where the user turns the always-on VPN and its lockdown on. Writes a file the user picks
+ * through the system's document picker, from bytes Dart hands over.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
     private var initialLink: String? = null
+    private var pendingDocument: MethodChannel.Result? = null
+    private var pendingDocumentBytes: ByteArray? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -42,6 +47,55 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleNetwork)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_SETTINGS_CHANNEL)
             .setMethodCallHandler(::handleSystemSettings)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DOCUMENTS_CHANNEL)
+            .setMethodCallHandler(::handleDocuments)
+    }
+
+    private fun handleDocuments(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method != "createDocument") {
+            result.notImplemented()
+            return
+        }
+        if (pendingDocument != null) {
+            result.error("BUSY", null, null)
+            return
+        }
+        pendingDocument = result
+        pendingDocumentBytes = call.argument<ByteArray>("bytes")
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = call.argument<String>("mimeType")
+            putExtra(Intent.EXTRA_TITLE, call.argument<String>("name"))
+        }
+        startActivityForResult(intent, CREATE_DOCUMENT_REQUEST)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode != CREATE_DOCUMENT_REQUEST) {
+            super.onActivityResult(requestCode, resultCode, data)
+            return
+        }
+        val result = pendingDocument
+        val bytes = pendingDocumentBytes
+        pendingDocument = null
+        pendingDocumentBytes = null
+        val uri = data?.data
+        if (result == null) return
+        if (resultCode != Activity.RESULT_OK || uri == null || bytes == null) {
+            result.success(false)
+            return
+        }
+        thread {
+            val written = try {
+                contentResolver.openOutputStream(uri, "w")?.use { it.write(bytes) } != null
+            } catch (error: Exception) {
+                false
+            }
+            runOnUiThread {
+                if (written) result.success(true) else result.error("WRITE_FAILED", null, null)
+            }
+        }
     }
 
     private fun handleSystemSettings(call: MethodCall, result: MethodChannel.Result) {
@@ -93,5 +147,8 @@ class MainActivity : FlutterActivity() {
         const val NETWORK_CHANNEL = "app.glitch.vpn/network"
         // The same name is in `system_kill_switch.dart`.
         const val SYSTEM_SETTINGS_CHANNEL = "app.glitch.vpn/system_settings"
+        // The same name is in `report_files.dart`.
+        const val DOCUMENTS_CHANNEL = "app.glitch.vpn/documents"
+        const val CREATE_DOCUMENT_REQUEST = 7410
     }
 }
