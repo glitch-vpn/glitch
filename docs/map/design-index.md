@@ -62,9 +62,9 @@ and run `apply.py`, never the card's file.
 - **K23** `design/cross-platform/kit-info.jsx:720` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии
 - **K24** `design/cross-platform/kit-info.jsx:783` — Routing Inspector — тулбар, таблица соединений, строка, исход в цвете выхода; на телефоне строка в две линии
 - **K25** `design/cross-platform/kit-info.jsx:845` — Детали записи — колонка справа в advanced и шторка телефона: поля, сообщение, пометка движка, копирование
-- **K26** `design/cross-platform/kit-support.jsx:402` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, предупреждение, Run
-- **K27** `design/cross-platform/kit-support.jsx:469` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ
-- **K28** `design/cross-platform/kit-support.jsx:518` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера
+- **K26** `design/cross-platform/kit-support.jsx:400` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run
+- **K27** `design/cross-platform/kit-support.jsx:463` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ
+- **K28** `design/cross-platform/kit-support.jsx:513` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера
 - **K29** `design/cross-platform/kit-servers.jsx:1280` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
 - **K30** `design/cross-platform/kit-notifications.jsx:115` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
 
@@ -616,21 +616,21 @@ and run `apply.py`, never the card's file.
 - `DiagnosticsProviderList` :37 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
 - `CheckAddressRow` :51 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
 - `CheckAddressesSection` :66 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticsProviderStep` :102 — Step 1: the providers; 24 under them, the addresses' section and 12 under it the warning; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `Millis` :136 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `ChecksPassed` :146 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticServerRow` :153 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticsListHead` :183 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticsProgress` :196 — «12 of 30 servers», one body-s muted-fg line: the step indicator above is the only bar. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `sampleRun` :216 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticsList` :235 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
-- `DiagnosticsSummary` :273 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `failureCounts` :294 — The failures of a finished run, counted by kind. — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticsActions` :305 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `DiagnosticsWizard` :326 — step: provider | run | done. — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
-- `DiscardReportDialog` :373 — Closing step 3 before the report was saved or shared: the F13 dialog. — used by DS5
-- `supportStage` :379 — used by K26, K27, K28
-- `desktopSupportStage` :386 — The drawer's specimens, in the desktop scope of the tokens. — used by K26, K27, K28
+- `DiagnosticsProviderStep` :100 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `Millis` :132 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `ChecksPassed` :142 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticServerRow` :150 — One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsListHead` :180 — The head over the rows: 24, overline muted-fg, a border line under it, the rows' padding and columns. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsProgress` :193 — «12 of 30 servers», one body-s muted-fg line: the step indicator above is the only bar. — used by K27, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `sampleRun` :213 — A provider's servers in a run: the first `done` have a result, the next is being checked, the rest wait. — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsList` :232 — The rows under their head; `height` fixes the list's own scroller (the phone's sheet), else it takes what its column leaves (the drawer). — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
+- `DiagnosticsSummary` :270 — «28 of 30 servers answering» in the title role; a stopped run says so under it in body-s muted-fg, with the servers checked out of the provider's total (`tot… — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `failureCounts` :291 — The failures of a finished run, counted by kind. — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsActions` :302 — The footer of step 3: «Open provider support», the F1 link in its external form, only when the provider set a support-url; then two F1 buttons of equal width… — used by K28, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
+- `DiagnosticsWizard` :324 — step: provider | run | done. — used by DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5, DM3 and 1 more (0 cards, 13 frames)
+- `DiscardReportDialog` :371 — Closing step 3 before the report was saved or shared: the F13 dialog. — used by DS5
+- `supportStage` :377 — used by K26, K27, K28
+- `desktopSupportStage` :384 — The drawer's specimens, in the desktop scope of the tokens. — used by K26, K27, K28
 
 ### `design/cross-platform/screens-add-config-more.jsx`
 
@@ -765,7 +765,7 @@ and run `apply.py`, never the card's file.
 - `pingColor` :1019 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, AS11, AS12, AS18 and 66 more (9 cards, 69 frames)
 - `Ping` :1023 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, AS11, AS12, AS18 and 66 more (9 cards, 69 frames)
 - `SelectServerBtn` :1040 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22 and 37 more (3 cards, 46 frames)
-- `ContentWarning` :1085 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the text in accent-yellow, padding 12, radius 12, gap 8, warning 16 and the words in bod… — used by K26, AS9, AP8, AM11, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3 and 5 more (1 cards, 16 frames)
+- `ContentWarning` :1085 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the text in accent-yellow, padding 12, radius 12, gap 8, warning 16 and the words in bod… — used by AS9, AP8, AM11
 - `MenuItem` :1129 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K8, K10, K11, K12, K14, K15, K16, K19, K21, K26, AS8, AS14 and 101 more (10 cards, 103 frames)
 - `MenuPanel` :1156 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)
 - `Menu` :1184 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 69 more (8 cards, 73 frames)

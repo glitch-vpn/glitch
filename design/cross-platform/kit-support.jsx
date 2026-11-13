@@ -1,9 +1,9 @@
 // Cross-platform app — the «Диагностика для поддержки» flow's pieces (K26–K28): the wizard «Diagnostics»
 // that Settings › About › Support opens — the provider and the check addresses, the run over the
 // provider's servers, the result with Save and Share. The F12 drawer, the F6 sheet, the buttons, the
-// fields, the loader, the ping and the content warning are the system.jsx replicas; the provider rows are
-// K10's choice rows, the step indicator is Add rule's (K16), the addresses a section: an overline with a
-// disclosure over the fields, no card.
+// fields, the loader and the ping are the system.jsx replicas; the provider rows are K10's choice rows,
+// the step indicator is Add rule's (K16), the addresses a section: an overline with a disclosure over the
+// fields, no card.
 
 const SUPPORT_LABEL = { ...T.label, color: 'var(--fg)' };
 const SUPPORT_MUTED = { ...T.bodyS, color: 'var(--muted-fg)' };
@@ -86,10 +86,8 @@ function CheckAddressesSection({ expanded = false, compact = false, editing = fa
   );
 }
 
-const RUN_WARNING = 'The VPN disconnects during the run';
-
-// An address that does not read: its error in the field's own message line (a draft string).
-const INVALID_CHECK_ADDRESS = { url: 'htps://example.com/ping', message: 'Not an http or https address' };
+// An address that does not read: its error in the field's own message line (url.schemeUnsupported).
+const INVALID_CHECK_ADDRESS = { url: 'htps://example.com/ping', message: 'Only http and https addresses are supported' };
 
 // Edit mode on the phone, a moment after × on Microsoft's address: the row is gone, the toast offers Undo
 // (a draft string).
@@ -97,30 +95,28 @@ const REMOVED_CHECK_ADDRESS = CHECK_ADDRESSES[2];
 const CHECK_ADDRESSES_AFTER_REMOVAL = CHECK_ADDRESSES.filter((url) => url !== REMOVED_CHECK_ADDRESS);
 const ADDRESS_REMOVED = 'Address removed';
 
-// Step 1: the providers; 24 under them, the addresses' section and 12 under it the warning; «Run» is the
-// footer. addresses: collapsed | expanded | editing (the phone's Edit mode, a row just removed).
+// Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. addresses:
+// collapsed | expanded | editing (the phone's Edit mode, a row just removed).
 function DiagnosticsProviderStep({ selected = 'Glitch VPN', addresses = 'collapsed', compact = false }) {
   const editing = addresses === 'editing';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
       <DiagnosticsProviderList selected={selected} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <CheckAddressesSection
-          expanded={addresses !== 'collapsed'}
-          compact={compact}
-          editing={editing}
-          addresses={editing ? CHECK_ADDRESSES_AFTER_REMOVAL : CHECK_ADDRESSES}
-        />
-        <ContentWarning text={RUN_WARNING} />
-      </div>
+      <CheckAddressesSection
+        expanded={addresses !== 'collapsed'}
+        compact={compact}
+        editing={editing}
+        addresses={editing ? CHECK_ADDRESSES_AFTER_REMOVAL : CHECK_ADDRESSES}
+      />
     </div>
   );
 }
 
 // ── K27: step 2, the run ──
 
-// The columns right of the server: ping, connect time, checks passed; a state that is not a result takes
-// all three, from their right edge.
+// The columns right of the server: ping, connect — the time to the first check's response through the
+// server, its handshake included — and checks passed; a state that is not a result takes all three, from
+// their right edge.
 const RESULT_COLUMNS = [
   { id: 'ping', label: 'Ping', width: 56 },
   { id: 'connect', label: 'Connect', width: 72 },
@@ -149,7 +145,8 @@ function ChecksPassed({ passed, total }) {
 
 // One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state.
 // state: waiting — «Waiting» body-s muted-fg; checking — the F1 loader; done — ping (K8), connect time and
-// checks passed in code-s, each in its column; failed — the failure in a few words, body-s danger.
+// checks passed in code-s, each in its column; failed — the failure in the app's words
+// (diagnostics.failure.*, a timeout addConfig.failure.timeout), body-s danger.
 function DiagnosticServerRow({ flag = 'nl', name, state = 'waiting', ping, connect, passed, total = CHECK_ADDRESSES.length, failure }) {
   let result;
   if (state === 'done') {
@@ -321,7 +318,8 @@ function DiagnosticsActions({ form = 'desktop', supportUrl = false }) {
 
 // step: provider | run | done. container: drawer (desktop, both modes) or sheet (the phone, no ×).
 // `rows` is the run; `addresses` the card's state on step 1 (editing shows the body scrolled down to the
-// addresses, the top cut above the last provider); `supportUrl` whether the provider set one.
+// addresses, both cuts between rows: the top one above the third provider, the bottom one above «Add
+// address»); `supportUrl` whether the provider set one.
 // A run stopped part-way reaches step 3 with the servers it checked; the rest are not listed.
 function DiagnosticsWizard({ container = 'drawer', step = 'provider', provider = 'Glitch VPN', addresses = 'collapsed', rows = sampleRun({}), supportUrl = false }) {
   const sheet = container === 'sheet';
@@ -331,7 +329,7 @@ function DiagnosticsWizard({ container = 'drawer', step = 'provider', provider =
   let footer;
   if (step === 'provider') {
     body = <DiagnosticsProviderStep selected={provider} addresses={addresses} compact={sheet} />;
-    if (addresses === 'editing') body = <ScrolledToEnd short={12}>{body}</ScrolledToEnd>;
+    if (addresses === 'editing') body = <ScrolledToEnd short={26}>{body}</ScrolledToEnd>;
     footer = <BtnPrimary label="Run" icon="play_arrow" block style={FULL_PRIMARY} />;
   } else if (step === 'run') {
     body = (
@@ -371,7 +369,7 @@ function DiagnosticsWizard({ container = 'drawer', step = 'provider', provider =
 
 // Closing step 3 before the report was saved or shared: the F13 dialog. Once it was, × closes at once.
 function DiscardReportDialog({ desktop = false }) {
-  return <Dialog icon="delete_forever" title="Discard the report?" body="It is not saved or shared yet. Closing deletes it." verb="Discard" desktop={desktop} />;
+  return <Dialog icon="delete_forever" title="Discard the report?" body="It is not saved or shared yet." verb="Discard" desktop={desktop} />;
 }
 
 // ── Spec cards ──
@@ -418,9 +416,6 @@ XP.specs.K26 = () => (
         <Specimen caption={`Check addresses · свёрнута · шторка ${SHEET_INNER}`}>
           {supportStage(SHEET_INNER + 32, <CheckAddressesSection compact />)}
         </Specimen>
-        <Specimen caption="предупреждение F5 · шторка">
-          {supportStage(SHEET_INNER + 32, <ContentWarning text={RUN_WARNING} />)}
-        </Specimen>
       </div>
       <Specimen caption={`Check addresses · раскрыта · шторка ${SHEET_INNER} · адрес с ошибкой`}>
         {supportStage(SHEET_INNER + 32, <CheckAddressesSection expanded compact invalid={INVALID_CHECK_ADDRESS} />)}
@@ -449,16 +444,15 @@ XP.specs.K26 = () => (
             '«Check addresses» — секция без карточки, через 24 под провайдерами: строка 32 с overline и справа глифом раскрытия в слоте 32. По умолчанию свёрнута (⌄); раскрытая (⌃) через 12 показывает адреса через 4, под ними ссылка F1 с иконкой «Add address». Desktop: поле F2 config и ghost icon-btn delete_forever на его первой строке, всегда.',
             'Телефон: обычно строка — только поле во всю колонку шторки (358) со своей строкой сообщения, без удаления. В строке overline раскрытой секции перед ⌃ — «Edit» (черновик строки), F1 secondary compact 32: кнопка переключает режим, а не ведёт куда-то, поэтому не ссылка. Она открывает режим правки, в нём у каждого поля на первой строке dense ghost icon-btn × (close) 24 с глифом 12 в muted-fg, как × тоста, по центру слота 32 (зона нажатия 48 остаётся), через 8, и поле на время режима сужается до 318; кнопка читается «Done» и закрывает режим.',
             '× убирает адрес сразу, без диалога: тост F8 success «Address removed» (черновик строки) с Undo, тот же, что у удалённого правила K16, 5 с. Тост телефона — над шторкой, 16 под строкой состояния, 358 в ширину (DM5).',
-            'Адрес виден целиком (F2, «Ширина и перенос»): поле переносит его на границе токена (/ . : ,) и растёт строками по 20, не прокручивается и не режет. У каждого поля своя строка сообщения, зарезервирована всегда — поэтому адреса через 4, а видно их через 24. Адрес, который не читается, — кольцо danger и в строке сообщения «Not an http or https address» (черновик строки; бюджет — по ширине поля: на телефоне 358 → 56 знаков, в режиме правки 318 → 52).',
+            'Адрес виден целиком (F2, «Ширина и перенос»): поле переносит его на границе токена (/ . : ,) и растёт строками по 20, не прокручивается и не режет. У каждого поля своя строка сообщения, зарезервирована всегда — поэтому адреса через 4, а видно их через 24. Адрес, который не читается, — кольцо danger и в строке сообщения «Only http and https addresses are supported» (url.schemeUnsupported; бюджет — по ширине поля: на телефоне 358 → 56 знаков, в режиме правки 318 → 52).',
             'По умолчанию шесть адресов: страницы без содержимого Google и Cloudflare (generate_204), Microsoft (connecttest.txt), Apple (captive) и эхо адреса выхода IPv4 и IPv6 — те же хосты, что у ядра. Список виден и правится, как адреса geo.',
             'Каждый адрес запрашивается только через проверяемый сервер, напрямую — никогда: адрес пользователя ни один адрес проверки не видит.',
           ],
         },
         {
-          t: 'Предупреждение',
+          t: 'Подключение',
           items: [
-            'Через 12 под секцией — предупреждение F5 в контенте: accent-bg-yellow, кольцо и текст accent-yellow, padding 12, радиус 12, warning 16, body-s. Текст в несколько слов: «The VPN disconnects during the run».',
-            'Ядро держит одну сессию, поэтому прогон её занимает: поднятое подключение на время прогона падает и возвращается на выбранный сервер, когда прогон кончился или остановлен.',
+            'Прогон не трогает подключение пользователя: каждый сервер проверяется через relay на этом сервере, а подключение остаётся как есть — до, во время и после прогона.',
           ],
         },
       ]}
@@ -489,8 +483,8 @@ XP.specs.K27 = () => (
           t: 'Прогон',
           items: [
             'Шаг 2: под индикатором строка прогресса «12 of 30 servers» body-s muted-fg — без своей полосы, полоса здесь только у индикатора шагов. Ниже шапка и серверы провайдера, по одной строке; список прокручивается сам, прогресс стоит.',
-            'Сначала пинг всех серверов без подключения (measurePings), затем подключение к каждому по очереди и через него — каждый адрес проверки. Список держит в виду сервер, который проверяется; срез сверху — между строками.',
-            'Внизу F1 secondary «Stop» во всю ширину: прогон кончается сразу, подключение возвращается на выбранный сервер, мастер переходит на шаг 3 с тем, что собрано. × и Esc во время прогона (на телефоне — свайп и «назад», × у шторки нет) делают то же: останавливают прогон и ведут на шаг 3, мастер не закрывается — собранное не теряется. В фоне прогон не идёт.',
+            'Серверы проверяются по очереди: у каждого пинг без подключения (measurePings), затем через relay на этом сервере (openRelay) — каждый адрес проверки. Подключение пользователя остаётся как есть: прогон его не трогает. Список держит в виду сервер, который проверяется; срез сверху — между строками.',
+            'Внизу F1 secondary «Stop» во всю ширину: прогон кончается сразу, relay закрывается, мастер переходит на шаг 3 с тем, что собрано. × и Esc во время прогона (на телефоне — свайп и «назад», × у шторки нет) делают то же: останавливают прогон и ведут на шаг 3, мастер не закрывается — собранное не теряется. В фоне прогон не идёт.',
           ],
         },
         {
@@ -498,7 +492,8 @@ XP.specs.K27 = () => (
           items: [
             'Строка 32 — сетка 32 десктопа, padding 0 12, радиус 12, без кольца и зебры: флаг 16, через 8 имя body fg в одну строку с многоточием, затем состояние.',
             'Шапка 24: overline muted-fg SERVER, PING, CONNECT, CHECKS, линия border снизу; колонки 56, 72, 56 через 12, числа по правому краю.',
-            'Waiting — body-s muted-fg. Проверяется — лоадер F1. Готов — пинг K8 в цвете уровня, время подключения code-s с ms в muted-fg, пройденные проверки «6/6» — все в accent-green, часть («4/6») в accent-yellow. Не подключился — причина в несколько слов body-s danger («Timed out», «TLS handshake failed»). Не-результат занимает все три колонки от правого края.',
+            'CONNECT — время до ответа на первую проверку через сервер: первое соединение через него, рукопожатие включено.',
+            'Waiting — body-s muted-fg. Проверяется — лоадер F1. Готов — пинг K8 в цвете уровня, Connect code-s с ms в muted-fg, пройденные проверки «6/6» — все в accent-green, часть («4/6») в accent-yellow. Не подключился — причина body-s danger словами приложения: diagnostics.failure.* («TLS handshake failed», «Connection refused»), тайм-аут — addConfig.failure.timeout («Timed out»). Не-результат занимает все три колонки от правого края.',
           ],
         },
         {
@@ -553,7 +548,7 @@ XP.specs.K28 = () => (
           t: 'Итог',
           items: [
             'Шаг 3: под индикатором сводка — «28 of 30 servers answering» в роли title, под ней отказы по видам: вид label-s muted-fg, через 8 число code-s danger, виды через 24. Без отказов строки нет.',
-            'Ниже те же строки серверов K27 с результатами, с начала списка. Подключение уже вернулось на выбранный сервер.',
+            'Ниже те же строки серверов K27 с результатами, с начала списка; Connect — время до ответа на первую проверку через сервер, рукопожатие включено.',
             'Остановленный прогон: под сводкой строка body-s muted-fg «Stopped at 12 of 30 servers» — проверено из всех серверов провайдера; в списке только проверенные.',
             'Закрыть шаг 3 (×, Esc, скрим; на телефоне свайп и «назад»), пока отчёт не сохранён и не отправлен, — диалог F13 «Discard the report?» с «Cancel» и «Discard» (danger). После Save или Share × закрывает сразу, без диалога (DS5).',
           ],
@@ -569,7 +564,7 @@ XP.specs.K28 = () => (
         {
           t: 'Отчёт',
           items: [
-            'Один файл JSON: версии приложения, ядра и движка, ОС, режим маршрутизации, имя провайдера; для каждого сервера — имя, протокол и хост, пинг, итог подключения (время или тип и код отказа), статус и время каждой проверки, адрес выхода; лог ядра за прогон на уровне Debug, очищенный по построению.',
+            'Один файл JSON: версии приложения, ядра и движка, ОС, режим маршрутизации, имя провайдера; для каждого сервера — имя, протокол и хост, пинг, connect (время до ответа на первую проверку или тип и код отказа), статус и время каждой проверки, адрес выхода; лог ядра за прогон на уровне Debug, очищенный по построению.',
             'В нём нет ключей, UUID, паролей и адреса подписки, нет других провайдеров и нет HWID.',
           ],
         },
