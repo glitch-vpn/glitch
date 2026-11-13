@@ -1,0 +1,241 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/l10n/notification_texts.dart';
+import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/shell_mode.dart';
+import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_step_bars.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/vpn/diagnostics.dart';
+import '../../../i18n/translations.g.dart';
+import '../application/diagnostics_controller.dart';
+import 'diagnostics_provider_step.dart';
+import 'diagnostics_result.dart';
+import 'diagnostics_run_step.dart';
+
+/// Opens the diagnostics wizard (K26–K28; DS1–DS5, DP1–DP3, DM1–DM5): the F12
+/// drawer on the desktop, the F6 sheet without × on the phone. Closing it
+/// stops a run that is still going.
+Future<void> showDiagnosticsPanel(BuildContext context) async {
+  final container = ProviderScope.containerOf(context);
+  final mode = context.shellMode;
+  final now = DateTime.now();
+  final changed = ValueNotifier<int>(0);
+  final subscription = container.listen<DiagnosticsState>(
+    diagnosticsControllerProvider,
+    (_, _) => changed.value++,
+  );
+
+  try {
+    await showGlitchPanel<void>(
+      context,
+      mode: mode,
+      rebuildOn: changed,
+      builder:
+          (panelContext) => _content(
+            panelContext,
+            container: container,
+            mode: mode,
+            now: now,
+          ),
+    );
+  } finally {
+    // Closing the last listener disposes the controller, which stops a run.
+    subscription.close();
+    changed.dispose();
+  }
+}
+
+GlitchPanelContent _content(
+  BuildContext context, {
+  required ProviderContainer container,
+  required ShellMode mode,
+  required DateTime now,
+}) {
+  final t = context.t;
+  final metrics = context.tokens.metrics;
+  final controller = container.read(diagnosticsControllerProvider.notifier);
+  final state = container.read(diagnosticsControllerProvider);
+
+  Widget bars(int step) => GlitchStepBars(
+    step: step,
+    steps: 3,
+    semanticLabel: t.settings.routing.wizard.step(step: step, steps: 3),
+  );
+
+  Widget stack(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: metrics.spacingSm,
+    children: children,
+  );
+
+  return switch (state) {
+    DiagnosticsSteps() => GlitchPanelContent(
+      title: t.diagnostics.title,
+      bodyKey: 'provider',
+      body: stack([bars(1), DiagnosticsProviderStep(now: now)]),
+      footer: _ExitGuard(
+        container: container,
+        child: DiagnosticsRunFooter(
+          onRun:
+              (provider) => controller.run(
+                provider,
+                notification: notificationTexts(t),
+                providerName: providerDisplayName(t, provider.provider),
+              ),
+        ),
+      ),
+    ),
+    DiagnosticsRunning(:final provider, :final progress) => () {
+      final servers = progress?.servers ?? const <ServerCheck>[];
+      final head = stack([
+        bars(2),
+        DiagnosticsProgressLine(
+          finished: progress?.finished ?? 0,
+          total: provider.servers.length,
+        ),
+      ]);
+      final footer = _ExitGuard(
+        container: container,
+        child: DiagnosticsStopFooter(onStop: () => controller.stop()),
+      );
+      return mode.isDesktop
+          ? GlitchPanelContent.slivers(
+            title: t.diagnostics.title,
+            bodyKey: 'run',
+            focusesField: false,
+            footer: footer,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: metrics.spacingSm),
+                  child: head,
+                ),
+              ),
+              SliverFillRemaining(
+                hasScrollBody: true,
+                child: DiagnosticsServerList(servers: servers),
+              ),
+            ],
+          )
+          : GlitchPanelContent(
+            title: t.diagnostics.title,
+            bodyKey: 'run',
+            focusesField: false,
+            footer: footer,
+            body: stack([
+              head,
+              DiagnosticsServerList(
+                servers: servers,
+                visibleRows: DiagnosticsRunLayout.phoneRows,
+              ),
+            ]),
+          );
+    }(),
+    DiagnosticsFinished(:final provider, :final progress, :final report) => () {
+      final checked =
+          progress.servers
+              .where((s) => s is ServerAnswered || s is ServerFailed)
+              .toList();
+      final supportUrl =
+          container
+              .read(subscriptionsProvider)
+              .value?[provider.provider.id]
+              ?.supportUrl;
+      final footer = _ExitGuard(
+        container: container,
+        child: DiagnosticsResultActions(
+          report: report,
+          supportUrl: supportUrl,
+          onHandedOver: controller.markHandedOver,
+        ),
+      );
+      final summary = DiagnosticsSummary(run: progress);
+      return mode.isDesktop
+          ? GlitchPanelContent.slivers(
+            title: t.diagnostics.title,
+            bodyKey: 'result',
+            focusesField: false,
+            footer: footer,
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: metrics.spacingSm),
+                  child: stack([bars(3), summary]),
+                ),
+              ),
+              SliverFillRemaining(
+                hasScrollBody: true,
+                child: DiagnosticsServerList(servers: checked),
+              ),
+            ],
+          )
+          : GlitchPanelContent(
+            title: t.diagnostics.title,
+            bodyKey: 'result',
+            focusesField: false,
+            footer: footer,
+            body: stack([
+              bars(3),
+              summary,
+              DiagnosticsServerList(
+                servers: checked,
+                visibleRows: math.max(
+                  1,
+                  math.min(checked.length, DiagnosticsRunLayout.phoneRows),
+                ),
+              ),
+            ]),
+          );
+    }(),
+  };
+}
+
+/// Takes every way out of the panel — ×, Esc, the scrim, a swipe, back — which
+/// all reach it through `maybePop`. While a run is going the pop stops the run
+/// and the panel moves on to the result; on a result that was neither saved
+/// nor shared it asks whether to discard the report; otherwise the panel closes.
+class _ExitGuard extends StatelessWidget {
+  const _ExitGuard({required this.container, required this.child});
+
+  final ProviderContainer container;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = container.read(diagnosticsControllerProvider);
+    final canClose = switch (state) {
+      DiagnosticsSteps() => true,
+      DiagnosticsRunning() => false,
+      DiagnosticsFinished(:final handedOver) => handedOver,
+    };
+
+    Future<void> onPop(bool didPop, Object? result) async {
+      if (didPop) return;
+      switch (container.read(diagnosticsControllerProvider)) {
+        case DiagnosticsRunning():
+          await container.read(diagnosticsControllerProvider.notifier).stop();
+        case DiagnosticsFinished():
+          if (await confirmDiscardReport(context) && context.mounted) {
+            closeGlitchPanel(context);
+          }
+        case DiagnosticsSteps():
+          break;
+      }
+    }
+
+    return PopScope<Object?>(
+      canPop: canClose,
+      onPopInvokedWithResult: onPop,
+      child: child,
+    );
+  }
+}

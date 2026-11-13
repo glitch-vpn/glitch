@@ -1,0 +1,187 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show CoreVersions, VpnEngine, VpnNotificationTexts;
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../data/data_providers.dart';
+import '../../../data/net/check_client.dart';
+import '../../../data/repositories/config_repository.dart';
+import '../../../data/vpn/diagnostics.dart';
+import '../../../data/vpn/diagnostics_report.dart';
+import '../../../data/vpn/engine_support.dart' show EngineMode;
+import '../../../data/vpn/routing_plan.dart';
+import 'diagnostics_restore.dart';
+
+part 'diagnostics_controller.g.dart';
+
+/// Where the wizard stands: choosing, running, or holding the result.
+sealed class DiagnosticsState {
+  const DiagnosticsState();
+}
+
+/// Step 1: nothing runs.
+final class DiagnosticsSteps extends DiagnosticsState {
+  const DiagnosticsSteps();
+}
+
+/// Step 2: a run is going. [progress] is null for the moment before it has
+/// said anything.
+final class DiagnosticsRunning extends DiagnosticsState {
+  const DiagnosticsRunning({required this.provider, this.progress});
+
+  final ProviderWithServers provider;
+  final DiagnosticsProgress? progress;
+}
+
+/// Step 3: the run has ended, finished or stopped, and the user's connection has
+/// been put back. [handedOver] is set once the report went to a file or a share
+/// target.
+final class DiagnosticsFinished extends DiagnosticsState {
+  const DiagnosticsFinished({
+    required this.provider,
+    required this.progress,
+    required this.report,
+    this.handedOver = false,
+  });
+
+  final ProviderWithServers provider;
+  final DiagnosticsProgress progress;
+  final DiagnosticsReport report;
+  final bool handedOver;
+
+  DiagnosticsFinished handOver() => DiagnosticsFinished(
+    provider: provider,
+    progress: progress,
+    report: report,
+    handedOver: true,
+  );
+}
+
+/// The diagnostics wizard's state. Starting a run takes the user's connection
+/// down and the run itself puts it back (`startDiagnostics`); this controller
+/// only starts the run and stops it, so it never reconnects by itself. A run
+/// does not outlive the wizard: disposing the controller or hiding the app
+/// stops it.
+@riverpod
+class DiagnosticsController extends _$DiagnosticsController {
+  DiagnosticsRun? _run;
+  StreamSubscription<DiagnosticsProgress>? _progress;
+
+  @override
+  DiagnosticsState build() {
+    final lifecycle = AppLifecycleListener(onHide: () => unawaited(stop()));
+    ref.onDispose(() {
+      lifecycle.dispose();
+      unawaited(_progress?.cancel());
+      final run = _run;
+      _run = null;
+      if (run != null) unawaited(run.stop());
+    });
+    return const DiagnosticsSteps();
+  }
+
+  /// Starts a run over [provider]'s servers with the user's check list.
+  /// [providerName] is what the report calls the provider.
+  Future<void> run(
+    ProviderWithServers provider, {
+    required VpnNotificationTexts notification,
+    required String providerName,
+  }) async {
+    if (state is! DiagnosticsSteps) return;
+    final preferences = ref.read(preferencesProvider).value;
+    if (preferences == null) return;
+
+    state = DiagnosticsRunning(provider: provider);
+    final run = ref.read(diagnosticsStarterProvider)(
+      vpn: ref.read(vpnServiceProvider),
+      client: CheckClient(),
+      provider: provider,
+      checkAddresses: preferences.checkAddresses,
+      preferences: preferences,
+      restore: ref.read(diagnosticsRestoreProvider),
+      notification: notification,
+    );
+    _run = run;
+
+    DiagnosticsProgress? last;
+    _progress = run.progress.listen(
+      (progress) {
+        last = progress;
+        state = DiagnosticsRunning(provider: provider, progress: progress);
+      },
+      onDone:
+          () => unawaited(
+            _finish(
+              provider: provider,
+              progress: last,
+              providerName: providerName,
+              checkAddresses: preferences.checkAddresses,
+              engineMode: preferences.engineMode,
+              routingMode: routingDepthOf(preferences),
+            ),
+          ),
+    );
+  }
+
+  /// Ends the run at once; the result follows with what was collected. Does
+  /// nothing when no run is going.
+  Future<void> stop() async => _run?.stop();
+
+  /// Records that the report left the device.
+  void markHandedOver() {
+    if (state case final DiagnosticsFinished finished) {
+      state = finished.handOver();
+    }
+  }
+
+  Future<void> _finish({
+    required ProviderWithServers provider,
+    required DiagnosticsProgress? progress,
+    required String providerName,
+    required List<String> checkAddresses,
+    required EngineMode engineMode,
+    required RoutingDepth routingMode,
+  }) async {
+    if (progress == null) return;
+    _run = null;
+    CoreVersions? versions;
+    try {
+      versions = await ref.read(coreVersionsProvider.future);
+    } on Object {
+      // A core that reports no versions leaves them out of the report.
+    }
+    if (!ref.mounted) return;
+
+    final report = DiagnosticsReport.of(
+      progress,
+      ReportContext(
+        createdAt: DateTime.now().toUtc(),
+        appVersion: ref.read(appVersionProvider),
+        coreVersion: null,
+        engines: {
+          if (versions?.xrayCore case final version?)
+            VpnEngine.xray.name: version,
+          if (versions?.mihomo case final version?)
+            VpnEngine.mihomo.name: version,
+        },
+        os: '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+        engineMode: engineMode,
+        routingMode: routingMode,
+        providerName: providerName,
+        checkAddresses: checkAddresses,
+      ),
+    );
+    state = DiagnosticsFinished(
+      provider: provider,
+      progress: progress,
+      report: report,
+    );
+  }
+}
