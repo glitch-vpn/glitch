@@ -65,6 +65,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
+    final gutter = EdgeInsets.symmetric(horizontal: metrics.spacingMd);
 
     return Semantics(
       scopesRoute: true,
@@ -83,10 +84,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
             ),
           ),
           child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: metrics.spacingMd,
-              vertical: metrics.spacingSm,
-            ),
+            padding: EdgeInsets.symmetric(vertical: metrics.spacingSm),
             child: FocusTraversalGroup(
               policy: OrderedTraversalPolicy(),
               child: GlitchInitialFocus(
@@ -94,11 +92,14 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    GlitchContainerHeader(
-                      title: widget.title,
-                      minHeight: GlitchDrawer.headerHeight,
-                      showClose: true,
-                      onBack: widget.onBack,
+                    Padding(
+                      padding: gutter,
+                      child: GlitchContainerHeader(
+                        title: widget.title,
+                        minHeight: GlitchDrawer.headerHeight,
+                        showClose: true,
+                        onBack: widget.onBack,
+                      ),
                     ),
                     Expanded(
                       child: FocusTraversalOrder(
@@ -110,14 +111,20 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                             ),
                             thumbColor: WidgetStatePropertyAll(colors.surface3),
                             radius: Radius.circular(metrics.roundPill),
+                            crossAxisMargin: metrics.spacing2xs,
                           ),
+                          // The thumb runs in the panel's side padding, past the
+                          // body's 504, so it never lies over a full-width row.
                           child: Scrollbar(
                             controller: _scroll,
-                            child: CustomScrollView(
-                              controller: _scroll,
-                              slivers:
-                                  widget.slivers ??
-                                  [SliverToBoxAdapter(child: widget.body)],
+                            child: Padding(
+                              padding: gutter,
+                              child: CustomScrollView(
+                                controller: _scroll,
+                                slivers:
+                                    widget.slivers ??
+                                    [SliverToBoxAdapter(child: widget.body)],
+                              ),
                             ),
                           ),
                         ),
@@ -127,7 +134,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                       FocusTraversalOrder(
                         order: GlitchContainerFocusOrder.footer,
                         child: Padding(
-                          padding: EdgeInsets.only(top: metrics.spacingSm),
+                          padding: gutter.copyWith(top: metrics.spacingSm),
                           child: widget.footer,
                         ),
                       ),
