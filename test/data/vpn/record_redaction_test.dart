@@ -55,6 +55,69 @@ VpnConnEvent _connection({
 );
 
 void main() {
+  group('report log lines', () {
+    const keep = {'check.example.net', 'node9.vpn-example.net'};
+    String reported(String raw, {String component = 'core'}) =>
+        _redactor
+            .reportLog(_line(raw, component: component), keepHosts: keep)
+            .message
+            .value;
+
+    test('an xray line masks the hosts other apps visited', () {
+      final out = reported(
+        'from 203.0.*.*:51234 accepted tcp:bank.foreign-example.com:443 [tun >> proxy]',
+      );
+      expect(out, isNot(contains('foreign-example')));
+      expect(out, contains('tcp:<host>:443'));
+    });
+
+    test('an xray DNS and detour line masks the host', () {
+      expect(
+        reported('app/dns: domain mail.foreign-example.org will use DNS'),
+        'app/dns: domain <host> will use DNS',
+      );
+      expect(
+        reported('taking detour [proxy] for [tcp:cdn.foreign-example.org:443]'),
+        'taking detour [proxy] for [tcp:<host>:443]',
+      );
+    });
+
+    test('a mihomo line masks both the destination and the matched domain', () {
+      final out = reported(
+        '[TCP] 192.0.2.44:51234(app.exe) --> www.foreign-example.com:443 '
+        'match DomainSuffix(foreign-example.com) using PROXY',
+      );
+      expect(out, isNot(contains('foreign-example')));
+      expect(out, contains('<host>:443'));
+    });
+
+    test('the hosts the run asked for stay, in any case', () {
+      expect(
+        reported('dial tcp:Check.Example.NET:443 and node9.vpn-example.net'),
+        'dial tcp:Check.Example.NET:443 and node9.vpn-example.net',
+      );
+    });
+
+    test('file names, component paths and versions are not hosts', () {
+      const line =
+          'app/dns: loaded geoip.dat geosite.dat country.mmdb from '
+          'proxy/vless, xray 25.10.15';
+      expect(reported(line), line);
+    });
+
+    test('the component is masked too', () {
+      final out =
+          _redactor
+              .reportLog(
+                _line('x', component: 'dial.foreign-example.com'),
+                keepHosts: keep,
+              )
+              .component
+              .value;
+      expect(out, '<host>');
+    });
+  });
+
   group('log lines', () {
     test('an xray line has its half-masked addresses and ids removed', () {
       final out = _message(

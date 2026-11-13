@@ -31,6 +31,18 @@ SharedLogLine _log(String message, {String component = 'core'}) =>
       ),
     );
 
+/// A line as a run collects it: hosts other apps visited are masked.
+SharedLogLine _reportLog(String message, {String component = 'core'}) =>
+    _redactor.reportLog(
+      VpnLog(
+        at: DateTime.utc(2026, 11, 13, 9, 30, 5),
+        level: VpnLogLevel.info,
+        component: component,
+        message: message,
+      ),
+      keepHosts: const {'connectivity.example.net', 'node1.vpn-example.net'},
+    );
+
 DiagnosticsServer _server(
   int id,
   String name,
@@ -92,7 +104,23 @@ DiagnosticsProgress _run({bool stopped = false}) => DiagnosticsProgress(
       exitIpv6: '2001:db8::9',
       log: [
         _log('start node1.vpn-example.net:443 vless'),
-        _log('dial 198.51.100.7:443', component: 'xray'),
+        _reportLog(
+          'from 203.0.*.*:51234 accepted tcp:mail.foreign-example.org:443',
+          component: 'xray',
+        ),
+        _reportLog(
+          'app/dns: domain cdn.foreign-example.net will use DNS',
+          component: 'xray',
+        ),
+        _reportLog(
+          'taking detour [proxy] for [tcp:connectivity.example.net:443]',
+          component: 'xray',
+        ),
+        _reportLog(
+          '[TCP] 192.0.2.44:51234(app.exe) --> www.foreign-example.com:443 '
+          'match Domain(foreign-example.com) using PROXY',
+          component: 'mihomo',
+        ),
       ],
     ),
     ServerFailed(
@@ -126,6 +154,12 @@ void main() {
       'test/fixtures/diagnostics/report.json',
     ).readAsStringSync().replaceAll('\r\n', '\n');
     expect(utf8.decode(report.bytes), expected.trimRight());
+  });
+
+  test('no host other apps visited is in the checked-in report', () {
+    final text =
+        File('test/fixtures/diagnostics/report.json').readAsStringSync();
+    expect(text, isNot(contains('foreign-example')));
   });
 
   test('a run that was not stopped says so', () {

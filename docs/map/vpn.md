@@ -580,7 +580,9 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   - for each server its name, protocol and host, the ping, the connect result (the time, or the
     failure's type and code), each check's status and time, and the exit address;
   - the core's log for the run at Debug, redacted by construction (`docs/map/app-ui.md`, *Connection
-    info, logs and the inspector*).
+    info, logs and the inspector*) and in the report form, `RecordRedactor.reportLog`: the session is a
+    full-device tunnel, so every host name is masked (`<host>`) except the check addresses' hosts and the
+    server under test's.
 
   It holds no key, UUID, password or subscription address, no other provider, and no HWID.
 - Nothing leaves the device until the user saves or shares the file. When the provider set a
@@ -610,7 +612,7 @@ Areas: `docs/map/areas/vpn.yaml`.
   check address is `scheme://host:port`, log lines are `SharedLogLine`s.
 - `lib/data/vpn/diagnostics_run.dart` — `startDiagnostics`, the run itself: it takes the core's session (a user
   session is noted, dropped and restored only if it was up), checks each server in turn (ping, connect with a 20 s
-  wait, relay, check addresses), keeps each server's last 300 log lines redacted, and ends on `stop()` with the
+  wait, relay, check addresses), keeps each server's last 300 log lines in the report form, and ends on `stop()` with the
   log level put back. A server cut off by a stop stays `ServerChecking` in the final progress.
 - `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, no
   redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own

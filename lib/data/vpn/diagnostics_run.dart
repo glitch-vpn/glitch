@@ -277,8 +277,14 @@ final class _Run implements DiagnosticsRun {
         }
       }
 
+      final keepHosts = {
+        saved.host,
+        for (final address in checkAddresses)
+          if (Uri.tryParse(address)?.host case final host? when host.isNotEmpty)
+            host,
+      };
       logSubscription = vpn.onLog.listen((line) {
-        log.add(vpn.recordRedactor.log(line));
+        log.add(vpn.recordRedactor.reportLog(line, keepHosts: keepHosts));
         if (log.length > diagnosticsLogLimit) log.removeAt(0);
       });
 

@@ -97,6 +97,21 @@ const _secretMark = '<redacted>';
 const _proxyMark = '<proxy>';
 const _otherMark = '<other>';
 const _linkMark = '<link>';
+const _hostMark = '<host>';
+
+/// A dotted host name: labels, then a letter-only or punycode top label.
+final _hostName = RegExp(
+  r'(?<![A-Za-z0-9_.-])(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+'
+  r'(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{1,59})(?![A-Za-z0-9_-])',
+);
+
+/// Last labels of a file name an engine prints (`geoip.dat`), which never
+/// name a host.
+const _fileExtensions = {
+  'dat', 'json', 'yaml', 'yml', 'mmdb', 'txt', 'log', 'db', 'so', 'dll', //
+  'exe', 'go', 'conf', 'cfg', 'pem', 'crt', 'key', 'zip', 'gz', 'mrs', 'srs',
+  'list', 'ini', 'toml', 'bin', 'apk', 'dylib', 'sqlite',
+};
 
 final _url = RegExp(r'[A-Za-z][A-Za-z0-9+.\-]*://[^\s"\x27<>`]+');
 final _uuid = RegExp(
@@ -209,6 +224,28 @@ class RecordRedactor {
     component: text(line.component),
     message: text(line.message),
   );
+
+  /// A log line for a file handed to a third party. [log] keeps destination
+  /// hosts, which is the user's own log; here every host name is masked except
+  /// [keepHosts], the ones the run itself asked for, since a full-device
+  /// tunnel logs every app's connections.
+  SharedLogLine reportLog(VpnLog line, {required Set<String> keepHosts}) {
+    final keep = {for (final host in keepHosts) host.trim().toLowerCase()};
+    RedactedText mask(String raw) => RedactedText._(
+      text(raw).value.replaceAllMapped(_hostName, (m) {
+        final host = m[0]!;
+        final extension = host.substring(host.lastIndexOf('.') + 1);
+        if (_fileExtensions.contains(extension.toLowerCase())) return host;
+        return keep.contains(host.toLowerCase()) ? host : _hostMark;
+      }),
+    );
+    return SharedLogLine._(
+      at: line.at,
+      level: line.level,
+      component: mask(line.component),
+      message: mask(line.message),
+    );
+  }
 
   /// A record of the inspector: the source is dropped, the destination host and
   /// the rule stay, and the outbound is a tag, never the name of a server or

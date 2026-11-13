@@ -70,7 +70,25 @@
           "at": "2026-11-13T09:30:05.000Z",
           "level": "info",
           "component": "xray",
-          "message": "dial <server>:443"
+          "message": "from <ip>:51234 accepted tcp:<host>:443"
+        },
+        {
+          "at": "2026-11-13T09:30:05.000Z",
+          "level": "info",
+          "component": "xray",
+          "message": "app/dns: domain <host> will use DNS"
+        },
+        {
+          "at": "2026-11-13T09:30:05.000Z",
+          "level": "info",
+          "component": "xray",
+          "message": "taking detour [proxy] for [tcp:connectivity.example.net:443]"
+        },
+        {
+          "at": "2026-11-13T09:30:05.000Z",
+          "level": "info",
+          "component": "mihomo",
+          "message": "[TCP] <ip>:51234(<app>) --> <host>:443 match Domain(<host>) using PROXY"
         }
       ]
     },

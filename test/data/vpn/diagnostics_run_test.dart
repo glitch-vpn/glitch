@@ -320,6 +320,32 @@ void main() {
     });
   });
 
+  test(
+    'a log line masks hosts other apps visited and keeps those the run asked for',
+    () {
+      fakeAsync((async) {
+        final h = _Harness(servers: 1)..start();
+        _settle(async);
+        VpnLog line(String message) => VpnLog(
+          at: DateTime.utc(2026),
+          level: VpnLogLevel.info,
+          component: 'xray',
+          message: message,
+        );
+        h.vpn.emitLog(line('accepted tcp:bank.foreign-example.com:443'));
+        h.vpn.emitLog(line('dial tcp:one.example:443'));
+        _settle(async);
+        h.vpn.emit(VpnStatus.connected);
+        _settle(async);
+        final log = (h.latest.servers.single as ServerAnswered).log;
+        expect(log.map((l) => l.message.value), [
+          'accepted tcp:<host>:443',
+          'dial tcp:one.example:443',
+        ]);
+      });
+    },
+  );
+
   test('a server log keeps the last three hundred lines', () {
     fakeAsync((async) {
       final h = _Harness(servers: 1)..start();
