@@ -4,6 +4,7 @@ Domain: vpn
 Kind: debt
 Weight: gets in the way
 Found: 2026-11-11, the xray log-level fix (libglitchcore e0f78f2..76081fe)
+Related: B-0392
 Lands in: libglitchcore
 
 ## What happens
