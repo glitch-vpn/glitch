@@ -1150,7 +1150,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
 | K24 | Routing Inspector — toolbar, connections table, row, the outcome in its outbound's colour; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `SAMPLE_CONNECTIONS`, `outcomeColor` |
 | K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
-| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), the warning, Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `ADDRESS_REMOVED`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesSection`, `DiagnosticsProviderStep` |
+| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `ADDRESS_REMOVED`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesSection`, `DiagnosticsProviderStep` |
 | K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 | K29 | Share your own server — QR code, link or config with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `SHARED_CONFIG_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
@@ -1718,8 +1718,8 @@ provider's support. The entry is Settings › About › Support; on simple it is
 its rail has two items, home and settings. The «Diagnostics» wizard has three steps — the provider and
 the check addresses, the run, the result — in the F12 drawer on desktop in both modes and in the F6
 sheet without × on the phone, over the About tab. Nothing starts on its own; checks go only through
-the server being checked; the connection drops for the run and returns to the selected server; the
-report leaves the device only by Save or Share.
+a relay on the server being checked, and the user's connection stays as it is; the report leaves the
+device only by Save or Share.
 
 - **Desktop simple:** the About tab (NS7) under the F12 drawer «Diagnostics», 536, the scrim over the
   body; the two-item rail. The provider is Glitch VPN, which has a support-url.
@@ -1745,10 +1745,10 @@ Step rules:
    section at the end of the settings home (NM2). Only the user starts a run: it never starts by itself.
    The button opens the «Diagnostics» wizard — the F12 drawer on desktop, the F6 sheet without × on the
    phone; the step indicator is Add rule's, three bars.
-1. **Provider.** Providers as K10 choice rows, My own servers too; one is chosen, the choice is marked
+1. **Provider.** Providers as K10 choice rows, My own servers too; a provider with no servers is not listed; one is chosen, the choice is marked
    by the F3 radio alone, with no fill. Under the list the collapsed section «Check addresses» — an
-   overline with a ⌄ disclosure, no card — and the F5 warning «The VPN disconnects during the run»: the core holds one session, so a live connection drops for the run and
-   then returns to the selected server. At the bottom the F1 primary «Run», full width.
+   overline with a ⌄ disclosure, no card. At the bottom the F1 primary «Run», full width; while the list of
+   check addresses is empty it is disabled.
 2. **Check addresses.** The section «Check addresses» expanded (overline and ⌃, the fields under it): six default addresses — generate_204 at Google and
    Cloudflare, connecttest.txt at Microsoft, captive at Apple, and the exit address echo for IPv4 and
    IPv6 — as F2 config fields, each address wrapped at its tokens and seen whole, each field with its
@@ -1761,21 +1761,23 @@ Step rules:
    requested only through the server being checked and never directly, so none of them sees the
    user's address. The frame is from the top of the step: the expanded section goes under the footer
    with «Run».
-3. **Run.** First a ping of all the provider's servers without connecting, then a connection to each in
-   turn and, through it, each check address. A progress line «12 of 30 servers», under it the servers
-   one per row: Waiting in `muted-fg`, the one being checked the F1 loader, done — ping, connect time
-   and «6/6» in code-s, failed — the reason in a few words in `danger`. The list keeps the server being
-   checked in view, the progress stays in place. The F1 secondary «Stop» ends the run at once: the
-   connection returns to the selected server and the wizard goes to the result with what was
-   collected. × and Esc during the run (on the phone, which has no ×, swipe and back) do the same:
-   they stop the run and lead to the result; nothing closes and nothing is lost. The run does not
-   continue in the background.
+3. **Run.** The provider's servers are checked in turn: for each a ping without connecting, then, through a
+   relay on that server, each check address; the user's connection stays as it is. A progress line «12 of
+   30 servers», under it the servers one per row: Waiting in `muted-fg`, the one being checked the F1
+   loader, done — ping (not measured: «n/a» in `danger`), Connect (the time to the first check's response through the server, handshake
+   included) and «6/6» in code-s, failed — the reason in the app's words (`diagnostics.failure.*`; a
+   timeout is `addConfig.failure.timeout`) in `danger`. The list keeps the server being checked in
+   view, the progress stays in place. The F1 secondary «Stop» ends the run at once: the relay closes
+   and the wizard goes to the result with what was collected. × and Esc during the run (on the phone,
+   which has no ×, swipe and back) do the same: they stop the run and lead to the result; nothing
+   closes and nothing is lost. The run does not continue in the background.
 4. **Result.** The summary «28 of 30 servers answering» and the failures by kind, under it the rows with
-   results; the connection has already returned. Nothing leaves the device before Save or Share: on
+   results. Nothing leaves the device before Save or Share: on
    desktop Save is primary and Share secondary, on the phone the other way round. The report is one
    JSON: app, core and engine versions, OS, routing mode, the provider's name; for each server its
-   name, protocol, host, ping, the connection outcome, each check and the exit address; the core's log
-   for the run at Debug, sanitised by construction. It holds no keys, UUIDs, passwords, subscription
+   name, protocol, host, ping, Connect or the failure, each check and the exit address; the core's log
+   at Debug — for each server only the lines naming that server's host or a check address's host, the last
+   300 — sanitised by construction. It holds no keys, UUIDs, passwords, subscription
    address, other providers or HWID. «Open provider support» is an external F1 link, only when the
    provider set a support-url (DS4). A stopped run writes «Stopped at 12 of 30 servers» under the
    summary, and the list holds only the servers checked. Closing the result (×, Esc, scrim; on the
@@ -1795,52 +1797,62 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   or chevron; the F3 radio stands in the ⋮'s place and the radio alone marks the picked one, with no
   fill. The meta is the same one fact.
 - **K26 provider:** providers are K10 rows in the choice variant, `LIST_GAP` apart (8 on the phone, none
-  in the drawer), My own servers too: one is chosen, marked by its radio. The run starts only by «Run» — an F1 primary full width at
-  the bottom, the drawer's and the sheet's footer; the button is inset 3 at each side so the
-  aberration stays in the column.
+  in the drawer), My own servers too, but not a provider with no servers (nothing to check): one is chosen, marked by its
+  radio. The run starts only by «Run» — an F1 primary full width at the bottom, the drawer's and the
+  sheet's footer; the button is inset 3 at each side so the aberration stays in the column. While the
+  list of check addresses is empty «Run» is disabled (F1 disabled).
 - **K26 check addresses:** «Check addresses», a section with no card: a 32 line with the overline and,
   at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃ expanded. Expanded,
   12 under the line, the addresses 4 apart (each field's reserved message line keeps them 24 apart) and
   under them the F1 link with an icon «Add address» (`add`). Desktop: an F2 config field and an icon-btn
   `delete_forever` on the field's first line, always. Phone: each row is the field alone across the
-  sheet's 358, with no removal; the expanded line carries the F1 secondary compact «Edit» (a draft string;
-  `ListEditButton`) before ⌃: in its mode each field has the `dense` ghost icon-btn × (`close`) 24 with a 12
+  sheet's 358, with no removal; the expanded line carries the F1 secondary compact «Edit»
+  (`ListEditButton`) before ⌃: in its mode each field has the `dense` ghost icon-btn × (`close`) 24 with a 12
   glyph in `muted-fg` on its first line, 8 from it, centred in a 32 slot, and narrows to 318; the button
   reads «Done» and leaves the mode. × removes the address at once, with no dialog: the F8 success toast
-  «Address removed» (a draft string) with Undo, K16's `UndoToast`, 5s (DM5). The list is visible and
+  «Address removed» with Undo, K16's `UndoToast`, 5s (DM5). The list is visible and
   editable, like the geo addresses. An address is seen whole (F2, «Width and wrap»): the field wraps it
   at `/ . : ,`, grows by lines of 20, does not scroll or cut. Every field has its own message line,
   always reserved, so the addresses stand 4 apart and show 24 apart. An address that does not read: a
-  `danger` ring and, in the message line, «Not an http or https address» (a draft string; the budget by
-  the field's width: on the phone 358 — 56 characters, in the Edit mode 318 — 52).
-- **K26 warning:** under the card the F5 warning in the content: `accent-bg-yellow`, ring and text
-  `accent-yellow`, padding 12, radius 12, `warning` 16, body-s; a few words, «The VPN disconnects during
-  the run».
+  `danger` ring and, in the message line, «Only http and https addresses are supported»
+  (`url.schemeUnsupported`; the budget by the field's width: on the phone 358 — 56 characters, in the
+  Edit mode 318 — 52).
+- **K26 connection:** a run does not touch the user's connection: each server is checked through a relay
+  on that server, and the connection stays as it is — before, during and after the run.
 - **K27 run:** under the indicator the progress line «12 of 30 servers» in body-s `muted-fg` — no bar of
   its own; the only bar is the step indicator's. Below, the head and the provider's servers one per
-  row; the list scrolls by itself, the progress stays. The pings are measured without connecting
-  (measurePings). The list keeps the server being checked in view; the cut at the top falls between
-  rows. At the bottom the F1 secondary «Stop», full width: the run ends at once, the connection
-  returns to the selected server, and the wizard goes to step 3 with what was collected. × and Esc
-  during the run (on the phone swipe and back; the sheet has no ×) do the same: they stop the run and
-  lead to step 3; the wizard does not close, and what was collected is not lost. The run does not
-  continue in the background.
-- **K27 row:** 40, padding 0 12, radius 12, no ring or zebra: flag 16, 8 to the name in body `fg` on one
+  row; the list scrolls by itself, the progress stays. The servers are checked in turn: a ping without
+  connecting (`measurePings`), then each check address through a relay on that server (`openRelay`);
+  the run does not touch the user's connection. The list keeps the server being checked in view; the
+  cut at the top falls between rows. At the bottom the F1 secondary «Stop», full width: the run ends
+  at once, the relay closes, and the wizard goes to step 3 with what was collected. × and Esc during
+  the run (on the phone swipe and back; the sheet has no ×) do the same: they stop the run and lead
+  to step 3; the wizard does not close, and what was collected is not lost. The run does not continue
+  in the background.
+- **K27 row:** 32 (the desktop grid), padding 0 12, radius 12, no ring or zebra: flag 16, 8 to the name in body `fg` on one
   line with an ellipsis, then the state. Head 24: overline `muted-fg` SERVER, PING, CONNECT, CHECKS, a
-  `border` line under it; columns 56, 72, 56, 12 apart, numbers right-aligned. Waiting — body-s
+  `border` line under it; columns 56, 72, 56, 12 apart, numbers right-aligned. CONNECT is the time to
+  the first check's response through the server: the first connection through it, handshake included.
+  Waiting — body-s
   `muted-fg`. Checking — the F1 loader. Done — the K8 ping in its level colour, connect time in code-s
   with ms in `muted-fg`, checks passed «6/6» — all in `accent-green`, some («4/6») in `accent-yellow`.
-  Failed — the reason in a few words, body-s `danger` («Timed out», «TLS handshake failed»). A state
-  that is not a result takes all three columns from the right edge.
-- **K27 what leaves the device:** the results accumulate in the report on the device; only the user
+  Failed — the reason in the app's words, body-s `danger`: `diagnostics.failure.*` («TLS handshake
+  failed», «Connection refused»), a timeout `addConfig.failure.timeout` («Timed out»). A state that is
+  not a result takes all three columns from the right edge.
+- **K27 ping not measured:** the ping failed but the checks through the server answered: the server is
+  done, its PING reads «n/a» in `danger` (`ping.unavailable`), as K8 writes an unmeasured ping; Connect
+  and the checks are as for any done row. K28's summary counts it among the answering.
+- **K27 what leaves the device:** the checks go only through the server being checked, never directly;
+  the results accumulate in the report on the device; only the user
   sends it out — Save or Share on step 3.
 - **K28 result:** the summary «28 of 30 servers answering» in the title role; under it the failures by
   kind: the kind label-s `muted-fg`, 8 to the count code-s `danger`, kinds 24 apart; no failures, no
-  line. Below, the same K27 rows with results, from the top of the list. The connection has already
-  returned to the selected server. A stopped run: under the summary a body-s `muted-fg` line «Stopped
+  line. Below, the same K27 rows with results, from the top of the list; Connect is the time to the first
+  check's response through the server, handshake included. A stopped run: under the summary a body-s `muted-fg` line «Stopped
   at 12 of 30 servers» — checked out of all the provider's servers; the list holds only those checked.
   Closing step 3 (×, Esc, scrim; on the phone swipe and back) while the report is neither saved nor
-  shared opens the F13 dialog «Discard the report?» with «Cancel» and «Discard» (danger). After Save
+  shared opens the F13 dialog «Discard the report?», body «It is not saved or shared yet.» (one
+  sentence), with «Cancel» and «Discard» (danger). After Save
   or Share × closes at once, with no dialog (DS5). The dialog is `DiscardReportDialog` (K28).
 - **K28 actions:** two F1 buttons of equal width, gap 12, the main one at the right. Desktop: Share
   secondary, Save primary (the save-file dialog). Phone: Save secondary, Share primary (the system
@@ -1848,9 +1860,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   buttons, only when the provider set a support-url; it opens the browser on a tap. My own servers
   never have it.
 - **K28 report:** one JSON file: app, core and engine versions, OS, routing mode, the provider's name;
-  for each server name, protocol and host, ping, the connection outcome (time, or the failure's kind
-  and code), each check's status and time, the exit address; the core's log for the run at Debug,
-  sanitised by construction. No keys, UUIDs, passwords or subscription address, no other providers, no
+  for each server name, protocol and host, ping, Connect (the time to the first check's response, or
+  the failure's kind and code), each check's status and time, the exit address; the core's log at Debug — for each
+  server only the lines naming that server's host or a check address's host, the last 300 — sanitised
+  by construction. No keys, UUIDs, passwords or subscription address, no other providers, no
   HWID.
 
 **Flow N — Settings.** Frames in `screens-settings.jsx`; the step rules are `design/cross-platform/flow-N.js`.
