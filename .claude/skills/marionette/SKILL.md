@@ -95,3 +95,14 @@ before the first connection is only in the `flutter run` output.
 - A label can appear twice on one screen (`proxy` is both the catch-all's segment and an outcome): tap by
   the coordinates of the element the listing names, not by its text.
 - Routing changes apply on the next connect: disconnect and connect again before measuring a rule.
+
+## Traps on the phone
+
+- `scroll-to` and `swipe` do not move the phone's Settings list: `adb shell input swipe 540 1800 540
+  400` does.
+- A multi-line field (a check address, a rule) set with `enter-text` falls out of step with Gboard: its
+  Enter then replaces the text with a newline. Type through the keyboard (`adb shell input text`), or
+  `enter-text --focused` and then tap outside the field; a field that validates does so when it loses
+  focus.
+- A toast lasts about four seconds; a tap where it stood after it has gone lands on the sheet's scrim and
+  closes the sheet. Find the toast in the listing before tapping its action.
