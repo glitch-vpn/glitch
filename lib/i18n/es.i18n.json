@@ -698,6 +698,7 @@
       "other": "Detenido en $checked de $n servidores"
     },
     "openProviderSupport": "Abrir soporte del proveedor",
+    "saveFailed": "No se pudo guardar el informe",
     "failure": {
       "refused": "Conexión rechazada",
       "unreachable": "Inaccesible",

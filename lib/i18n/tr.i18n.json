@@ -688,6 +688,7 @@
       "other": "Durduruldu: $checked / $n sunucu"
     },
     "openProviderSupport": "Sağlayıcı desteğini aç",
+    "saveFailed": "Rapor kaydedilemedi",
     "failure": {
       "refused": "Bağlantı reddedildi",
       "unreachable": "Erişilemiyor",

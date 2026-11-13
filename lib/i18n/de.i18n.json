@@ -698,6 +698,7 @@
       "other": "Gestoppt bei $checked von $n Server"
     },
     "openProviderSupport": "Anbieter-Support öffnen",
+    "saveFailed": "Der Bericht konnte nicht gespeichert werden",
     "failure": {
       "refused": "Verbindung abgelehnt",
       "unreachable": "Nicht erreichbar",

@@ -728,6 +728,7 @@
       "other": "Остановлено: $checked из $n серверов"
     },
     "openProviderSupport": "Открыть поддержку провайдера",
+    "saveFailed": "Не удалось сохранить отчёт",
     "failure": {
       "refused": "Соединение отклонено",
       "unreachable": "Недоступен",

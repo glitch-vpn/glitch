@@ -11,6 +11,7 @@ import '../../data/sources/parse_failure.dart';
 import '../../data/sources/routing_link_import.dart';
 import '../../data/sources/routing_profile.dart';
 import '../../data/sources/rule_text.dart';
+import '../../data/vpn/diagnostics.dart' show DiagnosticFailureKind;
 import '../../data/vpn/installed_apps_source.dart';
 import '../../data/vpn/session_records.dart' show EngineRefusalKind;
 import '../../data/vpn/vpn_service.dart';
@@ -201,5 +202,23 @@ extension ExternalAddressText on ExternalAddress {
     ExternalAddressPending() => t.connectionInfo.address.pending,
     ExternalAddressDisabled() => t.connectionInfo.address.disabled,
     ExternalAddressFailed() => t.connectionInfo.address.failed,
+  };
+}
+
+/// The words for a failure of one server in a diagnostics run; a timeout reads
+/// as the subscription fetch's does.
+String diagnosticFailureText(DiagnosticFailureKind kind, Translations t) {
+  final labels = t.diagnostics.failure;
+  return switch (kind) {
+    DiagnosticFailureKind.timedOut => t.addConfig.failure.timeout,
+    DiagnosticFailureKind.refused => labels.refused,
+    DiagnosticFailureKind.unreachable => labels.unreachable,
+    DiagnosticFailureKind.tlsHandshake => labels.tlsHandshake,
+    DiagnosticFailureKind.nameNotResolved => labels.nameNotResolved,
+    DiagnosticFailureKind.closed => labels.closed,
+    DiagnosticFailureKind.notCarried => labels.notCarried,
+    DiagnosticFailureKind.engineRefused => labels.engineRefused,
+    DiagnosticFailureKind.permissionDenied => labels.permissionDenied,
+    DiagnosticFailureKind.other => labels.other,
   };
 }

@@ -553,6 +553,7 @@ class _Translations$diagnostics$tr extends Translations$diagnostics$en {
 		other: 'Durduruldu: ${checked} / ${n} sunucu',
 	);
 	@override String get openProviderSupport => 'Sağlayıcı desteğini aç';
+	@override String get saveFailed => 'Rapor kaydedilemedi';
 	@override late final _Translations$diagnostics$failure$tr failure = _Translations$diagnostics$failure$tr._(_root);
 	@override late final _Translations$diagnostics$discard$tr discard = _Translations$diagnostics$discard$tr._(_root);
 }
@@ -2210,6 +2211,7 @@ extension on TranslationsTr {
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${answering} / ${n} sunucu yanıt veriyor', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Durduruldu: ${checked} / ${n} sunucu', ), 
 			'diagnostics.openProviderSupport' => 'Sağlayıcı desteğini aç',
+			'diagnostics.saveFailed' => 'Rapor kaydedilemedi',
 			'diagnostics.failure.refused' => 'Bağlantı reddedildi',
 			'diagnostics.failure.unreachable' => 'Erişilemiyor',
 			'diagnostics.failure.tlsHandshake' => 'TLS el sıkışması başarısız',
@@ -2245,9 +2247,9 @@ extension on TranslationsTr {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			'notification.units.terabytes' => 'TB',
 			_ => null,
 		} ?? switch (path) {
+			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Bildirimler',
 			'notificationCentre.empty' => 'Bildirim yok',
 			'notificationCentre.time.now' => 'Az önce',

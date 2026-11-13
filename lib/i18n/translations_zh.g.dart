@@ -553,6 +553,7 @@ class _Translations$diagnostics$zh extends Translations$diagnostics$en {
 		other: '已停止：${checked} / ${n} 个服务器',
 	);
 	@override String get openProviderSupport => '打开提供商支持页';
+	@override String get saveFailed => '无法保存报告';
 	@override late final _Translations$diagnostics$failure$zh failure = _Translations$diagnostics$failure$zh._(_root);
 	@override late final _Translations$diagnostics$discard$zh discard = _Translations$diagnostics$discard$zh._(_root);
 }
@@ -2210,6 +2211,7 @@ extension on TranslationsZh {
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${answering} / ${n} 个服务器有响应', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已停止：${checked} / ${n} 个服务器', ), 
 			'diagnostics.openProviderSupport' => '打开提供商支持页',
+			'diagnostics.saveFailed' => '无法保存报告',
 			'diagnostics.failure.refused' => '连接被拒绝',
 			'diagnostics.failure.unreachable' => '无法访问',
 			'diagnostics.failure.tlsHandshake' => 'TLS 握手失败',
@@ -2245,9 +2247,9 @@ extension on TranslationsZh {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			'notification.units.terabytes' => 'TB',
 			_ => null,
 		} ?? switch (path) {
+			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => '通知',
 			'notificationCentre.empty' => '没有通知',
 			'notificationCentre.time.now' => '刚刚',

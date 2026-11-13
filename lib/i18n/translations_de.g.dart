@@ -559,6 +559,7 @@ class _Translations$diagnostics$de extends Translations$diagnostics$en {
 		other: 'Gestoppt bei ${checked} von ${n} Server',
 	);
 	@override String get openProviderSupport => 'Anbieter-Support öffnen';
+	@override String get saveFailed => 'Der Bericht konnte nicht gespeichert werden';
 	@override late final _Translations$diagnostics$failure$de failure = _Translations$diagnostics$failure$de._(_root);
 	@override late final _Translations$diagnostics$discard$de discard = _Translations$diagnostics$discard$de._(_root);
 }
@@ -2221,6 +2222,7 @@ extension on TranslationsDe {
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${answering} von ${n} Server antwortet', other: '${answering} von ${n} Server antworten', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Gestoppt bei ${checked} von ${n} Server', other: 'Gestoppt bei ${checked} von ${n} Server', ), 
 			'diagnostics.openProviderSupport' => 'Anbieter-Support öffnen',
+			'diagnostics.saveFailed' => 'Der Bericht konnte nicht gespeichert werden',
 			'diagnostics.failure.refused' => 'Verbindung abgelehnt',
 			'diagnostics.failure.unreachable' => 'Nicht erreichbar',
 			'diagnostics.failure.tlsHandshake' => 'TLS-Handshake fehlgeschlagen',
@@ -2256,9 +2258,9 @@ extension on TranslationsDe {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			'notification.units.terabytes' => 'TB',
 			_ => null,
 		} ?? switch (path) {
+			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Benachrichtigungen',
 			'notificationCentre.empty' => 'Keine Benachrichtigungen',
 			'notificationCentre.time.now' => 'Gerade eben',

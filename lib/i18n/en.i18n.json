@@ -698,6 +698,7 @@
       "other": "Stopped at $checked of $n servers"
     },
     "openProviderSupport": "Open provider support",
+    "saveFailed": "The report could not be saved",
     "failure": {
       "refused": "Connection refused",
       "unreachable": "Unreachable",

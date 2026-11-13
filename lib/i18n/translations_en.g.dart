@@ -953,6 +953,9 @@ class Translations$diagnostics$en {
 	/// en: 'Open provider support'
 	String get openProviderSupport => 'Open provider support';
 
+	/// en: 'The report could not be saved'
+	String get saveFailed => 'The report could not be saved';
+
 	late final Translations$diagnostics$failure$en failure = Translations$diagnostics$failure$en.internal(_root);
 	late final Translations$diagnostics$discard$en discard = Translations$diagnostics$discard$en.internal(_root);
 }
@@ -3341,6 +3344,7 @@ extension on Translations {
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${answering} of ${n} server answering', other: '${answering} of ${n} servers answering', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Stopped at ${checked} of ${n} server', other: 'Stopped at ${checked} of ${n} servers', ), 
 			'diagnostics.openProviderSupport' => 'Open provider support',
+			'diagnostics.saveFailed' => 'The report could not be saved',
 			'diagnostics.failure.refused' => 'Connection refused',
 			'diagnostics.failure.unreachable' => 'Unreachable',
 			'diagnostics.failure.tlsHandshake' => 'TLS handshake failed',
@@ -3376,9 +3380,9 @@ extension on Translations {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			'notification.units.terabytes' => 'TB',
 			_ => null,
 		} ?? switch (path) {
+			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Notifications',
 			'notificationCentre.empty' => 'No notifications',
 			'notificationCentre.time.now' => 'Just now',

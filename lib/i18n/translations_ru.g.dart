@@ -577,6 +577,7 @@ class _Translations$diagnostics$ru extends Translations$diagnostics$en {
 		other: 'Остановлено: ${checked} из ${n} серверов',
 	);
 	@override String get openProviderSupport => 'Открыть поддержку провайдера';
+	@override String get saveFailed => 'Не удалось сохранить отчёт';
 	@override late final _Translations$diagnostics$failure$ru failure = _Translations$diagnostics$failure$ru._(_root);
 	@override late final _Translations$diagnostics$discard$ru discard = _Translations$diagnostics$discard$ru._(_root);
 }
@@ -2254,6 +2255,7 @@ extension on TranslationsRu {
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Доступно ${answering} из ${n} серверов', one: 'Доступно ${answering} из ${n} сервера', few: 'Доступно ${answering} из ${n} серверов', many: 'Доступно ${answering} из ${n} серверов', other: 'Доступно ${answering} из ${n} серверов', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Остановлено: ${checked} из ${n} серверов', one: 'Остановлено: ${checked} из ${n} сервера', few: 'Остановлено: ${checked} из ${n} серверов', many: 'Остановлено: ${checked} из ${n} серверов', other: 'Остановлено: ${checked} из ${n} серверов', ), 
 			'diagnostics.openProviderSupport' => 'Открыть поддержку провайдера',
+			'diagnostics.saveFailed' => 'Не удалось сохранить отчёт',
 			'diagnostics.failure.refused' => 'Соединение отклонено',
 			'diagnostics.failure.unreachable' => 'Недоступен',
 			'diagnostics.failure.tlsHandshake' => 'Сбой TLS-рукопожатия',
@@ -2289,9 +2291,9 @@ extension on TranslationsRu {
 			'notification.units.kilobytes' => 'КБ',
 			'notification.units.megabytes' => 'МБ',
 			'notification.units.gigabytes' => 'ГБ',
-			'notification.units.terabytes' => 'ТБ',
 			_ => null,
 		} ?? switch (path) {
+			'notification.units.terabytes' => 'ТБ',
 			'notificationCentre.title' => 'Уведомления',
 			'notificationCentre.empty' => 'Нет уведомлений',
 			'notificationCentre.time.now' => 'Только что',

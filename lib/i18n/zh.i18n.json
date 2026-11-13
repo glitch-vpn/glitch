@@ -688,6 +688,7 @@
       "other": "已停止：$checked / $n 个服务器"
     },
     "openProviderSupport": "打开提供商支持页",
+    "saveFailed": "无法保存报告",
     "failure": {
       "refused": "连接被拒绝",
       "unreachable": "无法访问",

@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
+import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
@@ -469,4 +470,23 @@ void main() {
       );
     }
   });
+
+  test(
+    'every diagnostic failure kind reads distinctly in every locale',
+    () async {
+      for (final locale in AppLocale.values) {
+        final translations = await locale.build();
+        final messages = {
+          for (final kind in DiagnosticFailureKind.values)
+            kind: diagnosticFailureText(kind, translations),
+        };
+        expect(messages.values.every((m) => m.trim().isNotEmpty), isTrue);
+        expect(
+          messages.values.toSet(),
+          hasLength(DiagnosticFailureKind.values.length),
+          reason: '${locale.languageCode} reuses a message across kinds',
+        );
+      }
+    },
+  );
 }
