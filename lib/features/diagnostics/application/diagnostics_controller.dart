@@ -164,7 +164,7 @@ class DiagnosticsController extends _$DiagnosticsController {
       ReportContext(
         createdAt: DateTime.now().toUtc(),
         appVersion: ref.read(appVersionProvider),
-        coreVersion: null,
+        coreVersion: versions?.core,
         engines: {
           if (versions?.xrayCore case final version?)
             VpnEngine.xray.name: version,
