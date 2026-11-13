@@ -587,6 +587,23 @@ phone shell hides its top bar and its status-bar padding while one stands: the p
 pays the inset itself, its `surface` running up behind the status bar, whose icons it sets for that fill), whose pause, Clear and Share sit in the header (`GlitchPushedScreen.actions`). Under
 muted tickers a golden that toggles or types needs `tickersEnabled`, since the provider rebuild runs on one.
 
+### The diagnostics wizard
+
+`showDiagnosticsPanel` (`features/diagnostics/presentation`) is the wizard in one container, the F12 drawer or
+the F6 sheet without ×, with `GlitchStepBars(step, 3)` over each step: the provider step (K26), the run step
+(K27) and the result (K28). Settings never imports it: `HomeShell` hands `SettingsScreen` the call as
+`onCollectDiagnostics`, which About draws as the Support row on the desktop and as `PhoneSupportGroup` on
+the phone, disabled while no provider has servers. `DiagnosticsController` (auto-disposed, kept alive by the
+panel's listener) holds steps, running or finished and builds the report once when the run's stream ends; it
+never reconnects. The run puts the user's connection back, through `diagnosticsRestoreProvider`, which
+`app_container.dart` overrides with the home's reconnect as it does `routingReconnectProvider`. Closing the
+panel, hiding the app (`AppLifecycleListener.onHide`) or disposing the controller stops a running run.
+Every way out of the panel reaches one `PopScope` in the footer through `maybePop`: while running it stops the
+run and lets the panel move to the result, on a result not yet saved or shared it asks «Discard the report?»,
+after a hand-over it closes. The server list scrolls by itself, so it absorbs its scroll notifications: the
+sheet's «more below» fade must not hear them. `diagnosticsStarterProvider` is the seam a test replaces with a
+fake run (`test/support/fake_diagnostics_run.dart`).
+
 ### Its tests
 
 UI work ships with goldens: the `goldens` skill. Widget tests pump through `test/support/pump_screen.dart`

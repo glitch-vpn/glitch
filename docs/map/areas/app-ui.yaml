@@ -445,19 +445,22 @@ areas:
     checklists: []
 
   - id: app-ui/diagnostics
-    what: The diagnostics wizard's provider step, check addresses and result step (K28), and how a report leaves the app, as a saved file or through the share sheet
+    what: The diagnostics wizard (provider step, check addresses, run step K27, result step K28), its controller and the panel that holds the steps, and how a report leaves the app, as a saved file or through the share sheet
     paths:
       - lib/features/diagnostics/**
       - test/features/diagnostics/**
       - test/support/diagnostics_step_host.dart
       - test/support/diagnostics_run.dart
+      - test/support/fake_diagnostics_run.dart
       - test/golden/diagnostics_provider_step_golden_test.dart
       - test/golden/goldens/diagnostics_step_*
       - test/golden/diagnostics_result_golden_test.dart
       - test/golden/goldens/diagnostics_result_*
+      - test/golden/diagnostics_run_golden_test.dart
+      - test/golden/goldens/diagnostics_run_*
     tests:
       - flutter test test/features/diagnostics
-      - flutter test test/golden/diagnostics_provider_step_golden_test.dart test/golden/diagnostics_result_golden_test.dart
+      - flutter test test/golden/diagnostics_provider_step_golden_test.dart test/golden/diagnostics_result_golden_test.dart test/golden/diagnostics_run_golden_test.dart
     checks: []
     checklists: []
 

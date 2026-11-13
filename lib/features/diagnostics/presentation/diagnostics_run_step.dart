@@ -319,16 +319,24 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
 
     Widget rows(double height) {
       _viewport = height;
+      // The list scrolls by itself: its position is not the panel's, so the
+      // panel's own «more below» fade must not hear it.
       return SizedBox(
         height: height,
-        child: ListView.builder(
-          controller: _scroll,
-          padding: EdgeInsets.zero,
-          itemExtent: row,
-          itemCount: widget.servers.length,
-          itemBuilder:
-              (context, index) =>
-                  DiagnosticServerRow(check: widget.servers[index]),
+        child: NotificationListener<ScrollMetricsNotification>(
+          onNotification: (_) => true,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (_) => true,
+            child: ListView.builder(
+              controller: _scroll,
+              padding: EdgeInsets.zero,
+              itemExtent: row,
+              itemCount: widget.servers.length,
+              itemBuilder:
+                  (context, index) =>
+                      DiagnosticServerRow(check: widget.servers[index]),
+            ),
+          ),
         ),
       );
     }

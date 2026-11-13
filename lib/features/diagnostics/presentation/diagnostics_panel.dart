@@ -100,7 +100,7 @@ GlitchPanelContent _content(
         bars(2),
         DiagnosticsProgressLine(
           finished: progress?.finished ?? 0,
-          total: provider.servers.length,
+          total: progress?.servers.length ?? provider.servers.length,
         ),
       ]);
       final footer = _ExitGuard(
