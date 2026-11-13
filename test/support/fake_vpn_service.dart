@@ -19,12 +19,23 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart'
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart'
+    show EngineMode, engineFor;
 import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/data/vpn/server_relay.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart';
 
 final testNotificationTexts = notificationTexts(AppLocale.en.buildSync());
+
+typedef DiagnosticsConnect =
+    ({
+      ParsedServer server,
+      EngineMode engineMode,
+      String? fingerprint,
+      String probeUrl,
+      VpnNotificationTexts notification,
+    });
 
 /// Stands in for the plugin, which needs a loaded native library the moment it
 /// is asked anything. Records what a connection was asked to carry.
@@ -136,6 +147,46 @@ class FakeVpnService extends VpnService {
   @override
   Future<void> disconnect() async => disconnects++;
 
+  /// What each diagnostics session was asked for, in order.
+  final diagnosticsConnects = <DiagnosticsConnect>[];
+
+  /// What [connectForDiagnostics] answers per server link; a link not in it
+  /// connects.
+  final diagnosticsFailures = <String, ConnectFailure>{};
+
+  /// Held for a session to connect only when a test releases it.
+  Completer<void>? diagnosticsConnecting;
+
+  final _diagnosticsRefusals = StreamController<EngineRefused>.broadcast();
+
+  @override
+  Stream<EngineRefused> get onDiagnosticsRefused => _diagnosticsRefusals.stream;
+
+  void emitDiagnosticsRefused(EngineRefused refusal) =>
+      _diagnosticsRefusals.add(refusal);
+
+  @override
+  Future<Result<VpnEngine, ConnectFailure>> connectForDiagnostics(
+    ParsedServer server,
+    EngineMode engineMode,
+    String? fingerprint,
+    String probeUrl, {
+    required VpnNotificationTexts notification,
+  }) async {
+    diagnosticsConnects.add((
+      server: server,
+      engineMode: engineMode,
+      fingerprint: fingerprint,
+      probeUrl: probeUrl,
+      notification: notification,
+    ));
+    await diagnosticsConnecting?.future;
+    final refused = diagnosticsFailures[server.rawLink];
+    return refused == null
+        ? Ok(engineFor(engineMode) ?? engines.first)
+        : Err(refused);
+  }
+
   final _logs = StreamController<VpnLog>.broadcast();
   final _connections = StreamController<VpnConnEvent>.broadcast();
   final _refusals = StreamController<EngineRefused>.broadcast();
@@ -226,7 +277,9 @@ class FakeVpnService extends VpnService {
   Future<Result<List<PingResult>, PingRunFailed>> measurePings(
     List<String> links, {
     VpnEngine? engine,
+    String? probeUrl,
   }) async {
+    pingedProbeUrls.add(probeUrl);
     pingedEngines.add(engine);
     pingedLinks.add(links);
     if (pingRunFailed) return const Err(PingRunFailed());
@@ -242,6 +295,10 @@ class FakeVpnService extends VpnService {
         ),
     ]);
   }
+
+  /// The probe address each ping run was asked to measure through; null is the
+  /// engine's own.
+  final pingedProbeUrls = <String?>[];
 
   /// The engine each ping run was asked to measure on; null is none pinned.
   final pingedEngines = <VpnEngine?>[];

@@ -324,6 +324,23 @@ void main() {
       expect(jsonDecode(request!)['engine'], 'xray');
     });
 
+    test('names the probe address in the request', () async {
+      String? request;
+      GlitchVpnCore.debugMeasurePingsJsonProvider = (json) async {
+        request = json;
+        return '[]';
+      };
+
+      await VpnService(core: core).measurePings([
+        'vless://uuid@h.example.com:443',
+      ], probeUrl: 'https://probe.example.com/generate_204');
+
+      expect(
+        jsonDecode(request!)['probeUrl'],
+        'https://probe.example.com/generate_204',
+      );
+    });
+
     test('answers a result per link', () async {
       GlitchVpnCore.debugMeasurePingsJsonProvider =
           (_) async =>
@@ -334,6 +351,159 @@ void main() {
       ).measurePings(['vless://uuid@h.example.com:443']);
 
       expect(valueOf(run).single.delayMs, 42);
+    });
+  });
+
+  group('a diagnostics session', () {
+    late StreamController<VpnStatusUpdate> statuses;
+
+    setUp(() {
+      statuses = StreamController<VpnStatusUpdate>.broadcast();
+      when(() => core.onStatusChanged).thenAnswer((_) => statuses.stream);
+      when(() => core.disconnect()).thenAnswer((_) async {});
+      when(
+        () => core.connect(
+          engine: any(named: 'engine'),
+          config: any(named: 'config'),
+          notification: any(named: 'notification'),
+          balancerStrategy: any(named: 'balancerStrategy'),
+          fingerprint: any(named: 'fingerprint'),
+          probeUrl: any(named: 'probeUrl'),
+          resolveExternalIp: any(named: 'resolveExternalIp'),
+        ),
+      ).thenAnswer((_) async {});
+    });
+
+    tearDown(() => statuses.close());
+
+    Future<void> refuse() async {
+      statuses.add(
+        VpnStatusUpdate.now(VpnStatus.error, reason: '[xray] Start rejected'),
+      );
+      await pumpEventQueue();
+    }
+
+    test('connects with no routing, no echo and the probe address', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      final server = _server(ServerProtocol.vless);
+
+      final outcome = await service.connectForDiagnostics(
+        server,
+        EngineMode.auto,
+        null,
+        'https://probe.example.com/generate_204',
+        notification: testNotificationTexts,
+      );
+
+      expect(valueOf(outcome), VpnEngine.xray);
+      final call =
+          verify(
+            () => core.connect(
+              engine: captureAny(named: 'engine'),
+              config: captureAny(named: 'config'),
+              notification: any(named: 'notification'),
+              balancerStrategy: captureAny(named: 'balancerStrategy'),
+              fingerprint: any(named: 'fingerprint'),
+              probeUrl: captureAny(named: 'probeUrl'),
+              resolveExternalIp: captureAny(named: 'resolveExternalIp'),
+            ),
+          ).captured;
+      expect(call, [
+        VpnEngine.xray,
+        server.rawLink,
+        '',
+        'https://probe.example.com/generate_204',
+        false,
+      ]);
+    });
+
+    test('keeps its refusals out of onEngineRefused', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      final refusals = <EngineRefused>[];
+      service.onEngineRefused.listen(refusals.add);
+
+      await service.connectForDiagnostics(
+        _server(ServerProtocol.vless),
+        EngineMode.auto,
+        null,
+        'https://probe.example.com/generate_204',
+        notification: testNotificationTexts,
+      );
+      await refuse();
+
+      expect(refusals, isEmpty);
+    });
+
+    test('hands a refusal of the session to the one waiting for it', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      await service.connectForDiagnostics(
+        _server(ServerProtocol.vless),
+        EngineMode.auto,
+        null,
+        'https://probe.example.com/generate_204',
+        notification: testNotificationTexts,
+      );
+      final refused = service.onDiagnosticsRefused.first;
+
+      await refuse();
+
+      expect(
+        (await refused).kind,
+        engineRefusalKindOf('[xray] Start rejected'),
+      );
+    });
+
+    test('stops hiding refusals once the session is disconnected', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      final refusals = <EngineRefused>[];
+      service.onEngineRefused.listen(refusals.add);
+      await service.connectForDiagnostics(
+        _server(ServerProtocol.vless),
+        EngineMode.auto,
+        null,
+        'https://probe.example.com/generate_204',
+        notification: testNotificationTexts,
+      );
+
+      await service.disconnect();
+      await refuse();
+
+      expect(refusals, hasLength(1));
+    });
+
+    test('a connect of the user ends the hiding too', () async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      final refusals = <EngineRefused>[];
+      service.onEngineRefused.listen(refusals.add);
+      await service.connectForDiagnostics(
+        _server(ServerProtocol.vless),
+        EngineMode.auto,
+        null,
+        'https://probe.example.com/generate_204',
+        notification: testNotificationTexts,
+      );
+
+      await service.connect(
+        servers: [_server(ServerProtocol.vless)],
+        notification: testNotificationTexts,
+      );
+      await refuse();
+
+      expect(refusals, hasLength(1));
+    });
+
+    test('is refused when no engine carries the server', () async {
+      final service = _Build(const {VpnEngine.mihomo}, core: core);
+
+      final outcome = await service.connectForDiagnostics(
+        _server(ServerProtocol.vless),
+        EngineMode.xray,
+        null,
+        'https://probe.example.com/generate_204',
+        notification: testNotificationTexts,
+      );
+
+      expect(failureOf(outcome), isA<NoEngineCarriesGroup>());
     });
   });
 
