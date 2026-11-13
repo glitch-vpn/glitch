@@ -64,11 +64,21 @@ final class DiagnosticsFinished extends DiagnosticsState {
   );
 }
 
+/// Ends a run still going in [container] and waits for its clean-up: the
+/// session is disconnected, the log level restored and the user's connection
+/// put back. The app calls it before its process ends, since a session left up
+/// in the core is reattached on the next launch as if it were the user's. It
+/// does not build a controller that is not there.
+Future<void> stopDiagnosticsRun(ProviderContainer container) async {
+  if (!container.exists(diagnosticsControllerProvider)) return;
+  await container.read(diagnosticsControllerProvider.notifier).stop();
+}
+
 /// The diagnostics wizard's state. Starting a run takes the user's connection
 /// down and the run itself puts it back (`startDiagnostics`); this controller
 /// only starts the run and stops it, so it never reconnects by itself. A run
-/// does not outlive the wizard: disposing the controller or hiding the app
-/// stops it.
+/// does not outlive the wizard: disposing the controller, hiding the app or the
+/// desktop window closing (`stopDiagnosticsRun`) stops it.
 @riverpod
 class DiagnosticsController extends _$DiagnosticsController {
   DiagnosticsRun? _run;

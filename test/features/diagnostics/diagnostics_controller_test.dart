@@ -100,6 +100,29 @@ void main() {
     expect((state() as DiagnosticsRunning).progress?.servers, hasLength(3));
   });
 
+  testWidgets('the app quitting stops a running run and waits for it', (
+    tester,
+  ) async {
+    await open(tester);
+    await start(tester);
+
+    await stopDiagnosticsRun(container);
+
+    expect(run.stops, 1);
+  });
+
+  testWidgets('the app quitting with no wizard open builds nothing', (
+    tester,
+  ) async {
+    await open(tester);
+    wizard.close();
+    await tester.pump(const Duration(milliseconds: 1));
+
+    await stopDiagnosticsRun(container);
+
+    expect(container.exists(diagnosticsControllerProvider), isFalse);
+  });
+
   testWidgets('a second run request while one is going does nothing', (
     tester,
   ) async {

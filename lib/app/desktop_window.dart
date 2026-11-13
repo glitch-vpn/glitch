@@ -150,6 +150,52 @@ Future<void> minimizeWindow() async {
   if (hasDesktopWindow) await windowManager.minimize();
 }
 
+/// Holds every way the window closes — the title bar's × (`closeWindow`),
+/// Alt+F4, the taskbar's Close — until [beforeClose] has finished, then ends
+/// the process. A [beforeClose] that fails or outlasts [timeout] does not keep
+/// the window open.
+Future<void> guardWindowClose(
+  Future<void> Function() beforeClose, {
+  Duration timeout = const Duration(seconds: 15),
+}) async {
+  if (!hasDesktopWindow) return;
+
+  await windowManager.setPreventClose(true);
+  windowManager.addListener(
+    WindowCloseGuard(
+      beforeClose: beforeClose,
+      destroy: windowManager.destroy,
+      timeout: timeout,
+    ),
+  );
+}
+
+@visibleForTesting
+class WindowCloseGuard with WindowListener {
+  WindowCloseGuard({
+    required this.beforeClose,
+    required this.destroy,
+    required this.timeout,
+  });
+
+  final Future<void> Function() beforeClose;
+  final Future<void> Function() destroy;
+  final Duration timeout;
+  bool _closing = false;
+
+  @override
+  Future<void> onWindowClose() async {
+    if (_closing) return;
+    _closing = true;
+    try {
+      await beforeClose().timeout(timeout);
+    } catch (error) {
+      debugPrint('clean-up before closing failed: ${_describe(error)}');
+    }
+    await destroy();
+  }
+}
+
 Future<void> closeWindow() async {
   if (hasDesktopWindow) await windowManager.close();
 }

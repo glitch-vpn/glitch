@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +36,63 @@ const _desktopShells = [ShellMode.desktopSimple, ShellMode.desktopAdvanced];
 /// A live run sees one scale; this walks the scales Windows offers, where the
 /// plugin's truncation drops half a pixel the eye cannot see in a golden.
 void main() {
+  group('the window close guard', () {
+    test('destroys the window only after the clean-up finished', () async {
+      final events = <String>[];
+      final cleanUp = Completer<void>();
+      final guard = WindowCloseGuard(
+        beforeClose: () async {
+          events.add('clean-up starts');
+          await cleanUp.future;
+          events.add('clean-up ends');
+        },
+        destroy: () async => events.add('destroy'),
+        timeout: const Duration(seconds: 5),
+      );
+
+      final closing = guard.onWindowClose();
+      await Future<void>.delayed(Duration.zero);
+      expect(events, ['clean-up starts']);
+
+      cleanUp.complete();
+      await closing;
+      expect(events, ['clean-up starts', 'clean-up ends', 'destroy']);
+    });
+
+    test('destroys the window when the clean-up fails or hangs', () async {
+      var destroyed = 0;
+      await WindowCloseGuard(
+        beforeClose: () async => throw StateError('boom'),
+        destroy: () async => destroyed++,
+        timeout: const Duration(seconds: 5),
+      ).onWindowClose();
+      await WindowCloseGuard(
+        beforeClose: () => Completer<void>().future,
+        destroy: () async => destroyed++,
+        timeout: const Duration(milliseconds: 10),
+      ).onWindowClose();
+
+      expect(destroyed, 2);
+    });
+
+    test(
+      'a second close while the first is cleaning up does nothing',
+      () async {
+        var cleanUps = 0;
+        var destroyed = 0;
+        final guard = WindowCloseGuard(
+          beforeClose: () async => cleanUps++,
+          destroy: () async => destroyed++,
+          timeout: const Duration(seconds: 5),
+        );
+
+        await Future.wait([guard.onWindowClose(), guard.onWindowClose()]);
+
+        expect((cleanUps, destroyed), (1, 1));
+      },
+    );
+  });
+
   group('the client area holds the frame', () {
     for (final ratio in [1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 3.0]) {
       for (final topInset in [0, 1]) {
