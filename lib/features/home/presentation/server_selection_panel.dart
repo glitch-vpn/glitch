@@ -7,10 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../data/server_display_name.dart';
-import '../../../core/format/deadline.dart';
-import '../../../core/format/subscription_usage.dart';
-import '../../../core/format/units.dart';
 import '../../../core/l10n/balancer_text.dart';
+import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
@@ -316,7 +314,12 @@ class _ProviderRow extends StatelessWidget {
     final translations = context.t;
     final provider = group.provider;
     final name = providerDisplayName(translations, provider);
-    final fact = _fact(translations);
+    final fact = providerFactText(
+      translations,
+      group: group,
+      subscription: subscription,
+      now: now,
+    );
 
     final menu = providerMenu(
       context,
@@ -339,50 +342,6 @@ class _ProviderRow extends StatelessWidget {
       onRenamed: onRenamed,
       onRenameCancelled: onRenameCancelled,
       onOpen: () => onOpen((id: provider.id, name: name)),
-    );
-  }
-
-  /// K10's one fact, in the words and the tone of its rung.
-  ({String text, DeadlineTone tone}) _fact(Translations translations) {
-    final labels = translations.serverSelection;
-
-    return switch (providerFact(
-      expiresAt: subscription?.expiresAt,
-      now: now,
-      usage: usageOf(subscription),
-    )) {
-      ProviderTrafficEnded() => (
-        text: labels.meta.trafficEnded,
-        tone: DeadlineTone.danger,
-      ),
-      ProviderExpiry(:final deadline) => (
-        text: translations.subscription.expiresIn(n: deadline.days),
-        tone: deadline.tone,
-      ),
-      ProviderTraffic(:final usage, :final tone) => (
-        text: _traffic(translations, usage),
-        tone: switch (tone) {
-          UsageTone.nearlySpent => DeadlineTone.warning,
-          UsageTone.calm || UsageTone.spent => DeadlineTone.calm,
-        },
-      ),
-      ProviderServerCount() => (
-        text: labels.serverCount(n: group.servers.length),
-        tone: DeadlineTone.calm,
-      ),
-    };
-  }
-
-  String _traffic(Translations translations, SubscriptionUsage usage) {
-    final figures = formatBytesAgainst(
-      usage.used,
-      usage.total!,
-      translations.notification.units,
-    );
-    return translations.serverSelection.meta.traffic(
-      used: figures.used,
-      limit: figures.limit,
-      unit: figures.unit,
     );
   }
 }

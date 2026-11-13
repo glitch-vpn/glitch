@@ -1,0 +1,61 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import '../../data/repositories/config_repository.dart';
+import '../../data/repositories/subscription_repository.dart';
+import '../../data/server_choice.dart';
+import '../../i18n/translations.g.dart';
+import '../format/deadline.dart';
+import '../format/subscription_usage.dart';
+import '../format/units.dart';
+
+/// K10's one fact about a provider, in the words and the tone of its rung. The
+/// provider choice of the home and of the diagnostics read it the same way.
+({String text, DeadlineTone tone}) providerFactText(
+  Translations translations, {
+  required ProviderWithServers group,
+  required SubscriptionWithProvider? subscription,
+  required DateTime now,
+}) {
+  final labels = translations.serverSelection;
+
+  return switch (providerFact(
+    expiresAt: subscription?.expiresAt,
+    now: now,
+    usage: usageOf(subscription),
+  )) {
+    ProviderTrafficEnded() => (
+      text: labels.meta.trafficEnded,
+      tone: DeadlineTone.danger,
+    ),
+    ProviderExpiry(:final deadline) => (
+      text: translations.subscription.expiresIn(n: deadline.days),
+      tone: deadline.tone,
+    ),
+    ProviderTraffic(:final usage, :final tone) => (
+      text: _traffic(translations, usage),
+      tone: switch (tone) {
+        UsageTone.nearlySpent => DeadlineTone.warning,
+        UsageTone.calm || UsageTone.spent => DeadlineTone.calm,
+      },
+    ),
+    ProviderServerCount() => (
+      text: labels.serverCount(n: group.servers.length),
+      tone: DeadlineTone.calm,
+    ),
+  };
+}
+
+String _traffic(Translations translations, SubscriptionUsage usage) {
+  final figures = formatBytesAgainst(
+    usage.used,
+    usage.total!,
+    translations.notification.units,
+  );
+  return translations.serverSelection.meta.traffic(
+    used: figures.used,
+    limit: figures.limit,
+    unit: figures.unit,
+  );
+}
