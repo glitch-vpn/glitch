@@ -123,10 +123,11 @@ new connect.
 
 Advanced shell only.
 
-1. Open the Routing Inspector while connected; leave it.
+1. Open the Routing Inspector while connected; make traffic (on the phone `adb shell curl <url>`); leave it.
+2. Make more traffic while away from it, then open it again.
 
-**Passed when** connections appear while it is open, and the console shows the inspector turned off
-on leaving.
+**Passed when** connections made while it is open appear, and those made while away from it do not appear
+on reopening. Nothing prints when the inspector is turned off, so the console is no evidence.
 
 ## AF-02 The Android app on the phone or the emulator
 

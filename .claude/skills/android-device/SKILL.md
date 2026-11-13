@@ -65,6 +65,11 @@ machine's.
   (`INSTALL_FAILED_USER_RESTRICTED`), and the focus poll does not always see it: what holds is tapping
   the button every second and a half for about twenty seconds while the install runs.
 - `pm clear` is blocked.
+- Share has no Copy target. To read what the app shared, share to «Заметки», read the note with
+  `adb shell uiautomator dump` and delete the note afterwards. Copy JSON reads back by focusing a text
+  field and tapping Gboard's clipboard chip.
+- `git worktree remove` on a tree that built an APK can fail with «Filename too long»: delete it with
+  `cmd /c "rd /s /q \\?\<path>"`, then `git worktree prune`.
 - MIUI keeps its own Autostart list (app op `10008`), and an app off it is not started for
   `BOOT_COMPLETED`. `adb shell appops get <package> 10008` reads the switch and
   `appops set <package> 10008 allow` sets it.
