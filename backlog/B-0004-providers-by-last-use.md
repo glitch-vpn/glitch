@@ -4,7 +4,7 @@ Domain: data, app-ui
 Kind: debt
 Weight: gets in the way
 Found: 2026-10-20, the uncommitted work's analysis (W3)
-Related: B-0003
+Related: B-0003, B-0395
 Milestone: B-0071 (M5)
 Size: S
 
