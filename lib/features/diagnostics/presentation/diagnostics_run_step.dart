@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/failure_text.dart';
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/country_flag.dart';
@@ -25,11 +26,11 @@ class DiagnosticsRunLayout {
   static const pingWidth = 56.0;
   static const connectWidth = 72.0;
   static const checksWidth = 56.0;
-  static const columnGap = 12.0;
 
   /// A state that is not a result takes the three columns, gaps included.
-  static const stateSpan =
-      pingWidth + connectWidth + checksWidth + columnGap * 2;
+  static double stateSpan(GlitchMetrics metrics) =>
+      (pingWidth + connectWidth + checksWidth) * metrics.scale +
+      metrics.spacingSm * 2;
 
   /// The phone's sheet shows this many rows and scrolls the rest
   /// (`PHONE_RUN_ROWS`).
@@ -93,7 +94,7 @@ class DiagnosticsListHead extends StatelessWidget {
         ),
       ),
       child: Row(
-        spacing: DiagnosticsRunLayout.columnGap * scale,
+        spacing: metrics.spacingSm,
         children: [
           Expanded(
             child: Text(
@@ -136,7 +137,10 @@ class DiagnosticServerRow extends StatelessWidget {
       child: Align(alignment: Alignment.centerRight, child: child),
     );
 
-    Widget span(Widget child) => cell(DiagnosticsRunLayout.stateSpan, child);
+    Widget span(Widget child) => SizedBox(
+      width: DiagnosticsRunLayout.stateSpan(metrics),
+      child: Align(alignment: Alignment.centerRight, child: child),
+    );
 
     final Widget state = switch (check) {
       ServerWaiting() => span(
@@ -164,7 +168,7 @@ class DiagnosticServerRow extends StatelessWidget {
         :final checks,
       ) =>
         Row(
-          spacing: DiagnosticsRunLayout.columnGap * scale,
+          spacing: metrics.spacingSm,
           children: [
             cell(
               DiagnosticsRunLayout.pingWidth,
@@ -190,7 +194,7 @@ class DiagnosticServerRow extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
         child: Row(
-          spacing: DiagnosticsRunLayout.columnGap * scale,
+          spacing: metrics.spacingSm,
           children: [
             Expanded(
               child: Row(
@@ -369,7 +373,6 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
   }
 }
 
-/// Step 2's footer: «Stop», a full-width secondary that ends the run at once.
 class DiagnosticsStopFooter extends StatelessWidget {
   const DiagnosticsStopFooter({required this.onStop, super.key});
 

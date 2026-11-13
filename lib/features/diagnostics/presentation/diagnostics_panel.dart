@@ -21,6 +21,8 @@ import 'diagnostics_provider_step.dart';
 import 'diagnostics_result.dart';
 import 'diagnostics_run_step.dart';
 
+const _steps = 3;
+
 /// Opens the diagnostics wizard (K26–K28; DS1–DS5, DP1–DP3, DM1–DM5): the F12
 /// drawer on the desktop, the F6 sheet without × on the phone. Closing it
 /// stops a run that is still going.
@@ -67,8 +69,8 @@ GlitchPanelContent _content(
 
   Widget bars(int step) => GlitchStepBars(
     step: step,
-    steps: 3,
-    semanticLabel: t.settings.routing.wizard.step(step: step, steps: 3),
+    steps: _steps,
+    semanticLabel: t.settings.routing.wizard.step(step: step, steps: _steps),
   );
 
   Widget stack(List<Widget> children) => Column(
@@ -143,7 +145,12 @@ GlitchPanelContent _content(
     DiagnosticsFinished(:final provider, :final progress, :final report) => () {
       final checked =
           progress.servers
-              .where((s) => s is ServerAnswered || s is ServerFailed)
+              .where(
+                (check) => switch (check) {
+                  ServerAnswered() || ServerFailed() => true,
+                  ServerWaiting() || ServerChecking() => false,
+                },
+              )
               .toList();
       final supportUrl =
           container

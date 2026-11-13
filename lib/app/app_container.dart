@@ -18,19 +18,17 @@ Future<ProviderContainer> appContainer() async {
   return ProviderContainer(
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
-      diagnosticsRestoreProvider.overrideWith(
-        (ref) => () async {
-          await ref.read(homeControllerProvider.notifier).reconnect();
-        },
-      ),
-      routingReconnectProvider.overrideWith(
-        (ref) => () async {
-          await ref.read(homeControllerProvider.notifier).reconnect();
-        },
-      ),
+      diagnosticsRestoreProvider.overrideWith(_reconnectHome),
+      routingReconnectProvider.overrideWith(_reconnectHome),
     ],
   );
 }
+
+/// What a feature that cannot import the home calls to put the connection back
+/// on the current selection.
+Future<void> Function() _reconnectHome(Ref ref) => () async {
+  await ref.read(homeControllerProvider.notifier).reconnect();
+};
 
 ProviderContainer? _uiContainer;
 

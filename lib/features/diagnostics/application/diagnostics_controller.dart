@@ -94,7 +94,12 @@ class DiagnosticsController extends _$DiagnosticsController {
     required VpnNotificationTexts notification,
     required String providerName,
   }) async {
-    if (state is! DiagnosticsSteps) return;
+    switch (state) {
+      case DiagnosticsRunning() || DiagnosticsFinished():
+        return;
+      case DiagnosticsSteps():
+        break;
+    }
     final preferences = ref.read(preferencesProvider).value;
     if (preferences == null) return;
 
@@ -134,7 +139,6 @@ class DiagnosticsController extends _$DiagnosticsController {
   /// nothing when no run is going.
   Future<void> stop() async => _run?.stop();
 
-  /// Records that the report left the device.
   void markHandedOver() {
     if (state case final DiagnosticsFinished finished) {
       state = finished.handOver();

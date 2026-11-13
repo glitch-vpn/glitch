@@ -122,13 +122,14 @@ bool hasServersToCheck(WidgetRef ref) =>
 
 /// The phone's Support row (K20, NM2): an F19 group of one row, `support_agent`,
 /// the label, and the F1 secondary compact at its end.
-class PhoneSupportGroup extends ConsumerWidget {
+class PhoneSupportGroup extends StatelessWidget {
   const PhoneSupportGroup({required this.onCollectDiagnostics, super.key});
 
-  final VoidCallback onCollectDiagnostics;
+  /// Null disables the button.
+  final VoidCallback? onCollectDiagnostics;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final about = context.t.settings.about;
 
     return GlitchSettingsGroup(
@@ -139,7 +140,7 @@ class PhoneSupportGroup extends ConsumerWidget {
           control: GlitchButton.secondary(
             label: about.collectDiagnostics,
             size: GlitchButtonSize.compact,
-            onPressed: hasServersToCheck(ref) ? onCollectDiagnostics : null,
+            onPressed: onCollectDiagnostics,
           ),
         ),
       ],

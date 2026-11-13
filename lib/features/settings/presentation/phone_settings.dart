@@ -319,7 +319,9 @@ class _Home extends ConsumerWidget {
             ],
           ),
           if (onCollectDiagnostics case final collect?)
-            PhoneSupportGroup(onCollectDiagnostics: collect),
+            PhoneSupportGroup(
+              onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
+            ),
         ],
       ),
     );
