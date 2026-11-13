@@ -154,7 +154,7 @@ class MainActivity : FlutterActivity() {
         const val CAMERA_CHANNEL = "app.glitch.vpn/camera"
         // The same name is in `background_download_gate.dart`.
         const val NETWORK_CHANNEL = "app.glitch.vpn/network"
-        // The same name is in `system_kill_switch.dart`.
+        // The same name is `systemSettingsChannel` in `system_kill_switch.dart`.
         const val SYSTEM_SETTINGS_CHANNEL = "app.glitch.vpn/system_settings"
         // The same name is in `report_files.dart`.
         const val DOCUMENTS_CHANNEL = "app.glitch.vpn/documents"

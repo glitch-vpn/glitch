@@ -24,6 +24,10 @@ abstract interface class SystemKillSwitch {
   Future<void> openSettings();
 }
 
+/// The channel of the platform's system settings, which also answers the OS
+/// release. The same name is `SYSTEM_SETTINGS_CHANNEL` in `MainActivity.kt`.
+const systemSettingsChannel = MethodChannel('app.glitch.vpn/system_settings');
+
 class PlatformSystemKillSwitch implements SystemKillSwitch {
   PlatformSystemKillSwitch({
     bool? isAndroid,
@@ -31,9 +35,6 @@ class PlatformSystemKillSwitch implements SystemKillSwitch {
     this.onTunnelChanged = const Stream.empty(),
   }) : _isAndroid = isAndroid ?? Platform.isAndroid,
        _readAlwaysOn = readAlwaysOn ?? GlitchVpnCore.alwaysOn;
-
-  // The same name is `SYSTEM_SETTINGS_CHANNEL` in `MainActivity.kt`.
-  static const _channel = MethodChannel('app.glitch.vpn/system_settings');
 
   final bool _isAndroid;
   final Future<VpnAlwaysOn?> Function() _readAlwaysOn;
@@ -52,7 +53,7 @@ class PlatformSystemKillSwitch implements SystemKillSwitch {
   Future<void> openSettings() async {
     if (!_isAndroid) return;
     try {
-      await _channel.invokeMethod<void>('openVpnSettings');
+      await systemSettingsChannel.invokeMethod<void>('openVpnSettings');
     } on PlatformException {
       // No settings page to show: the row stays as it was.
     } on MissingPluginException {
