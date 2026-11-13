@@ -15,12 +15,19 @@ import 'socks5_connector.dart';
 import 'update_route.dart';
 
 /// What one check came to: the [result] a report holds, and the [exitAddress]
-/// the response named when its whole body was an IP literal.
+/// the response named when its whole body was an IP literal. [connectMilliseconds]
+/// is the time from the request to the relay's reply to the CONNECT through the
+/// server, null when no reply came.
 final class CheckOutcome {
-  const CheckOutcome({required this.result, this.exitAddress});
+  const CheckOutcome({
+    required this.result,
+    this.exitAddress,
+    this.connectMilliseconds,
+  });
 
   final CheckResult result;
   final String? exitAddress;
+  final int? connectMilliseconds;
 }
 
 /// Requests the user's check addresses through a relay a server of the run
@@ -71,13 +78,29 @@ class CheckClient {
     if (proxy == null) return _failed(address, DiagnosticFailureCode.relay);
 
     final stopwatch = Stopwatch()..start();
+    int? connectMilliseconds;
+    _clients.onSocksReplied =
+        (elapsed) => connectMilliseconds ??= elapsed.inMilliseconds;
     try {
       final client = _clients.obtain(RelayedUpdates(proxy));
-      return await _request(client, url, address, stopwatch).timeout(_timeout);
+      final outcome = await _request(
+        client,
+        url,
+        address,
+        stopwatch,
+      ).timeout(_timeout);
+      return CheckOutcome(
+        result: outcome.result,
+        exitAddress: outcome.exitAddress,
+        connectMilliseconds: connectMilliseconds,
+      );
     } on Object catch (error) {
       return CheckOutcome(
         result: CheckResult(address: address, failure: _failureOf(error)),
+        connectMilliseconds: connectMilliseconds,
       );
+    } finally {
+      _clients.onSocksReplied = null;
     }
   }
 

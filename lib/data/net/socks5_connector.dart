@@ -26,11 +26,16 @@ class Socks5Refused implements Exception {
 ///
 /// The target's name goes to the proxy as a name unless it is an address, so
 /// the lookup is the proxy's. No path of this function dials the target itself.
+///
+/// [onReplied] is told how long the dial took from this call to the proxy's
+/// reply to the CONNECT, before any TLS.
 Future<ConnectionTask<Socket>> connectThroughSocks5(
   Uri target,
   ProxyAddress proxy, {
   required Duration timeout,
+  void Function(Duration elapsed)? onReplied,
 }) async {
+  final stopwatch = Stopwatch()..start();
   final dialing = Socket.startConnect(proxy.host, proxy.port);
   Future<Socket> established() async {
     final raw = await (await dialing).socket.timeout(timeout);
@@ -41,6 +46,7 @@ Future<ConnectionTask<Socket>> connectThroughSocks5(
       raw.destroy();
       rethrow;
     }
+    onReplied?.call(stopwatch.elapsed);
     if (target.scheme == 'https') {
       inbox.pause();
       return SecureSocket.secure(raw, host: target.host);

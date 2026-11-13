@@ -148,6 +148,11 @@ void main() {
         expect(outcome.result.status, 204);
         expect(outcome.result.passed, isTrue);
         expect(outcome.result.milliseconds, isNotNull);
+        expect(outcome.connectMilliseconds, isNotNull);
+        expect(
+          outcome.connectMilliseconds,
+          lessThanOrEqualTo(outcome.result.milliseconds!),
+        );
         expect(relay.requested, ['check.example.com:80']);
       },
     );
@@ -326,6 +331,7 @@ void main() {
       );
 
       expect(outcome.result.failure?.kind, DiagnosticFailureKind.refused);
+      expect(outcome.connectMilliseconds, isNull);
     });
 
     test('is unreachable when the server cannot reach the target', () async {
@@ -351,6 +357,7 @@ void main() {
       );
 
       expect(outcome.result.failure?.kind, DiagnosticFailureKind.closed);
+      expect(outcome.connectMilliseconds, isNotNull);
     });
 
     test(
