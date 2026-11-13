@@ -145,7 +145,13 @@ class FakeVpnService extends VpnService {
   }
 
   @override
-  Future<void> disconnect() async => disconnects++;
+  Future<void> disconnect() async {
+    disconnects++;
+    diagnosticsSessionUp = false;
+  }
+
+  /// Whether a diagnostics session came up and no disconnect followed.
+  bool diagnosticsSessionUp = false;
 
   /// What each diagnostics session was asked for, in order.
   final diagnosticsConnects = <DiagnosticsConnect>[];
@@ -182,9 +188,9 @@ class FakeVpnService extends VpnService {
     ));
     await diagnosticsConnecting?.future;
     final refused = diagnosticsFailures[server.rawLink];
-    return refused == null
-        ? Ok(engineFor(engineMode) ?? engines.first)
-        : Err(refused);
+    if (refused != null) return Err(refused);
+    diagnosticsSessionUp = true;
+    return Ok(engineFor(engineMode) ?? engines.first);
   }
 
   final _logs = StreamController<VpnLog>.broadcast();
@@ -327,6 +333,9 @@ class FakeVpnService extends VpnService {
   /// Links the core refuses to open a relay through.
   final relayRefusals = <String, RelayFailure>{};
 
+  /// Held for a relay to open only when a test releases it.
+  Completer<void>? relayOpening;
+
   @override
   Future<Result<ServerRelay, RelayFailure>> openRelay(
     String link, {
@@ -334,6 +343,7 @@ class FakeVpnService extends VpnService {
   }) async {
     relayLinks.add(link);
     relayEngines.add(engine);
+    await relayOpening?.future;
     final refusal = relayRefusals[link];
     if (refusal != null) return Err(refusal);
     final address =

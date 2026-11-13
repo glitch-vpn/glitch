@@ -453,6 +453,48 @@ void main() {
     });
   });
 
+  test(
+    'a stop before the core connects waits for it and drops the session',
+    () {
+      fakeAsync((async) {
+        final h = _Harness(servers: 1);
+        h.vpn.diagnosticsConnecting = Completer<void>();
+        h.vpn.emit(VpnStatus.connected);
+        async.flushMicrotasks();
+        h.start();
+        _settle(async);
+        var stopped = false;
+        h.run.stop().then((_) => stopped = true);
+        _settle(async);
+        expect(stopped, isFalse);
+
+        h.vpn.diagnosticsConnecting!.complete();
+        _settle(async);
+        expect(stopped, isTrue);
+        expect(h.vpn.diagnosticsSessionUp, isFalse);
+        expect(h.restores, 1);
+        expect(h.client.requested, isEmpty);
+      });
+    },
+  );
+
+  test('a stop before the relay opens closes the relay that opens', () {
+    fakeAsync((async) {
+      final h = _Harness(servers: 1);
+      h.vpn.relayOpening = Completer<void>();
+      h.start();
+      _connectAll(async, h);
+      h.run.stop();
+      _settle(async);
+      h.vpn.relayOpening!.complete();
+      _settle(async);
+      expect(h.streamClosed, isTrue);
+      expect(h.vpn.openRelays, isEmpty);
+      expect(h.client.requested, isEmpty);
+      expect(h.vpn.diagnosticsSessionUp, isFalse);
+    });
+  });
+
   test('a late listener gets the latest state, then the end', () {
     fakeAsync((async) {
       final h = _Harness(servers: 1)..start();

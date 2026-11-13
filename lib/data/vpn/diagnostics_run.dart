@@ -154,6 +154,10 @@ final class _Run implements DiagnosticsRun {
     return result.future;
   }
 
+  void _throwIfStopped() {
+    if (_stopRequested) throw const _StopRequested();
+  }
+
   Future<void> _execute() async {
     final servers = <ServerCheck>[
       for (final saved in provider.servers)
@@ -322,15 +326,17 @@ final class _Run implements DiagnosticsRun {
         ),
       );
       final connectTimer = Stopwatch()..start();
-      final started = await _unlessStopped(
-        vpn.connectForDiagnostics(
-          link,
-          preferences.engineMode,
-          preferences.tlsFingerprint,
-          checkAddresses.isEmpty ? '' : checkAddresses.first,
-          notification: notification,
-        ),
+      // Awaited to the end: a session that comes up after the run ended would
+      // outlive it, so a stop is honoured once the core has answered and the
+      // clean-up below takes the session down.
+      final started = await vpn.connectForDiagnostics(
+        link,
+        preferences.engineMode,
+        preferences.tlsFingerprint,
+        checkAddresses.isEmpty ? '' : checkAddresses.first,
+        notification: notification,
       );
+      _throwIfStopped();
       switch (started) {
         case Err(:final failure):
           return ServerFailed(
@@ -357,9 +363,10 @@ final class _Run implements DiagnosticsRun {
       final checks = <CheckResult>[];
       String? exitIpv4;
       String? exitIpv6;
-      final opened = await _unlessStopped(
-        vpn.openRelay(link.rawLink, engine: engine),
-      );
+      final opened = await vpn.openRelay(link.rawLink, engine: engine);
+      // Kept before the stop is honoured, so the clean-up closes it.
+      if (opened case Ok(:final value)) _relay = value;
+      _throwIfStopped();
       switch (opened) {
         case Err():
           for (final address in checkAddresses) {
@@ -374,7 +381,6 @@ final class _Run implements DiagnosticsRun {
             );
           }
         case Ok(:final value):
-          _relay = value;
           for (final address in checkAddresses) {
             final check = await _unlessStopped(
               client.get(address, through: value),
