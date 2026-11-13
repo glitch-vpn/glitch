@@ -57,7 +57,7 @@ final class DiagnosticsControllerProvider
 }
 
 String _$diagnosticsControllerHash() =>
-    r'912f5452630c7ad943d6fcc92db57d3c04d268e1';
+    r'32c0bb4e7046d454b7a72a3bcfc87ecf0c7dfbba';
 
 /// The diagnostics wizard's state. Starting a run takes the user's connection
 /// down and the run itself puts it back (`startDiagnostics`); this controller
