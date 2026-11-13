@@ -10,15 +10,18 @@ import '../../../data/vpn/system_kill_switch.dart' show systemSettingsChannel;
 
 /// The OS line of a diagnostics report. Android's own version string is the
 /// kernel's, which names the firmware build, so there it is the release the
-/// user knows (`Android 14`); Windows reads `Windows <version>`, and any other
+/// user knows (`Android 14`); Windows reads `Windows <major>.<minor>.<build>`, and any other
 /// platform its own name and version.
 Future<String> describeOperatingSystem({
   bool? isAndroid,
   bool? isWindows,
+  String? operatingSystemVersion,
 }) async {
   if (!(isAndroid ?? Platform.isAndroid)) {
     return switch (isWindows ?? Platform.isWindows) {
-      true => 'Windows ${Platform.operatingSystemVersion}',
+      true => _windowsName(
+        operatingSystemVersion ?? Platform.operatingSystemVersion,
+      ),
       false => '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
     };
   }
@@ -33,4 +36,12 @@ Future<String> describeOperatingSystem({
     // The same.
   }
   return 'Android';
+}
+
+/// `Windows 10.0.22631` from `"Windows 10 Pro" 10.0 (Build 22631)`, whose
+/// quoted edition name says 10 on Windows 11; the build number tells them apart.
+String _windowsName(String version) {
+  final match = RegExp(r'(\d+)\.(\d+)\s*\(Build (\d+)\)').firstMatch(version);
+  if (match == null) return 'Windows';
+  return 'Windows ${match[1]}.${match[2]}.${match[3]}';
 }

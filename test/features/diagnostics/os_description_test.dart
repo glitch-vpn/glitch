@@ -41,10 +41,25 @@ void main() {
     expect(await describeOperatingSystem(isAndroid: true), 'Android');
   });
 
-  test('Windows is named with a capital before its version', () async {
+  test('Windows is named by its version and build number', () async {
     expect(
-      await describeOperatingSystem(isAndroid: false, isWindows: true),
-      'Windows ${Platform.operatingSystemVersion}',
+      await describeOperatingSystem(
+        isAndroid: false,
+        isWindows: true,
+        operatingSystemVersion: '"Windows 10 Pro" 10.0 (Build 22631)',
+      ),
+      'Windows 10.0.22631',
+    );
+  });
+
+  test('Windows is named alone when its version does not parse', () async {
+    expect(
+      await describeOperatingSystem(
+        isAndroid: false,
+        isWindows: true,
+        operatingSystemVersion: 'something else',
+      ),
+      'Windows',
     );
   });
 
