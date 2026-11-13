@@ -12,10 +12,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_client.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/settings_repository.dart'
+    show AppPreferences;
+import '../../../data/repositories/store_failure.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../data/vpn/diagnostics_report.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode;
 import '../../../data/vpn/routing_plan.dart';
+import '../../../data/vpn/session_geo.dart';
 import 'diagnostics_restore.dart';
 import 'os_description.dart';
 
@@ -113,6 +117,9 @@ class DiagnosticsController extends _$DiagnosticsController {
     final preferences = ref.read(preferencesProvider).value;
     if (preferences == null || preferences.checkAddresses.isEmpty) return;
 
+    final geoAssetsDir = await _geoAssetsDirectory(preferences);
+    if (!ref.mounted || state is! DiagnosticsSteps) return;
+
     state = DiagnosticsRunning(provider: provider);
     final run = ref.read(diagnosticsStarterProvider)(
       vpn: ref.read(vpnServiceProvider),
@@ -120,6 +127,7 @@ class DiagnosticsController extends _$DiagnosticsController {
       provider: provider,
       checkAddresses: preferences.checkAddresses,
       preferences: preferences,
+      geoAssetsDir: geoAssetsDir,
       restore: ref.read(diagnosticsRestoreProvider),
       notification: notification,
     );
@@ -143,6 +151,23 @@ class DiagnosticsController extends _$DiagnosticsController {
             ),
           ),
     );
+  }
+
+  /// The geo files the user's own session reads, which xray reloads from this
+  /// folder when the run's sessions start. Empty when the store cannot be read.
+  Future<String> _geoAssetsDirectory(AppPreferences preferences) async {
+    if (preferences.selection == null) return '';
+    try {
+      return await sessionGeoDirectory(
+        selection: preferences.selection,
+        providers: await ref.read(configRepositoryProvider).loadProviders(),
+        ruleGroups: await ref.read(ruleRepositoryProvider).loadGroups(),
+        depth: routingDepthOf(preferences),
+        pipeline: () => ref.read(geoPipelineProvider),
+      );
+    } on StoreFailure {
+      return '';
+    }
   }
 
   /// Ends the run at once; the result follows with what was collected. Does

@@ -607,7 +607,9 @@ Areas: `docs/map/areas/vpn.yaml`.
   `availableEngines`, `measurePings`, `updateNotificationTexts`, `registerSystemStartHandler`; the
   one class that holds `GlitchVpnCore`. `connectForDiagnostics` is a run's session, given the notification
   texts by its caller: no routing, DNS or split tunnelling and no exit echo, and its refusals reach `onDiagnosticsRefused`, never
-  `onEngineRefused`, until the next `connect` or `disconnect`.
+  `onEngineRefused`, until the next `connect` or `disconnect`. It takes the geo folder of the user's own session
+  (`sessionGeoDirectory` in `lib/data/vpn/session_geo.dart`, which the home's connect builds its geo files with too), since
+  xray keeps that session's geo matchers in the process and reloads them from the folder the next start names.
 - `lib/data/vpn/diagnostics.dart` — the types of a diagnostics run (`DiagnosticsProgress`,
   `ServerCheck`, `DiagnosticFailure`, `DiagnosticsRun`, `DiagnosticsStarter`).
 - `lib/data/vpn/diagnostics_report.dart` — `DiagnosticsReport.of`: a run as the JSON file the user saves,
@@ -616,7 +618,8 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `lib/data/vpn/diagnostics_run.dart` — `startDiagnostics`, the run itself: it takes the core's session (a user
   session is noted, dropped and restored only if it was up), checks each server in turn (ping, connect with a 20 s
   wait, relay, check addresses), keeps each server's last 300 log lines in the report form, and ends on `stop()` with the
-  log level put back. A server cut off by a stop stays `ServerChecking` in the final progress.
+  log level put back. A server cut off by a stop stays `ServerChecking` in the final progress. A refusal's
+  reason goes through the same report form as a log line (`RecordRedactor.reportForm`).
 - `lib/data/net/check_client.dart` — `CheckClient.get`: one check address through a server's relay, no
   redirect, the body kept only as an IP literal of 64 bytes or less, an address on the user's own
   network refused unrequested.

@@ -34,6 +34,7 @@ typedef DiagnosticsConnect =
       EngineMode engineMode,
       String? fingerprint,
       String probeUrl,
+      String geoAssetsDir,
       VpnNotificationTexts notification,
     });
 
@@ -185,6 +186,7 @@ class FakeVpnService extends VpnService {
     EngineMode engineMode,
     String? fingerprint,
     String probeUrl, {
+    required String geoAssetsDir,
     required VpnNotificationTexts notification,
   }) async {
     diagnosticsConnects.add((
@@ -192,6 +194,7 @@ class FakeVpnService extends VpnService {
       engineMode: engineMode,
       fingerprint: fingerprint,
       probeUrl: probeUrl,
+      geoAssetsDir: geoAssetsDir,
       notification: notification,
     ));
     await diagnosticsConnecting?.future;

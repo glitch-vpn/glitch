@@ -22,6 +22,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 
 const _addresses = ['https://one.example/ok', 'https://two.example/ip'];
+const _geoAssetsDir = '/geo/assets';
 
 class _FakeCheckClient implements CheckClient {
   final requested = <String>[];
@@ -75,6 +76,7 @@ class _Harness {
       provider: provider,
       checkAddresses: addresses,
       preferences: preferences(tlsFingerprint: 'chrome'),
+      geoAssetsDir: _geoAssetsDir,
       restore: () async => restores++,
       notification: testNotificationTexts,
     );
@@ -116,6 +118,7 @@ void main() {
         provider: ProviderWithServers(provider: manualProvider, servers: []),
         checkAddresses: const [],
         preferences: preferences(),
+        geoAssetsDir: _geoAssetsDir,
         restore: () async {},
         notification: testNotificationTexts,
       ),
@@ -151,6 +154,10 @@ void main() {
       ]);
       expect(harness.vpn.diagnosticsConnects.first.probeUrl, _addresses.first);
       expect(harness.vpn.diagnosticsConnects.first.fingerprint, 'chrome');
+      expect(
+        harness.vpn.diagnosticsConnects.map((connect) => connect.geoAssetsDir),
+        [_geoAssetsDir, _geoAssetsDir],
+      );
       expect(harness.client.requested, [..._addresses, ..._addresses]);
       final first = harness.latest.servers[0] as ServerAnswered;
       expect(first.server.name, 's1');
@@ -608,6 +615,7 @@ void main() {
         provider: harness.provider,
         checkAddresses: _addresses,
         preferences: preferences(),
+        geoAssetsDir: _geoAssetsDir,
         restore: () async {},
         notification: testNotificationTexts,
       );

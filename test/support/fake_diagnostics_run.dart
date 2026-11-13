@@ -23,10 +23,12 @@ Override fakeDiagnosticsStarter({
   required provider,
   required checkAddresses,
   required preferences,
+  required geoAssetsDir,
   required restore,
   required notification,
 }) {
-  final run = FakeDiagnosticsRun(client)..emit(initial(provider));
+  final run = FakeDiagnosticsRun(client, geoAssetsDir: geoAssetsDir)
+    ..emit(initial(provider));
   onStarted?.call(run);
   return run;
 });
@@ -34,9 +36,12 @@ Override fakeDiagnosticsStarter({
 /// A run a test drives by hand. Stopping it ends the stream with the last state
 /// marked stopped, as the real one does.
 class FakeDiagnosticsRun implements DiagnosticsRun {
-  FakeDiagnosticsRun(this.client);
+  FakeDiagnosticsRun(this.client, {this.geoAssetsDir = ''});
 
   final CheckClient client;
+
+  /// The folder of geo files the run was started with.
+  final String geoAssetsDir;
   final _progress = StreamController<DiagnosticsProgress>();
   DiagnosticsProgress? latest;
   int stops = 0;

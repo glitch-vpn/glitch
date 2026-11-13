@@ -662,8 +662,10 @@ class VpnService {
   /// A session for one server of a diagnostics run: the pool is [server] alone,
   /// with no routing, DNS or split tunnelling, and the core's exit echo off,
   /// since it would dial a public service the user did not list. [probeUrl] is
-  /// the core's own liveness probe for the session, and [notification] the
-  /// words of the tunnel notification.
+  /// the core's own liveness probe for the session, [geoAssetsDir] the folder
+  /// of geo files the user's own session reads (xray keeps the matchers of a
+  /// session that ran before in the process and reloads them from this folder),
+  /// and [notification] the words of the tunnel notification.
   ///
   /// Refusals of the session go to [onDiagnosticsRefused] alone, until the next
   /// [connect] or [disconnect]. Answers the engine the session runs on, which
@@ -673,6 +675,7 @@ class VpnService {
     EngineMode engineMode,
     String? fingerprint,
     String probeUrl, {
+    required String geoAssetsDir,
     required VpnNotificationTexts notification,
   }) async {
     if (_unavailable) return const Err(CoreUnavailable());
@@ -713,6 +716,7 @@ class VpnService {
         fingerprint: acceptedFingerprint,
         probeUrl: probeUrl,
         resolveExternalIp: false,
+        geoAssetsDir: geoAssetsDir,
       );
     } on PlatformException catch (error) {
       return Err(_connectFailureOf(error.code, engine));

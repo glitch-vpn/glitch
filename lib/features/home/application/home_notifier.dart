@@ -12,7 +12,6 @@ import '../../../core/l10n/notification_texts.dart';
 import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
-import '../../../data/geo/geo_pipeline.dart' show GeoAssets;
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
@@ -27,6 +26,7 @@ import '../../../data/sources/routing_link_import.dart';
 import '../../../data/vpn/engine_support.dart' show EngineMode, engineFor;
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
+import '../../../data/vpn/session_geo.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
@@ -676,55 +676,35 @@ class HomeController extends _$HomeController {
         );
   }
 
-  /// Slices the geo tags the session's rules reference out of their source
-  /// files into a versioned directory the tunnel points at, and prunes the
-  /// versions it replaces. No geo rule in play returns the empty path and
-  /// builds nothing. A build that fails leaves the path empty and warns the
-  /// shell, and a rule whose file is missing is left out of the session. A
-  /// user's `block` or `proxy` rule without its file refuses the connect.
-  Future<_GeoPreparation> _prepareGeo({
+  /// Builds the geo files the session's rules reference ([prepareSessionGeo])
+  /// and prunes the versions it replaces. A build that fails leaves the path
+  /// empty and warns the shell, and a rule whose file is missing is left out of
+  /// the session. A user's `block` or `proxy` rule without its file refuses the
+  /// connect.
+  Future<SessionGeo> _prepareGeo({
     required List<RuleGroupWithRules> groupsInForce,
   }) async {
-    final included = groupsInForce;
-    final inputs = resolveGeoInputs(included);
-    if (inputs.geoip.isEmpty && inputs.geosite.isEmpty) {
-      return _GeoPreparation(inputs: inputs, included: included);
-    }
-
-    final pipeline = ref.read(geoPipelineProvider);
-    final built = await pipeline.buildAssets(
-      geoipFiles: inputs.geoip,
-      geositeFiles: inputs.geosite,
+    final geo = await prepareSessionGeo(
+      pipeline: () => ref.read(geoPipelineProvider),
+      groupsInForce: groupsInForce,
     );
-    switch (built) {
-      case Ok(:final value):
-        if (value.unreadable.isNotEmpty) {
-          ref.read(geoPrepWarningProvider.notifier).raise();
-        }
-        unawaited(pipeline.pruneStale(keep: value.directory));
-        unawaited(
-          ref
-              .read(ruleRepositoryProvider)
-              .geoUrlsInUse()
-              .then(pipeline.pruneUnreferencedSources),
-        );
-        return _GeoPreparation(
-          inputs: inputs,
-          included: included,
-          assets: value,
-        );
-      case Err():
-        ref.read(geoPrepWarningProvider.notifier).raise();
-        final namesUserMustHoldRule = [
-          ...inputs.geoip,
-          ...inputs.geosite,
-        ].any((file) => file.userMustHoldTags.isNotEmpty);
-        return _GeoPreparation(
-          inputs: inputs,
-          included: included,
-          refusesConnect: namesUserMustHoldRule,
-        );
+    final assets = geo.assets;
+    if (assets == null) {
+      if (geo.buildFailed) ref.read(geoPrepWarningProvider.notifier).raise();
+      return geo;
     }
+    if (assets.unreadable.isNotEmpty) {
+      ref.read(geoPrepWarningProvider.notifier).raise();
+    }
+    final pipeline = ref.read(geoPipelineProvider);
+    unawaited(pipeline.pruneStale(keep: assets.directory));
+    unawaited(
+      ref
+          .read(ruleRepositoryProvider)
+          .geoUrlsInUse()
+          .then(pipeline.pruneUnreferencedSources),
+    );
+    return geo;
   }
 
   Future<void> disconnect() async {
@@ -822,39 +802,4 @@ class HomeController extends _$HomeController {
     ),
     SelectedAllProviders() => anyServers(groups),
   };
-}
-
-/// What a session's geo build leaves for the connect: the folder, and the tags
-/// its files hold, which the session's geo rules are resolved against.
-class _GeoPreparation {
-  const _GeoPreparation({
-    required this.inputs,
-    required this.included,
-    this.assets,
-    this.refusesConnect = false,
-  });
-
-  final GeoInputs inputs;
-
-  /// The rule groups the session reads.
-  final List<RuleGroupWithRules> included;
-
-  /// Null when nothing was built.
-  final GeoAssets? assets;
-  final bool refusesConnect;
-
-  List<RuleGroupWithRules> resolve(List<RuleGroupWithRules> groups) =>
-      resolveGeoRules(
-        groups,
-        inputs: inputs,
-        geoipFiles: assets?.geoipFiles ?? const [],
-        geositeFiles: assets?.geositeFiles ?? const [],
-      );
-
-  Set<int> get ruleIdsWithoutFile => geoRuleIdsWithoutFile(
-    included,
-    inputs: inputs,
-    geoipFiles: assets?.geoipFiles ?? const [],
-    geositeFiles: assets?.geositeFiles ?? const [],
-  );
 }

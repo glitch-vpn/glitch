@@ -60,12 +60,14 @@ areas:
       - lib/data/vpn/routing_plan.dart
       - lib/data/vpn/routing_rules_service.dart
       - lib/data/vpn/route_targets.dart
+      - lib/data/vpn/session_geo.dart
       - test/data/vpn/routing_plan_test.dart
       - test/data/vpn/routing_rules_service_test.dart
       - test/data/vpn/route_targets_test.dart
+      - test/data/vpn/session_geo_test.dart
       - test/support/routing_fixtures.dart
     tests:
-      - flutter test test/data/vpn/routing_plan_test.dart test/data/vpn/routing_rules_service_test.dart test/data/vpn/route_targets_test.dart
+      - flutter test test/data/vpn/routing_plan_test.dart test/data/vpn/routing_rules_service_test.dart test/data/vpn/route_targets_test.dart test/data/vpn/session_geo_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]
     risk: high

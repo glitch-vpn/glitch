@@ -91,6 +91,7 @@ void main() {
 
     expect(state(), isA<DiagnosticsRunning>());
     expect((state() as DiagnosticsRunning).progress?.servers, hasLength(3));
+    expect(run.geoAssetsDir, isEmpty);
   });
 
   testWidgets('the app quitting stops a running run and waits for it', (

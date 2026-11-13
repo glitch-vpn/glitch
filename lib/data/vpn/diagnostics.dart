@@ -230,8 +230,10 @@ abstract interface class DiagnosticsRun {
 }
 
 /// Starts a run over [provider]'s servers. [checkAddresses] are the user's list;
-/// nothing else is ever requested. [restore] reconnects what the run took down
-/// and is called only when a session was up at the start.
+/// nothing else is ever requested. [geoAssetsDir] is the folder of geo files the
+/// user's own session reads, or empty when it reads none. [restore] reconnects
+/// what the run took down and is called only when a session was up at the
+/// start.
 typedef DiagnosticsStarter =
     DiagnosticsRun Function({
       required VpnService vpn,
@@ -239,6 +241,7 @@ typedef DiagnosticsStarter =
       required ProviderWithServers provider,
       required List<String> checkAddresses,
       required AppPreferences preferences,
+      required String geoAssetsDir,
       required Future<void> Function() restore,
       required VpnNotificationTexts notification,
     });

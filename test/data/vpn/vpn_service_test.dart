@@ -370,6 +370,7 @@ void main() {
           fingerprint: any(named: 'fingerprint'),
           probeUrl: any(named: 'probeUrl'),
           resolveExternalIp: any(named: 'resolveExternalIp'),
+          geoAssetsDir: any(named: 'geoAssetsDir'),
         ),
       ).thenAnswer((_) async {});
     });
@@ -393,6 +394,7 @@ void main() {
         null,
         'https://probe.example.com/generate_204',
         notification: testNotificationTexts,
+        geoAssetsDir: '/geo/assets',
       );
 
       expect(valueOf(outcome), VpnEngine.xray);
@@ -406,12 +408,14 @@ void main() {
               fingerprint: any(named: 'fingerprint'),
               probeUrl: captureAny(named: 'probeUrl'),
               resolveExternalIp: captureAny(named: 'resolveExternalIp'),
+              geoAssetsDir: captureAny(named: 'geoAssetsDir'),
             ),
           ).captured;
       expect(call, [
         VpnEngine.xray,
         server.rawLink,
         '',
+        '/geo/assets',
         'https://probe.example.com/generate_204',
         false,
       ]);
@@ -428,6 +432,7 @@ void main() {
         null,
         'https://probe.example.com/generate_204',
         notification: testNotificationTexts,
+        geoAssetsDir: '/geo/assets',
       );
       await refuse();
 
@@ -442,6 +447,7 @@ void main() {
         null,
         'https://probe.example.com/generate_204',
         notification: testNotificationTexts,
+        geoAssetsDir: '/geo/assets',
       );
       final refused = service.onDiagnosticsRefused.first;
 
@@ -463,6 +469,7 @@ void main() {
         null,
         'https://probe.example.com/generate_204',
         notification: testNotificationTexts,
+        geoAssetsDir: '/geo/assets',
       );
 
       await service.disconnect();
@@ -481,6 +488,7 @@ void main() {
         null,
         'https://probe.example.com/generate_204',
         notification: testNotificationTexts,
+        geoAssetsDir: '/geo/assets',
       );
 
       await service.connect(
@@ -501,6 +509,7 @@ void main() {
         null,
         'https://probe.example.com/generate_204',
         notification: testNotificationTexts,
+        geoAssetsDir: '/geo/assets',
       );
 
       expect(failureOf(outcome), isA<NoEngineCarriesGroup>());

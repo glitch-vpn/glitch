@@ -40,6 +40,7 @@ DiagnosticsRun startDiagnostics({
   required ProviderWithServers provider,
   required List<String> checkAddresses,
   required AppPreferences preferences,
+  required String geoAssetsDir,
   required Future<void> Function() restore,
   required VpnNotificationTexts notification,
 }) {
@@ -52,6 +53,7 @@ DiagnosticsRun startDiagnostics({
     provider: provider,
     checkAddresses: checkAddresses,
     preferences: preferences,
+    geoAssetsDir: geoAssetsDir,
     restore: restore,
     notification: notification,
   );
@@ -89,6 +91,7 @@ final class _Run implements DiagnosticsRun {
     required this.provider,
     required this.checkAddresses,
     required this.preferences,
+    required this.geoAssetsDir,
     required this.restore,
     required this.notification,
   });
@@ -98,6 +101,7 @@ final class _Run implements DiagnosticsRun {
   final ProviderWithServers provider;
   final List<String> checkAddresses;
   final AppPreferences preferences;
+  final String geoAssetsDir;
   final Future<void> Function() restore;
   final VpnNotificationTexts notification;
 
@@ -361,6 +365,7 @@ final class _Run implements DiagnosticsRun {
         preferences.engineMode,
         preferences.tlsFingerprint,
         checkAddresses.first,
+        geoAssetsDir: geoAssetsDir,
         notification: notification,
       );
       _throwIfStopped();
