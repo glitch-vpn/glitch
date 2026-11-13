@@ -83,7 +83,7 @@ class DiagnosticsProviderList extends ConsumerWidget {
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final chosen = ref.watch(diagnosticsProviderChoiceProvider);
+    final chosen = ref.watch(pickedDiagnosticsProviderProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,7 +169,7 @@ class DiagnosticsRunFooter extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final chosenId = ref.watch(diagnosticsProviderChoiceProvider);
+    final chosenId = ref.watch(pickedDiagnosticsProviderProvider);
     final chosen =
         [
           for (final group in _providersWithServers(ref) ?? const [])

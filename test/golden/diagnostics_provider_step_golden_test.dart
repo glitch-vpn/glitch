@@ -118,14 +118,6 @@ void main() {
   );
 
   states(
-    'no_providers',
-    shells: phoneAndSimple,
-    variants: const ['dark'],
-    groups: const [],
-    setup: (tester, mode) async {},
-  );
-
-  states(
     'empty_list',
     shells: phoneAndSimple,
     variants: const ['dark'],

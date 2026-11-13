@@ -17,6 +17,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_provider_step.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -35,6 +36,7 @@ class FakeCheckSettings extends SettingsRepository {
   FakeCheckSettings(this.addresses, AppDatabase db) : super(db);
 
   List<String> addresses;
+  ServerSelection? selection;
   final writes = <List<String>?>[];
   final changes = StreamController<List<String>>.broadcast();
 
@@ -50,9 +52,9 @@ class FakeCheckSettings extends SettingsRepository {
   }
 
   Stream<AppPreferences> preferencesStream() async* {
-    yield preferences(checkAddresses: addresses);
+    yield preferences(checkAddresses: addresses, selection: selection);
     await for (final next in changes.stream) {
-      yield preferences(checkAddresses: next);
+      yield preferences(checkAddresses: next, selection: selection);
     }
   }
 }

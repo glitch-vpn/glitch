@@ -4,14 +4,50 @@
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../data/data_providers.dart';
+import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_selection.dart';
+
 part 'diagnostics_provider_choice.g.dart';
 
-/// The provider picked in the diagnostics wizard's first step, by id. Nothing
-/// is picked until the user picks: a run starts only from a deliberate choice.
+/// The provider the user picked in the diagnostics wizard's first step, by id;
+/// null until they pick.
 @riverpod
 class DiagnosticsProviderChoice extends _$DiagnosticsProviderChoice {
   @override
   int? build() => null;
 
   void choose(int providerId) => state = providerId;
+}
+
+/// The provider the step has picked: the user's pick, else the provider of the
+/// stored selection, else the first with servers. Null when none has servers.
+@riverpod
+int? pickedDiagnosticsProvider(Ref ref) {
+  final providers =
+      ref
+          .watch(configGroupsProvider)
+          .value
+          ?.where((group) => group.servers.isNotEmpty)
+          .toList() ??
+      const <ProviderWithServers>[];
+  bool listed(int id) => providers.any((group) => group.provider.id == id);
+
+  final picked = ref.watch(diagnosticsProviderChoiceProvider);
+  if (picked != null && listed(picked)) return picked;
+
+  final inUse = switch (ref.watch(preferencesProvider).value?.selection) {
+    SelectedServer(:final serverId) =>
+      providers
+          .where(
+            (group) => group.servers.any((server) => server.id == serverId),
+          )
+          .firstOrNull
+          ?.provider
+          .id,
+    SelectedBalancer(:final providerId) => providerId,
+    SelectedAllProviders() || null => null,
+  };
+  if (inUse != null && listed(inUse)) return inUse;
+  return providers.firstOrNull?.provider.id;
 }

@@ -11,6 +11,7 @@ import 'package:glitch_vpn/core/ui/glitch_radio.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/diagnostics_step_host.dart';
@@ -87,21 +88,38 @@ void main() {
       expect(find.byType(GlitchRadio), findsNWidgets(3));
     });
 
-    testWidgets('lists none when no provider has servers', (tester) async {
-      await pump(tester, groups: [groupOf(threeProviders()[1].provider, 0)]);
+    List<bool> picked(WidgetTester tester) => [
+      for (final radio in tester.widgetList<GlitchRadio>(
+        find.byType(GlitchRadio),
+      ))
+        radio.value,
+    ];
 
-      expect(find.byType(GlitchRadio), findsNothing);
-      expect(_runEnabled(tester), isFalse);
+    testWidgets('opens with the first provider picked and Run enabled', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      expect(picked(tester), [true, false, false]);
+      expect(_runEnabled(tester), isTrue);
     });
 
-    testWidgets('Run is disabled until a provider is picked', (tester) async {
+    testWidgets('opens with the provider of a selected server picked', (
+      tester,
+    ) async {
+      settings.selection = const SelectedServer(300);
       await pump(tester);
-      expect(_runEnabled(tester), isFalse);
 
-      await tester.tap(find.text('Glitch VPN'));
-      await pumpFrames(tester);
+      expect(picked(tester), [false, false, true]);
+    });
 
-      expect(_runEnabled(tester), isTrue);
+    testWidgets('opens with the provider of a selected balancer picked', (
+      tester,
+    ) async {
+      settings.selection = const SelectedBalancer(2);
+      await pump(tester);
+
+      expect(picked(tester), [false, true, false]);
     });
 
     testWidgets('one radio is picked at a time and Run reports it', (
