@@ -41,9 +41,16 @@ void main() {
     expect(await describeOperatingSystem(isAndroid: true), 'Android');
   });
 
-  test('any other platform keeps its own version string', () async {
+  test('Windows is named with a capital before its version', () async {
     expect(
-      await describeOperatingSystem(isAndroid: false),
+      await describeOperatingSystem(isAndroid: false, isWindows: true),
+      'Windows ${Platform.operatingSystemVersion}',
+    );
+  });
+
+  test('any other platform keeps its own name and version', () async {
+    expect(
+      await describeOperatingSystem(isAndroid: false, isWindows: false),
       '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
     );
   });

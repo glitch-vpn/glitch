@@ -11,10 +11,17 @@ const _systemSettings = MethodChannel('app.glitch.vpn/system_settings');
 
 /// The OS line of a diagnostics report. Android's own version string is the
 /// kernel's, which names the firmware build, so there it is the release the
-/// user knows (`Android 14`); elsewhere it is the platform's own.
-Future<String> describeOperatingSystem({bool? isAndroid}) async {
+/// user knows (`Android 14`); Windows reads `Windows <version>`, and any other
+/// platform its own name and version.
+Future<String> describeOperatingSystem({
+  bool? isAndroid,
+  bool? isWindows,
+}) async {
   if (!(isAndroid ?? Platform.isAndroid)) {
-    return '${Platform.operatingSystem} ${Platform.operatingSystemVersion}';
+    return switch (isWindows ?? Platform.isWindows) {
+      true => 'Windows ${Platform.operatingSystemVersion}',
+      false => '${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
+    };
   }
   try {
     final release = await _systemSettings.invokeMethod<String>('osRelease');
