@@ -23,7 +23,7 @@ import '../application/diagnostics_provider_choice.dart';
 import 'check_addresses_section.dart';
 
 /// K26, the body of the diagnostics wizard's first step: the providers as K10's
-/// choice rows, then the check addresses and the F5 warning. The panel that
+/// choice rows, then the collapsible check addresses. The panel that
 /// hosts it draws the step bars above and [DiagnosticsRunFooter] below.
 ///
 /// [now] is the moment the providers' facts are read against.
