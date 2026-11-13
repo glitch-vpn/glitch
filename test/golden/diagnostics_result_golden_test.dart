@@ -4,13 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/core/ui/glitch_step_bars.dart';
 import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
+import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_panel.dart';
 import 'package:glitch_vpn/features/diagnostics/presentation/diagnostics_result.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/panel_host.dart';
@@ -18,8 +17,8 @@ import '../support/pump_screen.dart';
 
 // The result step (K28) in its container as the flow draws it: the F12 drawer
 // on desktop (DS4, DP3), the F6 sheet on the phone (DM4), and the F13 dialog
-// over it (DS5). The run's rows (K27) belong to the run step's widgets and are
-// not drawn here.
+// over it (DS5). The step is the panel's own composition: the summary, the list
+// head and the checked servers' rows, then the actions.
 
 typedef _Case =
     ({
@@ -67,29 +66,17 @@ final _cases = <_Case>[
   ),
 ];
 
-GlitchPanelContent _result(BuildContext context, _Case c) {
-  final t = context.t;
-  return GlitchPanelContent(
-    title: t.diagnostics.title,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.tokens.metrics.spacingSm,
-      children: [
-        GlitchStepBars(
-          step: 3,
-          steps: 3,
-          semanticLabel: t.settings.routing.wizard.step(step: 3, steps: 3),
-        ),
-        DiagnosticsSummary(run: c.run),
-      ],
-    ),
-    footer: DiagnosticsResultActions(
-      report: sampleReport(c.run),
-      supportUrl: c.supportUrl,
-      onHandedOver: () {},
-    ),
-  );
-}
+GlitchPanelContent _result(BuildContext context, _Case c) =>
+    diagnosticsResultContent(
+      context,
+      mode: context.shellMode,
+      progress: c.run,
+      footer: DiagnosticsResultActions(
+        report: sampleReport(c.run),
+        supportUrl: c.supportUrl,
+        onHandedOver: () {},
+      ),
+    );
 
 void main() {
   setUpAll(loadAppFonts);

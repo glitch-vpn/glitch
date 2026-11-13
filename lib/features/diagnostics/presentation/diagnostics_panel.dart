@@ -142,67 +142,24 @@ GlitchPanelContent _content(
             ]),
           );
     }(),
-    DiagnosticsFinished(:final provider, :final progress, :final report) => () {
-      final checked =
-          progress.servers
-              .where(
-                (check) => switch (check) {
-                  ServerAnswered() || ServerFailed() => true,
-                  ServerWaiting() || ServerChecking() => false,
-                },
-              )
-              .toList();
-      final supportUrl =
-          container
-              .read(subscriptionsProvider)
-              .value?[provider.provider.id]
-              ?.supportUrl;
-      final footer = _ExitGuard(
-        container: container,
-        child: DiagnosticsResultActions(
-          report: report,
-          supportUrl: supportUrl,
-          onHandedOver: controller.markHandedOver,
+    DiagnosticsFinished(:final provider, :final progress, :final report) =>
+      diagnosticsResultContent(
+        context,
+        mode: mode,
+        progress: progress,
+        footer: _ExitGuard(
+          container: container,
+          child: DiagnosticsResultActions(
+            report: report,
+            supportUrl:
+                container
+                    .read(subscriptionsProvider)
+                    .value?[provider.provider.id]
+                    ?.supportUrl,
+            onHandedOver: controller.markHandedOver,
+          ),
         ),
-      );
-      final summary = DiagnosticsSummary(run: progress);
-      return mode.isDesktop
-          ? GlitchPanelContent.slivers(
-            title: t.diagnostics.title,
-            bodyKey: 'result',
-            focusesField: false,
-            footer: footer,
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: metrics.spacingSm),
-                  child: stack([bars(3), summary]),
-                ),
-              ),
-              SliverFillRemaining(
-                hasScrollBody: true,
-                child: DiagnosticsServerList(servers: checked),
-              ),
-            ],
-          )
-          : GlitchPanelContent(
-            title: t.diagnostics.title,
-            bodyKey: 'result',
-            focusesField: false,
-            footer: footer,
-            body: stack([
-              bars(3),
-              summary,
-              DiagnosticsServerList(
-                servers: checked,
-                visibleRows: math.max(
-                  1,
-                  math.min(checked.length, DiagnosticsRunLayout.phoneRows),
-                ),
-              ),
-            ]),
-          );
-    }(),
+      ),
   };
 }
 
@@ -245,4 +202,79 @@ class _ExitGuard extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Step 3 as the panel composes it: the step bars, the summary, the list head
+/// and the rows of the servers checked, then [footer]'s actions. The desktop
+/// drawer lets the list fill the body; the phone's sheet gives it its own
+/// height.
+@visibleForTesting
+GlitchPanelContent diagnosticsResultContent(
+  BuildContext context, {
+  required ShellMode mode,
+  required DiagnosticsProgress progress,
+  required Widget footer,
+}) {
+  final t = context.t;
+  final metrics = context.tokens.metrics;
+  final checked =
+      progress.servers
+          .where(
+            (check) => switch (check) {
+              ServerAnswered() || ServerFailed() => true,
+              ServerWaiting() || ServerChecking() => false,
+            },
+          )
+          .toList();
+  final head = Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: metrics.spacingSm,
+    children: [
+      GlitchStepBars(
+        step: 3,
+        steps: _steps,
+        semanticLabel: t.settings.routing.wizard.step(step: 3, steps: _steps),
+      ),
+      DiagnosticsSummary(run: progress),
+    ],
+  );
+  return mode.isDesktop
+      ? GlitchPanelContent.slivers(
+        title: t.diagnostics.title,
+        bodyKey: 'result',
+        focusesField: false,
+        footer: footer,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: metrics.spacingSm),
+              child: head,
+            ),
+          ),
+          SliverFillRemaining(
+            hasScrollBody: true,
+            child: DiagnosticsServerList(servers: checked),
+          ),
+        ],
+      )
+      : GlitchPanelContent(
+        title: t.diagnostics.title,
+        bodyKey: 'result',
+        focusesField: false,
+        footer: footer,
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: metrics.spacingSm,
+          children: [
+            head,
+            DiagnosticsServerList(
+              servers: checked,
+              visibleRows: math.max(
+                1,
+                math.min(checked.length, DiagnosticsRunLayout.phoneRows),
+              ),
+            ),
+          ],
+        ),
+      );
 }
