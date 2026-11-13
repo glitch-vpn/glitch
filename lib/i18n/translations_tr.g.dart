@@ -537,7 +537,6 @@ class _Translations$diagnostics$tr extends Translations$diagnostics$en {
 	@override String get checkAddresses => 'Kontrol adresleri';
 	@override String get addAddress => 'Adres ekle';
 	@override String get addressRemoved => 'Adres kaldırıldı';
-	@override String get runWarning => 'Tanılama sırasında VPN bağlantısı kesilir';
 	@override String get run => 'Çalıştır';
 	@override String get stop => 'Durdur';
 	@override String get waiting => 'Bekliyor';
@@ -1191,7 +1190,6 @@ class _Translations$diagnostics$failure$tr extends Translations$diagnostics$fail
 	@override String get closed => 'Bağlantı kapatıldı';
 	@override String get notCarried => 'Protokol desteklenmiyor';
 	@override String get engineRefused => 'Motor reddetti';
-	@override String get permissionDenied => 'İzin reddedildi';
 	@override String get other => 'Bağlanılamadı';
 }
 
@@ -2201,7 +2199,6 @@ extension on TranslationsTr {
 			'diagnostics.checkAddresses' => 'Kontrol adresleri',
 			'diagnostics.addAddress' => 'Adres ekle',
 			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
-			'diagnostics.runWarning' => 'Tanılama sırasında VPN bağlantısı kesilir',
 			'diagnostics.run' => 'Çalıştır',
 			'diagnostics.stop' => 'Durdur',
 			'diagnostics.waiting' => 'Bekliyor',
@@ -2219,7 +2216,6 @@ extension on TranslationsTr {
 			'diagnostics.failure.closed' => 'Bağlantı kapatıldı',
 			'diagnostics.failure.notCarried' => 'Protokol desteklenmiyor',
 			'diagnostics.failure.engineRefused' => 'Motor reddetti',
-			'diagnostics.failure.permissionDenied' => 'İzin reddedildi',
 			'diagnostics.failure.other' => 'Bağlanılamadı',
 			'diagnostics.discard.title' => 'Rapor silinsin mi?',
 			'diagnostics.discard.body' => 'Henüz kaydedilmedi veya paylaşılmadı.',
@@ -2247,10 +2243,10 @@ extension on TranslationsTr {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			_ => null,
-		} ?? switch (path) {
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Bildirimler',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.empty' => 'Bildirim yok',
 			'notificationCentre.time.now' => 'Az önce',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} dk önce',

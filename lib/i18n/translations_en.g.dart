@@ -914,9 +914,6 @@ class Translations$diagnostics$en {
 	/// en: 'Address removed'
 	String get addressRemoved => 'Address removed';
 
-	/// en: 'The VPN disconnects during the run'
-	String get runWarning => 'The VPN disconnects during the run';
-
 	/// en: 'Run'
 	String get run => 'Run';
 
@@ -1985,9 +1982,6 @@ class Translations$diagnostics$failure$en {
 
 	/// en: 'Engine refused'
 	String get engineRefused => 'Engine refused';
-
-	/// en: 'Permission declined'
-	String get permissionDenied => 'Permission declined';
 
 	/// en: 'Connection failed'
 	String get other => 'Connection failed';
@@ -3334,7 +3328,6 @@ extension on Translations {
 			'diagnostics.checkAddresses' => 'Check addresses',
 			'diagnostics.addAddress' => 'Add address',
 			'diagnostics.addressRemoved' => 'Address removed',
-			'diagnostics.runWarning' => 'The VPN disconnects during the run',
 			'diagnostics.run' => 'Run',
 			'diagnostics.stop' => 'Stop',
 			'diagnostics.waiting' => 'Waiting',
@@ -3352,7 +3345,6 @@ extension on Translations {
 			'diagnostics.failure.closed' => 'Connection closed',
 			'diagnostics.failure.notCarried' => 'Protocol not supported',
 			'diagnostics.failure.engineRefused' => 'Engine refused',
-			'diagnostics.failure.permissionDenied' => 'Permission declined',
 			'diagnostics.failure.other' => 'Connection failed',
 			'diagnostics.discard.title' => 'Discard the report?',
 			'diagnostics.discard.body' => 'It is not saved or shared yet.',
@@ -3380,10 +3372,10 @@ extension on Translations {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			_ => null,
-		} ?? switch (path) {
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Notifications',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.empty' => 'No notifications',
 			'notificationCentre.time.now' => 'Just now',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} min ago',

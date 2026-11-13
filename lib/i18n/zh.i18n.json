@@ -672,7 +672,6 @@
     "checkAddresses": "检测地址",
     "addAddress": "添加地址",
     "addressRemoved": "地址已移除",
-    "runWarning": "运行期间 VPN 会断开",
     "run": "运行",
     "stop": "停止",
     "waiting": "等待中",
@@ -697,7 +696,6 @@
       "closed": "连接已关闭",
       "notCarried": "不支持该协议",
       "engineRefused": "内核拒绝启动",
-      "permissionDenied": "权限被拒绝",
       "other": "连接失败"
     },
     "discard": {

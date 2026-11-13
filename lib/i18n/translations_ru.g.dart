@@ -549,7 +549,6 @@ class _Translations$diagnostics$ru extends Translations$diagnostics$en {
 	@override String get checkAddresses => 'Адреса проверки';
 	@override String get addAddress => 'Добавить адрес';
 	@override String get addressRemoved => 'Адрес удалён';
-	@override String get runWarning => 'VPN отключается на время диагностики';
 	@override String get run => 'Запустить';
 	@override String get stop => 'Остановить';
 	@override String get waiting => 'Ожидание';
@@ -1227,7 +1226,6 @@ class _Translations$diagnostics$failure$ru extends Translations$diagnostics$fail
 	@override String get closed => 'Соединение закрыто';
 	@override String get notCarried => 'Протокол не поддерживается';
 	@override String get engineRefused => 'Отказ движка';
-	@override String get permissionDenied => 'Разрешение отклонено';
 	@override String get other => 'Не удалось подключиться';
 }
 
@@ -2245,7 +2243,6 @@ extension on TranslationsRu {
 			'diagnostics.checkAddresses' => 'Адреса проверки',
 			'diagnostics.addAddress' => 'Добавить адрес',
 			'diagnostics.addressRemoved' => 'Адрес удалён',
-			'diagnostics.runWarning' => 'VPN отключается на время диагностики',
 			'diagnostics.run' => 'Запустить',
 			'diagnostics.stop' => 'Остановить',
 			'diagnostics.waiting' => 'Ожидание',
@@ -2263,7 +2260,6 @@ extension on TranslationsRu {
 			'diagnostics.failure.closed' => 'Соединение закрыто',
 			'diagnostics.failure.notCarried' => 'Протокол не поддерживается',
 			'diagnostics.failure.engineRefused' => 'Отказ движка',
-			'diagnostics.failure.permissionDenied' => 'Разрешение отклонено',
 			'diagnostics.failure.other' => 'Не удалось подключиться',
 			'diagnostics.discard.title' => 'Удалить отчёт?',
 			'diagnostics.discard.body' => 'Он ещё не сохранён и не отправлен.',
@@ -2291,10 +2287,10 @@ extension on TranslationsRu {
 			'notification.units.kilobytes' => 'КБ',
 			'notification.units.megabytes' => 'МБ',
 			'notification.units.gigabytes' => 'ГБ',
-			_ => null,
-		} ?? switch (path) {
 			'notification.units.terabytes' => 'ТБ',
 			'notificationCentre.title' => 'Уведомления',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.empty' => 'Нет уведомлений',
 			'notificationCentre.time.now' => 'Только что',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} мин назад',

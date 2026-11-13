@@ -537,7 +537,6 @@ class _Translations$diagnostics$zh extends Translations$diagnostics$en {
 	@override String get checkAddresses => '检测地址';
 	@override String get addAddress => '添加地址';
 	@override String get addressRemoved => '地址已移除';
-	@override String get runWarning => '运行期间 VPN 会断开';
 	@override String get run => '运行';
 	@override String get stop => '停止';
 	@override String get waiting => '等待中';
@@ -1191,7 +1190,6 @@ class _Translations$diagnostics$failure$zh extends Translations$diagnostics$fail
 	@override String get closed => '连接已关闭';
 	@override String get notCarried => '不支持该协议';
 	@override String get engineRefused => '内核拒绝启动';
-	@override String get permissionDenied => '权限被拒绝';
 	@override String get other => '连接失败';
 }
 
@@ -2201,7 +2199,6 @@ extension on TranslationsZh {
 			'diagnostics.checkAddresses' => '检测地址',
 			'diagnostics.addAddress' => '添加地址',
 			'diagnostics.addressRemoved' => '地址已移除',
-			'diagnostics.runWarning' => '运行期间 VPN 会断开',
 			'diagnostics.run' => '运行',
 			'diagnostics.stop' => '停止',
 			'diagnostics.waiting' => '等待中',
@@ -2219,7 +2216,6 @@ extension on TranslationsZh {
 			'diagnostics.failure.closed' => '连接已关闭',
 			'diagnostics.failure.notCarried' => '不支持该协议',
 			'diagnostics.failure.engineRefused' => '内核拒绝启动',
-			'diagnostics.failure.permissionDenied' => '权限被拒绝',
 			'diagnostics.failure.other' => '连接失败',
 			'diagnostics.discard.title' => '放弃报告？',
 			'diagnostics.discard.body' => '报告尚未保存或分享。',
@@ -2247,10 +2243,10 @@ extension on TranslationsZh {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			_ => null,
-		} ?? switch (path) {
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => '通知',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.empty' => '没有通知',
 			'notificationCentre.time.now' => '刚刚',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} 分钟前',

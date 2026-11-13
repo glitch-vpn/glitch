@@ -540,7 +540,6 @@ class _Translations$diagnostics$es extends Translations$diagnostics$en {
 	@override String get checkAddresses => 'Direcciones de prueba';
 	@override String get addAddress => 'Añadir dirección';
 	@override String get addressRemoved => 'Dirección eliminada';
-	@override String get runWarning => 'La VPN se desconecta durante la ejecución';
 	@override String get run => 'Ejecutar';
 	@override String get stop => 'Detener';
 	@override String get waiting => 'En espera';
@@ -1200,7 +1199,6 @@ class _Translations$diagnostics$failure$es extends Translations$diagnostics$fail
 	@override String get closed => 'Conexión cerrada';
 	@override String get notCarried => 'Protocolo no compatible';
 	@override String get engineRefused => 'El motor lo rechazó';
-	@override String get permissionDenied => 'Permiso denegado';
 	@override String get other => 'Error de conexión';
 }
 
@@ -2212,7 +2210,6 @@ extension on TranslationsEs {
 			'diagnostics.checkAddresses' => 'Direcciones de prueba',
 			'diagnostics.addAddress' => 'Añadir dirección',
 			'diagnostics.addressRemoved' => 'Dirección eliminada',
-			'diagnostics.runWarning' => 'La VPN se desconecta durante la ejecución',
 			'diagnostics.run' => 'Ejecutar',
 			'diagnostics.stop' => 'Detener',
 			'diagnostics.waiting' => 'En espera',
@@ -2230,7 +2227,6 @@ extension on TranslationsEs {
 			'diagnostics.failure.closed' => 'Conexión cerrada',
 			'diagnostics.failure.notCarried' => 'Protocolo no compatible',
 			'diagnostics.failure.engineRefused' => 'El motor lo rechazó',
-			'diagnostics.failure.permissionDenied' => 'Permiso denegado',
 			'diagnostics.failure.other' => 'Error de conexión',
 			'diagnostics.discard.title' => '¿Descartar el informe?',
 			'diagnostics.discard.body' => 'Aún no se ha guardado ni compartido.',
@@ -2258,10 +2254,10 @@ extension on TranslationsEs {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			_ => null,
-		} ?? switch (path) {
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Notificaciones',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.empty' => 'Sin notificaciones',
 			'notificationCentre.time.now' => 'Ahora mismo',
 			'notificationCentre.time.minutes' => ({required Object n}) => 'hace ${n} min',

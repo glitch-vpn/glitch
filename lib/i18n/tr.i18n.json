@@ -672,7 +672,6 @@
     "checkAddresses": "Kontrol adresleri",
     "addAddress": "Adres ekle",
     "addressRemoved": "Adres kaldırıldı",
-    "runWarning": "Tanılama sırasında VPN bağlantısı kesilir",
     "run": "Çalıştır",
     "stop": "Durdur",
     "waiting": "Bekliyor",
@@ -697,7 +696,6 @@
       "closed": "Bağlantı kapatıldı",
       "notCarried": "Protokol desteklenmiyor",
       "engineRefused": "Motor reddetti",
-      "permissionDenied": "İzin reddedildi",
       "other": "Bağlanılamadı"
     },
     "discard": {

@@ -540,7 +540,6 @@ class _Translations$diagnostics$de extends Translations$diagnostics$en {
 	@override String get checkAddresses => 'Prüfadressen';
 	@override String get addAddress => 'Adresse hinzufügen';
 	@override String get addressRemoved => 'Adresse entfernt';
-	@override String get runWarning => 'Das VPN wird während der Diagnose getrennt';
 	@override String get run => 'Starten';
 	@override String get stop => 'Stoppen';
 	@override String get waiting => 'Wartet';
@@ -1200,7 +1199,6 @@ class _Translations$diagnostics$failure$de extends Translations$diagnostics$fail
 	@override String get closed => 'Verbindung geschlossen';
 	@override String get notCarried => 'Protokoll nicht unterstützt';
 	@override String get engineRefused => 'Engine hat abgelehnt';
-	@override String get permissionDenied => 'Berechtigung abgelehnt';
 	@override String get other => 'Verbindung fehlgeschlagen';
 }
 
@@ -2212,7 +2210,6 @@ extension on TranslationsDe {
 			'diagnostics.checkAddresses' => 'Prüfadressen',
 			'diagnostics.addAddress' => 'Adresse hinzufügen',
 			'diagnostics.addressRemoved' => 'Adresse entfernt',
-			'diagnostics.runWarning' => 'Das VPN wird während der Diagnose getrennt',
 			'diagnostics.run' => 'Starten',
 			'diagnostics.stop' => 'Stoppen',
 			'diagnostics.waiting' => 'Wartet',
@@ -2230,7 +2227,6 @@ extension on TranslationsDe {
 			'diagnostics.failure.closed' => 'Verbindung geschlossen',
 			'diagnostics.failure.notCarried' => 'Protokoll nicht unterstützt',
 			'diagnostics.failure.engineRefused' => 'Engine hat abgelehnt',
-			'diagnostics.failure.permissionDenied' => 'Berechtigung abgelehnt',
 			'diagnostics.failure.other' => 'Verbindung fehlgeschlagen',
 			'diagnostics.discard.title' => 'Bericht verwerfen?',
 			'diagnostics.discard.body' => 'Er ist noch nicht gespeichert oder geteilt.',
@@ -2258,10 +2254,10 @@ extension on TranslationsDe {
 			'notification.units.kilobytes' => 'KB',
 			'notification.units.megabytes' => 'MB',
 			'notification.units.gigabytes' => 'GB',
-			_ => null,
-		} ?? switch (path) {
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Benachrichtigungen',
+			_ => null,
+		} ?? switch (path) {
 			'notificationCentre.empty' => 'Keine Benachrichtigungen',
 			'notificationCentre.time.now' => 'Gerade eben',
 			'notificationCentre.time.minutes' => ({required Object n}) => 'vor ${n} Min.',

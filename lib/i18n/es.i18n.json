@@ -679,7 +679,6 @@
     "checkAddresses": "Direcciones de prueba",
     "addAddress": "Añadir dirección",
     "addressRemoved": "Dirección eliminada",
-    "runWarning": "La VPN se desconecta durante la ejecución",
     "run": "Ejecutar",
     "stop": "Detener",
     "waiting": "En espera",
@@ -707,7 +706,6 @@
       "closed": "Conexión cerrada",
       "notCarried": "Protocolo no compatible",
       "engineRefused": "El motor lo rechazó",
-      "permissionDenied": "Permiso denegado",
       "other": "Error de conexión"
     },
     "discard": {

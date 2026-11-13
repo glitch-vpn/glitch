@@ -679,7 +679,6 @@
     "checkAddresses": "Check addresses",
     "addAddress": "Add address",
     "addressRemoved": "Address removed",
-    "runWarning": "The VPN disconnects during the run",
     "run": "Run",
     "stop": "Stop",
     "waiting": "Waiting",
@@ -707,7 +706,6 @@
       "closed": "Connection closed",
       "notCarried": "Protocol not supported",
       "engineRefused": "Engine refused",
-      "permissionDenied": "Permission declined",
       "other": "Connection failed"
     },
     "discard": {

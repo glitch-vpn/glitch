@@ -11,7 +11,6 @@ import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_content_warning.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/store_failure_card.dart';
@@ -42,14 +41,7 @@ class DiagnosticsProviderStep extends ConsumerWidget {
       spacing: metrics.spacingLg,
       children: [
         DiagnosticsProviderList(now: now),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: metrics.spacingSm,
-          children: [
-            const CheckAddressesSection(),
-            GlitchContentWarning(text: context.t.diagnostics.runWarning),
-          ],
-        ),
+        const CheckAddressesSection(),
       ],
     );
   }
