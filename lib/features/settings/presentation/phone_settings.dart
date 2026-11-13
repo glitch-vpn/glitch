@@ -40,6 +40,7 @@ class PhoneSettings extends StatefulWidget {
     required this.preferences,
     this.readLauncherIdentity,
     this.selectLauncherIdentity,
+    this.onCollectDiagnostics,
     super.key,
   });
 
@@ -47,6 +48,9 @@ class PhoneSettings extends StatefulWidget {
   final Future<LauncherIdentity> Function()? readLauncherIdentity;
   final Future<LauncherIdentity> Function(LauncherIdentity)?
   selectLauncherIdentity;
+
+  /// Opens the diagnostics wizard; without it the Support row is not drawn.
+  final VoidCallback? onCollectDiagnostics;
 
   @override
   State<PhoneSettings> createState() => _PhoneSettingsState();
@@ -71,6 +75,7 @@ class _PhoneSettingsState extends State<PhoneSettings> {
                 preferences: widget.preferences,
                 readLauncherIdentity: widget.readLauncherIdentity,
                 selectLauncherIdentity: widget.selectLauncherIdentity,
+                onCollectDiagnostics: widget.onCollectDiagnostics,
                 onOpenRouting: () => _setRoutingOpen(true),
               ),
     );
@@ -107,6 +112,7 @@ class _Home extends ConsumerWidget {
     required this.onOpenRouting,
     this.readLauncherIdentity,
     this.selectLauncherIdentity,
+    this.onCollectDiagnostics,
   });
 
   final AppPreferences preferences;
@@ -114,6 +120,7 @@ class _Home extends ConsumerWidget {
   final Future<LauncherIdentity> Function()? readLauncherIdentity;
   final Future<LauncherIdentity> Function(LauncherIdentity)?
   selectLauncherIdentity;
+  final VoidCallback? onCollectDiagnostics;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -311,6 +318,8 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
+          if (onCollectDiagnostics case final collect?)
+            PhoneSupportGroup(onCollectDiagnostics: collect),
         ],
       ),
     );

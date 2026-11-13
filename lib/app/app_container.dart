@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../data/data_providers.dart';
+import '../features/diagnostics/application/diagnostics_restore.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/settings/application/routing_reconnect.dart';
 
@@ -17,6 +18,11 @@ Future<ProviderContainer> appContainer() async {
   return ProviderContainer(
     overrides: [
       appVersionProvider.overrideWithValue(info.version),
+      diagnosticsRestoreProvider.overrideWith(
+        (ref) => () async {
+          await ref.read(homeControllerProvider.notifier).reconnect();
+        },
+      ),
       routingReconnectProvider.overrideWith(
         (ref) => () async {
           await ref.read(homeControllerProvider.notifier).reconnect();

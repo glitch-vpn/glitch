@@ -20,12 +20,17 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     this.readLauncherIdentity,
     this.selectLauncherIdentity,
+    this.onCollectDiagnostics,
     super.key,
   });
 
   final Future<LauncherIdentity> Function()? readLauncherIdentity;
   final Future<LauncherIdentity> Function(LauncherIdentity)?
   selectLauncherIdentity;
+
+  /// Opens the diagnostics wizard, which the app shell supplies since a feature
+  /// never imports another. Without it About has no Support row.
+  final VoidCallback? onCollectDiagnostics;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,8 +49,12 @@ class SettingsScreen extends ConsumerWidget {
               preferences: value,
               readLauncherIdentity: readLauncherIdentity,
               selectLauncherIdentity: selectLauncherIdentity,
+              onCollectDiagnostics: onCollectDiagnostics,
             )
-            : DesktopSettings(preferences: value),
+            : DesktopSettings(
+              preferences: value,
+              onCollectDiagnostics: onCollectDiagnostics,
+            ),
       _ => const Center(child: GlitchLoader()),
     };
 

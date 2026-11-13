@@ -25,9 +25,14 @@ enum _Tab { general, connection, routing, about }
 /// the column 640 wide and centred under the tabs, the advanced one 792 wide
 /// from the left padding, and the advanced window adds Connection.
 class DesktopSettings extends StatefulWidget {
-  const DesktopSettings({required this.preferences, super.key});
+  const DesktopSettings({
+    required this.preferences,
+    this.onCollectDiagnostics,
+    super.key,
+  });
 
   final AppPreferences preferences;
+  final VoidCallback? onCollectDiagnostics;
 
   static const simpleColumn = 640.0;
   static const advancedColumn = 792.0;
@@ -78,7 +83,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       _Tab.routing => RoutingSettingsBody(
         onOpenMode: () => setState(() => _selected = _Tab.general),
       ),
-      _Tab.about => const AboutTab(),
+      _Tab.about => AboutTab(onCollectDiagnostics: widget.onCollectDiagnostics),
     };
 
     return Column(

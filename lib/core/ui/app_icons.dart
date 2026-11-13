@@ -77,6 +77,9 @@ class AppIcons {
   IconData get globe => GlitchIcons.public;
   IconData get account => GlitchIcons.accountCircle;
   IconData get support => GlitchIcons.helpCenter;
+
+  /// The Support row of About on the phone (K20).
+  IconData get supportAgent => GlitchIcons.supportAgent;
   IconData get measurePing => GlitchIcons.pulse;
 
   /// A subscription's details: the provider menu's item.
@@ -159,6 +162,7 @@ class AppIcons {
     globe,
     account,
     support,
+    supportAgent,
     measurePing,
     details,
     addressShown,

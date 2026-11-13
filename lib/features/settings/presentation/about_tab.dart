@@ -10,6 +10,8 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
+import '../../../data/repositories/config_repository.dart'
+    show ProviderWithServers;
 import '../../../i18n/translations.g.dart';
 
 /// K20's About tab: the app's version and each engine's in one list, copyable,
@@ -20,7 +22,8 @@ class AboutTab extends ConsumerWidget {
 
   static const column = 400.0;
 
-  /// Opens the diagnostics wizard. The Support row is not drawn without it.
+  /// Opens the diagnostics wizard. The Support row is not drawn without it, and
+  /// its button is disabled while no provider has servers to check.
   final VoidCallback? onCollectDiagnostics;
 
   static const appName = 'Glitch VPN';
@@ -48,7 +51,9 @@ class AboutTab extends ConsumerWidget {
               ],
             ),
             if (onCollectDiagnostics case final collect?)
-              SupportRow(onCollectDiagnostics: collect),
+              SupportRow(
+                onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
+              ),
           ],
         ),
       ),
@@ -107,12 +112,48 @@ class _VersionRow extends StatelessWidget {
   }
 }
 
+/// Whether any provider has a server a diagnostics run could check.
+bool hasServersToCheck(WidgetRef ref) =>
+    ref
+        .watch(configGroupsProvider)
+        .value
+        ?.any((ProviderWithServers group) => group.servers.isNotEmpty) ??
+    false;
+
+/// The phone's Support row (K20, NM2): an F19 group of one row, `support_agent`,
+/// the label, and the F1 secondary compact at its end.
+class PhoneSupportGroup extends ConsumerWidget {
+  const PhoneSupportGroup({required this.onCollectDiagnostics, super.key});
+
+  final VoidCallback onCollectDiagnostics;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final about = context.t.settings.about;
+
+    return GlitchSettingsGroup(
+      children: [
+        GlitchSettingsRow(
+          icon: context.tokens.icons.supportAgent,
+          label: about.support,
+          control: GlitchButton.secondary(
+            label: about.collectDiagnostics,
+            size: GlitchButtonSize.compact,
+            onPressed: hasServersToCheck(ref) ? onCollectDiagnostics : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The entry to diagnostics for a provider's support: one 40 row in the
 /// versions' column, the F1 secondary at its end.
 class SupportRow extends StatelessWidget {
   const SupportRow({required this.onCollectDiagnostics, super.key});
 
-  final VoidCallback onCollectDiagnostics;
+  /// Null disables the button.
+  final VoidCallback? onCollectDiagnostics;
 
   @override
   Widget build(BuildContext context) {
