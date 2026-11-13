@@ -111,7 +111,7 @@ class DiagnosticsController extends _$DiagnosticsController {
         break;
     }
     final preferences = ref.read(preferencesProvider).value;
-    if (preferences == null) return;
+    if (preferences == null || preferences.checkAddresses.isEmpty) return;
 
     state = DiagnosticsRunning(provider: provider);
     final run = ref.read(diagnosticsStarterProvider)(

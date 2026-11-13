@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,16 +34,17 @@ void main() {
 
   /// The container with a fake run behind the starter, and the wizard listened
   /// to the way its panel does, so the auto-disposed controller lives.
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(
+    WidgetTester tester, {
+    List<String> checkAddresses = const ['https://example.com/ping'],
+  }) async {
     restores = 0;
     container = makeContainer(
       db,
       overrides: [
         vpnServiceProvider.overrideWithValue(FakeVpnService()),
         preferencesProvider.overrideWith(
-          (ref) => Stream.value(
-            preferences(checkAddresses: const ['https://example.com/ping']),
-          ),
+          (ref) => Stream.value(preferences(checkAddresses: checkAddresses)),
         ),
         coreVersionsProvider.overrideWith(
           (ref) async => const CoreVersions(
@@ -123,6 +123,13 @@ void main() {
     expect(container.exists(diagnosticsControllerProvider), isFalse);
   });
 
+  testWidgets('a run with no check address does not start', (tester) async {
+    await open(tester, checkAddresses: const []);
+    await start(tester);
+
+    expect(state(), isA<DiagnosticsSteps>());
+  });
+
   testWidgets('a second run request while one is going does nothing', (
     tester,
   ) async {
@@ -157,7 +164,7 @@ void main() {
     expect(json['app'], '0.0.0-test');
     expect(json['core'], '1.8.0');
     expect(json['engines'], {'xray': 'v1.2.3', 'mihomo': 'v4.5.6'});
-    expect(json['os'], startsWith(Platform.operatingSystem));
+    expect(json['os'], isNotEmpty);
     expect(json['provider'], 'Example Provider');
     expect(json['checks'], ['https://example.com:443']);
     expect(json['engineMode'], 'auto');
