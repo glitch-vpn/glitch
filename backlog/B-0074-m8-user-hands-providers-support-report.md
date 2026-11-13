@@ -46,18 +46,18 @@ Contract (lane B builds it in `lib/data/vpn/diagnostics.dart`):
     final class DiagnosticsServer { int id; String name; String protocol; String host; int port; String? countryCode; } // no link
     final class CheckResult { String address; int? status; int? milliseconds; DiagnosticFailure? failure; bool get passed; }
     sealed class ServerCheck { DiagnosticsServer get server; } — ServerWaiting, ServerChecking,
-      ServerAnswered { int? pingMilliseconds; DiagnosticFailure? pingFailure; int connectMilliseconds; List<CheckResult> checks; String? exitIpv4; String? exitIpv6; List<SharedLogLine> log; },
-      ServerFailed { int? pingMilliseconds; DiagnosticFailure failure; List<SharedLogLine> log; }
+      ServerAnswered { VpnEngine engine; int? pingMilliseconds; DiagnosticFailure? pingFailure; int connectMilliseconds; List<CheckResult> checks; String? exitIpv4; String? exitIpv6; List<SharedLogLine> log; },
+      ServerFailed { VpnEngine? engine; int? pingMilliseconds; DiagnosticFailure failure; List<SharedLogLine> log; }
     final class DiagnosticsProgress { List<ServerCheck> servers; bool stopped; int get finished; bool get ended; }
     abstract interface class DiagnosticsRun { Stream<DiagnosticsProgress> get progress; Future<void> stop(); }
-    DiagnosticsRun startDiagnostics({required VpnService vpn, required CheckClient client, required ProviderWithServers provider, required List<String> checkAddresses, required AppPreferences preferences, required Future<void> Function() restore});
+    DiagnosticsRun startDiagnostics({required VpnService vpn, required CheckClient client, required ProviderWithServers provider, required List<String> checkAddresses, required AppPreferences preferences, required VpnNotificationTexts notification, required Future<void> Function() restore});
     final class DiagnosticsReport { factory DiagnosticsReport.of(DiagnosticsProgress run, ReportContext context); String get fileName; Uint8List get bytes; }
 
 Log lines become `SharedLogLine` the moment they are collected (`vpn.recordRedactor.log`); no raw line is
 kept. The report: one UTF-8 JSON file `glitch-vpn-diagnostics-<UTC yyyyMMdd-HHmmss>.json`
 (`{format:"glitch-vpn-diagnostics", version:1, createdAt, app, core, engines, os, engineMode, routingMode,
 provider, serversTotal, stopped, checks, servers[{name, protocol, host, port, engine, ping, connect, checks,
-exit, log}], log}`), check addresses as scheme, host and port only; never links, keys, UUIDs, passwords, the
+exit, log}]}`; a log line belongs to the server whose session it fell in), check addresses as scheme, host and port only; never links, keys, UUIDs, passwords, the
 subscription address, HWID, other providers, a source or user address, URL paths or queries, response
 bodies, the user's rules or app lists. It lives in memory until Save (`getSaveLocation` on the desktop, an
 Android `ACTION_CREATE_DOCUMENT` channel `app.glitch.vpn/documents`) or Share (`XFile.fromData`).
