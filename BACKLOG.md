@@ -6,6 +6,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0064](backlog/B-0064-support-diagnostics.md) `vpn` `data` `app-ui` A user cannot hand a provider's support anything to go on
+- [B-0142](backlog/B-0142-diagnostics-check-addresses-users-change.md) `data` Diagnostics' check addresses are the user's to change
 - [B-0141](backlog/B-0141-copy-for-flow-d.md) `copy` Copy for flow D
 
 
@@ -19,8 +21,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0343 private
   - B-0346 private
 - [B-0074](backlog/B-0074-m8-user-hands-providers-support-report.md) `app-ui` `copy` `vpn` `data` `platform` M8: A user hands a provider's support a report, the way flow D draws it
-  - [B-0064](backlog/B-0064-support-diagnostics.md) `vpn` `data` `app-ui` A user cannot hand a provider's support anything to go on
-  - [B-0142](backlog/B-0142-diagnostics-check-addresses-users-change.md) `data` Diagnostics' check addresses are the user's to change
   - [B-0143](backlog/B-0143-diagnostics-report.md) `vpn` `data` The diagnostics report
   - [B-0144](backlog/B-0144-support-row-provider-step.md) `app-ui` The Support row and the provider step
   - [B-0145](backlog/B-0145-diagnostics-run-step.md) `app-ui` The diagnostics run step
@@ -73,6 +73,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com — waiting on the person's choice
 - [B-0390](backlog/B-0390-core-test-order-leak.md) `vpn` A core test fails when a routed xray config was built before it
 - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
 - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons

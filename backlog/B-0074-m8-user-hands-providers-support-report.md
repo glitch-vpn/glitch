@@ -28,3 +28,54 @@ B-0090, B-0093, B-0089; B-0072's About tab.
 - B-0144 The Support row and the provider step
 - B-0145 The diagnostics run step
 - B-0146 The diagnostics result
+
+## Plan, 2026-11-13 (read against oss, plugin v0.2.17, core v0.2.16)
+
+Frames: K20, K26–K28; DS1–DS5, DP1–DP3, DM1–DM5 (DM5, the phone's address-edit mode with Undo, joins
+B-0144). A run per server (D-1): ping with `probeUrl` = the first check address, then a session through
+`VpnService.connectForDiagnostics(server, engineMode, fingerprint, probeUrl)` (no routing, DNS or split; no
+exit echo — the core's echo would dial ipify), each check a GET through `openLinkRelay` with
+`RoutedHttpClient` (no redirects, body dropped unless an IP literal ≤64 bytes — the exit address comes from
+such a check), the relay closed after each server. A diagnostics session's refusals stay out of
+`onEngineRefused`. Run is disabled while the check list is empty.
+
+Contract (lane B builds it in `lib/data/vpn/diagnostics.dart`):
+
+    enum DiagnosticFailureKind { timedOut, refused, unreachable, tlsHandshake, nameNotResolved, closed, notCarried, engineRefused, permissionDenied, other }
+    final class DiagnosticFailure { DiagnosticFailureKind kind; String? code; RedactedText? reason; }
+    final class DiagnosticsServer { int id; String name; String protocol; String host; int port; String? countryCode; } // no link
+    final class CheckResult { String address; int? status; int? milliseconds; DiagnosticFailure? failure; bool get passed; }
+    sealed class ServerCheck { DiagnosticsServer get server; } — ServerWaiting, ServerChecking,
+      ServerAnswered { int? pingMilliseconds; DiagnosticFailure? pingFailure; int connectMilliseconds; List<CheckResult> checks; String? exitIpv4; String? exitIpv6; List<SharedLogLine> log; },
+      ServerFailed { int? pingMilliseconds; DiagnosticFailure failure; List<SharedLogLine> log; }
+    final class DiagnosticsProgress { List<ServerCheck> servers; bool stopped; int get finished; bool get ended; }
+    abstract interface class DiagnosticsRun { Stream<DiagnosticsProgress> get progress; Future<void> stop(); }
+    DiagnosticsRun startDiagnostics({required VpnService vpn, required CheckClient client, required ProviderWithServers provider, required List<String> checkAddresses, required AppPreferences preferences, required Future<void> Function() restore});
+    final class DiagnosticsReport { factory DiagnosticsReport.of(DiagnosticsProgress run, ReportContext context); String get fileName; Uint8List get bytes; }
+
+Log lines become `SharedLogLine` the moment they are collected (`vpn.recordRedactor.log`); no raw line is
+kept. The report: one UTF-8 JSON file `glitch-vpn-diagnostics-<UTC yyyyMMdd-HHmmss>.json`
+(`{format:"glitch-vpn-diagnostics", version:1, createdAt, app, core, engines, os, engineMode, routingMode,
+provider, serversTotal, stopped, checks, servers[{name, protocol, host, port, engine, ping, connect, checks,
+exit, log}], log}`), check addresses as scheme, host and port only; never links, keys, UUIDs, passwords, the
+subscription address, HWID, other providers, a source or user address, URL paths or queries, response
+bodies, the user's rules or app lists. It lives in memory until Save (`getSaveLocation` on the desktop, an
+Android `ACTION_CREATE_DOCUMENT` channel `app.glitch.vpn/documents`) or Share (`XFile.fromData`).
+
+Ending a run: `DiagnosticsController` (auto-disposed; steps provider | running | finished(handedOver)); the
+panel's `PopScope` — ×, Esc, scrim, swipe and back go through `Navigator.maybePop`; while running a refused
+pop calls `stop()` and moves to the result with what was collected; on the result before a hand-over the
+pop asks «Discard the report?» (F13). `stop()` races every await against a stop signal, closes the client
+and relay, disconnects, puts the log level back, and calls `restore` (the home's reconnect) only if a
+session was up at the start; `onDispose` and `AppLifecycleListener.onHide` stop it too.
+
+Lanes: W0 — A (B-0142: `app_settings.check_addresses`, schema step v32, `AppPreferences.checkAddresses`,
+`setCheckAddresses`, `lib/data/net/check_addresses.dart`); B (the contract, `vpn_service.dart`
+`connectForDiagnostics` and `measurePings(probeUrl:)` and the refusal split, `lib/data/net/check_client.dart`,
+the fake); P (the core's own version in `CoreVersions.core`: core stamp → plugin → pin); C copy (B-0141).
+W1 — D `diagnostics_run.dart`; E `diagnostics_report.dart` with a redacted fixture of a real run's log; F
+the provider step and the address editor (B-0144); G `report_files.dart` and the Android documents
+channel. W2 — H the controller, the panel, the run step and the About/Settings wiring (B-0145); I the
+result step (B-0146). W3 — goldens, maps, a walk on the phone and Windows, the security review (the report
+against a real Debug run's raw log; the check client; every probe only to the user's list; the documents
+channel; refusals of the user's own session never hidden).
