@@ -453,9 +453,11 @@ areas:
       - test/support/diagnostics_run.dart
       - test/golden/diagnostics_provider_step_golden_test.dart
       - test/golden/goldens/diagnostics_step_*
+      - test/golden/diagnostics_result_golden_test.dart
+      - test/golden/goldens/diagnostics_result_*
     tests:
       - flutter test test/features/diagnostics
-      - flutter test test/golden/diagnostics_provider_step_golden_test.dart
+      - flutter test test/golden/diagnostics_provider_step_golden_test.dart test/golden/diagnostics_result_golden_test.dart
     checks: []
     checklists: []
 
