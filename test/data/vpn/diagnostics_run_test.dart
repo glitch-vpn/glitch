@@ -108,6 +108,21 @@ void main() {
     });
   });
 
+  test('a run with no check address is refused', () {
+    expect(
+      () => startDiagnostics(
+        vpn: FakeVpnService(),
+        client: _FakeCheckClient(),
+        provider: ProviderWithServers(provider: manualProvider, servers: []),
+        checkAddresses: const [],
+        preferences: preferences(),
+        restore: () async {},
+        notification: testNotificationTexts,
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('servers are checked in order, each answered after its checks', () {
     fakeAsync((async) {
       final h = _Harness()..start();

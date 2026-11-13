@@ -31,6 +31,9 @@ const diagnosticsLogLimit = 300;
 
 /// Starts the run and returns at once; the work goes on behind
 /// [DiagnosticsRun.progress]. Matches [DiagnosticsStarter].
+///
+/// Throws [ArgumentError] for an empty [checkAddresses], which the core would
+/// read as its own default probe: a caller checks first.
 DiagnosticsRun startDiagnostics({
   required VpnService vpn,
   required CheckClient client,
@@ -40,6 +43,9 @@ DiagnosticsRun startDiagnostics({
   required Future<void> Function() restore,
   required VpnNotificationTexts notification,
 }) {
+  if (checkAddresses.isEmpty) {
+    throw ArgumentError.value(checkAddresses, 'checkAddresses', 'is empty');
+  }
   final run = _Run(
     vpn: vpn,
     client: client,
@@ -267,28 +273,26 @@ final class _Run implements DiagnosticsRun {
       }
 
       DiagnosticFailure? pingFailure;
-      if (checkAddresses.isNotEmpty) {
-        final ping = await _unlessStopped(
-          vpn.measurePings(
-            [link.rawLink],
-            engine: engineFor(preferences.engineMode),
-            probeUrl: checkAddresses.first,
-          ),
-        );
-        switch (ping) {
-          case Ok(:final value) when value.isNotEmpty && value.first.alive:
-            pingMilliseconds = value.first.delayMs;
-          case Ok():
-            pingFailure = const DiagnosticFailure(
-              kind: DiagnosticFailureKind.unreachable,
-              code: 'ping',
-            );
-          case Err():
-            pingFailure = const DiagnosticFailure(
-              kind: DiagnosticFailureKind.other,
-              code: 'ping',
-            );
-        }
+      final ping = await _unlessStopped(
+        vpn.measurePings(
+          [link.rawLink],
+          engine: engineFor(preferences.engineMode),
+          probeUrl: checkAddresses.first,
+        ),
+      );
+      switch (ping) {
+        case Ok(:final value) when value.isNotEmpty && value.first.alive:
+          pingMilliseconds = value.first.delayMs;
+        case Ok():
+          pingFailure = const DiagnosticFailure(
+            kind: DiagnosticFailureKind.unreachable,
+            code: 'ping',
+          );
+        case Err():
+          pingFailure = const DiagnosticFailure(
+            kind: DiagnosticFailureKind.other,
+            code: 'ping',
+          );
       }
 
       final keepHosts = {
@@ -343,7 +347,7 @@ final class _Run implements DiagnosticsRun {
         link,
         preferences.engineMode,
         preferences.tlsFingerprint,
-        checkAddresses.isEmpty ? '' : checkAddresses.first,
+        checkAddresses.first,
         notification: notification,
       );
       _throwIfStopped();
