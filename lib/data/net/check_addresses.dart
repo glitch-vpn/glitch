@@ -18,6 +18,9 @@ const defaultCheckAddresses = [
   'https://api6.ipify.org',
 ];
 
+/// Each address is a request through every server of the provider under test.
+const maxCheckAddresses = 10;
+
 /// Whether [value] may stand in the check list: an http or https address with a
 /// public ASCII host and no credentials.
 ///
@@ -53,8 +56,9 @@ List<String> decodeCheckAddresses(String? stored) {
 
 /// Trims each address and keeps its first occurrence only.
 ///
-/// Throws [ArgumentError] for an address [isValidCheckAddress] refuses: the
-/// editor checks before it writes.
+/// Throws [ArgumentError] for an address [isValidCheckAddress] refuses and for
+/// more than [maxCheckAddresses] distinct ones: the editor checks before it
+/// writes.
 String encodeCheckAddresses(Iterable<String> addresses) {
   final kept = <String>{};
   for (final address in addresses) {
@@ -62,6 +66,13 @@ String encodeCheckAddresses(Iterable<String> addresses) {
       throw ArgumentError.value(address, 'addresses', 'not a check address');
     }
     kept.add(address.trim());
+  }
+  if (kept.length > maxCheckAddresses) {
+    throw ArgumentError.value(
+      addresses,
+      'addresses',
+      'more than $maxCheckAddresses check addresses',
+    );
   }
   return jsonEncode(kept.toList());
 }

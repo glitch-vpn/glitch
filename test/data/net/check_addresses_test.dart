@@ -97,6 +97,30 @@ void main() {
       ]);
     });
 
+    test('encoding keeps ten addresses and refuses an eleventh', () {
+      List<String> addresses(int count) => [
+        for (var i = 0; i < count; i++) 'https://$i.example.com/',
+      ];
+
+      expect(
+        decodeCheckAddresses(
+          encodeCheckAddresses(addresses(maxCheckAddresses)),
+        ),
+        hasLength(maxCheckAddresses),
+      );
+      expect(
+        () => encodeCheckAddresses(addresses(maxCheckAddresses + 1)),
+        throwsArgumentError,
+      );
+      expect(
+        () => encodeCheckAddresses([
+          ...addresses(maxCheckAddresses),
+          ...addresses(1),
+        ]),
+        returnsNormally,
+      );
+    });
+
     test('encoding refuses an address that does not validate', () {
       expect(
         () => encodeCheckAddresses(['http://192.168.0.1/']),
