@@ -14,54 +14,17 @@ const SETTINGS_TABS = [
 // Simple has no Connection tab: its three rows are advanced-only.
 const SIMPLE_TABS = SETTINGS_TABS.filter((tab) => tab.id !== 'connection');
 
-// A tab is a fill and never a ring: the active one surface2, hover surface, pressed surface3.
-const TAB_LOOK = {
-  default: { background: 'transparent' },
-  hover: { background: 'var(--surface)' },
-  pressed: { background: 'var(--surface3)' },
-  active: { background: 'var(--surface2)' },
-};
-
-// settings-desktop-menu-item: 32 tall (--tab), padding 0 12, radius 8, gap 8; icon 16 and the label
-// (Tektur 500 14/20). Active is the surface2 fill with the icon in accent-green; hover a surface fill with
-// an fg icon; pressed one step down on surface3. state: default | hover | pressed | active.
-function SettingsTab({ icon, label, state = 'default', style }) {
-  return (
-    <div
-      role="tab"
-      aria-selected={state === 'active'}
-      style={{
-        height: 'var(--tab)',
-        boxSizing: 'border-box',
-        padding: '0 12px',
-        borderRadius: 8,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        minWidth: 0,
-        color: 'var(--fg)',
-        ...TAB_LOOK[state],
-        ...style,
-      }}
-    >
-      <Icon name={icon} size={16} color={state === 'active' ? 'var(--accent-green)' : 'var(--fg)'} />
-      <span style={{ ...T.label, color: 'var(--fg)', ...ONE_LINE }}>{label}</span>
-    </div>
-  );
-}
-
-// The strip at the top of the body, 40 (--tab-strip): padding 4 24 (the page's side padding) round the 32
-// tabs, which hug their labels at the left, 4 apart, and a 1 px border line closes it. `clear` (the settings
-// pages) stands it clear of the window header by the page's own 12 (--spacing-sm); the Info page's strip
-// sits under its own connection strip and has none. `tabs`:
-// SETTINGS_TABS on advanced, SIMPLE_TABS on simple.
-// `hover` names a tab under the pointer.
+// The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3
+// ring, radius 8, each tab 32 (--tab) with its icon 16 and its label in label (Tektur stays on tabs), the
+// chosen one the picked green, hover surface2 — hugging its labels at the left, between the page's side
+// padding 24. The strip is 40 (--tab-strip), the row centred in it. `clear` (the settings pages) stands it
+// clear of the window header by the page's own 12 (--spacing-sm); the Info page's strip sits under its own
+// connection strip and has none. `tabs`: SETTINGS_TABS on advanced, SIMPLE_TABS on simple. `hover` names a
+// tab under the pointer.
 function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null, clear = false }) {
   return (
-    <div role="tablist" style={{ height: clear ? 'calc(var(--tab-strip) + var(--spacing-sm))' : 'var(--tab-strip)', boxSizing: 'border-box', padding: clear ? 'calc(var(--spacing-sm) + 4px) 24px 4px' : '4px 24px', display: 'flex', alignItems: 'center', gap: 4, boxShadow: 'inset 0 -1px 0 0 var(--border)', flexShrink: 0 }}>
-      {tabs.map((tab) => (
-        <SettingsTab key={tab.id} icon={tab.icon} label={tab.label} state={tab.id === active ? 'active' : tab.id === hover ? 'hover' : 'default'} />
-      ))}
+    <div style={{ height: clear ? 'calc(var(--tab-strip) + var(--spacing-sm))' : 'var(--tab-strip)', boxSizing: 'border-box', padding: clear ? 'calc(var(--spacing-sm) + 4px) 24px 4px' : '4px 24px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+      <Segmented tabs options={tabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon }))} selected={active} hover={hover} />
     </div>
   );
 }
@@ -114,13 +77,9 @@ const DESKTOP_SIMPLE_BODY = 792;
 XP.specs.K13 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="settings-desktop-menu-item · default / hover / pressed / active">
+      <Specimen caption="tabs · Segmented tabs — общая вкладка: иконка и подпись, выбрана зелёная, под курсором surface2">
         <Stage padding={16}>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {['default', 'hover', 'pressed', 'active'].map((s) => (
-              <SettingsTab key={s} icon="route" label="Routing" state={s} style={{ width: 152 }} />
-            ))}
-          </div>
+          <Segmented tabs options={[{ id: 'a', label: 'General', icon: 'settings' }, { id: 'b', label: 'Routing', icon: 'route' }, { id: 'c', label: 'About', icon: 'info' }]} selected="b" hover="c" />
         </Stage>
       </Specimen>
       <Specimen caption="section overline">
@@ -185,9 +144,9 @@ XP.specs.K13 = () => (
         {
           t: 'Вкладки',
           items: [
-            'settings-desktop-menu-item: высота 32, padding 0 12, радиус 8, иконка 16, gap 8, подпись label 14/20 (Tektur остаётся у вкладок).',
-            'Активная — заливка surface2, иконка accent-green; кольца нет ни в одном состоянии. hover — заливка surface, иконка fg; pressed — surface3.',
-            'Полоса вкладок: на страницах настроек (clear) сверху от шапки окна отступ 12 (--spacing-sm, свой отступ страницы; у полосы страницы Info его нет), затем 40 — padding 4 24, боковой отступ страницы; вкладки по ширине своих подписей, слева от отступа 24, через 4; снизу линия border 1px. На simple вкладки Connection нет.',
+            'Вкладки — сегменты K14 (Segmented tabs): один ряд в кольце surface3 1px, радиус 8, вкладка 32 (--tab), padding 0 12, иконка 16 и подпись label 14/20 через 8 (Tektur остаётся у вкладок); ряд по ширине подписей, слева от отступа 24.',
+            'Выбранная — зелёная плашка K14: заливка accent-bg-green, иконка и подпись accent-green; остальные strong-muted, под курсором заливка surface2. Тот же компонент на странице Info (Logs, Routing Inspector).',
+            'Полоса вкладок 40: ряд по центру, padding 4 24 — боковой отступ страницы; линии под полосой нет — ряд сам один признак. На страницах настроек (clear) сверху от шапки окна отступ 12 (--spacing-sm, свой отступ страницы; у полосы страницы Info его нет). На simple вкладки Connection нет.',
           ],
         },
         {
@@ -214,7 +173,6 @@ XP.specs.K13 = () => (
 Object.assign(window, {
   SETTINGS_TABS,
   SIMPLE_TABS,
-  SettingsTab,
   SettingsTabStrip,
   DESCRIBED_LABEL_COLUMN,
   FieldRow,

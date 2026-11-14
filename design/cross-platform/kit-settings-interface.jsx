@@ -10,15 +10,18 @@
 // tall. `code` sets config identifiers (Domain Strategy's values) in code-s. The selected segment is the
 // picked green — accent-bg-green with its label in accent-green — for every choice that is not an
 // outbound (mode, engine, domain strategy); the rest are strong-muted on the container, surface2 under
-// the pointer. A segment the build cannot offer is disabled at 0.4. options: [{ id, label, disabled }].
+// the pointer. A segment the build cannot offer is disabled at 0.4. options: [{ id, label, icon, disabled }].
+// `tabs` is the desktop's tab strip (K13, the Info page's too): the same row with the segments sized as a
+// tab — 32 tall (--tab), padding 0 12 hugging the label, the label in label with the option's `icon` 16
+// before it, gap 8; the icon takes the label's colour.
 // `hover` names a segment under the pointer; `fill` stretches the row and shares it equally. A numeric
 // `height` of 40 matches the segmented row to the 40 buttons of a toolbar, in label; `var(--control)` to
 // the 32 controls of a desktop toolbar.
-function Segmented({ options, selected, itemWidth = 88, hover = null, fill = false, plate = false, disabled = false, height = 'var(--segment)', code = false, style }) {
-  const text = code ? T.codeS : typeof height === 'number' && height >= 40 ? T.label : T.labelS;
+function Segmented({ options, selected, itemWidth = 88, hover = null, fill = false, plate = false, disabled = false, height = 'var(--segment)', code = false, tabs = false, style }) {
+  const text = code ? T.codeS : tabs || (typeof height === 'number' && height >= 40) ? T.label : T.labelS;
   return (
     <div
-      role="radiogroup"
+      role={tabs ? 'tablist' : 'radiogroup'}
       data-ctl="segmented"
       style={{
         display: fill ? 'flex' : 'inline-flex',
@@ -40,15 +43,17 @@ function Segmented({ options, selected, itemWidth = 88, hover = null, fill = fal
         return (
           <div
             key={option.id}
-            role="radio"
-            aria-checked={on}
+            role={tabs ? 'tab' : 'radio'}
+            aria-checked={tabs ? undefined : on}
+            aria-selected={tabs ? on : undefined}
             aria-disabled={option.disabled || undefined}
             title={option.disabled ? 'Not in this build' : undefined}
             style={{
-              height,
+              height: tabs ? 'var(--tab)' : height,
               boxSizing: 'border-box',
               padding: '0 12px',
-              minWidth: itemWidth,
+              gap: 8,
+              minWidth: tabs ? 0 : itemWidth,
               flex: fill ? '1 1 0' : '0 0 auto',
               display: 'flex',
               alignItems: 'center',
@@ -58,6 +63,7 @@ function Segmented({ options, selected, itemWidth = 88, hover = null, fill = fal
               opacity: option.disabled ? 0.4 : 1,
             }}
           >
+            {tabs && option.icon && <Icon name={option.icon} size={16} color={on ? PICKED.text : 'var(--strong-muted)'} />}
             <span style={{ ...text, ...ONE_LINE }}>{option.label}</span>
           </div>
         );
@@ -98,7 +104,7 @@ function EngineRow({ selected = 'auto', state }) {
   return <SettingsGroupRow icon="build" label="Engine" value={engineName(selected)} trail="link" state={state} />;
 }
 
-// The desktop's Engine: the K14 segments stay in the row, 12 from the block's edge.
+// The desktop's Engine: the K14 segments are the row's control, 12 from the block's edge.
 function EngineDesktopRow({ selected = 'auto' }) {
   return <SettingsGroupRow density="desktop" icon="build" label="Engine" control={<EngineSegmented selected={selected} />} />;
 }
