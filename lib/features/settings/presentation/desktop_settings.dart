@@ -7,24 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
-import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
-import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
-import '../../../data/data_providers.dart';
-import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/announcement_switches.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'balancer_strategy_panel.dart';
 import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
+import 'setting_toggle_row.dart';
 import 'settings_controls.dart';
 import 'updates_panel.dart';
 
@@ -217,9 +212,7 @@ class _GeneralTab extends ConsumerWidget {
             ),
           ],
         ),
-        // The column's spacing would still count an empty section.
-        if (ref.watch(announcementSwitchesProvider).isNotEmpty)
-          const AnnouncementSwitches(),
+        ...announcementSwitchesSection(ref),
       ],
     );
   }
@@ -236,50 +229,28 @@ class _ConnectionTab extends ConsumerWidget {
     final labels = context.t.settings;
     final icons = tokens.icons;
 
-    GlitchSettingsRow toggle({
-      required IconData icon,
-      required String title,
-      required bool value,
-      required Future<Result<void, RepositoryFailure>> Function(
-        SettingsRepository,
-      )
-      write,
-      String? description,
-      Color? descriptionColor,
-    }) => GlitchSettingsRow(
-      icon: icon,
-      label: title,
-      description: description,
-      descriptionColor: descriptionColor,
-      control: GlitchRowToggle(value: value),
-      onTap: () async {
-        final report = repositoryFailureReporter(context);
-        report(await write(ref.read(settingsRepositoryProvider)));
-      },
-    );
-
     return GlitchSettingsGroup(
       children: [
-        toggle(
+        SettingToggleRow(
           icon: icons.shareHwid,
-          title: labels.hwid.title,
+          label: labels.hwid.title,
           description: labels.hwid.description,
           value: preferences.shareHwid,
           write:
               (repository) => repository.setShareHwid(!preferences.shareHwid),
         ),
-        toggle(
+        SettingToggleRow(
           icon: icons.disableIpv6,
-          title: labels.disableIpv6.title,
+          label: labels.disableIpv6.title,
           description: labels.disableIpv6.description,
           value: preferences.disableIpv6,
           write:
               (repository) =>
                   repository.setDisableIpv6(!preferences.disableIpv6),
         ),
-        toggle(
+        SettingToggleRow(
           icon: icons.disableUdp,
-          title: labels.disableUdp.title,
+          label: labels.disableUdp.title,
           description: labels.disableUdp.warning,
           descriptionColor: tokens.colors.danger,
           value: preferences.disableUdp,

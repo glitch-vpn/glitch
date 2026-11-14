@@ -8,25 +8,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/launcher_identity.dart';
 import '../../../core/l10n/balancer_text.dart';
-import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
-import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
 import '../../../data/data_providers.dart';
-import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
-import '../application/announcement_switches.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
+import 'setting_toggle_row.dart';
 import 'balancer_strategy_panel.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
@@ -131,28 +127,6 @@ class _Home extends ConsumerWidget {
     final locale = TranslationProvider.of(context).locale;
     final versions = ref.watch(coreVersionsProvider).value;
 
-    Widget toggle({
-      required IconData icon,
-      required String title,
-      required bool value,
-      required Future<Result<void, RepositoryFailure>> Function(
-        SettingsRepository,
-      )
-      write,
-      String? description,
-      Color? descriptionColor,
-    }) => GlitchSettingsRow(
-      icon: icon,
-      label: title,
-      description: description,
-      descriptionColor: descriptionColor,
-      control: GlitchRowToggle(value: value),
-      onTap: () async {
-        final report = repositoryFailureReporter(context);
-        report(await write(ref.read(settingsRepositoryProvider)));
-      },
-    );
-
     return _PageScroll(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,9 +183,7 @@ class _Home extends ConsumerWidget {
               ),
             ],
           ),
-          // The column's spacing would still count an empty section.
-          if (ref.watch(announcementSwitchesProvider).isNotEmpty)
-            const AnnouncementSwitches(),
+          ...announcementSwitchesSection(ref),
           GlitchSection(
             title: labels.connectionSection,
             children: [
@@ -220,18 +192,18 @@ class _Home extends ConsumerWidget {
                   const KillSwitchRow(),
                   // Advanced's settings keep their values in Standard (B-0368).
                   if (preferences.desktopAdvanced) ...[
-                    toggle(
+                    SettingToggleRow(
                       icon: icons.shareHwid,
-                      title: labels.hwid.title,
+                      label: labels.hwid.title,
                       description: labels.hwid.description,
                       value: preferences.shareHwid,
                       write:
                           (repository) =>
                               repository.setShareHwid(!preferences.shareHwid),
                     ),
-                    toggle(
+                    SettingToggleRow(
                       icon: icons.disableIpv6,
-                      title: labels.disableIpv6.title,
+                      label: labels.disableIpv6.title,
                       description: labels.disableIpv6.description,
                       value: preferences.disableIpv6,
                       write:
@@ -239,9 +211,9 @@ class _Home extends ConsumerWidget {
                             !preferences.disableIpv6,
                           ),
                     ),
-                    toggle(
+                    SettingToggleRow(
                       icon: icons.disableUdp,
-                      title: labels.disableUdp.title,
+                      label: labels.disableUdp.title,
                       description: labels.disableUdp.warning,
                       descriptionColor: tokens.colors.danger,
                       value: preferences.disableUdp,
@@ -318,10 +290,10 @@ class _Home extends ConsumerWidget {
                           ),
                     ),
                   ],
-                  toggle(
+                  SettingToggleRow(
                     // K15 draws this row with the glyph of Info (`mobiledata_arrows`).
                     icon: icons.info,
-                    title: labels.backgroundWifiOnly,
+                    label: labels.backgroundWifiOnly,
                     value: preferences.backgroundWifiOnly,
                     write:
                         (repository) => repository.setBackgroundWifiOnly(

@@ -232,6 +232,7 @@ areas:
       - lib/features/settings/presentation/routing_settings_body.dart
       - lib/features/settings/presentation/updates_panel.dart
       - lib/features/settings/presentation/announcement_switches_section.dart
+      - lib/features/settings/presentation/setting_toggle_row.dart
       - lib/features/settings/application/announcement_switches*
       - test/features/settings/announcement_switches_test.dart
       - test/golden/announcement_switches_golden_test.dart

@@ -26,16 +26,21 @@ Future<void> _toggle(
   );
 }
 
-/// K30's switches: the Notifications section, one F19 block with a row per
-/// provider with a subscription (48 on the phone, 40 on the desktop), a tap
-/// anywhere on a row toggles it. Without a subscription nothing is drawn.
-class AnnouncementSwitches extends ConsumerWidget {
-  const AnnouncementSwitches({super.key});
+/// K30's Notifications section as children of a column: none while no provider
+/// has a subscription, so the column's spacing counts nothing.
+List<Widget> announcementSwitchesSection(WidgetRef ref) =>
+    ref.watch(announcementSwitchesProvider).isEmpty
+        ? const []
+        : const [_AnnouncementSwitches()];
+
+/// One F19 block with a row per provider with a subscription (48 on the phone,
+/// 40 on the desktop); a tap anywhere on a row toggles it.
+class _AnnouncementSwitches extends ConsumerWidget {
+  const _AnnouncementSwitches();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final providers = ref.watch(announcementSwitchesProvider);
-    if (providers.isEmpty) return const SizedBox.shrink();
 
     return GlitchSection(
       title: context.t.settings.announcementsSection,
