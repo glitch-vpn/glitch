@@ -7,7 +7,18 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
-  - [B-0432](backlog/B-0432-desktop-rule-enter-adds-newline.md) `app-ui` On the desktop, Enter in a rule's value adds a newline and no rule
+  - [B-0434](backlog/B-0434-desktop-settings-grouped-like-the-phone.md) `app-ui` `design` The desktop's settings pages are laid out unlike each other and unlike the phone
+  - [B-0435](backlog/B-0435-header-logo-touches-edges.md) `app-ui` `design` The desktop header's logo touches its edges
+  - [B-0436](backlog/B-0436-servers-table-column-widths.md) `app-ui` `design` The advanced servers table's columns can be resized
+  - [B-0437](backlog/B-0437-server-options-focus-ring-cut.md) `app-ui` The focus ring on a server's options is cut by the row below
+  - [B-0438](backlog/B-0438-dns-geo-applies-to-in-panels.md) `app-ui` `design` A routing group's DNS, Geo files and Applies to open in a sheet or drawer
+  - [B-0439](backlog/B-0439-info-strip-server-name-cut.md) `app-ui` `design` The desktop Info strip cuts the server's name short
+  - [B-0440](backlog/B-0440-pointer-cursor-on-controls.md) `app-ui` Interactive elements do not show the pointer cursor on the desktop
+  - [B-0441](backlog/B-0441-provider-refresh-button.md) `app-ui` `design` `copy` A provider has a Refresh button that fetches its servers again
+  - [B-0442](backlog/B-0442-simple-drawer-buttons-jump.md) `app-ui` The simple shell's connect and server buttons jump when the servers drawer opens
+  - [B-0443](backlog/B-0443-announcement-switches-unclear.md) `copy` `app-ui` The notifications switches do not say what they switch
+  - [B-0444](backlog/B-0444-desktop-split-tunnel-app-icons.md) `platform` `app-ui` Split tunnelling's apps have no icons on the desktop
+  - [B-0432](backlog/B-0432-desktop-rule-enter-adds-newline.md) `app-ui` On the desktop, a rule is added and edited in a drawer
 
 ## Next
 

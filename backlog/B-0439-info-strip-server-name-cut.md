@@ -1,0 +1,26 @@
+# B-0439: The desktop Info strip cuts the server's name short
+
+Domain: app-ui, design
+Kind: defect
+Weight: gets in the way
+Found: 2026-11-14, the person's walk of the desktop app (M9, B-0401)
+Related: B-0401
+
+## What happens
+
+On the desktop's Info page the connection strip shows only a very short server name before cutting it.
+
+## What should happen
+
+A long server name shows in full or nearly so (the person: at least about 200 characters).
+
+## How to see it
+
+Windows, advanced shell, connected to a server with a long name: Info.
+
+## Evidence
+
+The person's report, 2026-11-14.
+
+## Notes
+

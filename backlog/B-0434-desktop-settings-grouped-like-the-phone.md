@@ -1,0 +1,26 @@
+# B-0434: The desktop's settings pages are laid out unlike each other and unlike the phone
+
+Domain: app-ui, design
+Kind: defect
+Weight: gets in the way
+Found: 2026-11-14, the person's walk of the desktop app (M9, B-0401)
+Related: B-0401
+
+## What happens
+
+On the desktop, General, Connection and About are separate pages under a top navigation that runs into the app's header, and their rows, surfaces, positions and alignments follow no one rule. Rows have no right padding, so the controls at their end touch the background's edge. Hovering a row flickers through an extra colour, Material's leftover overlay. In the simple shell the column is centred, and adding a routing rule there makes everything jump to the left edge without motion.
+
+## What should happen
+
+The phone's settings read well because their rows sit in grouped surfaces (GlitchSettingsGroup). The desktop pages follow the same grouping, aligned to the left in both desktop shells, the controls inset from the surface's right edge, one hover colour with no Material overlay, and a navigation between them that stands clear of the header.
+
+## How to see it
+
+Windows, both desktop shells: Settings, then General, Connection, About; hover a row in General; in the simple shell add a routing rule.
+
+## Evidence
+
+The person's report, 2026-11-14.
+
+## Notes
+
