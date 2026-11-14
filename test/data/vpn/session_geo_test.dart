@@ -7,9 +7,6 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/data/vpn/session_geo.dart';
 
 import '../../support/fixtures.dart';
@@ -39,56 +36,52 @@ const _built = Ok<GeoAssets, GeoPipelineFailure>(
 );
 
 void main() {
-  final providers = [
-    ProviderWithServers(
-      provider: manualProvider,
-      servers: [savedServer(1, 's1')],
-    ),
-  ];
   final geoRuleGroup = ruleGroupWithRules(
     geoipUrl: 'https://example.test/geoip.dat',
     rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct)],
   );
-
-  Future<String> directory(
-    _Pipeline pipeline, {
-    ServerSelection? selection = const SelectedServer(1),
-    bool withGeoRule = true,
-  }) => sessionGeoDirectory(
-    selection: selection,
-    providers: providers,
-    ruleGroups: [if (withGeoRule) geoRuleGroup],
-    depth: RoutingDepth.standard,
-    pipeline: () => pipeline,
+  final blockingGroup = ruleGroupWithRules(
+    geoipUrl: 'https://example.test/geoip.dat',
+    rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.reject)],
+  );
+  final plainGroup = ruleGroupWithRules(
+    rules: [routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.direct)],
   );
 
-  test(
-    'names the folder the pipeline built for the selection geo rules',
-    () async {
-      final pipeline = _Pipeline(_built);
-
-      expect(await directory(pipeline), '/geo/v1');
-      expect(pipeline.builds, 1);
-    },
-  );
-
-  test('is empty, and builds nothing, when no geo rule is in force', () async {
+  test('builds the files the geo rules in force name', () async {
     final pipeline = _Pipeline(_built);
 
-    expect(await directory(pipeline, withGeoRule: false), '');
+    final geo = await prepareSessionGeo(
+      pipeline: () => pipeline,
+      groupsInForce: [geoRuleGroup],
+    );
+
+    expect(geo.assets?.directory, '/geo/v1');
+    expect(geo.refusesConnect, isFalse);
+    expect(pipeline.builds, 1);
+  });
+
+  test('builds nothing when no geo rule is in force', () async {
+    final pipeline = _Pipeline(_built);
+
+    final geo = await prepareSessionGeo(
+      pipeline: () => pipeline,
+      groupsInForce: [plainGroup],
+    );
+
+    expect(geo.assets, isNull);
     expect(pipeline.builds, 0);
   });
 
-  test('is empty when nothing is selected', () async {
-    final pipeline = _Pipeline(_built);
-
-    expect(await directory(pipeline, selection: null), '');
-    expect(pipeline.builds, 0);
-  });
-
-  test('is empty when the files cannot be built', () async {
+  test('says the build failed when the files cannot be built', () async {
     final pipeline = _Pipeline(const Err(GeoAssetsUnwritable()));
 
-    expect(await directory(pipeline), '');
+    final geo = await prepareSessionGeo(
+      pipeline: () => pipeline,
+      groupsInForce: [blockingGroup],
+    );
+
+    expect(geo.assets, isNull);
+    expect(geo.refusesConnect, isTrue);
   });
 }

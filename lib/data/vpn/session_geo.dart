@@ -4,11 +4,7 @@
 
 import '../../core/result.dart';
 import '../geo/geo_pipeline.dart';
-import '../repositories/active_connection.dart';
-import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/rule_repository.dart' show RuleGroupWithRules;
-import '../repositories/server_selection.dart';
-import 'routing_plan.dart';
 import 'routing_rules_service.dart';
 
 /// What a session's geo build leaves for the connect: the folder, and the tags
@@ -84,32 +80,4 @@ Future<SessionGeo> prepareSessionGeo({
       buildFailed: true,
     ),
   };
-}
-
-/// The folder of geo files the session [selection] makes would read, or empty
-/// when it reads none, nothing is selected or the files cannot be built.
-Future<String> sessionGeoDirectory({
-  required ServerSelection? selection,
-  required List<ProviderWithServers> providers,
-  required List<RuleGroupWithRules> ruleGroups,
-  required RoutingDepth depth,
-  required GeoPipeline Function() pipeline,
-}) async {
-  if (selection == null) return '';
-  final pool = connectPoolFor(selection, providers);
-  if (pool == null) return '';
-  final geo = await prepareSessionGeo(
-    pipeline: pipeline,
-    groupsInForce: groupsInForce(
-      groups: ruleGroups,
-      scope:
-          selection.choosesEveryProvider
-              ? EveryProviderServers({
-                for (final provider in pool.providers) provider.id,
-              })
-              : ProviderServers(pool.providers.first.id),
-      depth: depth,
-    ),
-  );
-  return geo.assets?.directory ?? '';
 }
