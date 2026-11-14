@@ -911,6 +911,7 @@ class RuleRepository {
     final targetRows = <int, RuleTarget>{};
     final hopRows = <int, List<RuleTargetHop>>{};
     final listed = <int>{};
+    final hopsListed = <(int, int)>{};
     final scopes = <int, Set<int>>{};
 
     for (final row in rows) {
@@ -934,7 +935,8 @@ class RuleRepository {
       if (row.readTableOrNull(_db.ruleTargets) case final target?) {
         targetRows[rule.id] = target;
       }
-      if (row.readTableOrNull(_db.ruleTargetHops) case final hop?) {
+      if (row.readTableOrNull(_db.ruleTargetHops) case final hop?
+          when hopsListed.add((hop.ruleId, hop.position))) {
         hopRows.putIfAbsent(rule.id, () => []).add(hop);
       }
     }

@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
 
@@ -1625,6 +1626,55 @@ void main() {
       valueOf(await repository.deleteGroup(own));
 
       expect(await db.select(db.ruleGroupScopes).get(), isEmpty);
+    });
+
+    test('a chain keeps its hops once in a group of any set size', () async {
+      final one = await insertProvider('One');
+      final two = await insertProvider('Two');
+      final three = await insertProvider('Three');
+      Future<int> insertServer(int providerId, String name) => db
+          .into(db.servers)
+          .insert(
+            ServersCompanion.insert(
+              providerId: providerId,
+              rawLink: 'vless://u@$name.example:443#$name',
+              protocol: ServerProtocol.vless,
+              name: name,
+              host: '$name.example',
+              port: 443,
+              addedAt: DateTime(2026),
+            ),
+          );
+      final first = await insertServer(one, 'a');
+      final second = await insertServer(two, 'b');
+      valueOf(
+        await repository.addRule(
+          groupId: userGroup,
+          kind: RuleKind.domain,
+          value: 'chain.example',
+          outcome: RuleOutcome.route,
+          target: RouteTarget.chain([
+            RouteHop(serverId: first, label: 'a'),
+            RouteHop(serverId: second, label: 'b'),
+          ]),
+        ),
+      );
+
+      for (final set in [
+        <int>{},
+        {one},
+        {one, two},
+        {one, two, three},
+      ]) {
+        valueOf(await repository.setGroupAppliesToServerGroups(userGroup, set));
+        final target = (await entry(userGroup)).targets.values.single;
+        expect(
+          [for (final hop in target.hops) hop.serverId],
+          [first, second],
+          reason: 'a set of ${set.length}',
+        );
+        expect(target.isWellFormed, isTrue);
+      }
     });
 
     test('the stream carries a change of the set', () async {
