@@ -424,6 +424,7 @@
       },
       "appPicker": {
         "search": "Поиск",
+        "hideSystemApps": "Скрыть системные приложения",
         "installed": "Установленные",
         "running": "Запущенные",
         "useName": "Использовать $name",

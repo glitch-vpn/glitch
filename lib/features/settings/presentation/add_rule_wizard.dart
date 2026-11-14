@@ -31,6 +31,7 @@ import '../application/app_picker_controller.dart';
 import '../application/process_picker_controller.dart';
 import '../application/standard_routing.dart';
 import 'app_choice_row.dart';
+import 'app_search_line.dart';
 import 'process_picker_parts.dart';
 import 'routing_changes.dart';
 import 'standard_routing_rows.dart';
@@ -397,7 +398,7 @@ class _AppSliversState extends ConsumerState<_AppSlivers> {
         padding: EdgeInsets.only(bottom: tokens.metrics.spacingSm),
         child:
             processPicker == null
-                ? GlitchSearchField(
+                ? AppSearchLine(
                   placeholder: t.common.search,
                   onChanged: _search,
                 )

@@ -412,6 +412,7 @@
       },
       "appPicker": {
         "search": "Search",
+        "hideSystemApps": "Hide system apps",
         "installed": "Installed",
         "running": "Running",
         "useName": "Use $name",

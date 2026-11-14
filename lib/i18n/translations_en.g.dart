@@ -2330,6 +2330,9 @@ class Translations$settings$routing$appPicker$en {
 	/// en: 'Search'
 	String get search => 'Search';
 
+	/// en: 'Hide system apps'
+	String get hideSystemApps => 'Hide system apps';
+
 	/// en: 'Installed'
 	String get installed => 'Installed';
 
@@ -3240,6 +3243,7 @@ extension on Translations {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'Server',
 			'settings.routing.appPicker.search' => 'Search',
+			'settings.routing.appPicker.hideSystemApps' => 'Hide system apps',
 			'settings.routing.appPicker.installed' => 'Installed',
 			'settings.routing.appPicker.running' => 'Running',
 			'settings.routing.appPicker.useName' => ({required Object name}) => 'Use ${name}',
@@ -3459,9 +3463,9 @@ extension on Translations {
 			'accessibility.add' => 'Add configuration',
 			'accessibility.scanQr' => 'Scan QR code',
 			'accessibility.notifications' => 'Notifications',
-			'accessibility.back' => 'Back',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.back' => 'Back',
 			'accessibility.close' => 'Close',
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',

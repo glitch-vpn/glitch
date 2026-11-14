@@ -1443,6 +1443,7 @@ class _Translations$settings$routing$appPicker$ru extends Translations$settings$
 
 	// Translations
 	@override String get search => 'Поиск';
+	@override String get hideSystemApps => 'Скрыть системные приложения';
 	@override String get installed => 'Установленные';
 	@override String get running => 'Запущенные';
 	@override String useName({required Object name}) => 'Использовать ${name}';
@@ -2116,6 +2117,7 @@ extension on TranslationsRu {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'Сервер',
 			'settings.routing.appPicker.search' => 'Поиск',
+			'settings.routing.appPicker.hideSystemApps' => 'Скрыть системные приложения',
 			'settings.routing.appPicker.installed' => 'Установленные',
 			'settings.routing.appPicker.running' => 'Запущенные',
 			'settings.routing.appPicker.useName' => ({required Object name}) => 'Использовать ${name}',
@@ -2335,9 +2337,9 @@ extension on TranslationsRu {
 			'accessibility.add' => 'Добавить конфигурацию',
 			'accessibility.scanQr' => 'Сканировать QR-код',
 			'accessibility.notifications' => 'Уведомления',
-			'accessibility.back' => 'Назад',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.back' => 'Назад',
 			'accessibility.close' => 'Закрыть',
 			'accessibility.paste' => 'Вставить',
 			'accessibility.update' => 'Обновить',

@@ -11,7 +11,6 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/vpn/installed_apps_source.dart';
 import '../../../i18n/translations.g.dart';
@@ -19,6 +18,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../application/app_picker_controller.dart';
 import '../application/process_picker_controller.dart';
 import 'app_choice_row.dart';
+import 'app_search_line.dart';
 import 'process_picker_parts.dart';
 
 /// The routing app/process picker as panel content: a tap on an app calls
@@ -100,7 +100,7 @@ class _AppPickerBodyState extends ConsumerState<AppPickerBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (processPicker == null)
-          GlitchSearchField(
+          AppSearchLine(
             placeholder: labels.appPicker.search,
             onChanged: _search,
           )

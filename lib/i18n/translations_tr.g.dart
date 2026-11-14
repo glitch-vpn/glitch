@@ -1399,6 +1399,7 @@ class _Translations$settings$routing$appPicker$tr extends Translations$settings$
 
 	// Translations
 	@override String get search => 'Ara';
+	@override String get hideSystemApps => 'Sistem uygulamalarını gizle';
 	@override String get installed => 'Yüklü';
 	@override String get running => 'Çalışan';
 	@override String useName({required Object name}) => '${name} kullan';
@@ -2068,6 +2069,7 @@ extension on TranslationsTr {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'Sunucu',
 			'settings.routing.appPicker.search' => 'Ara',
+			'settings.routing.appPicker.hideSystemApps' => 'Sistem uygulamalarını gizle',
 			'settings.routing.appPicker.installed' => 'Yüklü',
 			'settings.routing.appPicker.running' => 'Çalışan',
 			'settings.routing.appPicker.useName' => ({required Object name}) => '${name} kullan',
@@ -2287,9 +2289,9 @@ extension on TranslationsTr {
 			'accessibility.add' => 'Yapılandırma ekle',
 			'accessibility.scanQr' => 'QR kodunu tara',
 			'accessibility.notifications' => 'Bildirimler',
-			'accessibility.back' => 'Geri',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.back' => 'Geri',
 			'accessibility.close' => 'Kapat',
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',

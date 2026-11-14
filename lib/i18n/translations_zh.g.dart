@@ -1399,6 +1399,7 @@ class _Translations$settings$routing$appPicker$zh extends Translations$settings$
 
 	// Translations
 	@override String get search => '搜索';
+	@override String get hideSystemApps => '隐藏系统应用';
 	@override String get installed => '已安装';
 	@override String get running => '正在运行';
 	@override String useName({required Object name}) => '使用 ${name}';
@@ -2068,6 +2069,7 @@ extension on TranslationsZh {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => '服务器',
 			'settings.routing.appPicker.search' => '搜索',
+			'settings.routing.appPicker.hideSystemApps' => '隐藏系统应用',
 			'settings.routing.appPicker.installed' => '已安装',
 			'settings.routing.appPicker.running' => '正在运行',
 			'settings.routing.appPicker.useName' => ({required Object name}) => '使用 ${name}',
@@ -2287,9 +2289,9 @@ extension on TranslationsZh {
 			'accessibility.add' => '添加配置',
 			'accessibility.scanQr' => '扫描二维码',
 			'accessibility.notifications' => '通知',
-			'accessibility.back' => '返回',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.back' => '返回',
 			'accessibility.close' => '关闭',
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',

@@ -408,6 +408,7 @@
       },
       "appPicker": {
         "search": "搜索",
+        "hideSystemApps": "隐藏系统应用",
         "installed": "已安装",
         "running": "正在运行",
         "useName": "使用 $name",

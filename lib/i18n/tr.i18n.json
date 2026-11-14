@@ -408,6 +408,7 @@
       },
       "appPicker": {
         "search": "Ara",
+        "hideSystemApps": "Sistem uygulamalarını gizle",
         "installed": "Yüklü",
         "running": "Çalışan",
         "useName": "$name kullan",

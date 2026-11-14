@@ -1410,6 +1410,7 @@ class _Translations$settings$routing$appPicker$es extends Translations$settings$
 
 	// Translations
 	@override String get search => 'Buscar';
+	@override String get hideSystemApps => 'Ocultar apps del sistema';
 	@override String get installed => 'Instaladas';
 	@override String get running => 'En ejecución';
 	@override String useName({required Object name}) => 'Usar ${name}';
@@ -2080,6 +2081,7 @@ extension on TranslationsEs {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'Servidor',
 			'settings.routing.appPicker.search' => 'Buscar',
+			'settings.routing.appPicker.hideSystemApps' => 'Ocultar apps del sistema',
 			'settings.routing.appPicker.installed' => 'Instaladas',
 			'settings.routing.appPicker.running' => 'En ejecución',
 			'settings.routing.appPicker.useName' => ({required Object name}) => 'Usar ${name}',
@@ -2299,9 +2301,9 @@ extension on TranslationsEs {
 			'accessibility.add' => 'Añadir configuración',
 			'accessibility.scanQr' => 'Escanear código QR',
 			'accessibility.notifications' => 'Notificaciones',
-			'accessibility.back' => 'Atrás',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.back' => 'Atrás',
 			'accessibility.close' => 'Cerrar',
 			'accessibility.paste' => 'Pegar',
 			'accessibility.update' => 'Actualizar',

@@ -141,6 +141,7 @@ areas:
       - lib/features/settings/presentation/app_picker_panel.dart
       - lib/features/settings/presentation/process_picker_parts.dart
       - lib/features/settings/presentation/app_choice_row.dart
+      - lib/features/settings/presentation/app_search_line.dart
       - lib/features/settings/presentation/server_pick_body.dart
       - lib/core/ui/route_target_line.dart
       - lib/features/settings/presentation/route_target_panel.dart
