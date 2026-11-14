@@ -10,7 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
   - [B-0409](backlog/B-0409-overline-style-follows-platform.md) `app-ui` The overline renders differently under the Windows platform theme
   - [B-0411](backlog/B-0411-phone-engine-choice.md) `app-ui` `design` The phone chooses its engine in Advanced
-  - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
   - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
 
 ## Next
@@ -75,6 +74,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
 - [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
 - [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
+- [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it
 - [B-0362](backlog/B-0362-geo-rule-without-tag-falls-through.md) `vpn` `data` A block or proxy rule whose geo file was skipped or lacks the tag falls to the catch-all
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
@@ -97,6 +97,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
 - [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
 - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
 - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name

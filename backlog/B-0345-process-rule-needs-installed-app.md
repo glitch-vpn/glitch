@@ -25,3 +25,11 @@ Windows, Settings → Routing (advanced), a group's table, type `process` → Se
 ## Notes
 
 Needs a design decision on the picker (frame) and copy.
+
+## Done
+
+The rebased 246f342d (running processes on Windows through `dart:ffi` — `EnumProcesses`,
+`QueryFullProcessImageNameW`, the file description from `version.dll` — on a short-lived isolate; 26–40 ms
+warm, about 5 s on a cold disk cache) and 82a444f5 (the three process pickers: Installed | Running, «Use
+<name>», «Browse…» through `file_selector`, a held name first; only the exe name stored; Android unchanged).
+Not walked on Windows: the file dialog, real icons, the cold start.
