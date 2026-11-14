@@ -32,3 +32,7 @@ The Xiaomi phone (`CLAUDE.local.md`): Settings, Routing, Split tunnelling, Choos
 
 The filter lives in the pinned plugin, so the fix is a plugin release and a pin bump. B-0444 (no app
 icons on Windows) reads `appIcons` from the same plugin and goes in the same release.
+
+The person, 2026-11-14: the picker has a «Hide system apps» checkbox by its search, on by default (the
+launchable list above) and off showing every package; and the app itself is never in the list, on the phone or
+on Windows.
