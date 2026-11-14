@@ -51,7 +51,7 @@ and run `apply.py`, never the card's file.
 - **K12** `design/cross-platform/kit-servers.jsx:1074` — Таблица серверов advanced — строки, группы, чип Automatic
 - **K13** `design/cross-platform/kit-settings-page.jsx:144` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:442` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
-- **K15** `design/cross-platform/kit-settings-connection.jsx:236` — Подключение — HWID, IPv6, UDP и TLS fingerprint на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, стратегии балансировщика и фоновые загрузки только по Wi-Fi
+- **K15** `design/cross-platform/kit-settings-connection.jsx:292` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Check address на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, стратегии балансировщика и фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1680` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст; исход — сервер, группа, цепочка, выбор Route to
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
@@ -253,7 +253,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/base.jsx`
 
 - `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 195 more (30 cards, 177 frames)
-- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 175 more (20 cards, 167 frames)
+- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 185 more (20 cards, 177 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 18 more (30 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 14 more (26 cards, 0 frames)
@@ -382,18 +382,21 @@ and run `apply.py`, never the card's file.
 - `FingerprintRow` :52 — The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet of the names, as Language does — the list is too long t… — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
 - `FingerprintChoices` :56 — used by K15, NM28
 - `FingerprintSheet` :64 — used by K15, NM28
-- `ConnectionRows` :71 — The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint (`fingerprint`: its value, the select's state, the e… — used by K15, NP2, NP19, NP15, NP16, NP17
-- `ConnectionRow` :85 — The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under the label — the description in muted-fg, or the danger… — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
-- `UpdatesRouteRow` :110 — The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the setting's sheet. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
-- `UpdatesDesktopRow` :117 — Desktop: a described row of the Connection tab — the label, «Subscriptions and geo files», and at the end the current route in body muted-fg and › 12; the wh… — used by K15, NP2, NP19, NP15, NP16, NP17
-- `UpdatesProxyField` :128 — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
-- `UpdatesServerButton` :138 — The desktop's button ends in «Change» (32), the phone's in ›. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
-- `UpdatesChoices` :144 — The container's body: on the phone the line saying what downloads, then the three routes as K16 choice rows, the chosen one carrying its proxy or its server. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
-- `UpdatesSheet` :163 — The setting's F6 sheet, without × on the phone. — used by K15, NM17, NM18, NM19, NM20
-- `UpdatesDrawer` :179 — The setting's F12 drawer on the desktop; `picker` as the sheet's. — used by NP15, NP16, NP17
-- `KillSwitchRow` :203 — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
-- `WifiOnlyRow` :208 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
-- `ConnectionGroup` :216 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `ProbeAddressField` :86 — value: '' for the default, else the address set; error: the address does not read. — used by K15, K21, NP2, NP19, NP15, NP16, NP17, NM1, NM27, NM34, NM35, NM2 and 14 more (2 cards, 24 frames)
+- `ProbeAddressDesktopRow` :103 — The desktop: a field row of the Connection tab (K13 FieldRow) — the label in the 240 column, the field across the rest of the 792. — used by K15, NP2, NP19, NP15, NP16, NP17
+- `ProbeAddressRow` :112 — The phone: a tall row of the CONNECTION group (F19), the field under its label. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `ConnectionRows` :124 — The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint (`fingerprint`: its value, the select's state, the e… — used by K15, NP2, NP19, NP15, NP16, NP17
+- `ConnectionRow` :139 — The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under the label — the description in muted-fg, or the danger… — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `UpdatesRouteRow` :164 — The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the setting's sheet. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `UpdatesDesktopRow` :171 — Desktop: a described row of the Connection tab — the label, «Subscriptions and geo files», and at the end the current route in body muted-fg and › 12; the wh… — used by K15, NP2, NP19, NP15, NP16, NP17
+- `UpdatesProxyField` :182 — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
+- `UpdatesServerButton` :192 — The desktop's button ends in «Change» (32), the phone's in ›. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
+- `UpdatesChoices` :198 — The container's body: on the phone the line saying what downloads, then the three routes as K16 choice rows, the chosen one carrying its proxy or its server. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
+- `UpdatesSheet` :217 — The setting's F6 sheet, without × on the phone. — used by K15, NM17, NM18, NM19, NM20
+- `UpdatesDrawer` :233 — The setting's F12 drawer on the desktop; `picker` as the sheet's. — used by NP15, NP16, NP17
+- `KillSwitchRow` :257 — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `WifiOnlyRow` :262 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
+- `ConnectionGroup` :271 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19 and 9 more (2 cards, 19 frames)
 
 ### `design/cross-platform/kit-settings-dns.jsx`
 
@@ -452,7 +455,7 @@ and run `apply.py`, never the card's file.
 - `SettingsTabStrip` :57 — The strip at the top of the body, 40 (--tab-strip): padding 4 24 (the page's side padding) round the 32 tabs, which hug their labels at the left, 4 apart, an… — used by K13, NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NP1, NP18 and 33 more (1 cards, 44 frames)
 - `SettingRow` :72 — The desktop setting row of General: the lead icon and the label take what is left, the control sits in a 360 column (a dropdown fills it, a segmented row or… — used by K13, K14, K30, NS1, NS8, NS9, NP1, NP18, NP24
 - `DescribedRow` :91 — The desktop row with an explanation (Connection, FakeIp, Domain Strategy): the label in a 240 column (`labelWidth` widens it for a longer label), the descrip… — used by K13, K15, NP2, NP19, NP15, NP16, NP17
-- `FieldRow` :106 — The desktop row whose control is a field or a list of them (the DNS servers, the records): the label in the 240 column, centred on the field's first 32 line,… — used by K16, K19, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11, NP12, NP13 and 5 more (2 cards, 15 frames)
+- `FieldRow` :106 — The desktop row whose control is a field or a list of them (the DNS servers, the records): the label in the 240 column, centred on the field's first 32 line,… — used by K15, K16, K19, NP2, NP19, NP15, NP16, NP17, NP3, NP6, NP8, NP4 and 11 more (3 cards, 20 frames)
 - `SettingCard` :119 — A stand-alone card: CARD's fill, padding 12, gap 8. — used by K22, IM1
 - `SectionOverline` :137 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K21, K26, K30, AS8, AS14, AS17, AS10 and 93 more (8 cards, 97 frames)
 
@@ -569,7 +572,7 @@ and run `apply.py`, never the card's file.
 - `SettingNotes` :19 — A setting's explanatory lines: the description in muted-fg, then a warning in accent-yellow or a danger note in danger, each its own line. — used by K13, K15, K22, NP2, NP19, NP15, NP16, NP17, IM1
 - `SettingsLeadIcon` :31 — An icon 16 centred in a 32 box: the lead of a setting row, a card header and a section card. — used by K13, K14, K22, K30, NS1, NS8, NS9, NP1, NP18, NP24, IM1
 - `SettingsChevron` :43 — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `RemovableField` :62 — A row whose value is a field (a check address, a DNS record): the field, and on its first line the F1 ghost icon-btn that removes the row, 8 from it, centred… — used by K16, K19, K21, K26, NP3, NP6, NP8, NP4, NP5, NP9, NP10, NP11 and 38 more (4 cards, 46 frames)
+- `RemovableField` :62 — A row whose value is a field (a check address, a DNS record): the field, and on its first line the F1 ghost icon-btn that removes the row, 8 from it, centred… — used by K15, K16, K19, K21, K26, NP2, NP19, NP15, NP16, NP17, NP3, NP6 and 58 more (5 cards, 65 frames)
 - `ListEditButton` :79 — The phone list's Edit mode, opened from its group's header: «Edit», and «Done» while the mode lasts — it switches a mode and goes nowhere, so it is the F1 se… — used by K19, K21, K26, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31 and 22 more (3 cards, 31 frames)
 - `stageFor` :105 — used by K14, K16, K17, K18, K19, K20, K30
 - `desktopStageFor` :112 — The same stage in the desktop scope of the tokens, for a specimen of a desktop tab. — used by K14, K16, K17, K19, K20, K30
@@ -735,26 +738,26 @@ and run `apply.py`, never the card's file.
 - `BtnSecondaryIcon` :125 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 20 more (1 cards, 31 frames)
 - `BtnDanger` :141 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 17 more (3 cards, 26 frames)
 - `IconBtn` :175 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19 and 185 more (20 cards, 177 frames)
-- `RenameActions` :271 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `RenameTouchActions` :289 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `Caret` :298 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `addressSpans` :321 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 142 more (17 cards, 137 frames)
-- `breakAtTokens` :327 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 142 more (17 cards, 137 frames)
-- `configFormat` :378 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `withinHighlightLimit` :387 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `flowSegments` :391 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `splitComment` :403 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `iniSegments` :410 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `yamlSegments` :419 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `lineSegments` :428 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `jsonFoldEnd` :440 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `yamlFoldEnd` :462 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `foldRanges` :480 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `highlightedLine` :486 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `ConfigLines` :504 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `useScrollThumb` :552 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `ConfigEditor` :583 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
-- `Field` :647 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 126 more (15 cards, 123 frames)
+- `RenameActions` :271 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `RenameTouchActions` :289 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `Caret` :298 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `addressSpans` :321 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 144 more (17 cards, 139 frames)
+- `breakAtTokens` :327 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 144 more (17 cards, 139 frames)
+- `configFormat` :378 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `withinHighlightLimit` :387 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `flowSegments` :391 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `splitComment` :403 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `iniSegments` :410 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `yamlSegments` :419 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `lineSegments` :428 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `jsonFoldEnd` :440 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `yamlFoldEnd` :462 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `foldRanges` :480 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `highlightedLine` :486 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `ConfigLines` :504 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `useScrollThumb` :552 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `ConfigEditor` :583 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
+- `Field` :647 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 138 more (15 cards, 135 frames)
 - `BtnLink` :735 — used by K16, K18, K19, K21, K26, K28, NS2, NS3, NS4, NS5, NS6, NP3 and 49 more (6 cards, 55 frames)
 - `Toggle` :762 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K15, K16, K21, K30, NS1, NS8, NS9, NS2, NS3, NS4, NS5 and 65 more (5 cards, 72 frames)
 - `Checkbox` :792 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, NS9, NS2, NS3, NS4, NS5, NS6 and 46 more (6 cards, 52 frames)
