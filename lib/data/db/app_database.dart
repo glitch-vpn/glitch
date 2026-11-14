@@ -24,10 +24,12 @@ import 'schema_versions.dart'
         Schema2,
         Schema20,
         Schema24,
+        Schema25,
         Schema29,
         Schema3,
         Schema30,
         Schema33,
+        Schema34,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -380,13 +382,8 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 25) {
         await _step('upgrade-to-25', () async {
-          if (!await _hasColumn('rule_groups', 'applies_to_all_servers')) {
-            await customStatement(
-              'ALTER TABLE rule_groups ADD COLUMN applies_to_all_servers '
-              'INTEGER NOT NULL DEFAULT 0 '
-              'CHECK (applies_to_all_servers IN (0, 1))',
-            );
-          }
+          final groupsAtV25 = Schema25(database: this).ruleGroups;
+          await _addColumnOnce(m, groupsAtV25, groupsAtV25.appliesToAllServers);
           await _addColumnOnce(m, ruleGroups, ruleGroups.position);
           await _addColumnOnce(m, appSettings, appSettings.standardDns);
 
@@ -492,7 +489,7 @@ class AppDatabase extends _$AppDatabase {
             groupsAtV33.appliesToAllServers,
           );
           await _addColumnOnce(m, ruleGroups, ruleGroups.scopedToServerGroups);
-          await m.createTable(ruleGroupScopes);
+          await m.createTable(Schema34(database: this).ruleGroupScopes);
         });
       }
     },
