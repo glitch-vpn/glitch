@@ -25,3 +25,8 @@ looks.
 ## Notes
 
 Pixels should not move; the goldens of the four tables show whether they did.
+
+## Done
+
+The rebased f8d108e5: `GlitchTableHeadLabel` draws the four heads; the servers table's head was not
+upper-cased at all and now reads as the overline the design asks for (six advanced-home goldens redrawn).

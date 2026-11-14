@@ -25,3 +25,9 @@ A provider with enough servers to overflow the table; Tab through the table from
 
 Either the list builds the rows Tab moves to (scrolling ahead of the focus) or the table is not lazy below
 a size the store makes real; measure before choosing.
+
+## Done
+
+The rebased 477470d3: forward Tab already reached every row; Shift+Tab from the first stop wrapped to the
+last built row. The table body is no longer lazy (as Settings is built): fine to a few hundred rows,
+measured in a debug test (1 000 rows: first build 3.1 s against 0.55 s lazy).
