@@ -198,18 +198,18 @@ const MOBILE_RULES_SELECTED = [{ ...MOBILE_RULES[0], checked: true }, MOBILE_RUL
 
 // The selected group's section on the phone: its header with ⋮ (`menu` opens it) — for a provider's group
 // the reset line and its profile's state (`profile`), for a group of the user's own with no server group
-// left the line that it applies nowhere — then one F19 block: Applies to, Split tunneling, Geo files and DNS
-// (opened, the choice of where it applies is a tall row of the block, and the DNS settings are its next
-// rows). `applies`, `geo`, `dns`: collapsed | expanded.
-function PhoneGroupSection({ group, menu = null, profile, applies = 'collapsed', geo = 'collapsed', dns = 'collapsed' }) {
+// left the line that it applies nowhere — then one F19 block: Applies to, Split tunneling, Geo files and DNS,
+// each with its value as the second line and › 12, and each opening a sheet (AppliesToSheet,
+// Split tunneling's sheet, GeoFilesSheet, DnsSheet).
+function PhoneGroupSection({ group, menu = null, profile }) {
   return (
     <section data-section={groupName(group)} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <RoutingGroupHeader group={group} menu={menu} profile={profile} />
       <SettingsGroup>
-        <AppliesToRow group={group} applies={applies} phone />
+        <AppliesToRow group={group} phone />
         <SplitTunnelingLink phone />
-        <GeoFilesRow kind={geo} phone />
-        {PhoneDnsRows({ group, kind: dns })}
+        <GeoFilesRow phone />
+        <DnsSectionRow group={group} phone />
       </SettingsGroup>
     </section>
   );
@@ -221,13 +221,13 @@ function PhoneGroupSection({ group, menu = null, profile, applies = 'collapsed',
 // «RULES» with «Table | Text» on the overline's line. Table: «Add rule» and the filter chips, or the
 // selection bar, then the rows; adding and editing go through RuleSheet. Text: the editor. A long press
 // selects.
-function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', applies, geo, dns, groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile }) {
+function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile }) {
   const picked = rules.filter((r) => r.checked).length;
   return (
     <Sections>
       <UngroupedSettings phone />
       <OrderedGroupsList groups={groups} selected={selected} phone />
-      <PhoneGroupSection group={groupById(selected)} menu={menu} profile={profile} applies={applies} geo={geo} dns={dns} />
+      <PhoneGroupSection group={groupById(selected)} menu={menu} profile={profile} />
       <Section title="Rules" trailing={<ViewToggle view={view} />}>
         {view === 'text' ? (
           <RulesTextEditor />
@@ -269,17 +269,17 @@ XP.specs.K21 = () => (
       <Specimen caption="экран Routing · Advanced — My rules: настройки вне групп, группы, шапка группы, Table: Add rule, фильтры, строки">
         {phoneStage(<PhoneRoutingAdvanced />)}
       </Specimen>
-      <Specimen caption="группа провайдера glitch-vpn-rules — строка о сбросе, Applies to заблокирован; DNS раскрыт — правится, записей нет; Text">
-        {phoneStage(<PhoneRoutingAdvanced selected="glitch-vpn-rules" dns="expanded" view="text" />)}
+      <Specimen caption="группа провайдера glitch-vpn-rules — строка о сбросе, Applies to заблокирован, DNS со значением; Text">
+        {phoneStage(<PhoneRoutingAdvanced selected="glitch-vpn-rules" view="text" />)}
       </Specimen>
-      <Specimen caption="своя группа Work — ⋮ открыт; Table · долгое нажатие — выбраны две строки: счётчик и Cancel, действия, чекбоксы; Geo files раскрыта">
-        {phoneStage(<PhoneRoutingAdvanced selected="work" menu={{}} rules={MOBILE_RULES_SELECTED} geo="expanded" />)}
+      <Specimen caption="своя группа Work — ⋮ открыт; Table · долгое нажатие — выбраны две строки: счётчик и Cancel, действия, чекбоксы">
+        {phoneStage(<PhoneRoutingAdvanced selected="work" menu={{}} rules={MOBILE_RULES_SELECTED} />)}
       </Specimen>
-      <Specimen caption="своя группа · Applies to раскрыт / набор пуст — «Applies to no servers»">
+      <Specimen caption="своя группа · строки со значениями / набор пуст — «Applies to no servers»">
         {phoneStage(
           <Sections>
-            <PhoneGroupSection group={groupById('work')} applies="expanded" />
-            <PhoneGroupSection group={EMPTIED_GROUP} applies="expanded" />
+            <PhoneGroupSection group={groupById('work')} />
+            <PhoneGroupSection group={EMPTIED_GROUP} />
           </Sections>,
         )}
       </Specimen>

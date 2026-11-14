@@ -13,22 +13,6 @@ const DOMAIN_STRATEGIES = [
 const DOMAIN_STRATEGY_NOTE = 'Xray-Core only';
 const DOMAIN_STRATEGY_WARNING = 'IpIfNonMatch and IpOnDemand can leak DNS';
 
-// dns-domain-strategy-setting on the desktop: a field row — the label in the 240 column, the strategies as
-// the K14 segmented row at 32, 4 under it the engine note and the leak warning. The phone's row
-// (PhoneDnsRows) takes the dropdown, Figma's mobile form. `locked`: the engine is not Xray — the control
-// is disabled and the note turns warning-fg.
-function DomainStrategyRow({ selected = 'asis', locked = false }) {
-  return (
-    <FieldRow label="Domain Strategy">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-        <Segmented options={DOMAIN_STRATEGIES} selected={selected} itemWidth={104} disabled={locked} height="var(--control)" code />
-        <span style={locked ? SET_WARNING : SET_DESCRIPTION}>{DOMAIN_STRATEGY_NOTE}</span>
-        <span style={SET_WARNING}>{DOMAIN_STRATEGY_WARNING}</span>
-      </div>
-    </FieldRow>
-  );
-}
-
 const DNS_FORMATS = 'IP[:port], https://, quic://, tls://, tcp://';
 const ENGINE_TAGS = ['DoT: Mihomo only'];
 
@@ -58,15 +42,6 @@ function DnsServerFields({ value, error }) {
       </div>
       <EngineTags />
     </>
-  );
-}
-
-// dns-server on the desktop: a field row — the label in the 240 column, its fields across the rest.
-function DnsServerRow({ kind = 'servers', value = '1.1.1.1', error }) {
-  return (
-    <FieldRow label={DNS_SERVER_LABEL[kind]}>
-      <DnsServerFields value={value} error={error} />
-    </FieldRow>
   );
 }
 
@@ -119,21 +94,13 @@ function DnsRecords({ records = SAMPLE_RECORDS, phone = false, editing = false }
   );
 }
 
-// dns-hosts on the desktop: a field row — the label in the 240 column, the records across the rest.
-function DnsHostsRow({ records = SAMPLE_RECORDS }) {
+// The records as a labelled setting of the panel: on the phone the label line carries the list's Edit
+// (ListEditButton), `editing` its Edit mode.
+function DnsRecordsField({ records = SAMPLE_RECORDS, phone = false, editing = false }) {
   return (
-    <FieldRow label={HOSTS_LABEL}>
-      <DnsRecords records={records} />
-    </FieldRow>
-  );
-}
-
-// The phone's records: a tall F19 row, its label line carrying the list's Edit (ListEditButton).
-function PhoneDnsHostsRow({ records = SAMPLE_RECORDS, editing = false, style }) {
-  return (
-    <SettingsGroupRow label={HOSTS_LABEL} control={<ListEditButton editing={editing} />} style={style}>
-      <DnsRecords records={records} phone editing={editing} />
-    </SettingsGroupRow>
+    <DnsPanelField label={HOSTS_LABEL} control={phone ? <ListEditButton editing={editing} /> : null}>
+      <DnsRecords records={records} phone={phone} editing={editing} />
+    </DnsPanelField>
   );
 }
 
@@ -146,55 +113,80 @@ const DNS_SECTION = { icon: 'dns', title: 'DNS' };
 // subscription next updates (K16, the line under the group's header); only the default group has records.
 const dnsOf = (group) => ({ dns: group.dns || {}, records: group.own === 'default' });
 
-// The group's DNS on the desktop: a row of the group's list beside Split tunneling and Geo files, which
-// expands in place like Geo files (K17) — opened, its content follows under it with no card, inset to the
-// label (44): the servers through and bypassing the VPN, Domain Strategy, and in the default group alone
-// Custom DNS records, as field rows. Which group's DNS a connection uses is read in the preview of a
-// server (K16, ServerPreview), not here.
-function DnsSectionRow({ group, kind = 'collapsed' }) {
-  const open = kind === 'expanded';
-  const { dns, records } = dnsOf(group);
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <DisclosureRow icon={DNS_SECTION.icon} title={DNS_SECTION.title} kind={kind} />
-      {open && (
-        <div style={{ padding: '8px 12px 8px 44px', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <DnsServerRow kind="servers" value={dns.servers} />
-          <DnsServerRow kind="direct" value={dns.direct} />
-          <DomainStrategyRow />
-          {records && <DnsHostsRow />}
-        </div>
-      )}
-    </div>
-  );
+// What the DNS row holds: the servers through the VPN as the group sets them, one line.
+const dnsValue = (group) => (dnsOf(group).dns.servers || '').split('\n').join(', ');
+
+// The group's DNS: a row of the group's list beside Split tunneling and Geo files, the servers in force as
+// its value before › 12 on the desktop and as its second line on the phone (`phone`, an F19 row). A group
+// that sets none has no value. The settings open in a panel (DnsBody), as Geo files do (K17). Which group's
+// DNS a connection uses is read in the preview of a server (K16, ServerPreview), not here.
+function DnsSectionRow({ group, phone = false }) {
+  const value = dnsValue(group) || undefined;
+  if (phone) return <SettingsGroupRow icon={DNS_SECTION.icon} label={DNS_SECTION.title} value={value} trail="link" />;
+  return <DisclosureRow icon={DNS_SECTION.icon} title={DNS_SECTION.title} kind="link" value={value} />;
 }
 
 const ROW_BODY = { display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 };
 
-// The group's DNS on the phone: rows of the block that holds Split tunneling and Geo files. The DNS row
-// expands in place (⌄, ⌃ opened); opened, the settings follow as the block's next rows — the two servers,
-// Domain Strategy as the dropdown, the default group's records.
-function PhoneDnsRows({ group, kind = 'collapsed', selected = 'asis', locked = false }) {
-  const open = kind === 'expanded';
-  const { dns, records } = dnsOf(group);
-  const head = <SettingsGroupRow key="dns" icon={DNS_SECTION.icon} label={DNS_SECTION.title} trail={open ? 'expanded' : 'collapsed'} />;
-  if (!open) return [head];
-  return [
-    head,
-    <SettingsGroupRow key="servers" label={DNS_SERVER_LABEL.servers}>
-      <div style={ROW_BODY}><DnsServerFields value={dns.servers} /></div>
-    </SettingsGroupRow>,
-    <SettingsGroupRow key="direct" label={DNS_SERVER_LABEL.direct}>
-      <div style={ROW_BODY}><DnsServerFields value={dns.direct} /></div>
-    </SettingsGroupRow>,
-    <SettingsGroupRow key="strategy" label="Domain Strategy" description={DOMAIN_STRATEGY_NOTE} tone={locked ? 'var(--warning-fg)' : undefined}>
-      <div style={ROW_BODY}>
-        <SettingsSelect value={DOMAIN_STRATEGIES.find((s) => s.id === selected).label} options={DOMAIN_STRATEGIES.map((s) => s.label)} state={locked ? 'disabled' : 'calm'} />
-        <span style={SET_WARNING}>{DOMAIN_STRATEGY_WARNING}</span>
+// One labelled setting of the panel: the label in row-title, 8 under it the control, across the body.
+function DnsPanelField({ label, control, children }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+      <div style={{ minHeight: control ? 'var(--control-compact)' : undefined, display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{label}</span>
+        {control}
       </div>
-    </SettingsGroupRow>,
-    records && <PhoneDnsHostsRow key="records" />,
-  ].filter(Boolean);
+      {children}
+    </div>
+  );
+}
+
+// The panel's body, 24 between the settings: the two servers (fields with their formats line and tags),
+// Domain Strategy — the K14 segmented row on the desktop, the dropdown on the phone (`phone`), the
+// engine note and the leak warning under it — and, in the default group alone, Custom DNS records.
+// `locked`: the engine is not Xray.
+function DnsBody({ group, phone = false, selected = 'asis', locked = false }) {
+  const { dns, records } = dnsOf(group);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+      <DnsPanelField label={DNS_SERVER_LABEL.servers}>
+        <div style={ROW_BODY}><DnsServerFields value={dns.servers} /></div>
+      </DnsPanelField>
+      <DnsPanelField label={DNS_SERVER_LABEL.direct}>
+        <div style={ROW_BODY}><DnsServerFields value={dns.direct} /></div>
+      </DnsPanelField>
+      <DnsPanelField label="Domain Strategy">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+          {phone ? (
+            <SettingsSelect value={DOMAIN_STRATEGIES.find((s) => s.id === selected).label} options={DOMAIN_STRATEGIES.map((s) => s.label)} state={locked ? 'disabled' : 'calm'} />
+          ) : (
+            <Segmented options={DOMAIN_STRATEGIES} selected={selected} itemWidth={104} disabled={locked} height="var(--control)" code />
+          )}
+          <span style={locked ? SET_WARNING : SET_DESCRIPTION}>{DOMAIN_STRATEGY_NOTE}</span>
+          <span style={SET_WARNING}>{DOMAIN_STRATEGY_WARNING}</span>
+        </div>
+      </DnsPanelField>
+      {records && <DnsRecordsField phone={phone} />}
+    </div>
+  );
+}
+
+// The F6 sheet without × on the phone and the F12 drawer on the desktop, titled with the row's label. A
+// field commits on losing focus, so the panel has no footer.
+function DnsSheet(props) {
+  return (
+    <Sheet title={DNS_SECTION.title} icon={DNS_SECTION.icon} close={false} maxHeight={PHONE_SHEET_MAX}>
+      <DnsBody {...props} phone />
+    </Sheet>
+  );
+}
+
+function DnsDrawer(props) {
+  return (
+    <RightDrawer title={DNS_SECTION.title}>
+      <DnsBody {...props} />
+    </RightDrawer>
+  );
 }
 
 // The well-known resolvers stand in the list beside Automatic and Provider, each a choice of its own with
@@ -246,45 +238,55 @@ XP.specs.K19 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Advanced · секция DNS группы, desktop 752 — My rules (группа по умолчанию): серверы, Domain Strategy, свои записи">
-        {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, <DnsSectionRow group={groupById('mine')} kind="expanded" />, 24)}
-      </Specimen>
-      <Specimen caption="группа провайдера — DNS правится, как её правила (сбрасывается при обновлении подписки); записей нет; свёрнутая строка">
+      <Specimen caption="Advanced · строка DNS группы, desktop 752 — My rules: серверы в силе значением; группа провайдера; группа без DNS">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-            <DnsSectionRow group={groupById('glitch-vpn-rules')} kind="expanded" />
+            <DnsSectionRow group={groupById('mine')} />
             <DnsSectionRow group={groupById('glitch-vpn-rules')} />
+            <DnsSectionRow group={groupById('work')} />
           </div>
         ), 24)}
       </Specimen>
+      <Specimen caption="телефон — строки DNS того же блока F19: значение второй строкой; без DNS строка без значения">
+        {stageFor(PHONE_COLUMN + 32, (
+          <SettingsGroup>
+            <DnsSectionRow group={groupById('mine')} phone />
+            <DnsSectionRow group={groupById('work')} phone />
+          </SettingsGroup>
+        ))}
+      </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — My rules, DNS раскрыт: строки того же блока F19; Domain Strategy выпадающим списком, заблокирована (движок не Xray)">
-        {stageFor(PHONE_COLUMN + 32, <SettingsGroup>{PhoneDnsRows({ group: groupById('mine'), kind: 'expanded', locked: true })}</SettingsGroup>)}
+      <Specimen caption="DNS · тело дровера 504 — My rules (группа по умолчанию): серверы, Domain Strategy, свои записи">
+        {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('mine')} />, 12)}
+      </Specimen>
+      <Specimen caption="группа провайдера — DNS правится, как её правила (сбрасывается при обновлении подписки); записей нет">
+        {desktopStageFor(SET_DRAWER_BODY + 24, <DnsBody group={groupById('glitch-vpn-rules')} />, 12)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон — My rules, тело шторки: Domain Strategy выпадающим списком, заблокирована (движок не Xray)">
+        {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('mine')} phone locked />)}
       </Specimen>
       <Specimen caption="телефон — группа провайдера: DNS правится, записей нет">
-        {stageFor(PHONE_COLUMN + 32, <SettingsGroup>{PhoneDnsRows({ group: groupById('glitch-vpn-rules'), kind: 'expanded' })}</SettingsGroup>)}
+        {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('glitch-vpn-rules')} phone />)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="телефон · ошибки — сервер не читается: сообщение вместо строки форматов; запись: адрес не читается">
         {stageFor(PHONE_COLUMN + 32, (
-          <SettingsGroup>
-            <SettingsGroupRow label={DNS_SERVER_LABEL.servers}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <DnsPanelField label={DNS_SERVER_LABEL.servers}>
               <div style={ROW_BODY}><DnsServerFields value={DNS_SERVER_ERROR.value} error={DNS_SERVER_ERROR.message} /></div>
-            </SettingsGroupRow>
-            <PhoneDnsHostsRow records={[...SAMPLE_RECORDS, RECORD_ERROR]} />
-          </SettingsGroup>
+            </DnsPanelField>
+            <DnsRecordsField records={[...SAMPLE_RECORDS, RECORD_ERROR]} phone />
+          </div>
         ))}
       </Specimen>
       <Specimen caption="телефон · записи в режиме правки — internal.work только что удалена, тост">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
           <UndoToast title={RECORD_REMOVED} width={MOBILE_TOAST_WIDTH} />
-          {stageFor(PHONE_COLUMN + 32, (
-            <SettingsGroup>
-              <PhoneDnsHostsRow records={[SAMPLE_RECORDS[0], RECORD_ERROR]} editing />
-            </SettingsGroup>
-          ))}
+          {stageFor(PHONE_COLUMN + 32, <DnsRecordsField records={[SAMPLE_RECORDS[0], RECORD_ERROR]} phone editing />)}
         </div>
       </Specimen>
     </div>
@@ -302,7 +304,7 @@ XP.specs.K19 = () => (
         {
           t: 'Advanced · DNS группы',
           items: [
-            'DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split tunneling и Geo files, раскрывается на месте, как Geo files (K17): под строкой без карточки, с отступом до подписи (44), строки с полем — подпись в колонке 240, поле на остаток: DNS through VPN, DNS bypassing VPN, Domain Strategy (сегменты K14 32, под ними «Xray-Core only» и предупреждение), и только в группе по умолчанию (My rules) — Custom DNS records. Переключателя «Use provider DNS settings» нет (B-0314).',
+            'DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split tunneling и Geo files: в конце значение — серверы «DNS through VPN» группы через запятую, одной строкой с многоточием, — и ›; у группы без DNS значения нет. Нажатие открывает панель «DNS» (иконка dns): дровер F12 на desktop, шторка F6 без × на телефоне; поля стоят одно под другим, подпись над полем (8), через 24: DNS through VPN, DNS bypassing VPN, Domain Strategy (на desktop сегменты K14 32, на телефоне выпадающий список; под ними «Xray-Core only» и предупреждение) и только в группе по умолчанию (My rules) — Custom DNS records. Футера нет: поле записывается, когда теряет фокус. Переключателя «Use provider DNS settings» нет (B-0314).',
             'Какой DNS используется: первая по порядку включённая группа, которая применяется к серверу и задаёт DNS. Это читается в просмотре «See what applies to a server» (K16): секция DNS — серверы, Domain Strategy и «From <группа>». В самой секции DNS группы строки «чей DNS» и затемнения нет.',
             'FakeIp — настройка вне групп: сверху колонки групп Routing вместе с Catch All (K16), не здесь.',
             'Custom DNS records — записи строками: поле F2 домена и icon-btn delete_forever на его первой строке (на телефоне — только в режиме правки), через 4 поле адресов (по одному на строку), кончается там же, где поле домена; у обоих полей строки сообщения. Записи через 8 с линией border между ними, внизу ссылка F1 с иконкой «Add record» (черновик). JSON — только через Export группы и импорт в новую группу. Ошибка записи — кольцо danger и сообщение в строке своего поля («Not an IP address» — черновик).',
@@ -311,7 +313,7 @@ XP.specs.K19 = () => (
         {
           t: 'Телефон и группа провайдера',
           items: [
-            'Телефон: DNS — строка того же блока F19, что Split tunneling и Geo files, с ⌄; раскрытая (⌃) — строки DNS идут следующими строками блока: два сервера и Custom DNS records высокими строками (подпись, под ней через 12 поле с форматами и тегами), Domain Strategy — подпись, «Xray-Core only», выпадающий список и предупреждение.',
+            'Телефон: DNS — строка того же блока F19, что Split tunneling и Geo files, значение второй строкой и ›; шторка F6 со всеми полями — два сервера, Domain Strategy (подпись, выпадающий список, «Xray-Core only», предупреждение) и Custom DNS records, у которых в строке подписи справа «Edit».',
             'Записи телефона: оба поля во всю колонку строки (334) со своими строками сообщения; в строке подписи справа «Edit» (черновик) — F1 secondary compact 32. В режиме правки у поля домена dense ghost icon-btn × (close) 24 с глифом 12 muted-fg в слоте 32, поля сужаются до 294, кнопка читается «Done». × убирает запись сразу: тост F8 success «Record removed» (черновик) с Undo, 5 с, 358 в ширину.',
             'Группа провайдера: её DNS правится, как и её правила, — те же поля со строками форматов и тегами; под шапкой группы строка «Changes are reset when the subscription updates» (K16) говорит, что обновление подписки вернёт значения провайдера. Записей у группы провайдера нет — они только в группе по умолчанию.',
             'Заблокированная Domain Strategy (движок не Xray): контрол 0.4, пометка «Xray-Core only» в warning-fg.',
@@ -324,15 +326,14 @@ XP.specs.K19 = () => (
 
 Object.assign(window, {
   DOMAIN_STRATEGIES,
-  DomainStrategyRow,
-  DnsServerRow,
-  DnsHostsRow,
   DnsStandard,
   EngineTags,
   DnsRecords,
   DnsRecordRow,
-  PhoneDnsHostsRow,
+  DnsRecordsField,
   DnsSectionRow,
-  PhoneDnsRows,
+  DnsBody,
+  DnsSheet,
+  DnsDrawer,
   SAMPLE_RECORDS,
 });

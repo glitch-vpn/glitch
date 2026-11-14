@@ -94,12 +94,12 @@ function GroupsTab({ groups, scrolled = null, children }) {
 const TABLE_RULES = [SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, INVALID_RULE, SAMPLE_RULES[3], SAMPLE_RULES[4]];
 
 // Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected`
-// chosen), the selected group's head and rows, and 24 under them its Rules section. `geo` and `dns` are
-// their rows' states, `menu` the group's ⋮, `profile` a provider's profile state.
-function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, geo, dns, selected = 'mine', menu = null, profile, scrolled = null }) {
+// chosen), the selected group's head and rows, and 24 under them its Rules section. `menu` is the group's
+// ⋮, `profile` a provider's profile state.
+function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, selected = 'mine', menu = null, profile, scrolled = null }) {
   return (
     <GroupsTab groups={<OrderedGroupsList selected={selected} />} scrolled={scrolled}>
-      <AdvancedGroupHead group={groupById(selected)} geo={geo} dns={dns} menu={menu} profile={profile} />
+      <AdvancedGroupHead group={groupById(selected)} menu={menu} profile={profile} />
       <div style={{ marginTop: 'var(--spacing-sm)' }}>
         <RulesCard view={view} rows={rows} selected={picked} />
       </div>
@@ -387,12 +387,22 @@ Object.assign(XP.screens, {
   ),
   NP3: () => (
     <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} dns="expanded" />
+      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} />
     </SettingsWindow>
   ),
   NP8: () => (
-    <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab rows={NP3_RULES} picked={3} geo="expanded" />
+    <SettingsWindow advanced tab="routing" drawer={<GeoFilesDrawer />}>
+      <AdvancedRoutingTab rows={NP3_RULES} picked={3} />
+    </SettingsWindow>
+  ),
+  NP33: () => (
+    <SettingsWindow advanced tab="routing" drawer={<AppliesToDrawer group={groupById('work')} />}>
+      <AdvancedRoutingTab selected="work" rows={WORK_RULES} />
+    </SettingsWindow>
+  ),
+  NP34: () => (
+    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('glitch-vpn-rules')} />}>
+      <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} />
     </SettingsWindow>
   ),
   NP4: () => (
@@ -416,8 +426,8 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NP6: () => (
-    <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab dns="expanded" />
+    <SettingsWindow advanced tab="routing" drawer={<DnsDrawer group={groupById('mine')} />}>
+      <AdvancedRoutingTab />
     </SettingsWindow>
   ),
   NP9: () => (
@@ -495,8 +505,11 @@ Object.assign(XP.screens, {
   NM6: () => <PhoneRouting scrolled={24} />,
   NM7: () => <PhoneAdvanced scrolled view="text" />,
   NM8: () => <PhoneAdvanced rules={MOBILE_RULES_SELECTED} />,
-  NM9: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} dns="expanded" />,
-  NM10: () => <PhoneAdvanced dns="expanded" />,
+  NM9: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} />,
+  NM10: () => <PhoneAdvanced sheet={<DnsSheet group={groupById('mine')} />} />,
+  NM41: () => <PhoneAdvanced selected="work" rules={WORK_RULES} sheet={<AppliesToSheet group={groupById('work')} />} />,
+  NM42: () => <PhoneAdvanced selected="glitch-vpn-rules" rules={PHONE_PROVIDER_RULES} sheet={<DnsSheet group={groupById('glitch-vpn-rules')} />} />,
+  NM43: () => <PhoneAdvanced sheet={<GeoFilesSheet />} />,
   NM11: () => <PhoneAdvanced selected="work" rules={WORK_RULES} menu={{}} />,
   NM12: () => <PhoneAdvanced selected="work" rules={WORK_RULES} dialog={<DeleteGroupDialog />} />,
   NM13: () => <PhoneAdvanced sheet={<NewGroup container="sheet" />} />,

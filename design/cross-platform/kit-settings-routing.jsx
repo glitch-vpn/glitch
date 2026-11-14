@@ -1124,38 +1124,36 @@ function AppliesToChoice({ group }) {
 
 // Every group says where it applies, as the first row of its head. A provider's group applies on its
 // provider's servers alone: they stand in a locked field. A group of the user's own carries the server
-// groups it applies to as the row's value, and ⌄ opens the choice in place (`applies`: collapsed |
-// expanded). Desktop: a DisclosureRow, the choice under it with its marks under the label (44), as Geo
-// files opens. Phone: a row of the group's F19 block — the locked field as its control, or the value as its
-// second line; opened, a tall row with the choice across the block.
-function AppliesToRow({ group, phone = false, applies = 'collapsed' }) {
-  const open = applies === 'expanded';
+// groups it applies to as the row's value and › 12; a tap opens its choice in a drawer (desktop) or a
+// sheet (phone), AppliesToDrawer and AppliesToSheet. Desktop: a DisclosureRow. Phone: a row of the group's
+// F19 block, the value as its second line.
+function AppliesToRow({ group, phone = false, state }) {
   if (group.provider) {
     const field = <LockedField value={providerServers(group.provider)} />;
     if (phone) return <SettingsGroupRow icon={APPLIES_TO.icon} label={APPLIES_TO.title} control={field} />;
     return <DisclosureRow icon={APPLIES_TO.icon} title={APPLIES_TO.title} kind={null} control={field} />;
   }
-  const value = open ? undefined : groupScope(group);
-  if (phone) {
-    return (
-      <SettingsGroupRow icon={APPLIES_TO.icon} label={APPLIES_TO.title} value={value} trail={applies}>
-        {open ? (
-          <div style={{ margin: '0 -12px', minWidth: 0 }}>
-            <AppliesToChoice group={group} />
-          </div>
-        ) : null}
-      </SettingsGroupRow>
-    );
-  }
+  const value = groupScope(group);
+  if (phone) return <SettingsGroupRow icon={APPLIES_TO.icon} label={APPLIES_TO.title} value={value} trail="link" state={state} />;
+  return <DisclosureRow icon={APPLIES_TO.icon} title={APPLIES_TO.title} kind="link" value={value} state={state} />;
+}
+
+// «Applies to» of a group of the user's own: the choice as the body of the F6 sheet without × on the phone
+// and of the F12 drawer on the desktop, titled with the row's label. A tap changes it at once and the panel
+// stays open, so a set of server groups is ticked in one visit; closing keeps what is set.
+function AppliesToSheet({ group }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <DisclosureRow icon={APPLIES_TO.icon} title={APPLIES_TO.title} kind={applies} value={value} />
-      {open && (
-        <div style={{ padding: '0 0 8px 32px', minWidth: 0 }}>
-          <AppliesToChoice group={group} />
-        </div>
-      )}
-    </div>
+    <Sheet title={APPLIES_TO.title} icon={APPLIES_TO.icon} close={false} maxHeight={PHONE_SHEET_MAX}>
+      <AppliesToChoice group={group} />
+    </Sheet>
+  );
+}
+
+function AppliesToDrawer({ group }) {
+  return (
+    <RightDrawer title={APPLIES_TO.title}>
+      <AppliesToChoice group={group} />
+    </RightDrawer>
   );
 }
 
@@ -1639,18 +1637,19 @@ function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0 }) {
 }
 
 // The selected group's head over its rules: its header with ⋮, then Applies to, Split tunneling, Geo files
-// and DNS as rows of one list with no gap between them. Applies to, Geo files and DNS open in place under
-// their rows, with no card (`applies`, `geo`, `dns`: collapsed | expanded).
+// and DNS as rows of one list with no gap between them. Each shows its value and opens a drawer, so the
+// page never grows under a row: Applies to (AppliesToDrawer), Split tunneling (SplitTunnelingDrawer), Geo
+// files (GeoFilesDrawer) and DNS (DnsDrawer).
 // `menu`: the ⋮ menu open, `profile` a provider's profile state (RoutingGroupHeader).
-function AdvancedGroupHead({ group = groupById('mine'), applies = 'collapsed', geo = 'collapsed', dns = 'collapsed', menu = null, profile }) {
+function AdvancedGroupHead({ group = groupById('mine'), menu = null, profile }) {
   return (
     <>
       <RoutingGroupHeader group={group} menu={menu} profile={profile} />
       <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        <AppliesToRow group={group} applies={applies} />
+        <AppliesToRow group={group} />
         <SplitTunnelingLink />
-        <GeoFilesRow kind={geo} />
-        <DnsSectionRow group={group} kind={dns} />
+        <GeoFilesRow />
+        <DnsSectionRow group={group} />
       </div>
     </>
   );
@@ -1781,15 +1780,16 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="своя группа · Applies to раскрыт — Selected servers, отмечены My own servers и Glitch VPN servers / My rules — All servers / провайдер группы удалён, набор пуст — в шапке «Applies to no servers», значение «No servers»">
+      <Specimen caption="своя группа · строка Applies to со значением — отмеченные группы серверов / All servers / провайдер группы удалён, набор пуст — в шапке «Applies to no servers», значение «No servers»">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <AdvancedGroupHead group={groupById('work')} applies="expanded" />
+              <RoutingGroupHeader group={groupById('work')} />
+              <AppliesToRow group={groupById('work')} state="hover" />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <RoutingGroupHeader group={groupById('mine')} />
-              <AppliesToRow group={groupById('mine')} applies="expanded" />
+              <AppliesToRow group={groupById('mine')} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <RoutingGroupHeader group={EMPTIED_GROUP} />
@@ -1797,6 +1797,14 @@ XP.specs.K16 = () => (
             </div>
           </div>
         ), 24)}
+      </Specimen>
+      <Specimen caption="Applies to · тело дровера 504 — Selected servers, отмечены My own servers и Glitch VPN servers / All servers">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <AppliesToChoice group={groupById('work')} />
+            <AppliesToChoice group={groupById('mine')} />
+          </div>
+        ), 12)}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -1953,8 +1961,8 @@ XP.specs.K16 = () => (
             'Колонка групп 256 между отступами 24, справа линия border. Сверху — настройки вне групп, строками колонки с padding 0 12 (контролы кончаются там же, где тоглеры групп): Catch All 40 с direct | proxy, Enable FakeIp — подпись, под ней описание (переносится, не режется), чекбокс. Через 12 разделитель border 1px, через 12 группы.',
             'Все группы одним упорядоченным списком: ручка, номер, имя, второй строкой — где группа применяется («All servers», «Glitch VPN servers», отмеченные группы серверов через запятую или «No servers»; счёта правил нет), тоглер. Под списком через 8 F1 secondary «New group» (+), через 8 строка body-s muted «The first group that applies wins». Через 24, внизу колонки — «See what applies to a server»: не настройка и не кнопка списка, поэтому свой вид — во всю ширину колонки, высота контрола, радиус 8, пунктир 1px strong-muted без заливки (hover surface), иконка visibility 16 и label-s по центру. Строки — черновики.',
             'Колонка содержимого с отступом 24 прокручивается целиком и в кадре показана с начала: шапка группы — имя в роли title и ⋮ (F18, меню у правого края): у своей группы пользователя Rename, Export, Delete (danger, открывает F13), у группы по умолчанию и у группы провайдера — только Export. У группы провайдера под шапкой через 4 строка body-s muted «Changes are reset when the subscription updates» (черновик): её правила и DNS правятся, обновление подписки их возвращает; свои DNS-записи — только в группе по умолчанию. Через 8 под ней — состояние профиля провайдера: профиль, пришедший по подписке http, не применён до нажатия — строка body-s warning-fg «Routing profile not applied» (тон предупреждения http, только текст, без кольца у колонки) и через 8 F1 secondary «Apply»; после Apply обе исчезают. Записи, которые профиль провайдера оставил за бортом, — одна строка body-s muted «3 entries left out»: одна, если ничего не ждёт, или через 8 под Apply. Строки — черновики. Импорта в группу нет: импорт — это New group из файла или по ссылке.',
-            'Под шапкой строки 40 без зазора: Applies to, Split tunneling ›, Geo files ⌄ и DNS ⌄ (иконка 16, row-title, глиф 12 muted-fg; hover surface2), затем секция Rules. Applies to, Geo files и DNS раскрываются под своей строкой без карточки (K17, K19).',
-            'Applies to (vpn_lock) — у каждой группы, только в Advanced. Группа провайдера: у края заблокированное поле — коробка поля F2 32, кольцо border (на ступень тише, чем у правимого поля), «Glitch VPN servers» body strong-muted и lock 12 muted-fg в конце; без глифа, hover и фокуса — не открывается. Своя группа пользователя: значение body muted-fg у края — «All servers» или отмеченные группы серверов через запятую, «No servers» у пустого набора — и ⌄; раскрыта (⌃) — под строкой, отметками под подписью (44), строки выбора K16 «All servers» и «Selected servers», под подписью выбранного «Selected servers» — группы серверов строками с чекбоксом F3: My own servers, затем каждый провайдер («Glitch VPN servers»). Отметить можно любой набор; пустой набор не значит «все серверы». Набор опустел — в шапке группы через 4 под именем строка body-s warning-fg «Applies to no servers». Строки — черновики.',
+            'Под шапкой строки 40 без зазора: Applies to, Split tunneling ›, Geo files › и DNS › (иконка 16, row-title, значение body muted-fg и глиф 12 muted-fg в конце; hover surface2), затем секция Rules. Строка ничего не раскрывает: значение стоит в ней одной строкой с многоточием, а настройки открываются в дровере F12 на desktop и в шторке F6 без × на телефоне, по одной панели за раз (B-0438; K17, K19). Что открывается из панели — шаг той же панели, не вторая.',
+            'Applies to (vpn_lock) — у каждой группы, только в Advanced. Группа провайдера: у края заблокированное поле — коробка поля F2 32, кольцо border (на ступень тише, чем у правимого поля), «Glitch VPN servers» body strong-muted и lock 12 muted-fg в конце; без глифа, hover и фокуса — не открывается. Своя группа пользователя: значение body muted-fg у края — «All servers» или отмеченные группы серверов через запятую, «No servers» у пустого набора — и ›; нажатие открывает панель «Applies to» (vpn_lock): строки выбора K16 «All servers» и «Selected servers», под подписью выбранного «Selected servers» — группы серверов строками с чекбоксом F3: My own servers, затем каждый провайдер («Glitch VPN servers»). Выбор применяется сразу и панель остаётся открытой, закрытие оставляет набор как есть. Отметить можно любой набор; пустой набор не значит «все серверы». Набор опустел — в шапке группы через 4 под именем строка body-s warning-fg «Applies to no servers». Строки — черновики.',
             'New group: дровер F12 на desktop, шторка F6 без × на телефоне, «New group»: «Name» и app-input, секция RULES — строки выбора Empty, Copy rules from another group, Import from file, Import from link. Copy rules from another group открывает под строкой селект K14 с группой, чьи правила копируются, — любой, и группы провайдера тоже: копия одноразовая, при Create; новая группа — своя, обновлений провайдера она не получает и куда применяется, выбирает её Applies to (по умолчанию All servers). По ссылке — под строкой app-input адреса. Внизу F1 secondary «Create» во всю ширину, неактивна без имени. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel и Delete. Все строки — черновики.',
             'Просмотр «What applies» (дровер F12 на desktop, шторка F6 на телефоне), только чтение: сверху сервер — select-server-btn, как на главной (заливка surface2 на surface; Change на desktop, › на телефоне), выбирается как на главной — провайдер, затем сервер, Auto across providers среди вариантов; по умолчанию — сервер с главной. Ниже секции через 24: GROUPS — группы в силе по порядку (номер, имя, где применяется); DNS — серверы и Domain Strategy в силе, на строке overline «From My rules»; BLOCK, DIRECT, ROUTE TO, PROXY — в порядке, в котором их применяет ядро (block > direct > маршруты на сервер, группу или цепочку > proxy), со счётом на строке overline, правило — чип типа в колонке 96, значение code-s (переносится), группа body-s muted в конце; в ROUTE TO через 4 под значением, по колонкам значения и группы, — arrow_forward 12 muted и цель, как её пишет таблица правил: сервер флагом и именем, группа vpn_lock 12 и «<Провайдер> Auto», цепочка серверами по одному в строке 16 с номерами; правило провайдера proxy:<имя> — сервер; правило, которое решает более ранняя группа, не показано; последней строкой «Everything else → Proxy» — исход Catch All в цвете выхода. Строки — черновики.',
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
@@ -2048,6 +2056,8 @@ Object.assign(window, {
   RoutingGroupHeader,
   ProviderProfileState,
   AppliesToRow,
+  AppliesToSheet,
+  AppliesToDrawer,
   EMPTIED_GROUP,
   DeleteGroupDialog,
   NewGroupForm,
