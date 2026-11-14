@@ -238,15 +238,13 @@ class _StrategyRow extends ConsumerWidget {
           Text(
             labels.engineNote,
             style: tokens.typography.bodyS.copyWith(
-              color: xrayOnly ? colors.accentYellow : colors.mutedFg,
+              color: xrayOnly ? colors.warningFg : colors.mutedFg,
             ),
           ),
           if (current != _Strategy.asIs)
             Text(
               labels.warning,
-              style: tokens.typography.bodyS.copyWith(
-                color: colors.accentYellow,
-              ),
+              style: tokens.typography.bodyS.copyWith(color: colors.warningFg),
             ),
         ],
       ),

@@ -263,8 +263,11 @@ class SubscriptionInfo extends StatelessWidget {
     final units = context.t.notification.units;
     final usageTone = usageToneOf(usage);
     final barColor = usageToneColor(colors, usageTone);
-    final figuresColor =
-        usageTone == UsageTone.calm ? calmFiguresColor ?? barColor : barColor;
+    final figuresColor = usageFiguresColor(
+      colors,
+      usageTone,
+      calm: calmFiguresColor,
+    );
     final bar = TrafficBar(fraction: usage.fraction, color: barColor);
 
     final traffic = [

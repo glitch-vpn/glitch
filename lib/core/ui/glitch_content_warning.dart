@@ -7,8 +7,9 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_tokens.dart';
 import 'glyph_slot.dart';
 
-/// F5's warning in the content: `accent-bg-yellow` with a ring and text in
-/// `accent-yellow`, a `warning` icon before a few words of `body-s`.
+/// F5's warning in the content: `accent-bg-yellow` with a ring and a
+/// `warning` icon in `accent-yellow`, before a few words of `body-s` in
+/// `warning-fg`.
 class GlitchContentWarning extends StatelessWidget {
   const GlitchContentWarning({required this.text, super.key});
 
@@ -37,7 +38,9 @@ class GlitchContentWarning extends StatelessWidget {
               Expanded(
                 child: Text(
                   text,
-                  style: tokens.typography.bodyS.copyWith(color: yellow),
+                  style: tokens.typography.bodyS.copyWith(
+                    color: tokens.colors.warningFg,
+                  ),
                 ),
               ),
             ],

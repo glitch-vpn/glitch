@@ -57,6 +57,24 @@ void main() {
         );
       });
 
+      test('${variant.name} keeps warning words readable where they sit', () {
+        final c = GlitchColors.of(variant);
+        final surfaces = {
+          'bg': c.bg,
+          'surface': c.surface,
+          'surface2': c.surface2,
+          'surface3': c.surface3,
+          'accentBgYellow': c.accentBgYellow,
+        };
+        for (final MapEntry(key: name, value: surface) in surfaces.entries) {
+          expect(
+            _contrast(c.warningFg, surface),
+            greaterThanOrEqualTo(4.5),
+            reason: 'warningFg on $name fails WCAG AA in ${variant.name}',
+          );
+        }
+      });
+
       test('${variant.name} separates its surface layers', () {
         final c = GlitchColors.of(variant);
         expect({c.bg, c.surface, c.surface2, c.surface3}, hasLength(4));

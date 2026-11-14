@@ -225,7 +225,7 @@ class _Components extends StatelessWidget {
                     limit: '20',
                     unit: context.t.notification.units.gigabytes,
                   ),
-                  factColor: tokens.colors.accentYellow,
+                  factColor: tokens.colors.warningFg,
                   pingMilliseconds: 87,
                   menuItems: galleryGroupMenu(context),
                   selected: true,

@@ -98,9 +98,9 @@ class ProtocolLine extends StatelessWidget {
 }
 
 /// K8's mark of a server that sends its login and every destination in the
-/// clear: `warning` 12 and, 4 after it, the word in `body-s`, both
-/// `accent-yellow`. It does not shrink. [compact] draws the glyph alone, with
-/// the word as its tooltip.
+/// clear: `warning` 12 in `accent-yellow` and, 4 after it, the word in
+/// `body-s` in `warning-fg`. It does not shrink. [compact] draws the glyph
+/// alone, with the word as its tooltip.
 class UnencryptedMark extends StatelessWidget {
   const UnencryptedMark({this.compact = false, super.key});
 
@@ -109,12 +109,11 @@ class UnencryptedMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final yellow = tokens.colors.accentYellow;
     final word = context.t.serverSelection.unencrypted;
     final glyph = GlyphSlot(
       icon: tokens.icons.warning,
       size: 12,
-      color: yellow,
+      color: tokens.colors.accentYellow,
     );
 
     if (compact) {
@@ -129,7 +128,9 @@ class UnencryptedMark extends StatelessWidget {
           word,
           maxLines: 1,
           softWrap: false,
-          style: tokens.typography.bodyS.copyWith(color: yellow),
+          style: tokens.typography.bodyS.copyWith(
+            color: tokens.colors.warningFg,
+          ),
         ),
       ],
     );

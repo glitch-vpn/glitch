@@ -25,6 +25,7 @@ class GlitchColors {
     required this.accentGreen,
     required this.accentPink,
     required this.accentYellow,
+    required this.warningFg,
     required this.accentBgBlue,
     required this.accentBgGreen,
     required this.accentBgPink,
@@ -58,6 +59,12 @@ class GlitchColors {
   final Color accentGreen;
   final Color accentPink;
   final Color accentYellow;
+
+  /// Warning words. [accentYellow] stays on a warning's ring, icon and bar;
+  /// its words take this shade, which holds 4.5:1 on every surface they sit on
+  /// in each theme.
+  final Color warningFg;
+
   final Color accentBgBlue;
   final Color accentBgGreen;
   final Color accentBgPink;
@@ -107,6 +114,7 @@ class GlitchColors {
     accentGreen: Color(0xFF54FB43),
     accentPink: Color(0xFFF941A4),
     accentYellow: Color(0xFFFFC43D),
+    warningFg: Color(0xFFFFC43D),
     accentBgBlue: Color(0xFF2C3035),
     accentBgGreen: Color(0xFF2E352C),
     accentBgPink: Color(0xFF352C34),
@@ -141,6 +149,7 @@ class GlitchColors {
     accentGreen: Color(0xFF36B366),
     accentPink: Color(0xFFC81E6F),
     accentYellow: Color(0xFFEDB935),
+    warningFg: Color(0xFF77580B),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),
@@ -175,6 +184,7 @@ class GlitchColors {
     accentGreen: Color(0xFF36B366),
     accentPink: Color(0xFFCF0360),
     accentYellow: Color(0xFFEDB935),
+    warningFg: Color(0xFF77580B),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),
@@ -209,6 +219,7 @@ class GlitchColors {
     accentGreen: Color(0xFF36B366),
     accentPink: Color(0xFFCF0360),
     accentYellow: Color(0xFFC98300),
+    warningFg: Color(0xFF825400),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),
@@ -250,6 +261,7 @@ class GlitchColors {
     accentGreen: Color.lerp(accentGreen, other.accentGreen, t)!,
     accentPink: Color.lerp(accentPink, other.accentPink, t)!,
     accentYellow: Color.lerp(accentYellow, other.accentYellow, t)!,
+    warningFg: Color.lerp(warningFg, other.warningFg, t)!,
     accentBgBlue: Color.lerp(accentBgBlue, other.accentBgBlue, t)!,
     accentBgGreen: Color.lerp(accentBgGreen, other.accentBgGreen, t)!,
     accentBgPink: Color.lerp(accentBgPink, other.accentBgPink, t)!,

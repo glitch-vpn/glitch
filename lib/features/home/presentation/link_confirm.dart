@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
@@ -52,7 +53,7 @@ class _SubscriptionConfirmState extends State<_SubscriptionConfirm> {
     final warning = subscription.warning;
 
     return ToneAddressGroup(
-      tone: warning != null ? context.tokens.colors.accentYellow : null,
+      tone: warning != null ? GlitchFieldTone.warning : GlitchFieldTone.none,
       message: warning?.localized(context.t),
       rows: [
         SubscriptionAddressRow(

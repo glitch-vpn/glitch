@@ -23,7 +23,24 @@ enum GlitchFieldType { appInput, search, rename, code, config }
 /// the message line. Only `warning` and `error` carry a hue, so a value that
 /// reads is `none` (F2). `search` has no tone at all, since finding nothing is
 /// the list's empty state.
-enum GlitchFieldTone { none, warning, error }
+enum GlitchFieldTone {
+  none,
+  warning,
+  error;
+
+  /// The ring a tone draws; `none` leaves the ring to its owner.
+  Color? ringColor(GlitchColors colors) => switch (this) {
+    none => null,
+    warning => colors.accentYellow,
+    error => colors.danger,
+  };
+
+  Color messageColor(GlitchColors colors) => switch (this) {
+    none => colors.divider,
+    warning => colors.warningFg,
+    error => colors.danger,
+  };
+}
 
 /// The app's one text field (F2): five types, the tones and a compact search.
 /// A config shows its value whole, wrapping onto further lines.
@@ -243,20 +260,7 @@ class _GlitchFieldState extends State<GlitchField> {
         _focused || (_hovered && widget.enabled)
             ? colors.fg
             : colors.strongMuted;
-    return switch (widget.tone) {
-      GlitchFieldTone.error => colors.danger,
-      GlitchFieldTone.warning => colors.accentYellow,
-      _ => interactive,
-    };
-  }
-
-  Color _messageColor(GlitchTokens tokens) {
-    final colors = tokens.colors;
-    return switch (widget.tone) {
-      GlitchFieldTone.error => colors.danger,
-      GlitchFieldTone.warning => colors.accentYellow,
-      _ => colors.divider,
-    };
+    return widget.tone.ringColor(colors) ?? interactive;
   }
 
   Color _fillColor(GlitchColors colors) {
@@ -475,7 +479,7 @@ class _GlitchFieldState extends State<GlitchField> {
                   child: Text(
                     widget.message ?? '',
                     style: tokens.typography.bodyS.copyWith(
-                      color: _messageColor(tokens),
+                      color: widget.tone.messageColor(tokens.colors),
                     ),
                   ),
                 ),

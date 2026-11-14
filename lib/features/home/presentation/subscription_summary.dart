@@ -62,10 +62,7 @@ class SubscriptionSummary extends StatelessWidget {
       spacing: tokens.metrics.spacingXs,
       children: [
         if (subscription.insecure)
-          Text(
-            labels.insecure,
-            style: body.copyWith(color: colors.accentYellow),
-          ),
+          Text(labels.insecure, style: body.copyWith(color: colors.warningFg)),
         if (line != null)
           Text(line, style: body.copyWith(color: colors.danger))
         else

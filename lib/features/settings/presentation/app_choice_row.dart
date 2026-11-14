@@ -121,7 +121,7 @@ class AppChoiceRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.bodyS.copyWith(
-                      color: colors.accentYellow,
+                      color: colors.warningFg,
                     ),
                   ),
               ],

@@ -15,6 +15,7 @@ import '../../../core/l10n/failure_text.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
@@ -155,16 +156,16 @@ class _SubscriptionMoveBodyState extends ConsumerState<SubscriptionMoveBody> {
     final proposal = widget.proposal;
 
     final (tone, message) = switch (proposal) {
-      MoveProposal(refused: true) => (tokens.colors.danger, labels.refused),
+      MoveProposal(refused: true) => (GlitchFieldTone.error, labels.refused),
       MoveProposal(arrivedOverHttp: true) => (
-        tokens.colors.accentYellow,
+        GlitchFieldTone.warning,
         labels.insecureOffer,
       ),
       MoveProposal(:final warning?) => (
-        tokens.colors.accentYellow,
+        GlitchFieldTone.warning,
         warning.localized(translations),
       ),
-      _ => (null, null),
+      _ => (GlitchFieldTone.none, null),
     };
 
     return Column(

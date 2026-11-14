@@ -394,7 +394,7 @@ class _StatusText extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: tokens.typography.bodyS.copyWith(
-        color: warning ? tokens.colors.accentYellow : tokens.colors.mutedFg,
+        color: warning ? tokens.colors.warningFg : tokens.colors.mutedFg,
       ),
     );
   }

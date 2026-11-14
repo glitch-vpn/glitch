@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -151,24 +152,27 @@ class _StoredAddressRowState extends ConsumerState<StoredAddressRow> {
 }
 
 /// An F19 block of address rows with a tone: the ring over it and the [message]
-/// under it, in the tone's colour, as F2 carries a field's tone. With no
+/// under it, in the tone's colours, as F2 carries a field's tone. With no
 /// [message] it is the block alone.
 class ToneAddressGroup extends StatelessWidget {
   const ToneAddressGroup({
     required this.rows,
-    this.tone,
+    this.tone = GlitchFieldTone.none,
     this.message,
     super.key,
   });
 
   final List<Widget> rows;
-  final Color? tone;
+  final GlitchFieldTone tone;
   final String? message;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final block = GlitchSettingsGroup(ring: tone, children: rows);
+    final block = GlitchSettingsGroup(
+      ring: tone.ringColor(tokens.colors),
+      children: rows,
+    );
     final text = message;
     if (text == null) return block;
 
@@ -181,7 +185,9 @@ class ToneAddressGroup extends StatelessWidget {
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tokens.typography.bodyS.copyWith(color: tone),
+          style: tokens.typography.bodyS.copyWith(
+            color: tone.messageColor(tokens.colors),
+          ),
         ),
       ],
     );
