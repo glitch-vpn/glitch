@@ -66,6 +66,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
 - [B-0390](backlog/B-0390-core-test-order-leak.md) `vpn` A core test fails when a routed xray config was built before it
 - [B-0392](backlog/B-0392-core-sniffing-test-flakes-xray-only.md) `vpn` A core sniffing test fails now and then in the xray-only build
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
