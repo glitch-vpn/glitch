@@ -501,11 +501,7 @@ class VpnService {
         preferences == null
             ? const <ParsedServer>[]
             : namedServerLinks(
-              groupsInForce(
-                groups: groups,
-                scope: scope,
-                depth: routingDepthOf(preferences),
-              ),
+              groupsInForce(groups: groups, scope: scope),
               providers,
             );
     final engine = sessionEngine(

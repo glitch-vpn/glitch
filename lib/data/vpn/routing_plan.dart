@@ -65,18 +65,17 @@ final class EveryProviderServers extends ServerScope {
 /// own reaches every server, or the server groups it was set to; a set left
 /// empty reaches none. Under [EveryProviderServers] a group is in force only if
 /// it covers every provider of the pool, so a group of one provider is in force
-/// there only when the pool holds that provider alone. Standard ignores the set
-/// of a user's group, which stays in force on every server.
+/// there only when the pool holds that provider alone. The set of a user's group
+/// is in force in Standard too, where it is not drawn.
 List<RuleGroupWithRules> groupsInForce({
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
-  required RoutingDepth depth,
 }) {
   bool applies(RuleGroupWithRules entry) {
     final providerId = entry.group.providerId;
     if (providerId != null) return scope.isCoveredBy({providerId});
     final chosen = entry.serverGroupIds;
-    if (chosen == null || depth == RoutingDepth.standard) return true;
+    if (chosen == null) return true;
     return scope.isCoveredBy(chosen);
   }
 
@@ -149,7 +148,7 @@ RoutingPlan planRouting({
   required AppPreferences preferences,
   required VpnEngine engine,
 }) {
-  final inForce = groupsInForce(groups: groups, scope: scope, depth: depth);
+  final inForce = groupsInForce(groups: groups, scope: scope);
   final defaultGroup =
       inForce.where((group) => group.group.isDefault).firstOrNull;
   return RoutingPlan(

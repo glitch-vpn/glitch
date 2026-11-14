@@ -401,8 +401,8 @@ are in force is decided once, by `groupsInForce` in `lib/data/vpn/routing_plan.d
   takes servers from, after the engine narrowed it) a group is in force only if it applies to every one of
   those providers: «All servers», or a set holding them all, or a provider's group when the pool holds that
   provider alone, since the balancer may land on any of them;
-- in Standard the set is ignored: a user's group stays in force on every server, and a provider's applies as
-  above.
+- in Standard the set is drawn nowhere and stays in force: a user's group applies to the servers it was set to,
+  an empty set applying nowhere, as in Advanced.
 
 Each group in force is a tier of its own, in order. The group read first wins for a block too: a
 provider's `direct` above a user's `block` on the same address beats it. Blocks are not lifted above

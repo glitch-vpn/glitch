@@ -42,7 +42,8 @@ choice for the user's own, «Copy rules from another group» in New group), then
 
 ## Decision
 
-The person, 2026-11-14: the field is Advanced's only; Standard keeps the user's rules on every server. A
+The person, 2026-11-14: the field is Advanced's only, and what it holds stays in force in Standard, where it is
+not drawn: a user's group applies to its set there too, an empty one included. A
 user's group whose chosen provider is deleted loses it from its set, and a group left with no server group
 applies nowhere and says so on its head — never widened to all servers. «Copy rules from another group» is
 a one-time copy: the new group is the user's and does not follow the provider's later updates.

@@ -112,13 +112,8 @@ void main() {
     final notAVpn = _provider(id: 3, providerId: _notAVpn, position: 2);
     final groups = [notAVpn, glitch, user];
 
-    List<int> forced(
-      ServerScope scope, {
-      RoutingDepth depth = RoutingDepth.advanced,
-      List<RuleGroupWithRules>? among,
-    }) => _ids(
-      groupsInForce(groups: among ?? groups, scope: scope, depth: depth),
-    );
+    List<int> forced(ServerScope scope, {List<RuleGroupWithRules>? among}) =>
+        _ids(groupsInForce(groups: among ?? groups, scope: scope));
 
     test('a provider\'s group acts on its own provider\'s servers only', () {
       expect(forced(const ProviderServers(_ownProvider)), [1]);
@@ -230,32 +225,27 @@ void main() {
       );
     });
 
-    test('Standard ignores the set and keeps the user\'s rules everywhere', () {
+    test('a user\'s set is in force in Standard as in Advanced', () {
       final nowhere = _user(id: 4, isDefault: false, serverGroupIds: {});
       final chosen = _user(id: 5, isDefault: false, serverGroupIds: {_glitch});
       final among = [user, nowhere, chosen, glitch, notAVpn];
 
-      expect(forced(poolOfBoth, depth: RoutingDepth.standard, among: among), [
-        1,
-        4,
-        5,
-      ]);
-      expect(
-        forced(
-          const ProviderServers(_ownProvider),
-          depth: RoutingDepth.standard,
-          among: among,
-        ),
-        [1, 4, 5],
-      );
-      expect(
-        forced(
-          const ProviderServers(_glitch),
-          depth: RoutingDepth.standard,
-          among: among,
-        ),
-        [1, 4, 5, 2],
-      );
+      for (final depth in RoutingDepth.values) {
+        List<int> planned(ServerScope scope) =>
+            _ids(_plan(among, scope: scope, depth: depth).groups);
+
+        expect(planned(poolOfBoth), [1], reason: '$depth, a pool of both');
+        expect(
+          planned(const ProviderServers(_ownProvider)),
+          [1],
+          reason: '$depth, the user\'s own servers',
+        );
+        expect(
+          planned(const ProviderServers(_glitch)),
+          [1, 5, 2],
+          reason: '$depth, Glitch VPN\'s servers',
+        );
+      }
     });
 
     test('a switched-off group is not in force', () {
@@ -265,7 +255,6 @@ void main() {
           groupsInForce(
             groups: [user, off],
             scope: const ProviderServers(_glitch),
-            depth: RoutingDepth.advanced,
           ),
         ),
         [1],
@@ -281,7 +270,6 @@ void main() {
               _user(id: 2, position: 0, isDefault: false),
             ],
             scope: const EveryProviderServers({_glitch}),
-            depth: RoutingDepth.advanced,
           ),
         ),
         [2, 1],

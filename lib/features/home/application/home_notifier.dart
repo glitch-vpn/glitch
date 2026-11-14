@@ -638,11 +638,7 @@ class HomeController extends _$HomeController {
     await active.started(pool.serverIds);
 
     final scope = serverScopeOf(selection, pool);
-    final inForce = groupsInForce(
-      groups: ruleGroups,
-      scope: scope,
-      depth: routingDepthOf(preferences),
-    );
+    final inForce = groupsInForce(groups: ruleGroups, scope: scope);
 
     final geo = await _prepareGeo(groupsInForce: inForce);
 

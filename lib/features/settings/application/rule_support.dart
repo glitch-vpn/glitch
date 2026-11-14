@@ -53,7 +53,6 @@ RuleSupportReport ruleSupport(Ref ref) {
           : groupsInForce(
             groups: every,
             scope: serverScopeOf(selection!, pool),
-            depth: routingDepthOf(preferences),
           );
   final poolServers = [
     for (final pooled in pool?.servers ?? const <PooledServer>[]) pooled.parsed,
