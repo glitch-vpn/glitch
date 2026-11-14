@@ -1401,6 +1401,8 @@ function useMoreBelow() {
 // What the panel takes around its body, so a body that must fit the cap can be held to it: padding 8,
 // the handle 4, gap 12, the header 32, gap 12, padding 16.
 const SHEET_CHROME = 8 + 4 + 12 + 32 + 12 + 16;
+// What a footer of one row of F1 buttons adds to it: the panel's gap 12 and the button's --control.
+const SHEET_FOOTER = 'calc(12px + var(--control))';
 
 function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = true, maxHeight = '80%', footer, children }) {
   const { scroller, content, moreBelow, measure } = useMoreBelow();
@@ -1821,6 +1823,7 @@ Object.assign(window, {
   CameraView,
   Sheet,
   SHEET_CHROME,
+  SHEET_FOOTER,
   RightDrawer,
   Dialog,
   Toast,

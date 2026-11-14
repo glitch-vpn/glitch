@@ -1,12 +1,15 @@
 // Cross-platform app — the «Сведения о подключении» flow's frames (IP* advanced, IM* mobile). Advanced is the
 // Info page: the connection strip (K22) under the window header, K13's tabs Logs and Routing Inspector, the
 // tab's toolbar and its table to the window's bottom; a selected row opens the details column (K25) inline at
-// the right, and the table narrows beside it. The phone's Info screen is the connection card and two link
-// cards; Logs and the Routing Inspector are pushed screens, and a record's details are the F6 sheet.
+// the right, and the table narrows beside it; Share opens K31 in the F12 drawer over the page. The phone's
+// Info screen is the connection card and two link cards; Logs and the Routing Inspector are pushed screens,
+// and a record's details and Share are F6 sheets.
 
 // ── Desktop: header 40, rail 56 with Info active, no status bar ──
 
-function InfoWindow({ tab = 'logs', toolbar, details, children }) {
+// drawer: an F12 drawer at DRAWER_BOX, its scrim over the strip, the tabs and the table; the rail stays
+// outside it.
+function InfoWindow({ tab = 'logs', toolbar, details, drawer, children }) {
   return (
     <div style={FILL}>
       <WinHeader />
@@ -21,6 +24,7 @@ function InfoWindow({ tab = 'logs', toolbar, details, children }) {
             {details}
           </div>
         </div>
+        {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
     </div>
   );
@@ -65,10 +69,10 @@ function InfoScreen({ title, toolbar, sheet, children }) {
   );
 }
 
-const PhoneLogs = ({ selected = null, sheet }) => (
+const PhoneLogs = ({ rows = SAMPLE_LOGS, selected = null, sheet }) => (
   <InfoScreen title="Logs" toolbar={<LogsToolbar phone />} sheet={sheet}>
     <PhoneRecordList>
-      {SAMPLE_LOGS.map((r, i) => (
+      {rows.map((r, i) => (
         <PhoneLogRow key={i} {...r} state={i === selected ? 'selected' : 'default'} />
       ))}
     </PhoneRecordList>
@@ -101,10 +105,22 @@ Object.assign(XP.screens, {
       <InspectorTable selected={ROUTED_ROW} />
     </InfoWindow>
   ),
+  IP4: () => (
+    <InfoWindow tab="logs" toolbar={<LogsToolbar />} drawer={<RecordShare textFor={logsShareText(SHARE_LOGS.windows)} />}>
+      <LogsTable rows={logsOnScreen(SHARE_LOGS.windows)} />
+    </InfoWindow>
+  ),
+  IP5: () => (
+    <InfoWindow tab="inspector" toolbar={<InspectorToolbar />} drawer={<RecordShare textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />}>
+      <InspectorTable rows={connectionsOnScreen(SHARE_CONNECTIONS.windows)} />
+    </InfoWindow>
+  ),
 
   IM1: () => <InfoMain />,
   IM2: () => <PhoneLogs />,
   IM3: () => <PhoneLogs selected={STATS_ROW} sheet={<LogDetails log={SAMPLE_LOGS[STATS_ROW]} container="sheet" />} />,
   IM4: () => <PhoneInspector />,
   IM5: () => <PhoneInspector selected={ROUTED_ROW} sheet={<ConnectionDetails connection={SAMPLE_CONNECTIONS[ROUTED_ROW]} engine="xray" container="sheet" />} />,
+  IM6: () => <PhoneLogs rows={logsOnScreen(SHARE_LOGS.android)} sheet={<RecordShare container="sheet" textFor={logsShareText(SHARE_LOGS.android)} />} />,
+  IM7: () => <PhoneLogs rows={logsOnScreen(SHARE_LOGS.android)} sheet={<RecordShare container="sheet" textFor={logsShareText(SHARE_LOGS.android)} hideApps />} />,
 });
