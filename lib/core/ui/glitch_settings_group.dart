@@ -117,6 +117,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.description,
     this.descriptionColor,
     this.value,
+    this.address = false,
     this.control,
     this.trail,
     this.onTap,
@@ -141,6 +142,10 @@ class GlitchSettingsRow extends StatelessWidget {
   /// A note's own colour, such as `danger`; `muted-fg` otherwise.
   final Color? descriptionColor;
   final String? value;
+
+  /// The [value] is an address: `code-s`, wrapping at its tokens' reach and
+  /// never cut.
+  final bool address;
   final Widget? control;
   final GlitchRowTrail? trail;
   final VoidCallback? onTap;
@@ -195,9 +200,10 @@ class GlitchSettingsRow extends StatelessWidget {
                 SizedBox(height: tokens.metrics.spacing2xs),
                 Text(
                   text,
-                  style: tokens.typography.bodyS.copyWith(
-                    color: colors.mutedFg,
-                  ),
+                  style: (address
+                          ? tokens.typography.codeS
+                          : tokens.typography.bodyS)
+                      .copyWith(color: colors.mutedFg),
                 ),
               ],
               if (description case final note?) ...[

@@ -720,22 +720,33 @@ class ScaleSlider extends ConsumerWidget {
 
 /// The glyph and value a row that opens a choice draws at its right.
 class ChoiceValue extends StatelessWidget {
-  const ChoiceValue({required this.value, required this.glyph, super.key});
+  const ChoiceValue({
+    required this.value,
+    required this.glyph,
+    this.address = false,
+    super.key,
+  });
 
   final String value;
   final IconData glyph;
 
+  /// The value is an address: `code-s`, wrapping and never cut.
+  final bool address;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final style = address ? tokens.typography.codeS : tokens.typography.body;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: tokens.metrics.spacingXs,
       children: [
-        Text(
-          value,
-          style: tokens.typography.body.copyWith(color: tokens.colors.mutedFg),
+        Flexible(
+          child: Text(
+            value,
+            style: style.copyWith(color: tokens.colors.mutedFg),
+          ),
         ),
         GlyphSlot(icon: glyph, size: 12, color: tokens.colors.mutedFg),
       ],

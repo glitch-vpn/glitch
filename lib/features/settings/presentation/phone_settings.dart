@@ -26,8 +26,8 @@ import '../../../i18n/translations.g.dart';
 import '../application/announcement_switches.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
-import 'check_address_field.dart';
 import 'kill_switch_row.dart';
+import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
@@ -289,9 +289,16 @@ class _Home extends ConsumerWidget {
                     GlitchSettingsRow(
                       icon: icons.measurePing,
                       label: labels.pingAddress.title,
-                      child: CheckAddressField(
-                        stored: preferences.probeAddress,
-                      ),
+                      value: preferences.effectiveProbeAddress,
+                      address: true,
+                      description: labels.pingAddress.description,
+                      trail: GlitchRowTrail.link,
+                      onTap:
+                          () => showPingAddressPanel(
+                            context,
+                            ref,
+                            stored: preferences.probeAddress,
+                          ),
                     ),
                   ],
                   toggle(

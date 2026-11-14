@@ -14,11 +14,10 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
-import 'check_address_field.dart';
 import 'desktop_setting_rows.dart';
+import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
-import 'settings_field_row.dart';
 import 'updates_panel.dart';
 
 enum _Tab { general, connection, routing, about }
@@ -224,13 +223,13 @@ class _GeneralTab extends ConsumerWidget {
   }
 }
 
-class _ConnectionTab extends StatelessWidget {
+class _ConnectionTab extends ConsumerWidget {
   const _ConnectionTab({required this.preferences});
 
   final AppPreferences preferences;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final labels = context.t.settings;
 
     return Column(
@@ -263,9 +262,20 @@ class _ConnectionTab extends StatelessWidget {
           description: labels.tlsFingerprint.description,
           control: TlsFingerprintSelect(preferences: preferences),
         ),
-        SettingsFieldRow(
+        DesktopDescribedRow(
           label: labels.pingAddress.title,
-          child: CheckAddressField(stored: preferences.probeAddress),
+          description: labels.pingAddress.description,
+          control: ChoiceValue(
+            value: preferences.effectiveProbeAddress,
+            glyph: context.tokens.icons.expand,
+            address: true,
+          ),
+          onTap:
+              () => showPingAddressPanel(
+                context,
+                ref,
+                stored: preferences.probeAddress,
+              ),
         ),
         DesktopDescribedRow(
           label: labels.updates.title,
