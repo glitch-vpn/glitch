@@ -64,7 +64,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
 }
 
 const ProviderDrawer = () => (
-  <RightDrawer title="Choose a provider">
+  <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
     <ProviderList selected="Glitch VPN" />
   </RightDrawer>
 );
@@ -72,7 +72,7 @@ const ProviderDrawer = () => (
 // SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry;
 // the Auto row's line under it lists them (opened here).
 const LeftOutDrawer = () => (
-  <RightDrawer title="Choose a provider">
+  <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
     <ProviderList selected="Auto" leftOut="open" />
   </RightDrawer>
 );
@@ -160,13 +160,13 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
 const PHONE_SHEET_MAX = 675;
 
 const ProviderSheet = () => (
-  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX}>
+  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
     <ProviderList selected="Glitch VPN" />
   </Sheet>
 );
 
 const LeftOutSheet = () => (
-  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX}>
+  <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
     <ProviderList selected="Auto" leftOut="open" />
   </Sheet>
 );

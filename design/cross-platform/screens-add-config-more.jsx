@@ -471,13 +471,13 @@ const MORE_PROVIDERS = [
 ];
 
 const ProviderMenuDrawer = () => (
-  <RightDrawer title="Choose a provider">
+  <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
     <ProviderList selected="Glitch VPN" menu="SecureNet VPN" />
   </RightDrawer>
 );
 
 const ProviderMenuSheet = () =>
-  sheetOn({ title: 'Choose a provider' }, <ProviderList providers={[...PROVIDERS, ...MORE_PROVIDERS]} selected="Glitch VPN" menu="SecureNet VPN" />);
+  sheetOn({ title: 'Choose a provider', actions: <ListHeadActions /> }, <ProviderList providers={[...PROVIDERS, ...MORE_PROVIDERS]} selected="Glitch VPN" menu="SecureNet VPN" />);
 
 // From the menu: in simple and on the phone the details replace the provider list, with ←; in advanced
 // the table's ⋮ opens them in a drawer of their own.

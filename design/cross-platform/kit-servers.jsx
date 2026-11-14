@@ -403,27 +403,26 @@ const PROVIDERS = [
 // phone, none in the desktop drawer, where the rows' own padding divides them.
 const SEARCH_GAP = 12;
 
-// The head of a list of every provider (K10): two F1 ghost icon-btns at the right, 16 apart so the
-// phone's 48 hit areas meet — reset refreshes every subscription, pulse pings every server. The one
-// that runs shows the loader in its place; the other stays. In the tooltip: «Update all», «Ping all».
-function ListHeadActions({ refreshing = false, pinging = false }) {
+// The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the
+// header row beside the title, before the close, 16 apart on the phone so the 48 hit areas meet and 8
+// on the desktop. reset refreshes every subscription, pulse pings every server; the one that runs shows
+// the loader in its place and the other stays. Tooltips: «Update all», «Ping all».
+function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_ACTION_GAP }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: SUMMARY_ACTION_GAP }}>
+    <div style={{ display: 'flex', gap }}>
       <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
       <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
     </div>
   );
 }
 
-// K10 — choose-provider: the head's two actions, 12, the search, 12, the Auto row and the providers.
-// `selected` is the provider of the current selection (or 'Auto'); `menu` opens one provider's ⋮,
-// `renaming` edits one. `auto` false leaves out Auto across all providers, which a routing rule's
-// target cannot be (K16). `actions` false leaves out the head's two: a list that picks a provider for
-// something other than Home has nothing to refresh or ping.
-function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, actions = auto, refreshing = false, pinging = false }) {
+// K10 — choose-provider: the search, 12, the Auto row and the providers. `selected` is the provider
+// of the current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto`
+// false leaves out Auto across all providers, which a routing rule's target cannot be (K16). The
+// container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
+function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
-      {actions && <ListHeadActions refreshing={refreshing} pinging={pinging} />}
       <Field type="search" placeholder="Search by name, protocol or country" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
         {!auto ? null : leftOut ? (
@@ -958,7 +957,8 @@ XP.specs.K10 = () => (
         {
           t: 'Состав',
           items: [
-            'Голова списка — два F1 ghost icon-btn справа через 16, чтобы зоны касания 48 встречались: reset обновляет все подписки, pulse замеряет пинг всех серверов; подсказки «Update all» и «Ping all». Тот, что работает, показывает лоадер на месте иконки; второй доступен. Под ними через 12 поиск F2 «Search by name, protocol or country», через 12 — строка Auto и провайдеры. Провайдеры всегда отсортированы по последнему использованию. В списке, где провайдер выбирается не для Home (Route to, Download updates), головы нет.',
+            'Поиск F2 «Search by name, protocol or country», через 12 — строка Auto и провайдеры. Провайдеры всегда отсортированы по последнему использованию.',
+            'В строке заголовка контейнера (шторки и дровера) после названия, перед ×, — два F1 ghost icon-btn (ListHeadActions, `actions` у Sheet и RightDrawer): reset обновляет все подписки, pulse замеряет пинг всех серверов; на телефоне через 16, чтобы зоны касания 48 встречались, на десктопе через 8; подсказки «Update all» и «Ping all». Тот, что работает, показывает лоадер на месте иконки; второй доступен. Название «Choose a provider» остаётся в одну строку. В списке, где провайдер выбирается не для Home (Route to, Download updates), этих кнопок нет.',
             'Телефон: список тянется вниз от верха — обновляются все подписки, как по reset головы; индикатор жеста — круговой, fg на surface2, пока идёт запрос. Итог — тост только о неудаче: «N subscriptions couldn’t be updated».',
             'Внутри drawer F12 (тело 504) на desktop, внутри шторки F6 (тело 358) на телефоне.',
           ],

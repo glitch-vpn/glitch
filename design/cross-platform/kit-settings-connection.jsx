@@ -255,7 +255,7 @@ function UpdatesSheet({ route = 'direct', server, picker = false }) {
   if (picker) {
     return (
       <Sheet title="Choose a provider" back close={false} maxHeight={PHONE_SHEET_MAX}>
-        <ProviderList selected="Glitch VPN" actions={false} />
+        <ProviderList selected="Glitch VPN" />
       </Sheet>
     );
   }
@@ -271,7 +271,7 @@ function UpdatesDrawer({ route = 'direct', server, picker = false }) {
   if (picker) {
     return (
       <RightDrawer title="Choose a provider" back>
-        <ProviderList selected="Glitch VPN" actions={false} />
+        <ProviderList selected="Glitch VPN" />
       </RightDrawer>
     );
   }

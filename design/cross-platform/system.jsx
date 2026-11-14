@@ -1400,13 +1400,14 @@ function useMoreBelow() {
 // back: a step into replaced content (a provider's servers) puts the ← icon-btn before the title, in
 // the icon's place, as the F12 drawer does.
 // footer: actions pinned under a scrolling body; a stepper keeps its own inside the body.
+// actions: the content's own F1 ghost icon-btns in the header row, between the title and the close.
 // What the panel takes around its body, so a body that must fit the cap can be held to it: padding 8,
 // the handle 4, gap 12, the header 32, gap 12, padding 16.
 const SHEET_CHROME = 8 + 4 + 12 + 32 + 12 + 16;
 // What a footer of one row of F1 buttons adds to it: the panel's gap 12 and the button's --control.
 const SHEET_FOOTER = 'calc(12px + var(--control))';
 
-function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = true, maxHeight = '80%', footer, children }) {
+function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = true, maxHeight = '80%', footer, actions, children }) {
   const { scroller, content, moreBelow, measure } = useMoreBelow();
   return (
     <div
@@ -1447,6 +1448,7 @@ function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = tru
             </div>
           )}
           <span style={TITLE_IN_ROW}>{title}</span>
+          {actions}
           {close && <IconBtn icon="close" />}
         </div>
         {/* The scroller clips to its box, so it is 4 larger each side (the focus ring's 2px and its offset 2) and inset by the same: a focused field's ring is not cut and nothing moves. */}
@@ -1500,7 +1502,7 @@ function DrawerBody({ children }) {
 // is 504 of body + 2 × 16 padding; its 1 px left border is an inset ring that takes no width: header 48 (← when `back`, the title in
 // up to two lines, ×, both ghost icon-btns), a body that fills the rest and scrolls, and an optional footer. It is the
 // desktop scope of the page's tokens; K30 constrains its width to the phone viewport.
-function RightDrawer({ title = 'Add configuration', back = false, footer, children }) {
+function RightDrawer({ title = 'Add configuration', back = false, footer, actions, children }) {
   return (
     <div data-platform="desktop" style={{ position: 'absolute', inset: 0, zIndex: 20, display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}>
       <div style={{ flex: '1 0 0', minWidth: 0, background: 'var(--overlay)' }} />
@@ -1522,6 +1524,7 @@ function RightDrawer({ title = 'Add configuration', back = false, footer, childr
         <div style={{ minHeight: 48, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
           {back && <IconBtn icon="arrow_back" />}
           <span style={TITLE_IN_ROW}>{title}</span>
+          {actions}
           <IconBtn icon="close" />
         </div>
         <DrawerBody>{children}</DrawerBody>
