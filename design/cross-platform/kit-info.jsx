@@ -401,31 +401,73 @@ const LEVEL_SAMPLES = [
 
 // ── K24: the Routing Inspector ──
 
+// Which outcome a connection had: block and a rejected connection are reject, direct is direct, and
+// whatever leaves through a server is proxy — the tags proxy and proxy-N, and a named server, group or chain
+// (a rule's «server» outcome, K16), which carries its `target`.
+function outcomeOf({ outbound, target }) {
+  if (target) return 'proxy';
+  if (outbound === 'direct') return 'direct';
+  if (outbound === 'block' || outbound === 'reject' || outbound === 'rejected') return 'reject';
+  return 'proxy';
+}
+
 // The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and
 // a rejected connection accent-pink. A connection that took a named server, group or chain is not coloured:
 // it carries its `target`, written by NamedOutbound.
-function outcomeColor(outbound) {
-  if (outbound === 'direct') return OUTBOUND.direct.accent;
-  if (outbound === 'block' || outbound === 'reject' || outbound === 'rejected') return OUTBOUND.reject.accent;
-  return OUTBOUND.proxy.accent;
+const outcomeColor = (outbound) => OUTBOUND[outcomeOf({ outbound })].accent;
+
+// The outcome filter's tabs: the outcome words as the engine writes them, lower case, and «all» in the same
+// case beside them, as K16's «server» stands beside reject, direct and proxy. «all» is a draft.
+const OUTCOME_FILTERS = [
+  { id: 'all', label: 'all' },
+  { id: 'direct', label: 'direct' },
+  { id: 'proxy', label: 'proxy' },
+  { id: 'reject', label: 'reject' },
+];
+
+const byOutcome = (rows, filter) => (filter === 'all' ? rows : rows.filter((row) => outcomeOf(row) === filter));
+
+// K14's segmented control, one colour, as the log level is: the selected tab is the picked green, the others
+// strong-muted, and the outcomes keep their colours on the records under it. It stands at the toolbar's
+// control height, 32 on both platforms, its four tabs one width — 72 holds the longest word; on the phone it
+// fills its line.
+function OutcomeFilter({ selected = 'all', hover = null, fill = false }) {
+  return <Segmented options={OUTCOME_FILTERS} selected={selected} hover={hover} itemWidth={72} fill={fill} height={TOOLBAR_CONTROL} style={{ alignSelf: 'center', flex: fill ? '1 1 0' : undefined }} />;
 }
 
-// The Routing Inspector's toolbar: no level — the level drives logs, not the inspector. On the phone only the
-// search, across the column; the stream actions are in the screen's header.
-function InspectorToolbar({ paused = false, query, phone = false }) {
+// The Routing Inspector's toolbar: no level — the level drives logs, not the inspector — and the outcome
+// filter in the level's place, before the search. The phone puts the filter on its own line over the search,
+// which has its line to itself; the stream actions are in the screen's header.
+function InspectorToolbar({ filter = 'all', filterHover = null, paused = false, query, phone = false }) {
   const search = <ToolbarSearch placeholder="Search hosts" value={query} />;
+  const outcomes = <OutcomeFilter selected={filter} hover={filterHover} fill={phone} />;
   if (phone) {
     return (
       <ToolbarStrip phone>
+        <ToolbarLine>{outcomes}</ToolbarLine>
         <ToolbarLine>{search}</ToolbarLine>
       </ToolbarStrip>
     );
   }
   return (
     <ToolbarStrip>
+      {outcomes}
       {search}
       <StreamActions paused={paused} />
     </ToolbarStrip>
+  );
+}
+
+const NO_CONNECTIONS = 'No connections'; // Draft.
+
+// A list with nothing to show — a filter no record falls under, a list just cleared, no connection yet: one
+// line in body muted-fg on the rows' text inset, no illustration, as an empty list reads elsewhere (K16
+// «No rules», K30 «No notifications»). The table's head stays over it.
+function NoConnections({ phone = false }) {
+  return (
+    <div style={{ height: phone ? 48 : 32, boxSizing: 'border-box', padding: phone ? '0 12px' : '0 16px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+      <span style={{ ...T.body, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{NO_CONNECTIONS}</span>
+    </div>
   );
 }
 
@@ -486,13 +528,23 @@ function InspectorRow({ time, network, host, source, inbound, outbound, target, 
   );
 }
 
-function InspectorTable({ rows = SAMPLE_CONNECTIONS, selected = null, hover = null, rule = true }) {
+// `filter`: the outcome tab; `selected` and `hover` count the rows it leaves.
+function InspectorTable({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null, rule = true }) {
+  const shown = byOutcome(rows, filter);
   return (
     <RecordTable head={<InspectorTableHead rule={rule} />}>
-      {rows.map((r, i) => (
-        <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />
-      ))}
+      {shown.length ? shown.map((r, i) => <InspectorRow key={i} {...r} showRule={rule} state={rowState(i, selected, hover)} />) : <NoConnections />}
     </RecordTable>
+  );
+}
+
+// The phone's list of connections under the outcome tab.
+function PhoneInspectorList({ rows = SAMPLE_CONNECTIONS, filter = 'all', selected = null, hover = null }) {
+  const shown = byOutcome(rows, filter);
+  return (
+    <PhoneRecordList>
+      {shown.length ? shown.map((r, i) => <PhoneInspectorRow key={i} {...r} state={rowState(i, selected, hover)} />) : <NoConnections phone />}
+    </PhoneRecordList>
   );
 }
 
@@ -916,23 +968,36 @@ XP.specs.K23 = () => (
   </Spec>
 );
 
+// A session in which nothing was rejected: the reject tab has no record to show.
+const NOTHING_REJECTED = SAMPLE_CONNECTIONS.filter((connection) => outcomeOf(connection) !== 'reject');
+const tableHeight = (rows) => 8 + 24 + 8 + 32 * rows + 8;
+
 XP.specs.K24 = () => (
   <Spec>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="тулбар Routing Inspector advanced — без уровня логов, поток на паузе">
+      <Specimen caption="тулбар Routing Inspector advanced — вкладки исходов на месте уровня логов, all (по умолчанию); поток на паузе">
         <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar paused /></Stage>
+      </Specimen>
+      <Specimen caption="тулбар — выбрана proxy (зелёный K14), reject под курсором, поиск заполнен">
+        <Stage platform="desktop" width={ADVANCED_BODY}><InspectorToolbar filter="proxy" filterHover="reject" query="telegram" /></Stage>
       </Specimen>
       <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <Specimen caption="таблица 780 · Mihomo — колонка Rule; hover, выбрана; выход — сервер, группа, цепочка: имя цели в fg со знаком">
-          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 10 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} hover={3} selected={0} />)}
+          {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} hover={3} selected={0} />)}
         </Specimen>
         <Specimen caption="таблица 780 · Xray-Core — правила нет, колонки Rule нет">
-          {tableStage(NARROW_TABLE, 8 + 24 + 8 + 32 * 10 + 8, <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} rule={false} />)}
+          {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 10)} rule={false} />)}
+        </Specimen>
+        <Specimen caption="вкладка proxy — proxy, proxy-2 и соединения на названный сервер, группу и цепочку: всё, что ушло через сервер">
+          {tableStage(NARROW_TABLE, tableHeight(10), <InspectorTable rows={SAMPLE_CONNECTIONS.slice(0, 16)} filter="proxy" />)}
+        </Specimen>
+        <Specimen caption="вкладка reject, ни одной записи — шапка стоит, под ней «No connections» (ЧЕРНОВИК)">
+          {tableStage(NARROW_TABLE, tableHeight(1), <InspectorTable rows={NOTHING_REJECTED} filter="reject" />)}
         </Specimen>
       </div>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — шапка с паузой, Clear и Share; поиск на своей строке, 358">
+      <Specimen caption="телефон — шапка с паузой, Clear и Share; вкладки над поиском, 358">
         <Stage width={INFO_PHONE_COLUMN + 32}>
           <ScreenHeader title="Routing Inspector" actions={<PhoneStreamActions />} />
           <InspectorToolbar phone />
@@ -947,15 +1012,34 @@ XP.specs.K24 = () => (
           </PhoneRecordList>,
         )}
       </Specimen>
+      <Specimen caption="телефон — reject без записей: «No connections»">
+        <Stage width={INFO_PHONE_COLUMN + 32}>
+          <ScreenHeader title="Routing Inspector" actions={<PhoneStreamActions />} />
+          <InspectorToolbar phone filter="reject" />
+          <div style={{ padding: '8px 16px' }}>
+            <PhoneInspectorList rows={NOTHING_REJECTED} filter="reject" />
+          </div>
+        </Stage>
+      </Specimen>
     </div>
     <SpecRules
-      columns={3}
+      columns={2}
       rules={[
         {
           t: 'Инспектор',
           items: [
             'Вкладка или экран Routing Inspector включает инспектор ядра (setConnectionInspector), уход с них выключает: оставить его работать в фоне нельзя, поэтому предупреждения о памяти нет.',
-            'Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. Поиск F2 compact «Search hosts», пауза, Clear, Share — Share открывает K31.',
+            'Тулбар — та же полоса 48, что у логов, без уровня: уровень управляет логами, а не инспектором. На месте уровня — вкладки исходов (ниже), затем поиск F2 compact «Search hosts», пауза, Clear, Share — Share открывает K31.',
+          ],
+        },
+        {
+          t: 'Вкладки исходов',
+          items: [
+            'Вкладки «all | direct | proxy | reject» оставляют в списке записи одного исхода; по умолчанию all. Это Segmented K14 высотой 32 — высота контролов тулбара — с вкладками одной ширины 72, в начале полосы, перед поиском; на телефоне — своя строка во всю колонку над поиском. Подписи перед ними нет: слова те же, что в колонке Outbound. Фильтр и поиск действуют вместе.',
+            'Слова исходов — как их пишет движок, в нижнем регистре; «all» в том же регистре, как «server» рядом с reject, direct и proxy в K16 (ЧЕРНОВИК). Вкладка reject — слово исхода K16, хотя Xray-Core пишет тег block.',
+            'Цвет — как у уровня логов K23: выбранная вкладка — зелёный K14 (accent-bg-green, слово accent-green), остальные strong-muted, своих цветов у вариантов нет. Это выбор того, что показать, а не выхода: окраска сегментов K16 говорит «направить трафик сюда», а у all цвета нет вовсе; цвет исхода остаётся у записей под вкладками.',
+            'Под какую вкладку попадает запись: block и отклонённое — reject; direct — direct; всё, что уходит через сервер, — proxy: теги proxy, proxy-2 и соединение, ушедшее на названный сервер, группу или цепочку (исход server, K16). Под proxy такая запись пишется как везде — именем цели в fg со знаком.',
+            'Пусто — ни одна запись не попала под вкладку, список очищен или соединений ещё нет: шапка таблицы стоит, под ней одна строка «No connections» body muted-fg на отступе текста строк (16; на телефоне 12, строка 48), без иллюстрации — как пустой список K16 «No rules» и K30 «No notifications» (ЧЕРНОВИК).',
           ],
         },
         {
@@ -969,7 +1053,7 @@ XP.specs.K24 = () => (
         {
           t: 'Телефон',
           items: [
-            'Экран Routing Inspector — свой, с шапкой ← (K21); пауза, Clear и Share — icon-btn 32 в шапке, как у Logs. Тулбар — одна строка: поиск F2 compact во всю колонку.',
+            'Экран Routing Inspector — свой, с шапкой ← (K21); пауза, Clear и Share — icon-btn 32 в шапке, как у Logs. Тулбар в две строки через 12, как у Logs: вкладки исходов во всю колонку, под ними поиск F2 compact на своей строке во всю колонку.',
             'Строка 48, padding 8 12, радиус 12, две строки code-s: host:port fg с многоточием, под ним время и сеть muted-fg и выход в своём цвете или имя цели со знаком, как в таблице, — слоты через 8; имя цели уступает место первым.',
           ],
         },
@@ -1127,8 +1211,13 @@ Object.assign(window, {
   InspectorRow,
   InspectorTable,
   PhoneInspectorRow,
+  PhoneInspectorList,
   SAMPLE_CONNECTIONS,
   outcomeColor,
+  outcomeOf,
+  OUTCOME_FILTERS,
+  OutcomeFilter,
+  NoConnections,
   RecordDetails,
   DetailField,
   LogDetails,

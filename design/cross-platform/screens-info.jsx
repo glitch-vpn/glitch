@@ -79,13 +79,9 @@ const PhoneLogs = ({ rows = SAMPLE_LOGS, selected = null, sheet }) => (
   </InfoScreen>
 );
 
-const PhoneInspector = ({ selected = null, sheet }) => (
-  <InfoScreen title="Routing Inspector" toolbar={<InspectorToolbar phone />} sheet={sheet}>
-    <PhoneRecordList>
-      {SAMPLE_CONNECTIONS.map((r, i) => (
-        <PhoneInspectorRow key={i} {...r} state={i === selected ? 'selected' : 'default'} />
-      ))}
-    </PhoneRecordList>
+const PhoneInspector = ({ filter = 'all', selected = null, sheet }) => (
+  <InfoScreen title="Routing Inspector" toolbar={<InspectorToolbar phone filter={filter} />} sheet={sheet}>
+    <PhoneInspectorList filter={filter} selected={selected} />
   </InfoScreen>
 );
 
@@ -105,6 +101,11 @@ Object.assign(XP.screens, {
       <InspectorTable selected={ROUTED_ROW} />
     </InfoWindow>
   ),
+  IP6: () => (
+    <InfoWindow tab="inspector" toolbar={<InspectorToolbar filter="proxy" />}>
+      <InspectorTable filter="proxy" />
+    </InfoWindow>
+  ),
   IP4: () => (
     <InfoWindow tab="logs" toolbar={<LogsToolbar />} drawer={<RecordShare textFor={logsShareText(SHARE_LOGS.windows)} />}>
       <LogsTable rows={logsOnScreen(SHARE_LOGS.windows)} />
@@ -121,6 +122,7 @@ Object.assign(XP.screens, {
   IM3: () => <PhoneLogs selected={STATS_ROW} sheet={<LogDetails log={SAMPLE_LOGS[STATS_ROW]} container="sheet" />} />,
   IM4: () => <PhoneInspector />,
   IM5: () => <PhoneInspector selected={ROUTED_ROW} sheet={<ConnectionDetails connection={SAMPLE_CONNECTIONS[ROUTED_ROW]} engine="xray" container="sheet" />} />,
+  IM8: () => <PhoneInspector filter="proxy" />,
   IM6: () => <PhoneLogs rows={logsOnScreen(SHARE_LOGS.android)} sheet={<RecordShare container="sheet" textFor={logsShareText(SHARE_LOGS.android)} />} />,
   IM7: () => <PhoneLogs rows={logsOnScreen(SHARE_LOGS.android)} sheet={<RecordShare container="sheet" textFor={logsShareText(SHARE_LOGS.android)} hideApps />} />,
 });
