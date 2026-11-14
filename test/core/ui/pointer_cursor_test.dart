@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +14,8 @@ import 'package:glitch_vpn/data/live_session.dart';
 
 import '../../support/pump_screen.dart';
 
+// A golden draws no cursor, so the cursor each control shows is read off the
+// mouse tracker.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -25,11 +26,7 @@ void main() {
 
   /// The cursor the platform shows with the mouse over [finder]'s centre.
   Future<MouseCursor> cursorOver(WidgetTester tester, Finder finder) async {
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: Offset.zero);
-    addTearDown(mouse.removePointer);
-    await mouse.moveTo(tester.getCenter(finder));
-    await tester.pumpAndSettle();
+    await hoverOver(tester, finder);
     return RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(
           mouseDevice,
         ) ??

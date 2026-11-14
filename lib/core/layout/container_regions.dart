@@ -67,10 +67,8 @@ class ContainerRegionsState extends State<ContainerRegions> {
   /// the simple desktop lays its body out in follows it.
   ValueListenable<double> get drawerProgress => _drawerProgress;
 
-  /// The drawer's route reports its progress here as it moves.
   void drawerMoved(double progress) => _drawerProgress.value = progress;
 
-  /// The drawer's route is gone, wherever its motion stopped.
   void drawerGone() => _afterFrame(() => _drawerProgress.value = 0);
 
   void opened(ContainerKind kind) => _countOpen(kind, 1);

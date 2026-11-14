@@ -100,6 +100,8 @@ void main() {
           child: _shell(log: []),
         ),
         mode: ShellMode.desktopSimple,
+        // The body's slide needs live tickers, which the shell's mascot never
+        // lets settle.
         tickersEnabled: true,
         settle: false,
       );

@@ -46,25 +46,23 @@ void main() {
         ],
       );
 
-  Finder nameText(String name) => find.text(name);
-
   testWidgets('a long name takes all the width the strip gains', (
     tester,
   ) async {
     await pump(tester, longName);
-    final narrow = tester.getSize(nameText(longName)).width;
+    final narrow = tester.getSize(find.text(longName)).width;
     final figures = tester.getRect(find.text('198.51.100.43')).size;
 
     await pump(tester, longName, width: 1324);
 
-    expect(tester.getSize(nameText(longName)).width - narrow, 200);
+    expect(tester.getSize(find.text(longName)).width - narrow, 200);
     expect(tester.getRect(find.text('198.51.100.43')).size, figures);
   });
 
   testWidgets('a name that does not fit ends in an ellipsis', (tester) async {
     await pump(tester, longName);
 
-    final text = tester.widget<Text>(nameText(longName));
+    final text = tester.widget<Text>(find.text(longName));
     expect(text.overflow, TextOverflow.ellipsis);
     expect(text.maxLines, 1);
   });
@@ -73,7 +71,7 @@ void main() {
     await pump(tester, longName);
 
     final tooltip = find.ancestor(
-      of: nameText(longName),
+      of: find.text(longName),
       matching: find.byType(Tooltip),
     );
     expect(tooltip, findsOneWidget);
@@ -85,7 +83,7 @@ void main() {
 
     expect(
       find.ancestor(
-        of: nameText(longName),
+        of: find.text(longName),
         matching: find.byType(SelectionArea),
       ),
       findsOneWidget,

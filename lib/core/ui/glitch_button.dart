@@ -12,6 +12,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_button_loader.dart';
 import 'glitch_button_look.dart';
 import 'glitch_hit_area.dart';
+import 'glitch_interaction.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
@@ -263,8 +264,6 @@ class _GlitchButtonState extends State<GlitchButton> {
     super.dispose();
   }
 
-  bool get _blocked => widget.onPressed == null || widget.loading;
-
   GlitchButtonState get _state {
     final forced = widget.forcedState;
     if (forced != null) return forced;
@@ -305,12 +304,9 @@ class _GlitchButtonState extends State<GlitchButton> {
         customBorder: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
+        // A loading button still has a tap handler, so it is blocked by hand.
         mouseCursor:
-            widget.onPressed == null
-                ? SystemMouseCursors.forbidden
-                : _blocked
-                ? SystemMouseCursors.basic
-                : SystemMouseCursors.click,
+            widget.loading ? SystemMouseCursors.basic : glitchClickCursor,
         // Each state has its own fill in the design, so Material's overlay would
         // tint an already-correct colour a second time.
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),

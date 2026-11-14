@@ -206,13 +206,10 @@ class _ServerSlot extends StatelessWidget {
     }
 
     final scale = tokens.metrics.scale;
-    final countryText =
-        node.countryCode == null
-            ? null
-            : countryName(
-              node.countryCode!,
-              translations.$meta.locale.flutterLocale,
-            );
+    final countryText = switch (node.countryCode) {
+      final code? => countryName(code, translations.$meta.locale.flutterLocale),
+      null => null,
+    };
     final nodeName = node.name ?? '';
 
     final gap = tokens.metrics.spacingXs;
