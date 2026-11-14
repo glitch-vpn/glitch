@@ -7,6 +7,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+  - [B-0432](backlog/B-0432-desktop-rule-enter-adds-newline.md) `app-ui` On the desktop, Enter in a rule's value adds a newline and no rule
 
 ## Next
 
