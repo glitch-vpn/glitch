@@ -31,3 +31,5 @@ The person's answer, 2026-11-14.
 
 xray carries a chain for vless, vmess, shadowsocks and trojan hops; mihomo carries more through
 dialer-proxy. An uncarried chain becomes a block with the notCarried mark.
+
+The person approved both strings, 2026-11-14.

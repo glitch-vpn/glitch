@@ -1,0 +1,33 @@
+# B-0453: The simple window could be narrower now that settings stand in one left column
+
+Domain: app-ui, design
+Kind: idea
+Weight: cosmetic
+Found: 2026-11-14, the person, after B-0434
+Related: B-0434, B-0442, B-0451
+
+## What happens
+
+The simple desktop window is 900 × 730 (`ShellMode.desktopSimple.frame`, the pages' simple frame). Since
+B-0434 the settings stand in a 640 column at the left, so settings need about 744 (56 rail + 24 + 640 +
+24) and leave about 150 empty on the right.
+
+## What should happen
+
+The simple window is as narrow as its screens allow without cutting anything: measure the narrowest width
+at which every simple screen holds — the home with and without the servers drawer (the drawer is 364 and
+narrows the home's body, so 744 would leave about 324 for the mascot and the server button), settings,
+the add-config flow, a subscription's details — and, if it is clearly under 900, change the frame on the
+pages and in `ShellMode.desktopSimple.frame`, redrawing the simple goldens.
+
+## How to see it
+
+Windows, simple shell: Settings, the empty band to the right of the column.
+
+## Evidence
+
+The person's remark, 2026-11-14.
+
+## Notes
+
+The window's size is the shell's frame (`desktop_window.dart` reads it); the golden harness pumps at it.
