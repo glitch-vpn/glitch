@@ -162,46 +162,48 @@ Future<void> pumpScreen(
   });
 
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        appVersionProvider.overrideWithValue(appVersion),
-        ...overrides,
-      ],
-      child: TranslationProvider(
-        child: ShellModeScope(
-          mode: mode,
-          child: ContainerRegions(
-            child: Consumer(
-              builder:
-                  (context, ref, _) => MaterialApp(
-                    navigatorObservers: [ref.watch(appRouteObserverProvider)],
-                    debugShowCheckedModeBanner: false,
-                    // A desktop shell runs on a desktop platform: a text field
-                    // there draws no touch selection handle under its caret.
-                    theme: glitchTheme(
-                      variant,
-                      scale: scale,
-                      density:
-                          mode.isDesktop
-                              ? GlitchDensity.desktop
-                              : GlitchDensity.touch,
-                    ).copyWith(
-                      platform:
-                          mode.isDesktop
-                              ? TargetPlatform.windows
-                              : TargetPlatform.android,
+    _BlurredShadows(
+      child: ProviderScope(
+        overrides: [
+          appVersionProvider.overrideWithValue(appVersion),
+          ...overrides,
+        ],
+        child: TranslationProvider(
+          child: ShellModeScope(
+            mode: mode,
+            child: ContainerRegions(
+              child: Consumer(
+                builder:
+                    (context, ref, _) => MaterialApp(
+                      navigatorObservers: [ref.watch(appRouteObserverProvider)],
+                      debugShowCheckedModeBanner: false,
+                      // A desktop shell runs on a desktop platform: a text field
+                      // there draws no touch selection handle under its caret.
+                      theme: glitchTheme(
+                        variant,
+                        scale: scale,
+                        density:
+                            mode.isDesktop
+                                ? GlitchDensity.desktop
+                                : GlitchDensity.touch,
+                      ).copyWith(
+                        platform:
+                            mode.isDesktop
+                                ? TargetPlatform.windows
+                                : TargetPlatform.android,
+                      ),
+                      locale: locale.flutterLocale,
+                      builder:
+                          (context, navigator) =>
+                              GlitchToastLayer(child: navigator!),
+                      // Widgets that run a ticker of their own — the glitch animator
+                      // above all — would leave `pumpAndSettle` waiting forever and would
+                      // capture a different frame on every run. Muting them is what a
+                      // route does when it goes offscreen, so nothing here has to know it
+                      // is a test.
+                      home: TickerMode(enabled: tickersEnabled, child: child),
                     ),
-                    locale: locale.flutterLocale,
-                    builder:
-                        (context, navigator) =>
-                            GlitchToastLayer(child: navigator!),
-                    // Widgets that run a ticker of their own — the glitch animator
-                    // above all — would leave `pumpAndSettle` waiting forever and would
-                    // capture a different frame on every run. Muting them is what a
-                    // route does when it goes offscreen, so nothing here has to know it
-                    // is a test.
-                    home: TickerMode(enabled: tickersEnabled, child: child),
-                  ),
+              ),
             ),
           ),
         ),
@@ -257,4 +259,35 @@ Future<void> precacheVisibleImages(
   } else {
     await tester.pump();
   }
+}
+
+/// Draws the subtree with real, blurred shadows. The binding turns them off
+/// for determinism, and an unblurred shadow is a hard slab the design never
+/// draws (F8's toast, the navigation pill). The binding checks the flag is
+/// back to its default after the test body, then unmounts the tree: the flag
+/// is restored on that unmount, which runs before the check.
+class _BlurredShadows extends StatefulWidget {
+  const _BlurredShadows({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BlurredShadows> createState() => _BlurredShadowsState();
+}
+
+class _BlurredShadowsState extends State<_BlurredShadows> {
+  @override
+  void initState() {
+    super.initState();
+    debugDisableShadows = false;
+  }
+
+  @override
+  void dispose() {
+    debugDisableShadows = true;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
