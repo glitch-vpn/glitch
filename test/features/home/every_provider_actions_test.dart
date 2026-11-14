@@ -235,11 +235,7 @@ void main() {
     testWidgets('a pull down refreshes every subscription', (tester) async {
       await openPicker(tester);
 
-      await tester.fling(
-        find.text('Remote'),
-        const Offset(0, 300),
-        1000,
-      );
+      await tester.fling(find.text('Remote'), const Offset(0, 300), 1000);
       await tester.pump(const Duration(milliseconds: 500));
       await pumpFrames(tester);
 
