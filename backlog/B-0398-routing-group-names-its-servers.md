@@ -36,8 +36,12 @@ Settings → Routing, a provider's group and a group of the user's own, in Stand
 
 ## Notes
 
-The design draws it first (the reach field in the group's editor, locked and editable; the server-group
-choice; «Copy rules from another group» in the create flow), then the copy. Open before building: whether
-Standard shows the field too or only Advanced; what a user's group pointed at a provider does when that
-provider is deleted (falls back to «All servers», or to none); and whether a copied group keeps following
-the provider's later updates (the person's words suggest a one-time copy).
+The design draws it first, on K16's Advanced «Applies to» (locked for a provider's group, the server-group
+choice for the user's own, «Copy rules from another group» in New group), then the copy.
+
+## Decision
+
+The person, 2026-11-14: the field is Advanced's only; Standard keeps the user's rules on every server. A
+user's group whose chosen provider is deleted loses it from its set, and a group left with no server group
+applies nowhere and says so on its head — never widened to all servers. «Copy rules from another group» is
+a one-time copy: the new group is the user's and does not follow the provider's later updates.

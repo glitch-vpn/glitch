@@ -1,7 +1,7 @@
 # B-0391: Every session's liveness probe, balancer check and ping dial www.gstatic.com
 
 Domain: vpn
-Kind: decision
+Kind: idea
 Weight: blocks a release
 Found: 2026-11-13, the M8 plan (libglitchcore `internal/core/liveness.go:16`, `internal/pinger/pinger.go:19`,
 `internal/xrayconfig/xrayconfig.go:45`, `internal/mihomoconfig/mihomoconfig.go:33`)
@@ -17,6 +17,9 @@ inside the tunnel one exit echo per session — and these probes are not on it; 
 
 ## What should happen
 
-Waiting on the person: either the rule and the published pages name the probe address (as every
-xray/mihomo client probes Google's generate_204), or the probe address is the user's to change like the
-diagnostics' check addresses (B-0142), with the default named in both places.
+The person, 2026-11-14: the probe address is the user's to change. One «Check address» setting in
+Advanced → Connection (K15; the design draws the row first) holds it, by default
+`https://www.google.com/generate_204` — the diagnostics list's first default — and the core's liveness
+probe, a balancer's health check and every ping use it. CLAUDE.md's hard rule and `docs/map/vpn.md` name
+the setting and its default. The core and the plugin take the address where they now hard-code gstatic
+(`internal/liveness/liveness.go`, `internal/pinger/pinger.go`, `xrayconfig.go`, `mihomoconfig.go`).
