@@ -54,7 +54,7 @@ and run `apply.py`, never the card's file.
 - **K15** `design/cross-platform/kit-settings-connection.jsx:330` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1663` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, Add rule, дровер Add rule и Edit rule, текст; исход — сервер, группа, цепочка, выбор Route to
 - **K17** `design/cross-platform/kit-settings-geo.jsx:113` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; строка Geo files со значением и тело её панели
-- **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:189` — Раздельное туннелирование — тип правила, строка приложения, на Windows запущенные процессы, набранное имя и файл, дровер и шторка
+- **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:191` — Раздельное туннелирование — тип правила, строка приложения, на Windows запущенные процессы, набранное имя и файл, дровер и шторка
 - **K19** `design/cross-platform/kit-settings-dns.jsx:230` — DNS — строка группы маршрутизации со значением и её панель: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
 - **K20** `design/cross-platform/kit-settings-about.jsx:77` — О приложении — версии, копирование и вход в диагностику Support
 - **K21** `design/cross-platform/kit-settings-phone.jsx:249` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
@@ -643,9 +643,9 @@ and run `apply.py`, never the card's file.
 - `AppRow` :24 — routing-select-app's row, a list row: 56 on the phone and 48 on the desktop (LIST_ROW_TALL), padding 0 12, radius 8, no fill or ring at rest — hover surface2… — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
 - `TypedProcessRow` :69 — The search's offer of what was typed as a process (Windows), the last row of the list: a list row of one line (LIST_ROW), padding 0 12, radius 8, no fill at… — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
 - `ProcessSearchLine` :101 — The search's line on Windows: the F2 search across the rest, at least 200, and the K14 segmented «Installed | Running» raised to the line's 32, as the rules… — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
-- `HideSystemAppsLine` :112 — The phone's search line: the F2 search, and the F3 checkbox «Hide system apps» at the control's height, on by default and not remembered. — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
-- `SplitTunnelingBody` :157 — The picker's body, shared by the F12 drawer (Windows: «Choose processes») and the F6 sheet (Android: «Choose apps»): the rule type, the list's label, the sea… — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
-- `SplitTunnelingFooter` :181 — The drawer's footer on Windows: «Browse…» opens the system's open-file dialog for programs (.exe), and the file's exe name joins the list as a typed one does. — used by K18, NP5, NP25, NP26
+- `HideSystemAppsLine` :114 — The phone's search block: the F2 search across the full width, and under it, left-aligned with the field's edge, the F3 checkbox «Hide system apps» at the co… — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
+- `SplitTunnelingBody` :159 — The picker's body, shared by the F12 drawer (Windows: «Choose processes») and the F6 sheet (Android: «Choose apps»): the rule type, the list's label, the sea… — used by K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
+- `SplitTunnelingFooter` :183 — The drawer's footer on Windows: «Browse…» opens the system's open-file dialog for programs (.exe), and the file's exe name joins the list as a typed one does. — used by K18, NP5, NP25, NP26
 
 ### `design/cross-platform/kit-shell.jsx`
 
