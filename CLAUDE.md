@@ -168,7 +168,8 @@ encoded the old contract, a stale comment, a domain file the change made untrue.
 on the task's own diff are fixed, then reported — not handed back as a menu; ask only where a fix needs
 a product decision the code cannot settle. A defect outside the card that does not block it — yours, an
 agent's, or one that was already there — goes to the backlog through the coordinator. Where something
-waits on a decision only the person can make, name the decision in a sentence.
+waits on a decision only the person can make, it ends the run in the list the `task` skill's *Close*
+describes: context, proposal, use case and the frames, every open question again before stopping.
 
 Check every claim at its source before acting on it: an agent's finding, a reviewer's, the person's
 own. Two reviewers agreeing is not evidence; they may have read the same code the same wrong way. A

@@ -176,3 +176,9 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   Windows. Questions for them are collected and asked together, not one at a time and not scattered
   through progress messages: each with what it is about, the options, a recommendation, and the link to
   the frame on the comparison page where it can be seen.
+- At the end of a long run, before stopping, every question that came up during it and is still open
+  is written out again in one list — the ones already asked mid-run too, since a question in a
+  progress message is a question lost. Each says: the context (what the code or the product does today,
+  and where), what is proposed and the alternatives, the use case it serves (who meets it, doing what),
+  the recommendation, and the design frames it touches by id (`K20`, `DS1`), or that none exists yet
+  (the person, 2026-11-14, after asking more than once).
