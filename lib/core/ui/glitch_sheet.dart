@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
 import 'glitch_panel_body_budget.dart';
+import 'keyboard_focus.dart';
 
 /// The route's end of a swipe on the sheet's handle. The sheet reports the
 /// finger; the route owns the panel's offset and decides whether it leaves.
@@ -101,6 +102,7 @@ class GlitchSheet extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
+    final ringReach = GlitchFocusRing.reach(metrics.scale);
     final media = MediaQuery.of(context);
     final drag = GlitchSheetDragScope.maybeOf(context);
 
@@ -177,8 +179,12 @@ class GlitchSheet extends StatelessWidget {
                   child: FocusTraversalOrder(
                     order: GlitchContainerFocusOrder.body,
                     child: Padding(
+                      // The scroll view clips to its box, so the box is
+                      // widened by the focus ring's reach on each side and
+                      // the slivers inset by the same, which leaves the
+                      // content where the 16 puts it.
                       padding: EdgeInsets.symmetric(
-                        horizontal: metrics.spacingMd,
+                        horizontal: metrics.spacingMd - ringReach,
                       ),
                       child: LayoutBuilder(
                         builder:
@@ -187,9 +193,17 @@ class GlitchSheet extends StatelessWidget {
                                   constraints: constraints,
                                   child: _FadingBody(
                                     bodyKey: bodyKey,
-                                    slivers:
-                                        slivers ??
-                                        [SliverToBoxAdapter(child: body)],
+                                    slivers: [
+                                      for (final sliver
+                                          in slivers ??
+                                              [SliverToBoxAdapter(child: body)])
+                                        SliverPadding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: ringReach,
+                                          ),
+                                          sliver: sliver,
+                                        ),
+                                    ],
                                   ),
                                 ),
                       ),

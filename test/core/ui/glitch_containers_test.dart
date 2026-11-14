@@ -13,6 +13,8 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
 
@@ -169,6 +171,40 @@ void main() {
   });
 
   group('sheet', () {
+    testWidgets('keeps the ring of a focused field inside the body clip', (
+      tester,
+    ) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await _pumpHome(tester);
+      await _openSheet(
+        tester,
+        builder:
+            (_) => GlitchPanelContent(
+              title: _title,
+              body: GlitchField(
+                type: GlitchFieldType.appInput,
+                controller: controller,
+              ),
+            ),
+      );
+
+      final ring = tester.getRect(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byType(GlitchFocusRing),
+        ),
+      );
+      final clip = tester.getRect(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byType(CustomScrollView),
+        ),
+      );
+      expect(ring.left, greaterThanOrEqualTo(clip.left));
+      expect(ring.right, lessThanOrEqualTo(clip.right));
+    });
+
     testWidgets('closes on the close button', (tester) async {
       await _pumpHome(tester);
       await _openSheet(tester, showClose: true);
