@@ -24,3 +24,6 @@ The person's report, 2026-11-14.
 
 ## Notes
 
+## Done
+
+Plugin v0.2.19 (pinned in c2bab28e): Start Menu shortcut targets are expanded so their icons resolve, dead shortcuts are skipped, the app's own executable is left out; B-0447 leaves out the other build. Icons walked at d653cd77, the exclusion on the M9 walk at 379b6def (phone and Windows, 2026-11-14).

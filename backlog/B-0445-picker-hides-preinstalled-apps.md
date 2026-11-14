@@ -39,3 +39,7 @@ on Windows.
 
 The person, 2026-11-14: the «Hide system apps» checkbox with its label stands under the search field, not on one
 line with it.
+
+## Done
+
+Plugin v0.2.19 lists every enabled launchable app under `launchableOnly`, the app itself left out; 37d82db0..c46d90b1 add «Hide system apps» under the search; B-0447 leaves out the other build. Chrome, YouTube and Gmail walked at d653cd77, the exclusion on the M9 walk at 379b6def (phone and Windows, 2026-11-14); the checkbox's new place is walked next.

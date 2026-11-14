@@ -24,3 +24,7 @@ The person's report, 2026-11-14.
 
 ## Notes
 The person, 2026-11-14: keep the top tabs for General, Connection and About, redone — K14's look, standing clear of the app's header with the pages' own gap; each page's content in grouped surfaces as on the phone, aligned to the left in both desktop shells.
+
+## Done
+
+110d9630..379b6def: the desktop settings pages are grouped surfaces in one left 640 column in both shells, controls 12 inside the surface, one hover colour; the tabs are K14's segmented control (`GlitchSegmented.tabs`) 12 below the header, the Info tabs too; Standard Routing's DNS choices are one group. Walked on the M9 walk at 379b6def (phone and Windows, 2026-11-14).

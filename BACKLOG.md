@@ -7,14 +7,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
-  - [B-0447](backlog/B-0447-picker-lists-other-glitch-build.md) `app-ui` `platform` The pickers list Glitch VPN's other build and its own process
-  - [B-0445](backlog/B-0445-picker-hides-preinstalled-apps.md) `vpn` `platform` The phone's app picker hides preinstalled apps such as Chrome
-  - [B-0434](backlog/B-0434-desktop-settings-grouped-like-the-phone.md) `app-ui` `design` The desktop's settings pages are laid out unlike each other and unlike the phone
+  - [B-0448](backlog/B-0448-settings-overflow-and-cut-labels.md) `app-ui` A settings row overflows in German, a provider toggle sits off its column, «Приоритет» is cut
   - [B-0435](backlog/B-0435-header-logo-touches-edges.md) `app-ui` `design` The desktop header's logo touches its edges
   - [B-0436](backlog/B-0436-servers-table-column-widths.md) `app-ui` `design` The advanced servers table's columns can be resized
-  - [B-0438](backlog/B-0438-dns-geo-applies-to-in-panels.md) `app-ui` `design` A routing group's DNS, Geo files and Applies to open in a sheet or drawer
   - [B-0441](backlog/B-0441-provider-refresh-button.md) `app-ui` `design` `copy` A provider has a Refresh button, and every server can be pinged and every subscription refreshed at once
-  - [B-0444](backlog/B-0444-desktop-split-tunnel-app-icons.md) `platform` `app-ui` Split tunnelling's apps have no icons on the desktop
 
 ## Next
 
@@ -104,6 +100,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0434](backlog/B-0434-desktop-settings-grouped-like-the-phone.md) `app-ui` `design` The desktop's settings pages are laid out unlike each other and unlike the phone
+- [B-0438](backlog/B-0438-dns-geo-applies-to-in-panels.md) `app-ui` `design` A routing group's DNS, Geo files and Applies to open in a sheet or drawer
+- [B-0447](backlog/B-0447-picker-lists-other-glitch-build.md) `app-ui` `platform` The pickers list Glitch VPN's other build and its own process
+- [B-0444](backlog/B-0444-desktop-split-tunnel-app-icons.md) `platform` `app-ui` Split tunnelling's apps have no icons on the desktop
+- [B-0445](backlog/B-0445-picker-hides-preinstalled-apps.md) `vpn` `platform` The phone's app picker hides preinstalled apps such as Chrome
 - [B-0432](backlog/B-0432-desktop-rule-enter-adds-newline.md) `app-ui` On the desktop, a rule is added and edited in a drawer
 - [B-0437](backlog/B-0437-server-options-focus-ring-cut.md) `app-ui` The focus ring on a server's options is cut by the row below
 - [B-0439](backlog/B-0439-info-strip-server-name-cut.md) `app-ui` `design` The desktop Info strip cuts the server's name short

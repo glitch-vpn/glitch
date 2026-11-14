@@ -40,3 +40,7 @@ session scratchpad's `B-0401-qa/`.
 The product's own identifiers are the app's to know (`android/app/build.gradle.kts` applicationId and
 its `.debug` suffix; the Windows binary names from `windows/CMakeLists.txt` and the installer), so the
 filter belongs in the app over what the plugin returns, in one place for both lists and both tabs.
+
+## Done
+
+ceaed9c8..be4a303b: no build of the app is listed in any picker on either platform or tab, a held rule still shows; the rule drawer's process step fills the drawer. Walked on the M9 walk at 379b6def (phone and Windows, 2026-11-14).
