@@ -951,7 +951,7 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **handle** 48×4, radius full, `divider` at 80 %, 8 from the top, centred.
 - **header** min-height 32: an icon 16 in a 32 box, coloured by meaning; the title in title 16/24 `fg`
   (≤ 2 lines); **close** — F1 ghost icon-btn 32 `close`.
-- **body** by content; the scroller is 4 wider each side and inset by the same, so it never cuts the 2px
+- **body** by content; the scroller is 4 larger on every side and inset by the same, so it never cuts the 2px
   focus ring of a field at the column's edge; beyond the max it scrolls inside under a 36 fade into `surface`; the header
   stays. **footer** — the actions, last in the content, pinned at the bottom while scrolling, the
   panel's inner width; a stepper keeps its actions inside the body.
