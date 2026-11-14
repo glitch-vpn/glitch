@@ -232,8 +232,11 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
             final counts = wrappedLineCounts(
               text: folded?.plainText ?? text,
               style: widget.textStyle,
-              // The editable keeps one logical pixel of its width for the caret.
-              width: textWidth - 1,
+              // The editable keeps the caret's width and one logical pixel
+              // beside it free (`RenderEditable._caretMargin`); the caret is
+              // drawn `metrics.scale` wide (`GlitchField`'s `cursorWidth`).
+              // The fold view is a plain `Text` and wraps at the full width.
+              width: folded == null ? textWidth - 1 - metrics.scale : textWidth,
               textScaler: textScaler,
             );
             final lines =

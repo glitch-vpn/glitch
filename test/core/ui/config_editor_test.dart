@@ -108,6 +108,62 @@ void main() {
       expect(editorHeight(tester), rows.length * _lineHeight);
     });
 
+    testWidgets(
+      'stand on each entry that wraps at a hyphen or inside a long token',
+      (tester) async {
+        final entries = [
+          '2026-11-14T10:00:00.000Z ok mihomo tcp '
+              'cdn-static-assets-eu-west.example-long-domain.com:443 (tun) '
+              '-> proxy-group-main [DOMAIN-SUFFIX,example.com]',
+          '2026-11-14T10:00:01.000Z ok mihomo tcp '
+              '${'a1b2c3d4e5f6' * 10}.example.com:443 (tun) -> direct',
+          '2026-11-14T10:00:02.000Z ok xray udp 192.0.2.4:53 (tun) -> proxy',
+          '2026-11-14T10:00:03.000Z ok xray udp '
+              '${List.filled(24, 'x-y-z').join('-')}:53 (tun) -> proxy',
+          '2026-11-14T10:00:04.000Z ok xray udp video-cdn-eu.example.com:443 '
+              '(tun) -> proxy-eu-1',
+        ];
+
+        // Widths where the text's last character falls within the caret's
+        // margin of the edge.
+        for (final width in [260.0, 265.0, 270.0, 375.0, 380.0, 385.0]) {
+          await pumpScreen(
+            tester,
+            Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: GlitchConfigPreview(text: entries.join('\n')),
+              ),
+            ),
+            size: const Size(600, 1600),
+          );
+          final editable = tester.state<EditableTextState>(
+            find.byType(EditableText),
+          );
+          var offset = 0;
+          final firstRows = <int>[];
+          for (final entry in entries) {
+            final caret = editable.renderEditable.getLocalRectForCaret(
+              TextPosition(offset: offset),
+            );
+            firstRows.add((caret.top / _lineHeight).floor());
+            offset += entry.length + 1;
+          }
+          final gutter = tester
+              .widgetList<Text>(find.byType(Text))
+              .map((text) => text.data ?? '')
+              .firstWhere((data) => data.startsWith('1'))
+              .split('\n');
+          final numberedRows = [
+            for (var row = 0; row < gutter.length; row++)
+              if (gutter[row].isNotEmpty) row,
+          ];
+          expect(numberedRows, firstRows, reason: 'at width $width');
+        }
+      },
+    );
+
     testWidgets('is as wide as the largest number', (tester) async {
       Future<double> widthFor(int lines) async {
         await pumpEditor(tester, List.filled(lines, 'a').join('\n'));
