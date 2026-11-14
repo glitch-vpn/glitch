@@ -144,6 +144,40 @@ void main() {
       expect(fill.foregroundDecoration, isNull);
     });
 
+    testWidgets('draws a selected line apart from a hovered one', (
+      tester,
+    ) async {
+      final store = await storeWithGroups(names: ['Alpha', 'Bravo']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      await tester.tap(find.text('Alpha'));
+      await pumpFrames(tester);
+
+      Color? fillOfLine(String name) {
+        final line = find.ancestor(
+          of: find.text(name),
+          matching: find.byType(GlitchSurface),
+        );
+        final fill = tester.widget<AnimatedContainer>(
+          find
+              .descendant(of: line, matching: find.byType(AnimatedContainer))
+              .first,
+        );
+        return (fill.decoration! as BoxDecoration).color;
+      }
+
+      final colors = tester.element(find.byType(AdvancedHome)).tokens.colors;
+
+      final pointer = await hoverOver(tester, find.text('Bravo'));
+      await pumpFrames(tester);
+      expect(fillOfLine('Bravo'), colors.surface);
+      expect(fillOfLine('Alpha'), colors.surface3);
+
+      await pointer.moveTo(tester.getCenter(find.text('Alpha')));
+      await pumpFrames(tester);
+      expect(fillOfLine('Alpha'), colors.surface3);
+      expect(fillOfLine('Alpha'), isNot(colors.surface));
+    });
+
     testWidgets('picks the balancer of a group by its chip', (tester) async {
       final store = await storeWithGroups(remoteNames: ['Beta', 'Gamma']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
