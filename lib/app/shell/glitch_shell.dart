@@ -257,14 +257,19 @@ class _DrawerStrip extends StatelessWidget {
     if (!narrowsUnderDrawer) return child;
 
     final drawerWidth = GlitchDrawer.width * context.tokens.metrics.scale;
+    final progress =
+        ContainerRegions.maybeOf(context)?.drawerProgress ??
+        const AlwaysStoppedAnimation(0.0);
 
     // The same element chain whether or not a drawer is open, so the page keeps
     // its state, its tab and its context while the drawer narrows it.
-    return ContainerOpenBuilder(
-      kind: ContainerKind.drawer,
+    // The strip follows the drawer's own progress, so the body slides with the
+    // panel and, under reduced motion, takes its strip as the panel fades in.
+    return ValueListenableBuilder<double>(
+      valueListenable: progress,
       builder:
-          (context, open) => Padding(
-            padding: EdgeInsets.only(right: open ? drawerWidth : 0),
+          (context, value, _) => Padding(
+            padding: EdgeInsets.only(right: drawerWidth * value),
             child: child,
           ),
     );

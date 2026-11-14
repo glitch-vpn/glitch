@@ -545,12 +545,26 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
   void install() {
     super.install();
     regions?.opened(ContainerKind.drawer);
+    animation!.addListener(_reportProgress);
   }
 
   @override
   void dispose() {
+    animation!.removeListener(_reportProgress);
     regions?.closed(ContainerKind.drawer);
+    regions?.drawerGone();
     super.dispose();
+  }
+
+  // The panel slides along the shared curve; with reduced motion it fades in
+  // place and what stands beside it takes its room at once.
+  void _reportProgress() {
+    final value = animation!.value;
+    regions?.drawerMoved(
+      reducedMotion
+          ? (value > 0 ? 1 : 0)
+          : GlitchMotion.sharedCurve.transform(value),
+    );
   }
 
   @override

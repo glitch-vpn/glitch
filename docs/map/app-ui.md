@@ -183,7 +183,9 @@ components and the containers, and this file does not repeat them.
   region's insets. While a dialog is open the top bar holds its actions, because it stays live under
   the scrim. `ContainerOpenBuilder` says whether a dialog or a drawer is up, for the top bar and the
   body alike. With a drawer up, the simple desktop's body is laid out in the strip the drawer leaves
-  (the window less the rail and the drawer's 536) and its empty state hides the button, keeping its
+  (the window less the rail and the drawer's 536), narrowing along the drawer's own progress
+  (`drawerProgress`, which the route reports) so the body slides with the panel and, under reduced
+  motion, takes its strip as the panel fades; its empty state hides the button, keeping its
   room; the advanced desktop's tables stay whole under the scrim.
 - A panel whose title, body or footer follow state of the caller's own — a stepper — passes a
   `Listenable` as `rebuildOn`, and its builder runs again on each notification. The add stepper is

@@ -88,6 +88,54 @@ void main() {
     expect(tester.state(find.byType(_Counter)), same(state));
   });
 
+  group('the simple desktop body narrowing under a drawer', () {
+    Future<(double, double)> widthsAround(
+      WidgetTester tester, {
+      required bool reducedMotion,
+    }) async {
+      await pumpScreen(
+        tester,
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: reducedMotion),
+          child: _shell(log: []),
+        ),
+        mode: ShellMode.desktopSimple,
+        tickersEnabled: true,
+        settle: false,
+      );
+      final whole = tester.getSize(find.byKey(_bodyKey)).width;
+
+      unawaited(
+        showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
+      );
+      // The route reports it is open after its first frame; the body starts
+      // narrowing on the frame that follows.
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      final soon = tester.getSize(find.byKey(_bodyKey)).width;
+      await tester.pump(const Duration(milliseconds: 500));
+      final settled = tester.getSize(find.byKey(_bodyKey)).width;
+
+      expect(settled, lessThan(whole));
+      return (soon, settled);
+    }
+
+    testWidgets('slides to the strip with the drawer\'s motion', (
+      tester,
+    ) async {
+      final (soon, settled) = await widthsAround(tester, reducedMotion: false);
+
+      expect(soon, greaterThan(settled));
+    });
+
+    testWidgets('moves without easing under reduced motion', (tester) async {
+      final (soon, settled) = await widthsAround(tester, reducedMotion: true);
+
+      expect(soon, settled);
+    });
+  });
+
   for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
     group('a drawer on ${mode.name}', () {
       testWidgets('starts at the body, right of the rail and under the bar', (

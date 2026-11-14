@@ -52,6 +52,7 @@ class ContainerRegionsState extends State<ContainerRegions> {
     for (final kind in ContainerKind.values) kind: ValueNotifier<bool>(false),
   };
   final _openCounts = {for (final kind in ContainerKind.values) kind: 0};
+  final _drawerProgress = ValueNotifier<double>(0);
   bool _disposed = false;
 
   ValueListenable<EdgeInsets?> insetsOf(ContainerRegion region) =>
@@ -61,6 +62,16 @@ class ContainerRegionsState extends State<ContainerRegions> {
   /// leaves outside its scrim, holds its actions, and the shell lays the body
   /// out beside a drawer.
   ValueListenable<bool> isOpen(ContainerKind kind) => _open[kind]!;
+
+  /// How far the open drawer has come, 0 to 1 along its own motion: the strip
+  /// the simple desktop lays its body out in follows it.
+  ValueListenable<double> get drawerProgress => _drawerProgress;
+
+  /// The drawer's route reports its progress here as it moves.
+  void drawerMoved(double progress) => _drawerProgress.value = progress;
+
+  /// The drawer's route is gone, wherever its motion stopped.
+  void drawerGone() => _afterFrame(() => _drawerProgress.value = 0);
 
   void opened(ContainerKind kind) => _countOpen(kind, 1);
 
@@ -93,6 +104,7 @@ class ContainerRegionsState extends State<ContainerRegions> {
     for (final notifier in _open.values) {
       notifier.dispose();
     }
+    _drawerProgress.dispose();
     super.dispose();
   }
 
