@@ -196,6 +196,25 @@ class GlitchFocusRing extends StatelessWidget {
   /// How far the ring's outer edge stands from the control.
   static double reach(double scale) => (offset + width) * scale;
 
+  /// [slivers] of a scrolling panel body made room for a control's ring: a
+  /// [reach] spacer above and below and [reach] inset on each side. The scroll
+  /// view clips to its box, so each container widens that box by [reach] on
+  /// every side, taking the room from its own surroundings, and the content
+  /// stays where the design puts it.
+  static List<Widget> roomForSlivers(List<Widget> slivers, double scale) {
+    final reach = GlitchFocusRing.reach(scale);
+
+    return [
+      SliverToBoxAdapter(child: SizedBox(height: reach)),
+      for (final sliver in slivers)
+        SliverPadding(
+          padding: EdgeInsets.symmetric(horizontal: reach),
+          sliver: sliver,
+        ),
+      SliverToBoxAdapter(child: SizedBox(height: reach)),
+    ];
+  }
+
   /// Draws [child] with the ring around it while [visible].
   static Widget around({
     required Widget child,

@@ -334,7 +334,8 @@ class _Chip extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final pickedLook = GlitchPicked(colors);
-    final tone = picked ? pickedLook.ring : colors.strongMuted;
+    final ring = picked ? pickedLook.ring : colors.strongMuted;
+    final text = picked ? pickedLook.text : colors.strongMuted;
 
     return GlitchSurface(
       calm: picked ? pickedLook.fill : colors.bg,
@@ -346,7 +347,7 @@ class _Chip extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
           ),
-      ring: tone,
+      ring: ring,
       child: SizedBox(
         height: tokens.metrics.controlCompact,
         child: Padding(
@@ -355,7 +356,7 @@ class _Chip extends StatelessWidget {
             widthFactor: 1,
             child: Text(
               label,
-              style: tokens.typography.labelS.copyWith(color: tone),
+              style: tokens.typography.labelS.copyWith(color: text),
             ),
           ),
         ),

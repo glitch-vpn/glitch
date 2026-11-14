@@ -131,9 +131,6 @@ void _expectOneLazyScroll(WidgetTester tester) {
   expect(find.byType(Scrollable), findsOneWidget);
 }
 
-/// The goldens see a container at rest. These pin what a picture cannot: each
-/// way of closing it, what a held close does to a swipe, its entrance and exit
-/// timing and the order Tab walks.
 /// Opens a container whose body is one field and checks the field's focus ring
 /// lies inside the body's clip on every side while the field itself stays on
 /// the container's 16 gutter.
@@ -168,6 +165,10 @@ Future<void> _expectRingRoom(
   );
 }
 
+/// The goldens see a container at rest. These pin what a picture cannot: each
+/// way of closing it, what a held close does to a swipe, its entrance and exit
+/// timing, the order Tab walks and a focused field's ring staying inside the
+/// body's clip.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -205,6 +206,36 @@ void main() {
   });
 
   group('sheet', () {
+    testWidgets('fades the last 36 of the content, not of the ring room', (
+      tester,
+    ) async {
+      await _pumpHome(tester);
+      await _openSheet(tester, builder: _lazyContent);
+
+      final fade = find.descendant(
+        of: find.byType(GlitchSheet),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              (widget.decoration as BoxDecoration).gradient != null,
+        ),
+      );
+      final ringReach = GlitchFocusRing.reach(1);
+      final clip = tester.getRect(
+        find.descendant(
+          of: find.byType(GlitchSheet),
+          matching: find.byType(CustomScrollView),
+        ),
+      );
+      final box = tester.getRect(fade);
+      expect(box.bottom, clip.bottom);
+      expect(
+        (clip.bottom - ringReach) - box.top,
+        GlitchSheet.fadeHeight,
+        reason: 'the content under the fade is the designed 36 high',
+      );
+    });
+
     testWidgets('keeps the ring of a focused field inside the body clip', (
       tester,
     ) async {

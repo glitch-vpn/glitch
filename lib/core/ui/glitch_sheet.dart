@@ -179,11 +179,12 @@ class GlitchSheet extends StatelessWidget {
                   child: FocusTraversalOrder(
                     order: GlitchContainerFocusOrder.body,
                     child: Padding(
-                      // The scroll view clips to its box, so the box is
-                      // larger by the focus ring's reach on every side, the
-                      // gaps around it smaller by the same and the slivers
-                      // inset by it, which leaves the content where the
-                      // design puts it.
+                      // Ring room by `GlitchFocusRing.roomForSlivers`: the
+                      // sheet's content height is its own, so the room
+                      // comes out of the gaps around the body and the
+                      // budget below; the drawer's box has a fixed height
+                      // and overflows into its header's and footer's
+                      // padding instead.
                       padding: EdgeInsets.symmetric(
                         horizontal: metrics.spacingMd - ringReach,
                       ),
@@ -197,23 +198,11 @@ class GlitchSheet extends StatelessWidget {
                                   ),
                                   child: _FadingBody(
                                     bodyKey: bodyKey,
-                                    slivers: [
-                                      SliverToBoxAdapter(
-                                        child: SizedBox(height: ringReach),
-                                      ),
-                                      for (final sliver
-                                          in slivers ??
-                                              [SliverToBoxAdapter(child: body)])
-                                        SliverPadding(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: ringReach,
-                                          ),
-                                          sliver: sliver,
-                                        ),
-                                      SliverToBoxAdapter(
-                                        child: SizedBox(height: ringReach),
-                                      ),
-                                    ],
+                                    slivers: GlitchFocusRing.roomForSlivers(
+                                      slivers ??
+                                          [SliverToBoxAdapter(child: body)],
+                                      metrics.scale,
+                                    ),
                                   ),
                                 ),
                       ),
@@ -302,6 +291,8 @@ class _FadingBodyState extends State<_FadingBody> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final fade = GlitchSheet.fadeHeight * tokens.metrics.scale;
+    final ringReach = GlitchFocusRing.reach(tokens.metrics.scale);
 
     // Under reduced motion the height does not ease: the content fades and the
     // panel is its new size.
@@ -340,7 +331,9 @@ class _FadingBodyState extends State<_FadingBody> {
             left: 0,
             right: 0,
             bottom: 0,
-            height: GlitchSheet.fadeHeight * tokens.metrics.scale,
+            // The box ends the ring's reach below the content, so the fade
+            // is solid over that room and then runs the design's height.
+            height: fade + ringReach,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -349,8 +342,10 @@ class _FadingBodyState extends State<_FadingBody> {
                     end: Alignment.topCenter,
                     colors: [
                       colors.surface,
+                      colors.surface,
                       colors.surface.withValues(alpha: 0),
                     ],
+                    stops: [0, ringReach / (fade + ringReach), 1],
                   ),
                 ),
               ),

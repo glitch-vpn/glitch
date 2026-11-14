@@ -122,9 +122,12 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                           // The scroll view clips to its box, so the box is
                           // larger by the focus ring's reach on every side and
                           // the slivers inset by the same, which leaves the
-                          // content where the design puts it. Above and below
-                          // the box stands over the header's and footer's
-                          // own padding.
+                          // content where the design puts it
+                          // (`GlitchFocusRing.roomForSlivers`). Above and below
+                          // the box stands over the header's and footer's own
+                          // padding, because this box has a fixed height; the
+                          // sheet's, by content, takes the room from the gaps
+                          // around it (`GlitchSheet`). The drawer draws no fade.
                           child: LayoutBuilder(
                             builder:
                                 (
@@ -151,31 +154,16 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                                           ).copyWith(scrollbars: false),
                                           child: CustomScrollView(
                                             controller: _scroll,
-                                            slivers: [
-                                              SliverToBoxAdapter(
-                                                child: SizedBox(
-                                                  height: ringReach,
-                                                ),
-                                              ),
-                                              for (final sliver
-                                                  in widget.slivers ??
+                                            slivers:
+                                                GlitchFocusRing.roomForSlivers(
+                                                  widget.slivers ??
                                                       [
                                                         SliverToBoxAdapter(
                                                           child: widget.body,
                                                         ),
-                                                      ])
-                                                SliverPadding(
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal: ringReach,
-                                                  ),
-                                                  sliver: sliver,
+                                                      ],
+                                                  metrics.scale,
                                                 ),
-                                              SliverToBoxAdapter(
-                                                child: SizedBox(
-                                                  height: ringReach,
-                                                ),
-                                              ),
-                                            ],
                                           ),
                                         ),
                                       ),
