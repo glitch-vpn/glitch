@@ -188,6 +188,7 @@ void main() {
                         )
                         : GlitchPanelContent(
                           title: 'Choose a provider',
+                          actions: providerChoiceActions(panelContext),
                           body: ProviderChoiceBody(
                             now: _now,
                             onOpen: (_) {},
