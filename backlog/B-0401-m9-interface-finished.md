@@ -66,7 +66,7 @@ interface are on the pages first.
 - B-0438 A routing group's DNS, Geo files and Applies to open in a sheet or drawer
 - B-0439 The desktop Info strip cuts the server's name short
 - B-0440 Interactive elements do not show the pointer cursor on the desktop
-- B-0441 A provider has a Refresh button that fetches its servers again
+- B-0441 A provider has a Refresh button, and every server can be pinged and every subscription refreshed at once
 - B-0442 The simple shell's connect and server buttons jump when the servers drawer opens
 - B-0443 The notifications switches do not say what they switch
 - B-0444 Split tunnelling's apps have no icons on the desktop

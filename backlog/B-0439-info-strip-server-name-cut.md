@@ -23,4 +23,4 @@ Windows, advanced shell, connected to a server with a long name: Info.
 The person's report, 2026-11-14.
 
 ## Notes
-
+The person, 2026-11-14: the name takes all the strip's free width, the other figures keep theirs; a longer name ends in an ellipsis, shows whole in a tooltip on hover and is copied whole.

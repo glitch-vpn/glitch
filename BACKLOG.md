@@ -14,7 +14,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0438](backlog/B-0438-dns-geo-applies-to-in-panels.md) `app-ui` `design` A routing group's DNS, Geo files and Applies to open in a sheet or drawer
   - [B-0439](backlog/B-0439-info-strip-server-name-cut.md) `app-ui` `design` The desktop Info strip cuts the server's name short
   - [B-0440](backlog/B-0440-pointer-cursor-on-controls.md) `app-ui` Interactive elements do not show the pointer cursor on the desktop
-  - [B-0441](backlog/B-0441-provider-refresh-button.md) `app-ui` `design` `copy` A provider has a Refresh button that fetches its servers again
+  - [B-0441](backlog/B-0441-provider-refresh-button.md) `app-ui` `design` `copy` A provider has a Refresh button, and every server can be pinged and every subscription refreshed at once
   - [B-0442](backlog/B-0442-simple-drawer-buttons-jump.md) `app-ui` The simple shell's connect and server buttons jump when the servers drawer opens
   - [B-0443](backlog/B-0443-announcement-switches-unclear.md) `copy` `app-ui` The notifications switches do not say what they switch
   - [B-0444](backlog/B-0444-desktop-split-tunnel-app-icons.md) `platform` `app-ui` Split tunnelling's apps have no icons on the desktop

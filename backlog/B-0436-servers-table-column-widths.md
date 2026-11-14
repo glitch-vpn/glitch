@@ -23,4 +23,4 @@ Windows, advanced shell, the home's servers table.
 The person's report, 2026-11-14.
 
 ## Notes
-
+The person, 2026-11-14: widths are remembered on the device between launches; a double click on a column's edge puts its default width back.

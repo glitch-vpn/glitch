@@ -1,4 +1,4 @@
-# B-0441: A provider has a Refresh button that fetches its servers again
+# B-0441: A provider has a Refresh button, and every server can be pinged and every subscription refreshed at once
 
 Domain: app-ui, design, copy
 Kind: idea
@@ -23,4 +23,4 @@ Windows, both shells, and the phone: look for a refresh beside a provider.
 The person's report, 2026-11-14.
 
 ## Notes
-
+The person, 2026-11-14: a refresh icon button in each provider's group header — the advanced servers table beside the ping and the menu, the simple shell's and the phone's provider header in the server list — turning while the request runs; on the phone the list also refreshes when pulled down. Beside them, one control pings every server, and one refreshes every subscription.
