@@ -7,6 +7,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+  - [B-0414](backlog/B-0414-inspector-share-numbers-drift.md) `app-ui` The Inspector's share preview numbers drift when an entry wraps
+  - [B-0415](backlog/B-0415-pasted-config-called-a-link.md) `copy` `app-ui` A pasted config that does not parse is called a link
+  - [B-0416](backlog/B-0416-keyboard-covers-rule-text-actions.md) `app-ui` The keyboard covers Cancel and Save under the rules' text editor on the phone
+  - [B-0417](backlog/B-0417-formats-dim-after-unfold.md) `app-ui` «Supported formats» stays dimmed after a fold is opened — not confirmed
 
 ## Next
 
