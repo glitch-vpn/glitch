@@ -1457,7 +1457,6 @@ class _Translations$settings$routing$scope$es extends Translations$settings$rout
 	// Translations
 	@override String provider({required Object provider}) => 'Servidores de ${provider}';
 	@override String get all => 'Cualquier servidor';
-	@override String providerOnly({required Object provider}) => 'Solo servidores de ${provider}';
 	@override String get selected => 'Servidores seleccionados';
 	@override String get none => 'Ningún servidor';
 	@override String get appliesToNone => 'No se aplica a ningún servidor';
@@ -2088,7 +2087,6 @@ extension on TranslationsEs {
 			'settings.routing.viewMode.text' => 'Texto',
 			'settings.routing.scope.provider' => ({required Object provider}) => 'Servidores de ${provider}',
 			'settings.routing.scope.all' => 'Cualquier servidor',
-			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Solo servidores de ${provider}',
 			'settings.routing.scope.selected' => 'Servidores seleccionados',
 			'settings.routing.scope.none' => 'Ningún servidor',
 			'settings.routing.scope.appliesToNone' => 'No se aplica a ningún servidor',
@@ -2291,9 +2289,9 @@ extension on TranslationsEs {
 			'accessibility.copy' => 'Copiar',
 			'accessibility.share' => 'Compartir',
 			'accessibility.showAddress' => 'Mostrar dirección',
+			'accessibility.hideAddress' => 'Ocultar dirección',
 			_ => null,
 		} ?? switch (path) {
-			'accessibility.hideAddress' => 'Ocultar dirección',
 			'accessibility.moreOptions' => 'Más opciones',
 			'accessibility.removeServer' => 'Quitar servidor',
 			'notification.title' => 'Glitch VPN',

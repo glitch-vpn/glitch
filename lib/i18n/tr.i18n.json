@@ -431,7 +431,6 @@
       "scope": {
         "provider": "$provider sunucuları",
         "all": "Tüm sunucular",
-        "providerOnly": "Yalnızca $provider sunucuları",
         "selected": "Seçili sunucular",
         "none": "Sunucu yok",
         "appliesToNone": "Hiçbir sunucuya uygulanmaz"

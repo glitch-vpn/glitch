@@ -1447,7 +1447,6 @@ class _Translations$settings$routing$scope$tr extends Translations$settings$rout
 	// Translations
 	@override String provider({required Object provider}) => '${provider} sunucuları';
 	@override String get all => 'Tüm sunucular';
-	@override String providerOnly({required Object provider}) => 'Yalnızca ${provider} sunucuları';
 	@override String get selected => 'Seçili sunucular';
 	@override String get none => 'Sunucu yok';
 	@override String get appliesToNone => 'Hiçbir sunucuya uygulanmaz';
@@ -2077,7 +2076,6 @@ extension on TranslationsTr {
 			'settings.routing.viewMode.text' => 'Metin',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} sunucuları',
 			'settings.routing.scope.all' => 'Tüm sunucular',
-			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Yalnızca ${provider} sunucuları',
 			'settings.routing.scope.selected' => 'Seçili sunucular',
 			'settings.routing.scope.none' => 'Sunucu yok',
 			'settings.routing.scope.appliesToNone' => 'Hiçbir sunucuya uygulanmaz',
@@ -2280,9 +2278,9 @@ extension on TranslationsTr {
 			'accessibility.copy' => 'Kopyala',
 			'accessibility.share' => 'Paylaş',
 			'accessibility.showAddress' => 'Adresi göster',
+			'accessibility.hideAddress' => 'Adresi gizle',
 			_ => null,
 		} ?? switch (path) {
-			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
 			'accessibility.removeServer' => 'Sunucuyu kaldır',
 			'notification.title' => 'Glitch VPN',

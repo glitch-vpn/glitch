@@ -434,7 +434,6 @@
       "scope": {
         "provider": "$provider-Server",
         "all": "Alle Server",
-        "providerOnly": "Nur $provider-Server",
         "selected": "Ausgewählte Server",
         "none": "Keine Server",
         "appliesToNone": "Gilt für keine Server"

@@ -1487,7 +1487,6 @@ class _Translations$settings$routing$scope$ru extends Translations$settings$rout
 	// Translations
 	@override String provider({required Object provider}) => 'Серверы ${provider}';
 	@override String get all => 'Все серверы';
-	@override String providerOnly({required Object provider}) => 'Только серверы ${provider}';
 	@override String get selected => 'Выбранные серверы';
 	@override String get none => 'Нет серверов';
 	@override String get appliesToNone => 'Не применяется ни к одному серверу';
@@ -2121,7 +2120,6 @@ extension on TranslationsRu {
 			'settings.routing.viewMode.text' => 'Текст',
 			'settings.routing.scope.provider' => ({required Object provider}) => 'Серверы ${provider}',
 			'settings.routing.scope.all' => 'Все серверы',
-			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Только серверы ${provider}',
 			'settings.routing.scope.selected' => 'Выбранные серверы',
 			'settings.routing.scope.none' => 'Нет серверов',
 			'settings.routing.scope.appliesToNone' => 'Не применяется ни к одному серверу',
@@ -2324,9 +2322,9 @@ extension on TranslationsRu {
 			'accessibility.copy' => 'Копировать',
 			'accessibility.share' => 'Поделиться',
 			'accessibility.showAddress' => 'Показать адрес',
+			'accessibility.hideAddress' => 'Скрыть адрес',
 			_ => null,
 		} ?? switch (path) {
-			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
 			'accessibility.removeServer' => 'Удалить сервер',
 			'notification.title' => 'Glitch VPN',

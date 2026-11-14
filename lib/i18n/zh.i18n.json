@@ -431,7 +431,6 @@
       "scope": {
         "provider": "$provider 服务器",
         "all": "所有服务器",
-        "providerOnly": "仅 $provider 服务器",
         "selected": "所选服务器",
         "none": "无服务器",
         "appliesToNone": "不适用于任何服务器"

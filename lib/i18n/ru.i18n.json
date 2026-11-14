@@ -443,7 +443,6 @@
       "scope": {
         "provider": "Серверы $provider",
         "all": "Все серверы",
-        "providerOnly": "Только серверы $provider",
         "selected": "Выбранные серверы",
         "none": "Нет серверов",
         "appliesToNone": "Не применяется ни к одному серверу"

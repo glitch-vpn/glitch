@@ -2405,9 +2405,6 @@ class Translations$settings$routing$scope$en {
 	/// en: 'All servers'
 	String get all => 'All servers';
 
-	/// en: '$provider servers only'
-	String providerOnly({required Object provider}) => '${provider} servers only';
-
 	/// en: 'Selected servers'
 	String get selected => 'Selected servers';
 
@@ -3236,7 +3233,6 @@ extension on Translations {
 			'settings.routing.viewMode.text' => 'Text',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} servers',
 			'settings.routing.scope.all' => 'All servers',
-			'settings.routing.scope.providerOnly' => ({required Object provider}) => '${provider} servers only',
 			'settings.routing.scope.selected' => 'Selected servers',
 			'settings.routing.scope.none' => 'No servers',
 			'settings.routing.scope.appliesToNone' => 'Applies to no servers',
@@ -3439,9 +3435,9 @@ extension on Translations {
 			'accessibility.copy' => 'Copy',
 			'accessibility.share' => 'Share',
 			'accessibility.showAddress' => 'Show address',
+			'accessibility.hideAddress' => 'Hide address',
 			_ => null,
 		} ?? switch (path) {
-			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
 			'accessibility.removeServer' => 'Remove server',
 			'notification.title' => 'Glitch VPN',

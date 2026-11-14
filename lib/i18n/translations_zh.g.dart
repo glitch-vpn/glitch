@@ -1447,7 +1447,6 @@ class _Translations$settings$routing$scope$zh extends Translations$settings$rout
 	// Translations
 	@override String provider({required Object provider}) => '${provider} 服务器';
 	@override String get all => '所有服务器';
-	@override String providerOnly({required Object provider}) => '仅 ${provider} 服务器';
 	@override String get selected => '所选服务器';
 	@override String get none => '无服务器';
 	@override String get appliesToNone => '不适用于任何服务器';
@@ -2077,7 +2076,6 @@ extension on TranslationsZh {
 			'settings.routing.viewMode.text' => '文本',
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} 服务器',
 			'settings.routing.scope.all' => '所有服务器',
-			'settings.routing.scope.providerOnly' => ({required Object provider}) => '仅 ${provider} 服务器',
 			'settings.routing.scope.selected' => '所选服务器',
 			'settings.routing.scope.none' => '无服务器',
 			'settings.routing.scope.appliesToNone' => '不适用于任何服务器',
@@ -2280,9 +2278,9 @@ extension on TranslationsZh {
 			'accessibility.copy' => '复制',
 			'accessibility.share' => '分享',
 			'accessibility.showAddress' => '显示地址',
+			'accessibility.hideAddress' => '隐藏地址',
 			_ => null,
 		} ?? switch (path) {
-			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
 			'accessibility.removeServer' => '移除服务器',
 			'notification.title' => 'Glitch VPN',
