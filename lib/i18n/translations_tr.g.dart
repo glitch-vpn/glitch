@@ -190,6 +190,7 @@ class _Translations$inspector$tr extends Translations$inspector$en {
 	@override String get search => 'Hostlarda ara';
 	@override String get networkHead => 'Ağ';
 	@override String get hostHead => 'Host';
+	@override String get noConnections => 'Bağlantı yok';
 }
 
 // Path: stream
@@ -1833,6 +1834,7 @@ extension on TranslationsTr {
 			'inspector.search' => 'Hostlarda ara',
 			'inspector.networkHead' => 'Ağ',
 			'inspector.hostHead' => 'Host',
+			'inspector.noConnections' => 'Bağlantı yok',
 			'stream.pause' => 'Duraklat',
 			'stream.resume' => 'Sürdür',
 			'stream.clear' => 'Temizle',
@@ -2281,9 +2283,9 @@ extension on TranslationsTr {
 			'accessibility.close' => 'Kapat',
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',
-			'accessibility.copy' => 'Kopyala',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.copy' => 'Kopyala',
 			'accessibility.share' => 'Paylaş',
 			'accessibility.showAddress' => 'Adresi göster',
 			'accessibility.hideAddress' => 'Adresi gizle',

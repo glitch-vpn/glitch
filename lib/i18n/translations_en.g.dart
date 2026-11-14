@@ -294,6 +294,9 @@ class Translations$inspector$en {
 
 	/// en: 'Host'
 	String get hostHead => 'Host';
+
+	/// en: 'No connections'
+	String get noConnections => 'No connections';
 }
 
 // Path: stream
@@ -2996,6 +2999,7 @@ extension on Translations {
 			'inspector.search' => 'Search hosts',
 			'inspector.networkHead' => 'Net',
 			'inspector.hostHead' => 'Host',
+			'inspector.noConnections' => 'No connections',
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Resume',
 			'stream.clear' => 'Clear',
@@ -3444,9 +3448,9 @@ extension on Translations {
 			'accessibility.close' => 'Close',
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',
-			'accessibility.copy' => 'Copy',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.copy' => 'Copy',
 			'accessibility.share' => 'Share',
 			'accessibility.showAddress' => 'Show address',
 			'accessibility.hideAddress' => 'Hide address',

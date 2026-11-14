@@ -82,7 +82,8 @@
     "title": "Инспектор маршрутов",
     "search": "Поиск по хостам",
     "networkHead": "Сеть",
-    "hostHead": "Хост"
+    "hostHead": "Хост",
+    "noConnections": "Нет соединений"
   },
   "stream": {
     "pause": "Пауза",

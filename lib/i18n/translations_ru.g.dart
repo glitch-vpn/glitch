@@ -190,6 +190,7 @@ class _Translations$inspector$ru extends Translations$inspector$en {
 	@override String get search => 'Поиск по хостам';
 	@override String get networkHead => 'Сеть';
 	@override String get hostHead => 'Хост';
+	@override String get noConnections => 'Нет соединений';
 }
 
 // Path: stream
@@ -1877,6 +1878,7 @@ extension on TranslationsRu {
 			'inspector.search' => 'Поиск по хостам',
 			'inspector.networkHead' => 'Сеть',
 			'inspector.hostHead' => 'Хост',
+			'inspector.noConnections' => 'Нет соединений',
 			'stream.pause' => 'Пауза',
 			'stream.resume' => 'Продолжить',
 			'stream.clear' => 'Очистить',
@@ -2325,9 +2327,9 @@ extension on TranslationsRu {
 			'accessibility.close' => 'Закрыть',
 			'accessibility.paste' => 'Вставить',
 			'accessibility.update' => 'Обновить',
-			'accessibility.copy' => 'Копировать',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.copy' => 'Копировать',
 			'accessibility.share' => 'Поделиться',
 			'accessibility.showAddress' => 'Показать адрес',
 			'accessibility.hideAddress' => 'Скрыть адрес',

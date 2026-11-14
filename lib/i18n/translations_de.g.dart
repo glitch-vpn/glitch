@@ -190,6 +190,7 @@ class _Translations$inspector$de extends Translations$inspector$en {
 	@override String get search => 'Hosts suchen';
 	@override String get networkHead => 'Net';
 	@override String get hostHead => 'Host';
+	@override String get noConnections => 'Keine Verbindungen';
 }
 
 // Path: stream
@@ -1844,6 +1845,7 @@ extension on TranslationsDe {
 			'inspector.search' => 'Hosts suchen',
 			'inspector.networkHead' => 'Net',
 			'inspector.hostHead' => 'Host',
+			'inspector.noConnections' => 'Keine Verbindungen',
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Fortsetzen',
 			'stream.clear' => 'Leeren',
@@ -2292,9 +2294,9 @@ extension on TranslationsDe {
 			'accessibility.close' => 'Schließen',
 			'accessibility.paste' => 'Einfügen',
 			'accessibility.update' => 'Aktualisieren',
-			'accessibility.copy' => 'Kopieren',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.copy' => 'Kopieren',
 			'accessibility.share' => 'Teilen',
 			'accessibility.showAddress' => 'Adresse anzeigen',
 			'accessibility.hideAddress' => 'Adresse ausblenden',

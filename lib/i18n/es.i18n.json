@@ -82,7 +82,8 @@
     "title": "Inspector de rutas",
     "search": "Buscar hosts",
     "networkHead": "Red",
-    "hostHead": "Host"
+    "hostHead": "Host",
+    "noConnections": "Sin conexiones"
   },
   "stream": {
     "pause": "Pausar",

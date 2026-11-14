@@ -190,6 +190,7 @@ class _Translations$inspector$zh extends Translations$inspector$en {
 	@override String get search => '搜索主机';
 	@override String get networkHead => '网络';
 	@override String get hostHead => '主机';
+	@override String get noConnections => '无连接';
 }
 
 // Path: stream
@@ -1833,6 +1834,7 @@ extension on TranslationsZh {
 			'inspector.search' => '搜索主机',
 			'inspector.networkHead' => '网络',
 			'inspector.hostHead' => '主机',
+			'inspector.noConnections' => '无连接',
 			'stream.pause' => '暂停',
 			'stream.resume' => '继续',
 			'stream.clear' => '清除',
@@ -2281,9 +2283,9 @@ extension on TranslationsZh {
 			'accessibility.close' => '关闭',
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',
-			'accessibility.copy' => '复制',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.copy' => '复制',
 			'accessibility.share' => '分享',
 			'accessibility.showAddress' => '显示地址',
 			'accessibility.hideAddress' => '隐藏地址',

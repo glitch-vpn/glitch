@@ -82,7 +82,8 @@
     "title": "Routing Inspector",
     "search": "Search hosts",
     "networkHead": "Net",
-    "hostHead": "Host"
+    "hostHead": "Host",
+    "noConnections": "No connections"
   },
   "stream": {
     "pause": "Pause",

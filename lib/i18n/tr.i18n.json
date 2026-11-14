@@ -82,7 +82,8 @@
     "title": "Yönlendirme denetimi",
     "search": "Hostlarda ara",
     "networkHead": "Ağ",
-    "hostHead": "Host"
+    "hostHead": "Host",
+    "noConnections": "Bağlantı yok"
   },
   "stream": {
     "pause": "Duraklat",
