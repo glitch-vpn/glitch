@@ -29,10 +29,10 @@ import 'routing_changes.dart';
 import 'rule_labels.dart';
 import 'rule_type_choices.dart';
 
-/// K21's «Add rule» and «Edit rule»: the phone adds and edits a rule in a sheet
-/// of its own, the rule's fields as a form — Type, Value, Action. [rule] null
-/// opens an empty form; a rule opens it with its values, and Delete removes it
-/// with an Undo toast rather than a dialog.
+/// K21's «Add rule» and «Edit rule»: the rule's fields as a form — Type, Value,
+/// Action — in the F12 drawer on the desktop and the F6 sheet on the phone.
+/// [rule] null opens an empty form; a rule opens it with its values, and Delete
+/// removes it with an Undo toast rather than a dialog.
 Future<void> showRuleForm(
   BuildContext context, {
   required int groupId,
@@ -63,7 +63,7 @@ Future<void> showRuleForm(
       routeFlow.changes,
     ]),
     builder: (panelContext) {
-      final saver = _RuleSaver(
+      final writer = _RuleWriter(
         draft: draft,
         groupId: groupId,
         rule: rule,
@@ -95,14 +95,14 @@ Future<void> showRuleForm(
         bodyKey: 'form',
         body: _RuleFormBody(
           draft: draft,
-          saver: saver,
+          writer: writer,
           onChooseEntity: () => choosingEntity.value = true,
           onChooseTarget: () {
             routeFlow.reset(draft.value.target);
             choosingTarget.value = true;
           },
         ),
-        footer: _RuleFormFooter(draft: draft, saver: saver, rule: rule),
+        footer: _RuleFormFooter(writer: writer),
       );
     },
   ).whenComplete(() {
@@ -116,13 +116,13 @@ Future<void> showRuleForm(
 class _RuleFormBody extends ConsumerStatefulWidget {
   const _RuleFormBody({
     required this.draft,
-    required this.saver,
+    required this.writer,
     required this.onChooseEntity,
     required this.onChooseTarget,
   });
 
   final ValueNotifier<RuleDraft> draft;
-  final _RuleSaver saver;
+  final _RuleWriter writer;
   final VoidCallback onChooseEntity;
   final VoidCallback onChooseTarget;
 
@@ -213,7 +213,7 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
                     context.shellMode.isDesktop
                         ? (_) {
                           if (widget.draft.value.canCommit) {
-                            widget.saver.save(context, ref);
+                            widget.writer.save(context, ref);
                           }
                         }
                         : null,
@@ -327,10 +327,10 @@ class _EntityPicker extends ConsumerWidget {
   }
 }
 
-/// Writes the form's draft as a new rule or over [rule], and closes the panel
-/// once the write is accepted.
-class _RuleSaver {
-  const _RuleSaver({
+/// Writes the form's draft as a new rule or over [rule], or removes [rule], and
+/// closes the panel once the write is accepted.
+class _RuleWriter {
+  const _RuleWriter({
     required this.draft,
     required this.groupId,
     required this.rule,
@@ -368,20 +368,8 @@ class _RuleSaver {
     close();
     if (context.mounted) announceRoutingChange(context, ref);
   }
-}
 
-class _RuleFormFooter extends ConsumerWidget {
-  const _RuleFormFooter({
-    required this.draft,
-    required this.saver,
-    required this.rule,
-  });
-
-  final ValueNotifier<RuleDraft> draft;
-  final _RuleSaver saver;
-  final RoutingRule? rule;
-
-  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+  Future<void> delete(BuildContext context, WidgetRef ref) async {
     final removed = rule!;
     final report = repositoryFailureReporter(context);
     final result = await ref
@@ -389,20 +377,28 @@ class _RuleFormFooter extends ConsumerWidget {
         .deleteRule(removed.id);
     report(result);
     if (result is! Ok) return;
-    saver.close();
+    close();
     if (context.mounted) announceRuleRemoved(context, ref, [removed]);
   }
+}
+
+class _RuleFormFooter extends ConsumerWidget {
+  const _RuleFormFooter({required this.writer});
+
+  final _RuleWriter writer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final common = context.t.common;
 
-    return rule == null
+    final draft = writer.draft;
+
+    return writer.rule == null
         ? GlitchButton.secondary(
           label: common.add,
           block: true,
           onPressed:
-              draft.value.canCommit ? () => saver.save(context, ref) : null,
+              draft.value.canCommit ? () => writer.save(context, ref) : null,
         )
         : Row(
           spacing: context.tokens.metrics.spacingSm,
@@ -411,7 +407,7 @@ class _RuleFormFooter extends ConsumerWidget {
               child: GlitchButton.danger(
                 label: common.delete,
                 block: true,
-                onPressed: () => _delete(context, ref),
+                onPressed: () => writer.delete(context, ref),
               ),
             ),
             Expanded(
@@ -420,7 +416,7 @@ class _RuleFormFooter extends ConsumerWidget {
                 block: true,
                 onPressed:
                     draft.value.canCommit
-                        ? () => saver.save(context, ref)
+                        ? () => writer.save(context, ref)
                         : null,
               ),
             ),
