@@ -85,31 +85,14 @@ Future<void> recordGeoTagChecks(
   int? groupId,
   String? sourceUrl,
 }) async {
-  // Only the addresses are read, so a migration that runs this before the
-  // group table has every column of the latest schema still reads it.
   final groups =
-      await (db.selectOnly(db.ruleGroups)
-            ..addColumns([
-              db.ruleGroups.id,
-              db.ruleGroups.geoipUrl,
-              db.ruleGroups.geositeUrl,
-            ])
-            ..where(
-              groupId != null
-                  ? db.ruleGroups.id.equals(groupId)
-                  : sourceUrl != null
-                  ? db.ruleGroups.geoipUrl.equals(sourceUrl) |
-                      db.ruleGroups.geositeUrl.equals(sourceUrl)
-                  : const Constant(true),
-            ))
-          .map(
-            (row) => (
-              id: row.read(db.ruleGroups.id)!,
-              geoipUrl: row.read(db.ruleGroups.geoipUrl),
-              geositeUrl: row.read(db.ruleGroups.geositeUrl),
-            ),
-          )
-          .get();
+      await (db.select(db.ruleGroups)..where((g) {
+        if (groupId != null) return g.id.equals(groupId);
+        if (sourceUrl != null) {
+          return g.geoipUrl.equals(sourceUrl) | g.geositeUrl.equals(sourceUrl);
+        }
+        return const Constant(true);
+      })).get();
 
   for (final group in groups) {
     final rules =

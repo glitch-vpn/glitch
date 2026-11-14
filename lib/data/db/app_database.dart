@@ -452,12 +452,6 @@ class AppDatabase extends _$AppDatabase {
           );
         });
       }
-      if (from < 12) {
-        // The marks a v11 database showed were worked out on every draw, so
-        // they are recorded rather than left to the next edit. This reads the
-        // tables as the latest schema has them, so it runs after the last step.
-        await _step('record-geo-tag-checks', () => recordGeoTagChecks(this));
-      }
       // A database between v25 and v30 holds profiles parked for a tap that no
       // longer exists. They are applied as parked, then the columns go.
       if (from < 31) {
@@ -491,6 +485,13 @@ class AppDatabase extends _$AppDatabase {
           await _addColumnOnce(m, ruleGroups, ruleGroups.scopedToServerGroups);
           await m.createTable(Schema34(database: this).ruleGroupScopes);
         });
+      }
+      if (from < 31) {
+        // The marks a database older than v12 never had, and those of the
+        // rules a parked profile wrote at v31, are recorded rather than left to
+        // the next edit. This reads the tables as the latest schema has them,
+        // so it runs after the last step.
+        await _step('record-geo-tag-checks', () => recordGeoTagChecks(this));
       }
     },
     beforeOpen:
@@ -617,7 +618,6 @@ class AppDatabase extends _$AppDatabase {
         }
       });
     }
-    await recordGeoTagChecks(this);
   }
 
   Future<void> _insertParkedRules(
