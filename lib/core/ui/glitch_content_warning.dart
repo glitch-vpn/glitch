@@ -8,7 +8,7 @@ import '../theme/glitch_tokens.dart';
 import 'glyph_slot.dart';
 
 /// F5's warning in the content: `accent-bg-yellow` with a ring and a
-/// `warning` icon in `accent-yellow`, before a few words of `body-s` in
+/// `warning` icon in `warning-mark`, before a few words of `body-s` in
 /// `warning-fg`.
 class GlitchContentWarning extends StatelessWidget {
   const GlitchContentWarning({required this.text, super.key});

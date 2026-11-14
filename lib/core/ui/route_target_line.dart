@@ -83,7 +83,7 @@ List<TargetPart> targetParts(
 
 /// K16's `TargetLine`: the name of where a rule sends traffic, in `fg`, with its
 /// glyph. A group is `vpn_lock` and `«<Provider> Auto»`; a chain is its servers one
-/// per line, each after its number. A target that is gone is `danger` with a
+/// per line, each after its number. A target that is gone is `danger-fg` with a
 /// `warning` in the flag's place.
 ///
 /// [dense] sets it in a table cell: the glyph in the flag's 16 slot, the parts 4
@@ -217,7 +217,7 @@ class RouteTargetField extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border: Border.all(
-              color: isMissing ? colors.dangerFg : colors.strongMuted,
+              color: isMissing ? colors.danger : colors.strongMuted,
               width: tokens.metrics.scale,
             ),
           ),

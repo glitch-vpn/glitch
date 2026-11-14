@@ -65,17 +65,16 @@ class GlitchColors {
   final Color accentPink;
   final Color accentYellow;
 
-  /// Warning words. [accentYellow] stays on a warning's ring, icon and bar;
-  /// its words take this shade, which holds 4.5:1 on every surface they sit on
-  /// in each theme.
+  /// Warning words, in the shade `docs/code-style.md` §2.7 describes; 4.5:1 on
+  /// every surface they sit on in each theme.
   final Color warningFg;
 
-  /// A warning's ring and lone glyph, where [accentYellow] is under 3:1.
+  /// A warning's ring and lone glyph (§2.7); 3:1 on every surface it sits on.
   final Color warningMark;
 
-  /// Text, glyph and ring shades of the blue, green and pink accents: 4.5:1 on
-  /// every surface and accent fill they sit on in each theme. The accents
-  /// themselves stay on fills, scales and aberration.
+  /// Text, lone-glyph and ring shades of the blue, green and pink accents
+  /// (`docs/code-style.md` §2.7); 4.5:1 on every surface and accent fill they
+  /// sit on in each theme.
   final Color accentBlueFg;
   final Color accentGreenFg;
   final Color accentPinkFg;
@@ -86,9 +85,8 @@ class GlitchColors {
   final Color accentBgYellow;
   final Color danger;
 
-  /// Danger text and glyphs: [danger] stays on a fill, ring or bar, and is under
-  /// 4.5:1 as text on the dark surfaces and on `surface3` in the rose and cyan
-  /// themes.
+  /// Danger text and lone glyphs (`docs/code-style.md` §2.7); 4.5:1 on every
+  /// surface and accent fill they sit on in each theme.
   final Color dangerFg;
   final Color onDanger;
   final Color qrPaper;

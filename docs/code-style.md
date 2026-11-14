@@ -595,6 +595,30 @@ Where it lives: `ShellMode.frame` in `core/layout/shell_mode.dart`, read by `_bo
 `desktop_window.dart`, by `pumpScreen` in `test/support/pump_screen.dart` and by
 `gallery/fake_screens.dart`.
 
+### 2.7 An accent's plain token fills and rings; its `-fg` shade draws text and lone glyphs
+
+On the light themes an accent colour is too pale to read as a word or as a thin glyph, so each
+one has two tokens. The plain token (`accentGreen`, `accentBlue`, `accentPink`, `accentYellow`,
+`danger`) paints what is read as a patch of colour: a fill, a bar, a scale, a loader, the
+aberration. The `-fg` shade (`accentGreenFg`, `accentBlueFg`, `accentPinkFg`, `dangerFg`) paints
+what is read as a mark: text, a lone glyph, and a ring of a control that has to show, such as
+the picked ring, a check, a radio, the keyboard focus. Yellow has `warningFg` for words and
+`warningMark` for a warning's ring and glyph. A ring takes the plain token where that token is
+already 3:1 on its surface, as `danger` is on `bg` and `surface`, where its rings sit.
+
+```dart
+// Good — the bar is a patch of colour, the figures beside it are words.
+ColoredBox(color: colors.accentGreen);
+Text(figures, style: body.copyWith(color: colors.accentGreenFg));
+```
+
+The values and the ratios they hold are in `test/core/theme/tokens_test.dart`, which fails a
+shade that drops under 4.5:1 (3:1 for `warningMark`) on a surface it is drawn on.
+
+Where it lives: `GlitchColors` in `core/theme/glitch_colors.dart`; `GlitchFieldTone` in
+`glitch_field.dart` (ring `danger` or `warningMark`, words `dangerFg` or `warningFg`) and
+`GlitchPicked` in `glitch_picked.dart` show both halves.
+
 ---
 
 ## 3. Composition
