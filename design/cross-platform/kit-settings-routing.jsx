@@ -247,7 +247,7 @@ function ChainHop({ index, hop, removable = true, phone = false }) {
 }
 
 // The chain: its hops 8 apart, in the order traffic takes them; under them, while it holds fewer than three,
-// the F1 link «Add server»; then one body-s muted line saying which server exits. Drafts.
+// the F1 link «Add server»; then one body-s muted line saying that traffic passes through the servers in order and exits at the last. Drafts.
 function ChainEditor({ hops = ROUTE_TARGETS.chain.hops, phone = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
@@ -257,7 +257,7 @@ function ChainEditor({ hops = ROUTE_TARGETS.chain.hops, phone = false }) {
         ))}
       </div>
       {hops.length < CHAIN_MAX && <BtnLink label="Add server" icon="add" style={{ alignSelf: 'flex-start', marginLeft: 20 }} />}
-      <span style={{ ...SET_DESCRIPTION, paddingLeft: 20 }}>Traffic leaves through the last server</span>
+      <span style={{ ...SET_DESCRIPTION, paddingLeft: 20 }}>Traffic goes through each server in order and exits at the last</span>
     </div>
   );
 }
@@ -1406,8 +1406,10 @@ function RuleActions() {
 
 // Why a rule is left out of the connection (the app's RuleSupportState): the platform has no equivalent
 // (notCarried) — a `process:` rule on Android — or its geo file is missing (geoFileMissing). Drafts.
-// With AmneziaWG pinned no rule reaches the engine, a named outcome among them (awg).
-const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file missing', awg: 'Not supported by AmneziaWG' };
+// With AmneziaWG pinned no rule reaches the engine, a named outcome among them (awg). A chain the session's engine
+// cannot carry names the chain and the engine (chain; Xray-Core dials a chain over vless, vmess, ss and trojan hops only).
+// Drafts.
+const RULE_LEFT_OUT = { android: 'Not supported on Android', geoFile: 'Geo file missing', awg: 'Not supported by AmneziaWG', chain: 'Chain not supported by Xray-Core' };
 
 // A rule: 32 tall, padding 8, radius 8, a list row of the Rules section — no fill or ring at rest, surface2
 // under the pointer; rows 4 apart, so two checked rows stay two fills. The F3 checkbox, type and
@@ -1889,7 +1891,7 @@ XP.specs.K16 = () => (
         </div>
       ))}
     </Specimen>
-    <Specimen caption="исход — сервер, группа провайдера (его Auto), цепочка; правило провайдера proxy:Amsterdam; цели нет — блок и причина; AmneziaWG — не применяется">
+    <Specimen caption="исход — сервер, группа провайдера (его Auto), цепочка; правило провайдера proxy:Amsterdam; цели нет — блок и причина; AmneziaWG — не применяется; цепочка, которую движок не несёт — «Chain not supported by Xray-Core»">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <RulesTable
           rows={[
@@ -1898,6 +1900,7 @@ XP.specs.K16 = () => (
             NAMED_RULES[4],
             NAMED_RULES[5],
             { ...NAMED_RULES[0], unsupported: RULE_LEFT_OUT.awg },
+            { type: 'domain', value: 'bank.example.com', outcome: 'route', target: ROUTE_TARGETS.chain, unsupported: RULE_LEFT_OUT.chain },
           ]}
         />
       ), 24)}
@@ -1994,9 +1997,9 @@ XP.specs.K16 = () => (
             'Кроме reject, direct и proxy правило может назвать, куда идёт его трафик: сервер (провайдера или свой), группу — балансировщик провайдера, его Auto, — или цепочку из 2–3 серверов, где последний выпускает трафик (B-0177). Auto across providers, группы в цепочке и сервер дважды — нельзя. Правила app: и process: такого исхода не берут: у app — direct | proxy, у process — reject | direct | proxy. Только в Advanced: Standard такие правила не показывает и считает в «N more rules in Advanced mode».',
             'Выход: четвёртый сегмент «server» (ЧЕРНОВИК) в цветах proxy — трафик всё равно идёт через VPN. Выбран — через 8 под выходом цель: коробка селекта K14 (bg, кольцо strong-muted, fg под курсором) во всю ширину колонки: флаг 16×12 и имя body, у группы vpn_lock 16 и «Glitch VPN Auto», у цепочки серверы через arrow_forward 12 muted; имена режутся многоточием (F7); в конце arrow_forward_ios 12 muted. Пустая — «Choose a server» в muted, Add неактивна.',
             'В таблице исход в колонке RULE — имя цели в fg со знаком, как везде, где цель названа (K24, What applies); цвет proxy остаётся только у сегмента «server» селектора: сервер — флаг и имя code-s; группа — vpn_lock 12 и «<Провайдер> Auto»; цепочка — серверы по одному в строке 16, перед каждым номер code-s muted, строка правила растёт на строку за каждый следующий сервер. Правило провайдера proxy:<имя> — сервер этого провайдера с таким именем (несколько с одним именем — группа), пишется как сервер.',
-            'Цели нет — сервер удалён, провайдер его убрал, у цепочки пропал сервер, у сервера сменились ключ или адрес: правило блокирует то, что совпало, — не proxy и не direct, цепочка не укорачивается. Строка — кольцо danger, на месте флага пропавшего сервера warning 12, имя в danger, под строкой причина body-s danger: «Server not found, traffic blocked», «Chain server not found, traffic blocked» (черновики); считается в Errors. Движок сессии не может собрать цель (Xray-Core сцепляет только vless, vmess, ss, trojan) — так же. При закреплённом AmneziaWG правила не применяются: строка 0.4 и «Not supported by AmneziaWG».',
+            'Цели нет — сервер удалён, провайдер его убрал, у цепочки пропал сервер, у сервера сменились ключ или адрес: правило блокирует то, что совпало, — не proxy и не direct, цепочка не укорачивается. Строка — кольцо danger, на месте флага пропавшего сервера warning 12, имя в danger, под строкой причина body-s danger: «Server not found, traffic blocked», «Chain server not found, traffic blocked» (черновики); считается в Errors. Движок сессии не может собрать цель (Xray-Core сцепляет только vless, vmess, ss, trojan) — так же. Причина строки 0.4 под ней называет цепочку и движок: «Chain not supported by Xray-Core» (черновик). При закреплённом AmneziaWG правила не применяются: строка 0.4 и «Not supported by AmneziaWG».',
             'Route to (ЧЕРНОВИК): нажатие на цель открывает выбор — содержимое дровера F12 на desktop и шторки F6 на телефоне с ← (шаг глубже, второго контейнера нет). Сверху сегменты K14 «Server | Chain» во всю ширину. Server — выбор с главной (K10) без Auto across providers: провайдер ведёт к своим серверам (K11, ← и имя провайдера, без сводки подписки), его Auto — группа; выбор строки сразу возвращает к правилу.',
-            'Chain: серверы по порядку через 8 — номер code-s muted в колонке 12, сервер кнопкой главной select-server-btn на плашке surface2 (Change на desktop, › на телефоне; выбирается как на главной, только серверы, уже взятый — 0.4), × — ghost icon-btn, недоступна, пока серверов два; пустой — та же плашка с «Choose a server». Под ними, пока серверов меньше трёх, F1 link «Add server» (add), строка body-s muted «Traffic leaves through the last server». Футер — F1 secondary «Done» во всю ширину, неактивна, пока не выбраны два сервера. Строки — черновики.',
+            'Chain: серверы по порядку через 8 — номер code-s muted в колонке 12, сервер кнопкой главной select-server-btn на плашке surface2 (Change на desktop, › на телефоне; выбирается как на главной, только серверы, уже взятый — 0.4), × — ghost icon-btn, недоступна, пока серверов два; пустой — та же плашка с «Choose a server». Под ними, пока серверов меньше трёх, F1 link «Add server» (add), строка body-s muted «Traffic goes through each server in order and exits at the last». Футер — F1 secondary «Done» во всю ширину, неактивна, пока не выбраны два сервера. Строки — черновики.',
             'Text не показывает правил с сервером и Save их не трогает: под редактором строка body-s muted «3 rules that route to a server are in Table» (черновик).',
           ],
         },
