@@ -7,6 +7,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+  - [B-0425](backlog/B-0425-balancer-strategy-in-a-panel.md) `app-ui` `design` A balancer's strategy is chosen in a sheet or drawer
 
 ## Next
 
