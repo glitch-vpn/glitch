@@ -37,6 +37,8 @@ void main() {
             serverCount: 30,
             measuring: false,
             onMeasurePings: () {},
+            refreshing: false,
+            onRefresh: () {},
           ),
         ),
         overrides: const [],
@@ -162,7 +164,7 @@ void main() {
     ) async {
       await pumpSummary(tester, subscriptionWithProvider());
 
-      expect(find.byType(GlitchButton), findsOneWidget);
+      expect(find.byType(GlitchButton), findsNWidgets(2));
     });
 
     testWidgets('draws its actions as ghost icon buttons, as K11 does', (
@@ -177,6 +179,8 @@ void main() {
             serverCount: 30,
             measuring: false,
             onMeasurePings: () {},
+            refreshing: false,
+            onRefresh: () {},
             onOpenAccount: () {},
             onOpenSupport: () {},
           ),
@@ -187,7 +191,7 @@ void main() {
       final buttons = tester.widgetList<GlitchButton>(
         find.byType(GlitchButton),
       );
-      expect(buttons, hasLength(3));
+      expect(buttons, hasLength(4));
       expect(
         buttons.map((button) => button.type),
         everyElement(GlitchButtonType.iconButton),

@@ -18,8 +18,9 @@ import '../../../i18n/translations.g.dart';
 import '../../../data/server_choice.dart';
 
 /// K11's summary at the top of a provider's servers: the usage bar and its
-/// value, the status and the dates under it, three F1 ghost icon buttons, and when the
-/// subscription was last updated. A subscription that did not answer well
+/// value, the status and the dates under it, F1 ghost icon buttons (the links
+/// at the left, refresh and ping at the right), and when the subscription was
+/// last updated. A subscription that did not answer well
 /// draws its one danger line in place of the figures.
 ///
 /// The widget reads no clock: [now] is what the dates are counted from.
@@ -30,6 +31,8 @@ class SubscriptionSummary extends StatelessWidget {
     required this.serverCount,
     required this.measuring,
     required this.onMeasurePings,
+    required this.refreshing,
+    required this.onRefresh,
     this.onOpenAccount,
     this.onOpenSupport,
     super.key,
@@ -40,6 +43,8 @@ class SubscriptionSummary extends StatelessWidget {
   final int serverCount;
   final bool measuring;
   final VoidCallback onMeasurePings;
+  final bool refreshing;
+  final VoidCallback onRefresh;
 
   /// Null when the subscription gave no such link, which leaves the button out.
   final VoidCallback? onOpenAccount;
@@ -87,11 +92,22 @@ class SubscriptionSummary extends StatelessWidget {
                   ),
               ],
             ),
-            GlitchButton.icon(
-              icon: tokens.icons.measurePing,
-              semanticLabel: translations.serverSelection.summary.checkPing,
-              loading: measuring,
-              onPressed: onMeasurePings,
+            Row(
+              spacing: tokens.metrics.spacingMd,
+              children: [
+                GlitchButton.icon(
+                  icon: tokens.icons.refresh,
+                  semanticLabel: translations.accessibility.update,
+                  loading: refreshing,
+                  onPressed: onRefresh,
+                ),
+                GlitchButton.icon(
+                  icon: tokens.icons.measurePing,
+                  semanticLabel: translations.serverSelection.summary.checkPing,
+                  loading: measuring,
+                  onPressed: onMeasurePings,
+                ),
+              ],
             ),
           ],
         ),

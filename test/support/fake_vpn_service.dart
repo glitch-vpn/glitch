@@ -233,6 +233,7 @@ class FakeVpnService extends VpnService {
     pingedProbeUrls.add(probeUrl);
     pingedEngines.add(engine);
     pingedLinks.add(links);
+    await pingGate?.future;
     if (pingRunFailed) return const Err(PingRunFailed());
     final delays = pingDelays;
     if (delays == null) return const Ok([]);
@@ -262,6 +263,9 @@ class FakeVpnService extends VpnService {
 
   /// The core refusing a whole ping run, as `PING_FAILED`.
   bool pingRunFailed = false;
+
+  /// Holds every ping run open until it completes.
+  Completer<void>? pingGate;
 
   /// The links a relay was opened through, in order, and the engine pinned.
   final relayLinks = <String>[];

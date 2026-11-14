@@ -155,6 +155,41 @@ Future<void> refreshProvider(
   }
 }
 
+/// The reset of the lists' head and the pull of the phone's lists. Only the
+/// number of subscriptions that could not be updated is said, and only when
+/// there is one; what a provider refused of its entries is said by that
+/// provider's own refresh.
+Future<void> refreshEverySubscription(
+  BuildContext context,
+  HomeController controller,
+) async {
+  final translations = context.t;
+  final toasts = GlitchToastMessenger.maybeOf(context);
+  final report = repositoryFailureReporter(context);
+  final result = await controller.refreshEverySubscription();
+
+  switch (result) {
+    case Err():
+      report(result);
+    case Ok(value: final failed) when failed > 0:
+      toasts?.show(
+        type: GlitchToastType.error,
+        message: translations.serverSelection.updateAllFailed(n: failed),
+      );
+    case Ok():
+      break;
+  }
+}
+
+/// The pulse of the lists' head: every provider's servers, measured in turn.
+Future<void> measureEveryProviderPings(
+  BuildContext context,
+  HomeController controller,
+) async {
+  final report = repositoryFailureReporter(context);
+  report(await controller.measureEveryProviderPings());
+}
+
 /// F18's menu of a provider: Rename for the user's own group, Account and
 /// Support where the subscription gave a link, Details for a subscription, and
 /// Delete, always last.

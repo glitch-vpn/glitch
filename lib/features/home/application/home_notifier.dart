@@ -12,6 +12,7 @@ import '../../../core/l10n/notification_texts.dart';
 import '../../../core/result.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/db/tables.dart';
 import '../../../data/net/first_fetch.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/active_connection.dart';
@@ -168,13 +169,21 @@ final class FirstFetchFailed extends FirstFetch {
 /// parse, and why the response's routing profile was not applied. Carried
 /// apart from [RefreshOutcome] so the relocation address on the outcome never
 /// crosses into the widget layer.
+///
+/// [fetchFailed] is a fetch that did not come back with servers; it is not a
+/// refusal of an entry, so [isEmpty] ignores it.
 class RefreshRefusals {
-  const RefreshRefusals({this.refused = const [], this.routingRefused});
+  const RefreshRefusals({
+    this.refused = const [],
+    this.routingRefused,
+    this.fetchFailed = false,
+  });
 
   static const empty = RefreshRefusals();
 
   final List<ParseFailure> refused;
   final RoutingLinkRefusal? routingRefused;
+  final bool fetchFailed;
 
   bool get isEmpty => refused.isEmpty && routingRefused == null;
   bool get isNotEmpty => !isEmpty;
@@ -185,11 +194,16 @@ class HomeState {
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
+    this.pingingEveryProvider = false,
   });
 
   final ServerSelection? selection;
   final Set<int> refreshing;
   final Set<int> pinging;
+
+  /// A run over every provider is open; it measures them one after another,
+  /// so [pinging] alone would blink off between two of them.
+  final bool pingingEveryProvider;
 
   int? get selectedServerId => switch (selection) {
     SelectedServer(:final serverId) => serverId,
@@ -209,14 +223,23 @@ class HomeState {
     SelectedServer() || null => false,
   };
 
-  HomeState copyWith({Set<int>? refreshing, Set<int>? pinging}) => HomeState(
+  HomeState copyWith({
+    Set<int>? refreshing,
+    Set<int>? pinging,
+    bool? pingingEveryProvider,
+  }) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
+    pingingEveryProvider: pingingEveryProvider ?? this.pingingEveryProvider,
   );
 
-  HomeState withSelection(ServerSelection? selection) =>
-      HomeState(selection: selection, refreshing: refreshing, pinging: pinging);
+  HomeState withSelection(ServerSelection? selection) => HomeState(
+    selection: selection,
+    refreshing: refreshing,
+    pinging: pinging,
+    pingingEveryProvider: pingingEveryProvider,
+  );
 }
 
 /// The connect button lives in the shell, so every destination acts through
@@ -456,6 +479,7 @@ class HomeController extends _$HomeController {
           RefreshRefusals(
             refused: value.refused,
             routingRefused: value.routingRefused,
+            fetchFailed: value.failure != null,
           ),
         ),
         Err(:final failure) => Err(failure),
@@ -465,6 +489,36 @@ class HomeController extends _$HomeController {
         refreshing: {...state.refreshing}..remove(providerId),
       );
     }
+  }
+
+  /// Fetches every subscription now, all together: they are different hosts,
+  /// so one slow provider does not hold up the rest. Answers how many could
+  /// not be updated; what a provider refused of its entries stays with the
+  /// refresh of that provider alone. A subscription already being refreshed is
+  /// not dialled again.
+  Future<Result<int, RepositoryFailure>> refreshEverySubscription() async {
+    final List<ProviderWithServers> groups;
+    try {
+      groups = await ref.read(configRepositoryProvider).loadProviders();
+    } on StoreFailure catch (failure) {
+      return Err(StoreUnavailable(failure));
+    }
+
+    final results = await Future.wait([
+      for (final group in groups)
+        if (group.provider.kind == ProviderKind.subscription)
+          refreshSubscription(group.provider.id),
+    ]);
+    return Ok(
+      results
+          .where(
+            (result) => switch (result) {
+              Ok(:final value) => value.fetchFailed,
+              Err() => true,
+            },
+          )
+          .length,
+    );
   }
 
   Future<Result<SavedServer, RepositoryFailure>> deleteServer(
@@ -548,6 +602,33 @@ class HomeController extends _$HomeController {
       ]);
     } finally {
       state = state.copyWith(pinging: {...state.pinging}..remove(providerId));
+    }
+  }
+
+  /// Measures every provider's servers, one provider after another, so the
+  /// core is never asked for two runs at once. A run already open, over one
+  /// provider or all of them, is not started again.
+  Future<Result<void, RepositoryFailure>> measureEveryProviderPings() async {
+    if (state.pingingEveryProvider || state.pinging.isNotEmpty) {
+      return const Ok(null);
+    }
+
+    state = state.copyWith(pingingEveryProvider: true);
+    try {
+      final List<ProviderWithServers> groups;
+      try {
+        groups = await ref.read(configRepositoryProvider).loadProviders();
+      } on StoreFailure catch (failure) {
+        return Err(StoreUnavailable(failure));
+      }
+
+      for (final group in groups) {
+        final measured = await measurePings(group.provider.id);
+        if (measured is Err) return measured;
+      }
+      return const Ok(null);
+    } finally {
+      state = state.copyWith(pingingEveryProvider: false);
     }
   }
 

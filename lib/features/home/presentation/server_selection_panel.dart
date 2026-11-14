@@ -34,6 +34,7 @@ import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import '../../../core/ui/choice_rows.dart';
+import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
@@ -83,6 +84,13 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
         title: provider?.name ?? title,
         bodyKey: provider?.id,
         focusesField: false,
+        onRefresh:
+            () => refreshEverySubscription(
+              panelContext,
+              ProviderScope.containerOf(
+                panelContext,
+              ).read(homeControllerProvider.notifier),
+            ),
         onBack: provider == null ? null : () => chosen.value = null,
         body:
             provider == null
@@ -184,6 +192,10 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingSm,
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: EveryProviderActions(spacing: tokens.metrics.spacingMd),
+        ),
         GlitchSearchField(
           placeholder: translations.serverSelection.search.all,
           onChanged: (query) => setState(() => _query = query),
@@ -426,6 +438,8 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
             measuring: home.pinging.contains(provider.id),
             onMeasurePings:
                 () => measureProviderPings(context, ref, provider.id),
+            refreshing: home.refreshing.contains(provider.id),
+            onRefresh: () => refreshProvider(context, ref, provider.id),
             onOpenAccount: _opener(subscription.webPageUrl),
             onOpenSupport: _opener(subscription.supportUrl),
           ),

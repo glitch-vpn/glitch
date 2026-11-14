@@ -58,6 +58,7 @@ class GlitchSheet extends StatelessWidget {
     this.showClose = false,
     this.bodyKey,
     this.focusesField = true,
+    this.onRefresh,
     super.key,
   }) : assert(
          (body == null) != (slivers == null),
@@ -96,6 +97,9 @@ class GlitchSheet extends StatelessWidget {
 
   /// See `GlitchPanelContent.focusesField`.
   final bool focusesField;
+
+  /// See `GlitchPanelContent.onRefresh`.
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -198,6 +202,7 @@ class GlitchSheet extends StatelessWidget {
                                   ),
                                   child: _FadingBody(
                                     bodyKey: bodyKey,
+                                    onRefresh: onRefresh,
                                     slivers: GlitchFocusRing.roomForSlivers(
                                       slivers ??
                                           [SliverToBoxAdapter(child: body)],
@@ -243,10 +248,15 @@ class GlitchSheet extends StatelessWidget {
 /// The body, scrolling inside the panel, with a fade into `surface` over its
 /// bottom edge while more content lies below.
 class _FadingBody extends StatefulWidget {
-  const _FadingBody({required this.slivers, required this.bodyKey});
+  const _FadingBody({
+    required this.slivers,
+    required this.bodyKey,
+    required this.onRefresh,
+  });
 
   final List<Widget> slivers;
   final Object? bodyKey;
+  final Future<void> Function()? onRefresh;
 
   @override
   State<_FadingBody> createState() => _FadingBodyState();
@@ -300,6 +310,19 @@ class _FadingBodyState extends State<_FadingBody> {
     final fadeDuration =
         reduced ? GlitchMotion.reducedDuration : GlitchContainerMotion.step;
 
+    final scrolling = CustomScrollView(
+      key: ValueKey(widget.bodyKey),
+      primary: false,
+      shrinkWrap: true,
+      // A body that fits does not scroll, and a pull needs a drag to start.
+      physics:
+          widget.onRefresh == null
+              ? null
+              : const AlwaysScrollableScrollPhysics(),
+      slivers: widget.slivers,
+    );
+    final onRefresh = widget.onRefresh;
+
     return Stack(
       children: [
         NotificationListener<ScrollMetricsNotification>(
@@ -316,12 +339,16 @@ class _FadingBodyState extends State<_FadingBody> {
                       alignment: Alignment.topCenter,
                       children: [...previous, if (current != null) current],
                     ),
-                child: CustomScrollView(
-                  key: ValueKey(widget.bodyKey),
-                  primary: false,
-                  shrinkWrap: true,
-                  slivers: widget.slivers,
-                ),
+                child:
+                    onRefresh == null
+                        ? scrolling
+                        : RefreshIndicator(
+                          key: ValueKey(widget.bodyKey),
+                          onRefresh: onRefresh,
+                          color: colors.fg,
+                          backgroundColor: colors.surface2,
+                          child: scrolling,
+                        ),
               ),
             ),
           ),

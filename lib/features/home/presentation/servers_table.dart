@@ -47,6 +47,7 @@ import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import 'add_config_panel.dart';
 import '../../../core/ui/choice_rows.dart';
+import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
@@ -163,9 +164,18 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: metrics.spacingMd,
                 children: [
-                  GlitchSearchField(
-                    placeholder: translations.serverSelection.search.all,
-                    onChanged: (query) => setState(() => _query = query),
+                  Row(
+                    spacing: metrics.spacingXs,
+                    children: [
+                      Expanded(
+                        child: GlitchSearchField(
+                          placeholder: translations.serverSelection.search.all,
+                          onChanged: (query) => setState(() => _query = query),
+                        ),
+                      ),
+                      if (serverCount > 0)
+                        EveryProviderActions(spacing: metrics.spacingXs),
+                    ],
                   ),
                   const ServersTableHead(),
                 ],
@@ -444,6 +454,15 @@ class _GroupTable extends ConsumerWidget {
             ),
             onMeasurePings:
                 () => measureProviderPings(context, ref, provider.id),
+            refreshing:
+                provider.kind == ProviderKind.subscription
+                    ? ref.watch(
+                      homeControllerProvider.select(
+                        (home) => home.refreshing.contains(provider.id),
+                      ),
+                    )
+                    : null,
+            onRefresh: () => refreshProvider(context, ref, provider.id),
             menuItems: providerMenu(
               context,
               provider: provider,
@@ -496,6 +515,8 @@ class _GroupHeader extends StatelessWidget {
     required this.showChip,
     required this.chipSelected,
     required this.measuring,
+    required this.refreshing,
+    required this.onRefresh,
     required this.menuItems,
     required this.onToggle,
     required this.onPickBalancer,
@@ -512,6 +533,11 @@ class _GroupHeader extends StatelessWidget {
   final bool showChip;
   final bool chipSelected;
   final bool measuring;
+
+  /// Null for the group of the user's own configs, which has no subscription
+  /// to fetch and so no button.
+  final bool? refreshing;
+  final VoidCallback onRefresh;
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onToggle;
   final VoidCallback onPickBalancer;
@@ -582,6 +608,13 @@ class _GroupHeader extends StatelessWidget {
                 ),
               ),
             ],
+            if (refreshing case final refreshing?)
+              GlitchButton.icon(
+                icon: tokens.icons.refresh,
+                semanticLabel: context.t.accessibility.update,
+                loading: refreshing,
+                onPressed: onRefresh,
+              ),
             GlitchButton.icon(
               icon: tokens.icons.measurePing,
               semanticLabel: context.t.serverSelection.summary.checkPing,

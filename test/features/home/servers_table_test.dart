@@ -20,6 +20,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
+import 'package:glitch_vpn/features/home/presentation/servers_table.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
@@ -477,10 +478,7 @@ void main() {
         final head = _labels.serverSelection.table;
         expect(
           tester.getTopRight(find.text(head.updated.toUpperCase())).dx,
-          lessThanOrEqualTo(
-            tester.getTopLeft(find.byType(Scrollable).first).dx +
-                tester.getSize(find.byType(Scrollable).first).width,
-          ),
+          lessThanOrEqualTo(tester.getTopRight(find.byType(ServersTable)).dx),
         );
       });
     }

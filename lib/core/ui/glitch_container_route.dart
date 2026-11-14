@@ -29,6 +29,7 @@ class GlitchPanelContent {
     this.footer,
     this.bodyKey,
     this.focusesField = true,
+    this.onRefresh,
   }) : slivers = null;
 
   /// A panel whose body builds lazily, such as a long list: [slivers] scroll
@@ -42,6 +43,7 @@ class GlitchPanelContent {
     this.footer,
     this.bodyKey,
     this.focusesField = true,
+    this.onRefresh,
   }) : body = null;
 
   final String title;
@@ -62,6 +64,10 @@ class GlitchPanelContent {
   /// Whether focus starts on the body's first field. False for a panel whose
   /// frames draw its search at rest, which takes focus only when tapped.
   final bool focusesField;
+
+  /// What a pull down from the top of a sheet's body does; the drawer is
+  /// not pulled, and a panel with no such action leaves this null.
+  final Future<void> Function()? onRefresh;
 }
 
 typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
@@ -449,6 +455,7 @@ class _SheetPageState extends State<_SheetPage>
                       showClose: widget.showClose,
                       bodyKey: content.bodyKey,
                       focusesField: content.focusesField,
+                      onRefresh: content.onRefresh,
                     ),
               ),
             ),

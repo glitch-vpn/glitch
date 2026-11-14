@@ -535,6 +535,15 @@ components and the containers, and this file does not repeat them.
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
   run that fails leaves the badges as they were.
+  A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
+  (`refreshProvider`; an own group has none). `EveryProviderActions` is the pair over every provider —
+  K5's toolbar beside the search, K10's head — reset runs `refreshEverySubscription` (the subscriptions
+  together, one toast only when some could not be updated, with their count) and pulse
+  `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
+  Each shows the loader while its work runs, and a run already open is not started again
+  (`HomeState.refreshing`, `pinging`, `pingingEveryProvider`). On the phone the sheet's body is pulled down
+  to refresh every subscription: `GlitchPanelContent.onRefresh`, drawn as a `RefreshIndicator` by
+  `GlitchSheet` alone.
 - **An app's icon** is `AppIcon` (`core/ui/app_icon.dart`): the installed app's artwork clipped to a circle
   of 32 (the picker), 24 (Standard's rows) or 16 (before the value of an Advanced rule, in `RuleRow` on both
   shells). Without artwork it is a `surface3` disc with a `border` ring and the grid glyph, none at 16.

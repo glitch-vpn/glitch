@@ -15,6 +15,8 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
+import 'package:glitch_vpn/data/net/subscription_client.dart'
+    show FetchResponse;
 import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
@@ -1779,6 +1781,100 @@ void main() {
     });
   });
 
+  group('refreshing and pinging every provider', () {
+    test('refreshes every subscription together and counts the failures, '
+        'leaving the own configs out', () async {
+      final transport = _FailingHostTransport([
+        fetchResponse(200, body: oneServerLink),
+      ]);
+      final other = overTransport(transport);
+      final subscriptions = other.read(subscriptionRepositoryProvider);
+      await subscriptions.createSubscription('https://good.example.com/sub');
+      await subscriptions.createSubscription('https://bad.example.com/sub');
+      await other
+          .read(homeControllerProvider.notifier)
+          .addConfigs('vless://uuid@a.example.com:443#A');
+      transport.calls.clear();
+      transport.failingHost = 'bad.example.com';
+
+      final failed = valueOf(
+        await other
+            .read(homeControllerProvider.notifier)
+            .refreshEverySubscription(),
+      );
+
+      expect(failed, 1);
+      expect(transport.calls.map((call) => call.url.host).toSet(), {
+        'good.example.com',
+        'bad.example.com',
+      });
+      expect(other.read(homeControllerProvider).refreshing, isEmpty);
+    });
+
+    test(
+      'does not dial a subscription that is already being refreshed',
+      () async {
+        final transport = HeldSubscriptionTransport([
+          fetchResponse(200, body: oneServerLink),
+        ]);
+        final other = overTransport(transport);
+        await other
+            .read(subscriptionRepositoryProvider)
+            .createSubscription('https://panel.example.com/sub');
+        final notifier = other.read(homeControllerProvider.notifier);
+
+        final first = notifier.refreshEverySubscription();
+        await transport.entered.future;
+        final second = notifier.refreshEverySubscription();
+
+        transport.release();
+        expect(valueOf(await first), 0);
+        expect(valueOf(await second), 0);
+        expect(transport.calls, hasLength(1));
+      },
+    );
+
+    test('pings the providers one after another and does not start a '
+        'second run over the first', () async {
+      final pings = FakeVpnService();
+      final other = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(pings),
+          subscriptionTransportProvider.overrideWithValue(
+            FakeSubscriptionTransport([
+              fetchResponse(200, body: oneServerLink),
+            ]),
+          ),
+        ],
+      );
+      final subscriptions = other.read(subscriptionRepositoryProvider);
+      final notifier = other.read(homeControllerProvider.notifier);
+      for (final host in ['one', 'two']) {
+        final created = await subscriptions.createSubscription(
+          'https://$host.example.com/sub',
+        );
+        await notifier.refreshSubscription(valueOf(created).providerId);
+      }
+      await pumpEventQueue();
+      pings.pingedLinks.clear();
+      pings.pingGate = Completer<void>();
+
+      final run = notifier.measureEveryProviderPings();
+      await pumpEventQueue();
+      expect(other.read(homeControllerProvider).pingingEveryProvider, isTrue);
+      expect(pings.pingedLinks, hasLength(1));
+      await notifier.measureEveryProviderPings();
+      expect(pings.pingedLinks, hasLength(1));
+
+      pings.pingGate!.complete();
+      await run;
+
+      expect(pings.pingedLinks, hasLength(2));
+      expect(other.read(homeControllerProvider).pingingEveryProvider, isFalse);
+    });
+  });
+
   group('refreshing a subscription by hand', () {
     test(
       'a second tap while the first fetch is open does not dial again',
@@ -1840,4 +1936,38 @@ void main() {
       },
     );
   });
+}
+
+/// Answers one host's address with a failure once [failingHost] is set.
+class _FailingHostTransport extends FakeSubscriptionTransport {
+  _FailingHostTransport(super.responses);
+
+  String? failingHost;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    required UpdateOwner owner,
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) {
+    if (url.host == failingHost) {
+      calls.add((
+        url: url,
+        owner: owner,
+        etag: etag,
+        lastModified: lastModified,
+        hwid: hwid,
+      ));
+      return Future.value(fetchResponse(404));
+    }
+    return super.get(
+      url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+    );
+  }
 }
