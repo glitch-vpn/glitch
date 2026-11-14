@@ -24,3 +24,7 @@ The person's report, 2026-11-14.
 
 ## Notes
 The person, 2026-11-14: the name takes all the strip's free width, the other figures keep theirs; a longer name ends in an ellipsis, shows whole in a tooltip on hover and is copied whole.
+
+## Done
+
+8da3d282, 7c8aad9d, 4df6d62a: the server's name takes the strip's free width, ends in an ellipsis with the whole name in a tooltip, and the strip stays inside the window at its narrowest in every locale. Walked on the M9 walk at d653cd77 (phone and Windows, 2026-11-14) with a 200-character name.

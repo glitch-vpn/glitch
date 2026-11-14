@@ -24,3 +24,6 @@ The person's report, 2026-11-14.
 
 ## Notes
 
+## Done
+
+ecf3914f, ee1e5845: the section is called Announcements / Объявления in six locales. Walked on the M9 walk at d653cd77 (phone and Windows, 2026-11-14).

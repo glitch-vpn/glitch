@@ -71,6 +71,7 @@ interface are on the pages first.
 - B-0443 The notifications switches do not say what they switch
 - B-0444 Split tunnelling's apps have no icons on the desktop
 - B-0445 The phone's app picker hides preinstalled apps such as Chrome
+- B-0447 The pickers list Glitch VPN's other build and its own process
 - B-0358 On the desktop a rule its engine ignores is dimmed with no word
 - B-0355 Warning words in `accent-yellow` are hard to read in the light themes
 - B-0351 Screens the B-0340 goldens show off the pages

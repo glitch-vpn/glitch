@@ -24,3 +24,6 @@ The person's report, 2026-11-14.
 
 ## Notes
 
+## Done
+
+0c733d47, f99dd162: a ⋮ trigger's focus ring is drawn in the overlay above the rows, cut to its scroll view's viewport. Pinned by widget tests; the walk could not drive Tab from outside the window, so a real Tab and wheel scroll is on the person's checklist.

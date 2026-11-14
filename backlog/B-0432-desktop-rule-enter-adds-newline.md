@@ -47,3 +47,7 @@ Copy: none expected («Add rule» exists); say if one is needed.
 Flows: the routing screen on Windows and the phone through its main actions (add one rule of each Action, Server through Route to, by app, edit, delete), walked by the coordinator's QA after the merge.
 Done when: widget tests add a rule of each Action and edit one through the drawer in the desktop shell, with real taps and a real Enter where a field submits; the phone's tests unchanged; `flutter analyze` clean; the routing goldens redrawn only where the desktop row became the drawer, each moved image opened.
 Base: oss at the coordinator's brief
+
+## Done
+
+ba42c214..b55cd873: the desktop adds and edits a rule in a drawer holding the phone's form, the input row deleted; a value never holds a line break and Enter adds on the desktop; `showRouteTo` deleted. Walked on the M9 walk at d653cd77 (phone and Windows, 2026-11-14): each Action, Server through Route to, by app, edit, delete, Enter, Server without a target. The process step's list sitting in half the drawer went to B-0447.
