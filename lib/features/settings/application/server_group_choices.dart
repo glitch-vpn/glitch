@@ -5,6 +5,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
+import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 
 part 'server_group_choices.g.dart';
@@ -12,17 +13,14 @@ part 'server_group_choices.g.dart';
 /// A group of servers a routing group of the user's own can be applied to: the
 /// user's own servers or one provider.
 class ServerGroupChoice {
-  const ServerGroupChoice({
-    required this.providerId,
-    required this.name,
-    required this.isOwn,
-  });
+  const ServerGroupChoice(this.provider);
 
-  final int providerId;
-  final String name;
+  final ConfigProvider provider;
 
-  /// The user's own servers, which are labelled by the app rather than by name.
-  final bool isOwn;
+  int get providerId => provider.id;
+
+  /// The user's own servers, which the app names unless the user renamed them.
+  bool get isOwn => provider.kind == ProviderKind.manual;
 }
 
 /// Every server group, the user's own servers first and then the providers in
@@ -31,12 +29,7 @@ class ServerGroupChoice {
 List<ServerGroupChoice> serverGroupChoices(Ref ref) {
   final groups = ref.watch(configGroupsProvider).value ?? const [];
   final choices = [
-    for (final group in groups)
-      ServerGroupChoice(
-        providerId: group.provider.id,
-        name: group.provider.name,
-        isOwn: group.provider.kind == ProviderKind.manual,
-      ),
+    for (final group in groups) ServerGroupChoice(group.provider),
   ];
   return [
     ...choices.where((choice) => choice.isOwn),

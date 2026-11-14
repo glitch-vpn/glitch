@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/provider_name.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -13,11 +14,14 @@ import '../application/routing_notifier.dart';
 import '../application/server_group_choices.dart';
 import 'standard_routing_rows.dart';
 
-/// A server group in the words of a checkbox row and of a group's second line.
-String serverGroupLabel(Translations t, ServerGroupChoice choice) =>
-    choice.isOwn
-        ? t.serverSelection.myOwnServers
-        : t.settings.routing.scope.provider(provider: choice.name);
+/// A server group in the words of a checkbox row and of a group's second line:
+/// the name the home and the servers table show it under.
+String serverGroupLabel(Translations t, ServerGroupChoice choice) {
+  final name = providerDisplayName(t, choice.provider);
+  return choice.isOwn
+      ? name
+      : t.settings.routing.scope.provider(provider: name);
+}
 
 /// Where a group applies, in the words of the list's second line and of the
 /// «Applies to» value.

@@ -14,6 +14,8 @@ import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
 import 'package:glitch_vpn/core/ui/glitch_select.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch_vpn/data/db/app_database.dart'
+    show manualProviderDefaultName;
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
@@ -114,6 +116,23 @@ void main() {
       labels.scope.provider(provider: 'Glitch VPN'),
     );
     expect(group.source.label, 'glitch-ru-direct');
+  });
+
+  test('own servers are named as the home names them', () {
+    final translations = AppLocale.en.translations;
+    String scope(String ownServersName) => groupScopeLabel(
+      translations,
+      providerName: null,
+      isProvider: false,
+      serverGroupIds: {ownServersId},
+      choices: sampleServerGroupChoices(ownServersName: ownServersName),
+    );
+
+    expect(
+      scope(manualProviderDefaultName),
+      translations.serverSelection.myOwnServers,
+    );
+    expect(scope('Мои сервера'), 'Мои сервера');
   });
 
   testWidgets('reorders groups by dragging the handle', (tester) async {

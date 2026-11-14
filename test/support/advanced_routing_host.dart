@@ -229,10 +229,14 @@ RoutingGroupView routingGroup({
 /// The server groups a group of the user's own can be applied to: the user's
 /// own servers, then the two providers.
 const ownServersId = 41;
-List<ServerGroupChoice> sampleServerGroupChoices() => const [
-  ServerGroupChoice(providerId: ownServersId, name: 'My configs', isOwn: true),
-  ServerGroupChoice(providerId: 42, name: 'Glitch VPN', isOwn: false),
-  ServerGroupChoice(providerId: 43, name: 'NotAVPN', isOwn: false),
+List<ServerGroupChoice> sampleServerGroupChoices({
+  String ownServersName = manualProviderDefaultName,
+}) => [
+  ServerGroupChoice(
+    manualProvider.copyWith(id: ownServersId, name: ownServersName),
+  ),
+  ServerGroupChoice(subscriptionProvider(42, 'Glitch VPN')),
+  ServerGroupChoice(subscriptionProvider(43, 'NotAVPN')),
 ];
 
 /// The default group on every server, one of the user's own on the user's own
