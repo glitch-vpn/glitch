@@ -85,11 +85,8 @@ void main() {
           deadline: DeadlineInDays(days: 5, tone: DeadlineTone.warning),
         ),
       );
-      expect(_colorOf(tester, '16 GB / 20 GB'), _colors(tester).accentYellow);
-      expect(
-        _colorOf(tester, 'expires in 5 days'),
-        _colors(tester).accentYellow,
-      );
+      expect(_colorOf(tester, '16 GB / 20 GB'), _colors(tester).warningFg);
+      expect(_colorOf(tester, 'expires in 5 days'), _colors(tester).warningFg);
 
       await _pump(
         tester,
@@ -99,8 +96,8 @@ void main() {
           deadline: DeadlineInDays(days: 3, tone: DeadlineTone.danger),
         ),
       );
-      expect(_colorOf(tester, '20 GB / 20 GB'), _colors(tester).danger);
-      expect(_colorOf(tester, 'expires in 3 days'), _colors(tester).danger);
+      expect(_colorOf(tester, '20 GB / 20 GB'), _colors(tester).dangerFg);
+      expect(_colorOf(tester, 'expires in 3 days'), _colors(tester).dangerFg);
     });
 
     testWidgets('has no bar for an unlimited plan, only its end', (
@@ -139,7 +136,7 @@ void main() {
       expect(find.byType(TrafficBar), findsNothing);
       expect(
         _colorOf(tester, _labels.subscription.paymentRequired),
-        _colors(tester).danger,
+        _colors(tester).dangerFg,
       );
     });
   });
@@ -166,7 +163,7 @@ void main() {
       );
 
       expect(find.text('23m 58s'), findsOneWidget);
-      expect(_colorOf(tester, '23m 58s'), _colors(tester).accentGreen);
+      expect(_colorOf(tester, '23m 58s'), _colors(tester).accentGreenFg);
       expect(find.text('Glitch VPN'), findsOneWidget);
       expect(find.text('resets on: 12.08.2026 22:30'), findsOneWidget);
       expect(

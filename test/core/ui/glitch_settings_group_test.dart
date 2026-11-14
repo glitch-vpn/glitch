@@ -201,7 +201,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.text('Sign out')).style!.color,
-      colors.danger,
+      colors.dangerFg,
     );
   });
 

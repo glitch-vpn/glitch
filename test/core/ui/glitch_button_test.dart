@@ -322,7 +322,7 @@ void main() {
       );
       expect(
         tester.widget<Icon>(find.byIcon(icons.delete)).color,
-        colors.danger,
+        colors.dangerFg,
       );
       expect(_decoration(tester).color!.a, 0);
       expect(_decoration(tester).border, isNull);
@@ -332,7 +332,7 @@ void main() {
       expect(_decoration(tester).color, colors.surface2);
       expect(
         tester.widget<Icon>(find.byIcon(icons.delete)).color,
-        colors.danger,
+        colors.dangerFg,
       );
 
       final gesture = await press(tester);

@@ -78,7 +78,7 @@ void main() {
         location: 'Amsterdam 1',
       );
 
-      expect(_colorOf(tester, 'Error'), _colors(tester).danger);
+      expect(_colorOf(tester, 'Error'), _colors(tester).dangerFg);
     });
 
     testWidgets('keeps the location line empty while disconnected', (

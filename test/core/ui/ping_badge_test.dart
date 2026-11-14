@@ -58,7 +58,7 @@ void main() {
     await _pump(tester, 720);
 
     final colors = tester.element(find.byType(PingBadge)).tokens.colors;
-    expect(_numberColor(tester), colors.danger);
+    expect(_numberColor(tester), colors.dangerFg);
     expect(_numberColor(tester), isNot(colors.accentPink));
   });
 
@@ -68,7 +68,7 @@ void main() {
     expect(find.text(AppLocale.en.translations.ping.unavailable), findsOne);
     expect(
       _numberColor(tester),
-      tester.element(find.byType(PingBadge)).tokens.colors.danger,
+      tester.element(find.byType(PingBadge)).tokens.colors.dangerFg,
     );
   });
 
