@@ -35,11 +35,14 @@ class OwnServersHead extends StatelessWidget {
           translations.serverCount(n: serverCount),
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
-        GlitchButton.icon(
-          icon: tokens.icons.measurePing,
-          semanticLabel: translations.summary.checkPing,
-          loading: measuring,
-          onPressed: onMeasurePings,
+        Tooltip(
+          message: translations.summary.checkPing,
+          child: GlitchButton.icon(
+            icon: tokens.icons.measurePing,
+            semanticLabel: translations.summary.checkPing,
+            loading: measuring,
+            onPressed: onMeasurePings,
+          ),
         ),
       ],
     );

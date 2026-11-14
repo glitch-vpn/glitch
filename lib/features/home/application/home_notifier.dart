@@ -624,7 +624,7 @@ class HomeController extends _$HomeController {
 
       for (final group in groups) {
         final measured = await measurePings(group.provider.id);
-        if (measured is Err) return measured;
+        if (measured case Err()) return measured;
       }
       return const Ok(null);
     } finally {

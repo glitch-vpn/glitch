@@ -454,15 +454,15 @@ class _GroupTable extends ConsumerWidget {
             ),
             onMeasurePings:
                 () => measureProviderPings(context, ref, provider.id),
-            refreshing:
-                provider.kind == ProviderKind.subscription
-                    ? ref.watch(
-                      homeControllerProvider.select(
-                        (home) => home.refreshing.contains(provider.id),
-                      ),
-                    )
-                    : null,
-            onRefresh: () => refreshProvider(context, ref, provider.id),
+            refreshing: ref.watch(
+              homeControllerProvider.select(
+                (home) => home.refreshing.contains(provider.id),
+              ),
+            ),
+            onRefresh:
+                ownConfigs
+                    ? null
+                    : () => refreshProvider(context, ref, provider.id),
             menuItems: providerMenu(
               context,
               provider: provider,
@@ -534,10 +534,11 @@ class _GroupHeader extends StatelessWidget {
   final bool chipSelected;
   final bool measuring;
 
+  final bool refreshing;
+
   /// Null for the group of the user's own configs, which has no subscription
   /// to fetch and so no button.
-  final bool? refreshing;
-  final VoidCallback onRefresh;
+  final VoidCallback? onRefresh;
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onToggle;
   final VoidCallback onPickBalancer;
@@ -608,18 +609,24 @@ class _GroupHeader extends StatelessWidget {
                 ),
               ),
             ],
-            if (refreshing case final refreshing?)
-              GlitchButton.icon(
-                icon: tokens.icons.refresh,
-                semanticLabel: context.t.accessibility.update,
-                loading: refreshing,
-                onPressed: onRefresh,
+            if (onRefresh case final onRefresh?)
+              Tooltip(
+                message: context.t.accessibility.update,
+                child: GlitchButton.icon(
+                  icon: tokens.icons.refresh,
+                  semanticLabel: context.t.accessibility.update,
+                  loading: refreshing,
+                  onPressed: onRefresh,
+                ),
               ),
-            GlitchButton.icon(
-              icon: tokens.icons.measurePing,
-              semanticLabel: context.t.serverSelection.summary.checkPing,
-              loading: measuring,
-              onPressed: onMeasurePings,
+            Tooltip(
+              message: context.t.serverSelection.summary.checkPing,
+              child: GlitchButton.icon(
+                icon: tokens.icons.measurePing,
+                semanticLabel: context.t.serverSelection.summary.checkPing,
+                loading: measuring,
+                onPressed: onMeasurePings,
+              ),
             ),
             if (showChip)
               _AutoChip(selected: chipSelected, onTap: onPickBalancer),

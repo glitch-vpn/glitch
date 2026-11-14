@@ -95,17 +95,24 @@ class SubscriptionSummary extends StatelessWidget {
             Row(
               spacing: tokens.metrics.spacingMd,
               children: [
-                GlitchButton.icon(
-                  icon: tokens.icons.refresh,
-                  semanticLabel: translations.accessibility.update,
-                  loading: refreshing,
-                  onPressed: onRefresh,
+                Tooltip(
+                  message: translations.accessibility.update,
+                  child: GlitchButton.icon(
+                    icon: tokens.icons.refresh,
+                    semanticLabel: translations.accessibility.update,
+                    loading: refreshing,
+                    onPressed: onRefresh,
+                  ),
                 ),
-                GlitchButton.icon(
-                  icon: tokens.icons.measurePing,
-                  semanticLabel: translations.serverSelection.summary.checkPing,
-                  loading: measuring,
-                  onPressed: onMeasurePings,
+                Tooltip(
+                  message: translations.serverSelection.summary.checkPing,
+                  child: GlitchButton.icon(
+                    icon: tokens.icons.measurePing,
+                    semanticLabel:
+                        translations.serverSelection.summary.checkPing,
+                    loading: measuring,
+                    onPressed: onMeasurePings,
+                  ),
                 ),
               ],
             ),

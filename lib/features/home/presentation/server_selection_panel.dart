@@ -116,14 +116,15 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   });
 }
 
-/// The provider choice's buttons over every provider, in the container's header:
-/// 8 apart on the desktop, 16 on the phone so their 48 hit areas meet.
-Widget providerChoiceActions(BuildContext context) => EveryProviderActions(
-  spacing:
-      context.shellMode.isDesktop
-          ? context.tokens.metrics.spacingXs
-          : context.tokens.metrics.spacingMd,
-);
+/// The provider choice's buttons over every provider, in the container's
+/// header; on the phone they stand far enough apart that their hit areas meet.
+Widget providerChoiceActions(BuildContext context) {
+  final metrics = context.tokens.metrics;
+  return EveryProviderActions(
+    spacing:
+        context.shellMode.isDesktop ? metrics.spacingXs : metrics.spacingMd,
+  );
+}
 
 /// Closes the panel on a pick and lets the selection go on behind it: a
 /// failure is toasted from the shell, which outlives the panel.

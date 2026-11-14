@@ -316,7 +316,6 @@ class _FadingBodyState extends State<_FadingBody> {
         reduced ? GlitchMotion.reducedDuration : GlitchContainerMotion.step;
 
     final scrolling = CustomScrollView(
-      key: ValueKey(widget.bodyKey),
       primary: false,
       shrinkWrap: true,
       // A body that fits does not scroll, and a pull needs a drag to start.
@@ -344,16 +343,18 @@ class _FadingBodyState extends State<_FadingBody> {
                       alignment: Alignment.topCenter,
                       children: [...previous, if (current != null) current],
                     ),
-                child:
-                    onRefresh == null
-                        ? scrolling
-                        : RefreshIndicator(
-                          key: ValueKey(widget.bodyKey),
-                          onRefresh: onRefresh,
-                          color: colors.fg,
-                          backgroundColor: colors.surface2,
-                          child: scrolling,
-                        ),
+                child: KeyedSubtree(
+                  key: ValueKey(widget.bodyKey),
+                  child:
+                      onRefresh == null
+                          ? scrolling
+                          : RefreshIndicator(
+                            onRefresh: onRefresh,
+                            color: colors.fg,
+                            backgroundColor: colors.surface2,
+                            child: scrolling,
+                          ),
+                ),
               ),
             ),
           ),
