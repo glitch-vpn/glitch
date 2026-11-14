@@ -460,10 +460,11 @@ class ThemePicker extends ConsumerWidget {
     final tokens = context.tokens;
     final translations = context.t;
 
-    return Row(
-      mainAxisAlignment:
-          spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.start,
+    return Wrap(
+      alignment: spread ? WrapAlignment.spaceBetween : WrapAlignment.start,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: tokens.metrics.spacingSm,
+      runSpacing: tokens.metrics.spacingSm,
       children: [
         for (final variant in _variants)
           _ThemeSwatch(

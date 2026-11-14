@@ -51,16 +51,20 @@ class GlitchTabStrip<T> extends StatelessWidget {
           bottom: BorderSide(color: tokens.colors.border, width: scale),
         ),
       ),
-      child: Row(
-        spacing: metrics.spacing2xs,
-        children: [
-          for (final tab in tabs)
-            _Tab(
-              tab: tab,
-              active: tab.id == selected,
-              onTap: () => onSelected(tab.id),
-            ),
-        ],
+      // Tabs a narrowed page cannot hold scroll rather than overflow.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: metrics.spacing2xs,
+          children: [
+            for (final tab in tabs)
+              _Tab(
+                tab: tab,
+                active: tab.id == selected,
+                onTap: () => onSelected(tab.id),
+              ),
+          ],
+        ),
       ),
     );
   }

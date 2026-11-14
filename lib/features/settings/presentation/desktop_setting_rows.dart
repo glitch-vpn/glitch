@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +19,9 @@ import '../../../data/repositories/settings_repository.dart';
 
 /// The width of the control column of a desktop setting row (K13).
 const desktopControlColumn = 360.0;
+
+/// The label width a row keeps when the control column has to give way.
+const _narrowLabelWidth = 120.0;
 
 /// The label column of a described row (K13's `DESCRIBED_LABEL_COLUMN`).
 const describedLabelColumn = 240.0;
@@ -49,41 +54,50 @@ class DesktopSettingRow extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
 
-    final line = ConstrainedBox(
-      constraints: BoxConstraints(minHeight: metrics.listRow),
-      child: Row(
-        spacing: metrics.spacingLg,
-        children: [
-          Expanded(
+    final line = LayoutBuilder(
+      // The control column gives way to the label in a strip a drawer narrows.
+      builder:
+          (context, constraints) => ConstrainedBox(
+            constraints: BoxConstraints(minHeight: metrics.listRow),
             child: Row(
-              spacing: metrics.spacing2xs,
+              spacing: metrics.spacingLg,
               children: [
-                if (icon case final lead?)
-                  GlyphSlot(
-                    icon: lead,
-                    size: 16,
-                    box: 32,
-                    color: tokens.colors.fg,
-                  ),
                 Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.rowTitle.copyWith(
-                      color: tokens.colors.fg,
-                    ),
+                  child: Row(
+                    spacing: metrics.spacing2xs,
+                    children: [
+                      if (icon case final lead?)
+                        GlyphSlot(
+                          icon: lead,
+                          size: 16,
+                          box: 32,
+                          color: tokens.colors.fg,
+                        ),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.typography.rowTitle.copyWith(
+                            color: tokens.colors.fg,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                SizedBox(
+                  width: math.min(
+                    desktopControlColumn * metrics.scale,
+                    constraints.maxWidth -
+                        metrics.spacingLg -
+                        _narrowLabelWidth * metrics.scale,
+                  ),
+                  child: Align(alignment: controlAlignment, child: control),
                 ),
               ],
             ),
           ),
-          SizedBox(
-            width: desktopControlColumn * metrics.scale,
-            child: Align(alignment: controlAlignment, child: control),
-          ),
-        ],
-      ),
     );
 
     return _Tappable(onTap: onTap, child: line);
