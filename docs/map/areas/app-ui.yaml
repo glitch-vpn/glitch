@@ -243,6 +243,7 @@ areas:
       - test/features/settings/settings_tab_order_test.dart
       - test/features/settings/settings_tabs_test.dart
       - test/features/settings/settings_in_shell_test.dart
+      - lib/features/settings/presentation/balancer_strategy_panel.dart
       - lib/features/settings/presentation/ping_address_panel.dart
       - test/features/settings/ping_address_setting_test.dart
       - test/golden/ping_address_golden_test.dart
@@ -255,6 +256,7 @@ areas:
       - test/golden/goldens/settings_simple_*
       - test/golden/goldens/settings_advanced_*
       - test/golden/goldens/settings_connection_*
+      - test/golden/goldens/settings_balancer_*
       - test/golden/goldens/settings_engine_*
       - test/golden/goldens/settings_language_*
       - test/golden/goldens/settings_mode_*

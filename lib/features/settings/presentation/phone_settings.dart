@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../app/shell/bottom_bar.dart';
 import '../../../core/launcher_identity.dart';
@@ -12,7 +11,6 @@ import '../../../core/l10n/balancer_text.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_choice_item.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -29,6 +27,7 @@ import 'announcement_switches_section.dart';
 import 'kill_switch_row.dart';
 import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
+import 'balancer_strategy_panel.dart';
 import 'settings_controls.dart';
 import 'settings_mimic.dart';
 import 'updates_panel.dart';
@@ -268,7 +267,25 @@ class _Home extends ConsumerWidget {
                     for (final engine in strategyEnginesShown(
                       preferences.engineMode,
                     ))
-                      _StrategyRow(engine: engine, preferences: preferences),
+                      GlitchSettingsRow(
+                        icon: icons.vpnLock,
+                        label: balancerTitle(engine, translations),
+                        value: balancerStrategyText(
+                          currentBalancerStrategy(engine, preferences),
+                          translations,
+                        ),
+                        trail: GlitchRowTrail.link,
+                        onTap:
+                            () => showBalancerStrategyPanel(
+                              context,
+                              ref,
+                              engine: engine,
+                              current: currentBalancerStrategy(
+                                engine,
+                                preferences,
+                              ),
+                            ),
+                      ),
                     GlitchSettingsRow(
                       icon: icons.shieldLock,
                       label: labels.tlsFingerprint.title,
@@ -351,62 +368,6 @@ class _Home extends ConsumerWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// K14's balancer strategy of one engine: the value at the right and ⌄,
-/// opening in place under the label as F18 items with the current one checked.
-class _StrategyRow extends ConsumerStatefulWidget {
-  const _StrategyRow({required this.engine, required this.preferences});
-
-  final VpnEngine engine;
-  final AppPreferences preferences;
-
-  @override
-  ConsumerState<_StrategyRow> createState() => _StrategyRowState();
-}
-
-class _StrategyRowState extends ConsumerState<_StrategyRow> {
-  bool _open = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final translations = context.t;
-    final icons = context.tokens.icons;
-    final current = currentBalancerStrategy(widget.engine, widget.preferences);
-
-    return GlitchSettingsRow(
-      icon: icons.vpnLock,
-      label: balancerTitle(widget.engine, translations),
-      value: balancerStrategyText(current, translations),
-      trail: _open ? GlitchRowTrail.expanded : GlitchRowTrail.collapsed,
-      onTap: () => setState(() => _open = !_open),
-      child:
-          _open
-              ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final option in balancerStrategyOptions(
-                    widget.engine,
-                    translations,
-                  ))
-                    GlitchChoiceItem(
-                      label: option.label,
-                      checked: option.value == current,
-                      onTap: () async {
-                        await chooseBalancerStrategy(
-                          context,
-                          ref,
-                          widget.engine,
-                          option.value,
-                        );
-                        if (mounted) setState(() => _open = false);
-                      },
-                    ),
-                ],
-              )
-              : null,
     );
   }
 }

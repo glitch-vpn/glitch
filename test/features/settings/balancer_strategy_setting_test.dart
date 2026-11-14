@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
+import 'package:glitch_vpn/features/settings/presentation/standard_routing_rows.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
@@ -82,67 +83,99 @@ void main() {
     expect(find.text(_labels.balancer.mihomoTitle), findsNothing);
   });
 
-  testWidgets('the advanced desktop stores what its select picks', (
-    tester,
-  ) async {
+  Finder choice(String label) => find.descendant(
+    of: find.byType(StandardChoiceRow),
+    matching: find.text(label),
+  );
+
+  Future<void> openPanel(WidgetTester tester, String title) async {
+    await tester.ensureVisible(find.text(title));
+    await pumpFrames(tester);
+    await tester.tap(find.text(title));
+    await pumpFrames(tester);
+  }
+
+  testWidgets('a row shows the strategy in force', (tester) async {
     await pumpSettings(tester, ShellMode.desktopAdvanced);
 
-    expect(find.byType(GlitchSelect<String?>), findsNWidgets(2));
-    await tester.tap(find.byType(GlitchSelect<String?>).first);
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.balancer.random));
+    expect(find.text(_labels.balancer.kDefault), findsOneWidget);
+    expect(find.text(_labels.balancer.urlTest), findsOneWidget);
+    expect(find.byType(GlitchSelect<String?>), findsNothing);
+  });
+
+  testWidgets('the advanced desktop’s panel lists xray’s strategies and '
+      'stores a pick', (tester) async {
+    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await openPanel(tester, _labels.balancer.xrayTitle);
+
+    expect(find.byType(StandardChoiceRow), findsNWidgets(4));
+    expect(choice(_labels.balancer.kDefault), findsOneWidget);
+    expect(choice(_labels.balancer.fallback), findsNothing);
+
+    await tester.tap(choice(_labels.balancer.random));
     await pumpFrames(tester);
 
     expect(await stored(), 'random');
+    expect(find.byType(StandardChoiceRow), findsNothing);
   });
 
-  testWidgets('the advanced desktop stores mihomo’s pick apart from xray’s', (
-    tester,
-  ) async {
+  testWidgets('mihomo’s pick is stored apart from xray’s', (tester) async {
     await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await openPanel(tester, _labels.balancer.mihomoTitle);
 
-    await tester.tap(find.byType(GlitchSelect<String?>).last);
-    await pumpFrames(tester);
-    await tester.tap(find.text(_labels.balancer.fallback).last);
+    expect(find.byType(StandardChoiceRow), findsNWidgets(4));
+    expect(choice(_labels.balancer.random), findsNothing);
+    await tester.tap(choice(_labels.balancer.fallback));
     await pumpFrames(tester);
 
     expect(await storedMihomo(), 'fallback');
     expect(await stored(), isNull);
   });
 
-  testWidgets('the phone opens the list in place and stores the pick', (
+  testWidgets('choosing the strategy in force writes nothing and closes', (
     tester,
   ) async {
+    await pumpSettings(tester, ShellMode.desktopAdvanced);
+    await openPanel(tester, _labels.balancer.xrayTitle);
+    await tester.tap(choice(_labels.balancer.kDefault));
+    await pumpFrames(tester);
+
+    expect(find.byType(StandardChoiceRow), findsNothing);
+    expect(await stored(), isNull);
+  });
+
+  testWidgets('the phone’s sheet stores the pick and closes', (tester) async {
     await pumpSettings(tester, ShellMode.mobile, advanced: true);
 
     await scrollTo(tester, _labels.balancer.xrayTitle);
     expect(find.text(_labels.balancer.mihomoTitle), findsOneWidget);
-    await tester.tap(find.text(_labels.balancer.xrayTitle));
-    await pumpFrames(tester);
-    await scrollTo(tester, _labels.balancer.roundrobin);
-    await tester.tap(find.text(_labels.balancer.roundrobin));
+    await openPanel(tester, _labels.balancer.xrayTitle);
+    await tester.tap(choice(_labels.balancer.roundrobin));
     await pumpFrames(tester);
 
     expect(await stored(), 'roundrobin');
+    expect(find.byType(StandardChoiceRow), findsNothing);
   });
 
-  testWidgets('a pinned mihomo lists mihomo’s strategies only', (tester) async {
-    await pumpSettings(
+  for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    testWidgets('a pinned mihomo leaves its own row and strategies ($mode)', (
       tester,
-      ShellMode.mobile,
-      engineMode: EngineMode.mihomo,
-      advanced: true,
-    );
+    ) async {
+      await pumpSettings(
+        tester,
+        mode,
+        engineMode: EngineMode.mihomo,
+        advanced: true,
+      );
 
-    await scrollTo(tester, _labels.balancer.mihomoTitle);
-    expect(find.text(_labels.balancer.xrayTitle), findsNothing);
-    await tester.tap(find.text(_labels.balancer.mihomoTitle));
-    await pumpFrames(tester);
+      await scrollTo(tester, _labels.balancer.mihomoTitle);
+      expect(find.text(_labels.balancer.xrayTitle), findsNothing);
+      await openPanel(tester, _labels.balancer.mihomoTitle);
 
-    await scrollTo(tester, _labels.balancer.fallback);
-    expect(find.text(_labels.balancer.fallback), findsOneWidget);
-    expect(find.text(_labels.balancer.random), findsNothing);
-  });
+      expect(choice(_labels.balancer.fallback), findsOneWidget);
+      expect(choice(_labels.balancer.random), findsNothing);
+    });
+  }
 
   testWidgets(
     'the phone in Standard draws none of Advanced’s connection rows',

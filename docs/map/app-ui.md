@@ -229,6 +229,10 @@ components and the containers, and this file does not repeat them.
   F6 sheet of three `StandardChoiceRow`s. Both write through `setEngineMode`, and the strategy rows under them follow
   it (`strategyEnginesShown`). The engines' names come from `engineName` (`rule_labels.dart`), the one place About, the
   rule notes and both controls take them from; the row's «Auto» is `serverSelection.auto.title`.
+  Each strategy row (Advanced only, under Engine) shows the strategy in force and ›, and opens
+  `showBalancerStrategyPanel` (NP30, NM40): the F12 drawer or the F6 sheet without ×, titled «Xray balancer» or
+  «Mihomo balancer», the engine's strategies as `StandardChoiceRow`s. A pick writes through `chooseBalancerStrategy`
+  and closes, with no Save.
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).

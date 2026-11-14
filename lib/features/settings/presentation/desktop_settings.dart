@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
@@ -14,6 +15,7 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
+import 'balancer_strategy_panel.dart';
 import 'desktop_setting_rows.dart';
 import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
@@ -191,10 +193,21 @@ class _GeneralTab extends ConsumerWidget {
             DesktopSettingRow(
               icon: icons.vpnLock,
               label: balancerTitle(engine, translations),
-              control: BalancerStrategySelect(
-                engine: engine,
-                preferences: preferences,
+              controlAlignment: Alignment.centerRight,
+              control: ChoiceValue(
+                value: balancerStrategyText(
+                  currentBalancerStrategy(engine, preferences),
+                  translations,
+                ),
+                glyph: icons.expand,
               ),
+              onTap:
+                  () => showBalancerStrategyPanel(
+                    context,
+                    ref,
+                    engine: engine,
+                    current: currentBalancerStrategy(engine, preferences),
+                  ),
             ),
         ],
         DesktopSettingRow(

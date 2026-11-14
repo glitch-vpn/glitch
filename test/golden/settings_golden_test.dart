@@ -254,6 +254,33 @@ void main() {
         }
       }
 
+      // NM40 draws Mihomo's sheet and NP30 Xray's drawer: the strategies as
+      // choice rows, the one in force marked.
+      if (shell.value != ShellMode.desktopSimple) {
+        testWidgets('settings balancer ${shell.key} ${variant.key}', (
+          tester,
+        ) async {
+          final title =
+              shell.value == ShellMode.mobile
+                  ? _labels.balancer.mihomoTitle
+                  : _labels.balancer.xrayTitle;
+          await pumpSettings(
+            tester,
+            shell.value,
+            variant.value,
+            advanced: true,
+          );
+          await tester.ensureVisible(find.text(title));
+          await pumpFrames(tester);
+          await tap(tester, title);
+
+          await expectLater(
+            find.byType(MaterialApp),
+            matchesGoldenFile('goldens/settings_balancer_$suffix.png'),
+          );
+        });
+      }
+
       if (shell.value == ShellMode.desktopAdvanced) {
         testWidgets('settings connection ${shell.key} ${variant.key}', (
           tester,

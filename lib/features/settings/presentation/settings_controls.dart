@@ -193,30 +193,6 @@ Future<void> showEnginePanel(
   );
 }
 
-/// The balancer strategy of one engine's pools, as a select: the desktop's.
-class BalancerStrategySelect extends ConsumerWidget {
-  const BalancerStrategySelect({
-    required this.engine,
-    required this.preferences,
-    super.key,
-  });
-
-  final VpnEngine engine;
-  final AppPreferences preferences;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final translations = context.t;
-
-    return GlitchSelect<String?>(
-      value: currentBalancerStrategy(engine, preferences),
-      options: balancerStrategyOptions(engine, translations),
-      onChanged:
-          (strategy) => chooseBalancerStrategy(context, ref, engine, strategy),
-    );
-  }
-}
-
 String? currentBalancerStrategy(VpnEngine engine, AppPreferences preferences) =>
     balancerStrategyInForce(
       engine,
