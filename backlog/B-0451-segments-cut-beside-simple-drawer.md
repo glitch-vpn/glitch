@@ -1,7 +1,7 @@
-# B-0451: Two-choice segments are cut when a drawer narrows the simple shell's settings
+# B-0451: A drawer narrows every simple-shell screen, not only the home
 
 Domain: app-ui, design
-Kind: decision
+Kind: defect
 Weight: cosmetic
 Found: 2026-11-14, the B-0448 walk at b4035140
 Related: B-0448, B-0442
@@ -32,3 +32,20 @@ Windows, simple shell, language Deutsch: Settings → Routing → «Regel hinzuf
 ## Notes
 
 The frames: K16's Standard toolbar and Priority row, K14's segmented control.
+
+## Decision
+
+The person, 2026-11-14: the content moving left beside an opening drawer belongs to the simple shell's
+home page only. On every other screen nothing narrows or moves: the drawer lies over the page. That also
+leaves Standard's segments the page's full width, so they stand whole.
+
+## Card
+Goal: In the simple desktop shell, a drawer narrows and slides the body only on the home page; on every other screen it lies over the page.
+Out of scope: the advanced shell (it does not narrow); the phone.
+Domains: app-ui — `lib/app/shell/glitch_shell.dart` (`_DrawerStrip`, the drawer progress from B-0442) and how it knows the home page is showing.
+Contract: none
+Design: F12 and the simple shell's frames; the home frames keep their slide (B-0442).
+Copy: none
+Flows: the simple shell on Windows: a drawer on the home page (slides) and on Settings (lies over), walked after the merge.
+Done when: a widget test: the home body narrows with the drawer and a settings body keeps its width with a drawer open; the B-0442 test still passes; `settings_overflow_test.dart`'s drawer case reflects the full width; analyzer clean; goldens redrawn only where a non-home simple frame with a drawer moved.
+Base: oss at the brief

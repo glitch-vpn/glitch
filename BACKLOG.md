@@ -6,11 +6,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` A drawer narrows every simple-shell screen, not only the home
+- [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
+- [B-0452](backlog/B-0452-chain-says-what-it-does.md) `copy` `app-ui` `design` A chain in a rule's outcome says what it does
 
 ## Next
 
-- [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` `design` Two-choice segments are cut when a drawer narrows the simple shell's settings — a decision for the person
-- [B-0449](backlog/B-0449-windows-debug-shares-release-database.md) `platform` `data` A Windows debug build migrates the installed app's database
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
@@ -66,6 +67,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0449](backlog/B-0449-windows-debug-shares-release-database.md) `platform` `data` A Windows debug build migrates the installed app's database — before the release
 - [B-0450](backlog/B-0450-design-pages-fold-remnants.md) `design` The pages still document rows that fold in place where none does
 - [B-0446](backlog/B-0446-held-process-rule-no-icon.md) `app-ui` `platform` A process rule for a program not in the installed list has no icon on Windows
 - [B-0433](backlog/B-0433-several-rules-removed-toast-singular.md) `copy` `app-ui` Deleting several selected rules says «Rule removed»
@@ -74,7 +76,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0392](backlog/B-0392-core-sniffing-test-flakes-xray-only.md) `vpn` A core sniffing test fails now and then in the xray-only build
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
 - [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
-- [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
 - [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it
 - [B-0362](backlog/B-0362-geo-rule-without-tag-falls-through.md) `vpn` `data` A block or proxy rule whose geo file was skipped or lacks the tag falls to the catch-all
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone

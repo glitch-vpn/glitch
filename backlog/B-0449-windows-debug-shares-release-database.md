@@ -35,3 +35,5 @@ The windows-host skill's rule — put back every change, make none that cannot b
 a schema migration. The data folder comes from the app's support directory on Windows; a debug suffix
 there mirrors Android's. Whether the person's installed app still opens its database today is not
 checked (it is theirs to start).
+
+The person, 2026-11-14: not urgent; take it before the release (pre-release, with M12).

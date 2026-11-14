@@ -26,3 +26,5 @@ included, decided on the pages (a text shade per accent, as `warning-fg` did for
 A design decision first: a text shade per accent for the light themes, and whether K4's 0.8 opacity stays.
 B-0355's `contrast.py` (session scratch) reproduces the ratios; `tokens_test.dart` holds `warning-fg` to
 4.5:1 and can hold the others.
+
+The person, 2026-11-14: do it.
