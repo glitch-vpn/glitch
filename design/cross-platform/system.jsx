@@ -1081,7 +1081,7 @@ function SelectServerBtn({ variant = 'desktop', title, flag, auto = false, balan
   );
 }
 
-// UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in accent-yellow, the
+// UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the
 // words in warning-fg; padding 12, radius 12, gap 8, warning 16 and the words in body-s. A warning is a
 // few words.
 function ContentWarning({ text, style }) {
