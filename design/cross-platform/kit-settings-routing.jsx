@@ -414,8 +414,9 @@ function Chip({ label, count, selected = false, tone }) {
 // that cannot be taken is 0.4 and says why in body-s muted at its end.
 // `description`: a second line under the label, body-s muted-fg, which makes the row LIST_ROW_TALL and
 // wraps rather than cut. `mark` 'checkbox' leads with the F3 checkbox instead: one of several choices that
-// are ticked together (where a group applies).
-function ChoiceRow({ label, description, lead, selected = false, disabled = false, hint, mark = 'radio' }) {
+// are ticked together (where a group applies). `grouped`: a row of an F19 block — square, the block draws the
+// fill and the lines.
+function ChoiceRow({ label, description, lead, selected = false, disabled = false, hint, mark = 'radio', grouped = false }) {
   const text = <span style={{ ...SET_LABEL, color: 'var(--fg)', opacity: disabled ? 0.4 : 1, flex: 1, ...ONE_LINE }}>{label}</span>;
   const Mark = mark === 'checkbox' ? Checkbox : Radio;
   return (
@@ -427,7 +428,7 @@ function ChoiceRow({ label, description, lead, selected = false, disabled = fals
         minHeight: description ? LIST_ROW_TALL : LIST_ROW,
         boxSizing: 'border-box',
         padding: description ? '8px 12px' : '0 12px',
-        borderRadius: 12,
+        borderRadius: grouped ? 0 : 12,
         display: 'flex',
         alignItems: 'center',
         gap: 12,
@@ -449,8 +450,18 @@ function ChoiceRow({ label, description, lead, selected = false, disabled = fals
   );
 }
 
-// options: [{ id, label, description, lead, disabled, hint }]. Rows 8 apart on the phone, 0 on the desktop.
-function ChoiceList({ options, selected }) {
+// options: [{ id, label, description, lead, disabled, hint }]. Rows 8 apart on the phone, 0 on the desktop;
+// `grouped` puts them in one F19 block, divided by its lines.
+function ChoiceList({ options, selected, grouped = false }) {
+  if (grouped) {
+    return (
+      <SettingsGroup>
+        {options.map((o) => (
+          <ChoiceRow key={o.id} grouped label={o.label} description={o.description} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+        ))}
+      </SettingsGroup>
+    );
+  }
   return (
     <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
       {options.map((o) => (

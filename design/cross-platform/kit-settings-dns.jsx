@@ -208,7 +208,7 @@ const DNS_CHOICES = [
 const DNS_SERVER_SECTION = 'DNS server';
 
 // Standard's DNS: the last section of Standard's Routing, desktop tab and phone screen alike — «DNS server»,
-// one list of choice rows: Automatic, Provider, the four resolvers, Custom. Provider is disabled with «Not
+// one F19 block of choice rows: Automatic, Provider, the four resolvers, Custom. Provider is disabled with «Not
 // set by provider» when no provider sent a server. Only Custom opens the server fields of Advanced, 4 under
 // its row: the F2 field, the formats line as its message line, the engine tags. The field keeps what was
 // typed while another choice is picked, so going back to Custom brings the address back. `error`: the
@@ -217,7 +217,7 @@ function DnsStandard({ selected = 'custom', custom = 'https://dns.nextdns.io/3f9
   const options = DNS_CHOICES.map((c) => (c.id === 'provider' && !providerSet ? { ...c, disabled: true, hint: 'Not set by provider' } : c));
   return (
     <Section title={DNS_SERVER_SECTION}>
-      <ChoiceList options={options} selected={selected} />
+      <ChoiceList options={options} selected={selected} grouped />
       {selected === 'custom' && (
         <div style={{ paddingTop: 4, minWidth: 0 }}>
           <DnsServerFields value={error ? error.value : custom} error={error && error.message} />
@@ -297,7 +297,7 @@ XP.specs.K19 = () => (
           t: 'Standard',
           items: [
             'Отдельной вкладки и экрана DNS нет: в Standard выбор DNS-сервера — последняя секция Routing «DNS SERVER» (overline и строки), под PROVIDER RULES и ссылкой «N more rules in Advanced mode»; на desktop — в колонке 640, на телефоне — на экране Routing. Standard не показывает вкладку Connection, поэтому выбор живёт здесь.',
-            'Один список выбора, строки LIST_ROW — 48 на телефоне, 40 на десктопе — с радио F3: Automatic, Provider (0.4 и «Not set by provider», если провайдер не прислал сервер), Cloudflare, Quad9, AdGuard, Google (адрес — в конце строки), Custom. Только Custom открывает под строкой, через 4, поле F2; набранный адрес сохраняется, пока выбран другой вариант. Под полем через 4 строка форматов, через 8 тег движка «DoT: Mihomo only». Свои записи — только в Advanced.',
+            'Один блок F19 выбора, строки LIST_ROW — 48 на телефоне, 40 на десктопе — с радио F3: Automatic, Provider (0.4 и «Not set by provider», если провайдер не прислал сервер), Cloudflare, Quad9, AdGuard, Google (адрес — в конце строки), Custom. Только Custom открывает под строкой, через 4, поле F2; набранный адрес сохраняется, пока выбран другой вариант. Под полем через 4 строка форматов, через 8 тег движка «DoT: Mihomo only». Свои записи — только в Advanced.',
             'Поле сервера (F2, «Ширина и перенос»): один сервер на строку, адрес DoH переносится на границе токена, поле растёт строками по 20, ничего не режется. Строка форматов — строка сообщения поля: при ошибке её место занимает сообщение в danger, кольцо поля danger («Not a DNS server address» — черновик строки).',
           ],
         },
