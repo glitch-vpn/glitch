@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -159,6 +160,36 @@ void main() {
       });
     });
   }
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    testWidgets('with no records Copy and Share are disabled on $mode', (
+      tester,
+    ) async {
+      await pumpPage(tester, mode);
+      await pumpFrames(tester);
+      if (!mode.isDesktop) {
+        await tester.tap(find.text('Logs'));
+        await pumpFrames(tester);
+      }
+      await tester.tap(findIconButton('Share'));
+      await pumpFrames(tester);
+
+      expect(preview(tester), isEmpty);
+      for (final label in ['Copy', 'Share']) {
+        final button = tester.widget<GlitchButton>(
+          find.widgetWithText(GlitchButton, label),
+        );
+        expect(button.onPressed, isNull, reason: label);
+      }
+    });
+  }
+
+  test('the system sharer refuses an empty text instead of throwing', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await container.read(textSharerProvider)('');
+  });
 
   testWidgets('the Routing Inspector shares its rows through the same sheet', (
     tester,

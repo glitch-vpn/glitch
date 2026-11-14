@@ -100,7 +100,8 @@ class _ShareBody extends StatelessWidget {
   }
 }
 
-/// Copy and Share: two secondaries of equal width, 12 apart.
+/// Copy and Share: two secondaries of equal width, 12 apart, both off while
+/// there is nothing to hand over.
 class _ShareActions extends ConsumerWidget {
   const _ShareActions({required this.text});
 
@@ -109,6 +110,7 @@ class _ShareActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final hasText = text.isNotEmpty;
 
     return Row(
       spacing: tokens.metrics.spacingSm,
@@ -119,7 +121,10 @@ class _ShareActions extends ConsumerWidget {
             icon: tokens.icons.copy,
             block: true,
             confirmsCopy: true,
-            onPressed: () => Clipboard.setData(ClipboardData(text: text)),
+            onPressed:
+                hasText
+                    ? () => Clipboard.setData(ClipboardData(text: text))
+                    : null,
           ),
         ),
         Expanded(
@@ -127,7 +132,7 @@ class _ShareActions extends ConsumerWidget {
             label: context.t.serverSelection.share,
             icon: tokens.icons.share,
             block: true,
-            onPressed: () => ref.read(textSharerProvider)(text),
+            onPressed: hasText ? () => ref.read(textSharerProvider)(text) : null,
           ),
         ),
       ],
