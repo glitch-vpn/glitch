@@ -40,6 +40,7 @@ interface are on the pages first.
 - B-0418 The servers table's search field sits between the groups in the Tab order
 - B-0419 A selected server row looks the same as a hovered one
 - B-0420 The empty Check address field ends 8 px short of the controls beside it
+- B-0421 The ping address is named for pings and set in a sheet or drawer
 - B-0391 The probe address is the user's setting (K15; the core and the plugin take it)
 - B-0393 A reconnect asked from outside the home drops its failure
 - B-0385 The subscription summary's buttons are secondary where K11 draws ghost icon buttons

@@ -7,6 +7,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+  - [B-0421](backlog/B-0421-ping-address-in-a-panel.md) `app-ui` `copy` `design` The ping address is named for pings and set in a sheet or drawer
   - [B-0418](backlog/B-0418-table-search-tab-order.md) `app-ui` The servers table's search field sits between the groups in the Tab order
   - [B-0419](backlog/B-0419-selected-row-looks-hovered.md) `app-ui` `design` A selected server row looks the same as a hovered one
   - [B-0420](backlog/B-0420-check-address-field-short.md) `app-ui` The empty Check address field ends 8 px short of the controls beside it
