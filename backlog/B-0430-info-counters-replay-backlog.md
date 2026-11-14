@@ -21,3 +21,12 @@ The counters show the latest value at once on return; nothing piles up while a s
 
 Suspect, not a fact: Riverpod 3 pauses a provider's listeners off-screen (TickerMode); a paused
 `StreamSubscription` buffers every event, and a resume delivers them all. Reproduce first.
+
+## Done
+
+The rebased ef202dc3. Riverpod 3 paused the stats and status `StreamProvider`s while no screen listened (a hidden tab,
+or the phone's Info swapping its card for the inspector), and a paused subscription to a broadcast stream queued
+every event without a cap: 60 stats readings a minute, all delivered on return, the first frame stale. Both are
+now keep-alive notifiers holding only the newest value (`reportedStatsProvider`, `reportedStatusProvider`);
+nothing queues. Logs and the inspector already listened by hand under their caps. Multi-frame flicker was not
+reproduced in tests; the walk on the phone looks again.
