@@ -87,9 +87,12 @@ areas:
     what: The installed apps and executables the app and process pickers list
     paths:
       - lib/data/vpn/installed_apps_source.dart
+      - lib/data/vpn/running_processes.dart
       - test/data/vpn/installed_apps_source_test.dart
+      - test/data/vpn/running_processes_test.dart
     tests:
       - flutter test test/data/vpn/installed_apps_source_test.dart
+      - flutter test test/data/vpn/running_processes_test.dart
     checks: [AF-02/split-tunnel]
     checklists: []
 

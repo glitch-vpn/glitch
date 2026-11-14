@@ -31,6 +31,7 @@ import 'repositories/settings_repository.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
 import 'vpn/installed_apps_source.dart';
+import 'vpn/running_processes.dart';
 import 'vpn/system_kill_switch.dart';
 import 'vpn/vpn_service.dart';
 
@@ -86,6 +87,10 @@ void vpnStoredRecords(Ref ref) {
 
 @Riverpod(keepAlive: true)
 InstalledAppsSource installedAppsSource(Ref ref) => InstalledAppsSource();
+
+@Riverpod(keepAlive: true)
+RunningProcessesSource runningProcessesSource(Ref ref) =>
+    defaultRunningProcesses();
 
 /// Nothing the service offers works before this lands, and a native library
 /// that will not load is a permanent failure the user has to be told about, so

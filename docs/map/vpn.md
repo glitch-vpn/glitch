@@ -646,6 +646,11 @@ Areas: `docs/map/areas/vpn.yaml`.
   `RoutingDepth`: what a session reads and where each DNS field comes from.
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
 - `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
+- `lib/data/vpn/running_processes.dart` — what runs on Windows now, for the process picker's Running tab:
+  `dart:ffi` over `psapi` `EnumProcesses`, `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION`,
+  `QueryFullProcessImageNameW` and `version.dll` for the file description, on a short-lived isolate (about
+  30 ms warm for 90 executables, seconds on a cold file cache). A process whose path is refused is left
+  out; each exe is listed once. Icons come from the plugin's `appIcons` by path.
 - `lib/data/geo/` — `geo_transport` (streamed fetch, revalidation, the cap), `geo_fetcher`,
   `geo_reduction` (`reduceGeoFile`, the streaming cut), `geo_wanted_tags` (`geoTagsWantedByUrl`),
   `geo_blob_store` (held files, scratch files), `chunked_sha256`,

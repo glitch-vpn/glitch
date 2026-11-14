@@ -197,6 +197,54 @@ final class InstalledAppsSourceProvider
 String _$installedAppsSourceHash() =>
     r'2dc8be9f575c063d784358bfad88135ef25583d5';
 
+@ProviderFor(runningProcessesSource)
+final runningProcessesSourceProvider = RunningProcessesSourceProvider._();
+
+final class RunningProcessesSourceProvider
+    extends
+        $FunctionalProvider<
+          RunningProcessesSource,
+          RunningProcessesSource,
+          RunningProcessesSource
+        >
+    with $Provider<RunningProcessesSource> {
+  RunningProcessesSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'runningProcessesSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$runningProcessesSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<RunningProcessesSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  RunningProcessesSource create(Ref ref) {
+    return runningProcessesSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RunningProcessesSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RunningProcessesSource>(value),
+    );
+  }
+}
+
+String _$runningProcessesSourceHash() =>
+    r'0a89d5094435f20ad41f0da146c88d31e6f50bfb';
+
 /// Nothing the service offers works before this lands, and a native library
 /// that will not load is a permanent failure the user has to be told about, so
 /// the result is watched rather than started and forgotten.
