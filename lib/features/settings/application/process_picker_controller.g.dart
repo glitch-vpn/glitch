@@ -51,7 +51,7 @@ final class ProcessPickerControllerProvider
 }
 
 String _$processPickerControllerHash() =>
-    r'7e5300bc4dc3adc36cbde2f060d971724a537e72';
+    r'326f2d5a4be48f5662de51acaab5533986ba7968';
 
 /// The Windows process picker's second source and its file chooser. The
 /// Running tab is read again each time it is opened; the Installed tab is the

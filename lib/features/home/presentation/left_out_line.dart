@@ -14,6 +14,7 @@ import '../../../core/ui/glyph_slot.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../data/repositories/servers_table_column_widths.dart';
 import 'table_columns.dart';
 
 /// Where a left-out line stands: in the picker's list, in the Auto row's
@@ -127,6 +128,7 @@ class _LeftOutServer extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
+    final columns = ServersTableColumnsScope.of(context, metrics);
     final table = placement == LeftOutPlacement.table;
 
     final name = Expanded(
@@ -174,9 +176,9 @@ class _LeftOutServer extends StatelessWidget {
               table
                   ? [
                     name,
-                    SizedBox(width: TableColumns.ping * scale),
+                    SizedBox(width: columns.widthOf(ServersTableColumn.ping)),
                     SizedBox(
-                      width: TableColumns.protocol * scale,
+                      width: columns.widthOf(ServersTableColumn.protocol),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: protocol,
@@ -184,7 +186,7 @@ class _LeftOutServer extends StatelessWidget {
                     ),
                     SizedBox(
                       width:
-                          TableColumns.updated * scale +
+                          columns.widthOf(ServersTableColumn.updated) +
                           TableColumns.menuCell(metrics),
                     ),
                   ]

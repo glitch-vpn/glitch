@@ -97,7 +97,7 @@ final class RoutingControllerProvider
   RoutingController create() => RoutingController();
 }
 
-String _$routingControllerHash() => r'82d492455e7c2c56732d0fc7e09cbbc5bd8408d8';
+String _$routingControllerHash() => r'651dcb8fae490c0ac6418f9235771c8a89bdc5b3';
 
 /// Watches the rule groups and joins each to its geo verdict, then exposes the
 /// two group-level mutations this screen drives. Catch-all and the override

@@ -14,6 +14,7 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 
@@ -45,6 +46,7 @@ List<Override> homeOverrides({
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   ActiveConnection? active,
+  ServersTableColumnWidths columnWidths = const ServersTableColumnWidths(),
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
@@ -59,6 +61,9 @@ List<Override> homeOverrides({
     (ref) => groupsStream ?? Stream.value(groups),
   ),
   subscriptionsProvider.overrideWith((ref) => Stream.value(subscriptions)),
+  serversTableColumnWidthsProvider.overrideWith(
+    (ref) => Stream.value(columnWidths),
+  ),
 ];
 
 /// The whole shell by default, or the [root] a test names, with live tickers

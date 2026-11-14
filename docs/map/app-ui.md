@@ -73,7 +73,10 @@ components and the containers, and this file does not repeat them.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep
-  the design's widths. The details column is `AdvancedHome.detailsWidth` wide at the frame and never
+  their widths: the design's, or the ones the user dragged in the head (`ServersTableColumns`; a handle at the
+  left edge of each, a double click restores the default, `SettingsRepository` keeps them). A column holds its
+  minimum and the server column keeps `TableColumns.serverMinimum`, so a width too wide for the table gives way
+  from the right and the table never scrolls sideways. The details column is `AdvancedHome.detailsWidth` wide at the frame and never
   takes the table below `ServersTable.minimumWidth`, so at an interface scale above 1 it gives way and
   nothing in the head or a line overflows; the server name ellipsises. The simple
   shell stays one centred column.
