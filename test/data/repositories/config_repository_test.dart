@@ -643,6 +643,56 @@ void main() {
     });
   });
 
+  group('the order of the groups', () {
+    Future<int> insertSubscription(String name) => db
+        .into(db.providers)
+        .insert(
+          ProvidersCompanion.insert(
+            name: name,
+            kind: ProviderKind.subscription,
+          ),
+        );
+
+    Future<List<int>> reloadedIds() async => [
+      for (final group in await ConfigRepository(db, active).loadProviders())
+        group.provider.id,
+    ];
+
+    test('stand in the order they were added', () async {
+      final manual = await repository.manualProviderId();
+      final first = await insertSubscription('First');
+      final second = await insertSubscription('Second');
+
+      expect(await reloadedIds(), [manual, first, second]);
+    });
+
+    test('keep their places when a server is picked', () async {
+      final manual = await repository.manualProviderId();
+      final first = await insertSubscription('First');
+      final second = await insertSubscription('Second');
+      await repository.addConfigs(_vless, providerId: second);
+      final picked = (await db.select(db.servers).get()).single;
+
+      await repository.markSelectionUsed(SelectedServer(picked.id));
+
+      expect(await reloadedIds(), [manual, first, second]);
+    });
+
+    test(
+      'keep the user’s group on top when a server is added to it, after a reload',
+      () async {
+        final manual = await repository.manualProviderId();
+        final first = await insertSubscription('First');
+        await repository.addConfigs(_vless, providerId: first);
+        final second = await insertSubscription('Second');
+
+        await repository.addConfigs(_trojan);
+
+        expect(await reloadedIds(), [manual, first, second]);
+      },
+    );
+  });
+
   group('one row per link in a group', () {
     test('sqlite refuses a second row carrying the same link', () async {
       final added = (await repository.addConfigs(_vless)).added.single;
