@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
-  - [B-0429](backlog/B-0429-inspector-outbound-filter-tabs.md) `app-ui` `design` `copy` The Routing Inspector filters its records by outcome
   - [B-0426](backlog/B-0426-rule-type-chosen-in-green.md) `design` `app-ui` The chosen rule type is marked in green, and its frame is no longer cut
 
 ## Next
@@ -95,6 +94,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0429](backlog/B-0429-inspector-outbound-filter-tabs.md) `app-ui` `design` `copy` The Routing Inspector filters its records by outcome
 - [B-0430](backlog/B-0430-info-counters-replay-backlog.md) `app-ui` `vpn` The Info screen's time and traffic counters race through a backlog after a return
 - [B-0428](backlog/B-0428-light-toast-grey-bar.md) `app-ui` A grey bar shows behind the toast's top edge in the light themes — not confirmed
 - [B-0425](backlog/B-0425-balancer-strategy-in-a-panel.md) `app-ui` `design` A balancer's strategy is chosen in a sheet or drawer
