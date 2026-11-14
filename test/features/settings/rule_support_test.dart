@@ -176,4 +176,52 @@ void main() {
     ];
     expect(notCarried, hasLength(6), reason: '70 servers against a cap of 64');
   });
+
+  test('a chain with a hop xray cannot dial is judged on the engine Auto '
+      'settles, and the report names it', () async {
+    final container = ProviderContainer(
+      overrides: [
+        routingControllerProvider.overrideWith(
+          () => StaticRoutingController(
+            RoutingState(
+              groups: [
+                group(1, 0, [
+                  route(
+                    1,
+                    'a.example',
+                    const RouteTarget.chain([
+                      RouteHop(serverId: 1, label: 'carried'),
+                      RouteHop(serverId: 4, label: 'hysteria'),
+                    ]),
+                    1,
+                  ),
+                ]),
+              ],
+            ),
+          ),
+        ),
+        configGroupsProvider.overrideWith((ref) => Stream.value(providers)),
+        availableEnginesProvider.overrideWith((ref) async => {VpnEngine.xray}),
+        preferencesProvider.overrideWith(
+          (ref) => Stream.value(
+            preferences(
+              desktopAdvanced: true,
+              selection: const SelectedServer(1),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(ruleSupportProvider, (_, _) {});
+    await container.read(routingControllerProvider.future);
+    await container.read(configGroupsProvider.future);
+    await container.read(preferencesProvider.future);
+    await container.read(availableEnginesProvider.future);
+    await Future<void>.delayed(Duration.zero);
+
+    final report = container.read(ruleSupportProvider);
+    expect(report.states[1], RuleSupportState.notCarried);
+    expect(report.engines[1], VpnEngine.xray);
+  });
 }

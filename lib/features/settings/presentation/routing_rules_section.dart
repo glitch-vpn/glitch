@@ -590,6 +590,9 @@ class RuleRow extends ConsumerWidget {
     final dimmed =
         support != RuleSupportState.supported &&
         support != RuleSupportState.targetMissing;
+    final isChain =
+        rule.outcome == RuleOutcome.route &&
+        view.target?.kind == RuleTargetKind.chain;
     final reason = switch ((view.isInvalid, support)) {
       (true, _) =>
         rule.kind == RuleKind.geoip
@@ -605,6 +608,11 @@ class RuleRow extends ConsumerWidget {
           when rule.outcome != RuleOutcome.route &&
               defaultRoutingPlatform() == RoutingPlatform.android =>
         t.settings.routing.entryLeftOut.android,
+      (_, RuleSupportState.notCarried) when engine != null && isChain => t
+          .settings
+          .routing
+          .entryLeftOut
+          .chainEngine(engine: engineName(engine!)),
       (_, RuleSupportState.notCarried) when engine != null => t
           .settings
           .routing

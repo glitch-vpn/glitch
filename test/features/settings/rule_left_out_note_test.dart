@@ -3,10 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart' show TargetPlatform;
-import 'package:flutter/painting.dart' show Size;
+import 'package:flutter/painting.dart' show Offset, Size;
+import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/data_providers.dart' show configGroupsProvider;
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
+import 'package:glitch_vpn/data/repositories/route_target.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart'
+    show RoutingRuleView;
 import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_rules_section.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -25,10 +32,15 @@ void main() {
     required ShellMode mode,
     required RuleSupportState support,
     VpnEngine? engine,
+    RoutingRuleView? view,
+    AppLocale locale = AppLocale.en,
+    Size size = const Size(600, 120),
   }) => pumpScreen(
     tester,
     RuleRow(
-      view: ruleView(1, RuleKind.domain, 'example.com', RuleOutcome.reject),
+      view:
+          view ??
+          ruleView(1, RuleKind.domain, 'example.com', RuleOutcome.reject),
       displayValue: 'example.com',
       support: support,
       engine: engine,
@@ -41,7 +53,13 @@ void main() {
       onEdit: () {},
     ),
     mode: mode,
-    size: const Size(600, 120),
+    size: size,
+    locale: locale,
+    overrides: [
+      configGroupsProvider.overrideWith(
+        (ref) => Stream.value(const <ProviderWithServers>[]),
+      ),
+    ],
   );
 
   for (final (engine, name) in [
@@ -97,4 +115,86 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+
+  final chainView = ruleView(
+    1,
+    RuleKind.domain,
+    'example.com',
+    RuleOutcome.route,
+    target: const RouteTarget.chain([
+      RouteHop(serverId: 1, label: 'Entry'),
+      RouteHop(serverId: 2, label: 'Exit'),
+    ]),
+  );
+
+  for (final mode in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
+    testWidgets(
+      'a chain the engine cannot carry names the engine on $mode',
+      (tester) async {
+        await pumpRow(
+          tester,
+          mode: mode,
+          support: RuleSupportState.notCarried,
+          engine: VpnEngine.xray,
+          view: chainView,
+        );
+
+        expect(
+          find.text(labels.chainEngine(engine: 'Xray-Core')),
+          findsOneWidget,
+        );
+        expect(find.text(labels.engine(engine: 'Xray-Core')), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+  }
+
+  testWidgets(
+    'a chain the engine carries has no note',
+    (tester) async {
+      await pumpRow(
+        tester,
+        mode: ShellMode.mobile,
+        support: RuleSupportState.supported,
+        engine: VpnEngine.xray,
+        view: chainView,
+      );
+
+      expect(find.textContaining('Chain not supported'), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
+
+  for (final locale in [AppLocale.es, AppLocale.de]) {
+    for (final (mode, size) in [
+      (ShellMode.mobile, const Size(360, 160)),
+      (ShellMode.desktopAdvanced, const Size(480, 160)),
+    ]) {
+      testWidgets(
+        'the chain note in ${locale.languageCode} wraps whole on $mode',
+        (tester) async {
+          await pumpRow(
+            tester,
+            mode: mode,
+            support: RuleSupportState.notCarried,
+            engine: VpnEngine.xray,
+            view: chainView,
+            locale: locale,
+            size: size,
+          );
+
+          final note = locale.translations.settings.routing.entryLeftOut
+              .chainEngine(engine: 'Xray-Core');
+          expect(find.text(note), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          final box = tester.renderObject<RenderBox>(find.text(note));
+          expect(
+            box.localToGlobal(Offset(box.size.width, 0)).dx,
+            lessThanOrEqualTo(size.width),
+          );
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
+      );
+    }
+  }
 }
