@@ -15,8 +15,6 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
 import 'package:glitch_vpn/data/geo/geo_file_tags.dart';
 import 'package:glitch_vpn/data/geo/geo_pipeline.dart';
-import 'package:glitch_vpn/data/net/subscription_client.dart'
-    show FetchResponse;
 import 'package:glitch_vpn/data/net/update_routes.dart';
 import 'package:glitch_vpn/data/net/response_policy.dart'
     show FetchFailureKind, firstFetchDefaultWait, firstFetchRetries;
@@ -1784,9 +1782,9 @@ void main() {
   group('refreshing and pinging every provider', () {
     test('refreshes every subscription together and counts the failures, '
         'leaving the own configs out', () async {
-      final transport = _FailingHostTransport([
+      final transport = FailingSubscriptionTransport([
         fetchResponse(200, body: oneServerLink),
-      ]);
+      ], failingHost: 'bad.example.com');
       final other = overTransport(transport);
       final subscriptions = other.read(subscriptionRepositoryProvider);
       await subscriptions.createSubscription('https://good.example.com/sub');
@@ -1795,7 +1793,6 @@ void main() {
           .read(homeControllerProvider.notifier)
           .addConfigs('vless://uuid@a.example.com:443#A');
       transport.calls.clear();
-      transport.failingHost = 'bad.example.com';
 
       final failed = valueOf(
         await other
@@ -1936,38 +1933,4 @@ void main() {
       },
     );
   });
-}
-
-/// Answers one host's address with a failure once [failingHost] is set.
-class _FailingHostTransport extends FakeSubscriptionTransport {
-  _FailingHostTransport(super.responses);
-
-  String? failingHost;
-
-  @override
-  Future<FetchResponse> get(
-    Uri url, {
-    required UpdateOwner owner,
-    String? etag,
-    String? lastModified,
-    String? hwid,
-  }) {
-    if (url.host == failingHost) {
-      calls.add((
-        url: url,
-        owner: owner,
-        etag: etag,
-        lastModified: lastModified,
-        hwid: hwid,
-      ));
-      return Future.value(fetchResponse(404));
-    }
-    return super.get(
-      url,
-      owner: owner,
-      etag: etag,
-      lastModified: lastModified,
-      hwid: hwid,
-    );
-  }
 }

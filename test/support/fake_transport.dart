@@ -78,6 +78,41 @@ class ThrowingSubscriptionTransport extends FakeSubscriptionTransport {
   }
 }
 
+/// Answers [failingHost] with a 404 and the rest normally, so a test can fail
+/// one subscription in a sweep of several.
+class FailingSubscriptionTransport extends FakeSubscriptionTransport {
+  FailingSubscriptionTransport(super.responses, {required this.failingHost});
+
+  final String failingHost;
+
+  @override
+  Future<FetchResponse> get(
+    Uri url, {
+    required UpdateOwner owner,
+    String? etag,
+    String? lastModified,
+    String? hwid,
+  }) {
+    if (url.host != failingHost) {
+      return super.get(
+        url,
+        owner: owner,
+        etag: etag,
+        lastModified: lastModified,
+        hwid: hwid,
+      );
+    }
+    calls.add((
+      url: url,
+      owner: owner,
+      etag: etag,
+      lastModified: lastModified,
+      hwid: hwid,
+    ));
+    return Future.value(fetchResponse(404));
+  }
+}
+
 /// Holds every fetch until [release], so a caller can be caught mid-request
 /// while a second call is made. [entered] completes as the first one arrives.
 class HeldSubscriptionTransport extends FakeSubscriptionTransport {

@@ -84,16 +84,56 @@ Future<void> pumpHome(
   await pumpFrames(tester);
 }
 
-/// A home controller that counts the refreshes asked of it.
+/// A home controller that counts the refreshes and ping runs asked of it, and
+/// answers with the counts a test sets. [refreshing] and [pingingEvery] start
+/// it with those runs already open.
 class CountingRefresh extends HomeController {
+  CountingRefresh({this.refreshing = const {}, this.pingingEvery = false});
+
   static final refreshed = <int>[];
+  static var refreshedEvery = 0;
+  static var pingedEvery = 0;
+  static var failedToUpdate = 0;
+  static var fetchFails = false;
+
+  static void reset() {
+    refreshed.clear();
+    refreshedEvery = 0;
+    pingedEvery = 0;
+    failedToUpdate = 0;
+    fetchFails = false;
+  }
+
+  final Set<int> refreshing;
+  final bool pingingEvery;
+
+  @override
+  HomeState build() =>
+      refreshing.isEmpty && !pingingEvery
+          ? super.build()
+          : HomeState(
+            refreshing: refreshing,
+            pingingEveryProvider: pingingEvery,
+          );
 
   @override
   Future<Result<RefreshRefusals, RepositoryFailure>> refreshSubscription(
     int providerId,
   ) async {
     refreshed.add(providerId);
-    return const Ok(RefreshRefusals());
+    return Ok(RefreshRefusals(fetchFailed: fetchFails));
+  }
+
+  @override
+  Future<Result<int, RepositoryFailure>> refreshEverySubscription() async {
+    refreshedEvery++;
+    return Ok(failedToUpdate);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> measureEveryProviderPings() async {
+    pingedEvery++;
+    return const Ok(null);
   }
 }
 
