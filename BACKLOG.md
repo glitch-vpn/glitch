@@ -11,7 +11,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
   - [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
   - [B-0400](backlog/B-0400-about-names-core-version.md) `app-ui` `copy` `design` About names the core's own version beside the engines'
-  - [B-0402](backlog/B-0402-mihomo-match-line-leaks-app-name.md) `vpn` A mihomo dial warning carries an app name past the redactor
   - [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
   - [B-0393](backlog/B-0393-outside-reconnect-drops-its-failure.md) `app-ui` A reconnect asked from outside the home drops its failure
   - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
@@ -111,6 +110,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0402](backlog/B-0402-mihomo-match-line-leaks-app-name.md) `vpn` A mihomo dial warning carries an app name past the redactor
 - [B-0397](backlog/B-0397-add-subscription-two-scrollbars.md) `app-ui` The add-subscription stepper's last step shows two scrollbars
 - [B-0396](backlog/B-0396-add-subscription-done-turns-red.md) `app-ui` Done on the add-subscription stepper's last step turns a brand-red fill
 - [B-0339](backlog/B-0339-config-editor-line-numbers-highlighting.md) `app-ui` The add-config field grows then scrolls, with line numbers and highlighting

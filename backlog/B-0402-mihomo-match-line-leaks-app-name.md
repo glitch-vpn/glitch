@@ -31,3 +31,11 @@ mihomo `tunnel/tunnel.go:631` at v1.19.33; the three patterns in `record_redacti
 ## Notes
 
 Test with recorded lines of each engine's process-rule forms, as the redactor's other tests do.
+
+## Done
+
+The rebased a2b270b6. mihomo v1.19.33 names an app in three forms: the dial warning's `(match Type/payload)`
+(`tunnel/tunnel.go:631`), the rule-matched line's `Type(payload)` (`:641`) and the source detail
+`ip:port(name, uid=N)` (`constant/metadata.go:241-245`); every process, path, regex, wildcard and uid type
+is masked in each. xray v1.260327.0 prints no process name in a log line. Shapes taken from the engines'
+sources, not a recorded run.
