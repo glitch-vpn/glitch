@@ -2303,8 +2303,8 @@ class Translations$settings$routing$ruleOutcome$en {
 	/// en: 'reject'
 	String get reject => 'reject';
 
-	/// en: 'server'
-	String get route => 'server';
+	/// en: 'Server'
+	String get route => 'Server';
 }
 
 // Path: settings.routing.appPicker
@@ -3223,7 +3223,7 @@ extension on Translations {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.ruleOutcome.route' => 'server',
+			'settings.routing.ruleOutcome.route' => 'Server',
 			'settings.routing.appPicker.search' => 'Search',
 			'settings.routing.appPicker.installed' => 'Installed',
 			'settings.routing.appPicker.running' => 'Running',

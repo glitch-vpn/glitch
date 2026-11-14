@@ -399,7 +399,7 @@
         "proxy": "proxy",
         "direct": "direct",
         "reject": "reject",
-        "route": "server"
+        "route": "服务器"
       },
       "appPicker": {
         "search": "搜索",

@@ -402,7 +402,7 @@
         "proxy": "proxy",
         "direct": "direct",
         "reject": "reject",
-        "route": "server"
+        "route": "Servidor"
       },
       "appPicker": {
         "search": "Buscar",

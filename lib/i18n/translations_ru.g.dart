@@ -1423,7 +1423,7 @@ class _Translations$settings$routing$ruleOutcome$ru extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
-	@override String get route => 'server';
+	@override String get route => 'Сервер';
 }
 
 // Path: settings.routing.appPicker
@@ -2102,7 +2102,7 @@ extension on TranslationsRu {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.ruleOutcome.route' => 'server',
+			'settings.routing.ruleOutcome.route' => 'Сервер',
 			'settings.routing.appPicker.search' => 'Поиск',
 			'settings.routing.appPicker.installed' => 'Установленные',
 			'settings.routing.appPicker.running' => 'Запущенные',

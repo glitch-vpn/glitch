@@ -1383,7 +1383,7 @@ class _Translations$settings$routing$ruleOutcome$zh extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
-	@override String get route => 'server';
+	@override String get route => '服务器';
 }
 
 // Path: settings.routing.appPicker
@@ -2058,7 +2058,7 @@ extension on TranslationsZh {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.ruleOutcome.route' => 'server',
+			'settings.routing.ruleOutcome.route' => '服务器',
 			'settings.routing.appPicker.search' => '搜索',
 			'settings.routing.appPicker.installed' => '已安装',
 			'settings.routing.appPicker.running' => '正在运行',

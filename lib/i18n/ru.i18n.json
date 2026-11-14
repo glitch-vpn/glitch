@@ -411,7 +411,7 @@
         "proxy": "proxy",
         "direct": "direct",
         "reject": "reject",
-        "route": "server"
+        "route": "Сервер"
       },
       "appPicker": {
         "search": "Поиск",

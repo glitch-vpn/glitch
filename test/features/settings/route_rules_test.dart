@@ -249,7 +249,12 @@ void main() {
       testWidgets('a server is one pick on ${mode.name}', (tester) async {
         final chosen = await open(tester, mode);
 
-        expect(find.text(labels.route.server), findsOneWidget);
+        // The desktop's drawer stands over the input row, whose Action
+        // segment names the same word.
+        expect(
+          find.text(labels.route.server),
+          findsNWidgets(mode == ShellMode.mobile ? 1 : 2),
+        );
         expect(find.text(labels.route.chain), findsOneWidget);
 
         await tester.tap(find.text('Glitch VPN').last);

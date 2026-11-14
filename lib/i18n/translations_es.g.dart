@@ -1393,7 +1393,7 @@ class _Translations$settings$routing$ruleOutcome$es extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
-	@override String get route => 'server';
+	@override String get route => 'Servidor';
 }
 
 // Path: settings.routing.appPicker
@@ -2069,7 +2069,7 @@ extension on TranslationsEs {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.ruleOutcome.route' => 'server',
+			'settings.routing.ruleOutcome.route' => 'Servidor',
 			'settings.routing.appPicker.search' => 'Buscar',
 			'settings.routing.appPicker.installed' => 'Instaladas',
 			'settings.routing.appPicker.running' => 'En ejecución',

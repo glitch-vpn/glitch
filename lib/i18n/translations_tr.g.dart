@@ -1383,7 +1383,7 @@ class _Translations$settings$routing$ruleOutcome$tr extends Translations$setting
 	@override String get proxy => 'proxy';
 	@override String get direct => 'direct';
 	@override String get reject => 'reject';
-	@override String get route => 'server';
+	@override String get route => 'Sunucu';
 }
 
 // Path: settings.routing.appPicker
@@ -2058,7 +2058,7 @@ extension on TranslationsTr {
 			'settings.routing.ruleOutcome.proxy' => 'proxy',
 			'settings.routing.ruleOutcome.direct' => 'direct',
 			'settings.routing.ruleOutcome.reject' => 'reject',
-			'settings.routing.ruleOutcome.route' => 'server',
+			'settings.routing.ruleOutcome.route' => 'Sunucu',
 			'settings.routing.appPicker.search' => 'Ara',
 			'settings.routing.appPicker.installed' => 'Yüklü',
 			'settings.routing.appPicker.running' => 'Çalışan',

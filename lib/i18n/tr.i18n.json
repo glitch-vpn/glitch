@@ -399,7 +399,7 @@
         "proxy": "proxy",
         "direct": "direct",
         "reject": "reject",
-        "route": "server"
+        "route": "Sunucu"
       },
       "appPicker": {
         "search": "Ara",
