@@ -40,6 +40,9 @@ tests.
   you created, and never touch a process, service or file you did not make — the installed Glitch VPN
   and its service included.
 - Change no code and commit nothing. A defect is reported, not fixed.
+- Test data on a device that a walk left wrong — a setting, a list, a stored value an earlier walk
+  changed — is put right through the app's own screens in the same walk and said in the report, not
+  handed to the person (the person, 2026-11-14). A coordinator's «do not fix anything» means code.
 - Keep any scratch file in a folder of your own under the session's scratchpad, named for the card and
   `qa` (`B-0021-qa/`).
 
