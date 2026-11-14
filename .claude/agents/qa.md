@@ -40,6 +40,10 @@ tests.
   you created, and never touch a process, service or file you did not make — the installed Glitch VPN
   and its service included.
 - Change no code and commit nothing. A defect is reported, not fixed.
+- A screen the change touched is walked through its main actions end to end — add, edit, save, delete,
+  each of its choices once — not only the new control the brief names: a regression sits beside the
+  change, in the path nobody asked about (the person, 2026-11-14, after a rule «through a server» stopped
+  being added and no walk saw it).
 - Test data on a device that a walk left wrong — a setting, a list, a stored value an earlier walk
   changed — is put right through the app's own screens in the same walk and said in the report, not
   handed to the person (the person, 2026-11-14). A coordinator's «do not fix anything» means code.
