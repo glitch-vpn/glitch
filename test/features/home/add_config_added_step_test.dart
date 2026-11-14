@@ -12,6 +12,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -143,6 +144,23 @@ void main() {
       ]) {
         expect(channel, lessThanOrEqualTo(ceiling + 0.03));
       }
+    }, variant: _windows);
+
+    testWidgets('the drawer is the one scroller with one scrollbar', (
+      tester,
+    ) async {
+      await _openAddedStep(tester);
+
+      final scrollables = find.descendant(
+        of: find.byType(GlitchDrawer),
+        matching: find.byType(Scrollable),
+      );
+      final scrollbars = find.descendant(
+        of: find.byType(GlitchDrawer),
+        matching: find.byType(Scrollbar),
+      );
+      expect(scrollables, findsOneWidget);
+      expect(scrollbars, findsOneWidget);
     }, variant: _windows);
   });
 }

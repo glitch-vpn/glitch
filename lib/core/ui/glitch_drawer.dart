@@ -120,22 +120,29 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                             controller: _scroll,
                             child: Padding(
                               padding: gutter,
-                              child: LayoutBuilder(
-                                builder:
-                                    (context, constraints) =>
-                                        GlitchPanelBodyBudget.fromConstraints(
-                                          constraints: constraints,
-                                          child: CustomScrollView(
-                                            controller: _scroll,
-                                            slivers:
-                                                widget.slivers ??
-                                                [
-                                                  SliverToBoxAdapter(
-                                                    child: widget.body,
-                                                  ),
-                                                ],
+                              // The desktop's scroll behaviour wraps every scroll
+                              // view in a bar of its own; this panel draws the one.
+                              child: ScrollConfiguration(
+                                behavior: ScrollConfiguration.of(
+                                  context,
+                                ).copyWith(scrollbars: false),
+                                child: LayoutBuilder(
+                                  builder:
+                                      (context, constraints) =>
+                                          GlitchPanelBodyBudget.fromConstraints(
+                                            constraints: constraints,
+                                            child: CustomScrollView(
+                                              controller: _scroll,
+                                              slivers:
+                                                  widget.slivers ??
+                                                  [
+                                                    SliverToBoxAdapter(
+                                                      child: widget.body,
+                                                    ),
+                                                  ],
+                                            ),
                                           ),
-                                        ),
+                                ),
                               ),
                             ),
                           ),
