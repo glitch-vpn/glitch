@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
@@ -36,6 +37,14 @@ void main() {
     });
 
     InspectorState state() => container.read(inspectorControllerProvider);
+
+    Future<void> emitAll([Iterable<VpnConnEvent>? events]) async {
+      await _flush();
+      for (final event in events ?? connectionSamples) {
+        vpn.emitConnection(event);
+      }
+      await _flush();
+    }
 
     test(
       'switches the core on once it has loaded, and off when closed',
@@ -97,11 +106,7 @@ void main() {
     });
 
     test('search keeps the hosts that contain it', () async {
-      await _flush();
-      for (final event in connectionSamples.take(4)) {
-        vpn.emitConnection(event);
-      }
-      await _flush();
+      await emitAll(connectionSamples.take(4));
       container.read(inspectorControllerProvider.notifier).search('TELE');
 
       expect(state().visible.map((record) => record.event.host), [
@@ -112,24 +117,20 @@ void main() {
     test(
       'each tab keeps only its outcome, named targets under proxy',
       () async {
-        await _flush();
-        for (final event in connectionSamples) {
-          vpn.emitConnection(event);
-        }
-        await _flush();
+        await emitAll();
         final controller = container.read(inspectorControllerProvider.notifier);
         List<String> hosts() =>
             state().visible.map((record) => record.event.host).toList();
 
         expect(hosts(), hasLength(connectionSamples.length));
 
-        controller.filter(InspectorFilter.direct);
+        controller.setFilter(InspectorFilter.direct);
         expect(hosts(), ['192.168.1.1']);
 
-        controller.filter(InspectorFilter.reject);
+        controller.setFilter(InspectorFilter.reject);
         expect(hosts(), ['2a00:1450:4001:82a::200e']);
 
-        controller.filter(InspectorFilter.proxy);
+        controller.setFilter(InspectorFilter.proxy);
         expect(hosts(), [
           'api.telegram.org',
           'netflix.com',
@@ -140,40 +141,32 @@ void main() {
           'youtube.com',
         ]);
 
-        controller.filter(InspectorFilter.all);
+        controller.setFilter(InspectorFilter.all);
         expect(hosts(), hasLength(connectionSamples.length));
       },
     );
 
     test('a tab and the search apply together', () async {
-      await _flush();
-      for (final event in connectionSamples) {
-        vpn.emitConnection(event);
-      }
-      await _flush();
+      await emitAll();
       final controller = container.read(inspectorControllerProvider.notifier);
 
       controller
-        ..filter(InspectorFilter.proxy)
+        ..setFilter(InspectorFilter.proxy)
         ..search('example.org');
       expect(state().visible.map((record) => record.event.host), [
         'mail.example.org',
         'old.example.org',
       ]);
 
-      controller.filter(InspectorFilter.direct);
+      controller.setFilter(InspectorFilter.direct);
       expect(state().visible, isEmpty);
     });
 
     test('Share hands over only what the tab and the search show', () async {
-      await _flush();
-      for (final event in connectionSamples) {
-        vpn.emitConnection(event);
-      }
-      await _flush();
+      await emitAll();
       final controller =
           container.read(inspectorControllerProvider.notifier)
-            ..filter(InspectorFilter.proxy)
+            ..setFilter(InspectorFilter.proxy)
             ..search('example.org');
 
       final expected = connectionsShareText([
@@ -191,7 +184,7 @@ void main() {
     test('the tab is back at All when the screen is opened again', () async {
       container
           .read(inspectorControllerProvider.notifier)
-          .filter(InspectorFilter.reject);
+          .setFilter(InspectorFilter.reject);
       listening.close();
       await _flush();
       listening = container.listen(inspectorControllerProvider, (_, _) {});
@@ -215,11 +208,7 @@ void main() {
     test(
       'Share hands over the redactor\'s text and never the source',
       () async {
-        await _flush();
-        for (final event in connectionSamples.take(4)) {
-          vpn.emitConnection(event);
-        }
-        await _flush();
+        await emitAll(connectionSamples.take(4));
 
         final shown = state().visible.map((record) => record.event);
         final expected = connectionsShareText([

@@ -18,7 +18,8 @@ import '../support/pump_screen.dart';
 /// an empty list, a row of each outcome (the proxy, direct, block, a named
 /// server, a group, a chain of two and of three, a server that is gone), the
 /// list on Xray-Core with no RULE column, a held stream, a search and an open
-/// connection, the proxy tab (IP6, IM8) and a tab with nothing under it. The simple shell has no Info screen.
+/// connection, the proxy tab (IP6, IM8) and a tab with nothing under it. The
+/// simple shell has no Info screen.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -132,7 +133,12 @@ void main() {
 
       testWidgets('a tab with nothing under it $suffix', (tester) async {
         await pump(tester, events: [connectionSamples[0]]);
-        await tester.tap(find.text('reject'));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(GlitchSegmented<InspectorFilter>),
+            matching: find.text('reject'),
+          ),
+        );
         await pumpFrames(tester);
         await expectGolden(tester, 'tab_empty');
       });

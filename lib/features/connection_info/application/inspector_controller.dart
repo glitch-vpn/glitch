@@ -40,11 +40,11 @@ enum InspectorFilter {
   proxy,
   reject;
 
-  bool admits(RouteOutcome outcome) => switch (this) {
-    all => true,
-    direct => outcome is DirectOutcome,
-    proxy => outcome is ProxyOutcome || outcome is NamedTargetOutcome,
-    reject => outcome is BlockOutcome,
+  bool admits(RouteOutcome outcome) => switch (outcome) {
+    ProxyOutcome() || NamedTargetOutcome() => this == all || this == proxy,
+    DirectOutcome() => this == all || this == direct,
+    BlockOutcome() => this == all || this == reject,
+    InternalOutcome() => this == all,
   };
 }
 
@@ -154,7 +154,8 @@ class InspectorController extends _$InspectorController {
 
   void search(String query) => state = state.copyWith(query: query);
 
-  void filter(InspectorFilter filter) => state = state.copyWith(filter: filter);
+  void setFilter(InspectorFilter filter) =>
+      state = state.copyWith(filter: filter);
 
   void togglePause() {
     final paused = !state.paused;
