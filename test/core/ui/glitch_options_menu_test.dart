@@ -11,6 +11,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
@@ -268,6 +269,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(picked, ['Two']);
+  });
+
+  group('the keyboard ring of the trigger', () {
+    testWidgets('stands whole above the row below', (tester) async {
+      const column = Key('rows');
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: Column(
+            key: column,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var row = 0; row < 2; row++)
+                Container(
+                  height: 32,
+                  color: colors.surface,
+                  child: Row(children: [GlitchOptionsMenu(items: items())]),
+                ),
+            ],
+          ),
+        ),
+        mode: ShellMode.desktopAdvanced,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      final ring = find.byType(GlitchFocusRing);
+      expect(ring, findsOneWidget);
+      // A ring painted as part of the column comes before the second row and
+      // is covered by it.
+      final rows = tester.renderObject(find.byKey(column));
+      RenderObject? ancestor = tester.renderObject(ring);
+      while (ancestor != null && ancestor != rows) {
+        ancestor = ancestor.parent;
+      }
+      expect(ancestor, isNull);
+      expect(
+        tester.getRect(ring),
+        tester
+            .getRect(find.byType(GlitchOptionsMenu).first)
+            .inflate(GlitchFocusRing.reach(1)),
+      );
+    });
   });
 
   group('the keyboard ring', () {

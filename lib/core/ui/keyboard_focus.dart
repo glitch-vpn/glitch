@@ -181,11 +181,85 @@ class GlitchRevealKeyboardFocus extends StatelessWidget {
   );
 }
 
+class _RingAboveNeighbours extends StatefulWidget {
+  const _RingAboveNeighbours({
+    required this.visible,
+    required this.size,
+    required this.radius,
+    required this.scale,
+    required this.child,
+  });
+
+  final bool visible;
+  final Size size;
+  final double radius;
+  final double scale;
+  final Widget child;
+
+  @override
+  State<_RingAboveNeighbours> createState() => _RingAboveNeighboursState();
+}
+
+class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
+  final _portal = OverlayPortalController();
+  final _link = LayerLink();
+
+  @override
+  void initState() {
+    super.initState();
+    _syncAfterBuild();
+  }
+
+  @override
+  void didUpdateWidget(_RingAboveNeighbours oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.visible != widget.visible) _syncAfterBuild();
+  }
+
+  // An overlay entry cannot be added or removed while the tree is building.
+  void _syncAfterBuild() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.visible && !_portal.isShowing) _portal.show();
+      if (!widget.visible && _portal.isShowing) _portal.hide();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final overflow = GlitchFocusRing.reach(widget.scale);
+
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _portal,
+        overlayChildBuilder:
+            (context) => Align(
+              alignment: Alignment.topLeft,
+              child: CompositedTransformFollower(
+                link: _link,
+                showWhenUnlinked: false,
+                offset: Offset(-overflow, -overflow),
+                child: IgnorePointer(
+                  child: SizedBox(
+                    width: widget.size.width + 2 * overflow,
+                    height: widget.size.height + 2 * overflow,
+                    child: GlitchFocusRing(radius: widget.radius),
+                  ),
+                ),
+              ),
+            ),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
 /// F1's focus ring: [width] of `accent-blue` standing [offset] off a control.
 ///
 /// A control the ring may overflow wraps itself in [around]. One whose
-/// neighbours would paint over the overflow draws a ring of its own, sized to
-/// the control plus [reach], where nothing covers it. A control clipped by its
+/// neighbours would paint over the overflow wraps itself in [above], which
+/// draws the ring in the overlay where nothing covers it. A control clipped by its
 /// block draws [innerRing] inside its own edge instead (F19's offset of −2).
 class GlitchFocusRing extends StatelessWidget {
   const GlitchFocusRing({required this.radius, super.key});
@@ -239,6 +313,25 @@ class GlitchFocusRing extends StatelessWidget {
       ],
     );
   }
+
+  /// Draws [child] with the ring in the overlay, over every neighbour: for a
+  /// control of [size] whose neighbours are painted after it, such as the next
+  /// row of a list, which would cover an outer ring that [around] draws as part
+  /// of the list. The ring follows the control through scrolling and takes no
+  /// room.
+  static Widget above({
+    required Widget child,
+    required bool visible,
+    required Size size,
+    required double radius,
+    required double scale,
+  }) => _RingAboveNeighbours(
+    visible: visible,
+    size: size,
+    radius: radius,
+    scale: scale,
+    child: child,
+  );
 
   /// Draws [child] with the ring inside its own edge while [visible], over the
   /// child, so it takes no room and no neighbour covers it.

@@ -299,8 +299,9 @@ class GlitchOptionsMenu extends StatelessWidget {
       triggerBuilder:
           (context, open, toggle) => GlitchKeyboardFocus(
             builder:
-                (context, focused) => GlitchFocusRing.around(
+                (context, focused) => GlitchFocusRing.above(
                   visible: focused,
+                  size: Size.square(size * scale),
                   radius: size * scale / 2,
                   scale: scale,
                   child: SizedBox(
