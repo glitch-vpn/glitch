@@ -12,6 +12,7 @@ import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'config_editor/config_editor_body.dart';
 import 'glitch_hit_area.dart';
+import 'glitch_interaction.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
 
@@ -680,6 +681,7 @@ class _FieldAction extends StatelessWidget {
           child: InkWell(
             canRequestFocus: false,
             onTap: onPressed,
+            mouseCursor: glitchClickCursor,
             child: Center(
               child: GlyphSlot(
                 icon: icon,
@@ -784,6 +786,7 @@ class _TouchAction extends StatelessWidget {
             child: InkWell(
               canRequestFocus: false,
               onTap: onPressed,
+              mouseCursor: glitchClickCursor,
               child: Center(
                 child: GlyphSlot(
                   icon: icon,

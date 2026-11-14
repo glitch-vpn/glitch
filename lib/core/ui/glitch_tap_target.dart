@@ -59,6 +59,7 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           type: MaterialType.transparency,
           child: InkWell(
             onTap: widget.onTap,
+            mouseCursor: glitchClickCursor,
             onHover: (value) => setState(() => _hovered = value),
             onHighlightChanged: (value) => setState(() => _pressed = value),
             overlayColor: const WidgetStatePropertyAll(Colors.transparent),

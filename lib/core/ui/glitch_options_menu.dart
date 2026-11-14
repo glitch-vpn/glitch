@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_interaction.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'selectable_button_semantics.dart';
@@ -315,6 +316,7 @@ class GlitchOptionsMenu extends StatelessWidget {
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
                           onTap: toggle,
+                          mouseCursor: glitchClickCursor,
                           // The ring is the focus feedback, not Material's
                           // overlay.
                           overlayColor: const WidgetStatePropertyAll(

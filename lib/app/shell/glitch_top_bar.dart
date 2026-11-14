@@ -11,6 +11,7 @@ import '../../core/ui/glitch/glitch_animator.dart';
 import '../../core/ui/glitch/glitch_effect_state.dart';
 import '../../core/ui/glitch_button.dart';
 import '../../core/ui/glitch_inbox_card.dart';
+import '../../core/ui/glitch_interaction.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../core/ui/keyboard_focus.dart';
 import '../../i18n/translations.g.dart';
@@ -246,6 +247,7 @@ class _WindowControl extends StatelessWidget {
           builder:
               (context, focused) => InkWell(
                 onTap: onPressed,
+                mouseCursor: glitchClickCursor,
                 child: GlitchFocusRing.inside(
                   visible: focused,
                   colors: tokens.colors,

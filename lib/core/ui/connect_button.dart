@@ -11,6 +11,7 @@ import '../theme/glitch_tokens.dart';
 import 'baked_svg.dart';
 import 'glitch/glitch_animator.dart';
 import 'glitch/glitch_effect_state.dart';
+import 'glitch_interaction.dart';
 import 'glitch_loader.dart';
 import 'keyboard_focus.dart';
 
@@ -144,6 +145,7 @@ class _ConnectButtonState extends State<ConnectButton> {
             builder:
                 (context, focused) => InkWell(
                   onTap: _busy ? null : widget.onPressed,
+                  mouseCursor: glitchClickCursor,
                   overlayColor: const WidgetStatePropertyAll(
                     Colors.transparent,
                   ),

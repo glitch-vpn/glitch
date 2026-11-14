@@ -126,6 +126,7 @@ class GlitchSurfaceTarget extends StatelessWidget {
         builder:
             (context, focused) => InkWell(
               onTap: onTap,
+              mouseCursor: glitchClickCursor,
               overlayColor: const WidgetStatePropertyAll(Colors.transparent),
               onHover: scope!.onHover,
               onHighlightChanged: scope.onHighlight,
@@ -271,6 +272,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                     clipBehavior: Clip.none,
                     child: InkWell(
                       onTap: widget.enabled ? widget.onTap : null,
+                      mouseCursor: glitchClickCursor,
                       autofocus: widget.autofocus,
                       // The fills are the whole of the feedback, so Material's
                       // translucent overlay would only wash them out.

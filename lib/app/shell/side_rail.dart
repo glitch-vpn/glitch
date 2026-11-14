@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/glitch_colors.dart';
 import '../../core/theme/glitch_tokens.dart';
+import '../../core/ui/glitch_interaction.dart';
 import '../../core/ui/glitch_surface.dart';
 import '../../core/ui/glyph_slot.dart';
 import '../../core/ui/keyboard_focus.dart';
@@ -120,6 +121,7 @@ class _RailItem extends StatelessWidget {
             builder:
                 (context, focused) => InkWell(
                   onTap: onTap,
+                  mouseCursor: glitchClickCursor,
                   borderRadius: radius,
                   child: GlitchFocusRing.inside(
                     visible: focused,

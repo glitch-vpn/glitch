@@ -4,6 +4,12 @@
 
 import 'package:flutter/widgets.dart';
 
+/// The cursor of every control a click acts on: the pointer, and the arrow once
+/// the control is disabled. Material's own default is the arrow on desktop, so
+/// each `InkWell` the app builds names this instead.
+const WidgetStateMouseCursor glitchClickCursor =
+    WidgetStateMouseCursor.clickable;
+
 /// What the pointer and the keyboard are doing to the control above a widget.
 ///
 /// A presentational control (the toggle, the checkbox) draws its own hover,
