@@ -403,18 +403,20 @@ const LEVEL_SAMPLES = [
 
 // Which outcome a connection had: block and a rejected connection are reject, direct is direct, and
 // whatever leaves through a server is proxy — the tags proxy and proxy-N, and a named server, group or chain
-// (a rule's «server» outcome, K16), which carries its `target`.
+// (a rule's «server» outcome, K16), which carries its `target`. The core's own plumbing (dns-out, exitecho)
+// has no outcome: no tab but All shows it.
 function outcomeOf({ outbound, target }) {
   if (target) return 'proxy';
   if (outbound === 'direct') return 'direct';
   if (outbound === 'block' || outbound === 'reject' || outbound === 'rejected') return 'reject';
-  return 'proxy';
+  if (/^proxy(-\d+)?$/.test(outbound)) return 'proxy';
+  return null;
 }
 
 // The core's outbound tag in its K16 colour: proxy and proxy-N accent-green, direct accent-blue, block and
-// a rejected connection accent-pink. A connection that took a named server, group or chain is not coloured:
-// it carries its `target`, written by NamedOutbound.
-const outcomeColor = (outbound) => OUTBOUND[outcomeOf({ outbound })].accent;
+// a rejected connection accent-pink, the core's own plumbing strong-muted. A connection that took a named
+// server, group or chain is not coloured: it carries its `target`, written by NamedOutbound.
+const outcomeColor = (outbound) => OUTBOUND[outcomeOf({ outbound })]?.accent ?? 'var(--strong-muted)';
 
 // The outcome filter's tabs: the outcome words as the engine writes them, lower case, and «All» before them,
 // capitalised — it is the product's word, translated, as the rules filter's «All» is.
