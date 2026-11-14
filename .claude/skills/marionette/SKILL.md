@@ -61,6 +61,8 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 - `marionette` is found from PowerShell, not from Git Bash.
 - Set `[Console]::OutputEncoding=[Text.Encoding]::UTF8` before a listing or an argument with Cyrillic.
 - An empty quoted argument is dropped: clear a field with `--input=`.
+- PowerShell 5.1 strips the double quotes inside a native argument: a JSON sent with `--input` loses all
+  of them unless each is escaped as `\"`.
 - A multi-line value, a config pasted into the add field, loses its newlines through the
   `marionette.bat` shim, and any value holding `&` (a share link's query) is cut at the first `&`,
   since cmd reads the rest as another command: run the snapshot with the SDK's own
