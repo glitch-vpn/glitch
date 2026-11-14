@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/standard_routing.dart';
@@ -168,9 +169,9 @@ class StandardValueLine extends StatelessWidget {
         builder: (context, constraints) {
           final wrapped =
               tag != null &&
-              _width(context, value, valueStyle) +
+              measureLineWidth(context, value, valueStyle) +
                       gap +
-                      _width(context, tag!, tagStyle) >
+                      measureLineWidth(context, tag!, tagStyle) >
                   constraints.maxWidth;
           if (wrapped) {
             return Column(
@@ -190,21 +191,6 @@ class StandardValueLine extends StatelessWidget {
         },
       ),
     );
-  }
-
-  double _width(BuildContext context, String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: DefaultTextStyle.of(context).style.merge(style),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
   }
 }
 

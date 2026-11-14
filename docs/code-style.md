@@ -900,6 +900,25 @@ the old value for a frame; writing on every move floods the store.
 Where it lives: `_ServersTableState._liveWidths` in `servers_table.dart`, over
 `serversTableColumnWidthsProvider`.
 
+### 3.16 A label measured to choose between two layouts goes through `measureLineWidth`
+
+A widget that picks between two forms by whether a label fits — icons alone or icon and label, a
+tag beside its value or under it — measures the label with `measureLineWidth(context, text, style)`,
+which lays the style over the inherited one at the context's text scale and rounds up once. A
+hand-built `TextPainter` leaves one of those out, and the choice then disagrees with what the
+label's own `Text` paints.
+
+```dart
+// Bad
+final width = (TextPainter(text: TextSpan(text: label, style: style), ...)..layout()).width;
+
+// Good
+final width = measureLineWidth(context, label, style);
+```
+
+Where it lives: `measure_line_width.dart`, used by `glitch_segmented.dart`, `glitch_tab_strip.dart`,
+`standard_routing_rows.dart` (`StandardValueLine`) and `connection_strip.dart`.
+
 ## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`

@@ -337,6 +337,7 @@ areas:
       - lib/core/ui/glitch_*.dart
       - lib/core/ui/disposes_with.dart
       - lib/core/ui/glyph_slot.dart
+      - lib/core/ui/measure_line_width.dart
       - lib/core/ui/selectable_button_semantics.dart
       - lib/core/ui/keyboard_focus.dart
       - lib/core/ui/pushed_screen_presence.dart

@@ -48,6 +48,9 @@ void _collect(FlutterErrorDetails details) {
   _overflows.add('${message.split('\n').first} ($where)');
 }
 
+// Every pump here passes `settle: false` and `tickersEnabled: true`: the pages
+// hold looping animations that `pumpAndSettle` never outlasts, and the drawer
+// and tab changes under test need their tickers to land.
 void main() {
   setUpAll(loadAppFonts);
 

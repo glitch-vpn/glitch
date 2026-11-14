@@ -45,6 +45,10 @@ class GlitchTabStrip<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
     final clearance = standsClear ? metrics.spacingSm : 0.0;
+    final options = [
+      for (final tab in tabs)
+        GlitchSegment(value: tab.id, label: tab.label, icon: tab.icon),
+    ];
 
     return Container(
       height: metrics.tabStrip + clearance,
@@ -61,45 +65,13 @@ class GlitchTabStrip<T> extends StatelessWidget {
               child: GlitchSegmented<T>.tabs(
                 selected: selected,
                 onSelected: onSelected,
-                iconsOnly: _labelsWidth(context) > constraints.maxWidth,
-                options: [
-                  for (final tab in tabs)
-                    GlitchSegment(
-                      value: tab.id,
-                      label: tab.label,
-                      icon: tab.icon,
-                    ),
-                ],
+                iconsOnly:
+                    GlitchSegmented.tabsWidth(context, options) >
+                    constraints.maxWidth,
+                options: options,
               ),
             ),
       ),
     );
-  }
-
-  /// The row's width with every tab holding its padding, icon, gap and label
-  /// (the ring is drawn over the row and adds nothing).
-  double _labelsWidth(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final textScaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    // What the segment's own Text resolves: the label over the inherited style.
-    final labelStyle = DefaultTextStyle.of(
-      context,
-    ).style.merge(tokens.typography.label);
-
-    var width = 0.0;
-    for (final tab in tabs) {
-      final label = TextPainter(
-        text: TextSpan(text: tab.label, style: labelStyle),
-        textDirection: direction,
-        textScaler: textScaler,
-        maxLines: 1,
-      )..layout();
-      width +=
-          2 * metrics.spacingSm + 16 + metrics.spacingXs + label.width.ceil();
-      label.dispose();
-    }
-    return width;
   }
 }

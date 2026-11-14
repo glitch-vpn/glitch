@@ -13,6 +13,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/measure_line_width.dart';
 import '../../../data/live_session.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/connection_info.dart';
@@ -217,12 +218,7 @@ class _ServerSlot extends StatelessWidget {
     final countryWidth =
         countryText == null
             ? 0.0
-            : (TextPainter(
-              text: TextSpan(text: countryText, style: bodyS),
-              maxLines: 1,
-              textDirection: Directionality.of(context),
-              textScaler: MediaQuery.textScalerOf(context),
-            )..layout()).width;
+            : measureLineWidth(context, countryText, bodyS);
 
     // The name takes what the flag and the country leave, which keep their own
     // width; a slot too narrow for the country drops it, and one narrower than

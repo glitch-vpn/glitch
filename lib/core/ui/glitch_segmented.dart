@@ -12,6 +12,7 @@ import '../theme/glitch_tokens.dart';
 import 'glitch_picked.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'measure_line_width.dart';
 
 /// One choice of a [GlitchSegmented] row.
 class GlitchSegment<T> {
@@ -53,9 +54,6 @@ class GlitchSegmented<T> extends StatelessWidget {
 
   /// The desktop's tab strip (K13): one row of tab-sized segments, each with
   /// its [GlitchSegment.icon] before a label in `label`, hugging its content.
-  ///
-  /// [iconsOnly] keeps the icons alone, each a square tab with its label as
-  /// tooltip and semantic label, for a column too narrow for the labels whole.
   const GlitchSegmented.tabs({
     required this.options,
     required this.selected,
@@ -99,8 +97,43 @@ class GlitchSegmented<T> extends StatelessWidget {
   /// Set by [GlitchSegmented.tabs]: tab-sized segments with their icons.
   final bool tabs;
 
-  /// With [tabs], the segments show their icons alone.
+  /// With [tabs], the segments show their icons alone, each label its tooltip
+  /// and semantic label. The strip decides it at layout time from the room it
+  /// has, so it is a parameter and not a named constructor (code-style §3.11).
   final bool iconsOnly;
+
+  /// The width of a tab row holding every label whole, for a strip to compare
+  /// with its room.
+  static double tabsWidth(
+    BuildContext context,
+    List<GlitchSegment<Object?>> options,
+  ) {
+    final style = context.tokens.typography.label;
+    return options.fold(
+      0.0,
+      (total, option) =>
+          total +
+          _Segment.naturalWidth(
+            context,
+            label: option.label,
+            hasIcon: option.icon != null,
+            style: style,
+            minWidth: 0,
+          ),
+    );
+  }
+
+  double _naturalWidth(
+    BuildContext context,
+    GlitchSegment<T> option,
+    TextStyle style,
+  ) => _Segment.naturalWidth(
+    context,
+    label: option.label,
+    hasIcon: option.icon != null,
+    style: style,
+    minWidth: itemWidth * context.tokens.metrics.scale,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +156,7 @@ class GlitchSegmented<T> extends StatelessWidget {
     Widget segment(GlitchSegment<T> option) => _Segment(
       label: option.label,
       icon: option.icon,
-      iconOnly: iconsOnly,
+      iconsOnly: iconsOnly,
       style: labelStyle,
       selected: option.value == selected,
       dimmed: option.disabled,
@@ -184,39 +217,11 @@ class GlitchSegmented<T> extends StatelessWidget {
   }
 }
 
-extension<T> on GlitchSegmented<T> {
-  /// A segment's width at rest: its content and padding, or [itemWidth] when
-  /// that is more.
-  double _naturalWidth(
-    BuildContext context,
-    GlitchSegment<T> option,
-    TextStyle labelStyle,
-  ) {
-    final tokens = context.tokens;
-    final label = TextPainter(
-      text: TextSpan(
-        text: option.label,
-        style: DefaultTextStyle.of(context).style.merge(labelStyle),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final content = label.width;
-    label.dispose();
-    final icon = option.icon == null ? 0 : 16 + tokens.metrics.spacingXs;
-    return math.max(
-      itemWidth * tokens.metrics.scale,
-      2 * tokens.metrics.spacingSm + icon + content,
-    );
-  }
-}
-
 class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
     required this.icon,
-    required this.iconOnly,
+    required this.iconsOnly,
     required this.style,
     required this.selected,
     required this.dimmed,
@@ -230,8 +235,7 @@ class _Segment extends StatelessWidget {
   final String label;
   final IconData? icon;
 
-  /// Draws [icon] without [label], which stays its tooltip and semantic label.
-  final bool iconOnly;
+  final bool iconsOnly;
   final TextStyle style;
   final bool selected;
   final bool dimmed;
@@ -240,6 +244,25 @@ class _Segment extends StatelessWidget {
   final double height;
   final double minWidth;
   final VoidCallback onTap;
+
+  static const iconSize = 16.0;
+
+  /// A segment's width at rest: its padding, glyph, gap and label, or
+  /// [minWidth] when that is more.
+  static double naturalWidth(
+    BuildContext context, {
+    required String label,
+    required bool hasIcon,
+    required TextStyle style,
+    required double minWidth,
+  }) {
+    final metrics = context.tokens.metrics;
+    final glyph = hasIcon ? iconSize * metrics.scale + metrics.spacingXs : 0;
+    return math.max(
+      minWidth,
+      2 * metrics.spacingSm + glyph + measureLineWidth(context, label, style),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +281,7 @@ class _Segment extends StatelessWidget {
       checked: selected,
       selected: selected,
       enabled: enabled,
-      label: iconOnly ? label : null,
+      label: iconsOnly ? label : null,
       child: Opacity(
         opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
         child: GlitchSurface(
@@ -275,7 +298,9 @@ class _Segment extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal:
-                      iconOnly ? (height - 16) / 2 : tokens.metrics.spacingSm,
+                      iconsOnly
+                          ? (height - iconSize * tokens.metrics.scale) / 2
+                          : tokens.metrics.spacingSm,
                 ),
                 child: Center(
                   widthFactor: 1,
@@ -284,8 +309,12 @@ class _Segment extends StatelessWidget {
                     spacing: tokens.metrics.spacingXs,
                     children: [
                       if (icon case final glyph?)
-                        GlyphSlot(icon: glyph, size: 16, color: textColor),
-                      if (!iconOnly)
+                        GlyphSlot(
+                          icon: glyph,
+                          size: iconSize,
+                          color: textColor,
+                        ),
+                      if (!iconsOnly)
                         Flexible(
                           child: Text(
                             label,
@@ -304,7 +333,7 @@ class _Segment extends StatelessWidget {
         ),
       ),
     );
-    return iconOnly ? Tooltip(message: label, child: face) : face;
+    return iconsOnly ? Tooltip(message: label, child: face) : face;
   }
 }
 
