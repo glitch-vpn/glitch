@@ -33,3 +33,9 @@ Suspected: images held across tests in one isolate (each suite pumps many 1180x7
 variants), or `--concurrency` defaulting to the core count with each tester's own heap. Not measured.
 `windows-host`, *Two test runs share one native library*, covers the lock between two concurrent runs,
 not a process left after one.
+
+2026-11-14, the coordinator: the non-golden suite (`flutter test` over every test folder but `golden`) also ran out
+of memory twice while two agents ran their own tests in other worktrees: two files failed to load with
+`Out of memory` from `flutter_tester` (crash while compiling `RenderObjectSemantics.markNeedsUpdate`), the run then
+crawled at one test per 45 s. Each tester at the default concurrency holds its own heap; the whole suite wants
+a quiet machine or a lower `--concurrency`.
