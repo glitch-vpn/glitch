@@ -65,6 +65,7 @@ class GlitchField extends StatefulWidget {
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
+    this.singleValue = false,
     this.onChanged,
     this.onSubmitted,
     this.onCancelled,
@@ -88,6 +89,10 @@ class GlitchField extends StatefulWidget {
        assert(
          !readOnly || type == GlitchFieldType.config,
          'only a config can be shown read-only',
+       ),
+       assert(
+         !singleValue || type == GlitchFieldType.config,
+         'only a config can be a single value',
        ),
        configEditor = false;
 
@@ -117,6 +122,7 @@ class GlitchField extends StatefulWidget {
        actionsOutside = false,
        keyboardType = null,
        textInputAction = null,
+       singleValue = false,
        onSubmitted = null,
        onCancelled = null,
        configEditor = true;
@@ -179,6 +185,11 @@ class GlitchField extends StatefulWidget {
   final bool autofocus;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+
+  /// A config that wraps a long value whole but never holds a line break, typed
+  /// or pasted. Enter calls [onSubmitted] where one is given and does nothing
+  /// otherwise.
+  final bool singleValue;
   final ValueChanged<String>? onChanged;
 
   /// Enter, and the rename's check.
@@ -311,6 +322,25 @@ class _GlitchFieldState extends State<GlitchField> {
       style: textStyle,
       multiline: multiline,
     );
+    if (widget.singleValue) {
+      editor = Shortcuts(
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
+          SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
+        },
+        child: Actions(
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onSubmitted?.call(widget.controller.text);
+                return null;
+              },
+            ),
+          },
+          child: editor,
+        ),
+      );
+    }
     if (widget.type == GlitchFieldType.rename && widget.onCancelled != null) {
       editor = Shortcuts(
         shortcuts: const {
@@ -540,6 +570,8 @@ class _GlitchReadOnlyFieldState extends State<GlitchReadOnlyField> {
   }
 }
 
+final _lineBreak = RegExp(r'[\r\n]');
+
 /// The text inside the box.
 class _Editor extends StatelessWidget {
   const _Editor({
@@ -580,7 +612,11 @@ class _Editor extends StatelessWidget {
       minLines: multiline ? field.minLines ?? 1 : null,
       maxLines: multiline ? null : 1,
       keyboardType: field.keyboardType,
-      textInputAction: field.textInputAction,
+      textInputAction:
+          field.singleValue ? TextInputAction.done : field.textInputAction,
+      inputFormatters: [
+        if (field.singleValue) FilteringTextInputFormatter.deny(_lineBreak),
+      ],
       // What is typed into a paste field is a UUID or a private key, which the
       // defaults hand to the platform keyboard's personalised dictionary.
       enableIMEPersonalizedLearning: !sensitive,

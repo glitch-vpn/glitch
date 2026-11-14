@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -142,6 +143,60 @@ void main() {
     expect(repository.added, [
       (1, RuleKind.app, 'telegram.exe', RuleOutcome.proxy),
     ]);
+  });
+
+  group('Enter in the Value field', () {
+    testWidgets('adds the rule as Add does', (tester) async {
+      await pumpDesktop(tester);
+      await openAddRule(tester);
+
+      await tester.enterText(find.byType(EditableText).last, 'example.org');
+      await tester.tap(find.byType(EditableText).last);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await pumpFrames(tester, frames: 12);
+
+      expect(repository.added, [
+        (1, RuleKind.domain, 'example.org', RuleOutcome.proxy),
+      ]);
+      expect(find.text(labels.form.action), findsNothing);
+    });
+
+    testWidgets('adds nothing for Server with no target', (tester) async {
+      await pumpDesktop(tester);
+      await openAddRule(tester);
+      await tester.enterText(find.byType(EditableText).last, 'example.org');
+      await tester.tap(find.text(labels.ruleOutcome.route).last);
+      await pumpFrames(tester);
+
+      await tester.tap(find.byType(EditableText).last);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await pumpFrames(tester, frames: 12);
+
+      expect(repository.added, isEmpty);
+      expect(find.text(labels.form.action), findsOneWidget);
+    });
+
+    testWidgets('adds nothing while the value is empty', (tester) async {
+      await pumpDesktop(tester);
+      await openAddRule(tester);
+
+      await tester.tap(find.byType(EditableText).last);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await pumpFrames(tester, frames: 12);
+
+      expect(repository.added, isEmpty);
+    });
+  });
+
+  testWidgets('a pasted line break never enters the value', (tester) async {
+    await pumpDesktop(tester);
+    await openAddRule(tester);
+
+    await tester.enterText(find.byType(EditableText).last, 'a.com\r\nb.com\n');
+    await pumpFrames(tester);
+
+    final value = tester.widget<EditableText>(find.byType(EditableText).last);
+    expect(value.controller.text, 'a.comb.com');
   });
 
   testWidgets('edits a rule in the drawer and saves it', (tester) async {

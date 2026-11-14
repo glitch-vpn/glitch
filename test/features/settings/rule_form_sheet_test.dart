@@ -111,6 +111,20 @@ void main() {
     );
   });
 
+  testWidgets('a pasted line break never enters the value on the phone', (
+    tester,
+  ) async {
+    await pumpPhone(tester);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+    await pumpFrames(tester, frames: 12);
+
+    await tester.enterText(find.byType(EditableText).last, 'a.com\nb.com');
+    await pumpFrames(tester);
+
+    final value = tester.widget<EditableText>(find.byType(EditableText).last);
+    expect(value.controller.text, 'a.comb.com');
+  });
+
   testWidgets('a value the core would refuse says why and cannot be added', (
     tester,
   ) async {

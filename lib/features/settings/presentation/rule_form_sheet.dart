@@ -63,6 +63,12 @@ Future<void> showRuleForm(
       routeFlow.changes,
     ]),
     builder: (panelContext) {
+      final saver = _RuleSaver(
+        draft: draft,
+        groupId: groupId,
+        rule: rule,
+        close: () => closeGlitchPanel(panelContext),
+      );
       if (choosingTarget.value) {
         return routeFlow.content(
           panelContext,
@@ -89,18 +95,14 @@ Future<void> showRuleForm(
         bodyKey: 'form',
         body: _RuleFormBody(
           draft: draft,
+          saver: saver,
           onChooseEntity: () => choosingEntity.value = true,
           onChooseTarget: () {
             routeFlow.reset(draft.value.target);
             choosingTarget.value = true;
           },
         ),
-        footer: _RuleFormFooter(
-          draft: draft,
-          groupId: groupId,
-          rule: rule,
-          close: () => closeGlitchPanel(panelContext),
-        ),
+        footer: _RuleFormFooter(draft: draft, saver: saver, rule: rule),
       );
     },
   ).whenComplete(() {
@@ -114,11 +116,13 @@ Future<void> showRuleForm(
 class _RuleFormBody extends ConsumerStatefulWidget {
   const _RuleFormBody({
     required this.draft,
+    required this.saver,
     required this.onChooseEntity,
     required this.onChooseTarget,
   });
 
   final ValueNotifier<RuleDraft> draft;
+  final _RuleSaver saver;
   final VoidCallback onChooseEntity;
   final VoidCallback onChooseTarget;
 
@@ -196,6 +200,7 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
               ? _EntityPicker(draft: draft, onTap: widget.onChooseEntity)
               : GlitchField(
                 type: GlitchFieldType.config,
+                singleValue: true,
                 controller: _value,
                 placeholder: labels.entityHint,
                 tone:
@@ -204,6 +209,14 @@ class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
                         : GlitchFieldTone.error,
                 message: reason,
                 onChanged: (text) => _update((c) => c.copyWith(value: text)),
+                onSubmitted:
+                    context.shellMode.isDesktop
+                        ? (_) {
+                          if (widget.draft.value.canCommit) {
+                            widget.saver.save(context, ref);
+                          }
+                        }
+                        : null,
               ),
         ),
         section(
@@ -314,8 +327,10 @@ class _EntityPicker extends ConsumerWidget {
   }
 }
 
-class _RuleFormFooter extends ConsumerWidget {
-  const _RuleFormFooter({
+/// Writes the form's draft as a new rule or over [rule], and closes the panel
+/// once the write is accepted.
+class _RuleSaver {
+  const _RuleSaver({
     required this.draft,
     required this.groupId,
     required this.rule,
@@ -327,7 +342,7 @@ class _RuleFormFooter extends ConsumerWidget {
   final RoutingRule? rule;
   final VoidCallback close;
 
-  Future<void> _save(BuildContext context, WidgetRef ref) async {
+  Future<void> save(BuildContext context, WidgetRef ref) async {
     final report = repositoryFailureReporter(context);
     final controller = ref.read(routingControllerProvider.notifier);
     final current = draft.value;
@@ -353,6 +368,18 @@ class _RuleFormFooter extends ConsumerWidget {
     close();
     if (context.mounted) announceRoutingChange(context, ref);
   }
+}
+
+class _RuleFormFooter extends ConsumerWidget {
+  const _RuleFormFooter({
+    required this.draft,
+    required this.saver,
+    required this.rule,
+  });
+
+  final ValueNotifier<RuleDraft> draft;
+  final _RuleSaver saver;
+  final RoutingRule? rule;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final removed = rule!;
@@ -362,7 +389,7 @@ class _RuleFormFooter extends ConsumerWidget {
         .deleteRule(removed.id);
     report(result);
     if (result is! Ok) return;
-    close();
+    saver.close();
     if (context.mounted) announceRuleRemoved(context, ref, [removed]);
   }
 
@@ -374,7 +401,8 @@ class _RuleFormFooter extends ConsumerWidget {
         ? GlitchButton.secondary(
           label: common.add,
           block: true,
-          onPressed: draft.value.canCommit ? () => _save(context, ref) : null,
+          onPressed:
+              draft.value.canCommit ? () => saver.save(context, ref) : null,
         )
         : Row(
           spacing: context.tokens.metrics.spacingSm,
@@ -391,7 +419,9 @@ class _RuleFormFooter extends ConsumerWidget {
                 label: common.save,
                 block: true,
                 onPressed:
-                    draft.value.canCommit ? () => _save(context, ref) : null,
+                    draft.value.canCommit
+                        ? () => saver.save(context, ref)
+                        : null,
               ),
             ),
           ],
