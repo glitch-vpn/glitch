@@ -14,6 +14,8 @@ import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/link_parser.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
+import 'package:glitch_vpn/data/vpn/routing_plan.dart'
+    show EveryProviderServers, ProviderServers;
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -725,6 +727,58 @@ void main() {
       expect(pool.providers.map((provider) => provider.id), [1, 2]);
       expect(pool.xrayBalancerStrategy, 'random');
       expect(pool.mihomoBalancerStrategy, 'fallback');
+    });
+
+    test('the session pool is the connect’s, narrowed to the engine', () {
+      final pool =
+          sessionPoolFor(
+            const SelectedAllProviders(),
+            groups,
+            available: {VpnEngine.xray},
+            mode: EngineMode.auto,
+          )!;
+      final scope = serverScopeOf(const SelectedAllProviders(), pool);
+
+      expect(pool.serverIds, [1, 2]);
+      expect(scope, isA<EveryProviderServers>());
+      expect((scope as EveryProviderServers).providerIds, {1, 2});
+    });
+
+    test('the session pool drops a provider whose every link is left out', () {
+      final lone = [
+        ProviderWithServers(provider: manualProvider, servers: [plain]),
+        ProviderWithServers(provider: subscription, servers: [hysteria]),
+      ];
+      final pool =
+          sessionPoolFor(
+            const SelectedAllProviders(),
+            lone,
+            available: {VpnEngine.xray},
+            mode: EngineMode.xray,
+          )!;
+
+      expect(
+        (serverScopeOf(const SelectedAllProviders(), pool)
+                as EveryProviderServers)
+            .providerIds,
+        {1},
+      );
+    });
+
+    test('a pinned server or provider is not narrowed to the engine', () {
+      final pool =
+          sessionPoolFor(
+            const SelectedBalancer(2),
+            groups,
+            available: {VpnEngine.xray},
+            mode: EngineMode.xray,
+          )!;
+
+      expect(pool.serverIds, [2, 3]);
+      expect(
+        serverScopeOf(const SelectedBalancer(2), pool),
+        isA<ProviderServers>(),
+      );
     });
 
     test('hands a pasted [Interface] config over as an awg:// link', () {

@@ -15,6 +15,9 @@ import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
 import 'package:glitch_vpn/core/ui/glitch_select.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch_vpn/data/vpn/vpn_service.dart'
     show ConnectFailure, NothingSelected;
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
@@ -25,6 +28,8 @@ import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/advanced_routing_host.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/fixtures.dart'
+    show hysteriaServer, subscriptionProvider, tlsServer;
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -39,6 +44,9 @@ void main() {
     FakeVpnService? vpn,
     FakeProfileFiles? files,
     RoutingState? state,
+    ServerSelection? selection,
+    List<ProviderWithServers>? providers,
+    EngineMode engineMode = EngineMode.auto,
     Future<Result<void, ConnectFailure>> Function()? reconnect,
   }) async {
     repository = recordingRuleRepository();
@@ -51,6 +59,9 @@ void main() {
         ...advancedRoutingOverrides(
           repository: repository,
           state: state,
+          selection: selection,
+          providers: providers,
+          engineMode: engineMode,
           vpn: vpn,
           files: files,
         ),
@@ -476,6 +487,69 @@ void main() {
     expect(find.text('Frankfurt'), findsOneWidget);
     expect(find.text(labels.preview.groups.toUpperCase()), findsOneWidget);
   });
+
+  testWidgets(
+    'What applies under Auto leaves out a provider the engine drops',
+    (tester) async {
+      await pumpPage(
+        tester,
+        engineMode: EngineMode.xray,
+        selection: const SelectedAllProviders(),
+        providers: [
+          ProviderWithServers(
+            provider: subscriptionProvider(42, 'Glitch VPN'),
+            servers: [tlsServer(101, 'Amsterdam', 42)],
+          ),
+          ProviderWithServers(
+            provider: subscriptionProvider(43, 'NotAVPN'),
+            servers: [hysteriaServer(103, 'Warsaw', providerId: 43)],
+          ),
+        ],
+        state: RoutingState(
+          groups: [
+            routingGroup(
+              id: 3,
+              position: 0,
+              label: 'Glitch only',
+              serverGroupIds: {42},
+              rules: [
+                ruleView(
+                  1,
+                  RuleKind.domain,
+                  'a.example',
+                  RuleOutcome.direct,
+                  groupId: 3,
+                ),
+              ],
+            ),
+            routingGroup(
+              id: 4,
+              position: 1,
+              label: 'NotAVPN only',
+              serverGroupIds: {43},
+              rules: [
+                ruleView(
+                  2,
+                  RuleKind.domain,
+                  'b.example',
+                  RuleOutcome.direct,
+                  groupId: 4,
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
+      final onPage = find.text('a.example').evaluate().length;
+      await tester.tap(find.text(labels.preview.action));
+      await pumpFrames(tester, frames: 12);
+      // xray drops NotAVPN's only link, so the pool Auto connects to holds
+      // Glitch VPN alone, and the group scoped to NotAVPN does not apply.
+      expect(find.text('a.example').evaluate().length, greaterThan(onPage));
+      expect(find.text('b.example'), findsNothing);
+    },
+  );
 
   testWidgets('the phone stacks the list over the selected group', (
     tester,

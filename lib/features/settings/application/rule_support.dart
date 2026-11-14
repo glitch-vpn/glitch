@@ -37,28 +37,22 @@ RuleSupportReport ruleSupport(Ref ref) {
   // The session the selection makes: the groups in force on it share one
   // engine and one set of the core's caps, as the connect settles them. A group
   // not in force is judged alone on the engine the settings ask for.
-  var pool = switch (preferences.selection) {
-    final selection? => connectPoolFor(selection, providers),
-    null => null,
-  };
-  if (pool != null && preferences.selection!.choosesEveryProvider) {
-    pool = narrowToEngine(
-      pool,
-      available: available,
-      mode: preferences.engineMode,
-    );
-  }
+  final selection = preferences.selection;
+  final pool =
+      selection == null
+          ? null
+          : sessionPoolFor(
+            selection,
+            providers,
+            available: available,
+            mode: preferences.engineMode,
+          );
   final inForce =
       pool == null
           ? const <RuleGroupWithRules>[]
           : groupsInForce(
             groups: every,
-            scope:
-                preferences.selection!.choosesEveryProvider
-                    ? EveryProviderServers({
-                      for (final provider in pool.providers) provider.id,
-                    })
-                    : ProviderServers(pool.providers.first.id),
+            scope: serverScopeOf(selection!, pool),
             depth: routingDepthOf(preferences),
           );
   final poolServers = [

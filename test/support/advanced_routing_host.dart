@@ -479,6 +479,7 @@ List<Override> advancedRoutingOverrides({
   ServerSelection? selection,
   ProfileFiles? files,
   List<ProviderWithServers>? providers,
+  EngineMode engineMode = EngineMode.auto,
 }) => [
   profileFilesProvider.overrideWithValue(files ?? FakeProfileFiles()),
   ruleRepositoryProvider.overrideWithValue(repository),
@@ -502,7 +503,7 @@ List<Override> advancedRoutingOverrides({
         themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
         lightPalette: LightPalette.neutral,
         interfaceScale: 1,
-        engineMode: EngineMode.auto,
+        engineMode: engineMode,
         catchAll: CatchAll.proxyAll,
         shareHwid: false,
         disableIpv6: false,

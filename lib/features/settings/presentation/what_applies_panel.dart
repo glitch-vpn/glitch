@@ -18,6 +18,8 @@ import '../../../data/db/tables.dart';
 import '../../../data/server_display_name.dart';
 import '../../../data/repositories/rule_repository.dart'
     show RuleGroupWithRules;
+import '../../../data/repositories/active_connection.dart'
+    show serverScopeOf, sessionPoolFor;
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
@@ -111,9 +113,8 @@ final class _Servers extends _Step {
   final int providerId;
 }
 
-/// The scope a selection stands for, and how its button is drawn.
-({ServerScope scope, String title, String? provider, String? flag, bool auto})?
-_resolve(
+/// How the button of a selection is drawn.
+({String title, String? provider, String? flag, bool auto})? _resolve(
   ServerSelection? selection,
   List<ProviderWithServers> providers,
   Translations t,
@@ -123,10 +124,6 @@ _resolve(
       return null;
     case SelectedAllProviders():
       return (
-        scope: EveryProviderServers({
-          for (final provider in providers)
-            if (provider.servers.isNotEmpty) provider.provider.id,
-        }),
         title: t.serverSelection.auto.title,
         provider: null,
         flag: null,
@@ -137,7 +134,6 @@ _resolve(
           providers.where((p) => p.provider.id == providerId).firstOrNull;
       if (provider == null) return null;
       return (
-        scope: ProviderServers(providerId),
         title: t.settings.routing.route.group(provider: provider.provider.name),
         provider: provider.provider.name,
         flag: null,
@@ -149,7 +145,6 @@ _resolve(
             provider.servers.where((s) => s.id == serverId).firstOrNull;
         if (server != null) {
           return (
-            scope: ProviderServers(provider.provider.id),
             title: serverDisplayName(server),
             provider: provider.provider.name,
             flag: server.countryCode,
@@ -181,12 +176,21 @@ class _PreviewBody extends ConsumerWidget {
 
     final selection = pick.value ?? preferences.selection;
     final resolved = _resolve(selection, providers, t);
+    final pool =
+        selection == null
+            ? null
+            : sessionPoolFor(
+              selection,
+              providers,
+              available: ref.watch(availableEnginesProvider).value ?? const {},
+              mode: preferences.engineMode,
+            );
     final plan =
-        resolved == null
+        resolved == null || pool == null
             ? null
             : planRouting(
               groups: [for (final group in routing.groups) group.source],
-              scope: resolved.scope,
+              scope: serverScopeOf(selection!, pool),
               depth: routingDepthOf(preferences),
               preferences: preferences,
               engine: engineFor(preferences.engineMode) ?? VpnEngine.xray,
@@ -202,7 +206,7 @@ class _PreviewBody extends ConsumerWidget {
           provider: resolved?.provider,
           countryCode: resolved?.flag,
           autoPicked: resolved?.auto ?? false,
-          balancing: resolved?.scope is EveryProviderServers,
+          balancing: selection?.choosesEveryProvider ?? false,
           showsPing: false,
           plate: true,
           onPressed: onChange,

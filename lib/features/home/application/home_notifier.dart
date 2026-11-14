@@ -637,12 +637,7 @@ class HomeController extends _$HomeController {
     }
     await active.started(pool.serverIds);
 
-    final ServerScope scope =
-        selection.choosesEveryProvider
-            ? EveryProviderServers({
-              for (final provider in pool.providers) provider.id,
-            })
-            : ProviderServers(pool.providers.first.id);
+    final scope = serverScopeOf(selection, pool);
     final inForce = groupsInForce(
       groups: ruleGroups,
       scope: scope,

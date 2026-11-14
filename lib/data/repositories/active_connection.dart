@@ -13,6 +13,8 @@ import '../sources/link_parser.dart';
 import '../sources/link_syntax.dart' show hostInCoreSpelling;
 import '../sources/parsed_server.dart';
 import '../vpn/engine_support.dart';
+import '../vpn/routing_plan.dart'
+    show EveryProviderServers, ProviderServers, ServerScope;
 import '../vpn/vpn_service.dart';
 import 'config_repository.dart';
 import 'server_selection.dart';
@@ -159,6 +161,30 @@ ConnectPool? connectPoolFor(
     mihomoBalancerStrategy: balances ? mihomoBalancerStrategy : null,
   );
 }
+
+/// The pool the session [selection] makes connects to: [connectPoolFor], and
+/// under Auto across providers [narrowToEngine] over it, as the connect settles
+/// it. Null when nothing is selected, no link parses or no engine carries any.
+/// What reads the session a selection makes, such as the rule screens and the
+/// view of what applies, takes its pool here so it agrees with the connect.
+ConnectPool? sessionPoolFor(
+  ServerSelection selection,
+  List<ProviderWithServers> groups, {
+  required Set<VpnEngine> available,
+  required EngineMode mode,
+}) {
+  final pool = connectPoolFor(selection, groups);
+  if (pool == null || !selection.choosesEveryProvider) return pool;
+  return narrowToEngine(pool, available: available, mode: mode);
+}
+
+/// The servers the routing groups are read against for a session on [pool].
+ServerScope serverScopeOf(ServerSelection selection, ConnectPool pool) =>
+    selection.choosesEveryProvider
+        ? EveryProviderServers({
+          for (final provider in pool.providers) provider.id,
+        })
+        : ProviderServers(pool.providers.first.id);
 
 /// The core refuses a raw `[Interface]` config that shares a pool with other
 /// links and reads the same config as an `awg://` link, so a pasted one goes to
