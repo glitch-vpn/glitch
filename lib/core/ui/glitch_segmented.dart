@@ -9,17 +9,22 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_picked.dart';
 import 'glitch_surface.dart';
+import 'glyph_slot.dart';
 
 /// One choice of a [GlitchSegmented] row.
 class GlitchSegment<T> {
   const GlitchSegment({
     required this.value,
     required this.label,
+    this.icon,
     this.disabled = false,
   });
 
   final T value;
   final String label;
+
+  /// A glyph before the label, for a tab.
+  final IconData? icon;
 
   /// A choice the build cannot offer, dimmed and inert.
   final bool disabled;
@@ -29,6 +34,9 @@ class GlitchSegment<T> {
 /// `surface2` plate with no ring when it sits on a filled group. The
 /// selected segment is the picked green for every choice that is not an
 /// outbound; an outbound choice is a [GlitchOutboundSegmented].
+///
+/// [tabs] sizes the segments as the desktop's tabs (K13): the `tab` height, the
+/// label in `label` and each segment's [GlitchSegment.icon] before it.
 class GlitchSegmented<T> extends StatelessWidget {
   const GlitchSegmented({
     required this.options,
@@ -40,6 +48,7 @@ class GlitchSegmented<T> extends StatelessWidget {
     this.plate = false,
     this.enabled = true,
     this.code = false,
+    this.tabs = false,
     super.key,
   });
 
@@ -69,28 +78,37 @@ class GlitchSegmented<T> extends StatelessWidget {
   /// Strategy's values.
   final bool code;
 
+  /// Draws the row as the tab strip: tab-sized segments with their icons.
+  final bool tabs;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundControl);
-    final rowHeight = height == null ? tokens.metrics.segment : height! * scale;
+    final rowHeight =
+        tabs
+            ? tokens.metrics.tab
+            : height == null
+            ? tokens.metrics.segment
+            : height! * scale;
     final labelStyle =
         code
             ? tokens.typography.codeS
-            : rowHeight >= GlitchMetrics(scale: scale).control
+            : tabs || rowHeight >= GlitchMetrics(scale: scale).control
             ? tokens.typography.label
             : tokens.typography.labelS;
 
     Widget segment(GlitchSegment<T> option) => _Segment(
       label: option.label,
+      icon: option.icon,
       style: labelStyle,
       selected: option.value == selected,
       dimmed: option.disabled,
       plate: plate,
       enabled: enabled && !option.disabled,
       height: rowHeight,
-      minWidth: itemWidth * scale,
+      minWidth: tabs ? 0 : itemWidth * scale,
       onTap: () => onSelected(option.value),
     );
 
@@ -131,6 +149,7 @@ class GlitchSegmented<T> extends StatelessWidget {
 class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
+    required this.icon,
     required this.style,
     required this.selected,
     required this.dimmed,
@@ -142,6 +161,7 @@ class _Segment extends StatelessWidget {
   });
 
   final String label;
+  final IconData? icon;
   final TextStyle style;
   final bool selected;
   final bool dimmed;
@@ -161,6 +181,7 @@ class _Segment extends StatelessWidget {
     // `Colors.transparent` would pass through grey on the light palettes.
     final calm = hover.withAlpha(0);
     final picked = GlitchPicked(colors);
+    final textColor = selected ? picked.text : colors.strongMuted;
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -186,14 +207,22 @@ class _Segment extends StatelessWidget {
                 ),
                 child: Center(
                   widthFactor: 1,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: style.copyWith(
-                      color: selected ? picked.text : colors.strongMuted,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: tokens.metrics.spacingXs,
+                    children: [
+                      if (icon case final glyph?)
+                        GlyphSlot(icon: glyph, size: 16, color: textColor),
+                      Flexible(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                          style: style.copyWith(color: textColor),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

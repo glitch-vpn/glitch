@@ -5,9 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
-import 'glitch_surface.dart';
-import 'glyph_slot.dart';
-import 'selectable_button_semantics.dart';
+import 'glitch_segmented.dart';
 
 /// One tab of a [GlitchTabStrip].
 class GlitchTab<T> {
@@ -18,10 +16,10 @@ class GlitchTab<T> {
   final String label;
 }
 
-/// K13's desktop tab strip: 40 tall, the 32 tabs hugging their labels at the
-/// left, 4 apart, between the page's side padding, closed by a 1 px `border`
-/// line. A tab is a fill and never a ring: the active one `surface2` with its
-/// icon in `accent-green`, hover `surface`, pressed `surface3`.
+/// K13's desktop tab strip: K14's segmented control as tabs, one bordered row
+/// of 32 tabs hugging their icons and labels at the left, between the page's
+/// side padding, the chosen one in the picked green. The strip is 40 tall with
+/// the row centred in it and no rule under it.
 ///
 /// [standsClear] puts the page's own 12 between the window header and the tabs,
 /// for the settings pages; a strip that sits under another strip has none.
@@ -41,10 +39,7 @@ class GlitchTabStrip<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final scale = metrics.scale;
-
+    final metrics = context.tokens.metrics;
     final clearance = standsClear ? metrics.spacingSm : 0.0;
 
     return Container(
@@ -55,80 +50,16 @@ class GlitchTabStrip<T> extends StatelessWidget {
         metrics.spacingLg,
         metrics.spacing2xs,
       ),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: tokens.colors.border, width: scale),
-        ),
-      ),
-      // Tabs a narrowed page cannot hold scroll rather than overflow.
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          spacing: metrics.spacing2xs,
-          children: [
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: GlitchSegmented<T>(
+          tabs: true,
+          selected: selected,
+          onSelected: onSelected,
+          options: [
             for (final tab in tabs)
-              _Tab(
-                tab: tab,
-                active: tab.id == selected,
-                onTap: () => onSelected(tab.id),
-              ),
+              GlitchSegment(value: tab.id, label: tab.label, icon: tab.icon),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Tab<T> extends StatelessWidget {
-  const _Tab({required this.tab, required this.active, required this.onTap});
-
-  final GlitchTab<T> tab;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
-
-    return SelectableButtonSemantics(
-      label: tab.label,
-      selected: active,
-      onTap: onTap,
-      child: GlitchSurface(
-        calm: active ? colors.surface2 : Colors.transparent,
-        hovered: active ? colors.surface2 : colors.surface,
-        pressed: colors.surface3,
-        onTap: onTap,
-        decoration:
-            (fill, _) => BoxDecoration(
-              color: fill,
-              borderRadius: BorderRadius.circular(metrics.roundControl),
-            ),
-        child: SizedBox(
-          height: metrics.tab,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: metrics.spacingXs,
-              children: [
-                GlyphSlot(
-                  icon: tab.icon,
-                  size: 16,
-                  color: active ? colors.accentGreen : colors.fg,
-                ),
-                Text(
-                  tab.label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.label.copyWith(color: colors.fg),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
