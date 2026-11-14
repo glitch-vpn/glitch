@@ -2736,11 +2736,12 @@ and every frame.
 - **Collapsing:** primary sections never collapse. Only secondary detail may.
 - **Rows:** every control in one row has the same height, and everything in the row sits on one
   centre line. Phone and popup: 40 (buttons, search, selects), 32 (segmented controls, icon buttons,
-  compact buttons) or 24 (chips). Desktop, on its 32 grid: 32 (buttons, search, selects), 28 (segmented
-  controls, icon buttons) or 24 (compact buttons, chips, an icon button in a table row).
+  compact buttons) or 24 (chips). Desktop, on its 32 grid: 32 (buttons, search, selects, and a segmented
+  control standing at the toolbar's control height: K14's settings tab strip, K24's tabs), 28 (a segmented control inside a row,
+  icon buttons) or 24 (compact buttons, chips, an icon button in a table row).
 - **One cue per container:** a card or group is a fill or a ring, never both — fill-only, radius 12 on
   the phone and 8 on the desktop. A list row has no ring: a hover fill, and the selected row the neutral
-  `surface3` fill, unchanged under the pointer; green belongs to controls, never to a row. A desktop tab or rail item is a fill, never a ringed card.
+  `surface3` fill, unchanged under the pointer; green belongs to controls, never to a row. A desktop rail item is a fill, never a ringed card; the tab strip is K14's segmented control (32, in its one ring), the ring belonging to the strip, not to a tab.
 - **Icon buttons:** ghost — no fill until hover or press, no ring, the focus ring only; every header
   action is ghost. Tonal (a plate, no ring, 32) only over content or imagery or as a single standalone
   action. A ring belongs to text buttons.
