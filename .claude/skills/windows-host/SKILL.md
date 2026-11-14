@@ -87,6 +87,12 @@ failure: run them one after another, or in separate worktrees.
   what a walk changes in the debug app — the mode, the engine, a rule — the person's installed app opens
   with. Change only what the walk must, and put each back through the app's own screens before leaving; a
   change that cannot be put back is not made.
+- The person may be using the machine during a walk, so nothing a walk sends may reach another window:
+  `SendKeys` and a real pointer go to whatever holds the foreground, and once typed a test value and Enter
+  into the person's own window (2026-11-14). Post `WM_KEYDOWN`/`WM_KEYUP` (Enter, Tab) and `WM_CHAR` (text)
+  to the app's `FLUTTERVIEW` child, hover through Marionette or the VM service, and capture the app with
+  `PrintWindow(hwnd, PW_RENDERFULLCONTENT)`; `GetCursorInfo` reads the cursor of the window under the real
+  pointer, not the app's.
 - `GetWindowRect`, `GetClientRect` and `MoveWindow` are virtualised for a thread that has not opted in
   to per-monitor DPI, and a PowerShell thread has not: on a scaled display every number they return is
   divided by the scale, which reads as a bug in the app. Call `SetThreadDpiAwarenessContext(-4)` before
