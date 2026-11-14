@@ -439,7 +439,10 @@ class RuleRepository {
       ];
       final kept = _longestCommonRun(
         [for (final rule in lined) (rule.outcome, rule.kind, rule.value)],
-        [for (final rule in rules) (rule.outcome, rule.kind, rule.value.trim())],
+        [
+          for (final rule in rules)
+            (rule.outcome, rule.kind, rule.value.trim()),
+        ],
       );
       final keptByStored = {
         for (final (storedAt, lineAt) in kept) lined[storedAt].id: lineAt,
@@ -474,9 +477,9 @@ class RuleRepository {
 
       for (final (index, entry) in order.indexed) {
         if (entry is int) {
-          await (_db.update(_db.rules)..where((r) => r.id.equals(entry))).write(
-            RulesCompanion(sortIndex: Value(index)),
-          );
+          await (_db.update(_db.rules)..where(
+            (r) => r.id.equals(entry),
+          )).write(RulesCompanion(sortIndex: Value(index)));
         } else if (entry is RuleSpec) {
           await _db
               .into(_db.rules)
