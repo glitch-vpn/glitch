@@ -292,11 +292,9 @@ List<ServerGroupChoice> sampleServerGroupChoices({
 
 /// The default group on every server, one of the user's own on the user's own
 /// servers and Glitch VPN's, a provider's on its own servers with entries left
-/// out, and a switched-off provider's.
-
-/// [withDns] gives the default group and Glitch VPN's the resolvers their DNS
-/// rows show; What applies reads them too, so a frame that does not draw them
-/// leaves them out.
+/// out, and a switched-off provider's. [withDns] gives the default group and
+/// Glitch VPN's the resolvers their DNS rows show; What applies reads them too,
+/// so a frame that does not draw them leaves them out.
 RoutingState sampleRoutingState({bool withDns = false}) => RoutingState(
   groups: [
     routingGroup(
@@ -608,12 +606,13 @@ Widget advancedRoutingPage() => Builder(
 RecordingRuleRepository recordingRuleRepository() =>
     RecordingRuleRepository(inMemoryStore());
 
-/// The Routing page on the groups that route to servers, in [mode], offering
-/// [kinds] of rule, with [overrides] after the page's own. Returns the
-/// repository it records into.
+/// The Routing page in [mode], on [state] (the groups that route to servers
+/// unless given), offering [kinds] of rule, with [overrides] after the page's
+/// own. Returns the repository it records into.
 Future<RecordingRuleRepository> pumpRouteFixturePage(
   WidgetTester tester,
   ShellMode mode, {
+  RoutingState? state,
   List<RuleKind> kinds = const [RuleKind.domain],
   List<Override> overrides = const [],
 }) async {
@@ -626,7 +625,7 @@ Future<RecordingRuleRepository> pumpRouteFixturePage(
     overrides: [
       ...advancedRoutingOverrides(
         repository: repository,
-        state: routeRoutingState(),
+        state: state ?? routeRoutingState(),
         providers: routeProviders(),
       ),
       offerableKindsProvider.overrideWithValue(kinds),
@@ -639,6 +638,12 @@ Future<RecordingRuleRepository> pumpRouteFixturePage(
   );
   await pumpFrames(tester, frames: 12);
   return repository;
+}
+
+/// Taps the first widget showing [text] and lets what it opens settle.
+Future<void> tapText(WidgetTester tester, String text) async {
+  await tester.tap(find.text(text).first);
+  await pumpFrames(tester, frames: 12);
 }
 
 /// Taps «Add rule» and waits for the form's drawer or sheet to open.

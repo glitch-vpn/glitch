@@ -16,7 +16,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../../support/advanced_routing_host.dart';
 import '../../support/pump_screen.dart';
 
-/// B-0438: a group's Applies to, Geo files and DNS are rows that open their
+/// A group's Applies to, Geo files and DNS are rows that open their
 /// settings in a panel, the sheet on the phone and the drawer on the desktop.
 void main() {
   setUpAll(loadAppFonts);
@@ -29,25 +29,11 @@ void main() {
   late RecordingRuleRepository repository;
 
   Future<void> pumpPage(WidgetTester tester, ShellMode mode) async {
-    repository = recordingRuleRepository();
-    await pumpScreen(
+    repository = await pumpRouteFixturePage(
       tester,
-      framed(advancedRoutingPage()),
-      mode: mode,
-      size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
-      overrides: advancedRoutingOverrides(
-        repository: repository,
-        state: sampleRoutingState(withDns: true),
-      ),
-      settle: false,
-      tickersEnabled: true,
+      mode,
+      state: sampleRoutingState(withDns: true),
     );
-    await pumpFrames(tester);
-  }
-
-  Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text).first);
-    await pumpFrames(tester, frames: 12);
   }
 
   Type containerOf(ShellMode mode) =>

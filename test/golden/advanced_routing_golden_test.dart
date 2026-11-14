@@ -49,11 +49,6 @@ void main() {
     await pumpFrames(tester, frames: 12);
   }
 
-  Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.tap(find.text(text).first);
-    await pumpFrames(tester, frames: 12);
-  }
-
   Future<void> expectPage(WidgetTester tester, String name) =>
       expectLater(find.byKey(frameKey), matchesGoldenFile('goldens/$name.png'));
 
