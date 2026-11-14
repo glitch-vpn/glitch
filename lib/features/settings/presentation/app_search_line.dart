@@ -13,8 +13,8 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 
-/// The Android picker's search line (K18): the search across the line, and
-/// «Hide system apps» at the control's height, on until it is turned off.
+/// The Android picker's search block (K18): the search at full width, and under
+/// it «Hide system apps» at the control's height, on until it is turned off.
 class AppSearchLine extends ConsumerWidget {
   const AppSearchLine({
     required this.placeholder,
@@ -33,18 +33,15 @@ class AppSearchLine extends ConsumerWidget {
     final hidden = ref.watch(hideSystemAppsProvider);
     final label = context.t.settings.routing.appPicker.hideSystemApps;
 
-    return SizedBox(
-      height: metrics.control,
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: [
-          Expanded(
-            child: GlitchSearchField(
-              placeholder: placeholder,
-              onChanged: onChanged,
-            ),
-          ),
-          Semantics(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: metrics.spacingSm,
+      children: [
+        GlitchSearchField(placeholder: placeholder, onChanged: onChanged),
+        SizedBox(
+          height: metrics.control,
+          child: Semantics(
             checked: hidden,
             label: label,
             child: ExcludeSemantics(
@@ -71,8 +68,8 @@ class AppSearchLine extends ConsumerWidget {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
