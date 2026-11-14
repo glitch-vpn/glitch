@@ -401,6 +401,9 @@
       },
       "appPicker": {
         "search": "Ara",
+        "installed": "Yüklü",
+        "running": "Çalışan",
+        "useName": "$name kullan",
         "empty": "Uygulama bulunamadı",
         "unsupported": "Uygulama seçimi bu cihazda kullanılamıyor",
         "loadFailed": "Yüklü uygulamalar yüklenemedi"

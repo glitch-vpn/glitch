@@ -1390,6 +1390,9 @@ class _Translations$settings$routing$appPicker$tr extends Translations$settings$
 
 	// Translations
 	@override String get search => 'Ara';
+	@override String get installed => 'Yüklü';
+	@override String get running => 'Çalışan';
+	@override String useName({required Object name}) => '${name} kullan';
 	@override String get empty => 'Uygulama bulunamadı';
 	@override String get unsupported => 'Uygulama seçimi bu cihazda kullanılamıyor';
 	@override String get loadFailed => 'Yüklü uygulamalar yüklenemedi';
@@ -2052,6 +2055,9 @@ extension on TranslationsTr {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Ara',
+			'settings.routing.appPicker.installed' => 'Yüklü',
+			'settings.routing.appPicker.running' => 'Çalışan',
+			'settings.routing.appPicker.useName' => ({required Object name}) => '${name} kullan',
 			'settings.routing.appPicker.empty' => 'Uygulama bulunamadı',
 			'settings.routing.appPicker.unsupported' => 'Uygulama seçimi bu cihazda kullanılamıyor',
 			'settings.routing.appPicker.loadFailed' => 'Yüklü uygulamalar yüklenemedi',
@@ -2274,11 +2280,11 @@ extension on TranslationsTr {
 			'accessibility.copy' => 'Kopyala',
 			'accessibility.share' => 'Paylaş',
 			'accessibility.showAddress' => 'Adresi göster',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
 			'accessibility.removeServer' => 'Sunucuyu kaldır',
-			_ => null,
-		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',

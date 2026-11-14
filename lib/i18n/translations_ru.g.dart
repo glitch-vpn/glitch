@@ -1430,6 +1430,9 @@ class _Translations$settings$routing$appPicker$ru extends Translations$settings$
 
 	// Translations
 	@override String get search => 'Поиск';
+	@override String get installed => 'Установленные';
+	@override String get running => 'Запущенные';
+	@override String useName({required Object name}) => 'Использовать ${name}';
 	@override String get empty => 'Приложения не найдены';
 	@override String get unsupported => 'Выбор приложений недоступен на этом устройстве';
 	@override String get loadFailed => 'Не удалось загрузить установленные приложения';
@@ -2096,6 +2099,9 @@ extension on TranslationsRu {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Поиск',
+			'settings.routing.appPicker.installed' => 'Установленные',
+			'settings.routing.appPicker.running' => 'Запущенные',
+			'settings.routing.appPicker.useName' => ({required Object name}) => 'Использовать ${name}',
 			'settings.routing.appPicker.empty' => 'Приложения не найдены',
 			'settings.routing.appPicker.unsupported' => 'Выбор приложений недоступен на этом устройстве',
 			'settings.routing.appPicker.loadFailed' => 'Не удалось загрузить установленные приложения',
@@ -2318,11 +2324,11 @@ extension on TranslationsRu {
 			'accessibility.copy' => 'Копировать',
 			'accessibility.share' => 'Поделиться',
 			'accessibility.showAddress' => 'Показать адрес',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
 			'accessibility.removeServer' => 'Удалить сервер',
-			_ => null,
-		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',

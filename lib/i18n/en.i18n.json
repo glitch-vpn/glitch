@@ -404,6 +404,9 @@
       },
       "appPicker": {
         "search": "Search",
+        "installed": "Installed",
+        "running": "Running",
+        "useName": "Use $name",
         "empty": "No apps found",
         "unsupported": "Selecting apps isn't available on this device",
         "loadFailed": "The installed apps couldn't be loaded"

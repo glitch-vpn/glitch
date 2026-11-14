@@ -401,6 +401,9 @@
       },
       "appPicker": {
         "search": "搜索",
+        "installed": "已安装",
+        "running": "正在运行",
+        "useName": "使用 $name",
         "empty": "未找到应用",
         "unsupported": "此设备不支持选择应用",
         "loadFailed": "无法加载已安装的应用"

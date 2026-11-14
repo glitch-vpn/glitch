@@ -1400,6 +1400,9 @@ class _Translations$settings$routing$appPicker$es extends Translations$settings$
 
 	// Translations
 	@override String get search => 'Buscar';
+	@override String get installed => 'Instaladas';
+	@override String get running => 'En ejecución';
+	@override String useName({required Object name}) => 'Usar ${name}';
 	@override String get empty => 'No se encontraron apps';
 	@override String get unsupported => 'La selección de apps no está disponible en este dispositivo';
 	@override String get loadFailed => 'No se pudieron cargar las apps instaladas';
@@ -2063,6 +2066,9 @@ extension on TranslationsEs {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Buscar',
+			'settings.routing.appPicker.installed' => 'Instaladas',
+			'settings.routing.appPicker.running' => 'En ejecución',
+			'settings.routing.appPicker.useName' => ({required Object name}) => 'Usar ${name}',
 			'settings.routing.appPicker.empty' => 'No se encontraron apps',
 			'settings.routing.appPicker.unsupported' => 'La selección de apps no está disponible en este dispositivo',
 			'settings.routing.appPicker.loadFailed' => 'No se pudieron cargar las apps instaladas',
@@ -2285,11 +2291,11 @@ extension on TranslationsEs {
 			'accessibility.copy' => 'Copiar',
 			'accessibility.share' => 'Compartir',
 			'accessibility.showAddress' => 'Mostrar dirección',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.hideAddress' => 'Ocultar dirección',
 			'accessibility.moreOptions' => 'Más opciones',
 			'accessibility.removeServer' => 'Quitar servidor',
-			_ => null,
-		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',

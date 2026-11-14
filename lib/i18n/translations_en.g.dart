@@ -2306,6 +2306,15 @@ class Translations$settings$routing$appPicker$en {
 	/// en: 'Search'
 	String get search => 'Search';
 
+	/// en: 'Installed'
+	String get installed => 'Installed';
+
+	/// en: 'Running'
+	String get running => 'Running';
+
+	/// en: 'Use $name'
+	String useName({required Object name}) => 'Use ${name}';
+
 	/// en: 'No apps found'
 	String get empty => 'No apps found';
 
@@ -3205,6 +3214,9 @@ extension on Translations {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => 'Search',
+			'settings.routing.appPicker.installed' => 'Installed',
+			'settings.routing.appPicker.running' => 'Running',
+			'settings.routing.appPicker.useName' => ({required Object name}) => 'Use ${name}',
 			'settings.routing.appPicker.empty' => 'No apps found',
 			'settings.routing.appPicker.unsupported' => 'Selecting apps isn\'t available on this device',
 			'settings.routing.appPicker.loadFailed' => 'The installed apps couldn\'t be loaded',
@@ -3427,11 +3439,11 @@ extension on Translations {
 			'accessibility.copy' => 'Copy',
 			'accessibility.share' => 'Share',
 			'accessibility.showAddress' => 'Show address',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
 			'accessibility.removeServer' => 'Remove server',
-			_ => null,
-		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',

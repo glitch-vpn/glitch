@@ -1390,6 +1390,9 @@ class _Translations$settings$routing$appPicker$zh extends Translations$settings$
 
 	// Translations
 	@override String get search => '搜索';
+	@override String get installed => '已安装';
+	@override String get running => '正在运行';
+	@override String useName({required Object name}) => '使用 ${name}';
 	@override String get empty => '未找到应用';
 	@override String get unsupported => '此设备不支持选择应用';
 	@override String get loadFailed => '无法加载已安装的应用';
@@ -2052,6 +2055,9 @@ extension on TranslationsZh {
 			'settings.routing.ruleOutcome.reject' => 'reject',
 			'settings.routing.ruleOutcome.route' => 'server',
 			'settings.routing.appPicker.search' => '搜索',
+			'settings.routing.appPicker.installed' => '已安装',
+			'settings.routing.appPicker.running' => '正在运行',
+			'settings.routing.appPicker.useName' => ({required Object name}) => '使用 ${name}',
 			'settings.routing.appPicker.empty' => '未找到应用',
 			'settings.routing.appPicker.unsupported' => '此设备不支持选择应用',
 			'settings.routing.appPicker.loadFailed' => '无法加载已安装的应用',
@@ -2274,11 +2280,11 @@ extension on TranslationsZh {
 			'accessibility.copy' => '复制',
 			'accessibility.share' => '分享',
 			'accessibility.showAddress' => '显示地址',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
 			'accessibility.removeServer' => '移除服务器',
-			_ => null,
-		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
