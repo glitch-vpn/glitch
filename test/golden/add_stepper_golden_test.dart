@@ -10,6 +10,7 @@ import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
@@ -52,6 +53,23 @@ final _pastedConfig = [
   'PublicKey = FAKEPUB0FAKEPUB0FAKEPUB0FAKEPUB0FAKEPUB0AAA=',
   'Endpoint = 203.0.113.7:51820',
   'AllowedIPs = 0.0.0.0/0, ::/0',
+].join('\n');
+
+/// An xray config of the design's sample: the array of outbounds folds.
+final _pastedXray = [
+  '{',
+  '  "outbounds": [',
+  '    {',
+  '      "protocol": "vless",',
+  '      "settings": {',
+  '        "address": "203.0.113.7",',
+  '        "port": 443,',
+  '        "id": "00000000-0000-4000-8000-000000000000"',
+  '      },',
+  '      "streamSettings": { "network": "tcp", "security": "reality" }',
+  '    }',
+  '  ]',
+  '}',
 ].join('\n');
 
 /// A config of forty lines: more than a phone's sheet holds.
@@ -525,4 +543,29 @@ void main() {
     await _drive(tester, _Frame.step22, link: _longConfig);
     await _expect(tester, 'as2_long_dark');
   });
+
+  // A JSON config with its array of outbounds folded: the numbers skip the
+  // hidden lines and the folded line ends in … and its closing bracket.
+  for (final variant in goldenVariants.entries) {
+    for (final shell
+        in const {
+          'am2': ShellMode.mobile,
+          'as2': ShellMode.desktopSimple,
+        }.entries) {
+      testWidgets(
+        '${shell.key.toUpperCase()} a folded xray config, ${variant.key}',
+        (tester) async {
+          await _pumpEmptyHome(
+            tester,
+            mode: shell.value,
+            variant: variant.value,
+          );
+          await _drive(tester, _Frame.step22, link: _pastedXray);
+          await tester.tap(find.byIcon(GlitchIcons.keyboardArrowDown).at(1));
+          await _pumpSteps(tester);
+          await _expect(tester, '${shell.key}_folded_${variant.key}');
+        },
+      );
+    }
+  }
 }

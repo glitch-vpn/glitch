@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
@@ -51,6 +52,23 @@ const _xray =
     '  ]\n'
     '}';
 
+// F2's SAMPLE_XRAY and SAMPLE_MIHOMO as `design/cross-platform/kit-controls.jsx`
+// draws them folded.
+const _foldedXray =
+    '{\n'
+    '  "outbounds": [\n'
+    '    {\n'
+    '      "protocol": "vless",\n'
+    '      "settings": {\n'
+    '        "address": "203.0.113.7",\n'
+    '        "port": 443,\n'
+    '        "id": "00000000-0000-4000-8000-000000000000"\n'
+    '      },\n'
+    '      "streamSettings": { "network": "tcp", "security": "reality" }\n'
+    '    }\n'
+    '  ]\n'
+    '}';
+
 const _link =
     'vless://00000000-0000-4000-8000-000000000000@a.example.com:443#A';
 
@@ -74,6 +92,12 @@ Widget _column(List<Widget> editors) => framed(
     },
   ),
 );
+
+/// Folds the [index]th opener of the frame by its chevron.
+Future<void> _fold(WidgetTester tester, int index) async {
+  await tester.tap(find.byIcon(GlitchIcons.keyboardArrowDown).at(index));
+  await tester.pump();
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -163,6 +187,41 @@ void main() {
       await expectLater(
         find.byKey(frameKey),
         matchesGoldenFile('goldens/config_editor_states_${variant.key}.png'),
+      );
+    });
+
+    testWidgets('config editor folded ${variant.key}', (tester) async {
+      final controllers = [
+        for (final text in [_foldedXray, _mihomo, _mihomo])
+          ConfigEditingController(text: text),
+      ];
+      addTearDown(() {
+        for (final controller in controllers) {
+          controller.dispose();
+        }
+      });
+      await pumpScreen(
+        tester,
+        _column([
+          for (final controller in controllers)
+            GlitchField.configEditor(
+              controller: controller,
+              messageLine: false,
+            ),
+          const GlitchConfigPreview(text: _foldedXray),
+        ]),
+        size: const Size(390, 1400),
+        variant: variant.value,
+      );
+      // The preview's array of outbounds, the third editor's first list item,
+      // the second editor's proxies block and the first editor's array, last
+      // to first so the chevrons still to tap keep their place.
+      for (final chevron in [15, 10, 4, 1]) {
+        await _fold(tester, chevron);
+      }
+      await expectLater(
+        find.byKey(frameKey),
+        matchesGoldenFile('goldens/config_editor_folded_${variant.key}.png'),
       );
     });
   }

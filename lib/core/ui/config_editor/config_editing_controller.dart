@@ -49,7 +49,7 @@ class ConfigEditingController extends TextEditingController {
     // style push each, so the runs are fewer and the styles shared.
     final styles = {
       for (final kind in ConfigSyntaxKind.values)
-        kind: TextStyle(color: _colorOf(colors, kind)),
+        kind: TextStyle(color: configSyntaxColor(colors, kind)),
     };
     final children = <InlineSpan>[];
 
@@ -126,14 +126,15 @@ class ConfigEditingController extends TextEditingController {
     }
     return true;
   }
-
-  static Color _colorOf(GlitchColors colors, ConfigSyntaxKind kind) =>
-      switch (kind) {
-        ConfigSyntaxKind.section => colors.syntaxSection,
-        ConfigSyntaxKind.key => colors.syntaxKey,
-        ConfigSyntaxKind.punctuation => colors.syntaxPunctuation,
-        ConfigSyntaxKind.string => colors.syntaxString,
-        ConfigSyntaxKind.number => colors.syntaxNumber,
-        ConfigSyntaxKind.comment => colors.syntaxComment,
-      };
 }
+
+/// The `--syntax-*` colour a [kind] reads in.
+Color configSyntaxColor(GlitchColors colors, ConfigSyntaxKind kind) =>
+    switch (kind) {
+      ConfigSyntaxKind.section => colors.syntaxSection,
+      ConfigSyntaxKind.key => colors.syntaxKey,
+      ConfigSyntaxKind.punctuation => colors.syntaxPunctuation,
+      ConfigSyntaxKind.string => colors.syntaxString,
+      ConfigSyntaxKind.number => colors.syntaxNumber,
+      ConfigSyntaxKind.comment => colors.syntaxComment,
+    };

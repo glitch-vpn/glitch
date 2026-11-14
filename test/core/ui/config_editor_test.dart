@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
@@ -307,6 +308,142 @@ void main() {
       await tester.enterText(find.byType(EditableText), 'changed');
       await tester.pump();
       expect(find.textContaining('MTU', findRichText: true), findsOneWidget);
+    });
+  });
+
+  group('folding', () {
+    const xray =
+        '{\n'
+        '  "outbounds": [\n'
+        '    {\n'
+        '      "tag": "proxy",\n'
+        '      "port": 443\n'
+        '    }\n'
+        '  ]\n'
+        '}';
+    final open = find.byIcon(GlitchIcons.keyboardArrowDown);
+    final closed = find.byIcon(GlitchIcons.arrowForwardIos);
+
+    /// The text of the editor's or the fold view's lines.
+    String shown(WidgetTester tester) {
+      final folded = find.textContaining('…', findRichText: true);
+      if (folded.evaluate().isNotEmpty) {
+        return tester.widget<RichText>(folded).text.toPlainText();
+      }
+      return tester
+          .widget<EditableText>(find.byType(EditableText))
+          .controller
+          .text;
+    }
+
+    testWidgets('a line that opens a block has a chevron, the rest none', (
+      tester,
+    ) async {
+      await pumpEditor(tester, xray);
+      expect(open, findsNWidgets(3));
+      expect(closed, findsNothing);
+    });
+
+    testWidgets('INI and a value past the limits do not fold', (tester) async {
+      await pumpEditor(
+        tester,
+        '[Interface]\nMTU = 1280\n[Peer]\nDNS = 1.1.1.1',
+      );
+      expect(open, findsNothing);
+      await pumpEditor(tester, '{\n${'  "a": 1,\n' * 2000}}');
+      expect(open, findsNothing);
+    });
+
+    testWidgets('a folded JSON line ends in … and its closing bracket', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, xray);
+      await tester.tap(open.at(1));
+      await tester.pump();
+
+      expect(shown(tester), '{\n  "outbounds": [ … ]\n}');
+      expect(closed, findsOneWidget);
+      // The numbers skip the hidden lines: 1, 2, then the closing brace is 8.
+      expect(gutterWith('1\n2\n8'), findsOneWidget);
+      expect(controller.text, xray);
+    });
+
+    testWidgets('a folded YAML key ends in … alone', (tester) async {
+      const yaml = 'proxies:\n  - name: a\n    type: vless\nport: 1';
+      final controller = await pumpEditor(tester, yaml);
+      await tester.tap(open.first);
+      await tester.pump();
+
+      expect(shown(tester), 'proxies: …\nport: 1');
+      expect(gutterWith('1\n4'), findsOneWidget);
+      expect(controller.text, yaml);
+    });
+
+    testWidgets('unfolding restores every line', (tester) async {
+      final controller = await pumpEditor(tester, xray);
+      await tester.tap(open.at(1));
+      await tester.pump();
+      await tester.tap(closed);
+      await tester.pump();
+
+      expect(find.textContaining('…', findRichText: true), findsNothing);
+      expect(gutterWith('1\n2\n3\n4\n5\n6\n7\n8'), findsOneWidget);
+      expect(controller.text, xray);
+    });
+
+    testWidgets('a tap on the folded value unfolds it to edit', (tester) async {
+      final controller = await pumpEditor(tester, xray);
+      await tester.tap(open.at(1));
+      await tester.pump();
+
+      await tester.tap(find.textContaining('…', findRichText: true));
+      await tester.pump();
+
+      expect(find.textContaining('…', findRichText: true), findsNothing);
+      expect(gutterWith('1\n2\n3\n4\n5\n6\n7\n8'), findsOneWidget);
+      expect(controller.text, xray);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      expect(controller.selection.baseOffset, 2);
+    });
+
+    testWidgets('editing drops the folds of the old lines', (tester) async {
+      final controller = await pumpEditor(tester, xray);
+      await tester.tap(open.at(1));
+      await tester.pump();
+      controller.text = '$xray\n';
+      await tester.pump();
+
+      expect(find.textContaining('…', findRichText: true), findsNothing);
+    });
+
+    testWidgets('the read-only preview folds too and keeps its text', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(width: 358, child: GlitchConfigPreview(text: xray)),
+        ),
+        size: const Size(600, 800),
+      );
+      await tester.tap(open.at(2));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<RichText>(find.textContaining('…', findRichText: true))
+            .text
+            .toPlainText(),
+        '{\n  "outbounds": [\n    { … }\n  ]\n}',
+      );
+      expect(gutterWith('1\n2\n3\n7\n8'), findsOneWidget);
     });
   });
 

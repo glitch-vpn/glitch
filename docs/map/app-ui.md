@@ -142,7 +142,16 @@ components and the containers, and this file does not repeat them.
   field: `ConfigEditingController` draws the `--syntax-*` tokens through `highlightConfig`
   (`config_syntax.dart`: INI, YAML and JSON as the design's `ConfigEditor` reads them; a link and
   unknown text are plain; none above 2000 lines or 64 KB, in bytes). Highlighting costs the engine a
-  style run per token on every edit, so those two limits are the cost's ceiling. Folding is not built.
+  style run per token on every edit, so those two limits are the cost's ceiling.
+- The config editor folds highlighted JSON and YAML (`config_folds.dart`: the ranges as the design's
+  `foldRanges` reads them; nothing above the highlighting limits). A `TextField` cannot hide lines, so a
+  folded value is a view of its own, `FoldedConfigText`, drawn from the controller's text and never written
+  back: `ConfigEditorBody` shows it in place of the field while a fold is set and the field is not focused,
+  and focusing the field (a tap on the folded text puts the caret at the line tapped) drops every fold, since
+  a fold is a line number and typing moves the lines. A change of the text from outside drops them too. The
+  read-only preview never swaps: it stays a selectable view. The gutter's chevron is drawn over the numbers
+  and takes the tap; a tap in the field's own gutter first unfocuses it. The fold has no label for a screen
+  reader yet: it needs a string.
 
 ### Sheets, drawers and dialogs
 

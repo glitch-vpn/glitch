@@ -381,6 +381,8 @@ class _GlitchFieldState extends State<GlitchField> {
               ? ConfigEditorBody(
                 controller: widget.controller,
                 editor: editor,
+                focusNode: _focus,
+                editable: widget.enabled && !widget.readOnly,
                 textStyle: textStyle,
                 padding: padding,
               )
