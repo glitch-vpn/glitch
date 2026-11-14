@@ -31,10 +31,9 @@ String geoFilesSummary(Translations t, GeoSettingsState state) {
 }
 
 /// K17: the two geo files of a routing group, in the panel its row opens, geoip
-/// over geosite 24 apart. A
-/// geodat is its name with the refresh at the right, the address in a field
-/// that wraps over as many lines as it needs, and a status line that keeps its
-/// place while a download runs.
+/// over geosite 24 apart. A geodat is its name with the refresh at the right,
+/// the address in a field that wraps over as many lines as it needs, and a
+/// status line that keeps its place while a download runs.
 ///
 /// A group that names no address is fetched from the built-in one, which the
 /// field shows as its placeholder; typing replaces it and clearing the field

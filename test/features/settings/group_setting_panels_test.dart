@@ -66,22 +66,23 @@ void main() {
 
   for (final mode in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
     group('on the ${mode.name}', () {
-      testWidgets('the rows show what the group holds, nothing unfolds', (
-        tester,
-      ) async {
-        await pumpPage(tester, mode);
+      testWidgets(
+        'the rows show what the group holds and carry none of its settings',
+        (tester) async {
+          await pumpPage(tester, mode);
 
-        expect(find.text(labels.scope.all), findsAtLeastNWidgets(2));
-        expect(
-          find.text('https://cloudflare-dns.com/dns-query, 1.1.1.1'),
-          findsOneWidget,
-        );
-        expect(find.text(labels.geo.never), findsOneWidget);
-        expect(find.byType(AppliesToChoice), findsNothing);
-        expect(find.byType(GeoSettingsSection), findsNothing);
-        expect(find.byType(GroupDnsSection), findsNothing);
-        expect(find.byType(containerOf(mode)), findsNothing);
-      });
+          expect(find.text(labels.scope.all), findsAtLeastNWidgets(2));
+          expect(
+            find.text('https://cloudflare-dns.com/dns-query, 1.1.1.1'),
+            findsOneWidget,
+          );
+          expect(find.text(labels.geo.never), findsOneWidget);
+          expect(find.byType(AppliesToChoice), findsNothing);
+          expect(find.byType(GeoSettingsSection), findsNothing);
+          expect(find.byType(GroupDnsSection), findsNothing);
+          expect(find.byType(containerOf(mode)), findsNothing);
+        },
+      );
 
       testWidgets('Applies to opens the choice and a tap writes at once', (
         tester,
@@ -201,7 +202,7 @@ void main() {
       refusedTooLarge: false,
       download: null,
     );
-    final older = GeoSourceView(
+    final olderGeosite = GeoSourceView(
       url: 'https://cdn.example.com/geosite.dat',
       fetchedAt: DateTime(2026, 7, 30, 9, 15),
       bytes: 1,
@@ -217,7 +218,10 @@ void main() {
     );
 
     expect(
-      geoFilesSummary(t, GeoSettingsState(geoip: fetched, geosite: older)),
+      geoFilesSummary(
+        t,
+        GeoSettingsState(geoip: fetched, geosite: olderGeosite),
+      ),
       labels.geo.updated(date: '30.07.2026 09:15'),
     );
     expect(

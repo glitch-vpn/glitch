@@ -66,7 +66,7 @@ Future<void> showDnsPanel(
 );
 
 /// A panel of one group's setting. The body follows the group as the routing
-/// state holds it now, so a write shows in the panel that made it. Its fields
+/// state holds it, so a write shows in the panel that made it. Its fields
 /// commit as they lose focus, so there is no footer, and none takes focus
 /// before the user does.
 Future<void> _showGroupPanel(
