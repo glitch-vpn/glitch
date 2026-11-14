@@ -16,6 +16,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -139,136 +140,145 @@ class _ServersTableState extends ConsumerState<ServersTable> {
       (sum, group) => sum + group.servers.length,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            metrics.spacingSm,
-            metrics.spacingSm,
-            metrics.spacingSm,
-            metrics.spacingMd,
+    return GlitchFocusGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              metrics.spacingSm,
+              metrics.spacingSm,
+              metrics.spacingSm,
+              metrics.spacingMd,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingMd,
+              children: [
+                GlitchSearchField(
+                  placeholder: translations.serverSelection.search.all,
+                  onChanged: (query) => setState(() => _query = query),
+                ),
+                const ServersTableHead(),
+              ],
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: metrics.spacingMd,
-            children: [
-              GlitchSearchField(
-                placeholder: translations.serverSelection.search.all,
-                onChanged: (query) => setState(() => _query = query),
-              ),
-              const ServersTableHead(),
-            ],
-          ),
-        ),
-        Expanded(
-          child:
-              serverCount == 0
-                  ? Center(
-                    child: EmptyState(
-                      title: translations.home.empty.title,
-                      description: translations.home.empty.description,
-                      actionLabel: translations.home.empty.action,
-                      mode: context.shellMode,
-                      onAction: () => showAddConfig(context, ref),
-                    ),
-                  )
-                  : ListView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: metrics.spacingSm,
-                    ),
-                    children: [
-                      if (!searching && serverCount > 1)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: metrics.spacingXs),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: metrics.spacing2xs,
-                            children: [
-                              _AutoLine(
-                                servers: serversByPing(allServers(loaded)),
-                                strategy: autoStrategyText(
-                                  translations,
-                                  preferences,
-                                  autoPoolEngine(
-                                    allServers(loaded),
-                                    preferences?.engineMode ?? EngineMode.auto,
-                                    available: availableEngines,
-                                  ),
-                                ),
-                                selected: home.selectedAllProviders,
-                                onTap:
-                                    () => _pick(
-                                      (controller) =>
-                                          controller.selectAllProviders(),
-                                    ),
-                              ),
-                              if (home.selectedAllProviders)
-                                LeftOutLine(
-                                  servers:
-                                      ref.watch(autoLeftOutProvider).servers,
-                                  placement: LeftOutPlacement.table,
-                                ),
-                            ],
-                          ),
-                        ),
-                      for (final group in loaded)
-                        if (searching
-                            ? group.servers.any(
-                              (server) => serverMatchesQuery(server, _query),
-                            )
-                            // The group of own configs has no header of its
-                            // own to draw until it holds one.
-                            : group.provider.kind != ProviderKind.manual ||
-                                group.servers.isNotEmpty)
+          Expanded(
+            child:
+                serverCount == 0
+                    ? Center(
+                      child: EmptyState(
+                        title: translations.home.empty.title,
+                        description: translations.home.empty.description,
+                        actionLabel: translations.home.empty.action,
+                        mode: context.shellMode,
+                        onAction: () => showAddConfig(context, ref),
+                      ),
+                    )
+                    : ListView(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: metrics.spacingSm,
+                      ),
+                      children: [
+                        if (!searching && serverCount > 1)
                           Padding(
                             padding: EdgeInsets.only(bottom: metrics.spacingXs),
-                            child: _GroupTable(
-                              group: group,
-                              subscription: subscriptions[group.provider.id],
-                              servers: serversByPing([
-                                for (final server in group.servers)
-                                  if (serverMatchesQuery(server, _query))
-                                    server,
-                              ]),
-                              folded: !searching && group.provider.folded,
-                              balancerSelected:
-                                  home.selectedBalancerProviderId ==
-                                  group.provider.id,
-                              selectedServerId: home.selectedServerId,
-                              renamingProvider:
-                                  _renamingProviderId == group.provider.id,
-                              renamingServerId: _renamingServerId,
-                              onToggle: () => _toggle(group.provider),
-                              onPickBalancer:
-                                  () => _pick(
-                                    (controller) => controller.selectBalancer(
-                                      group.provider.id,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: metrics.spacing2xs,
+                              children: [
+                                _AutoLine(
+                                  servers: serversByPing(allServers(loaded)),
+                                  strategy: autoStrategyText(
+                                    translations,
+                                    preferences,
+                                    autoPoolEngine(
+                                      allServers(loaded),
+                                      preferences?.engineMode ??
+                                          EngineMode.auto,
+                                      available: availableEngines,
                                     ),
                                   ),
-                              onPickServer:
-                                  (id) => _pick(
-                                    (controller) => controller.selectServer(id),
+                                  selected: home.selectedAllProviders,
+                                  onTap:
+                                      () => _pick(
+                                        (controller) =>
+                                            controller.selectAllProviders(),
+                                      ),
+                                ),
+                                if (home.selectedAllProviders)
+                                  LeftOutLine(
+                                    servers:
+                                        ref.watch(autoLeftOutProvider).servers,
+                                    placement: LeftOutPlacement.table,
                                   ),
-                              onStartRenameProvider:
-                                  () => setState(
-                                    () =>
-                                        _renamingProviderId = group.provider.id,
-                                  ),
-                              onRenameProvider:
-                                  (name) =>
-                                      _renameProvider(group.provider.id, name),
-                              onStartRenameServer:
-                                  (id) =>
-                                      setState(() => _renamingServerId = id),
-                              onRenameServer: _renameServer,
-                              onCancelRename: _stopRenaming,
+                              ],
                             ),
                           ),
-                    ],
-                  ),
-        ),
-      ],
+                        for (final group in loaded)
+                          if (searching
+                              ? group.servers.any(
+                                (server) => serverMatchesQuery(server, _query),
+                              )
+                              // The group of own configs has no header of its
+                              // own to draw until it holds one.
+                              : group.provider.kind != ProviderKind.manual ||
+                                  group.servers.isNotEmpty)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                bottom: metrics.spacingXs,
+                              ),
+                              child: _GroupTable(
+                                group: group,
+                                subscription: subscriptions[group.provider.id],
+                                servers: serversByPing([
+                                  for (final server in group.servers)
+                                    if (serverMatchesQuery(server, _query))
+                                      server,
+                                ]),
+                                folded: !searching && group.provider.folded,
+                                balancerSelected:
+                                    home.selectedBalancerProviderId ==
+                                    group.provider.id,
+                                selectedServerId: home.selectedServerId,
+                                renamingProvider:
+                                    _renamingProviderId == group.provider.id,
+                                renamingServerId: _renamingServerId,
+                                onToggle: () => _toggle(group.provider),
+                                onPickBalancer:
+                                    () => _pick(
+                                      (controller) => controller.selectBalancer(
+                                        group.provider.id,
+                                      ),
+                                    ),
+                                onPickServer:
+                                    (id) => _pick(
+                                      (controller) =>
+                                          controller.selectServer(id),
+                                    ),
+                                onStartRenameProvider:
+                                    () => setState(
+                                      () =>
+                                          _renamingProviderId =
+                                              group.provider.id,
+                                    ),
+                                onRenameProvider:
+                                    (name) => _renameProvider(
+                                      group.provider.id,
+                                      name,
+                                    ),
+                                onStartRenameServer:
+                                    (id) =>
+                                        setState(() => _renamingServerId = id),
+                                onRenameServer: _renameServer,
+                                onCancelRename: _stopRenaming,
+                              ),
+                            ),
+                      ],
+                    ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -385,61 +395,64 @@ class _GroupTable extends ConsumerWidget {
     final name = providerDisplayName(translations, provider);
     final ownConfigs = provider.kind == ProviderKind.manual;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _GroupHeader(
-          name: name,
-          count: translations.serverSelection.serverCount(
-            n: group.servers.length,
-          ),
-          folded: folded,
-          renaming: renamingProvider,
-          showChip: group.servers.length > 1,
-          chipSelected: balancerSelected,
-          measuring: ref.watch(
-            homeControllerProvider.select(
-              (home) => home.pinging.contains(provider.id),
-            ),
-          ),
-          onMeasurePings: () => measureProviderPings(context, ref, provider.id),
-          menuItems: providerMenu(
-            context,
-            provider: provider,
-            subscription: subscription,
+    return GlitchFocusGroup(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _GroupHeader(
             name: name,
-            onRename: onStartRenameProvider,
-            onDelete: () => deleteProvider(context, ref, provider, name),
-            onDetails: () => showSubscriptionDetails(context, provider.id),
-          ),
-          onToggle: onToggle,
-          onPickBalancer: onPickBalancer,
-          onRenamed: onRenameProvider,
-          onRenameCancelled: onCancelRename,
-        ),
-        if (!folded)
-          for (final server in servers)
-            _ServerLine(
-              server: server,
-              updated:
-                  ownConfigs ? server.addedAt : subscription?.lastSuccessAt,
-              selected: selectedServerId == server.id,
-              renaming: renamingServerId == server.id,
-              menuItems:
-                  ownConfigs
-                      ? ownServerMenu(
-                        context,
-                        onRename: () => onStartRenameServer(server.id),
-                        onShare: () => showShareServer(context, server),
-                        onDelete: () => deleteServer(context, ref, server),
-                      )
-                      : const [],
-              onTap: () => onPickServer(server.id),
-              onRenamed: (renamed) => onRenameServer(server.id, renamed),
-              onRenameCancelled: onCancelRename,
+            count: translations.serverSelection.serverCount(
+              n: group.servers.length,
             ),
-      ],
+            folded: folded,
+            renaming: renamingProvider,
+            showChip: group.servers.length > 1,
+            chipSelected: balancerSelected,
+            measuring: ref.watch(
+              homeControllerProvider.select(
+                (home) => home.pinging.contains(provider.id),
+              ),
+            ),
+            onMeasurePings:
+                () => measureProviderPings(context, ref, provider.id),
+            menuItems: providerMenu(
+              context,
+              provider: provider,
+              subscription: subscription,
+              name: name,
+              onRename: onStartRenameProvider,
+              onDelete: () => deleteProvider(context, ref, provider, name),
+              onDetails: () => showSubscriptionDetails(context, provider.id),
+            ),
+            onToggle: onToggle,
+            onPickBalancer: onPickBalancer,
+            onRenamed: onRenameProvider,
+            onRenameCancelled: onCancelRename,
+          ),
+          if (!folded)
+            for (final server in servers)
+              _ServerLine(
+                server: server,
+                updated:
+                    ownConfigs ? server.addedAt : subscription?.lastSuccessAt,
+                selected: selectedServerId == server.id,
+                renaming: renamingServerId == server.id,
+                menuItems:
+                    ownConfigs
+                        ? ownServerMenu(
+                          context,
+                          onRename: () => onStartRenameServer(server.id),
+                          onShare: () => showShareServer(context, server),
+                          onDelete: () => deleteServer(context, ref, server),
+                        )
+                        : const [],
+                onTap: () => onPickServer(server.id),
+                onRenamed: (renamed) => onRenameServer(server.id, renamed),
+                onRenameCancelled: onCancelRename,
+              ),
+        ],
+      ),
     );
   }
 }
@@ -768,52 +781,57 @@ class _TableLine extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
 
-    return GlitchSurface(
-      calm: colors.bg,
-      hovered: colors.surface,
-      pressed: colors.surface2,
-      selected: selected,
-      onTap: onTap,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(metrics.roundCard),
-          ),
-      child: SizedBox(
-        height: height,
-        child: Padding(
-          padding: TableColumns.linePadding(metrics),
-          child: Row(
-            spacing: TableColumns.gutter(metrics),
-            children: [
-              Expanded(child: leadCell),
-              SizedBox(
-                width: TableColumns.ping * scale,
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: PingBadge(
-                    milliseconds: pingMilliseconds,
-                    showUnit: false,
+    return GlitchFocusGroup(
+      child: GlitchSurface(
+        calm: colors.bg,
+        hovered: colors.surface,
+        pressed: colors.surface2,
+        selected: selected,
+        onTap: onTap,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(metrics.roundCard),
+            ),
+        child: SizedBox(
+          height: height,
+          child: Padding(
+            padding: TableColumns.linePadding(metrics),
+            child: Row(
+              spacing: TableColumns.gutter(metrics),
+              children: [
+                Expanded(child: leadCell),
+                SizedBox(
+                  width: TableColumns.ping * scale,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: PingBadge(
+                      milliseconds: pingMilliseconds,
+                      showUnit: false,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(
-                width: TableColumns.protocol * scale,
-                child: Align(alignment: Alignment.centerLeft, child: protocol),
-              ),
-              SizedBox(
-                width: TableColumns.updated * scale,
-                child: Text(
-                  updated,
-                  maxLines: 1,
-                  textAlign: TextAlign.right,
-                  style: tokens.typography.codeS.copyWith(
-                    color: colors.mutedFg,
+                SizedBox(
+                  width: TableColumns.protocol * scale,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: protocol,
                   ),
                 ),
-              ),
-              MenuSlot(items: menuItems),
-            ],
+                SizedBox(
+                  width: TableColumns.updated * scale,
+                  child: Text(
+                    updated,
+                    maxLines: 1,
+                    textAlign: TextAlign.right,
+                    style: tokens.typography.codeS.copyWith(
+                      color: colors.mutedFg,
+                    ),
+                  ),
+                ),
+                MenuSlot(items: menuItems),
+              ],
+            ),
           ),
         ),
       ),

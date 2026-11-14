@@ -11,6 +11,7 @@ import '../../../core/format/units.dart';
 import '../../../core/l10n/subscription_text.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/connect_button.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 import '../../../core/ui/subscriptions_footer.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
@@ -95,39 +96,41 @@ class AdvancedHome extends ConsumerWidget {
               ),
               SizedBox(
                 width: detailsColumnWidth,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.all(metrics.spacingMd),
-                        child: Column(
-                          spacing: metrics.spacingLg,
-                          children: [
-                            ConnectButton(
-                              phase: phase,
-                              dimmed: !hasServers,
-                              animate: animateMascot,
-                              mascotSeed: mascotSeed,
-                              mascotWidth: mascotWidth,
-                              label: visorLabel(context.t, phase),
-                              onPressed:
-                                  () => pressConnect(
-                                    context,
-                                    ref,
-                                    onAddConfig:
-                                        () => showAddConfig(context, ref),
-                                  ),
-                            ),
-                            const SizedBox(
-                              width: double.infinity,
-                              child: ConnectedDetails(),
-                            ),
-                          ],
+                child: GlitchFocusGroup(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.all(metrics.spacingMd),
+                          child: Column(
+                            spacing: metrics.spacingLg,
+                            children: [
+                              ConnectButton(
+                                phase: phase,
+                                dimmed: !hasServers,
+                                animate: animateMascot,
+                                mascotSeed: mascotSeed,
+                                mascotWidth: mascotWidth,
+                                label: visorLabel(context.t, phase),
+                                onPressed:
+                                    () => pressConnect(
+                                      context,
+                                      ref,
+                                      onAddConfig:
+                                          () => showAddConfig(context, ref),
+                                    ),
+                              ),
+                              const SizedBox(
+                                width: double.infinity,
+                                child: ConnectedDetails(),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const _SubscriptionsFooterHost(),
-                  ],
+                      const _SubscriptionsFooterHost(),
+                    ],
+                  ),
                 ),
               ),
             ],

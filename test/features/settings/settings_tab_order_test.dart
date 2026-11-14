@@ -6,7 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_section.dart';
+import 'package:glitch_vpn/core/ui/glitch_settings_group.dart';
 import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
+import 'package:glitch_vpn/features/settings/presentation/advanced_routing.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -20,6 +23,7 @@ import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 import '../../support/geo_settings_host.dart';
 import '../../support/routing_fixtures.dart';
+import '../../support/tab_order.dart';
 
 RoutingRuleView _rule(int id, String value) => RoutingRuleView(
   rule: RoutingRule(
@@ -104,6 +108,15 @@ Future<({List<String> hidden, List<FocusNode> stops})> _walk(
   return (hidden: hidden, stops: stops);
 }
 
+/// The block a stop sits in: its settings group or section, else a block of its
+/// own, since a control outside every block is not part of one.
+List<Object> _blockOwners(List<TabStop> stops) => [
+  for (final (index, stop) in stops.indexed)
+    stop.elementOf<GlitchSettingsGroup>() ??
+        stop.elementOf<GlitchSection>() ??
+        'loose $index',
+];
+
 // A golden shows the screen at rest. Whether Tab reaches every control with
 // its ring on screen is a property of the focus order, which a picture misses.
 void main() {
@@ -164,6 +177,44 @@ void main() {
   }
 
   for (final shell in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    testWidgets('Tab finishes each block of the ${shell.name} home in turn', (
+      tester,
+    ) async {
+      await pump(tester, shell);
+
+      final stops = await tabRound(tester);
+
+      expectEachOwnerFinished(_blockOwners(stops));
+      expectContainedStopsFollow(stops);
+    });
+
+    testWidgets('Tab finishes each block of Routing on ${shell.name}', (
+      tester,
+    ) async {
+      await pump(tester, shell);
+
+      final labels = tester.element(find.byType(SettingsScreen)).t.settings;
+      await tester.tap(find.text(labels.routing.title));
+      await pumpFrames(tester);
+
+      final stops = await tabRound(tester);
+
+      expectEachOwnerFinished(_blockOwners(stops));
+      expectContainedStopsFollow(stops);
+
+      if (shell == ShellMode.desktopAdvanced) {
+        // The groups' column is done before the open group's column begins.
+        final column = AdvancedRouting.groupsColumn + 24 + 12;
+        expectEachOwnerFinished([
+          for (final stop in stops)
+            stop.elementOf<GlitchTabStrip>() != null
+                ? 'tabs'
+                : stop.rect.left < column
+                ? 'groups'
+                : 'content',
+        ]);
+      }
+    });
     testWidgets('Tab reaches every control of the ${shell.name} home', (
       tester,
     ) async {

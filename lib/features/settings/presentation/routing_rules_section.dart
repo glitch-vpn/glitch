@@ -36,6 +36,7 @@ import 'routing_changes.dart';
 import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
 import 'rule_type_choices.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 
 enum _Filter { all, errors, unsupported }
 
@@ -514,24 +515,26 @@ class _RuleRows extends ConsumerWidget {
               : tokens.metrics.listGap,
       children: [
         for (final view in rules)
-          RuleRow(
+          GlitchFocusGroup(
             key: ValueKey(view.rule.id),
-            view: view,
-            displayValue:
-                view.rule.kind == RuleKind.app
-                    ? (appLabels[view.rule.value] ?? view.rule.value)
-                    : view.rule.value,
-            support: support[view.rule.id] ?? RuleSupportState.supported,
-            checked: selected.contains(view.rule.id),
-            showCheckbox: showCheckboxes,
-            onToggle: () => onToggle(view.rule.id),
-            onLongPress: () => onLongPress(view.rule.id),
-            onTap:
-                showCheckboxes
-                    ? () => onToggle(view.rule.id)
-                    : () => _open(context, ref, view.rule),
-            onDelete: () => onDelete(view.rule),
-            onEdit: () => onEdit(view.rule),
+            child: RuleRow(
+              view: view,
+              displayValue:
+                  view.rule.kind == RuleKind.app
+                      ? (appLabels[view.rule.value] ?? view.rule.value)
+                      : view.rule.value,
+              support: support[view.rule.id] ?? RuleSupportState.supported,
+              checked: selected.contains(view.rule.id),
+              showCheckbox: showCheckboxes,
+              onToggle: () => onToggle(view.rule.id),
+              onLongPress: () => onLongPress(view.rule.id),
+              onTap:
+                  showCheckboxes
+                      ? () => onToggle(view.rule.id)
+                      : () => _open(context, ref, view.rule),
+              onDelete: () => onDelete(view.rule),
+              onEdit: () => onEdit(view.rule),
+            ),
           ),
       ],
     );

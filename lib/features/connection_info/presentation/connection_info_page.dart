@@ -18,6 +18,7 @@ import 'connection_summary_card.dart';
 import 'inspector_view.dart';
 import 'logs_view.dart';
 import 'record_details.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 
 /// The room the floating navigation takes at the foot of a phone screen
 /// (F5's 120 container).
@@ -96,30 +97,38 @@ class _AdvancedInfoState extends State<_AdvancedInfo> {
             _InfoTab.logs => Row(
               children: [
                 Expanded(
-                  child: LogsView(
-                    selected: _log,
-                    onSelected: (line) => setState(() => _log = line),
+                  child: GlitchFocusGroup(
+                    child: LogsView(
+                      selected: _log,
+                      onSelected: (line) => setState(() => _log = line),
+                    ),
                   ),
                 ),
                 if (_log case final line?)
-                  LogDetailsColumn(
-                    log: line,
-                    onClose: () => setState(() => _log = null),
+                  GlitchFocusGroup(
+                    child: LogDetailsColumn(
+                      log: line,
+                      onClose: () => setState(() => _log = null),
+                    ),
                   ),
               ],
             ),
             _InfoTab.inspector => Row(
               children: [
                 Expanded(
-                  child: InspectorView(
-                    selected: _connection,
-                    onSelect: (event) => setState(() => _connection = event),
+                  child: GlitchFocusGroup(
+                    child: InspectorView(
+                      selected: _connection,
+                      onSelect: (event) => setState(() => _connection = event),
+                    ),
                   ),
                 ),
                 if (_connection case final event?)
-                  ConnectionDetailsColumn(
-                    event: event,
-                    onClose: () => setState(() => _connection = null),
+                  GlitchFocusGroup(
+                    child: ConnectionDetailsColumn(
+                      event: event,
+                      onClose: () => setState(() => _connection = null),
+                    ),
                   ),
               ],
             ),

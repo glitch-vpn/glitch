@@ -19,6 +19,7 @@ import 'new_group_panel.dart';
 import 'routing_group_content.dart';
 import 'routing_groups_list.dart';
 import 'what_applies_panel.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 
 /// K16's Advanced routing: one ordered list of groups with Catch All and FakeIp
 /// over it, and the selected group's content. The desktop draws the list in a
@@ -105,27 +106,29 @@ class _Loaded extends ConsumerWidget {
       children: [
         SizedBox(
           width: column,
-          child: GlitchRevealKeyboardFocus(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                tokens.metrics.spacingLg,
-                tokens.metrics.spacingLg,
-                tokens.metrics.spacingSm,
-                tokens.metrics.spacingLg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  UngroupedSettings(preferences: preferences),
-                  SizedBox(height: tokens.metrics.spacingSm),
-                  Divider(
-                    height: tokens.metrics.scale,
-                    thickness: tokens.metrics.scale,
-                    color: tokens.colors.border,
-                  ),
-                  SizedBox(height: tokens.metrics.spacingSm),
-                  list,
-                ],
+          child: GlitchFocusGroup(
+            child: GlitchRevealKeyboardFocus(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  tokens.metrics.spacingLg,
+                  tokens.metrics.spacingLg,
+                  tokens.metrics.spacingSm,
+                  tokens.metrics.spacingLg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    UngroupedSettings(preferences: preferences),
+                    SizedBox(height: tokens.metrics.spacingSm),
+                    Divider(
+                      height: tokens.metrics.scale,
+                      thickness: tokens.metrics.scale,
+                      color: tokens.colors.border,
+                    ),
+                    SizedBox(height: tokens.metrics.spacingSm),
+                    list,
+                  ],
+                ),
               ),
             ),
           ),
@@ -136,10 +139,12 @@ class _Loaded extends ConsumerWidget {
           color: tokens.colors.border,
         ),
         Expanded(
-          child: GlitchRevealKeyboardFocus(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(tokens.metrics.spacingLg),
-              child: content,
+          child: GlitchFocusGroup(
+            child: GlitchRevealKeyboardFocus(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(tokens.metrics.spacingLg),
+                child: content,
+              ),
             ),
           ),
         ),

@@ -25,6 +25,7 @@ import 'group_dns_section.dart';
 import 'routing_changes.dart';
 import 'routing_rules_section.dart';
 import 'split_tunneling_panel.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 
 /// K16's group content: the head, what the provider's group says about itself,
 /// where it applies, its Split tunneling, Geo files and DNS, then its Rules.
@@ -263,7 +264,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        head,
+        GlitchFocusGroup(child: head),
         if (notes.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
@@ -274,10 +275,10 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
             ),
           ),
         SizedBox(height: tokens.metrics.spacingSm),
-        if (appliesTo != null) appliesTo,
-        rows,
+        if (appliesTo != null) GlitchFocusGroup(child: appliesTo),
+        GlitchFocusGroup(child: rows),
         SizedBox(height: tokens.metrics.spacingLg),
-        RoutingRulesSection(group: group),
+        GlitchFocusGroup(child: RoutingRulesSection(group: group)),
       ],
     );
   }

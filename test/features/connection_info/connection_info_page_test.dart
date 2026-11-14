@@ -5,6 +5,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/record_details.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
@@ -13,6 +16,7 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/inspector_host.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tab_order.dart';
 
 void main() {
   setUpAll(loadAppFonts);
@@ -126,5 +130,34 @@ void main() {
     );
     await pumpFrames(tester);
     expect(find.text('line 200'), findsOneWidget);
+  });
+
+  testWidgets('Tab finishes the inspector table before its open record', (
+    tester,
+  ) async {
+    await pumpPage(tester, ShellMode.desktopAdvanced);
+    await pumpFrames(tester);
+    await tester.tap(find.text('Routing Inspector'));
+    await pumpFrames(tester);
+    vpn.emitConnection(connectionSamples[2]);
+    vpn.emitConnection(connectionSamples[1]);
+    await pumpFrames(tester);
+    await tester.tap(find.text('netflix.com:443'));
+    await pumpFrames(tester);
+    expect(find.text('Copy JSON'), findsOneWidget);
+
+    final owners = [
+      for (final stop in await tabRound(tester))
+        stop.elementOf<GlitchTabStrip>() != null
+            ? 'tabs'
+            : stop.elementOf<InspectorView>() != null
+            ? 'table'
+            : stop.elementOf<ConnectionDetailsColumn>() != null
+            ? 'record'
+            : 'other',
+    ];
+
+    expect(owners.toSet(), containsAll(['tabs', 'table', 'record']));
+    expectEachOwnerFinished(owners);
   });
 }

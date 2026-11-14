@@ -22,6 +22,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/selected_routing_group.dart';
 import 'routing_changes.dart';
+import '../../../core/ui/glitch_focus_group.dart';
 
 /// Where a group applies, in the words of the list's second line.
 String groupScopeLabel(Translations t, RoutingGroupView group) =>
@@ -187,12 +188,14 @@ class OrderedGroupsList extends ConsumerWidget {
         return Padding(
           key: ValueKey(group.id),
           padding: EdgeInsets.only(bottom: tokens.metrics.listGap),
-          child: _GroupRow(
-            group: group,
-            number: index + 1,
-            index: index,
-            selected: group.id == selectedId,
-            dragsOnLongPress: phone,
+          child: GlitchFocusGroup(
+            child: _GroupRow(
+              group: group,
+              number: index + 1,
+              index: index,
+              selected: group.id == selectedId,
+              dragsOnLongPress: phone,
+            ),
           ),
         );
       },
