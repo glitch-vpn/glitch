@@ -358,7 +358,7 @@ function DesktopStatusRow({ opened, connected }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', opacity: 0.8 }}>
           <TrafficBar width={100} fill="100%" color="var(--danger)" />
           <span style={{ ...T.bodyS, color: 'var(--danger)' }}>20 GB / 20 GB</span>
-          <span style={{ ...T.bodyS, color: 'var(--accent-yellow)' }}>resets on: 12.08.2026 22:30</span>
+          <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>resets on: 12.08.2026 22:30</span>
         </div>
       </div>
       <div style={{ padding: 'var(--spacing-xs)', borderRadius: 'var(--round-control)', display: 'flex', alignItems: 'center', gap: 'var(--spacing-2xs)', color: 'var(--strong-muted)' }}>
@@ -403,17 +403,18 @@ function StatusDetails() {
   );
 }
 
-// The note's colour follows K4's rules: a refill date is gold at 70–100 % used and muted below; an
-// expiry is muted more than a week out, gold from a week to 4 days, danger under 4 days.
+// The note's colour follows K4's rules: a refill date is warning-fg at 70–100 % used and muted below;
+// an expiry is muted more than a week out, warning-fg from a week to 4 days, danger under 4 days. The
+// bar of a nearly spent allowance is accent-yellow, its figures warning-fg.
 const MOBILE_STATUS = {
-  'mobile-refill': { fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger)', note: 'refill 12.08', noteColor: 'var(--accent-yellow)' },
+  'mobile-refill': { fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
   type4: { fill: '36%', barColor: 'var(--accent-green)', traffic: '7.2 GB / 20 GB', trafficColor: 'var(--muted-fg)', note: 'expires on 24.08', noteColor: 'var(--muted-fg)' },
 };
 
 const SUBSCRIPTION_ROWS = [
-  { name: 'Glitch VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', note: 'refill 12.08', noteColor: 'var(--accent-yellow)' },
-  { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
-  { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', note: 'expires in 3 days', noteColor: 'var(--danger)' },
+  { name: 'Glitch VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', trafficColor: 'var(--warning-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
+  { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
+  { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger)', note: 'expires in 3 days', noteColor: 'var(--danger)' },
 ];
 
 function SubscriptionsHeader({ count }) {
@@ -457,7 +458,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true }) {
               <span style={{ ...T.bodyS, color: 'var(--strong-muted)', width: 80, flexShrink: 0 }}>{r.name}</span>
               <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
                 <TrafficBar grow fill={r.fill} color={r.color} />
-                <span style={{ ...T.bodyS, color: r.color }}>{r.traffic}</span>
+                <span style={{ ...T.bodyS, color: r.trafficColor }}>{r.traffic}</span>
               </div>
               <span style={{ ...T.bodyS, color: r.noteColor, width: 96, flexShrink: 0, textAlign: 'right' }}>{r.note}</span>
             </div>
@@ -934,8 +935,9 @@ XP.specs.K4 = () => (
           t: 'Даты и цвета',
           items: [
             'Даты пополнения и окончания: DD.MM, если в этом году; MM.YYYY, если в следующем; HH:MM, если сегодня. Часовой пояс устройства. Предлоги on / at для даты и времени в en и их аналоги в других языках.',
-            'Дата пополнения — gold при расходе трафика 70–100 %, ниже 70 % — muted-fg.',
-            'Срок — muted-fg от двух недель до недели, gold от недели до 4 дней, danger меньше 4 дней.',
+            'Дата пополнения — warning-fg при расходе трафика 70–100 %, ниже 70 % — muted-fg.',
+            'Срок — muted-fg от двух недель до недели, warning-fg от недели до 4 дней, danger меньше 4 дней.',
+            'Шкала почти израсходованного трафика — accent-yellow, её цифры — warning-fg: заливка остаётся акцентом, текст берёт текстовый оттенок предупреждения.',
           ],
         },
         {

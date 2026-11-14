@@ -54,7 +54,7 @@ def provider_row(name, meta, ping, open_=False, tone='var(--muted-fg)'):
 
 def anatomy():
     rows = [
-        ('Glitch VPN', '17 of 20 GB', 87, 'var(--accent-yellow)'),
+        ('Glitch VPN', '17 of 20 GB', 87, 'var(--warning-fg)'),
         ('SecureNet VPN', '2.3 of 30 GB', 87, 'var(--muted-fg)'),
         ('SpeedyVPN', '100 servers', 87, 'var(--muted-fg)'),
         ('My own servers', '30 servers', 87, 'var(--muted-fg)'),

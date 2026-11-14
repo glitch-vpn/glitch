@@ -108,19 +108,26 @@ function ServerConfirm({ server = LINKED.server }) {
 //
 // insecure: the subscription's address is http or on the user's network. The warning is step 2.3's, placed
 // as it places it: the block's ring in accent-yellow and under it, 4 away, «insecure http link» in body-s
-// accent-yellow. Add stays available.
+// warning-fg. Add stays available.
 const INSECURE_MESSAGE = 'insecure http link';
 
-// A block with its tone: the ring over it in the tone's colour and, 4 under it, the message in body-s in
-// the same colour (F2's tone rule). Step 2.3's insecure address is accent-yellow; a refused move is danger.
+// A block with its tone: the ring over it and, 4 under it, the message in body-s, in the tone's colours
+// (F2's tone rule). Step 2.3's insecure address is a warning — the ring accent-yellow, the words
+// warning-fg; a refused move is an error, both danger.
+const ADDRESS_TONE = {
+  warning: { ring: 'var(--accent-yellow)', message: 'var(--warning-fg)' },
+  error: { ring: 'var(--danger)', message: 'var(--danger)' },
+};
+
 function ToneAddress({ tone, message, children }) {
+  const colors = ADDRESS_TONE[tone];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
       <div style={{ position: 'relative' }}>
         {children}
-        <span aria-hidden="true" style={{ position: 'absolute', zIndex: 3, inset: 0, borderRadius: 12, boxShadow: ring(tone), pointerEvents: 'none' }} />
+        <span aria-hidden="true" style={{ position: 'absolute', zIndex: 3, inset: 0, borderRadius: 12, boxShadow: ring(colors.ring), pointerEvents: 'none' }} />
       </div>
-      <span style={{ ...T.bodyS, color: tone, ...CELL_LINE }}>{message}</span>
+      <span style={{ ...T.bodyS, color: colors.message, ...CELL_LINE }}>{message}</span>
     </div>
   );
 }
@@ -139,7 +146,7 @@ function LinkConfirm({ kind = 'subscription', height = 308, insecure = false }) 
         {kind === 'server' ? (
           <ServerConfirm />
         ) : (
-          insecure ? <ToneAddress tone="var(--accent-yellow)" message={INSECURE_MESSAGE}>{subscription}</ToneAddress> : subscription
+          insecure ? <ToneAddress tone="warning" message={INSECURE_MESSAGE}>{subscription}</ToneAddress> : subscription
         )}
       </div>
       <BtnSecondary label="Add" icon="add" block />
@@ -158,7 +165,7 @@ function LinkConfirm({ kind = 'subscription', height = 308, insecure = false }) 
 //
 // A move that arrived over http — the subscription's stored address or the host that answered is http —
 // takes step 2.3's warning as AS17 draws it, whatever the new address's scheme: the ADDRESS block's ring in
-// accent-yellow and, 4 under it, MOVE_INSECURE in body-s accent-yellow; Move stays available (AS20, AP15,
+// accent-yellow and, 4 under it, MOVE_INSECURE in body-s warning-fg; Move stays available (AS20, AP15,
 // AM23). The line is a draft until the person approves it.
 //
 // A new address on the user's network is refused: the local-address rule keys off the stored address, so
@@ -188,9 +195,9 @@ function MoveConfirm({ refused = false, insecure = false, height }) {
         </DetailsSection>
         <Section title="Address">
           {refused ? (
-            <ToneAddress tone="var(--danger)" message={MOVE_REFUSAL}>{addresses}</ToneAddress>
+            <ToneAddress tone="error" message={MOVE_REFUSAL}>{addresses}</ToneAddress>
           ) : insecure ? (
-            <ToneAddress tone="var(--accent-yellow)" message={MOVE_INSECURE}>{addresses}</ToneAddress>
+            <ToneAddress tone="warning" message={MOVE_INSECURE}>{addresses}</ToneAddress>
           ) : (
             addresses
           )}

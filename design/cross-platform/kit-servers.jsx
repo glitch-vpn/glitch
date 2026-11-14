@@ -51,15 +51,16 @@ const PROTOCOL_COLOR = {
 };
 
 // The mark of a server that sends its login and every destination in the clear (a socks or a plain http
-// proxy): warning 12 and the word, 4 apart, in accent-yellow — the colour of every insecure-transport
-// warning (the http link of F2, the http subscription of K11). Draft copy, pending the copywriter.
+// proxy): warning 12 in accent-yellow and, 4 after it, the word in warning-fg — the colours of every
+// insecure-transport warning (the http link of F2, the http subscription of K11). Draft copy, pending
+// the copywriter.
 const UNENCRYPTED = 'unencrypted';
 
 function UnencryptedMark({ compact = false }) {
   return (
-    <span title={compact ? UNENCRYPTED : undefined} style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0, color: 'var(--accent-yellow)' }}>
-      <Icon name="warning" size={12} />
-      {!compact && <span style={{ ...T.bodyS, whiteSpace: 'nowrap' }}>{UNENCRYPTED}</span>}
+    <span title={compact ? UNENCRYPTED : undefined} style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+      <Icon name="warning" size={12} color="var(--accent-yellow)" />
+      {!compact && <span style={{ ...T.bodyS, color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>{UNENCRYPTED}</span>}
     </span>
   );
 }
@@ -225,23 +226,23 @@ function RowRename({ value, touch = false }) {
 
 const META_TONE = {
   muted: 'var(--muted-fg)',
-  gold: 'var(--accent-yellow)',
+  warning: 'var(--warning-fg)',
   danger: 'var(--danger)',
 };
 
 const DANGER_DAYS = 4;
 const SOON_DAYS = 7;
-const GOLD_SHARE = 0.7;
+const WARNING_SHARE = 0.7;
 
 // K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry
-// under 4 days (danger) or under a week (gold); the traffic, gold at 70–100 %; with no subscription
-// data, the count. The rest lives in K11's summary.
+// under 4 days (danger) or under a week (warning-fg); the traffic, warning-fg at 70–100 %;
+// with no subscription data, the count. The rest lives in K11's summary.
 function providerFact({ count, used, limit, ended, expiresIn }) {
   if (ended) return { text: 'traffic ended', tone: 'danger' };
   const expiry = `expires in ${expiresIn} ${expiresIn === 1 ? 'day' : 'days'}`;
   if (expiresIn < DANGER_DAYS) return { text: expiry, tone: 'danger' };
-  if (expiresIn < SOON_DAYS) return { text: expiry, tone: 'gold' };
-  if (limit) return { text: `${used} of ${limit} GB`, tone: used / limit >= GOLD_SHARE ? 'gold' : 'muted' };
+  if (expiresIn < SOON_DAYS) return { text: expiry, tone: 'warning' };
+  if (limit) return { text: `${used} of ${limit} GB`, tone: used / limit >= WARNING_SHARE ? 'warning' : 'muted' };
   return { text: count, tone: 'muted' };
 }
 
@@ -447,7 +448,7 @@ const SUMMARY = {
   normal: { bar: { fill: '62.5%', color: 'var(--accent-green)', value: '12.5 GB / 20 GB', valueColor: 'var(--muted-fg)' }, refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
   unlimited: { refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
   reached: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger)' }, status: { text: 'Limit (reached)', color: 'var(--danger)' }, refill: { text: 'Expired', color: 'var(--danger)' } },
-  refill: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger)' }, status: { text: 'Expired', color: 'var(--danger)' }, refill: { text: 'refill 12.08', color: 'var(--accent-yellow)' } },
+  refill: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger)' }, status: { text: 'Expired', color: 'var(--danger)' }, refill: { text: 'refill 12.08', color: 'var(--warning-fg)' } },
   payment: { line: { text: 'Payment required. Contact the provider', color: 'var(--danger)' } },
   insecure: { warning: true, bar: { fill: '62.5%', color: 'var(--accent-green)', value: '12.5 GB / 20 GB', valueColor: 'var(--muted-fg)' }, refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
 };
@@ -463,7 +464,7 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
-      {s.warning && <span style={SUMMARY_TEXT('var(--accent-yellow)')}>Warning: the provider uses an insecure connection (http)</span>}
+      {s.warning && <span style={SUMMARY_TEXT('var(--warning-fg)')}>Warning: the provider uses an insecure connection (http)</span>}
       {s.bar && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
           <TrafficBar grow fill={s.bar.fill} color={s.bar.color} />
@@ -813,7 +814,7 @@ XP.specs.K8 = () => (
           t: 'Незашифрованный сервер',
           items: [
             'Прокси socks:// и http:// шлёт логин и каждый адрес назначения открытым текстом. Такой сервер помечен везде, где показан его протокол: строка списка (K11 и исключённые под Auto в K10, K12), строка таблицы (K12), сведения о подключении (K5, K22), строка сервера в F19 (подтверждение ссылки, «Поделиться» K29). https:// не помечается.',
-            'Метка — свой слот через 8 после строки протокола, без знака-разделителя: warning 12 и через 4 слово body-s, обе в accent-yellow — цвет каждого предупреждения о незащищённом канале (http-ссылка F2, http-подписка K11). Метка не сжимается; уступает имя сервера.',
+            'Метка — свой слот через 8 после строки протокола, без знака-разделителя: warning 12 в accent-yellow и через 4 слово body-s в warning-fg — цвета каждого предупреждения о незащищённом канале (http-ссылка F2, http-подписка K11). Метка не сжимается; уступает имя сервера.',
             'В колонке Protocol таблицы advanced (120) слово не помещается во всех языках: там стоит один warning 12, слово — в его подсказке. Подключённый сервер показывает метку целиком в сведениях K5 рядом с таблицей.',
             'Это не ошибка и не блок: сервер выбирается и подключается как любой другой. Слово «unencrypted» — черновик до копирайтера.',
           ],
@@ -963,8 +964,8 @@ XP.specs.K10 = () => (
           t: 'Мета',
           items: [
             'Мета — один факт, самый срочный, в цвете K4, одна форма в drawer 504 и в шторке 358. Подробности — в сводке подписки K11.',
-            'По приоритету: «traffic ended» — danger; срок меньше 4 дней, «expires in 3 days» — danger; срок меньше недели, «expires in 6 days» — gold.',
-            'Дальше трафик: при расходе 70–100 % «17 of 20 GB» — gold, иначе «2.3 of 30 GB» — muted-fg. Без данных подписки (My own servers) — число серверов, muted-fg.',
+            'По приоритету: «traffic ended» — danger; срок меньше 4 дней, «expires in 3 days» — danger; срок меньше недели, «expires in 6 days» — warning-fg.',
+            'Дальше трафик: при расходе 70–100 % «17 of 20 GB» — warning-fg, иначе «2.3 of 30 GB» — muted-fg. Без данных подписки (My own servers) — число серверов, muted-fg.',
             'После «traffic ended» ничего нет: дата пополнения — в сводке K11. Разделителей нет: один факт в строке.',
           ],
         },
@@ -1050,8 +1051,8 @@ XP.specs.K11 = () => (
           t: 'Состояния сводки',
           items: [
             'normal — шкала и «Expires: …»; unlimited — только «Expires: …»; limit reached — шкала danger, «Limit (reached)» и «Expired» в danger.',
-            'with refill — как limit reached, справа дата сброса gold: во флоу «Expired» и «refill 12.08».',
-            'payment required — одна строка danger «Payment required. Contact the provider»; insecure — над сводкой жёлтая строка «Warning: the provider uses an insecure connection (http)».',
+            'with refill — как limit reached, справа дата сброса в warning-fg: во флоу «Expired» и «refill 12.08».',
+            'payment required — одна строка danger «Payment required. Contact the provider»; insecure — над сводкой строка warning-fg «Warning: the provider uses an insecure connection (http)».',
           ],
         },
         {

@@ -14,7 +14,7 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ flex: '1', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Glitch VPN</span>
-                <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-yellow)', whiteSpace: 'nowrap' }}>17 of 20 GB</span>
+                <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>17 of 20 GB</span>
               </div>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green)' }}>
                 87

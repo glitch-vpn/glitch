@@ -8,13 +8,13 @@
 // tabs and titles.
 const SET_LABEL = { ...T.rowTitle, color: 'var(--fg)' };
 const SET_DESCRIPTION = { ...T.bodyS, color: 'var(--muted-fg)' };
-const SET_WARNING = { ...T.bodyS, color: 'var(--accent-yellow)' };
+const SET_WARNING = { ...T.bodyS, color: 'var(--warning-fg)' };
 const SET_DANGER = { ...T.bodyS, color: 'var(--danger)' };
 const SET_OVERLINE = { ...T.overline, color: 'var(--muted-fg)' };
 const SET_TITLE = { ...T.title, color: 'var(--fg)' };
 const ONE_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
 
-// A setting's explanatory lines: the description in muted-fg, then a warning in accent-yellow or a
+// A setting's explanatory lines: the description in muted-fg, then a warning in warning-fg or a
 // danger note in danger, each its own line.
 function SettingNotes({ description, warning, danger }) {
   if (!description && !warning && !danger) return null;

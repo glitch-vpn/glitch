@@ -227,8 +227,9 @@ const SEARCH_LOOK = {
 // code for the config field.
 const FIELD_TEXT = { text: T.body, code: T.code };
 
-// A message with no tone of its own — the rename counter — is divider.
-const FIELD_MESSAGE_COLOR = { warning: 'var(--accent-yellow)', error: 'var(--danger)' };
+// A message with no tone of its own — the rename counter — is divider. A warning's words are
+// warning-fg, the text shade of the accent-yellow ring.
+const FIELD_MESSAGE_COLOR = { warning: 'var(--warning-fg)', error: 'var(--danger)' };
 
 const FIELD_PLACEHOLDER = {
   config: 'Paste config or subscription link',
@@ -1080,8 +1081,9 @@ function SelectServerBtn({ variant = 'desktop', title, flag, auto = false, balan
   );
 }
 
-// UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the text in accent-yellow, padding
-// 12, radius 12, gap 8, warning 16 and the words in body-s. A warning is a few words.
+// UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in accent-yellow, the
+// words in warning-fg; padding 12, radius 12, gap 8, warning 16 and the words in body-s. A warning is a
+// few words.
 function ContentWarning({ text, style }) {
   return (
     <div
@@ -1092,7 +1094,7 @@ function ContentWarning({ text, style }) {
         borderRadius: 12,
         background: 'var(--accent-bg-yellow)',
         boxShadow: ring('var(--accent-yellow)'),
-        color: 'var(--accent-yellow)',
+        color: 'var(--warning-fg)',
         display: 'flex',
         alignItems: 'center',
         gap: 8,
@@ -1101,7 +1103,7 @@ function ContentWarning({ text, style }) {
         ...style,
       }}
     >
-      <Icon name="warning" size={16} />
+      <Icon name="warning" size={16} color="var(--accent-yellow)" />
       <span style={{ ...T.bodyS, flex: 1, minWidth: 0 }}>{text}</span>
     </div>
   );

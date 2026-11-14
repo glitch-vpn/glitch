@@ -190,8 +190,8 @@ function GridCell({ c }) {
       {c.isMascot && <MascotSpecimen c={c} />}
       {c.isCard && <CardSpecimen c={c} />}
       {c.isMsg && (
-        <div style={{ borderRadius: 12, background: c.bg, boxShadow: `inset 0 0 0 1px ${c.col}`, padding: 12, display: 'flex', gap: 8, font: BODY_S, color: c.col }}>
-          <glitch-icon name={c.icon} size="16" />
+        <div style={{ borderRadius: 12, background: c.bg, boxShadow: `inset 0 0 0 1px ${c.col}`, padding: 12, display: 'flex', gap: 8, font: BODY_S, color: c.tc }}>
+          <glitch-icon name={c.icon} size="16" style={{ color: c.col }} />
           {c.text}
         </div>
       )}

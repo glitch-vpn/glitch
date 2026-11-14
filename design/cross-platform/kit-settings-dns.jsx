@@ -16,7 +16,7 @@ const DOMAIN_STRATEGY_WARNING = 'IpIfNonMatch and IpOnDemand can leak DNS';
 // dns-domain-strategy-setting on the desktop: a field row — the label in the 240 column, the strategies as
 // the K14 segmented row at 32, 4 under it the engine note and the leak warning. The phone's row
 // (PhoneDnsRows) takes the dropdown, Figma's mobile form. `locked`: the engine is not Xray — the control
-// is disabled and the note turns accent-yellow.
+// is disabled and the note turns warning-fg.
 function DomainStrategyRow({ selected = 'asis', locked = false }) {
   return (
     <FieldRow label="Domain Strategy">
@@ -187,7 +187,7 @@ function PhoneDnsRows({ group, kind = 'collapsed', selected = 'asis', locked = f
     <SettingsGroupRow key="direct" label={DNS_SERVER_LABEL.direct}>
       <div style={ROW_BODY}><DnsServerFields value={dns.direct} /></div>
     </SettingsGroupRow>,
-    <SettingsGroupRow key="strategy" label="Domain Strategy" description={DOMAIN_STRATEGY_NOTE} tone={locked ? 'var(--accent-yellow)' : undefined}>
+    <SettingsGroupRow key="strategy" label="Domain Strategy" description={DOMAIN_STRATEGY_NOTE} tone={locked ? 'var(--warning-fg)' : undefined}>
       <div style={ROW_BODY}>
         <SettingsSelect value={DOMAIN_STRATEGIES.find((s) => s.id === selected).label} options={DOMAIN_STRATEGIES.map((s) => s.label)} state={locked ? 'disabled' : 'calm'} />
         <span style={SET_WARNING}>{DOMAIN_STRATEGY_WARNING}</span>
@@ -314,7 +314,7 @@ XP.specs.K19 = () => (
             'Телефон: DNS — строка того же блока F19, что Split tunneling и Geo files, с ⌄; раскрытая (⌃) — строки DNS идут следующими строками блока: два сервера и Custom DNS records высокими строками (подпись, под ней через 12 поле с форматами и тегами), Domain Strategy — подпись, «Xray-Core only», выпадающий список и предупреждение.',
             'Записи телефона: оба поля во всю колонку строки (334) со своими строками сообщения; в строке подписи справа «Edit» (черновик) — F1 secondary compact 32. В режиме правки у поля домена dense ghost icon-btn × (close) 24 с глифом 12 muted-fg в слоте 32, поля сужаются до 294, кнопка читается «Done». × убирает запись сразу: тост F8 success «Record removed» (черновик) с Undo, 5 с, 358 в ширину.',
             'Группа провайдера: её DNS правится, как и её правила, — те же поля со строками форматов и тегами; под шапкой группы строка «Changes are reset when the subscription updates» (K16) говорит, что обновление подписки вернёт значения провайдера. Записей у группы провайдера нет — они только в группе по умолчанию.',
-            'Заблокированная Domain Strategy (движок не Xray): контрол 0.4, пометка «Xray-Core only» в accent-yellow.',
+            'Заблокированная Domain Strategy (движок не Xray): контрол 0.4, пометка «Xray-Core only» в warning-fg.',
           ],
         },
       ]}

@@ -49,7 +49,8 @@ colour token blocks.
 | `muted-fg` | `#b4b2ab` | `#6b6b6b` | `#736160` | `#56686e` | captions, statuses, disabled text |
 | `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, focus, links, aberration |
 | `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
-| `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning, connecting, toasts |
+| `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, bar; connecting |
+| `warning-fg` | `#ffc43d` | `#77580b` | `#77580b` | `#825400` | warning text: a field's message, the unencrypted word, urgent subscription meta, the content warning's words |
 | `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
 | `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger hover, high ping, visor frame on error |
 | `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` | info fill, idle mascot |
@@ -95,6 +96,16 @@ In the light themes no accent reaches 4.5:1 on `bg` (Light Neutral: `accent-blue
 `bg` and `surface`; `muted-fg` for punctuation and comments is 5.3:1. The light themes share these
 values.
 
+**Warning text** is `warning-fg`, a token of its own, never `accent-yellow`: words that warn (a field's
+warning message, the unencrypted mark's word, the K10 meta and the K4 and K11 refill or expiry in the
+warning tone, a nearly spent allowance's figures, a setting's warning line, the content warning's words).
+In dark it is `accent-yellow`'s own value (8.1:1 or more on every dark surface); in the light themes a
+darker shade of the theme's `accent-yellow` hue, at least 4.5:1 on `bg`, `surface`, `surface2`,
+`surface3` and `accent-bg-yellow` (Light Neutral 6.6 / 6.2 / 5.6 / 4.9 / 6.0, Light Rose 6.4 / 5.9 / 5.3 /
+4.6 / 6.0, Light Cyan 6.3 / 5.9 / 5.3 / 4.6 / 5.9). `accent-yellow` stays on the warning's ring, icon,
+toast edge and bar, and where yellow is one hue of a colour code — ping, protocol, log level, connection
+state, checks passed.
+
 The S1 `use` column still says «selected card» for `accent-green` and `accent-bg-green` («подложка успеха и
 выбранной карточки»); a selected row is neutral now (Colour semantics) — a page contradiction.
 
@@ -123,7 +134,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
 - **Focus** — 2px `accent-blue` outline, offset 2, keyboard only. A field adds the `fg` ring to it.
 - **Field tones** (F2, F15) — a ring carries a hue only for a warning (`accent-yellow`) or an error
-  (`danger`); the message under the field takes the same colour. A coloured ring for focus or a valid
+  (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`
   plus the `accent-blue` focus outline, filled — valid or not, every type — `strong-muted` (no green when
   filled). A message with no tone (the rename counter, help) is `divider`. Search is a fill, never a
@@ -134,8 +145,8 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
 - **No hue on a toggler** (F3) — off is a `muted-fg` ring and knob on no fill, on an `fg` track with a
   `bg` knob; hover lifts it to `strong-muted`. Togglers stand stacked in the settings, so a low, mono
   one does not pull the eye off the rows.
-- **Messages** (F5, F8) — a warning in the content is `accent-bg-yellow` with its ring and text in
-  `accent-yellow`. A note in the content is plain body text in `muted-fg`, with no fill, ring or icon.
+- **Messages** (F5, F8) — a warning in the content is `accent-bg-yellow` with its ring and icon in
+  `accent-yellow` and its words in `warning-fg`. A note in the content is plain body text in `muted-fg`, with no fill, ring or icon.
   A copy is confirmed by the button itself (F1 «copied», `check` in `accent-green`),
   with no toast. Every other message is an F8 toast of one of three kinds: success `accent-green`,
   warning `accent-yellow`, error `danger`.
@@ -150,15 +161,16 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   clear. Such a server is marked wherever its protocol is shown: the K11 list row (and the servers left
   out under Auto in K10, K12), the K12 table row, the connection details (K5, K22), the server row in F19
   (the link confirmation, «Share» K29). https:// is not marked. The mark is a slot of its own 8 after the
-  protocol line, with no separator: `warning` 12 and 4 after it the word in body-s, both `accent-yellow` —
-  the colour of every insecure-transport warning (the http link of F2, the http subscription of K11). It
+  protocol line, with no separator: `warning` 12 in `accent-yellow` and 4 after it the word in body-s in
+  `warning-fg` — the colours of every insecure-transport warning (the http link of F2, the http
+  subscription of K11). It
   does not shrink; the server's name gives way. In the Protocol column of the advanced table (120) the
   word does not fit in every language: there stands the `warning` 12 alone, the word in its tooltip; the
   connected server shows the whole mark in the K5 details beside the table. It is not an error and not a
   block: the server is picked and connected like any other. The word «unencrypted» is a draft until the
   copywriter.
 - **Provider meta** (K10) — the most urgent fact: traffic ended `danger`; expiry under 4 days
-  `danger`, under 7 days `accent-yellow`; traffic at 70–100 % `accent-yellow`; otherwise `muted-fg`.
+  `danger`, under 7 days `warning-fg`; traffic at 70–100 % `warning-fg`; otherwise `muted-fg`.
 - **Outbounds** (K16 `OUTBOUND`) — proxy `accent-green` / `accent-bg-green`, direct `accent-blue` /
   `accent-bg-blue`, reject `accent-pink` / `accent-bg-pink`. Selected segment: accent fill, text `bg`;
   unselected: accent-bg tint, text `fg`; a table writes the outcome in the accent. A named outcome — a
@@ -457,7 +469,7 @@ state but warning).
   Codes of 16 and 6 digits are F15, not F2.
 - **States:** default — 1px `strong-muted` ring, placeholder `muted-fg`. hover — ring `fg`. focused — 1px
   `fg` ring plus the 2px `accent-blue` focus ring, offset 2. filled — `strong-muted` for every type,
-  config and code once verified too; no text under the field. warning — `accent-yellow` ring and message:
+  config and code once verified too; no text under the field. warning — `accent-yellow` ring, `warning-fg` message:
   the http link in config, the character limit in rename, a site already in the other list in app-input
   («Already in another list»); a warning, not a block — the action stays available. error — `danger` ring
   and message; it disappears on typing. disabled — 0.4, no input. A ring carries a hue only for a warning
@@ -513,7 +525,7 @@ state but warning).
   with a 12 icon, gap 4. Search clear × — a 12 icon in a 24 zone. Caret 1 × 16 `accent-blue`, blinking
   1s.
 - Show an error after blur or submit, not on every keystroke. Character limit — a counter bottom-right
-  from 80 % of the limit; at the limit — warning: ring and counter `accent-yellow`, input refused.
+  from 80 % of the limit; at the limit — warning: ring `accent-yellow`, counter `warning-fg`, input refused.
 - One style per field (Typography): app-input, search, rename — body 14/20; code and config — code
   14/20, placeholder included.
 - Replica: `singleLine` draws config · one line; `size` compact draws search · compact; `touch` the phone's
@@ -638,7 +650,7 @@ content).
   the rest show only the icon in `fg`. Tab-switch motion — F17. The app's tabs: Home (`home`), Info
   (`mobiledata_arrows`), Settings (`settings`).
 - **Extension top-bar:** 48, `surface`, padding 0 16, logo left, status dot 24 (8 dot) right.
-- **Messages:** a warning in the content — `accent-bg-yellow` + ring and text `accent-yellow`, padding
+- **Messages:** a warning in the content — `accent-bg-yellow` + ring and icon `accent-yellow`, words `warning-fg`, padding
   12, icon 16 (sheet D5); the specimen draws it at radius 12, gap 8, body-s. A note in the content —
   plain text, body `muted-fg`, with no fill, ring or icon. A copy is confirmed by the
   button itself: the F1 «copied» state, no toast. Every other message is an F8 toast of three kinds:
@@ -1277,7 +1289,7 @@ the F6 sheet without × on the phone.
   the address still masked: AS15 / AM17, the field holds the masked address, never the link; a server
   is added at once. A subscription over http, or at an address on the user's network, is accepted: the
   confirmation shows step 2.3's warning (AS17, AP12, AM20) — the block's ring `accent-yellow` and, 4
-  under the block, «insecure http link» (body-s `accent-yellow`); Add stays available. A link that
+  under the block, «insecure http link» (body-s `warning-fg`); Add stays available. A link that
   carries several servers opens the stepper with them read, as after a paste (step 2.1 / 2.2, B-0278);
   it has no frame of its own. Closing — ×, Esc, scrim (phone: swipe, back, scrim) — has no dialog:
   nothing useful is done yet.
@@ -1287,7 +1299,7 @@ the F6 sheet without × on the phone.
   address with show and copy; pinned at the bottom, two full-width F1 secondaries one under the other,
   gap 8: «Move» (`arrow_forward`) and «Keep current address» (`check`). Closing is Keep. A move that arrived over http (the stored address or the
   host that answered is http) is offered with the block ringed `accent-yellow` and «offered over an
-  insecure http link» 4 under it, Move still available (AS20, AP15, AM23; the line is a draft until
+  insecure http link» in `warning-fg` 4 under it, Move still available (AS20, AP15, AM23; the line is a draft until
   т54); a local new address is refused before anything is stored (AS19,
   AP14, AM22): the block's ring and the message «Can't move to a local address» in `danger`, no Move.
 - **Routing link (B-0249):** `glitchvpn://routing/add/` adds a rule group of the user's own beside the
@@ -1486,8 +1498,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   aside — and × and ✓ stand beside the field as 32 icon-btns with a 48 hit area, 16 apart (F2, rename ·
   phone; the field is 238 of the sheet's 334, SM11).
 - **K10 meta:** one fact, the most urgent, in the K4 colour: «traffic ended» `danger`; expiry under 4
-  days «expires in 3 days» `danger`; under a week «expires in 6 days» gold (`accent-yellow`); then the
-  traffic — 70–100 % «17 of 20 GB» gold, otherwise «2.3 of 30 GB» `muted-fg`; without subscription
+  days «expires in 3 days» `danger`; under a week «expires in 6 days» `warning-fg`; then the
+  traffic — 70–100 % «17 of 20 GB» `warning-fg`, otherwise «2.3 of 30 GB» `muted-fg`; without subscription
   data (My own servers) the server count, `muted-fg`. Nothing after «traffic ended»: the refill date
   is in the K11 summary. No separators.
 - **K11 choose-server:** the F12 drawer with ← and the provider's name on desktop, the F6 sheet with ←
@@ -1505,8 +1517,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   26.08» at the right. Refreshing the subscription is not here: it is the UPDATES section of the
   details (`reset` and Interval). Summary states: normal — the scale and «Expires: …»; unlimited — only
   «Expires: …»; limit reached — the scale `danger`, «Limit (reached)» and «Expired» `danger`; with
-  refill — as limit reached, the reset date in gold at the right («Expired», «refill 12.08»); payment
-  required — one `danger` line «Payment required. Contact the provider»; insecure — a yellow line over
+  refill — as limit reached, the reset date in `warning-fg` at the right («Expired», «refill 12.08»); payment
+  required — one `danger` line «Payment required. Contact the provider»; insecure — a `warning-fg` line over
   the summary «Warning: the provider uses an insecure connection (http)». **Server row:** the flag
   16 — a server without a country shows `public` 12 in `muted-fg` in the same slot (see F5) — the name
   in row-title over the K8 protocol line (with the unencrypted mark of a socks or http proxy, after it), the K8 ping; a provider's servers have no ⋮ and no trailing
@@ -1962,7 +1974,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   «Notifications» section (K30). The column is 640 on simple (centred under
   the tabs) and 792 on advanced (from the left padding 24); the label and the control never drift
   further apart than the column. **Described row** (`DescribedRow`): the label in a 240 column, the
-  description in body-s `muted-fg` beside it, under it a warning `accent-yellow` or a danger note
+  description in body-s `muted-fg` beside it, under it a warning `warning-fg` or a danger note
   `danger`, the control at the end; padding 8 0, so one description line makes 40. **Field row**
   (`FieldRow`: the DNS servers and records): the label in a 240 column centred on the field's first 32
   line, the field takes the rest of the column, padding 8 0, no gap between rows. One setting is a row,
@@ -2207,7 +2219,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   reset when the subscription updates» (draft): its rules and DNS are edited, a subscription update
   returns them; own DNS records only in the default group. 8 under it the state of the provider's
   profile: a profile that came over an http subscription is not applied until Apply — a body-s
-  `accent-yellow` line «Routing profile not applied» (the http warning's tone, text only, no ring on the
+  `warning-fg` line «Routing profile not applied» (the http warning's tone, text only, no ring on the
   column) and 8 under it the F1 secondary «Apply»; after Apply both go. Entries the provider's profile left
   out are one body-s `muted-fg` line «3 entries left out»: alone if nothing waits, or 8 under Apply. Strings
   are drafts. There is no import into a group: import is New group from a file or by a link. Under the
@@ -2222,7 +2234,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   the row with the marks under the label (44): K16 choice rows «All servers» and «Selected servers», and
   under the label of the selected «Selected servers» the groups of servers as rows with the F3 checkbox —
   My own servers, then each provider («Glitch VPN servers»). Any set may be ticked; an empty set does not
-  mean all servers. A set left empty puts a body-s `accent-yellow` line «Applies to no servers» in the
+  mean all servers. A set left empty puts a body-s `warning-fg` line «Applies to no servers» in the
   group's head, 4 under the name. Strings are drafts.
 - **K16 New group, Delete, What applies:** New group — the F12 drawer on desktop, the F6 sheet without × on the
   phone, «New group»: «Name» and an app-input, the RULES section — choice rows Empty, Copy rules from
@@ -2345,7 +2357,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   ring at rest, hover `surface2`, pressed `surface3`; the app's icon 32 (`AppIcon`: its own icon in a circle, a
   `grid_view` stand-in without one), the name in row-title,
   the exe or package in code-s `muted-fg`, the F3 checkbox in a 32 slot. A site or an app lives in one
-  list: an app of the opposite list grows its row by one body-s `accent-yellow` line «In Through VPN,
+  list: an app of the opposite list grows its row by one body-s `warning-fg` line «In Through VPN,
   moves here» (or «In Bypass VPN, moves here»), and ticking it moves it; in the Site step the same
   warning stands in the field's message line.
 - **K19 Standard:** there is no DNS tab or screen: in Standard the DNS server choice is the last section of
@@ -2397,7 +2409,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   lines and tags; under the group's head the line «Changes are reset when the subscription updates» (K16)
   says that a subscription update returns the provider's values. A provider's group has no records — they
   are only in the default group. A Domain Strategy locked because the engine is not Xray: the control 0.4
-  and the note «Xray-Core only» in `accent-yellow`.
+  and the note «Xray-Core only» in `warning-fg`.
 - **K20 about:** one list, not a card per version: an F19 block (`surface`, no ring, radius 8 on the desktop and 12
   on the phone) of value rows (`SettingsGroupValueRow`), 400 wide and centred in the body on the desktop, the
   column on the phone, its rows Glitch VPN, Core, Xray-Core, Mihomo divided by `border` lines. «Core» is the
@@ -2431,7 +2443,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   and a provider's — Export); under a provider group's head a body-s `muted-fg` line «Changes are reset when
   the subscription updates» and 8 under it the profile's state (K16: «Routing profile not applied» and
   Apply, «3 entries left out»); for an own group left with no server group, «Applies to no servers»
-  body-s `accent-yellow`; then one F19 block: Applies to (`vpn_lock`), Split tunneling › (the F6 sheet),
+  body-s `warning-fg`; then one F19 block: Applies to (`vpn_lock`), Split tunneling › (the F6 sheet),
   Geo files ⌄, DNS ⌄ (K19: opened, its rows are the block's). **Applies to** (K16, B-0398): a provider's
   group — a 48 row with a locked field 32 at the right («Glitch VPN servers» and `lock` 12); an own
   group — a 56 row: the label, as the second line the ticked groups of servers («All servers», comma
