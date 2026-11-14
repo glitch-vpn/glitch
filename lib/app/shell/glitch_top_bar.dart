@@ -45,7 +45,11 @@ class GlitchTopBar extends StatelessWidget {
   static const windowButtonGap = 48.0;
 
   static const logoAsset = 'assets/images/logo_static.svg';
-  static const logoWidth = 116.0;
+
+  /// K1's Logo Text: the wordmark 16.4 high, in a box as tall as the bar with
+  /// 4 around it.
+  static const logoHeight = 16.4;
+  static const logoInset = 4.0;
   static const logoSeed = 3;
 
   final ShellMode mode;
@@ -105,7 +109,9 @@ class GlitchTopBar extends StatelessWidget {
                 onDrag: onDragWindow,
                 child: Container(
                   alignment: Alignment.centerLeft,
-                  padding: EdgeInsets.only(left: metrics.spacingMd),
+                  padding: EdgeInsets.only(
+                    left: metrics.spacingMd + logoInset * scale,
+                  ),
                   // The wordmark ships as a single white shape, so on a light
                   // surface it needs the foreground colour and a subtractive
                   // aberration to exist at all. The seed only fixes where the
@@ -113,7 +119,7 @@ class GlitchTopBar extends StatelessWidget {
                   // TickerMode is the same one every time.
                   child: GlitchAnimator(
                     assetPath: logoAsset,
-                    width: logoWidth * scale,
+                    height: logoHeight * scale,
                     config: GlitchEffectConfig.logo,
                     seed: logoSeed,
                     onDarkSurface: tokens.variant.isDark,

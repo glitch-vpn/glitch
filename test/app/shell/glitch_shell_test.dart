@@ -10,6 +10,7 @@ import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/glitch/glitch_animator.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_pushed_screen.dart';
 
@@ -76,6 +77,21 @@ void main() {
 
     await pumpScreen(tester, _shell(), mode: ShellMode.desktopSimple);
     expect(tester.getSize(find.byType(GlitchTopBar)).height, 40);
+  });
+
+  // The raster is whole device pixels, so the logo's height lands within half
+  // a pixel of K1's 16.4 and it stays centred in the bar.
+  testWidgets("the logo stands K1's 20 from the left, centred in the 40 bar", (
+    tester,
+  ) async {
+    await pumpScreen(tester, _shell(), mode: ShellMode.desktopSimple);
+
+    final bar = tester.getRect(find.byType(GlitchTopBar));
+    final logo = tester.getRect(_inTopBar(find.byType(GlitchAnimator)));
+    expect(logo.left - bar.left, 20);
+    expect(logo.height, closeTo(16.4, 0.5));
+    expect(logo.top - bar.top, closeTo(bar.bottom - logo.bottom, 0.01));
+    expect(logo.top - bar.top, greaterThan(11));
   });
 
   testWidgets('the top bar still clears the status bar', (tester) async {
