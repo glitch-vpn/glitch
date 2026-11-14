@@ -5,6 +5,7 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-11-06, the B-0333 build of the F2 rule
 Related: B-0333, B-0339
+Milestone: B-0401 (M9)
 
 ## What happens
 

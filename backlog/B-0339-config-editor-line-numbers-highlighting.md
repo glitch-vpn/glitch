@@ -5,6 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-11-04, the person on AM2 of the density review
 Related: B-0333
+Milestone: B-0401 (M9)
 
 ## What happens
 

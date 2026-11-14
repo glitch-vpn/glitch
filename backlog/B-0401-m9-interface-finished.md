@@ -1,0 +1,47 @@
+# B-0401: M9: The interface is finished, the way the pages draw it
+
+Domain: app-ui, copy, design, vpn, data
+Kind: idea
+Weight: blocks a release
+Found: 2026-11-14, the person
+Related: B-0075
+
+## Goal
+
+Every screen of v1 is the one the pages draw, with no rough edge a user meets in daily use, before the app
+learns to live on its machine (M11: tray, start at sign-in). The person: the interface is not finished, so
+autostart and the like wait.
+
+## Done when
+
+Every card below is closed; the goldens of each screen it moves are read once; the changes that move the
+interface are on the pages first.
+
+## Cards
+
+- B-0395 The advanced servers table jumps a provider to the top when one of its servers is picked (K12)
+- B-0396 Done on the add-subscription stepper's last step turns a brand-red fill (AS6)
+- B-0397 The add-subscription stepper's last step shows two scrollbars (AS6)
+- B-0398 A routing group shows, and a user's group chooses, the servers it applies to (K16)
+- B-0399 Share opens a sheet where the user chooses to hide app names (K23–K25)
+- B-0400 About names the core's own version beside the engines' (K20)
+- B-0391 The probe address is the user's setting (K15; the core and the plugin take it)
+- B-0393 A reconnect asked from outside the home drops its failure
+- B-0385 The subscription summary's buttons are secondary where K11 draws ghost icon buttons
+- B-0386 The phone's routing screen goldens draw the settings home
+- B-0384 A rule for a system app or one past the first 200 shows its package name
+- B-0360 A long pasted config has no height cap with «Show all N lines»
+- B-0339 The add-config field grows then scrolls, with line numbers and highlighting
+- B-0358 On the desktop a rule its engine ignores is dimmed with no word
+- B-0355 Warning words in `accent-yellow` are hard to read in the light themes
+- B-0351 Screens the B-0340 goldens show off the pages
+- B-0345 A process rule can be picked only from installed apps
+- B-0344 Editing rules through the text view regroups them by outcome
+- B-0302 Tab jumps across the screen to an unrelated control instead of finishing its group
+- B-0240 Connect with nothing selected does nothing and says nothing
+- B-0241 With the keyboard open, the phone's floating bar covers the rule value field
+- B-0238 Settings section titles are drawn in the overline style without its capitals
+
+## Notes
+
+B-0339's field (line numbers, highlighting) is the one B-0399's preview reuses: take B-0339 first.

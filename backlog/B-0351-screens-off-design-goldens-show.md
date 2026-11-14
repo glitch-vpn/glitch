@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-11-05, the read of every golden redrawn after B-0340's shared widgets (oss 574d9633)
 Related: B-0340, B-0333, B-0341
+Milestone: B-0401 (M9)
 
 ## What happens
 

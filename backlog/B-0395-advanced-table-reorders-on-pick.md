@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-11-13, the person, on the desktop's Advanced home
 Related: B-0004, B-0119, B-0398
+Milestone: B-0401 (M9)
 
 ## What happens
 

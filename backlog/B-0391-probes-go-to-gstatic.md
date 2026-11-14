@@ -6,6 +6,7 @@ Weight: blocks a release
 Found: 2026-11-13, the M8 plan (libglitchcore `internal/core/liveness.go:16`, `internal/pinger/pinger.go:19`,
 `internal/xrayconfig/xrayconfig.go:45`, `internal/mihomoconfig/mihomoconfig.go:33`)
 Related: B-0084, B-0142
+Milestone: B-0401 (M9)
 
 ## What happens
 

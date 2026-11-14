@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-11-05, the B-0126 build of advanced routing
 Related: B-0021, B-0126
+Milestone: B-0401 (M9)
 
 ## What happens
 

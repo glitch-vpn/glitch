@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-10-26, the phone walk of B-0087
 Related: none
+Milestone: B-0401 (M9)
 
 ## What happens
 

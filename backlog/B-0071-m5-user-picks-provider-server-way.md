@@ -38,4 +38,4 @@ B-0069; B-0079; B-0004 and B-0007 come off their branches.
 
 ## Done, 2026-11-11
 
-Every card of the milestone is closed; the items that need an administrator moved to M11 (the person, 2026-11-11).
+Every card of the milestone is closed; the items that need an administrator moved to M12 (the person, 2026-11-11).

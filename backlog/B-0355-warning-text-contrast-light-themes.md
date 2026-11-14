@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-11-05, the B-0336 design pass (`design/cross-platform/kit-servers.jsx`, `UnencryptedMark`)
 Related: B-0336, B-0301
+Milestone: B-0401 (M9)
 
 ## What happens
 

@@ -9,7 +9,7 @@ language; the `qa` agent lists them and runs none. An item is here because a ste
 person: an administrator, a UAC prompt, another network, a real provider's subscription, the store,
 or an eye for how it reads.
 
-The person walks these in the pre-release milestone (M11, B-0077). An agent's walk checks a feature
+The person walks these in the pre-release milestone (M12, B-0077). An agent's walk checks a feature
 without a tunnel or an elevation wherever the feature does not depend on them; a step that needs the
 tunnel, the kill switch or a UAC prompt to be seen is an item here, not a reason to elevate an agent's
 run (the person, 2026-11-13).

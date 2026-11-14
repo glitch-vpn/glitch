@@ -1,4 +1,4 @@
-# B-0075: M9: The app lives on its machine: tray, start at sign-in, permissions, links from outside
+# B-0075: M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
 
 Domain: platform, app-ui, copy, release
 Kind: idea

@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-11-13, M8 lane H (diagnostics wizard), `lib/app/app_container.dart` `_reconnectHome`
 Related: B-0074
+Milestone: B-0401 (M9)
 
 ## What happens
 

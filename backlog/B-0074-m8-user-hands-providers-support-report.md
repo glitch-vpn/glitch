@@ -104,7 +104,7 @@ through the server under test, no restore — at the cost of not testing the tun
 ## Decision, 2026-11-13: a run checks through relays only
 
 The person: a check of something not tied to the tunnel, the kill switch or UAC has no reason to run in a
-tunnel; what cannot be seen without them goes to the pre-release checks (M11). So a run never touches the
+tunnel; what cannot be seen without them goes to the pre-release checks (M12). So a run never touches the
 user's connection: per server it measures the ping, opens a relay on the engine that carries the server,
 and requests the check addresses through it; `connect` is the time the first check took to its response headers
 (the first connection through the server, its handshake included). Gone with it: the diagnostics session (`connectForDiagnostics`, its refusal

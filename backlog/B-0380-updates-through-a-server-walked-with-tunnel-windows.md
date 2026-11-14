@@ -5,7 +5,7 @@ Kind: idea
 Weight: blocks a release
 Found: 2026-11-09, the person's cut of B-0359's walk
 Related: B-0359, B-0188
-Milestone: B-0077 (M11)
+Milestone: B-0077 (M12)
 Depends on: B-0359
 Size: S
 

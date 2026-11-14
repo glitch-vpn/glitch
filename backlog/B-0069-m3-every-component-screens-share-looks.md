@@ -42,4 +42,4 @@ Nothing; `tokens-sync` and `icons-sync` run first.
 
 ## Done, 2026-11-11
 
-Every card of the milestone is closed; the items that need an administrator moved to M11 (the person, 2026-11-11).
+Every card of the milestone is closed; the items that need an administrator moved to M12 (the person, 2026-11-11).

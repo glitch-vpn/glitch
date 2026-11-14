@@ -15,6 +15,29 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0197 private
   - B-0343 private
   - B-0346 private
+- [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+  - [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
+  - [B-0396](backlog/B-0396-add-subscription-done-turns-red.md) `app-ui` Done on the add-subscription stepper's last step turns a brand-red fill
+  - [B-0397](backlog/B-0397-add-subscription-two-scrollbars.md) `app-ui` The add-subscription stepper's last step shows two scrollbars
+  - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
+  - [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
+  - [B-0400](backlog/B-0400-about-names-core-version.md) `app-ui` `copy` `design` About names the core's own version beside the engines'
+  - [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
+  - [B-0393](backlog/B-0393-outside-reconnect-drops-its-failure.md) `app-ui` A reconnect asked from outside the home drops its failure
+  - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
+  - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
+  - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
+  - [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
+  - [B-0339](backlog/B-0339-config-editor-line-numbers-highlighting.md) `app-ui` The add-config field grows then scrolls, with line numbers and highlighting
+  - [B-0358](backlog/B-0358-desktop-unsupported-rule-note.md) `app-ui` `copy` On the desktop a rule its engine ignores is dimmed with no word
+  - [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
+  - [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
+  - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
+  - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
+  - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
+  - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
+  - [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
+  - [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
   - [B-0014](backlog/B-0014-release-workflow-proprietary-layout.md) `release` The release workflow still builds the proprietary app's layout
@@ -30,7 +53,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0160](backlog/B-0160-cut-v1-0-0.md) `release` Cut v1.0.0
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
-- [B-0075](backlog/B-0075-m9-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M9: The app lives on its machine: tray, start at sign-in, permissions, links from outside
+- [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
   - [B-0148](backlog/B-0148-app-starts-at-sign.md) `platform` The app starts at sign-in
@@ -41,7 +64,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0035](backlog/B-0035-header-square-corners.md) `platform` The desktop header's top corners are square where the design rounds them
   - [B-0062](backlog/B-0062-window-manager-windows-11-check.md) `platform` The window's size depends on a window_manager check that is named backwards
   - [B-0186](backlog/B-0186-pages-draw-kill-switch-setting.md) `design` The pages draw the kill switch setting in Settings › Connection
-- [B-0077](backlog/B-0077-m11-v1-walked-user-walks.md) `repo` `vpn` `platform` `data` `copy` M11: v1 is walked as a user walks it
+- [B-0077](backlog/B-0077-m12-v1-walked-user-walks.md) `repo` `vpn` `platform` `data` `copy` M12: v1 is walked as a user walks it
   - [B-0025](backlog/B-0025-contract-divergences.md) `data` `vpn` Where the published pages still need correcting (pre-release)
   - [B-0181](backlog/B-0181-routing-md-gains-named-outcomes-chains.md) `data` `routing.md` names a server or group as a rule's outcome, and a chain
   - [B-0163](backlog/B-0163-agent-flows-for-s-n-i.md) `repo` Agent flows for A, S, N, I and D
@@ -63,40 +86,18 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
 - [B-0390](backlog/B-0390-core-test-order-leak.md) `vpn` A core test fails when a routed xray config was built before it
 - [B-0392](backlog/B-0392-core-sniffing-test-flakes-xray-only.md) `vpn` A core sniffing test fails now and then in the xray-only build
-- [B-0393](backlog/B-0393-outside-reconnect-drops-its-failure.md) `app-ui` A reconnect asked from outside the home drops its failure
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
-- [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
-- [B-0396](backlog/B-0396-add-subscription-done-turns-red.md) `app-ui` Done on the add-subscription stepper's last step turns a brand-red fill
-- [B-0397](backlog/B-0397-add-subscription-two-scrollbars.md) `app-ui` The add-subscription stepper's last step shows two scrollbars
-- [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
-- [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
-- [B-0400](backlog/B-0400-about-names-core-version.md) `app-ui` `copy` `design` About names the core's own version beside the engines'
-- [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
-- [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
-- [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
 - [B-0362](backlog/B-0362-geo-rule-without-tag-falls-through.md) `vpn` `data` A block or proxy rule whose geo file was skipped or lacks the tag falls to the catch-all
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
-- [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
-- [B-0358](backlog/B-0358-desktop-unsupported-rule-note.md) `app-ui` `copy` On the desktop a rule its engine ignores is dimmed with no word
-- [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
-- [B-0351](backlog/B-0351-screens-off-design-goldens-show.md) `app-ui` `design` Screens the B-0340 goldens show off the pages
 - [B-0348](backlog/B-0348-native-mihomo-process-direct-skips-later-blocks.md) `vpn` On native mihomo a process-direct app skips the blocks of later groups
 - [B-0347](backlog/B-0347-windows-tun-cleanup-after-adapter-gone.md) `vpn` `platform` A Windows disconnect may look up the adapter after it is gone — suspected
-- [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
-- [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
 - [B-0342](backlog/B-0342-process-rules-follow-group-order.md) `vpn` `data` Process rules follow the order of the rule groups
-- [B-0339](backlog/B-0339-config-editor-line-numbers-highlighting.md) `app-ui` The add-config field grows then scrolls, with line numbers and highlighting
 - [B-0337](backlog/B-0337-awg-config-mtu-not-on-tun.md) `vpn` An AmneziaWG config's MTU does not reach the phone's tun
-- [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
 - [B-0277](backlog/B-0277-servers-table-test-hangs-after-failure.md) `app-ui` A failing servers table test leaves a timer that hangs the next one — not reproduced
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
-- [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
-- [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
-- [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
 - [B-0171](backlog/B-0171-sign-windows-build-once-there-first.md) `release` Sign the Windows build once there are first customers
 - [B-0078](backlog/B-0078-after-v1-what-waits-until-v1.md) `vpn` `data` `app-ui` `platform` After v1: what waits until v1 ships
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy mode is not a feature — waiting on the person's word

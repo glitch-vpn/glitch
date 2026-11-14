@@ -5,7 +5,7 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-10-20, B-0009
 Related: B-0009
-Milestone: B-0075 (M9)
+Milestone: B-0075 (M11)
 Size: S
 
 ## What happens

@@ -5,6 +5,7 @@ Kind: defect
 Weight: cosmetic
 Found: 2026-10-26, the build of the add stepper (B-0112); `settings_screen.dart` `_SectionLabel`
 Related: B-0019
+Milestone: B-0401 (M9)
 
 ## What happens
 

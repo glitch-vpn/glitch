@@ -5,6 +5,7 @@ Kind: defect
 Weight: cosmetic
 Found: 2026-11-11, the B-0375 build
 Related: B-0375
+Milestone: B-0401 (M9)
 
 ## What happens
 

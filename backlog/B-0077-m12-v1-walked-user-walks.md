@@ -1,4 +1,4 @@
-# B-0077: M11: v1 is walked as a user walks it
+# B-0077: M12: v1 is walked as a user walks it
 
 Domain: repo, vpn, platform, data, copy
 Kind: idea

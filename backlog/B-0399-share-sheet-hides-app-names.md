@@ -4,7 +4,8 @@ Domain: app-ui, vpn, copy, design
 Kind: idea
 Weight: gets in the way
 Found: 2026-11-14, the person
-Related: B-0140, B-0073
+Related: B-0140, B-0073, B-0339
+Milestone: B-0401 (M9)
 
 ## What happens
 
@@ -14,9 +15,12 @@ package or executable a per-app rule names) in what leaves the device; the scree
 
 ## What should happen
 
-The person, 2026-11-14: Share opens a sheet first, with a «Hide app names» switch, then the share. With it
-on, app and process names are masked as today; with it off they leave as the screen shows them. Every
-other redaction of `RecordRedactor` stays whatever the switch says (`docs/map/vpn.md`, B-0140).
+The person, 2026-11-14: Share opens a sheet (the phone) or drawer (the desktop) holding a preview of exactly
+what will leave — line numbers and syntax highlighting, in the field the add-config flow parses a pasted
+config in (B-0339) — a «Hide app names» switch, off by default and not remembered between shares, and
+Copy beside Share. With the switch on, app and process names are masked as today; off, they leave as the
+screen shows them. Every other redaction of `RecordRedactor` stays whatever the switch says
+(`docs/map/vpn.md`, B-0140). The preview follows the switch as it is flipped.
 
 ## How to see it
 
@@ -29,8 +33,5 @@ Desktop and phone: Logs or Routing Inspector → Share; a record's details → S
 
 ## Notes
 
-The design draws the sheet first (F6 on the phone, its desktop container), then the copy. To settle with
-the person before building: the switch's default (proposed: on, so nothing changes for a user who does not
-look), whether it is remembered between shares (proposed: yes, in memory for the session like the log
-level, or stored), and whether Copy JSON asks too (proposed: no — it copies one record the user is looking
-at, masked as today).
+The design draws the sheet and the drawer first (F6, F12; the field B-0339 builds), then the copy. Open:
+whether a record's Copy JSON (K25) goes through the same sheet or stays a direct copy, masked as today.

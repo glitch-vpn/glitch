@@ -5,7 +5,7 @@ Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the restructure; nothing in `lib/` or `pubspec.yaml` provides them
 Related: B-0009
-Milestone: B-0075 (M9)
+Milestone: B-0075 (M11)
 Depends on: B-0147
 Size: M
 

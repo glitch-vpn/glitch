@@ -5,7 +5,7 @@ Kind: idea
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
 Related: B-0179
-Milestone: B-0077 (M11)
+Milestone: B-0077 (M12)
 Depends on: B-0187
 Size: M
 

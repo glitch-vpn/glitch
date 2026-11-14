@@ -5,7 +5,7 @@ Kind: debt
 Weight: cosmetic
 Found: 2026-09-04, the shell work, from its list of debts
 Related: B-0009
-Milestone: B-0075 (M9)
+Milestone: B-0075 (M11)
 Size: S
 
 ## What happens

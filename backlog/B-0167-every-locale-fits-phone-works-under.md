@@ -5,7 +5,7 @@ Kind: debt
 Weight: blocks a release
 Found: 2026-10-20, the v1 implementation plan
 Related: none
-Milestone: B-0077 (M11)
+Milestone: B-0077 (M12)
 Depends on: B-0070 to B-0074
 Size: S
 

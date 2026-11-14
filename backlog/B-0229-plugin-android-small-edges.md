@@ -37,4 +37,4 @@ picked link (2eee4e4), the notification's traffic from the app's uid counters an
 app's texts (a0c87c5), `_runSystemStart` tested (8315f56, a498c7c), `stopTunnel` finalising only a service
 in the foreground. Not reproduced: the example's engine row overflow. Not walked: IPv6 through a server
 without IPv6 egress under normal DNS, and the sticky restart (MIUI never restarted the service) — both
-belong to the release walk (M11).
+belong to the release walk (M12).

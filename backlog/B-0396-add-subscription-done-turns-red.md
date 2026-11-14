@@ -5,6 +5,7 @@ Kind: defect
 Weight: cosmetic
 Found: 2026-11-13, the person, on the desktop
 Related: B-0397
+Milestone: B-0401 (M9)
 
 ## What happens
 

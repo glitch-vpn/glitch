@@ -49,4 +49,4 @@ B-0069; B-0089 for About; the answers of B-0041, B-0032 and B-0027.
 
 ## Done, 2026-11-11
 
-Every card of the milestone is closed; the items that need an administrator moved to M11 (the person, 2026-11-11).
+Every card of the milestone is closed; the items that need an administrator moved to M12 (the person, 2026-11-11).

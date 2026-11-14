@@ -35,4 +35,4 @@ B-0067 (B-0022's data half, B-0049's answer), B-0069; B-0150 for links from outs
 
 ## Done, 2026-11-11
 
-Every card of the milestone is closed; the items that need an administrator moved to M11 (the person, 2026-11-11).
+Every card of the milestone is closed; the items that need an administrator moved to M12 (the person, 2026-11-11).

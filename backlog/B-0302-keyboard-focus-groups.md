@@ -5,7 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-10-28, the person, after B-0288 and B-0299
 Related: B-0288, B-0299, B-0295
-Milestone: after B-0072 (M6)
+Milestone: B-0401 (M9)
 
 ## What happens
 

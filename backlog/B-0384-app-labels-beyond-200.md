@@ -5,6 +5,7 @@ Kind: defect
 Weight: gets in the way
 Found: 2026-11-11, the B-0371 build (read, not run on a device)
 Related: B-0371, B-0345
+Milestone: B-0401 (M9)
 
 ## What happens
 
