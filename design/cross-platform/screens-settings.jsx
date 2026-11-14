@@ -471,6 +471,7 @@ Object.assign(XP.screens, {
   NM30: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RuleSheet type="domain" value="twitch.tv" outcome="route" target={ROUTE_TARGETS.server} />} />,
   NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
   NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
+  NM36: () => <MobileSettings section="Connection" advanced sheet={<EngineSheet />} />,
   NM28: () => <MobileSettings scrollTo="connection" advanced sheet={<FingerprintSheet value="chrome" />} />,
   NM17: () => <MobileSettings scrollTo="connection" advanced sheet={<UpdatesSheet />} />,
   NM18: () => <MobileSettings scrollTo="connection" advanced updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,

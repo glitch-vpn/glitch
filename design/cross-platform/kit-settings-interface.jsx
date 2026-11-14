@@ -75,15 +75,43 @@ const MODES = [
 ];
 const modeLabel = (id) => MODES.find((mode) => mode.id === id).label;
 
+// `label` is the desktop segment's, `name` the phone's choice row's: the engines' own names, as About and the
+// record details write them; the phone's «Auto» is a draft.
 const ENGINE_OPTIONS = [
-  { id: 'auto', label: 'AUTO' },
-  { id: 'xray', label: 'XRAY-CORE' },
-  { id: 'mihomo', label: 'MIHOMO' },
+  { id: 'auto', label: 'AUTO', name: 'Auto' },
+  { id: 'xray', label: 'XRAY-CORE', name: 'Xray-Core' },
+  { id: 'mihomo', label: 'MIHOMO', name: 'Mihomo' },
 ];
+const ENGINE_UNAVAILABLE = 'Not in this build';
+const engineName = (id) => ENGINE_OPTIONS.find((o) => o.id === id).name;
 
 // `unavailable`: engine ids the loaded binary does not link (settings.engine.unavailable on hover).
 function EngineSegmented({ selected = 'auto', unavailable = [], hover }) {
   return <Segmented options={ENGINE_OPTIONS.map((o) => ({ ...o, disabled: unavailable.includes(o.id) }))} selected={selected} hover={hover} />;
+}
+
+// The phone's Engine, as Mode: a row of the CONNECTION group in Advanced, the engine as its second line and ›;
+// a tap opens the F6 sheet without × of the three engines as K16 choice rows, the radio marking the one in
+// force. An engine the build does not link is 0.4 and says «Not in this build» at its end: the phone has no
+// hover for the desktop's hint. A pick applies and closes the sheet.
+function EngineRow({ selected = 'auto', state }) {
+  return <SettingsGroupRow icon="build" label="Engine" value={engineName(selected)} trail="link" state={state} />;
+}
+
+function EngineChoices({ selected = 'auto', unavailable = [] }) {
+  return (
+    <ChoiceList
+      selected={selected}
+      options={ENGINE_OPTIONS.map((o) => {
+        const missing = unavailable.includes(o.id);
+        return { id: o.id, label: o.name, disabled: missing, hint: missing ? ENGINE_UNAVAILABLE : undefined };
+      })}
+    />
+  );
+}
+
+function EngineSheet({ selected = 'auto', unavailable = [] }) {
+  return <Sheet title="Engine" icon="build" close={false} maxHeight={PHONE_SHEET_MAX}><EngineChoices selected={selected} unavailable={unavailable} /></Sheet>;
 }
 
 const SELECT_RING = { calm: ring('var(--strong-muted)'), hover: ring('var(--fg)'), open: ring('var(--fg)'), disabled: ring('var(--strong-muted)') };
@@ -406,8 +434,10 @@ function BalancerStrategySelect({ engine = 'xray', value = BALANCER_DEFAULTS[eng
   return <SettingsSelect value={value} options={strategiesFor(engine)} state={state} />;
 }
 
-// The phone has no engine control, so both engines' rows stand in the CONNECTION group, the current one at
-// its right and ⌄; opened, the strategies as F18 items under the label line, the current one checked.
+// The phone's rows follow its Engine row in the CONNECTION group, as the desktop's follow Engine: under Auto
+// Xray's and Mihomo's, with an engine pinned its own alone (balancerEngines). Each carries the current
+// strategy as its second line and ⌄; opened, the strategies as F18 items under the label line, the current
+// one checked.
 function BalancerStrategyRow({ engine = 'xray', value = BALANCER_DEFAULTS[engine === 'mihomo' ? 'mihomo' : 'xray'], open = false }) {
   return (
     <SettingsGroupRow icon="vpn_lock" label={BALANCER_LABELS[engine === 'mihomo' ? 'mihomo' : 'xray']} value={value} trail={open ? 'expanded' : 'collapsed'}>
@@ -520,15 +550,35 @@ XP.specs.K14 = () => (
           </div>
         ), 16, 292)}
       </Specimen>
-      <Specimen caption="Balancer strategy · phone — строки Xray и Mihomo группы CONNECTION: свёрнуты / Mihomo раскрыта">
-        {stageFor(PHONE_COLUMN * 2 + 56, (
-          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><BalancerStrategyRow /><BalancerStrategyRow engine="mihomo" /></SettingsGroup></div>
-            <div style={{ width: PHONE_COLUMN }}><SettingsGroup><BalancerStrategyRow engine="mihomo" open /></SettingsGroup></div>
-          </div>
-        ))}
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Engine · phone — строка CONNECTION в Advanced: движок второй строкой и › / под курсором">
+        {stageFor(PHONE_COLUMN + 32, <SettingsGroup><EngineRow /><EngineRow selected="mihomo" state="hover" /></SettingsGroup>)}
+      </Specimen>
+      <Specimen caption="Engine · F6 телефона без × — строки выбора K16, текущий отмечен радио; Mihomo нет в сборке: 0.4 и «Not in this build»">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 260, overflow: 'hidden' }}>
+          <EngineSheet unavailable={['mihomo']} />
+        </Stage>
       </Specimen>
     </div>
+    <Specimen caption="Engine и стратегии · phone — за Engine его строки: Auto — Xray balancer и Mihomo balancer; Engine Mihomo — одна Mihomo balancer, раскрыта">
+      {stageFor(PHONE_COLUMN * 2 + 56, (
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+          <div style={{ width: PHONE_COLUMN }}>
+            <SettingsGroup>
+              <EngineRow />
+              {balancerEngines('auto').map((id) => <BalancerStrategyRow key={id} engine={id} />)}
+            </SettingsGroup>
+          </div>
+          <div style={{ width: PHONE_COLUMN }}>
+            <SettingsGroup>
+              <EngineRow selected="mihomo" />
+              {balancerEngines('mihomo').map((id) => <BalancerStrategyRow key={id} engine={id} open />)}
+            </SettingsGroup>
+          </div>
+        </div>
+      ))}
+    </Specimen>
     <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer, Language, App theme, Interface scale">
       {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced />, '8px 16px')}
     </Specimen>
@@ -568,11 +618,12 @@ XP.specs.K14 = () => (
           ],
         },
         {
-          t: 'Стратегия балансировщика',
+          t: 'Движок и стратегия балансировщика',
           items: [
+            'Engine на телефоне (B-0411) — только Advanced, строка группы CONNECTION под Disable UDP (K15), как Mode: иконка build, подпись Engine, текущий движок второй строкой (Auto, Xray-Core, Mihomo — body-s muted-fg) и › 12. Нажатие поднимает шторку F6 без × «Engine» (иконка build): три строки выбора K16 48 через 8 — радио и название движка; текущий отмечен радио, без заливки; без футера и описаний. Движок, которого нет в сборке, — строка 0.4 и в её конце «Not in this build» body-s muted-fg: наведения на телефоне нет, поэтому подсказка десктопа стоит в строке. Выбор сразу применяет движок и закрывает шторку; выбор текущего просто закрывает; свайп вниз, Back или скрим закрывают без изменения. В Standard строки нет, и движок — Auto: выход из Advanced возвращает Auto, на телефоне и на desktop. Названия движков — их собственные, как в About; «Auto» строки — черновик (у сегмента desktop — «AUTO»).',
             'Своя стратегия у каждого движка, для пулов, которые он ведёт: по всем провайдерам и внутри одного. Меню стратегии у строк Auto (K10–K12) нет; их подпись называет стратегию движка, на котором идёт пул: «Least ping across all providers».',
             'Строки General на десктопе — 40 без зазора (K13); select 32, сегменты 28, темы 32. Desktop advanced: под Engine две строки, «Xray balancer» и «Mihomo balancer» (vpn_lock), у каждой селект 32 (высота контрола десктопа) в колонке 360; подпись называет движок. При Engine Auto стоят обе, друг под другом, на месте прежней одной; при выбранном движке — только его строка. Simple своих строк не показывает, как и Engine: действуют выбранные в advanced.',
-            'Телефон: движка нет, поэтому обе строки стоят в группе CONNECTION, только в Advanced (B-0368), Xray, затем Mihomo — под TLS fingerprint, а за ними Background downloads on Wi-Fi only и Download updates (K15); значение справа и ⌄, раскрывается на месте пунктами F18. В Standard строк нет, а стратегии, выбранные в Advanced, остаются в силе.',
+            'Телефон: строки стратегий идут сразу за строкой Engine группы CONNECTION, только в Advanced (B-0368), и следуют ему, как на desktop: при Auto две, Xray balancer, затем Mihomo balancer, при выбранном движке — только его строка; за ними TLS fingerprint (K15). Значение второй строкой и ⌄, раскрывается на месте пунктами F18. В Standard строк нет, а стратегии, выбранные в Advanced, остаются в силе.',
             'Xray: Default, Least ping, Random, Round robin, по умолчанию «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash), по умолчанию «URL test» — стратегия самого движка. Текущая отмечена check accent-green.',
           ],
         },
@@ -605,6 +656,9 @@ Object.assign(window, {
   EngineSegmented,
   MODES,
   ENGINE_OPTIONS,
+  EngineRow,
+  EngineChoices,
+  EngineSheet,
   SettingsSelect,
   LANGUAGES,
   OpensValue,
@@ -628,6 +682,7 @@ Object.assign(window, {
   InterfaceGroup,
   GeneralRows,
   BALANCER_STRATEGIES,
+  balancerEngines,
   BalancerStrategySelect,
   BalancerStrategyRow,
 });
