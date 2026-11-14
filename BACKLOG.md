@@ -6,15 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-## Next
-
-- [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
-  - B-0065 private
-  - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
-  - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
-  - B-0197 private
-  - B-0343 private
-  - B-0346 private
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
   - [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
   - [B-0396](backlog/B-0396-add-subscription-done-turns-red.md) `app-ui` Done on the add-subscription stepper's last step turns a brand-red fill
@@ -38,6 +29,16 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
   - [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
   - [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
+
+## Next
+
+- [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
+  - B-0065 private
+  - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
+  - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
+  - B-0197 private
+  - B-0343 private
+  - B-0346 private
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
   - [B-0014](backlog/B-0014-release-workflow-proprietary-layout.md) `release` The release workflow still builds the proprietary app's layout
