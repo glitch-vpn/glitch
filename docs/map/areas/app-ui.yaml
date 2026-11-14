@@ -253,6 +253,7 @@ areas:
       - test/golden/goldens/settings_simple_*
       - test/golden/goldens/settings_advanced_*
       - test/golden/goldens/settings_connection_*
+      - test/golden/goldens/settings_engine_*
       - test/golden/goldens/settings_language_*
       - test/golden/goldens/settings_mode_*
       - test/golden/goldens/settings_routing_screen_*
