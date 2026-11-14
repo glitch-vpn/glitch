@@ -16,3 +16,8 @@ to» names it with `t.serverSelection.myOwnServers` («Мои серверы»).
 
 One name everywhere: find where the home takes the group's name (stored or translated) and make «Applies to», the
 groups list's second line and «What applies» take it the same way.
+
+## Done
+
+The rebased c66808fb: routing names a server group through `providerDisplayName`, as the home does — the stored
+name unless it is the seeded default, which reads translated.

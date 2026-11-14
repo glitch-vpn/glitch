@@ -17,3 +17,8 @@ hand-over predates M9 (`LogsController.share`).
 ## What should happen
 
 With nothing to share, Copy and Share are disabled (or Share is not offered), and nothing throws.
+
+## Done
+
+The rebased 98bdd493: Copy and Share are disabled while the preview is empty; the sharer takes an empty text
+without calling SharePlus.

@@ -14,3 +14,7 @@ The desktop's Engine control (AUTO / XRAY-CORE / MIHOMO, `EngineControl` → `Gl
 ## What should happen
 
 The chosen segment is marked selected in semantics, in every `GlitchSegmented`.
+
+## Done
+
+The rebased 3f241d3a: every segmented control marks its chosen segment `selected` in semantics.
