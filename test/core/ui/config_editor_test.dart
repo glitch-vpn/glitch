@@ -363,7 +363,6 @@ void main() {
 
       expect(shown(tester), '{\n  "outbounds": [ … ]\n}');
       expect(closed, findsOneWidget);
-      // The numbers skip the hidden lines: 1, 2, then the closing brace is 8.
       expect(gutterWith('1\n2\n8'), findsOneWidget);
       expect(controller.text, xray);
     });

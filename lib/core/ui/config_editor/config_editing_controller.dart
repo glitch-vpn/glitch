@@ -128,7 +128,6 @@ class ConfigEditingController extends TextEditingController {
   }
 }
 
-/// The `--syntax-*` colour a [kind] reads in.
 Color configSyntaxColor(GlitchColors colors, ConfigSyntaxKind kind) =>
     switch (kind) {
       ConfigSyntaxKind.section => colors.syntaxSection,

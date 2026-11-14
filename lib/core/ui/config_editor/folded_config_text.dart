@@ -10,8 +10,7 @@ import 'config_syntax.dart';
 
 /// A config value with some of its blocks folded, drawn as text: the lines
 /// that stay, a folded line ending in a muted `…` and, in JSON, the closing
-/// bracket of its block (F2, *Config editor*). The value itself is never
-/// touched; this is a projection of it.
+/// bracket of its block (F2, *Config editor*).
 class FoldedConfigText {
   FoldedConfigText({
     required String text,

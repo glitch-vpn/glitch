@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/glitch_tokens.dart';
+import '../../theme/glitch_metrics.dart';
+import '../glitch_tap_target.dart';
 import '../glyph_slot.dart';
 import 'config_editing_controller.dart';
 import 'config_folds.dart';
@@ -64,8 +66,7 @@ String gutterText(List<int> counts, {List<int>? numbers}) {
 /// hide lines, so a folded value is drawn by a view of its own, a projection of
 /// the controller's text: the field is only ever shown with every line, and it
 /// takes the place of the view the moment it is focused, which unfolds the
-/// value. The text is never edited through a fold, and the fold view is a
-/// reading of it that holds no copy.
+/// value.
 class ConfigEditorBody extends StatefulWidget {
   const ConfigEditorBody({
     required this.controller,
@@ -95,8 +96,6 @@ class ConfigEditorBody extends StatefulWidget {
 }
 
 class _ConfigEditorBodyState extends State<ConfigEditorBody> {
-  static const _chevronSize = 12.0;
-
   final _scroll = ScrollController();
 
   /// The lines drawn folded, by index; empty while the value is edited.
@@ -201,10 +200,7 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
             // The widest number is the last.
             final digits = '$lineCount'.length;
             final numberWidth = _numberWidth(digits, numberStyle, textScaler);
-            final chevronWidth =
-                foldable
-                    ? metrics.spacing2xs + _chevronSize * metrics.scale
-                    : 0.0;
+            final chevronWidth = foldable ? _Gutter.chevronWidth(metrics) : 0.0;
             final gap = metrics.spacingSm;
             final textWidth =
                 constraints.maxWidth -
@@ -243,7 +239,6 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
                 folded?.visibleLines ??
                 List.generate(counts.length, (index) => index);
 
-            // The row each foldable line stands on in the gutter.
             final chevrons = <_Chevron>[];
             if (foldable) {
               var row = 0;
@@ -261,17 +256,24 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
               }
             }
 
-            Widget body =
+            final body =
                 folded == null
                     ? widget.editor
-                    : _foldedView(folded, counts, textScaler);
+                    : _FoldedView(
+                      folded: folded,
+                      counts: counts,
+                      textStyle: widget.textStyle,
+                      textScaler: textScaler,
+                      lineHeight: lineHeight,
+                      onStartEditing: widget.editable ? _startEditing : null,
+                    );
 
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _Gutter(
                   numberWidth: numberWidth,
-                  chevronWidth: chevronWidth,
+                  foldable: foldable,
                   numbers: gutterText(
                     counts,
                     numbers: [for (final line in lines) line + 1],
@@ -314,38 +316,6 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
     );
   }
 
-  Widget _foldedView(
-    FoldedConfigText folded,
-    List<int> counts,
-    TextScaler textScaler,
-  ) {
-    final lineHeight = widget.textStyle.fontSize! * widget.textStyle.height!;
-    final view = Text.rich(
-      folded.span,
-      style: widget.textStyle,
-      textScaler: textScaler,
-    );
-    if (!widget.editable) return SelectionArea(child: view);
-    return MouseRegion(
-      cursor: SystemMouseCursors.text,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (details) {
-          var row = (details.localPosition.dy / lineHeight).floor();
-          for (var at = 0; at < counts.length; at++) {
-            row -= counts[at];
-            if (row < 0) {
-              _startEditing(folded.visibleLines[at]);
-              return;
-            }
-          }
-          _startEditing(folded.visibleLines.last);
-        },
-        child: view,
-      ),
-    );
-  }
-
   static double _numberWidth(int digits, TextStyle style, TextScaler scaler) {
     final painter = TextPainter(
       text: TextSpan(text: '0' * digits, style: style),
@@ -358,6 +328,55 @@ class _ConfigEditorBodyState extends State<ConfigEditorBody> {
   }
 }
 
+/// The folded value as text. With [onStartEditing], a tap names the line it
+/// hit; without, the text is only selectable.
+class _FoldedView extends StatelessWidget {
+  const _FoldedView({
+    required this.folded,
+    required this.counts,
+    required this.textStyle,
+    required this.textScaler,
+    required this.lineHeight,
+    required this.onStartEditing,
+  });
+
+  final FoldedConfigText folded;
+  final List<int> counts;
+  final TextStyle textStyle;
+  final TextScaler textScaler;
+  final double lineHeight;
+  final ValueChanged<int>? onStartEditing;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = Text.rich(
+      folded.span,
+      style: textStyle,
+      textScaler: textScaler,
+    );
+    final onStartEditing = this.onStartEditing;
+    if (onStartEditing == null) return SelectionArea(child: view);
+    return MouseRegion(
+      cursor: SystemMouseCursors.text,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (details) {
+          var row = (details.localPosition.dy / lineHeight).floor();
+          for (var at = 0; at < counts.length; at++) {
+            row -= counts[at];
+            if (row < 0) {
+              onStartEditing(folded.visibleLines[at]);
+              return;
+            }
+          }
+          onStartEditing(folded.visibleLines.last);
+        },
+        child: view,
+      ),
+    );
+  }
+}
+
 class _Chevron {
   const _Chevron({required this.line, required this.row, required this.closed});
 
@@ -366,13 +385,12 @@ class _Chevron {
   final bool closed;
 }
 
-/// The numbers column and, beside a value that folds, a slot for each fold's
-/// chevron, 4 from its number: `keyboard_arrow_down` open, `arrow_forward_ios`
-/// folded. A line that opens no block leaves its slot empty.
+/// The numbers column and, beside a value that folds, the chevron of each fold
+/// (F2, *Config editor*).
 class _Gutter extends StatelessWidget {
   const _Gutter({
     required this.numberWidth,
-    required this.chevronWidth,
+    required this.foldable,
     required this.numbers,
     required this.numberStyle,
     required this.textScaler,
@@ -382,7 +400,7 @@ class _Gutter extends StatelessWidget {
   });
 
   final double numberWidth;
-  final double chevronWidth;
+  final bool foldable;
   final String numbers;
   final TextStyle numberStyle;
   final TextScaler textScaler;
@@ -390,11 +408,17 @@ class _Gutter extends StatelessWidget {
   final List<_Chevron> chevrons;
   final ValueChanged<int> onToggle;
 
+  static const _chevronSize = 12.0;
+
+  /// The chevron's slot and its gap from the number.
+  static double chevronWidth(GlitchMetrics metrics) =>
+      metrics.spacing2xs + _chevronSize * metrics.scale;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final gap = metrics.spacing2xs;
+    final chevronWidth = foldable ? _Gutter.chevronWidth(metrics) : 0.0;
     return ExcludeSemantics(
       child: SizedBox(
         width: numberWidth + chevronWidth,
@@ -419,25 +443,21 @@ class _Gutter extends StatelessWidget {
             for (final chevron in chevrons)
               Positioned(
                 top: chevron.row * lineHeight,
-                left: 0,
+                left: numberWidth,
                 right: 0,
                 height: lineHeight,
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onToggle(chevron.line),
-                    child: Padding(
-                      padding: EdgeInsets.only(left: numberWidth + gap),
-                      child: Center(
-                        child: GlyphSlot(
-                          icon:
-                              chevron.closed
-                                  ? tokens.icons.expand
-                                  : tokens.icons.chevronDown,
-                          size: _ConfigEditorBodyState._chevronSize,
-                          color: tokens.colors.mutedFg,
-                        ),
+                child: GlitchTapTarget(
+                  onTap: () => onToggle(chevron.line),
+                  child: Padding(
+                    padding: EdgeInsets.only(left: metrics.spacing2xs),
+                    child: Center(
+                      child: GlyphSlot(
+                        icon:
+                            chevron.closed
+                                ? tokens.icons.expand
+                                : tokens.icons.chevronDown,
+                        size: _chevronSize,
+                        color: tokens.colors.mutedFg,
                       ),
                     ),
                   ),

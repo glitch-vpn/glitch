@@ -93,7 +93,6 @@ Widget _column(List<Widget> editors) => framed(
   ),
 );
 
-/// Folds the [index]th opener of the frame by its chevron.
 Future<void> _fold(WidgetTester tester, int index) async {
   await tester.tap(find.byIcon(GlitchIcons.keyboardArrowDown).at(index));
   await tester.pump();
