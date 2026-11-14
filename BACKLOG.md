@@ -7,6 +7,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+  - [B-0422](backlog/B-0422-empty-share-throws.md) `app-ui` Share with nothing to share throws
+  - [B-0423](backlog/B-0423-engine-segments-no-selected-semantics.md) `app-ui` The engine's segments do not say which one is chosen
+  - [B-0424](backlog/B-0424-own-servers-named-twice.md) `app-ui` The user's own servers are named one way on the home and another in «Applies to»
   - [B-0421](backlog/B-0421-ping-address-in-a-panel.md) `app-ui` `copy` `design` The ping address is named for pings and set in a sheet or drawer
   - [B-0420](backlog/B-0420-check-address-field-short.md) `app-ui` The empty Check address field ends 8 px short of the controls beside it
 

@@ -41,6 +41,9 @@ interface are on the pages first.
 - B-0419 A selected server row looks the same as a hovered one
 - B-0420 The empty Check address field ends 8 px short of the controls beside it
 - B-0421 The ping address is named for pings and set in a sheet or drawer
+- B-0422 Share with nothing to share throws
+- B-0423 The engine's segments do not say which one is chosen
+- B-0424 The user's own servers are named one way on the home and another in «Applies to»
 - B-0391 The probe address is the user's setting (K15; the core and the plugin take it)
 - B-0393 A reconnect asked from outside the home drops its failure
 - B-0385 The subscription summary's buttons are secondary where K11 draws ghost icon buttons
