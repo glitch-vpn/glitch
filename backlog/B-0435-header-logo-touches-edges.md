@@ -24,3 +24,6 @@ The person's report, 2026-11-14.
 
 ## Notes
 
+## Done
+
+dc1e0e89, 6d2b408a: the header's logo is drawn at K1's size, 20 from the left and centred in the bar, on the desktop and the phone; 277 goldens moved inside the logo's box only. Walked at 6d2b408a on the phone and Windows, measured.
