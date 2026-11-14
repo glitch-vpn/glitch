@@ -828,6 +828,14 @@ reached. Such a ticker stops when the pass is over, honours reduced motion by a 
 and takes every measure from `GlitchMetrics` (`BottomBarGeometry`); the painter is the one place
 a glyph is drawn by hand, and it takes its size from `GlitchMetrics.icon`.
 
+### 3.10 A panel's body follows live state through the id it was opened with
+
+A sheet or drawer opened from a row is handed the id of what it edits, not the value the row held:
+the value goes stale at the first write. The body is a `ConsumerWidget` that watches the provider and
+looks the entity up by id (`RoutingState.groupById`); a panel whose body is slivers does the same in
+its own sliver widget. Where it lives: `_LiveGroup` in `group_setting_panels.dart`, and
+`_SplitTunnelingSlivers` in `split_tunneling_panel.dart`.
+
 ## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`
