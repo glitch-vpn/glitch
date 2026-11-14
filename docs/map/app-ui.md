@@ -536,8 +536,10 @@ components and the containers, and this file does not repeat them.
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
   run that fails leaves the badges as they were.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
-  (`refreshProvider`; an own group has none). `EveryProviderActions` is the pair over every provider —
-  K5's toolbar beside the search, K10's head — reset runs `refreshEverySubscription` (the subscriptions
+  (`refreshProvider`; an own group has none), and a fetch that fails says «1 subscription couldn't be
+  updated». `EveryProviderActions` is the pair over every provider —
+  K5's toolbar beside the search, and the provider choice's header (`GlitchPanelContent.actions`, drawn by
+  `GlitchContainerHeader` between the title and the close button, in the sheet and the drawer alike) — reset runs `refreshEverySubscription` (the subscriptions
   together, one toast only when some could not be updated, with their count) and pulse
   `measureEveryProviderPings` (the providers one after another, so the core never gets two runs at once).
   Each shows the loader while its work runs, and a run already open is not started again

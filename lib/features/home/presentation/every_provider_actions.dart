@@ -11,9 +11,10 @@ import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
 import 'server_actions.dart';
 
-/// K5's and K10's pair of icon buttons over every provider: reset refreshes
-/// every subscription, pulse pings every server. The one that runs shows the
-/// loader in its place and blocks a second start.
+/// The pair of icon buttons over every provider, in K5's toolbar and in the
+/// provider choice's header: reset refreshes every subscription, pulse pings
+/// every server. The one that runs shows the loader in its place and blocks a
+/// second start.
 class EveryProviderActions extends ConsumerWidget {
   const EveryProviderActions({required this.spacing, super.key});
 

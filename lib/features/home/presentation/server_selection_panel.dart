@@ -84,6 +84,15 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
         title: provider?.name ?? title,
         bodyKey: provider?.id,
         focusesField: false,
+        actions:
+            provider == null
+                ? EveryProviderActions(
+                  spacing:
+                      panelContext.shellMode.isDesktop
+                          ? panelContext.tokens.metrics.spacingXs
+                          : panelContext.tokens.metrics.spacingMd,
+                )
+                : null,
         onRefresh:
             () => refreshEverySubscription(
               panelContext,
@@ -192,10 +201,6 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingSm,
       children: [
-        Align(
-          alignment: Alignment.centerRight,
-          child: EveryProviderActions(spacing: tokens.metrics.spacingMd),
-        ),
         GlitchSearchField(
           placeholder: translations.serverSelection.search.all,
           onChanged: (query) => setState(() => _query = query),

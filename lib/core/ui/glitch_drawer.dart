@@ -20,6 +20,7 @@ class GlitchDrawer extends StatefulWidget {
     this.onBack,
     this.footer,
     this.focusesField = true,
+    this.actions,
     super.key,
   }) : assert(
          (body == null) != (slivers == null),
@@ -37,6 +38,9 @@ class GlitchDrawer extends StatefulWidget {
   /// A body that builds lazily, such as a long list: the slivers scroll as the
   /// panel's one scroll, in place of [body].
   final List<Widget>? slivers;
+
+  /// See `GlitchPanelContent.actions`.
+  final Widget? actions;
 
   /// Content that replaced the first puts a back arrow before the title; the
   /// drawer has no Cancel button.
@@ -102,6 +106,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                         minHeight: GlitchDrawer.headerHeight,
                         showClose: true,
                         onBack: widget.onBack,
+                        actions: widget.actions,
                       ),
                     ),
                     Expanded(

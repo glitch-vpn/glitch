@@ -28,6 +28,7 @@ class GlitchContainerHeader extends StatelessWidget {
     this.icon,
     this.iconColor,
     this.onBack,
+    this.actions,
     super.key,
   });
 
@@ -44,6 +45,9 @@ class GlitchContainerHeader extends StatelessWidget {
 
   /// Present while the container shows content that replaced the first.
   final VoidCallback? onBack;
+
+  /// The content's own icon buttons, between the title and the close button.
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +86,10 @@ class GlitchContainerHeader extends StatelessWidget {
                 style: tokens.typography.title.copyWith(color: colors.fg),
               ),
             ),
+            if (actions case final actions?) ...[
+              SizedBox(width: tokens.metrics.spacingXs),
+              actions,
+            ],
             if (showClose) ...[
               SizedBox(width: tokens.metrics.spacingXs),
               GlitchButton.icon(

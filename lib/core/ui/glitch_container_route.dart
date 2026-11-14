@@ -30,6 +30,7 @@ class GlitchPanelContent {
     this.bodyKey,
     this.focusesField = true,
     this.onRefresh,
+    this.actions,
   }) : slivers = null;
 
   /// A panel whose body builds lazily, such as a long list: [slivers] scroll
@@ -44,6 +45,7 @@ class GlitchPanelContent {
     this.bodyKey,
     this.focusesField = true,
     this.onRefresh,
+    this.actions,
   }) : body = null;
 
   final String title;
@@ -68,6 +70,9 @@ class GlitchPanelContent {
   /// What a pull down from the top of a sheet's body does; the drawer is
   /// not pulled, and a panel with no such action leaves this null.
   final Future<void> Function()? onRefresh;
+
+  /// Icon buttons the content puts in the header, before the close button.
+  final Widget? actions;
 }
 
 typedef GlitchPanelBuilder = GlitchPanelContent Function(BuildContext context);
@@ -456,6 +461,7 @@ class _SheetPageState extends State<_SheetPage>
                       bodyKey: content.bodyKey,
                       focusesField: content.focusesField,
                       onRefresh: content.onRefresh,
+                      actions: content.actions,
                     ),
               ),
             ),
@@ -632,6 +638,7 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                             onBack: content.onBack,
                             footer: content.footer,
                             focusesField: content.focusesField,
+                            actions: content.actions,
                           ),
                     ),
                   ),

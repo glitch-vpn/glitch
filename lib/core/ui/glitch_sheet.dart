@@ -59,6 +59,7 @@ class GlitchSheet extends StatelessWidget {
     this.bodyKey,
     this.focusesField = true,
     this.onRefresh,
+    this.actions,
     super.key,
   }) : assert(
          (body == null) != (slivers == null),
@@ -101,6 +102,9 @@ class GlitchSheet extends StatelessWidget {
   /// See `GlitchPanelContent.onRefresh`.
   final Future<void> Function()? onRefresh;
 
+  /// See `GlitchPanelContent.actions`.
+  final Widget? actions;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -139,6 +143,7 @@ class GlitchSheet extends StatelessWidget {
             icon: icon,
             iconColor: iconColor,
             onBack: onBack,
+            actions: actions,
           ),
         ],
       ),
