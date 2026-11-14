@@ -198,7 +198,10 @@ void main() {
       await pump(
         tester,
         shell,
-        size: shell == ShellMode.mobile ? const Size(390, 1200) : null,
+        size:
+            shell == ShellMode.mobile
+                ? Size(ShellMode.mobile.frame.width, 1200)
+                : null,
       );
 
       final labels = tester.element(find.byType(SettingsScreen)).t.settings;

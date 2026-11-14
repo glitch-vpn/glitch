@@ -6,6 +6,8 @@ import 'package:flutter/widgets.dart' show Rect;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_settings_group.dart';
 import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
@@ -21,11 +23,6 @@ import '../../support/fixtures.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
-
-/// The page's side padding and the inset of a row's control inside its block
-/// (K13): both `spacing-lg` and `spacing-sm` at the design's scale of 1.
-const _pagePadding = 24.0;
-const _rowInset = 12.0;
 
 void main() {
   setUpAll(loadAppFonts);
@@ -53,11 +50,16 @@ void main() {
       const SettingsScreen(),
       mode: mode,
       overrides: overrides(advanced: mode == ShellMode.desktopAdvanced),
+      // The screen shows its loader until the preferences stream emits, and
+      // that stream rebuilds on a ticker: frames are pumped by hand instead.
       settle: false,
       tickersEnabled: true,
     );
     await pumpFrames(tester);
   }
+
+  GlitchMetrics metrics(WidgetTester tester) =>
+      tester.element(find.byType(SettingsScreen)).tokens.metrics;
 
   Rect firstGroup(WidgetTester tester) =>
       tester.getRect(find.byType(GlitchSettingsGroup).first);
@@ -77,7 +79,7 @@ void main() {
     );
     final group = firstGroup(tester);
 
-    expect(group.left, strip.left + _pagePadding);
+    expect(group.left, strip.left + metrics(tester).spacingLg);
     expect(group.width, DesktopSettings.column);
   });
 
@@ -111,6 +113,6 @@ void main() {
     final group = firstGroup(tester);
     final toggle = tester.getRect(find.byType(GlitchRowToggle).first);
 
-    expect(group.right - toggle.right, _rowInset);
+    expect(group.right - toggle.right, metrics(tester).spacingSm);
   });
 }
