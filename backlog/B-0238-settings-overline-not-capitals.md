@@ -15,3 +15,8 @@ Milestone: B-0401 (M9)
 
 The overline role is set in capitals (`T.overline` on the pages; B-0019's type scale), and every
 overline, Settings' included, draws through one place that applies it.
+
+## Done
+
+Already true on oss before M9: 07584315 draws every section caption through `GlitchSectionTitle`, which
+upper-cases it (`test/core/ui/glitch_section_test.dart`).

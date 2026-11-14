@@ -24,3 +24,8 @@ As K20 draws it in the advanced window: the block centred in the column the page
 
 Not checked whether the rail's width or the settings page's own column explains the offset; read K20's
 advanced frame for the column before changing anything.
+
+## Done
+
+0d545e59: every advanced settings tab took the 792 column, left-aligned; K20 and NP7 draw About in the
+default 640 column, centred, in both windows.

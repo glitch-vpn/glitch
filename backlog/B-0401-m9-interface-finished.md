@@ -27,6 +27,7 @@ interface are on the pages first.
 - B-0400 About names the core's own version beside the engines' (K20)
 - B-0402 A mihomo dial warning carries an app name past the redactor
 - B-0404 The advanced window's About block sits left of centre
+- B-0405 Four table heads upper-case their own text
 - B-0391 The probe address is the user's setting (K15; the core and the plugin take it)
 - B-0393 A reconnect asked from outside the home drops its failure
 - B-0385 The subscription summary's buttons are secondary where K11 draws ghost icon buttons
