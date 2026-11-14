@@ -18,3 +18,8 @@ The toast sits on the page as F8 draws it, in every theme.
 
 Check whether it is the toast's shadow (F8: `0 8px 20px overlay-inv`) drawn as a hard slab — the M8 golden read
 saw a hard-edged shadow under a toast too — or the harness's status bar area.
+
+## Done
+
+03a85c89 and 27c191d9: the app drew F8 right; `flutter_test` sets `debugDisableShadows`, so every golden drew
+shadows as hard slabs, grey on the light page. `pumpScreen` now turns blurred shadows on; 32 goldens redrawn.

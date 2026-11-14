@@ -45,6 +45,9 @@ widget never reads the clock; the caller passes the moment, so an image does not
 - **A golden cannot see some properties** — a body paying the status inset twice, a label that fits
   only because its type shrank, an icon's ink. A test for one of those says so in its opening comment
   (`docs/code-style.md` §5.5).
+- **`flutter_test` draws every shadow as a hard slab** (`debugDisableShadows`): `pumpScreen` turns blurred
+  shadows back on for the tree it pumps, so a golden pumped any other way shows a toast or a pill with a
+  grey block under it — pump through the harness.
 - Images are drawn on Windows here. Skia draws text differently on each platform, so an image drawn on
   one system fails on another; until a CI host draws them, draw and compare on Windows.
 

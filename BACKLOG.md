@@ -10,7 +10,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0429](backlog/B-0429-inspector-outbound-filter-tabs.md) `app-ui` `design` `copy` The Routing Inspector filters its records by outcome
   - [B-0430](backlog/B-0430-info-counters-replay-backlog.md) `app-ui` `vpn` The Info screen's time and traffic counters race through a backlog after a return
   - [B-0426](backlog/B-0426-rule-type-chosen-in-green.md) `design` `app-ui` The chosen rule type is marked in green, and its frame is no longer cut
-  - [B-0428](backlog/B-0428-light-toast-grey-bar.md) `app-ui` A grey bar shows behind the toast's top edge in the light themes — not confirmed
 
 ## Next
 
@@ -97,6 +96,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0428](backlog/B-0428-light-toast-grey-bar.md) `app-ui` A grey bar shows behind the toast's top edge in the light themes — not confirmed
 - [B-0425](backlog/B-0425-balancer-strategy-in-a-panel.md) `app-ui` `design` A balancer's strategy is chosen in a sheet or drawer
 - [B-0427](backlog/B-0427-rule-form-nested-panels-lose-draft.md) `app-ui` The phone's rule form loses its rule when Route to or the app picker opens
 - [B-0420](backlog/B-0420-check-address-field-short.md) `app-ui` The empty Check address field ends 8 px short of the controls beside it
