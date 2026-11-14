@@ -20,3 +20,8 @@ a tooltip on the desktop.
 ## How to see it
 
 `lib/core/ui/config_editor/`; a long JSON in the add-config field.
+
+## Done
+
+The rebased 2a1fce13: the chevron is a button labelled «Fold»/«Unfold» with the same tooltip; only the line
+numbers stay out of semantics.

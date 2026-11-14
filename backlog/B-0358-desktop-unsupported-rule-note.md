@@ -15,3 +15,9 @@ supported on Android»); on the desktop the row is dimmed with no word, so the u
 ## What should happen
 
 The row says which engine ignores it, in the copy's words, on every shell (K16's rule for engine limits).
+
+## Done
+
+The rebased 6b0b16f9: `ruleSupportProvider` reports the engine each rule was judged on, and a rule the
+engine does not carry says `Not supported by <engine>` on every shell; Android's own note stays for its
+case. A route rule whose target the engine cannot carry now says so too, Android included.
