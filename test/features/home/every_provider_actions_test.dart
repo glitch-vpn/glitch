@@ -31,12 +31,14 @@ class _RecordingHome extends HomeController {
   static var refreshedEvery = 0;
   static var pingedEvery = 0;
   static var failedToUpdate = 0;
+  static var fetchFails = false;
 
   static void reset() {
     refreshedProviders.clear();
     refreshedEvery = 0;
     pingedEvery = 0;
     failedToUpdate = 0;
+    fetchFails = false;
   }
 
   final Set<int> refreshing;
@@ -51,7 +53,7 @@ class _RecordingHome extends HomeController {
     int providerId,
   ) async {
     refreshedProviders.add(providerId);
-    return const Ok(RefreshRefusals());
+    return Ok(RefreshRefusals(fetchFailed: fetchFails));
   }
 
   @override
@@ -110,6 +112,23 @@ void main() {
       await pumpFrames(tester);
 
       expect(_RecordingHome.refreshedProviders, [remoteId]);
+    });
+
+    testWidgets('a refresh whose fetch fails says one subscription could not '
+        'be updated', (tester) async {
+      await pumpTable(tester);
+      await tester.tap(findIconButton(_labels.accessibility.update));
+      await pumpFrames(tester);
+      expect(find.byType(GlitchToast), findsNothing);
+
+      _RecordingHome.fetchFails = true;
+      await tester.tap(findIconButton(_labels.accessibility.update));
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.serverSelection.updateAllFailed(n: 1)),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the group button turns while its refresh runs', (
@@ -217,7 +236,7 @@ void main() {
       await openPicker(tester);
 
       await tester.fling(
-        findIconButton(_labels.serverSelection.updateAll),
+        find.text('Remote'),
         const Offset(0, 300),
         1000,
       );

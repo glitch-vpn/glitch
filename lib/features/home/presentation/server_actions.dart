@@ -135,6 +135,12 @@ Future<void> refreshProvider(
   final result = await controller.refreshSubscription(providerId);
 
   report(result);
+  if (result case Ok(:final value) when value.fetchFailed) {
+    toasts?.show(
+      type: GlitchToastType.error,
+      message: translations.serverSelection.updateAllFailed(n: 1),
+    );
+  }
   if (result case Ok(:final value) when value.isNotEmpty) {
     toasts?.show(
       type: GlitchToastType.warning,
