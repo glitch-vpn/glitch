@@ -15,6 +15,7 @@ import '../net/check_addresses.dart';
 import '../vpn/engine_support.dart';
 import 'repository_failure.dart';
 import 'server_selection.dart';
+import 'servers_table_column_widths.dart';
 import 'store_failure.dart';
 
 class AppPreferences {
@@ -104,6 +105,32 @@ class SettingsRepository {
   /// erroring.
   Future<AppPreferences> read() =>
       guardedRead(() async => _preferences(await _row().getSingle()));
+
+  /// The widths the user set on the servers table's columns, again whenever
+  /// they change.
+  Stream<ServersTableColumnWidths> watchServersTableColumnWidths() =>
+      _row()
+          .watchSingle()
+          .map(
+            (row) =>
+                ServersTableColumnWidths.decode(row.serversTableColumnWidths),
+          )
+          .distinct()
+          .reportingReadFailures();
+
+  Future<ServersTableColumnWidths> readServersTableColumnWidths() =>
+      guardedRead(
+        () async => ServersTableColumnWidths.decode(
+          (await _row().getSingle()).serversTableColumnWidths,
+        ),
+      );
+
+  /// An empty set returns every column to its default.
+  Future<Result<void, RepositoryFailure>> setServersTableColumnWidths(
+    ServersTableColumnWidths widths,
+  ) => _write(
+    AppSettingsCompanion(serversTableColumnWidths: Value(widths.encode())),
+  );
 
   Future<ServerSelection?> readSelection() =>
       guardedRead(() async => _selection(await _row().getSingle()));

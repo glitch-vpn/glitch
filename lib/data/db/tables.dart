@@ -257,6 +257,10 @@ class AppSettings extends Table {
   BoolColumn get desktopAdvanced =>
       boolean().withDefault(const Constant(false))();
 
+  /// A JSON object of the widths the user set on the advanced servers table's
+  /// columns (`servers_table_column_widths.dart`); null keeps every default.
+  TextColumn get serversTableColumnWidths => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 

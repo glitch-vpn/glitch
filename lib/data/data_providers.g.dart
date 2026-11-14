@@ -1627,6 +1627,53 @@ final class PreferencesProvider
 
 String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
 
+/// The widths the user set on the advanced servers table's columns.
+
+@ProviderFor(serversTableColumnWidths)
+final serversTableColumnWidthsProvider = ServersTableColumnWidthsProvider._();
+
+/// The widths the user set on the advanced servers table's columns.
+
+final class ServersTableColumnWidthsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ServersTableColumnWidths>,
+          ServersTableColumnWidths,
+          Stream<ServersTableColumnWidths>
+        >
+    with
+        $FutureModifier<ServersTableColumnWidths>,
+        $StreamProvider<ServersTableColumnWidths> {
+  /// The widths the user set on the advanced servers table's columns.
+  ServersTableColumnWidthsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'serversTableColumnWidthsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$serversTableColumnWidthsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<ServersTableColumnWidths> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<ServersTableColumnWidths> create(Ref ref) {
+    return serversTableColumnWidths(ref);
+  }
+}
+
+String _$serversTableColumnWidthsHash() =>
+    r'6fdeaf8def8078d7d2c0e2b5ea0e49bf8a42f260';
+
 @ProviderFor(availableEngines)
 final availableEnginesProvider = AvailableEnginesProvider._();
 

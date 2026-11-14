@@ -573,6 +573,10 @@ refresh added afterwards is not in the tunnel.
 - Schema 33 adds `app_settings.probe_address`, the one address the core's probes and every ping request
   (`lib/data/net/check_addresses.dart`, `decodeProbeAddress`). Null is `defaultProbeAddress`, the first of the
   diagnostics' defaults; it shares `isValidCheckAddress` with the list and is kept apart from it.
+- Schema 35 adds `app_settings.servers_table_column_widths`, a JSON object of the widths the user gave the advanced
+  servers table's Ping, Protocol and Updated columns, in design pixels before the interface scale
+  (`ServersTableColumnWidths`, `SettingsRepository.watchServersTableColumnWidths`). Null and a column with no entry are
+  the default; an entry that is no column or no positive number is dropped on read. The server column has none.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement

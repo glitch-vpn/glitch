@@ -28,6 +28,7 @@ import 'repositories/config_repository.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/settings_repository.dart';
+import 'repositories/servers_table_column_widths.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
 import 'vpn/installed_apps_source.dart';
@@ -315,6 +316,11 @@ Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) => ref
 @Riverpod(keepAlive: true)
 Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();
+
+/// The widths the user set on the advanced servers table's columns.
+@Riverpod(keepAlive: true)
+Stream<ServersTableColumnWidths> serversTableColumnWidths(Ref ref) =>
+    ref.watch(settingsRepositoryProvider).watchServersTableColumnWidths();
 
 @Riverpod(keepAlive: true)
 Future<Set<VpnEngine>> availableEngines(Ref ref) =>

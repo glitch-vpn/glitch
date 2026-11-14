@@ -51,6 +51,7 @@ import 'schema/schema_v30.dart';
 import 'schema/schema_v31.dart';
 import 'schema/schema_v32.dart';
 import 'schema/schema_v33.dart';
+import 'schema/schema_v34.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1655,7 +1656,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
@@ -1681,7 +1682,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.updateRoute, UpdateRouteChoice.proxy);
@@ -1714,7 +1715,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       await expectLater(
         db.customStatement(
@@ -1730,7 +1731,7 @@ void main() {
       () async {
         final schema = await proxiedAtV29();
         final migrated = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(migrated, 34);
+        await verifier.migrateAndValidate(migrated, 35);
         await migrated.customStatement(
           'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
           [UpdateRouteChoice.server.name],
@@ -1739,7 +1740,7 @@ void main() {
 
         final reopened = AppDatabase(schema.newConnection());
         addTearDown(reopened.close);
-        await verifier.migrateAndValidate(reopened, 34);
+        await verifier.migrateAndValidate(reopened, 35);
 
         final settings =
             await reopened.select(reopened.appSettings).getSingle();
@@ -1812,7 +1813,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1857,7 +1858,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       expect(await rulesOf(db, 2), [
         ('first.example', false),
@@ -1888,7 +1889,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       expect(await rulesOf(db, 2), isEmpty);
     });
@@ -1897,7 +1898,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1919,7 +1920,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 34);
+        await verifier.migrateAndValidate(db, 35);
 
         final group =
             await (db.select(db.ruleGroups)
@@ -2054,7 +2055,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 34);
+        await verifier.migrateAndValidate(db, 35);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.checkAddresses, isNull);
@@ -2077,7 +2078,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 34);
+        await verifier.migrateAndValidate(db, 35);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.probeAddress, isNull);
@@ -2110,7 +2111,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 34);
+      await verifier.migrateAndValidate(db, 35);
       return db;
     }
 
@@ -2195,5 +2196,47 @@ void main() {
         );
       },
     );
+  });
+
+  group('v35 keeps the widths the user gave the servers table', () {
+    test('leaves every column at its default, and keeps the rest', () async {
+      final schema = await verifier.schemaAt(34);
+      final old = DatabaseAtV34(schema.newConnection());
+      await old.customStatement(
+        'INSERT INTO app_settings (id, tls_fingerprint) VALUES (0, ?)',
+        ['chrome'],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 35);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.serversTableColumnWidths, isNull);
+      expect(settings.tlsFingerprint, 'chrome');
+    });
+
+    test('finishes after a run killed once the column was added', () async {
+      final schema = await verifier.schemaAt(34);
+      final old = DatabaseAtV34(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE app_settings ADD COLUMN servers_table_column_widths '
+        'TEXT NULL',
+      );
+      await old.customStatement(
+        'INSERT INTO app_settings (id, servers_table_column_widths) '
+        'VALUES (0, ?)',
+        ['{"ping":60.0}'],
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 35);
+
+      final settings = await db.select(db.appSettings).getSingle();
+      expect(settings.serversTableColumnWidths, '{"ping":60.0}');
+    });
   });
 }

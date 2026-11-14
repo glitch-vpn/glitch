@@ -1878,6 +1878,17 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _serversTableColumnWidthsMeta =
+      const VerificationMeta('serversTableColumnWidths');
+  @override
+  late final GeneratedColumn<String> serversTableColumnWidths =
+      GeneratedColumn<String>(
+        'servers_table_column_widths',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1910,6 +1921,7 @@ class $AppSettingsTable extends AppSettings
     probeAddress,
     backgroundWifiOnly,
     desktopAdvanced,
+    serversTableColumnWidths,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2118,6 +2130,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('servers_table_column_widths')) {
+      context.handle(
+        _serversTableColumnWidthsMeta,
+        serversTableColumnWidths.isAcceptableOrUnknown(
+          data['servers_table_column_widths']!,
+          _serversTableColumnWidthsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2269,6 +2290,10 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}desktop_advanced'],
           )!,
+      serversTableColumnWidths: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}servers_table_column_widths'],
+      ),
     );
   }
 
@@ -2376,6 +2401,10 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// Advanced rather than Standard, on every platform (`routingDepthOf`); the
   /// desktop also draws its Advanced shell by it, and the phone one shell.
   final bool desktopAdvanced;
+
+  /// A JSON object of the widths the user set on the advanced servers table's
+  /// columns (`servers_table_column_widths.dart`); null keeps every default.
+  final String? serversTableColumnWidths;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -2407,6 +2436,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.probeAddress,
     required this.backgroundWifiOnly,
     required this.desktopAdvanced,
+    this.serversTableColumnWidths,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2499,6 +2529,11 @@ class Settings extends DataClass implements Insertable<Settings> {
     }
     map['background_wifi_only'] = Variable<bool>(backgroundWifiOnly);
     map['desktop_advanced'] = Variable<bool>(desktopAdvanced);
+    if (!nullToAbsent || serversTableColumnWidths != null) {
+      map['servers_table_column_widths'] = Variable<String>(
+        serversTableColumnWidths,
+      );
+    }
     return map;
   }
 
@@ -2573,6 +2608,10 @@ class Settings extends DataClass implements Insertable<Settings> {
               : Value(probeAddress),
       backgroundWifiOnly: Value(backgroundWifiOnly),
       desktopAdvanced: Value(desktopAdvanced),
+      serversTableColumnWidths:
+          serversTableColumnWidths == null && nullToAbsent
+              ? const Value.absent()
+              : Value(serversTableColumnWidths),
     );
   }
 
@@ -2638,6 +2677,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       probeAddress: serializer.fromJson<String?>(json['probeAddress']),
       backgroundWifiOnly: serializer.fromJson<bool>(json['backgroundWifiOnly']),
       desktopAdvanced: serializer.fromJson<bool>(json['desktopAdvanced']),
+      serversTableColumnWidths: serializer.fromJson<String?>(
+        json['serversTableColumnWidths'],
+      ),
     );
   }
   @override
@@ -2692,6 +2734,9 @@ class Settings extends DataClass implements Insertable<Settings> {
       'probeAddress': serializer.toJson<String?>(probeAddress),
       'backgroundWifiOnly': serializer.toJson<bool>(backgroundWifiOnly),
       'desktopAdvanced': serializer.toJson<bool>(desktopAdvanced),
+      'serversTableColumnWidths': serializer.toJson<String?>(
+        serversTableColumnWidths,
+      ),
     };
   }
 
@@ -2726,6 +2771,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<String?> probeAddress = const Value.absent(),
     bool? backgroundWifiOnly,
     bool? desktopAdvanced,
+    Value<String?> serversTableColumnWidths = const Value.absent(),
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -2781,6 +2827,10 @@ class Settings extends DataClass implements Insertable<Settings> {
     probeAddress: probeAddress.present ? probeAddress.value : this.probeAddress,
     backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
     desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
+    serversTableColumnWidths:
+        serversTableColumnWidths.present
+            ? serversTableColumnWidths.value
+            : this.serversTableColumnWidths,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -2872,6 +2922,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.desktopAdvanced.present
               ? data.desktopAdvanced.value
               : this.desktopAdvanced,
+      serversTableColumnWidths:
+          data.serversTableColumnWidths.present
+              ? data.serversTableColumnWidths.value
+              : this.serversTableColumnWidths,
     );
   }
 
@@ -2907,7 +2961,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('checkAddresses: $checkAddresses, ')
           ..write('probeAddress: $probeAddress, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
-          ..write('desktopAdvanced: $desktopAdvanced')
+          ..write('desktopAdvanced: $desktopAdvanced, ')
+          ..write('serversTableColumnWidths: $serversTableColumnWidths')
           ..write(')'))
         .toString();
   }
@@ -2944,6 +2999,7 @@ class Settings extends DataClass implements Insertable<Settings> {
     probeAddress,
     backgroundWifiOnly,
     desktopAdvanced,
+    serversTableColumnWidths,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2978,7 +3034,8 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.checkAddresses == this.checkAddresses &&
           other.probeAddress == this.probeAddress &&
           other.backgroundWifiOnly == this.backgroundWifiOnly &&
-          other.desktopAdvanced == this.desktopAdvanced);
+          other.desktopAdvanced == this.desktopAdvanced &&
+          other.serversTableColumnWidths == this.serversTableColumnWidths);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -3012,6 +3069,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<String?> probeAddress;
   final Value<bool> backgroundWifiOnly;
   final Value<bool> desktopAdvanced;
+  final Value<String?> serversTableColumnWidths;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -3043,6 +3101,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.probeAddress = const Value.absent(),
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
+    this.serversTableColumnWidths = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -3075,6 +3134,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.probeAddress = const Value.absent(),
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
+    this.serversTableColumnWidths = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -3107,6 +3167,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<String>? probeAddress,
     Expression<bool>? backgroundWifiOnly,
     Expression<bool>? desktopAdvanced,
+    Expression<String>? serversTableColumnWidths,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3148,6 +3209,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (backgroundWifiOnly != null)
         'background_wifi_only': backgroundWifiOnly,
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
+      if (serversTableColumnWidths != null)
+        'servers_table_column_widths': serversTableColumnWidths,
     });
   }
 
@@ -3182,6 +3245,7 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<String?>? probeAddress,
     Value<bool>? backgroundWifiOnly,
     Value<bool>? desktopAdvanced,
+    Value<String?>? serversTableColumnWidths,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -3218,6 +3282,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       probeAddress: probeAddress ?? this.probeAddress,
       backgroundWifiOnly: backgroundWifiOnly ?? this.backgroundWifiOnly,
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
+      serversTableColumnWidths:
+          serversTableColumnWidths ?? this.serversTableColumnWidths,
     );
   }
 
@@ -3336,6 +3402,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (desktopAdvanced.present) {
       map['desktop_advanced'] = Variable<bool>(desktopAdvanced.value);
     }
+    if (serversTableColumnWidths.present) {
+      map['servers_table_column_widths'] = Variable<String>(
+        serversTableColumnWidths.value,
+      );
+    }
     return map;
   }
 
@@ -3371,7 +3442,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('checkAddresses: $checkAddresses, ')
           ..write('probeAddress: $probeAddress, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
-          ..write('desktopAdvanced: $desktopAdvanced')
+          ..write('desktopAdvanced: $desktopAdvanced, ')
+          ..write('serversTableColumnWidths: $serversTableColumnWidths')
           ..write(')'))
         .toString();
   }
@@ -10413,6 +10485,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<String?> probeAddress,
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
+      Value<String?> serversTableColumnWidths,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10446,6 +10519,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<String?> probeAddress,
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
+      Value<String?> serversTableColumnWidths,
     });
 
 final class $$AppSettingsTableReferences
@@ -10685,6 +10759,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get desktopAdvanced => $composableBuilder(
     column: $table.desktopAdvanced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serversTableColumnWidths => $composableBuilder(
+    column: $table.serversTableColumnWidths,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10938,6 +11017,11 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get serversTableColumnWidths => $composableBuilder(
+    column: $table.serversTableColumnWidths,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11180,6 +11264,11 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get serversTableColumnWidths => $composableBuilder(
+    column: $table.serversTableColumnWidths,
+    builder: (column) => column,
+  );
+
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -11361,6 +11450,7 @@ class $$AppSettingsTableTableManager
                 Value<String?> probeAddress = const Value.absent(),
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
+                Value<String?> serversTableColumnWidths = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -11392,6 +11482,7 @@ class $$AppSettingsTableTableManager
                 probeAddress: probeAddress,
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
+                serversTableColumnWidths: serversTableColumnWidths,
               ),
           createCompanionCallback:
               ({
@@ -11425,6 +11516,7 @@ class $$AppSettingsTableTableManager
                 Value<String?> probeAddress = const Value.absent(),
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
+                Value<String?> serversTableColumnWidths = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -11456,6 +11548,7 @@ class $$AppSettingsTableTableManager
                 probeAddress: probeAddress,
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
+                serversTableColumnWidths: serversTableColumnWidths,
               ),
           withReferenceMapper:
               (p0) =>

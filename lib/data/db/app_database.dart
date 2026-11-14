@@ -59,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 34;
+  static const latestSchemaVersion = 35;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -484,6 +484,15 @@ class AppDatabase extends _$AppDatabase {
           );
           await _addColumnOnce(m, ruleGroups, ruleGroups.scopedToServerGroups);
           await m.createTable(Schema34(database: this).ruleGroupScopes);
+        });
+      }
+      if (from < 35) {
+        await _step('upgrade-to-35', () async {
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.serversTableColumnWidths,
+          );
         });
       }
       if (from < 31) {
