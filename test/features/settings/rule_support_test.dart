@@ -94,7 +94,7 @@ void main() {
     await container.read(preferencesProvider.future);
     await container.read(availableEnginesProvider.future);
     await Future<void>.delayed(Duration.zero);
-    return container.read(ruleSupportProvider);
+    return container.read(ruleSupportProvider).states;
   }
 
   test('a server only mihomo carries is carried when the connect would move '

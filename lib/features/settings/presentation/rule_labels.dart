@@ -2,9 +2,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+
 import '../../../core/ui/glitch_segmented.dart' show GlitchOutboundTone;
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
+
+/// An engine as the About tab and the engine notes write it.
+String engineName(VpnEngine engine) => switch (engine) {
+  VpnEngine.xray => 'Xray-Core',
+  VpnEngine.mihomo => 'Mihomo',
+};
 
 /// The design labels the address matcher `ip/cidr` and shows every kind and
 /// outcome as words, so the enum name never reaches the screen directly.

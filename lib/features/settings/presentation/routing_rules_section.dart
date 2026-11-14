@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/layout/shell_mode.dart';
@@ -148,7 +149,8 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     final labels = context.t.settings.routing;
     final desktop = context.shellMode.isDesktop;
     final mode = ref.watch(ruleViewModeControllerProvider(_group.id));
-    final support = ref.watch(ruleSupportProvider);
+    final report = ref.watch(ruleSupportProvider);
+    final support = report.states;
     final appLabels =
         ref.watch(installedAppLabelsProvider).value ?? const <String, String>{};
 
@@ -244,6 +246,7 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
           rules: shown,
           group: _group,
           support: support,
+          engines: report.engines,
           appLabels: appLabels,
           selected: _selected,
           showCheckboxes: desktop || _selecting,
@@ -473,6 +476,7 @@ class _RuleRows extends ConsumerWidget {
     required this.rules,
     required this.group,
     required this.support,
+    required this.engines,
     required this.appLabels,
     required this.selected,
     required this.showCheckboxes,
@@ -485,6 +489,7 @@ class _RuleRows extends ConsumerWidget {
   final List<RoutingRuleView> rules;
   final RoutingGroupView group;
   final Map<int, RuleSupportState> support;
+  final Map<int, VpnEngine> engines;
   final Map<String, String> appLabels;
   final Set<int> selected;
   final bool showCheckboxes;
@@ -524,6 +529,7 @@ class _RuleRows extends ConsumerWidget {
                       ? (appLabels[view.rule.value] ?? view.rule.value)
                       : view.rule.value,
               support: support[view.rule.id] ?? RuleSupportState.supported,
+              engine: engines[view.rule.id],
               checked: selected.contains(view.rule.id),
               showCheckbox: showCheckboxes,
               onToggle: () => onToggle(view.rule.id),
@@ -562,6 +568,7 @@ class RuleRow extends ConsumerWidget {
     required this.view,
     required this.displayValue,
     required this.support,
+    required this.engine,
     required this.checked,
     required this.showCheckbox,
     required this.onToggle,
@@ -577,6 +584,9 @@ class RuleRow extends ConsumerWidget {
   final RoutingRuleView view;
   final String displayValue;
   final RuleSupportState support;
+
+  /// The engine that judged the rule; names who ignores it.
+  final VpnEngine? engine;
   final bool checked;
   final bool showCheckbox;
   final VoidCallback onToggle;
@@ -615,6 +625,11 @@ class RuleRow extends ConsumerWidget {
           when rule.outcome != RuleOutcome.route &&
               defaultRoutingPlatform() == RoutingPlatform.android =>
         t.settings.routing.entryLeftOut.android,
+      (_, RuleSupportState.notCarried) when engine != null => t
+          .settings
+          .routing
+          .entryLeftOut
+          .engine(engine: engineName(engine!)),
       _ => null,
     };
 

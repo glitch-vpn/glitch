@@ -24,11 +24,11 @@ final ruleSupportProvider = RuleSupportProvider._();
 final class RuleSupportProvider
     extends
         $FunctionalProvider<
-          Map<int, RuleSupportState>,
-          Map<int, RuleSupportState>,
-          Map<int, RuleSupportState>
+          RuleSupportReport,
+          RuleSupportReport,
+          RuleSupportReport
         >
-    with $Provider<Map<int, RuleSupportState>> {
+    with $Provider<RuleSupportReport> {
   /// Whether each rule would take effect on the engine the settings ask for, as
   /// the service that assembles a session answers it: the screen marks a row from
   /// this and never decides support itself. A rule of a group that is not in
@@ -49,22 +49,22 @@ final class RuleSupportProvider
 
   @$internal
   @override
-  $ProviderElement<Map<int, RuleSupportState>> $createElement(
+  $ProviderElement<RuleSupportReport> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  Map<int, RuleSupportState> create(Ref ref) {
+  RuleSupportReport create(Ref ref) {
     return ruleSupport(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Map<int, RuleSupportState> value) {
+  Override overrideWithValue(RuleSupportReport value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<Map<int, RuleSupportState>>(value),
+      providerOverride: $SyncValueProvider<RuleSupportReport>(value),
     );
   }
 }
 
-String _$ruleSupportHash() => r'600984e4c095a88fd149888d792cee48e0645076';
+String _$ruleSupportHash() => r'6dd1281057e6351ba6fa65bbba38f96e157bd8d4';

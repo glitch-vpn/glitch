@@ -22,12 +22,12 @@ part 'rule_support.g.dart';
 /// this and never decides support itself. A rule of a group that is not in
 /// force is judged as well, so switching the group on shows no surprise.
 @riverpod
-Map<int, RuleSupportState> ruleSupport(Ref ref) {
+RuleSupportReport ruleSupport(Ref ref) {
   final groups = ref.watch(routingControllerProvider).value?.groups;
   final preferences = ref.watch(preferencesProvider).value;
   final providers = ref.watch(configGroupsProvider).value;
   if (groups == null || preferences == null || providers == null) {
-    return const {};
+    return const RuleSupportReport(states: {}, engines: {});
   }
 
   final available =
@@ -79,6 +79,7 @@ Map<int, RuleSupportState> ruleSupport(Ref ref) {
   final inForceIds = {for (final group in inForce) group.group.id};
 
   final support = <int, RuleSupportState>{};
+  final engines = <int, VpnEngine>{};
   for (final group in groups) {
     final live = inForceIds.contains(group.id);
     final engine =
@@ -107,7 +108,17 @@ Map<int, RuleSupportState> ruleSupport(Ref ref) {
     );
     for (final entry in assembled.ruleSupport) {
       support[entry.ruleId] = entry.support;
+      engines[entry.ruleId] = engine;
     }
   }
-  return support;
+  return RuleSupportReport(states: support, engines: engines);
+}
+
+/// What [ruleSupport] answers: each rule's state and the engine it was judged
+/// on, which names the engine that ignores it.
+class RuleSupportReport {
+  const RuleSupportReport({required this.states, required this.engines});
+
+  final Map<int, RuleSupportState> states;
+  final Map<int, VpnEngine> engines;
 }
