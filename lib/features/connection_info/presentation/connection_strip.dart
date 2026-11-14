@@ -19,7 +19,8 @@ import 'connection_values.dart';
 /// K22's strip, IP1–IP3: the advanced Info page's first line, under the window
 /// header across the body. Server, session time, the two exit addresses, the
 /// protocol, the traffic and, at the right edge, the status. Slots stand 24
-/// apart with no separator glyph; the server and the addresses give way first.
+/// apart with no separator glyph; the server's name takes all the width the other
+/// slots leave.
 class ConnectionStrip extends ConsumerWidget {
   const ConnectionStrip({this.selection = ConnectionSelection.none, super.key});
 
@@ -40,17 +41,13 @@ class ConnectionStrip extends ConsumerWidget {
     final node = info.node;
     final label = tokens.typography.labelS.copyWith(color: colors.mutedFg);
 
-    Widget labelled(String text, AddressReading reading) => Flexible(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: metrics.spacingXs,
-        children: [
-          Text(text, maxLines: 1, style: label),
-          Flexible(
-            child: info.live ? AddressValue(reading: reading) : const NoValue(),
-          ),
-        ],
-      ),
+    Widget labelled(String text, AddressReading reading) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: metrics.spacingXs,
+      children: [
+        Text(text, maxLines: 1, style: label),
+        info.live ? AddressValue(reading: reading) : const NoValue(),
+      ],
     );
 
     Widget figure(IconData icon, String? text) => Row(
@@ -81,7 +78,7 @@ class ConnectionStrip extends ConsumerWidget {
                   child: Row(
                     spacing: metrics.spacingLg,
                     children: [
-                      Flexible(child: _ServerSlot(node: node)),
+                      Expanded(child: _ServerSlot(node: node)),
                       figure(
                         tokens.icons.sessionTime,
                         info.live && stats != null
@@ -164,7 +161,14 @@ class _ServerSlot extends StatelessWidget {
       spacing: tokens.metrics.spacingXs,
       children: [
         CountryFlag.row(countryCode: node.countryCode),
-        Flexible(child: name(node.name ?? '', colors.fg)),
+        Flexible(
+          // The tooltip carries the whole name where the line ends in an
+          // ellipsis, and a selection copies the whole name.
+          child: Tooltip(
+            message: node.name ?? '',
+            child: SelectionArea(child: name(node.name ?? '', colors.fg)),
+          ),
+        ),
         if (node.countryCode case final code?)
           name(
             countryName(code, translations.$meta.locale.flutterLocale),
