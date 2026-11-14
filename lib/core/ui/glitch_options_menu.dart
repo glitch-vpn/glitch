@@ -254,7 +254,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
                         GlyphSlot(
                           icon: tokens.icons.check,
                           size: GlitchMenuRow.iconSize,
-                          color: colors.accentGreen,
+                          color: colors.accentGreenFg,
                         ),
                       ],
                     ],

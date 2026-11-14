@@ -15,8 +15,8 @@ import '../theme/glitch_colors.dart';
 class GlitchPicked {
   GlitchPicked(GlitchColors colors)
     : fill = colors.accentBgGreen,
-      ring = colors.accentGreen,
-      text = colors.accentGreen;
+      ring = colors.accentGreenFg,
+      text = colors.accentGreenFg;
 
   final Color fill;
   final Color ring;

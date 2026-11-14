@@ -68,12 +68,12 @@ class SupportedFormats extends StatelessWidget {
                 _Group(
                   label: labels.deepLinks,
                   chips: _deepLinks,
-                  color: colors.accentBlue,
+                  color: colors.accentBlueFg,
                 ),
                 _Group(
                   label: labels.serverLinks,
                   chips: _serverLinks,
-                  color: colors.accentBlue,
+                  color: colors.accentBlueFg,
                 ),
                 _Group(
                   label: labels.configFiles,

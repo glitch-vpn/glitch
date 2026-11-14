@@ -22,10 +22,10 @@ Color protocolAccent(
   ServerProtocol.vless ||
   ServerProtocol.vmess ||
   ServerProtocol.trojan ||
-  ServerProtocol.anytls => colors.accentBlue,
-  ServerProtocol.hysteria2 || ServerProtocol.tuic => colors.accentGreen,
-  ServerProtocol.wireguard || ServerProtocol.amneziaWg => colors.accentYellow,
-  ServerProtocol.http when isTlsProxy => colors.accentBlue,
+  ServerProtocol.anytls => colors.accentBlueFg,
+  ServerProtocol.hysteria2 || ServerProtocol.tuic => colors.accentGreenFg,
+  ServerProtocol.wireguard || ServerProtocol.amneziaWg => colors.warningFg,
+  ServerProtocol.http when isTlsProxy => colors.accentBlueFg,
   ServerProtocol.shadowsocks ||
   ServerProtocol.socks ||
   ServerProtocol.http => colors.strongMuted,
@@ -113,7 +113,7 @@ class UnencryptedMark extends StatelessWidget {
     final glyph = GlyphSlot(
       icon: tokens.icons.warning,
       size: 12,
-      color: tokens.colors.accentYellow,
+      color: tokens.colors.warningMark,
     );
 
     if (compact) {

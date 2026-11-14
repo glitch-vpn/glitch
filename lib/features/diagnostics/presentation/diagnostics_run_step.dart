@@ -255,8 +255,8 @@ class _ChecksPassed extends StatelessWidget {
       style: tokens.typography.codeS.copyWith(
         color:
             passed == total
-                ? tokens.colors.accentGreen
-                : tokens.colors.accentYellow,
+                ? tokens.colors.accentGreenFg
+                : tokens.colors.warningFg,
       ),
     );
   }

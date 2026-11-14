@@ -112,9 +112,9 @@ String hostAndPort(VpnConnEvent event) =>
 Color outcomeColor(BuildContext context, RouteOutcome outcome) {
   final colors = context.tokens.colors;
   return switch (outcome) {
-    ProxyOutcome() => colors.accentGreen,
-    DirectOutcome() => colors.accentBlue,
-    BlockOutcome() => colors.accentPink,
+    ProxyOutcome() => colors.accentGreenFg,
+    DirectOutcome() => colors.accentBlueFg,
+    BlockOutcome() => colors.accentPinkFg,
     NamedTargetOutcome() => colors.fg,
     InternalOutcome() => colors.strongMuted,
   };

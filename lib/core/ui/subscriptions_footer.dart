@@ -157,30 +157,27 @@ class _Row extends StatelessWidget {
     final metrics = tokens.metrics;
     final bodyS = tokens.typography.bodyS;
 
-    return Opacity(
-      opacity: SubscriptionStatusBar.subscriptionInfoOpacity,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
-        child: Row(
-          spacing: metrics.spacingSm,
-          children: [
-            SizedBox(
-              width: SubscriptionsFooter.nameWidth * metrics.scale,
-              child: Text(
-                status.providerName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: bodyS.copyWith(color: colors.strongMuted),
-              ),
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
+      child: Row(
+        spacing: metrics.spacingSm,
+        children: [
+          SizedBox(
+            width: SubscriptionsFooter.nameWidth * metrics.scale,
+            child: Text(
+              status.providerName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: bodyS.copyWith(color: colors.strongMuted),
             ),
-            Expanded(
-              child: SubscriptionInfo(
-                status: status,
-                form: SubscriptionInfoForm.row,
-              ),
+          ),
+          Expanded(
+            child: SubscriptionInfo(
+              status: status,
+              form: SubscriptionInfoForm.row,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

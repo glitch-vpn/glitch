@@ -97,7 +97,7 @@ class ConnectionStatus extends StatelessWidget {
                     session.duration,
                     maxLines: 1,
                     style: tokens.typography.codeS.copyWith(
-                      color: colors.accentGreen,
+                      color: colors.accentGreenFg,
                     ),
                   ),
               ],

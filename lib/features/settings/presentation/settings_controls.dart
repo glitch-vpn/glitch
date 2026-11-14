@@ -509,7 +509,7 @@ class _ThemeSwatch extends StatelessWidget {
                         ? Border.all(
                           color:
                               selected
-                                  ? colors.accentGreen
+                                  ? colors.accentGreenFg
                                   : state == GlitchSurfaceState.hovered
                                   ? colors.fg
                                   : surfaceStroke(colors, state),
@@ -638,9 +638,10 @@ class ScaleSlider extends ConsumerWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: on ? colors.accentGreen : colors.bg,
+                                  color: on ? colors.accentGreenFg : colors.bg,
                                   border: Border.all(
-                                    color: on ? colors.accentGreen : accents[i],
+                                    color:
+                                        on ? colors.accentGreenFg : accents[i],
                                     width: metricScale,
                                   ),
                                 ),
@@ -659,7 +660,7 @@ class ScaleSlider extends ConsumerWidget {
                             style: tokens.typography.code.copyWith(
                               color:
                                   i == selected
-                                      ? colors.accentGreen
+                                      ? colors.accentGreenFg
                                       : colors.fg,
                             ),
                           ),

@@ -76,7 +76,7 @@ class PingBadge extends StatelessWidget {
 /// K8's ping colour. An unmeasured server reads as the worst grade, since
 /// neither can be trusted to carry traffic.
 Color pingGradeColor(GlitchColors colors, PingGrade grade) => switch (grade) {
-  PingGrade.low => colors.accentGreen,
-  PingGrade.medium => colors.accentYellow,
+  PingGrade.low => colors.accentGreenFg,
+  PingGrade.medium => colors.warningFg,
   PingGrade.high || PingGrade.unknown => colors.danger,
 };

@@ -89,8 +89,8 @@ class GlitchToast extends StatelessWidget {
     final desktop = metrics.density == GlitchDensity.desktop;
 
     final accent = switch (type) {
-      GlitchToastType.success => colors.accentGreen,
-      GlitchToastType.warning => colors.accentYellow,
+      GlitchToastType.success => colors.accentGreenFg,
+      GlitchToastType.warning => colors.warningMark,
       GlitchToastType.error => colors.danger,
     };
 
@@ -221,8 +221,8 @@ class GlitchToastBehind extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.tokens.colors;
     final accent = switch (type) {
-      GlitchToastType.success => colors.accentGreen,
-      GlitchToastType.warning => colors.accentYellow,
+      GlitchToastType.success => colors.accentGreenFg,
+      GlitchToastType.warning => colors.warningMark,
       GlitchToastType.error => colors.danger,
     };
     return _ToastFrame(accent: accent, minWidth: 0, child: const SizedBox());

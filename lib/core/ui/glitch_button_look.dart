@@ -88,7 +88,7 @@ class GlitchButtonLook {
       switch (state) {
         GlitchButtonState.hover => colors.fg,
         GlitchButtonState.pressed => colors.mutedFg,
-        _ => colors.accentBlue,
+        _ => colors.accentBlueFg,
       };
 
   static GlitchButtonLook _primary(
@@ -194,7 +194,7 @@ class GlitchButtonLook {
       GlitchButtonState.copied => GlitchButtonLook(
         fill: colors.surface,
         shadows: [outerRing(colors.accentPink)],
-        content: colors.accentPink,
+        content: colors.accentPinkFg,
       ),
     };
   }

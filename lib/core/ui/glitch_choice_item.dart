@@ -65,7 +65,7 @@ class GlitchChoiceItem extends StatelessWidget {
                   GlyphSlot(
                     icon: tokens.icons.check,
                     size: 16,
-                    color: colors.accentGreen,
+                    color: colors.accentGreenFg,
                   ),
                 ],
               ],

@@ -561,9 +561,9 @@ class _ProviderRuleLine extends ConsumerWidget {
       _ => entry.value,
     };
     final accent = switch (entry.outcome) {
-      RuleOutcome.proxy || RuleOutcome.route => colors.accentGreen,
-      RuleOutcome.direct => colors.accentBlue,
-      RuleOutcome.reject => colors.accentPink,
+      RuleOutcome.proxy || RuleOutcome.route => colors.accentGreenFg,
+      RuleOutcome.direct => colors.accentBlueFg,
+      RuleOutcome.reject => colors.accentPinkFg,
     };
 
     return SizedBox(

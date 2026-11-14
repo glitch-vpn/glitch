@@ -97,7 +97,7 @@ class _RailItem extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final radius = BorderRadius.circular(metrics.roundControl);
-    final color = selected ? tokens.colors.accentGreen : tokens.colors.fg;
+    final color = selected ? tokens.colors.accentGreenFg : tokens.colors.fg;
 
     final label = destination.label(context.t);
     return SelectableButtonSemantics(

@@ -200,7 +200,7 @@ void main() {
       expect(_decoration(tester).color, colors.surface);
       expect(
         tester.widget<Text>(find.text(_label)).style!.color,
-        colors.accentPink,
+        colors.accentPinkFg,
       );
 
       await hoverOver(tester, find.byType(GlitchButton));

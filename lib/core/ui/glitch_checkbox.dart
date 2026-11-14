@@ -56,7 +56,7 @@ class GlitchCheckbox extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               border: Border.all(
-                color: value ? colors.accentGreen : colors.fg,
+                color: value ? colors.accentGreenFg : colors.fg,
                 width: scale,
               ),
             ),
@@ -65,7 +65,7 @@ class GlitchCheckbox extends StatelessWidget {
                     ? GlyphSlot(
                       icon: tokens.icons.check,
                       size: tickSize,
-                      color: colors.accentGreen,
+                      color: colors.accentGreenFg,
                     )
                     : null,
           ),

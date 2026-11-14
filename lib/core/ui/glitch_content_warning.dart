@@ -19,7 +19,7 @@ class GlitchContentWarning extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final yellow = tokens.colors.accentYellow;
+    final yellow = tokens.colors.warningMark;
 
     return Semantics(
       container: true,

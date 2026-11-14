@@ -269,7 +269,7 @@ class _FetchingKind extends StatelessWidget {
             Text(
               translations.valid,
               style: tokens.typography.title.copyWith(
-                color: colors.accentGreen,
+                color: colors.accentGreenFg,
               ),
             ),
           ],

@@ -135,7 +135,7 @@ class _SettingsMimicState extends State<SettingsMimic> {
                                 : () => _select(identity, names[identity]!),
                         ring:
                             identity == _selected
-                                ? tokens.colors.accentGreen
+                                ? tokens.colors.accentGreenFg
                                 : null,
                         decoration:
                             (fill, _) => BoxDecoration(

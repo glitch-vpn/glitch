@@ -23,9 +23,9 @@ String phaseWord(Translations translations, ConnectionPhase phase) {
 }
 
 Color phaseColor(GlitchColors colors, ConnectionPhase phase) => switch (phase) {
-  ConnectionPhase.connected => colors.accentGreen,
+  ConnectionPhase.connected => colors.accentGreenFg,
   ConnectionPhase.connecting ||
-  ConnectionPhase.disconnecting => colors.accentYellow,
+  ConnectionPhase.disconnecting => colors.warningFg,
   ConnectionPhase.error => colors.danger,
   ConnectionPhase.disconnected => colors.mutedFg,
 };

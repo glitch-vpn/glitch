@@ -424,8 +424,8 @@ class _PreviewBody extends ConsumerWidget {
             style: tokens.typography.codeS.copyWith(
               color:
                   plan.catchAll == CatchAll.proxyAll
-                      ? colors.accentGreen
-                      : colors.accentBlue,
+                      ? colors.accentGreenFg
+                      : colors.accentBlueFg,
             ),
           ),
         ],

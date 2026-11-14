@@ -345,9 +345,9 @@ enum GlitchOutboundTone {
   reject;
 
   Color accent(GlitchColors colors) => switch (this) {
-    proxy => colors.accentGreen,
-    direct => colors.accentBlue,
-    reject => colors.accentPink,
+    proxy => colors.accentGreenFg,
+    direct => colors.accentBlueFg,
+    reject => colors.accentPinkFg,
   };
 
   Color tint(GlitchColors colors) => switch (this) {

@@ -320,7 +320,7 @@ class _ImportRuleRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(metrics.roundCard),
         border:
             marked
-                ? Border.all(color: colors.accentYellow, width: metrics.scale)
+                ? Border.all(color: colors.warningMark, width: metrics.scale)
                 : null,
       ),
       child: Row(
@@ -345,7 +345,7 @@ class _ImportRuleRow extends StatelessWidget {
           GlyphSlot(
             icon: tokens.icons.warning,
             size: 12,
-            color: marked ? colors.accentYellow : Colors.transparent,
+            color: marked ? colors.warningMark : Colors.transparent,
           ),
           SizedBox(
             width: _outcomeColumn * metrics.scale,

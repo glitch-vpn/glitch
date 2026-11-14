@@ -557,7 +557,7 @@ class _ButtonBody extends StatelessWidget {
                                 type == GlitchButtonType.iconButton
                                     ? glyphSize
                                     : GlitchButton.iconSize,
-                            color: copied ? colors.accentGreen : contentColor,
+                            color: copied ? colors.accentGreenFg : contentColor,
                           ),
                         if (label case final label?)
                           Flexible(

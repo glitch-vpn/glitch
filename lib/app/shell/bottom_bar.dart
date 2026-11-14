@@ -315,7 +315,7 @@ class BottomBarIndicatorPainter extends CustomPainter {
           Paint()..color = Color.fromRGBO(0, 0, 0, pill.opacity),
         );
       }
-      canvas.drawRRect(shape, Paint()..color = colors.accentBlue);
+      canvas.drawRRect(shape, Paint()..color = colors.accentBlueFg);
       canvas.save();
       canvas.clipRRect(shape);
       for (var tab = 0; tab < icons.length; tab++) {

@@ -51,7 +51,7 @@ class GlitchRadio extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: value ? colors.accentGreen : colors.fg,
+                color: value ? colors.accentGreenFg : colors.fg,
                 width: scale,
               ),
             ),
@@ -62,7 +62,7 @@ class GlitchRadio extends StatelessWidget {
                       height: dotSize * scale,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: colors.accentGreen,
+                        color: colors.accentGreenFg,
                       ),
                     )
                     : null,

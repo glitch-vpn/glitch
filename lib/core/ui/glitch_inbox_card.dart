@@ -184,9 +184,9 @@ class _InboxTextState extends State<_InboxText> {
         TextSpan(
           text: part.text,
           style: base.copyWith(
-            color: colors.accentBlue,
+            color: colors.accentBlueFg,
             decoration: TextDecoration.underline,
-            decorationColor: colors.accentBlue,
+            decorationColor: colors.accentBlueFg,
           ),
           recognizer: recognizer,
         ),

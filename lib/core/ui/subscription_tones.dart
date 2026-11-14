@@ -29,5 +29,5 @@ Color usageFiguresColor(GlitchColors colors, UsageTone tone, {Color? calm}) =>
     switch (tone) {
       UsageTone.spent => colors.danger,
       UsageTone.nearlySpent => colors.warningFg,
-      UsageTone.calm => calm ?? colors.accentGreen,
+      UsageTone.calm => calm ?? colors.accentGreenFg,
     };

@@ -32,7 +32,7 @@ enum GlitchFieldTone {
   /// The ring a tone draws; `none` leaves the ring to its owner.
   Color? ringColor(GlitchColors colors) => switch (this) {
     none => null,
-    warning => colors.accentYellow,
+    warning => colors.warningMark,
     error => colors.danger,
   };
 
@@ -397,7 +397,7 @@ class _GlitchFieldState extends State<GlitchField> {
           _FieldAction(
             icon: tokens.icons.check,
             semanticLabel: context.t.common.save,
-            color: colors.accentGreen,
+            color: colors.accentGreenFg,
             fill: colors.accentBgGreen,
             onPressed:
                 widget.onSubmitted == null
@@ -607,7 +607,7 @@ class _Editor extends StatelessWidget {
       readOnly: field.readOnly,
       autofocus: field.autofocus,
       style: style,
-      cursorColor: colors.accentBlue,
+      cursorColor: colors.accentBlueFg,
       cursorWidth: tokens.metrics.scale,
       cursorHeight: GlitchField.caretHeight * tokens.metrics.scale,
       minLines: multiline ? field.minLines ?? 1 : null,
@@ -742,7 +742,7 @@ class RenameTouchActions extends StatelessWidget {
             _TouchAction(
               icon: tokens.icons.check,
               semanticLabel: context.t.common.save,
-              color: colors.accentGreen,
+              color: colors.accentGreenFg,
               fill: colors.accentBgGreen,
               onPressed: onSubmitted,
             ),

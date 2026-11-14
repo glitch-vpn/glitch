@@ -63,7 +63,6 @@ class SubscriptionStatusBar extends StatelessWidget {
   static const height = 48.0;
   static const phoneWidth = 500.0;
   static const trafficBarWidth = 100.0;
-  static const subscriptionInfoOpacity = 0.8;
   final ShellMode mode;
   final SubscriptionStatus status;
 
@@ -126,7 +125,7 @@ class _DesktopBar extends StatelessWidget {
                           duration,
                           maxLines: 1,
                           style: tokens.typography.code.copyWith(
-                            color: colors.accentGreen,
+                            color: colors.accentGreenFg,
                           ),
                         ),
                       Text(
@@ -138,14 +137,10 @@ class _DesktopBar extends StatelessWidget {
                         ),
                       ),
                       Flexible(
-                        child: Opacity(
-                          opacity:
-                              SubscriptionStatusBar.subscriptionInfoOpacity,
-                          child: SubscriptionInfo(
-                            status: status,
-                            form: SubscriptionInfoForm.bar,
-                            calmFiguresColor: colors.mutedFg,
-                          ),
+                        child: SubscriptionInfo(
+                          status: status,
+                          form: SubscriptionInfoForm.bar,
+                          calmFiguresColor: colors.mutedFg,
                         ),
                       ),
                     ],
@@ -195,13 +190,10 @@ class _PhoneLine extends StatelessWidget {
               padding: EdgeInsets.all(metrics.spacingXs),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Opacity(
-                  opacity: SubscriptionStatusBar.subscriptionInfoOpacity,
-                  child: SubscriptionInfo(
-                    status: status,
-                    form: SubscriptionInfoForm.line,
-                    calmFiguresColor: context.tokens.colors.mutedFg,
-                  ),
+                child: SubscriptionInfo(
+                  status: status,
+                  form: SubscriptionInfoForm.line,
+                  calmFiguresColor: context.tokens.colors.mutedFg,
                 ),
               ),
             ),

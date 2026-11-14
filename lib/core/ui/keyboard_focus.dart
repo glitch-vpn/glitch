@@ -410,7 +410,7 @@ class GlitchFocusRing extends StatelessWidget {
 
   /// The ring inside a control's own edge.
   static Border innerRing(GlitchColors colors, double scale) =>
-      Border.all(color: colors.accentBlue, width: width * scale);
+      Border.all(color: colors.accentBlueFg, width: width * scale);
 
   /// The control's own corner radius; a square control has none.
   final double radius;
@@ -426,7 +426,7 @@ class GlitchFocusRing extends StatelessWidget {
           radius == 0 ? 0 : radius + reach(scale),
         ),
         border: Border.all(
-          color: tokens.colors.accentBlue,
+          color: tokens.colors.accentBlueFg,
           width: width * scale,
         ),
       ),
