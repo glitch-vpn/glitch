@@ -8,6 +8,7 @@ import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'glitch_focus_group.dart';
 
 /// A settings card that reveals its body in place. Collapsed it is a header —
 /// a leading icon, a title and a trailing chevron — at [collapsedHeight]; opened
@@ -60,40 +61,44 @@ class _GlitchExpandableCardState extends State<GlitchExpandableCard> {
     final tokens = context.tokens;
     final colors = tokens.colors;
 
-    return GlitchSurface(
-      calm: colors.surface,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-          ),
-      child: Padding(
-        padding: EdgeInsets.all(tokens.metrics.spacingSm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            GlitchSurfaceTarget(
-              onTap: _toggle,
-              child: _Header(
-                icon: widget.icon,
-                title: widget.title,
-                expanded: _expanded,
+    return GlitchFocusGroup(
+      child: GlitchSurface(
+        calm: colors.surface,
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
+            ),
+        child: Padding(
+          padding: EdgeInsets.all(tokens.metrics.spacingSm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              GlitchSurfaceTarget(
+                onTap: _toggle,
+                child: _Header(
+                  icon: widget.icon,
+                  title: widget.title,
+                  expanded: _expanded,
+                ),
               ),
-            ),
-            AnimatedSize(
-              duration: GlitchExpandableCard.expandDuration,
-              curve: Curves.easeOut,
-              alignment: Alignment.topCenter,
-              child:
-                  _expanded
-                      ? Padding(
-                        padding: EdgeInsets.only(top: tokens.metrics.spacingLg),
-                        child: widget.child,
-                      )
-                      : const SizedBox(width: double.infinity),
-            ),
-          ],
+              AnimatedSize(
+                duration: GlitchExpandableCard.expandDuration,
+                curve: Curves.easeOut,
+                alignment: Alignment.topCenter,
+                child:
+                    _expanded
+                        ? Padding(
+                          padding: EdgeInsets.only(
+                            top: tokens.metrics.spacingLg,
+                          ),
+                          child: widget.child,
+                        )
+                        : const SizedBox(width: double.infinity),
+              ),
+            ],
+          ),
         ),
       ),
     );

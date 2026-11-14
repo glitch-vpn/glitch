@@ -9,6 +9,7 @@ import '../theme/glitch_tokens.dart';
 import 'app_icons.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
+import 'glitch_focus_group.dart';
 
 /// The trailing glyph of a [GlitchSettingsRow]; no chevron points left.
 enum GlitchRowTrail {
@@ -44,39 +45,41 @@ class GlitchSettingsGroup extends StatelessWidget {
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundCard);
 
-    return Material(
-      type: MaterialType.transparency,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            border:
-                ring == null ? null : Border.all(color: ring!, width: scale),
-          ),
-          child: ColoredBox(
-            color: colors.surface,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, row) in children.indexed)
-                  Stack(
-                    fit: StackFit.passthrough,
-                    children: [
-                      row,
-                      if (index > 0)
-                        Positioned(
-                          left: tokens.metrics.spacingSm,
-                          right: 0,
-                          top: 0,
-                          height: scale,
-                          child: ColoredBox(color: colors.border),
-                        ),
-                    ],
-                  ),
-              ],
+    return GlitchFocusGroup(
+      child: Material(
+        type: MaterialType.transparency,
+        child: ClipRRect(
+          borderRadius: radius,
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border:
+                  ring == null ? null : Border.all(color: ring!, width: scale),
+            ),
+            child: ColoredBox(
+              color: colors.surface,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, row) in children.indexed)
+                    Stack(
+                      fit: StackFit.passthrough,
+                      children: [
+                        row,
+                        if (index > 0)
+                          Positioned(
+                            left: tokens.metrics.spacingSm,
+                            right: 0,
+                            top: 0,
+                            height: scale,
+                            child: ColoredBox(color: colors.border),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ),
         ),

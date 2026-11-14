@@ -406,6 +406,13 @@ components and the containers, and this file does not repeat them.
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings
   in from outside the list (or wraps to) into view. A long screen that must stay lazy scrolls to the
   focused control the same way.
+- Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
+  beside each other two columns interleave. Every card, section, table, list and row that holds
+  controls is a `GlitchFocusGroup` (`glitch_focus_group.dart`); `GlitchSection`, `GlitchSettingsGroup`,
+  `GlitchExpandableCard` and `GlitchInboxCard` are groups themselves, and a new container of controls
+  is one too. The shell is an `OrderedTraversalPolicy` over `GlitchShellFocusOrder`: top bar, rail,
+  page, status bar, and the phone's bottom bar after the page. A screen that lays out two columns
+  wraps each. The tests walk a round with `tabRound` (`test/support/tab_order.dart`).
 - Controls inside a field that commits on focus loss — a rename's ✓ and ✕ — take
   `canRequestFocus: false`, or the commit runs before the cancel tap. The phone's rename draws them
   outside the field (`RenameTouchActions`), so they sit in a `TextFieldTapRegion` of their own: a tap

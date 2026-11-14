@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
+import 'glitch_focus_group.dart';
 
 /// A section's caption: the overline role, upper-cased here because the role
 /// leaves the case to its writer.
@@ -45,11 +46,13 @@ class GlitchSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: spacing ?? context.tokens.metrics.spacingSm,
-      children: [GlitchSectionTitle(title), ...children],
+    return GlitchFocusGroup(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing ?? context.tokens.metrics.spacingSm,
+        children: [GlitchSectionTitle(title), ...children],
+      ),
     );
   }
 }

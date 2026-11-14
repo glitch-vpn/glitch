@@ -8,6 +8,7 @@ import '../../core/layout/container_regions.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_drawer.dart';
+import '../../core/ui/glitch_focus_group.dart';
 import '../../core/ui/pushed_screen_presence.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
@@ -96,92 +97,117 @@ class GlitchShell extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
-      body: Column(
-        children: [
-          // A `SafeArea` pads itself and leaves the inset in the `MediaQuery`
-          // its siblings read, so the body below takes the status bar a second
-          // time unless it is told the bar already paid it. A pushed screen
-          // pays the inset itself, behind its own header's fill.
-          if (!hideTopBar)
-            SafeArea(
-              bottom: false,
-              child: _TopBar(
-                mode: mode,
-                onAdd: onAdd,
-                onScanQr: onScanQr,
-                onNotifications: onNotifications,
-                unreadNotifications: unreadNotifications,
-                onDragWindow: onDragWindow,
-                onMinimize: onMinimize,
-                onClose: onClose,
+      body: FocusTraversalGroup(
+        policy: OrderedTraversalPolicy(),
+        child: Column(
+          children: [
+            // A `SafeArea` pads itself and leaves the inset in the `MediaQuery`
+            // its siblings read, so the body below takes the status bar a second
+            // time unless it is told the bar already paid it. A pushed screen
+            // pays the inset itself, behind its own header's fill.
+            if (!hideTopBar)
+              GlitchFocusGroup(
+                order: GlitchShellFocusOrder.topBar,
+                child: SafeArea(
+                  bottom: false,
+                  child: _TopBar(
+                    mode: mode,
+                    onAdd: onAdd,
+                    onScanQr: onScanQr,
+                    onNotifications: onNotifications,
+                    unreadNotifications: unreadNotifications,
+                    onDragWindow: onDragWindow,
+                    onMinimize: onMinimize,
+                    onClose: onClose,
+                  ),
+                ),
               ),
-            ),
-          Expanded(
-            child:
-                desktop
-                    // A dialog dims everything under the top bar; a drawer only
-                    // what is right of the rail's drawn edge, so the rail stays
-                    // live beside it.
-                    ? ContainerRegionInset(
-                      region: ContainerRegion.dialog,
-                      insets: EdgeInsets.only(top: topInset),
-                      child: ContainerRegionInset(
-                        region: ContainerRegion.drawer,
-                        insets: EdgeInsets.only(
-                          top: topInset,
-                          left: railEdge,
-                          bottom: statusBar == null ? 0 : statusBarHeight,
-                        ),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: Row(
-                                children: [
-                                  GlitchSideRail(
-                                    destinations: destinations,
-                                    selected: selected,
-                                    onSelected: onSelected,
-                                    onToggleTheme: onToggleTheme,
-                                  ),
-                                  Expanded(
-                                    child: _DrawerStrip(
-                                      narrowsUnderDrawer:
-                                          mode == ShellMode.desktopSimple,
-                                      child: SafeArea(top: false, child: body),
+            Expanded(
+              child:
+                  desktop
+                      // A dialog dims everything under the top bar; a drawer only
+                      // what is right of the rail's drawn edge, so the rail stays
+                      // live beside it.
+                      ? ContainerRegionInset(
+                        region: ContainerRegion.dialog,
+                        insets: EdgeInsets.only(top: topInset),
+                        child: ContainerRegionInset(
+                          region: ContainerRegion.drawer,
+                          insets: EdgeInsets.only(
+                            top: topInset,
+                            left: railEdge,
+                            bottom: statusBar == null ? 0 : statusBarHeight,
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    GlitchFocusGroup(
+                                      order: GlitchShellFocusOrder.rail,
+                                      child: GlitchSideRail(
+                                        destinations: destinations,
+                                        selected: selected,
+                                        onSelected: onSelected,
+                                        onToggleTheme: onToggleTheme,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    Expanded(
+                                      child: GlitchFocusGroup(
+                                        order: GlitchShellFocusOrder.page,
+                                        child: _DrawerStrip(
+                                          narrowsUnderDrawer:
+                                              mode == ShellMode.desktopSimple,
+                                          child: SafeArea(
+                                            top: false,
+                                            child: body,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            if (statusBar case final bar?) bar,
-                          ],
+                              if (statusBar case final bar?)
+                                GlitchFocusGroup(
+                                  order: GlitchShellFocusOrder.statusBar,
+                                  child: bar,
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                    )
-                    : Stack(
-                      children: [
-                        Positioned.fill(
-                          child: SafeArea(top: false, child: body),
-                        ),
-                        // The bar rides on the keyboard's edge, over the field
-                        // being typed into, so it gives way while one is up.
-                        if (MediaQuery.viewInsetsOf(context).bottom == 0)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: SafeArea(
-                              child: GlitchBottomBar(
-                                destinations: ShellDestination.values,
-                                selected: selected,
-                                onSelected: onSelected,
-                              ),
+                      )
+                      : Stack(
+                        children: [
+                          Positioned.fill(
+                            child: GlitchFocusGroup(
+                              order: GlitchShellFocusOrder.page,
+                              child: SafeArea(top: false, child: body),
                             ),
                           ),
-                      ],
-                    ),
-          ),
-        ],
+                          // The bar rides on the keyboard's edge, over the field
+                          // being typed into, so it gives way while one is up.
+                          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: GlitchFocusGroup(
+                                order: GlitchShellFocusOrder.bottomBar,
+                                child: SafeArea(
+                                  child: GlitchBottomBar(
+                                    destinations: ShellDestination.values,
+                                    selected: selected,
+                                    onSelected: onSelected,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+            ),
+          ],
+        ),
       ),
     );
   }

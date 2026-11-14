@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 import 'glitch_surface.dart';
+import 'glitch_focus_group.dart';
 
 /// One run of an inbox card's text: plain, or a link that opens when [onOpen] is
 /// given. A link that is not live is a plain run.
@@ -54,78 +55,82 @@ class GlitchInboxCard extends StatelessWidget {
     final scale = metrics.scale;
     final radius = BorderRadius.circular(metrics.roundCard);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: unread ? colors.surface2 : colors.surface,
-        borderRadius: radius,
-      ),
+    return GlitchFocusGroup(
       child: DecoratedBox(
-        decoration: surfaceRing(
-          unread ? colors.border : colors.surface3,
-          radius,
-          scale,
+        decoration: BoxDecoration(
+          color: unread ? colors.surface2 : colors.surface,
+          borderRadius: radius,
         ),
-        position: DecorationPosition.foreground,
-        child: Padding(
-          padding: EdgeInsets.all(metrics.spacingSm),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: metrics.spacingXs,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: colors.surface3, width: scale),
+        child: DecoratedBox(
+          decoration: surfaceRing(
+            unread ? colors.border : colors.surface3,
+            radius,
+            scale,
+          ),
+          position: DecorationPosition.foreground,
+          child: Padding(
+            padding: EdgeInsets.all(metrics.spacingSm),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: metrics.spacingXs,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: colors.surface3, width: scale),
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: metrics.spacingXs),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: metrics.spacingXs,
-                    children: [
-                      Row(
-                        spacing: metrics.spacingXs,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: tokens.typography.label.copyWith(
-                                color: colors.fg,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: metrics.spacingXs),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: metrics.spacingXs,
+                      children: [
+                        Row(
+                          spacing: metrics.spacingXs,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: tokens.typography.label.copyWith(
+                                  color: colors.fg,
+                                ),
                               ),
                             ),
-                          ),
-                          SizedBox.square(
-                            dimension: dotSlot * scale,
-                            child: unread ? const _UnreadDot() : null,
-                          ),
-                          GlitchButton.dismiss(
-                            icon: tokens.icons.close,
-                            semanticLabel: dismissLabel,
-                            onPressed: onDismiss,
-                          ),
-                        ],
-                      ),
-                      _InboxText(parts: body),
-                    ],
-                  ),
-                ),
-              ),
-              ConstrainedBox(
-                constraints: BoxConstraints(minHeight: metrics.controlCompact),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    time,
-                    style: tokens.typography.codeS.copyWith(
-                      color: colors.mutedFg,
+                            SizedBox.square(
+                              dimension: dotSlot * scale,
+                              child: unread ? const _UnreadDot() : null,
+                            ),
+                            GlitchButton.dismiss(
+                              icon: tokens.icons.close,
+                              semanticLabel: dismissLabel,
+                              onPressed: onDismiss,
+                            ),
+                          ],
+                        ),
+                        _InboxText(parts: body),
+                      ],
                     ),
                   ),
                 ),
-              ),
-            ],
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: metrics.controlCompact,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      time,
+                      style: tokens.typography.codeS.copyWith(
+                        color: colors.mutedFg,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

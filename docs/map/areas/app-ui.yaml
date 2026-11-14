@@ -350,6 +350,7 @@ areas:
       - test/core/ui/config_folds_test.dart
       - test/core/ui/config_syntax_test.dart
       - test/support/focus_ring.dart
+      - test/support/tab_order.dart
       - test/support/field_ring.dart
       - test/golden/glitch_button_golden_test.dart
       - test/golden/glitch_menu_golden_test.dart
