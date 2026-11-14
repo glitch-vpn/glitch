@@ -51,6 +51,10 @@ colour token blocks.
 | `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
 | `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, scale; connecting; the words of a warning are `warning-fg` |
 | `warning-fg` | `#ffc43d` | `#77580b` | `#77580b` | `#825400` | warning text: a field's message, the unencrypted word, urgent subscription meta, the content warning's words; in dark `accent-yellow`'s value, in the light themes a darker shade of the same hue, 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
+| `accent-blue-fg` | `#27c8f7` | `#0e6093` | `#0e6093` | `#0e6093` | blue text, and a blue glyph or ring that must show (link, TLS protocol, log level info, outcome direct, focus ring, the nav pill's fill); dark: `accent-blue`'s value; light: 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and every `accent-bg-*` |
+| `accent-green-fg` | `#54fb43` | `#20693c` | `#20693c` | `#20693c` | green text, glyph and ring (the picked control, check, radio, ping up to 150, connected, outcome proxy); same floor as `accent-blue-fg` |
+| `accent-pink-fg` | `#fa5bb0` | `#b60354` | `#b60354` | `#b60354` | pink text (outcome reject, the danger button's label); same floor |
+| `warning-mark` | `#ffc43d` | `#97700d` | `#97700d` | `#97700d` | a warning's ring and lone glyph where `accent-yellow` falls under 3:1: the K8 mark, a field's warning ring, the content warning, a toast's warning edge; light: 3:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
 | `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
 | `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger hover, high ping, visor frame on error |
 | `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` | info fill, idle mascot |
@@ -90,6 +94,8 @@ config editor's syntax colours have six (F2):
 | `--syntax-string` | `accent-green` | `#167930` (`rgb(22,121,48)`) | F2 editor: strings and values |
 | `--syntax-number` | `accent-yellow` | `#965a00` (`rgb(150,90,0)`) | F2 editor: numbers, `true`, `false`, `null` |
 | `--syntax-comment` | `muted-fg` | `muted-fg` | F2 editor: comments |
+
+**Accent text and glyphs.** A word, glyph or ring in a blue, green or pink accent is drawn in that accent's `-fg` shade (`accent-green-fg`…), never the accent itself, which is 2.7–3.0:1 on `bg` in the light themes; yellow words, including a colour code's (ping 151–500, wg and awg, the log level warn, Connecting, «4/6» checks), are `warning-fg`, and a warning's ring and lone glyph `warning-mark`. Fills, aberration, scales and the loader stay in the accent. In dark each shade is its accent's value. K4's subscription info has no opacity: it holds 4.5:1 at full strength.
 
 In the light themes no accent reaches 4.5:1 on `bg` (Light Neutral: `accent-blue` 3.0, `accent-green` 2.7,
 `accent-yellow` 1.8), so the editor uses darker shades of the same hues, each above 5:1 on every light

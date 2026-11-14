@@ -38,7 +38,7 @@ function Loader({ bars = 4 }) {
 const aberration = (n) =>
   `${n}px ${n}px 0 0 var(--accent-green), 0 ${-n}px 0 0 var(--accent-blue), ${-n}px 0 0 0 var(--accent-pink)`;
 
-const FOCUS_OUTLINE = { outline: '2px solid var(--accent-blue)', outlineOffset: 2 };
+const FOCUS_OUTLINE = { outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 };
 const MUTED_LABEL = { color: 'var(--muted-fg)' };
 const DISABLED = { opacity: 0.4, ...MUTED_LABEL };
 
@@ -112,7 +112,7 @@ function BtnPrimary({ label, icon, state = 'calm', block = false, size, style })
   return <ButtonBox look={PRIMARY_LOOK} label={label} icon={icon} state={state} block={block} size={size} style={style} />;
 }
 
-const COPIED = { color: 'var(--accent-green)' };
+const COPIED = { color: 'var(--accent-green-fg)' };
 
 // UI-kit F1 — btn-secondary. `copied` on a button with copy: the confirmation in place of a toast.
 function BtnSecondary({ label, icon, state = 'calm', block = false, size, copied = false, style }) {
@@ -126,7 +126,7 @@ function BtnSecondaryIcon({ icon = 'qr_scan', state = 'calm', copied = false, st
   return <ButtonBox look={SECONDARY_LOOK} icon={icon} state={state} square copied={copied} style={style} />;
 }
 
-const DANGER_CALM = { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', color: 'var(--accent-pink)' };
+const DANGER_CALM = { background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', color: 'var(--accent-pink-fg)' };
 
 const DANGER_LOOK = {
   calm: DANGER_CALM,
@@ -208,7 +208,7 @@ const FIELD_RING = {
   hover: ring('var(--fg)'),
   focused: ring('var(--fg)'),
   filled: ring('var(--strong-muted)'),
-  warning: ring('var(--accent-yellow)'),
+  warning: ring('var(--warning-mark)'),
   error: ring('var(--danger)'),
   disabled: ring('var(--strong-muted)'),
 };
@@ -276,7 +276,7 @@ function RenameActions() {
         <Icon name="close" size={12} color="var(--muted-fg)" />
       </span>
       <span style={{ width: 24, height: 24, borderRadius: 8, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="check" size={12} color="var(--accent-green)" />
+        <Icon name="check" size={12} color="var(--accent-green-fg)" />
       </span>
     </div>
   );
@@ -291,7 +291,7 @@ function RenameTouchActions({ disabled = false }) {
   return (
     <div style={{ display: 'flex', gap: RENAME_TOUCH_GAP, flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>
       <IconBtn icon="close" />
-      <IconBtn icon="check" style={{ background: 'var(--accent-bg-green)', color: 'var(--accent-green)' }} />
+      <IconBtn icon="check" style={{ background: 'var(--accent-bg-green)', color: 'var(--accent-green-fg)' }} />
     </div>
   );
 }
@@ -305,7 +305,7 @@ function Caret() {
         height: 16,
         marginLeft: 1,
         verticalAlign: 'middle',
-        background: 'var(--accent-blue)',
+        background: 'var(--accent-blue-fg)',
         animation: 'gl-blink 1s step-end infinite',
       }}
     />
@@ -724,7 +724,7 @@ function Field({ type = 'config', state = 'default', size = 'regular', value, me
 
 // ── F1 link ──
 
-const LINK_COLOR = { calm: 'var(--accent-blue)', hover: 'var(--fg)', pressed: 'var(--muted-fg)', focus: 'var(--accent-blue)', disabled: 'var(--accent-blue)' };
+const LINK_COLOR = { calm: 'var(--accent-blue-fg)', hover: 'var(--fg)', pressed: 'var(--muted-fg)', focus: 'var(--accent-blue-fg)', disabled: 'var(--accent-blue-fg)' };
 
 // UI-kit F1 — link: body-s in accent-blue, 24 tall, gap 4, underlined 1px at offset 3 so the line
 // clears the descenders. `external` opens the browser and ends in arrow_outward 12; an in-app action
@@ -800,7 +800,7 @@ function Checkbox({ on = false, state = 'calm', style }) {
         height: 16,
         boxSizing: 'border-box',
         borderRadius: 4,
-        boxShadow: ring(on ? 'var(--accent-green)' : 'var(--fg)'),
+        boxShadow: ring(on ? 'var(--accent-green-fg)' : 'var(--fg)'),
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -810,7 +810,7 @@ function Checkbox({ on = false, state = 'calm', style }) {
         ...style,
       }}
     >
-      {on && <Icon name="check" size={12} color="var(--accent-green)" />}
+      {on && <Icon name="check" size={12} color="var(--accent-green-fg)" />}
     </div>
   );
 }
@@ -827,7 +827,7 @@ function Radio({ on = false, state = 'calm', style }) {
         height: 16,
         boxSizing: 'border-box',
         borderRadius: '50%',
-        boxShadow: ring(on ? 'var(--accent-green)' : 'var(--fg)'),
+        boxShadow: ring(on ? 'var(--accent-green-fg)' : 'var(--fg)'),
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -837,7 +837,7 @@ function Radio({ on = false, state = 'calm', style }) {
         ...style,
       }}
     >
-      {on && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-green)' }} />}
+      {on && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-green-fg)' }} />}
     </div>
   );
 }
@@ -992,7 +992,7 @@ function BottomNav({ active = 'home' }) {
               minWidth: 40,
               boxSizing: 'border-box',
               borderRadius: 999,
-              background: on ? 'var(--accent-blue)' : 'transparent',
+              background: on ? 'var(--accent-blue-fg)' : 'transparent',
               display: 'flex',
               gap: 8,
               padding: '0 12px',
@@ -1012,8 +1012,8 @@ function BottomNav({ active = 'home' }) {
 
 // The app's ping_badge.dart thresholds, drawn by K8: low up to 150, medium up to 500, high above.
 const PING_LEVELS = [
-  { upTo: 150, color: 'var(--accent-green)' },
-  { upTo: 500, color: 'var(--accent-yellow)' },
+  { upTo: 150, color: 'var(--accent-green-fg)' },
+  { upTo: 500, color: 'var(--warning-fg)' },
   { upTo: Infinity, color: 'var(--danger)' },
 ];
 
@@ -1093,7 +1093,7 @@ function ContentWarning({ text, style }) {
         padding: 12,
         borderRadius: 12,
         background: 'var(--accent-bg-yellow)',
-        boxShadow: ring('var(--accent-yellow)'),
+        boxShadow: ring('var(--warning-mark)'),
         color: 'var(--warning-fg)',
         display: 'flex',
         alignItems: 'center',
@@ -1103,7 +1103,7 @@ function ContentWarning({ text, style }) {
         ...style,
       }}
     >
-      <Icon name="warning" size={16} color="var(--accent-yellow)" />
+      <Icon name="warning" size={16} color="var(--warning-mark)" />
       <span style={{ ...T.bodyS, flex: 1, minWidth: 0 }}>{text}</span>
     </div>
   );
@@ -1147,7 +1147,7 @@ function MenuItem({ icon, label, danger = false, checked = false, state = 'calm'
     >
       {icon && <Icon name={icon} size={16} />}
       <span style={{ ...T.label, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
-      {checked && <Icon name="check" size={16} color="var(--accent-green)" />}
+      {checked && <Icon name="check" size={16} color="var(--accent-green-fg)" />}
     </div>
   );
 }
@@ -1217,7 +1217,7 @@ const GROUP_ROW_LOOK = {
   calm: {},
   hover: { background: 'var(--surface2)' },
   pressed: { background: 'var(--surface3)' },
-  focus: { outline: '2px solid var(--accent-blue)', outlineOffset: -2 },
+  focus: { outline: '2px solid var(--accent-blue-fg)', outlineOffset: -2 },
   disabled: { opacity: 0.4 },
 };
 
@@ -1644,7 +1644,7 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
 // line, and the action under the text, 8 below it, an F1 secondary compact at the left; at least 48
 // (--control + 8), so a one-line toast with no action stays 48. Left out, it is the desktop's toast, one
 // line 40 tall that hugs its content from 328: padding 0 8 0 12, the title, then the action and the ×.
-const TOAST_TONE = { success: 'var(--accent-green)', warning: 'var(--accent-yellow)', error: 'var(--danger)' };
+const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
 // Six lines of label 14/20: 146 with no action, 186 with one — under a quarter of the phone's height.
@@ -1733,7 +1733,7 @@ function ToastStack({ toasts, width }) {
 // is a string or a list of parts, each a string or { link, live }: a live link is the body's own size in
 // accent-blue, underlined 1 px at offset 3 (the F1 link's look), and opens the browser; a link that is not
 // live is the body's plain text.
-const INBOX_LINK = { color: 'var(--accent-blue)', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 };
+const INBOX_LINK = { color: 'var(--accent-blue-fg)', textDecoration: 'underline', textDecorationThickness: 1, textUnderlineOffset: 3 };
 
 function InboxText({ body }) {
   const parts = Array.isArray(body) ? body : [body];

@@ -272,7 +272,7 @@ function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light' }) {
               alignItems: 'center',
               justifyContent: 'center',
               background: on ? 'var(--surface2)' : 'transparent',
-              color: on ? 'var(--accent-green)' : 'var(--fg)',
+              color: on ? 'var(--accent-green-fg)' : 'var(--fg)',
             }}
           >
             <Icon name={d.icon} size={24} />
@@ -353,9 +353,9 @@ function DesktopStatusRow({ opened, connected }) {
   return (
     <div style={{ padding: 'var(--spacing-sm) var(--spacing-md)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', whiteSpace: 'nowrap' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)' }}>
-        {connected && <span style={{ ...T.code, color: 'var(--accent-green)' }}>23m 58s</span>}
+        {connected && <span style={{ ...T.code, color: 'var(--accent-green-fg)' }}>23m 58s</span>}
         <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Glitch VPN</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)', opacity: 0.8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <TrafficBar width={100} fill="100%" color="var(--danger)" />
           <span style={{ ...T.bodyS, color: 'var(--danger)' }}>20 GB / 20 GB</span>
           <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>resets on: 12.08.2026 22:30</span>
@@ -396,7 +396,7 @@ function StatusDetails() {
     >
       <div style={{ gridColumn: 1, gridRow: 1 }}><DetailCell label="ip v4" value="198.51.100.43" copy /></div>
       <div style={{ gridColumn: 1, gridRow: 2 }}><DetailCell label="ip v6" value="2001:db8:381:76cb::" copy /></div>
-      <div style={{ gridColumn: 2, gridRow: 1 }}><DetailCell label="Protocol" value={<>vless<span style={{ color: 'var(--muted-fg)' }}> xhttp</span></>} valueColor="var(--accent-blue)" minWidth={152} /></div>
+      <div style={{ gridColumn: 2, gridRow: 1 }}><DetailCell label="Protocol" value={<>vless<span style={{ color: 'var(--muted-fg)' }}> xhttp</span></>} valueColor="var(--accent-blue-fg)" minWidth={152} /></div>
       <div style={{ gridColumn: 3, gridRow: 1 }}><DetailCell label="Downloaded" value="4.2 MB" /></div>
       <div style={{ gridColumn: 3, gridRow: 2 }}><DetailCell label="Uploaded" value="429.1 KB" /></div>
     </div>
@@ -413,7 +413,7 @@ const MOBILE_STATUS = {
 
 const SUBSCRIPTION_ROWS = [
   { name: 'Glitch VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', trafficColor: 'var(--warning-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
-  { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
+  { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green-fg)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
   { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger)', note: 'expires in 3 days', noteColor: 'var(--danger)' },
 ];
 
@@ -454,7 +454,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true }) {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {SUBSCRIPTION_ROWS.map((r) => (
-            <div key={r.name} style={{ padding: 'var(--spacing-xs) 0', display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', opacity: 0.8, whiteSpace: 'nowrap' }}>
+            <div key={r.name} style={{ padding: 'var(--spacing-xs) 0', display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', whiteSpace: 'nowrap' }}>
               <span style={{ ...T.bodyS, color: 'var(--strong-muted)', width: 80, flexShrink: 0 }}>{r.name}</span>
               <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
                 <TrafficBar grow fill={r.fill} color={r.color} />
@@ -474,7 +474,7 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true }) {
   const m = MOBILE_STATUS[variant] || MOBILE_STATUS['mobile-refill'];
   return (
     <div style={{ width: 500, maxWidth: '100%', padding: 'var(--spacing-xs)', boxSizing: 'border-box', display: 'flex', alignItems: 'center' }}>
-      <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)', opacity: 0.8, whiteSpace: 'nowrap' }}>
+      <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-lg)', whiteSpace: 'nowrap' }}>
         <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <TrafficBar grow fill={m.fill} color={m.barColor} />
           <span style={{ ...T.bodyS, color: m.trafficColor }}>{m.traffic}</span>
@@ -587,7 +587,7 @@ const CONNECTED_DETAILS = {
   place: 'Amsterdam 1',
   duration: '23m 58s',
   protocol: (
-    <span style={{ color: 'var(--accent-blue)' }}>
+    <span style={{ color: 'var(--accent-blue-fg)' }}>
       vless<span style={{ color: 'var(--muted-fg)' }}> xhttp</span>
     </span>
   ),
@@ -964,7 +964,7 @@ XP.specs.K4 = () => (
         {
           t: 'Desktop, simple',
           items: [
-            'Бар во всю ширину окна: фон surface, верхняя граница border, padding 12 / 16. Слева через 24: длительность сессии code (JetBrains Mono 14/20) accent-green — только пока есть подключение, без него бар начинается с имени провайдера; имя провайдера body strong-muted, subscription-info с прозрачностью 0.8.',
+            'Бар во всю ширину окна: фон surface, верхняя граница border, padding 12 / 16. Слева через 24: длительность сессии code (JetBrains Mono 14/20) accent-green — только пока есть подключение, без него бар начинается с имени провайдера; имя провайдера body strong-muted, subscription-info без прозрачности: текст держит 4.5:1, приглушает его только токен (muted-fg).',
             'subscription-info: шкала трафика 100 × 4 (дорожка border 70 %), объём и фраза сброса «resets on: 12.08.2026 22:30» — body-s (Fira Sans 12/16), через 8, без разделителей. Группы бара — через 24. Истёкший срок отдельным словом не пишется: его показывают цвет шкалы и объёма.',
             'Справа «Details» body-s с шевроном 12: свёрнут — keyboard_arrow_up; раскрыт — keyboard_arrow_down и над баром панель ip v4 / ip v6 с копированием (copy 12), Protocol («vless xhttp»: vless accent-blue, xhttp muted-fg через пробел), Downloaded / Uploaded: подписи label-s, значения code.',
             'На экранах добавления (AS0–AS7) бара нет: подписки ещё нет, и тело занимает его высоту.',

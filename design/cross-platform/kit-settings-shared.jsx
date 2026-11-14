@@ -193,9 +193,9 @@ const RULE_FILTERS = [
 ];
 
 const SELECTION_ACTIONS = [
-  { label: 'Direct', tone: 'var(--accent-blue)' },
-  { label: 'Proxy', tone: 'var(--accent-green)' },
-  { label: 'Block', tone: 'var(--accent-pink)' },
+  { label: 'Direct', tone: 'var(--accent-blue-fg)' },
+  { label: 'Proxy', tone: 'var(--accent-green-fg)' },
+  { label: 'Block', tone: 'var(--accent-pink-fg)' },
   { label: 'Delete', tone: 'var(--danger)' },
 ];
 

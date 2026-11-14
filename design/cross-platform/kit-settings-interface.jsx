@@ -260,7 +260,7 @@ function ThemePicker({ selected = 'dark', hover = null, spread = false }) {
             boxSizing: 'border-box',
             borderRadius: 8,
             background: theme.swatch,
-            boxShadow: theme.id === selected ? ring('var(--accent-green)') : theme.id === hover ? ring('var(--fg)') : 'none',
+            boxShadow: theme.id === selected ? ring('var(--accent-green-fg)') : theme.id === hover ? ring('var(--fg)') : 'none',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -318,12 +318,12 @@ function ScaleSlider({ selected = '1', focus = null, width = CONTROL_COLUMN }) {
                 height: size,
                 boxSizing: 'border-box',
                 borderRadius: 999,
-                background: on ? 'var(--accent-green)' : 'var(--bg)',
-                boxShadow: ring(on ? 'var(--accent-green)' : stop.color),
+                background: on ? 'var(--accent-green-fg)' : 'var(--bg)',
+                boxShadow: ring(on ? 'var(--accent-green-fg)' : stop.color),
                 ...(value === focus ? FOCUS_OUTLINE : null),
               }}
             />
-            <span style={{ position: 'absolute', top: 32, left: at(i), transform: 'translateX(-50%)', ...T.code, color: on ? 'var(--accent-green)' : 'var(--fg)', whiteSpace: 'nowrap' }}>{value}</span>
+            <span style={{ position: 'absolute', top: 32, left: at(i), transform: 'translateX(-50%)', ...T.code, color: on ? 'var(--accent-green-fg)' : 'var(--fg)', whiteSpace: 'nowrap' }}>{value}</span>
           </React.Fragment>
         );
       })}

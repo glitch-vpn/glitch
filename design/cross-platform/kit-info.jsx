@@ -31,9 +31,9 @@ const INFO_TABS = [
 // ── K22: the connection strip and the phone's connection card ──
 
 const CONNECTION_STATE = {
-  connected: { word: 'Connected', color: 'var(--accent-green)' },
-  connecting: { word: 'Connecting', color: 'var(--accent-yellow)' },
-  disconnecting: { word: 'Disconnecting', color: 'var(--accent-yellow)' },
+  connected: { word: 'Connected', color: 'var(--accent-green-fg)' },
+  connecting: { word: 'Connecting', color: 'var(--warning-fg)' },
+  disconnecting: { word: 'Disconnecting', color: 'var(--warning-fg)' },
   disconnected: { word: 'Disconnected', color: 'var(--muted-fg)' },
   error: { word: 'Error', color: 'var(--danger)' },
 };
@@ -290,8 +290,8 @@ const LOG_LEVELS = [
 
 const LEVEL_COLOR = {
   error: 'var(--danger)',
-  warning: 'var(--accent-yellow)',
-  info: 'var(--accent-blue)',
+  warning: 'var(--warning-fg)',
+  info: 'var(--accent-blue-fg)',
   debug: 'var(--strong-muted)',
 };
 

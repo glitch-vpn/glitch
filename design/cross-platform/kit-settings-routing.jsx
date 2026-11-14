@@ -6,12 +6,12 @@
 // Each outbound's colours (rule-out, 1:2233): its accent fills the selected segment, its accent-bg tints
 // it otherwise; the table writes the outcome in the accent.
 const OUTBOUND = {
-  proxy: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
-  direct: { accent: 'var(--accent-blue)', tint: 'var(--accent-bg-blue)' },
-  reject: { accent: 'var(--accent-pink)', tint: 'var(--accent-bg-pink)' },
+  proxy: { accent: 'var(--accent-green-fg)', tint: 'var(--accent-bg-green)' },
+  direct: { accent: 'var(--accent-blue-fg)', tint: 'var(--accent-bg-blue)' },
+  reject: { accent: 'var(--accent-pink-fg)', tint: 'var(--accent-bg-pink)' },
   // The «server» segment: a named outcome still goes through the VPN, so the selector gives it proxy's
   // colours. The target itself is written in fg with its glyph (TargetName, TargetLine).
-  route: { accent: 'var(--accent-green)', tint: 'var(--accent-bg-green)' },
+  route: { accent: 'var(--accent-green-fg)', tint: 'var(--accent-bg-green)' },
 };
 
 // The word a segment shows where it is not the outbound's own id. Draft.

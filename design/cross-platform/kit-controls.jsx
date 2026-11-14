@@ -93,8 +93,8 @@ const DOCS_HOST = 'glitch-vpn.github.io/docs';
 // ── supported formats ──
 
 const FORMAT_GROUPS = [
-  { label: 'Deep links', chips: ['incy://', 'happ://', 'glitchvpn://'], color: 'var(--accent-blue)' },
-  { label: 'Server links', chips: ['vless://', 'hysteria2://', 'awg://'], color: 'var(--accent-blue)' },
+  { label: 'Deep links', chips: ['incy://', 'happ://', 'glitchvpn://'], color: 'var(--accent-blue-fg)' },
+  { label: 'Server links', chips: ['vless://', 'hysteria2://', 'awg://'], color: 'var(--accent-blue-fg)' },
   { label: 'Config files', chips: ['[Interface] …', '{ "outbound" }'], color: 'var(--fg)' },
 ];
 
@@ -104,7 +104,7 @@ const FORMAT_CHIP = { ...T.codeS, padding: '4px 8px', borderRadius: 4, backgroun
 // UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12.
 function DocsLink() {
   return (
-    <div style={{ height: 24, display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-2xs)', color: 'var(--accent-blue)' }}>
+    <div style={{ height: 24, display: 'inline-flex', alignItems: 'center', gap: 'var(--spacing-2xs)', color: 'var(--accent-blue-fg)' }}>
       <span style={{ ...T.bodyS, whiteSpace: 'nowrap', textDecoration: 'underline', textUnderlineOffset: 3 }}>
         Read more on {DOCS_HOST}
       </span>
@@ -278,7 +278,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
           {fetching && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: 'var(--spacing-xs) 0', opacity: 0.4 }}>
               <span style={{ ...T.title, color: 'var(--fg)' }}>Config subscription</span>
-              <span style={{ ...T.title, color: 'var(--accent-green)' }}>valid</span>
+              <span style={{ ...T.title, color: 'var(--accent-green-fg)' }}>valid</span>
             </div>
           )}
           {added && <SubscriptionSummary />}

@@ -5,7 +5,7 @@
 // The picked green of a control — a segment, a filter chip, the Automatic chip, the chosen rule type:
 // accent-bg-green, its ring and its label in accent-green. A selected row is not a control and is never
 // green (SELECTED_ROW).
-const PICKED = { fill: 'var(--accent-bg-green)', ring: 'var(--accent-green)', text: 'var(--accent-green)' };
+const PICKED = { fill: 'var(--accent-bg-green)', ring: 'var(--accent-green-fg)', text: 'var(--accent-green-fg)' };
 
 // A selected row or list item: a neutral fill above its container's hover, with no ring and no hue, kept
 // as it is under the pointer. surface3 in both containers: a list on surface hovers surface2, one step
@@ -37,22 +37,22 @@ function Flag({ code, width = 16 }) {
 // the plain proxies (socks, http), which have no family of their own, strong-muted. An https proxy is a
 // proxy over TLS: it reads `https` and takes the TLS blue. The keys are the words the line prints.
 const PROTOCOL_COLOR = {
-  vless: 'var(--accent-blue)',
-  vmess: 'var(--accent-blue)',
-  trojan: 'var(--accent-blue)',
-  anytls: 'var(--accent-blue)',
-  https: 'var(--accent-blue)',
-  hysteria2: 'var(--accent-green)',
-  tuic: 'var(--accent-green)',
-  wg: 'var(--accent-yellow)',
-  awg: 'var(--accent-yellow)',
+  vless: 'var(--accent-blue-fg)',
+  vmess: 'var(--accent-blue-fg)',
+  trojan: 'var(--accent-blue-fg)',
+  anytls: 'var(--accent-blue-fg)',
+  https: 'var(--accent-blue-fg)',
+  hysteria2: 'var(--accent-green-fg)',
+  tuic: 'var(--accent-green-fg)',
+  wg: 'var(--warning-fg)',
+  awg: 'var(--warning-fg)',
   ss: 'var(--strong-muted)',
   socks: 'var(--strong-muted)',
   http: 'var(--strong-muted)',
 };
 
 // The mark of a server that sends its login and every destination in the clear (a socks or a plain http
-// proxy): warning 12 in accent-yellow and, 4 after it, the word in warning-fg — the colours of every
+// proxy): warning 12 in warning-mark and, 4 after it, the word in warning-fg — the colours of every
 // insecure-transport warning (the http link of F2, the http subscription of K11). Draft copy, pending
 // the copywriter.
 const UNENCRYPTED = 'unencrypted';
@@ -60,7 +60,7 @@ const UNENCRYPTED = 'unencrypted';
 function UnencryptedMark({ compact = false }) {
   return (
     <span title={compact ? UNENCRYPTED : undefined} style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-      <Icon name="warning" size={12} color="var(--accent-yellow)" />
+      <Icon name="warning" size={12} color="var(--warning-mark)" />
       {!compact && <span style={{ ...T.bodyS, color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>{UNENCRYPTED}</span>}
     </span>
   );
@@ -123,7 +123,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
           {STATUS_WORD[state]}
           {state === 'collecting' && <StatusDots />}
         </span>
-        {mobile && connected && <span style={{ ...T.codeS, color: 'var(--accent-green)' }}>{duration}</span>}
+        {mobile && connected && <span style={{ ...T.codeS, color: 'var(--accent-green-fg)' }}>{duration}</span>}
       </span>
       <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)' }}>{named ? location : null}</span>
       {mobile && (
@@ -817,7 +817,7 @@ XP.specs.K8 = () => (
         {
           t: 'Пинг',
           items: [
-            'code-s (JetBrains Mono 12/16). Пороги — ping_badge.dart приложения: до 150 включительно — accent-green, до 500 — accent-yellow, выше — danger.',
+            'code-s (JetBrains Mono 12/16). Пороги — ping_badge.dart приложения: до 150 включительно — accent-green-fg, до 500 — warning-fg, выше — danger.',
             'За числом «ms» тем же code-s в muted-fg. Figma рисует «ms» 8px — ниже минимума шкалы.',
             'Нет замера — «n/a» в danger.',
             'В таблице advanced число стоит одно, без «ms», выровнено вправо в колонке 56.',
@@ -827,7 +827,7 @@ XP.specs.K8 = () => (
           t: 'Протокол',
           items: [
             'code-s, «vless xhttp»: протокол в своём цвете, через один пробел транспорт в muted-fg, без знака между ними. Транспорт не обязателен: awg — одно слово.',
-            'Цвет задаёт семейство транспорта, а не протокол: на TLS — vless, vmess, trojan, anytls и https-прокси — accent-blue; на QUIC — hysteria2, tuic — accent-green; на WireGuard — wg, awg — accent-yellow; ss и прокси без TLS — socks, http — strong-muted. Протокол различает слово.',
+            'Цвет задаёт семейство транспорта, а не протокол: на TLS — vless, vmess, trojan, anytls и https-прокси — accent-blue-fg; на QUIC — hysteria2, tuic — accent-green-fg; на WireGuard — wg, awg — warning-fg; ss и прокси без TLS — socks, http — strong-muted. Протокол различает слово.',
             'Прокси по https:// пишется «https», не «http»: это прокси поверх TLS, у него цвет семейства TLS и нет метки. Прокси по http:// пишется «http».',
           ],
         },
@@ -835,7 +835,7 @@ XP.specs.K8 = () => (
           t: 'Незашифрованный сервер',
           items: [
             'Прокси socks:// и http:// шлёт логин и каждый адрес назначения открытым текстом. Такой сервер помечен везде, где показан его протокол: строка списка (K11 и исключённые под Auto в K10, K12), строка таблицы (K12), сведения о подключении (K5, K22), строка сервера в F19 (подтверждение ссылки, «Поделиться» K29). https:// не помечается.',
-            'Метка — свой слот через 8 после строки протокола, без знака-разделителя: warning 12 в accent-yellow и через 4 слово body-s в warning-fg — цвета каждого предупреждения о незащищённом канале (http-ссылка F2, http-подписка K11). Метка не сжимается; уступает имя сервера.',
+            'Метка — свой слот через 8 после строки протокола, без знака-разделителя: warning 12 в warning-mark и через 4 слово body-s в warning-fg — цвета каждого предупреждения о незащищённом канале (http-ссылка F2, http-подписка K11). Метка не сжимается; уступает имя сервера.',
             'В колонке Protocol таблицы advanced (120) слово не помещается во всех языках: там стоит один warning 12, слово — в его подсказке. Подключённый сервер показывает метку целиком в сведениях K5 рядом с таблицей.',
             'Это не ошибка и не блок: сервер выбирается и подключается как любой другой. Слово «unencrypted» — черновик до копирайтера.',
           ],
@@ -875,7 +875,7 @@ XP.specs.K9 = () => (
         {
           t: 'Mobile',
           items: [
-            'Статус «Connected» body-s muted-fg и через 8 таймер «23m 58s» code-s accent-green, без знака между ними. Через 8 — имя сервера headline.',
+            'Статус «Connected» body-s muted-fg и через 8 таймер «23m 58s» code-s accent-green-fg, без знака между ними. Через 8 — имя сервера headline.',
             'Ниже через 8 — трафик code-s strong-muted: arrow_downward 12 и «4.2 MB», через 24 — arrow_upward 12 и «429.1 KB», иконка и значение через 8.',
             'Без подключения строка трафика 16 остаётся пустой, чтобы блок не прыгал при подключении.',
           ],
@@ -1186,7 +1186,7 @@ XP.specs.K12 = () => (
           t: 'Чип Automatic',
           items: [
             '24, радиус 8, padding 0 8, label-s. default — bg и кольцо strong-muted, текст strong-muted; hover — surface; pressed — accent-bg-green.',
-            'selected — accent-bg-green, кольцо и текст accent-green: туннель идёт через балансировщик группы (table_group.dart).',
+            'selected — accent-bg-green, кольцо и текст accent-green-fg: туннель идёт через балансировщик группы (table_group.dart).',
             'Подпись чипа всегда «Automatic».',
           ],
         },

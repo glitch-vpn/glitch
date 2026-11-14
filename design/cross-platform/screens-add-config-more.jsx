@@ -115,7 +115,7 @@ const INSECURE_MESSAGE = 'insecure http link';
 // (F2's tone rule). Step 2.3's insecure address is a warning — the ring accent-yellow, the words
 // warning-fg; a refused move is an error, both danger.
 const ADDRESS_TONE = {
-  warning: { ring: 'var(--accent-yellow)', message: 'var(--warning-fg)' },
+  warning: { ring: 'var(--warning-mark)', message: 'var(--warning-fg)' },
   error: { ring: 'var(--danger)', message: 'var(--danger)' },
 };
 
@@ -262,7 +262,7 @@ function ImportRuleRow({ rule }) {
         padding: '0 12px',
         borderRadius: 12,
         background: 'var(--surface2)',
-        boxShadow: marked ? ring('var(--accent-yellow)') : 'none',
+        boxShadow: marked ? ring('var(--warning-mark)') : 'none',
         display: 'flex',
         alignItems: 'center',
         gap: 'var(--spacing-xs)',
@@ -274,7 +274,7 @@ function ImportRuleRow({ rule }) {
         <KindChip kind={rule.type} />
       </span>
       <span style={{ ...T.codeS, color: 'var(--fg)', flex: 1, ...CELL_LINE }}>{rule.value}</span>
-      <span style={{ width: 12, height: 12, flexShrink: 0, display: 'flex' }}>{marked && <Icon name="warning" size={12} color="var(--accent-yellow)" />}</span>
+      <span style={{ width: 12, height: 12, flexShrink: 0, display: 'flex' }}>{marked && <Icon name="warning" size={12} color="var(--warning-mark)" />}</span>
       <span style={{ ...T.codeS, color: OUTBOUND[rule.outcome].accent, width: 48, flexShrink: 0 }}>{rule.outcome}</span>
     </div>
   );

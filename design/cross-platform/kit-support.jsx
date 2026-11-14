@@ -139,7 +139,7 @@ function Millis({ ms }) {
 
 // «6/6»: every check passed in accent-green, some in accent-yellow.
 function ChecksPassed({ passed, total }) {
-  return <span style={{ ...T.codeS, color: passed === total ? 'var(--accent-green)' : 'var(--accent-yellow)', whiteSpace: 'nowrap' }}>{`${passed}/${total}`}</span>;
+  return <span style={{ ...T.codeS, color: passed === total ? 'var(--accent-green-fg)' : 'var(--warning-fg)', whiteSpace: 'nowrap' }}>{`${passed}/${total}`}</span>;
 }
 
 // One server of the run, 32, padding 0 12, radius 12, no ring: flag 16, the name in body, then its state.
