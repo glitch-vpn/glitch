@@ -113,26 +113,32 @@ void main() {
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
-      final soon = tester.getSize(find.byKey(_bodyKey)).width;
+      final shortlyAfter = tester.getSize(find.byKey(_bodyKey)).width;
       await tester.pump(const Duration(milliseconds: 500));
       final settled = tester.getSize(find.byKey(_bodyKey)).width;
 
       expect(settled, lessThan(whole));
-      return (soon, settled);
+      return (shortlyAfter, settled);
     }
 
     testWidgets('slides to the strip with the drawer\'s motion', (
       tester,
     ) async {
-      final (soon, settled) = await widthsAround(tester, reducedMotion: false);
+      final (shortlyAfter, settled) = await widthsAround(
+        tester,
+        reducedMotion: false,
+      );
 
-      expect(soon, greaterThan(settled));
+      expect(shortlyAfter, greaterThan(settled));
     });
 
     testWidgets('moves without easing under reduced motion', (tester) async {
-      final (soon, settled) = await widthsAround(tester, reducedMotion: true);
+      final (shortlyAfter, settled) = await widthsAround(
+        tester,
+        reducedMotion: true,
+      );
 
-      expect(soon, settled);
+      expect(shortlyAfter, settled);
     });
   });
 

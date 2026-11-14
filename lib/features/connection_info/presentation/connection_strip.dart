@@ -21,8 +21,8 @@ import 'connection_values.dart';
 /// K22's strip, IP1–IP3: the advanced Info page's first line, under the window
 /// header across the body. Server, session time, the two exit addresses, the
 /// protocol, the traffic and, at the right edge, the status. Slots stand 24
-/// apart with no separator glyph; the server's name takes all the width the other
-/// slots leave.
+/// apart with no separator glyph; the server's name takes all the width the
+/// other slots leave.
 class ConnectionStrip extends ConsumerWidget {
   const ConnectionStrip({this.selection = ConnectionSelection.none, super.key});
 

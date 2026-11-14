@@ -316,7 +316,8 @@ class _ViewportClipper extends CustomClipper<Rect> {
 /// A control the ring may overflow wraps itself in [around]. One whose
 /// neighbours would paint over the overflow wraps itself in [above], which
 /// draws the ring in the overlay where nothing covers it, cut to its scroll
-/// view's viewport. A control clipped by its block draws [innerRing] inside its own edge instead (F19's offset of −2).
+/// view's viewport. A control clipped by its block draws [innerRing] inside
+/// its own edge instead (F19's offset of −2).
 class GlitchFocusRing extends StatelessWidget {
   const GlitchFocusRing({required this.radius, super.key});
 
