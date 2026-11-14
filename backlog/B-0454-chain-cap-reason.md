@@ -28,3 +28,7 @@ The B-0452 agent's report.
 ## Notes
 
 Telling the causes apart needs the fault carried from `route_targets.dart` to the row.
+
+## Done
+
+The person, 2026-11-14: keep the engine wording for both causes. Nothing changes; the card closes as decided.
