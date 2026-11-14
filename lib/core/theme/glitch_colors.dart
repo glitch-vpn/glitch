@@ -26,6 +26,10 @@ class GlitchColors {
     required this.accentPink,
     required this.accentYellow,
     required this.warningFg,
+    required this.warningMark,
+    required this.accentBlueFg,
+    required this.accentGreenFg,
+    required this.accentPinkFg,
     required this.accentBgBlue,
     required this.accentBgGreen,
     required this.accentBgPink,
@@ -64,6 +68,16 @@ class GlitchColors {
   /// its words take this shade, which holds 4.5:1 on every surface they sit on
   /// in each theme.
   final Color warningFg;
+
+  /// A warning's ring and lone glyph, where [accentYellow] is under 3:1.
+  final Color warningMark;
+
+  /// Text, glyph and ring shades of the blue, green and pink accents: 4.5:1 on
+  /// every surface and accent fill they sit on in each theme. The accents
+  /// themselves stay on fills, scales and aberration.
+  final Color accentBlueFg;
+  final Color accentGreenFg;
+  final Color accentPinkFg;
 
   final Color accentBgBlue;
   final Color accentBgGreen;
@@ -115,6 +129,10 @@ class GlitchColors {
     accentPink: Color(0xFFF941A4),
     accentYellow: Color(0xFFFFC43D),
     warningFg: Color(0xFFFFC43D),
+    warningMark: Color(0xFFFFC43D),
+    accentBlueFg: Color(0xFF27C8F7),
+    accentGreenFg: Color(0xFF54FB43),
+    accentPinkFg: Color(0xFFFA5BB0),
     accentBgBlue: Color(0xFF2C3035),
     accentBgGreen: Color(0xFF2E352C),
     accentBgPink: Color(0xFF352C34),
@@ -150,6 +168,10 @@ class GlitchColors {
     accentPink: Color(0xFFC81E6F),
     accentYellow: Color(0xFFEDB935),
     warningFg: Color(0xFF77580B),
+    warningMark: Color(0xFF97700D),
+    accentBlueFg: Color(0xFF0E6093),
+    accentGreenFg: Color(0xFF20693C),
+    accentPinkFg: Color(0xFFB60354),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),
@@ -185,6 +207,10 @@ class GlitchColors {
     accentPink: Color(0xFFCF0360),
     accentYellow: Color(0xFFEDB935),
     warningFg: Color(0xFF77580B),
+    warningMark: Color(0xFF97700D),
+    accentBlueFg: Color(0xFF0E6093),
+    accentGreenFg: Color(0xFF20693C),
+    accentPinkFg: Color(0xFFB60354),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),
@@ -220,6 +246,10 @@ class GlitchColors {
     accentPink: Color(0xFFCF0360),
     accentYellow: Color(0xFFC98300),
     warningFg: Color(0xFF825400),
+    warningMark: Color(0xFF97700D),
+    accentBlueFg: Color(0xFF0E6093),
+    accentGreenFg: Color(0xFF20693C),
+    accentPinkFg: Color(0xFFB60354),
     accentBgBlue: Color(0xFFD1F3FF),
     accentBgGreen: Color(0xFFDBF5DB),
     accentBgPink: Color(0xFFFFE1E9),
@@ -262,6 +292,10 @@ class GlitchColors {
     accentPink: Color.lerp(accentPink, other.accentPink, t)!,
     accentYellow: Color.lerp(accentYellow, other.accentYellow, t)!,
     warningFg: Color.lerp(warningFg, other.warningFg, t)!,
+    warningMark: Color.lerp(warningMark, other.warningMark, t)!,
+    accentBlueFg: Color.lerp(accentBlueFg, other.accentBlueFg, t)!,
+    accentGreenFg: Color.lerp(accentGreenFg, other.accentGreenFg, t)!,
+    accentPinkFg: Color.lerp(accentPinkFg, other.accentPinkFg, t)!,
     accentBgBlue: Color.lerp(accentBgBlue, other.accentBgBlue, t)!,
     accentBgGreen: Color.lerp(accentBgGreen, other.accentBgGreen, t)!,
     accentBgPink: Color.lerp(accentBgPink, other.accentBgPink, t)!,

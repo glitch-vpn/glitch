@@ -75,6 +75,44 @@ void main() {
         }
       });
 
+      test('${variant.name} keeps accent text readable where it sits', () {
+        final c = GlitchColors.of(variant);
+        final surfaces = [c.bg, c.surface, c.surface2, c.surface3];
+        final shades = {
+          'accentBlueFg': (c.accentBlueFg, c.accentBgBlue),
+          'accentGreenFg': (c.accentGreenFg, c.accentBgGreen),
+          'accentPinkFg': (c.accentPinkFg, c.accentBgPink),
+          'warningFg': (c.warningFg, c.accentBgYellow),
+        };
+        for (final MapEntry(key: name, value: (shade, ownFill))
+            in shades.entries) {
+          for (final surface in [...surfaces, ownFill]) {
+            expect(
+              _contrast(shade, surface),
+              greaterThanOrEqualTo(4.5),
+              reason: '$name on $surface fails WCAG AA in ${variant.name}',
+            );
+          }
+        }
+      });
+
+      test('${variant.name} keeps the warning mark visible where it sits', () {
+        final c = GlitchColors.of(variant);
+        for (final surface in [
+          c.bg,
+          c.surface,
+          c.surface2,
+          c.surface3,
+          c.accentBgYellow,
+        ]) {
+          expect(
+            _contrast(c.warningMark, surface),
+            greaterThanOrEqualTo(3),
+            reason: 'warningMark on $surface fails 3:1 in ${variant.name}',
+          );
+        }
+      });
+
       test('${variant.name} separates its surface layers', () {
         final c = GlitchColors.of(variant);
         expect({c.bg, c.surface, c.surface2, c.surface3}, hasLength(4));
