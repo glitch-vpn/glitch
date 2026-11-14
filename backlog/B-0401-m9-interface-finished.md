@@ -86,3 +86,27 @@ interface are on the pages first.
 ## Notes
 
 B-0339's field (line numbers, highlighting) is the one B-0399's preview reuses: take B-0339 first.
+
+## Done
+
+M9 closed 2026-11-14 at oss b4035140. Every card above is Done but B-0451 (a decision, filed from the last
+walk). The whole suite is green there: `flutter analyze` clean, 4287 unit and widget tests, 716 goldens in
+batches, `areas --check`. Each merge that moved a screen was walked on the phone and on Windows before the
+next card was taken (the rule since dd13136b); plugin v0.2.19 shipped through review, CI and its tag.
+
+## Cost
+
+Agents since the B-0430 merge, as their notifications gave them (tokens, tool calls, minutes):
+- Builders (Sonnet, fullstack or domain-dev): B-0429 136k/52/8 and follow-up 95k/28/6; B-0426 387k/180/62;
+  B-0432 369k/239/110 (scope changed mid-way from the input row to the drawer); small-defects pack
+  (B-0437/39/40/42) 253k/134/43; plugin B-0444/45 221k/131/26; B-0434 549k/241/55; B-0438 364k/177/27;
+  B-0441 504k/245/40; B-0447 144k/61/9; checkbox move 93k/32/4; B-0436 363k/142/45; B-0448 319k/115/29 and
+  the drawer round 215k/190/36; B-0435 125k/58/11; copywriter 81k/18/3; page texts 115k/35/3;
+  design-system sync 296k/112/10.
+- Reviewers (Opus): style reviews of B-0429, B-0426, B-0432, B-0445+pack, B-0434, B-0438, B-0441, B-0436,
+  B-0448 — 65k-100k and 6-15 calls each, 1-2 minutes; blocking findings 2, 1, 2, 4, 4, 3, 4, 3, 3. The
+  plugin's separate reviewer 87k/34/5, none blocking.
+- QA (Opus, medium): the cumulative phone walk 241k/172/49 and Windows walk 317k/181/23; d653cd77 330k/219/37;
+  379b6def 284k/174/28; 63e117b8 202k/112/19; 6d2b408a 173k/89/18; b4035140 183k/86/12.
+- The first Windows walk typed into the person's own window through SendKeys; the rule against it is in
+  windows-host since 0138fafd.

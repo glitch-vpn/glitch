@@ -34,3 +34,13 @@ The walk's report; `w9_*.png` and `p_*.png` in the session scratchpad's `B-0401-
 
 The overflow needs reproducing first: pump the settings pages and the tab strip in all six locales at
 the shells' minimum widths.
+
+## Done
+
+8160d9a6..adbab5f1 and ee699839..b4035140: the provider toggle ends at its column's inset; the Priority row,
+Standard's toolbar and the provider row's tag wrap rather than cut; the settings tab strip falls to icons
+alone with tooltips when its labels do not fit; `GlitchSegmented` gives segments their natural width when
+they fit; one `measureLineWidth` for every layout that chooses by fit; a guard test pumps the settings
+pages, the tab strips and the drawer-narrowed body in six locales. The 28 px overflow was Standard's
+toolbar beside the drawer, found live and fixed. Walked at b4035140 on Windows: no overflow anywhere; the
+segments still cut beside the drawer in three locales went to B-0451 for a decision.

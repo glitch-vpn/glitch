@@ -6,11 +6,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
-  - [B-0448](backlog/B-0448-settings-overflow-and-cut-labels.md) `app-ui` A settings row overflows in German, a provider toggle sits off its column, «Приоритет» is cut
 
 ## Next
 
+- [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` `design` Two-choice segments are cut when a drawer narrows the simple shell's settings — a decision for the person
 - [B-0449](backlog/B-0449-windows-debug-shares-release-database.md) `platform` `data` A Windows debug build migrates the installed app's database
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
@@ -99,6 +98,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
+- [B-0448](backlog/B-0448-settings-overflow-and-cut-labels.md) `app-ui` A settings row overflows in German, a provider toggle sits off its column, «Приоритет» is cut
 - [B-0441](backlog/B-0441-provider-refresh-button.md) `app-ui` `design` `copy` A provider has a Refresh button, and every server can be pinged and every subscription refreshed at once
 - [B-0436](backlog/B-0436-servers-table-column-widths.md) `app-ui` `design` The advanced servers table's columns can be resized
 - [B-0435](backlog/B-0435-header-logo-touches-edges.md) `app-ui` `design` The desktop header's logo touches its edges
