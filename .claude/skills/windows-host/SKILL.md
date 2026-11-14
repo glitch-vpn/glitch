@@ -83,6 +83,10 @@ failure: run them one after another, or in separate worktrees.
   whether this machine has one). Look before starting anything —
   `Get-Process glitch -ErrorAction SilentlyContinue`, `Get-Service GlitchVpnCore` — and never stop,
   restart or reconfigure a service you did not start.
+- A debug build and an installed release share one database (`%APPDATA%\app.glitch.vpn\Glitch\glitch.db`):
+  what a walk changes in the debug app — the mode, the engine, a rule — the person's installed app opens
+  with. Change only what the walk must, and put each back through the app's own screens before leaving; a
+  change that cannot be put back is not made.
 - `GetWindowRect`, `GetClientRect` and `MoveWindow` are virtualised for a thread that has not opted in
   to per-monitor DPI, and a PowerShell thread has not: on a scaled display every number they return is
   divided by the scale, which reads as a bug in the app. Call `SetThreadDpiAwarenessContext(-4)` before
