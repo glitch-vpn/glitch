@@ -21,35 +21,11 @@ import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
 import 'server_pick_body.dart';
 
-/// K16's «Route to»: where a rule sends traffic. «Server» is the home's choice
-/// without Auto across providers, one pick and back to the rule; «Chain» is two
-/// or three servers in order, the last of which exits. [onChosen] gets the
-/// target when the choice is done.
-Future<void> showRouteTo(
-  BuildContext context, {
-  required ValueChanged<RouteTarget> onChosen,
-  RouteTarget? initial,
-}) {
-  final flow = RouteToFlow(initial: initial);
-
-  return showGlitchPanel<void>(
-    context,
-    mode: context.shellMode,
-    rebuildOn: flow.changes,
-    builder:
-        (panelContext) => flow.content(
-          panelContext,
-          onChosen: (target) {
-            closeGlitchPanel(panelContext);
-            onChosen(target);
-          },
-        ),
-  ).whenComplete(flow.dispose);
-}
-
-/// The steps of «Route to» as panel content, for a caller that shows them in a
-/// panel of its own: one sheet or drawer is up at a time, so a rule's form hosts
-/// the choice as a step of itself rather than opening a second panel.
+/// K16's «Route to»: where a rule sends traffic, as the steps of a panel. «Server»
+/// is the home's choice without Auto across providers, one pick and back to the
+/// rule; «Chain» is two or three servers in order, the last of which exits. One
+/// sheet or drawer is up at a time, so the rule's form hosts these steps as a
+/// step of itself rather than opening a second panel.
 class RouteToFlow {
   RouteToFlow({RouteTarget? initial}) {
     reset(initial);

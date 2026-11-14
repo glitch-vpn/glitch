@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
-import 'package:glitch_vpn/data/repositories/route_target.dart';
+import 'package:glitch_vpn/core/ui/route_target_line.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/features/settings/presentation/route_target_panel.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -50,12 +50,27 @@ void main() {
     await pumpFrames(tester, frames: 12);
   }
 
-  Future<void> openRouteTo(WidgetTester tester, {RouteTarget? initial}) async {
-    showRouteTo(
-      tester.element(find.byType(RoutingSettingsBody)),
-      initial: initial,
-      onChosen: (_) {},
-    );
+  /// Route to as the rule form's step: from an empty form set to Server, or from
+  /// the chain rule's edit.
+  Future<void> openRouteTo(
+    WidgetTester tester,
+    ShellMode mode, {
+    bool chain = false,
+  }) async {
+    if (chain) {
+      final tokens = tester.element(find.byType(RoutingSettingsBody)).tokens;
+      await tester.tap(
+        mode.isDesktop
+            ? find.byIcon(tokens.icons.rename).at(2)
+            : find.text('work.example.com'),
+      );
+    } else {
+      await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+      await pumpFrames(tester, frames: 12);
+      await tester.tap(find.text(labels.ruleOutcome.route).last);
+    }
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.byType(RouteTargetField));
     await pumpFrames(tester, frames: 12);
   }
 
@@ -87,7 +102,7 @@ void main() {
 
       testWidgets('route to ${shell.key} ${variant.key}', (tester) async {
         await pump(tester, shell.value, variant.value);
-        await openRouteTo(tester);
+        await openRouteTo(tester, shell.value);
         await expectScreen(tester, 'route_to_$suffix');
       });
 
@@ -95,7 +110,7 @@ void main() {
         tester,
       ) async {
         await pump(tester, shell.value, variant.value);
-        await openRouteTo(tester);
+        await openRouteTo(tester, shell.value);
         await tester.tap(find.text('Glitch VPN').last);
         await pumpFrames(tester, frames: 12);
         await expectScreen(tester, 'route_to_server_$suffix');
@@ -103,13 +118,7 @@ void main() {
 
       testWidgets('route to chain ${shell.key} ${variant.key}', (tester) async {
         await pump(tester, shell.value, variant.value);
-        await openRouteTo(
-          tester,
-          initial: const RouteTarget.chain([
-            RouteHop(serverId: 101, label: 'Amsterdam'),
-            RouteHop(serverId: 102, label: 'Frankfurt'),
-          ]),
-        );
+        await openRouteTo(tester, shell.value, chain: true);
         await expectScreen(tester, 'route_to_chain_$suffix');
       });
 
