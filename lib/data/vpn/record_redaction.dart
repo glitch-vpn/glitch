@@ -133,7 +133,7 @@ final _appInParentheses = RegExp(r'(?<=:\d{1,5})\([^()\n]*\)');
 /// A rule's `ProcessName(chrome.exe)` and the regex forms, whose pattern may
 /// hold one level of parentheses of its own.
 final _appMatcher = RegExp(
-  r'\b((?:Process|Package)(?:Name|Path)?(?:Regex)?|AppName|UID)'
+  r'\b((?:Process|Package)(?:Name|Path)?(?:Regex|Wildcard)?|AppName|UID)'
   r'\((?:[^()\n]|\([^()\n]*\))*\)',
   caseSensitive: false,
 );
@@ -141,8 +141,19 @@ final _appMatcher = RegExp(
 /// The same rules written with a space, as mihomo's rule field prints them:
 /// `ProcessName chrome.exe`.
 final _appRuleField = RegExp(
-  r'\b((?:Process|Package)(?:Name|Path)(?:Regex)?|UID)(\s+)[^\s,;)]+',
+  r'\b((?:Process|Package)(?:Name|Path)(?:Regex|Wildcard)?|UID)(\s+)[^\s,;)]+',
   caseSensitive: false,
+);
+
+/// mihomo's dial warning, `(match ProcessName/chrome.exe)`, whose payload may
+/// hold spaces and runs to the parenthesis that is followed by the source.
+final _appMatchPayload = RegExp(
+  r'(\(match (?:(?:Process|Package)(?:Name|Path)(?:Regex|Wildcard)?|Uid)/).*?(?=\) )',
+);
+
+/// The same `Type/payload` pair outside the warning.
+final _appRuleSlash = RegExp(
+  r'(?<![A-Za-z0-9/_.-])((?:(?:Process|Package)(?:Name|Path)(?:Regex|Wildcard)?|Uid)/)[^\s,;)]+',
 );
 
 final _appField = RegExp(
@@ -294,6 +305,8 @@ class RecordRedactor {
   /// Which apps a user runs is theirs: the process behind a connection and a
   /// rule that matches one are masked.
   String _hideApps(String value) => value
+      .replaceAllMapped(_appMatchPayload, (m) => '${m[1]}<app>')
+      .replaceAllMapped(_appRuleSlash, (m) => '${m[1]}<app>')
       .replaceAllMapped(_appMatcher, (m) => '${m[1]}(<app>)')
       .replaceAllMapped(_appRuleField, (m) => '${m[1]}${m[2]}<app>')
       .replaceAll(_appInParentheses, '(<app>)')

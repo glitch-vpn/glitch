@@ -258,6 +258,12 @@ void main() {
         ('PackageName com.android.chrome', 'PackageName <app>'),
         ('ProcessNameRegex(.*chrome.*)', 'ProcessNameRegex(<app>)'),
         (r'ProcessPathRegex(^/opt/(a|b)/x$)', 'ProcessPathRegex(<app>)'),
+        ('ProcessNameWildcard(chrome*)', 'ProcessNameWildcard(<app>)'),
+        ('ProcessPathWildcard C:/Apps/*', 'ProcessPathWildcard <app>'),
+        ('Uid(10234)', 'Uid(<app>)'),
+        ('ProcessName/chrome.exe', 'ProcessName/<app>'),
+        ('ProcessNameRegex/.*chrome.*', 'ProcessNameRegex/<app>'),
+        ('PackageName/com.android.chrome', 'PackageName/<app>'),
       ]) {
         final shared = _redactor.connection(
           _connection(engine: 'mihomo', rule: rule),
@@ -269,6 +275,50 @@ void main() {
           reason: rule,
         );
       }
+    });
+
+    test('the mihomo dial warning masks the rule payload and the process', () {
+      for (final (rule, payload) in [
+        ('ProcessName', 'chrome.exe'),
+        ('ProcessName', 'Google Chrome Helper'),
+        ('ProcessPath', 'C:/Program Files/Chrome/chrome.exe'),
+        ('ProcessNameRegex', r'^chrome(\.exe)?$'),
+        ('ProcessPathWildcard', 'C:/Apps/*'),
+        ('Uid', '10234'),
+      ]) {
+        final out = _message(
+          '[TCP] dial vpn (match $rule/$payload) 192.0.2.44:51234(chrome.exe, '
+          'uid=10234) --> a.example.com:443 error: i/o timeout',
+        );
+        expect(
+          out,
+          '[TCP] dial vpn (match $rule/<app>) <ip>:51234(<app>) '
+          '--> a.example.com:443 error: i/o timeout',
+          reason: '$rule/$payload',
+        );
+      }
+    });
+
+    test('a source with only a uid keeps no uid', () {
+      expect(
+        _message('[UDP] 192.0.2.44:51234(uid=10234) --> a.example.com:53'),
+        '[UDP] <ip>:51234(<app>) --> a.example.com:53',
+      );
+    });
+
+    test('a dial warning with no app keeps its text', () {
+      expect(
+        _message(
+          '[TCP] dial DIRECT (match Domain/a.example.com) 192.0.2.44:51234 '
+          '--> a.example.com:443 error: connect failed',
+        ),
+        '[TCP] dial DIRECT (match Domain/a.example.com) <ip>:51234 '
+        '--> a.example.com:443 error: connect failed',
+      );
+      expect(
+        _message('[TCP] dial DIRECT (match Match/) 192.0.2.44:51234 --> x'),
+        '[TCP] dial DIRECT (match Match/) <ip>:51234 --> x',
+      );
     });
 
     test('a word after Process in prose is left alone', () {
