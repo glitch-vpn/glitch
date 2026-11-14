@@ -317,7 +317,6 @@ Stream<Map<int, SubscriptionWithProvider>> subscriptions(Ref ref) => ref
 Stream<AppPreferences> preferences(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watch();
 
-/// The widths the user set on the advanced servers table's columns.
 @Riverpod(keepAlive: true)
 Stream<ServersTableColumnWidths> serversTableColumnWidths(Ref ref) =>
     ref.watch(settingsRepositoryProvider).watchServersTableColumnWidths();

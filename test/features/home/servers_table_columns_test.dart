@@ -26,7 +26,6 @@ final _handles = find.byWidgetPredicate(
 
 Finder _handle(ServersTableColumn column) => _handles.at(column.index);
 
-/// The width of the head's cell for [column].
 double _width(WidgetTester tester, ServersTableColumn column) {
   final label = switch (column) {
     ServersTableColumn.ping => _head.ping,
@@ -216,6 +215,8 @@ void main() {
       expect(_width(tester, ServersTableColumn.ping), 60 * 1.25);
     });
 
+    // A golden draws no cursor, so the hover cursor of an edge is invisible to
+    // the goldens of the head.
     testWidgets('show the resize cursor on an edge and no other', (
       tester,
     ) async {

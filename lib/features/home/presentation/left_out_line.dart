@@ -128,8 +128,8 @@ class _LeftOutServer extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final columns = ServersTableColumnsScope.of(context, metrics);
     final table = placement == LeftOutPlacement.table;
+    final columns = table ? ServersTableColumnsScope.of(context) : null;
 
     final name = Expanded(
       child: Row(
@@ -176,7 +176,7 @@ class _LeftOutServer extends StatelessWidget {
               table
                   ? [
                     name,
-                    SizedBox(width: columns.widthOf(ServersTableColumn.ping)),
+                    SizedBox(width: columns!.widthOf(ServersTableColumn.ping)),
                     SizedBox(
                       width: columns.widthOf(ServersTableColumn.protocol),
                       child: Align(

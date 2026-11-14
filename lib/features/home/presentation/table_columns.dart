@@ -39,6 +39,16 @@ class TableColumns {
   /// The gap between two columns.
   static double gutter(GlitchMetrics metrics) => metrics.spacingLg;
 
+  /// Everything in the table's width but the server column and the three
+  /// resizable ones: the outer padding, a line's own padding, the ⋮ cell and
+  /// the gutters between the four columns.
+  static double fixedWidth(GlitchMetrics metrics) =>
+      2 * metrics.spacingSm +
+      metrics.spacingXs +
+      menuCell(metrics) +
+      metrics.spacingMd +
+      3 * gutter(metrics);
+
   /// What a line holds after the updated column: the gutter and the ⋮ slot.
   static double menuCell(GlitchMetrics metrics) =>
       gutter(metrics) + menuSlot * metrics.scale;
@@ -75,11 +85,7 @@ class ServersTableColumns {
     final scale = metrics.scale;
     final roomDesign =
         (tableWidth -
-            2 * metrics.spacingSm -
-            metrics.spacingXs -
-            TableColumns.menuCell(metrics) -
-            metrics.spacingMd -
-            3 * TableColumns.gutter(metrics) -
+            TableColumns.fixedWidth(metrics) -
             TableColumns.serverMinimum * scale) /
         scale;
 
@@ -109,17 +115,6 @@ class ServersTableColumns {
       onReset: onReset,
     );
   }
-
-  /// The defaults, for a line drawn outside a table that resizes.
-  factory ServersTableColumns.defaults(GlitchMetrics metrics) =>
-      ServersTableColumns._(
-        scale: metrics.scale,
-        designWidths: {
-          for (final column in ServersTableColumn.values)
-            column: TableColumns.defaultWidth(column),
-        },
-        slack: 0,
-      );
 
   const ServersTableColumns._({
     required double scale,
@@ -162,12 +157,12 @@ class ServersTableColumnsScope extends InheritedWidget {
 
   final ServersTableColumns columns;
 
-  /// The columns of the table above [context], or the defaults where none is.
-  static ServersTableColumns of(BuildContext context, GlitchMetrics metrics) =>
-      context
-          .dependOnInheritedWidgetOfExactType<ServersTableColumnsScope>()
-          ?.columns ??
-      ServersTableColumns.defaults(metrics);
+  static ServersTableColumns of(BuildContext context) {
+    final scope =
+        context.dependOnInheritedWidgetOfExactType<ServersTableColumnsScope>();
+    assert(scope != null, 'No ServersTableColumnsScope above this widget');
+    return scope!.columns;
+  }
 
   @override
   bool updateShouldNotify(ServersTableColumnsScope oldWidget) => true;

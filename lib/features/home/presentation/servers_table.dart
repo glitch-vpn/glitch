@@ -13,6 +13,7 @@ import '../../../core/l10n/provider_name.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
+import '../../../core/theme/glitch_motion.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_picked.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
@@ -64,10 +65,7 @@ class ServersTable extends ConsumerStatefulWidget {
   /// The table's width at which its columns still fit; the advanced home hands
   /// the details column no more than what this leaves.
   static double minimumWidth(GlitchMetrics metrics) =>
-      2 * metrics.spacingSm +
-      metrics.spacingXs +
-      _headEndPadding(metrics) +
-      3 * metrics.spacingLg +
+      TableColumns.fixedWidth(metrics) +
       (TableColumns.serverMinimum +
               TableColumns.ping +
               TableColumns.protocol +
@@ -416,7 +414,7 @@ class ServersTableHead extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final translations = context.t;
-    final columns = ServersTableColumnsScope.of(context, metrics);
+    final columns = ServersTableColumnsScope.of(context);
 
     Widget caption(ServersTableColumn column, String text) => SizedBox(
       width: columns.widthOf(column),
@@ -523,12 +521,11 @@ class _ColumnHandleState extends State<_ColumnHandle> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final colors = tokens.colors;
-    final hairline =
-        _dragging
-            ? colors.fg
-            : _hovered
-            ? colors.mutedFg
-            : colors.border;
+    final hairline = switch ((_dragging, _hovered)) {
+      (true, _) => colors.fg,
+      (_, true) => colors.mutedFg,
+      _ => colors.border,
+    };
 
     return MouseRegion(
       cursor: SystemMouseCursors.resizeColumn,
@@ -546,12 +543,12 @@ class _ColumnHandleState extends State<_ColumnHandle> {
           width: TableColumns.gutter(metrics),
           height: ServersTableHead.height * metrics.scale,
           child: Center(
-            child: ColoredBox(
+            child: AnimatedContainer(
+              duration: GlitchMotion.stateDuration,
+              curve: GlitchMotion.stateCurve,
               color: hairline,
-              child: SizedBox(
-                width: metrics.scale,
-                height: _hairlineHeight * metrics.scale,
-              ),
+              width: metrics.scale,
+              height: _hairlineHeight * metrics.scale,
             ),
           ),
         ),
@@ -559,7 +556,7 @@ class _ColumnHandleState extends State<_ColumnHandle> {
     );
   }
 
-  /// K12's handle: a hairline 12 tall on the head's centre line.
+  /// K12's handle.
   static const _hairlineHeight = 12.0;
 }
 
@@ -1024,7 +1021,7 @@ class _TableLine extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final columns = ServersTableColumnsScope.of(context, metrics);
+    final columns = ServersTableColumnsScope.of(context);
 
     return GlitchFocusGroup(
       child: GlitchSurface(

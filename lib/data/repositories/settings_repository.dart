@@ -106,8 +106,6 @@ class SettingsRepository {
   Future<AppPreferences> read() =>
       guardedRead(() async => _preferences(await _row().getSingle()));
 
-  /// The widths the user set on the servers table's columns, again whenever
-  /// they change.
   Stream<ServersTableColumnWidths> watchServersTableColumnWidths() =>
       _row()
           .watchSingle()
