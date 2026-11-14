@@ -10,6 +10,7 @@ import 'app_icons.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'glitch_focus_group.dart';
+import 'keyboard_focus.dart';
 
 /// The trailing glyph of a [GlitchSettingsRow]; no chevron points left.
 enum GlitchRowTrail {
@@ -64,19 +65,25 @@ class GlitchSettingsGroup extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (index, row) in children.indexed)
-                    Stack(
-                      fit: StackFit.passthrough,
-                      children: [
-                        row,
-                        if (index > 0)
-                          Positioned(
-                            left: tokens.metrics.spacingSm,
-                            right: 0,
-                            top: 0,
-                            height: scale,
-                            child: ColoredBox(color: colors.border),
+                    // The divider lies over the row's top edge, where the
+                    // row's own ring is drawn: it gives way while the ring shows.
+                    GlitchKeyboardFocus(
+                      includeSemantics: false,
+                      builder:
+                          (context, ringed) => Stack(
+                            fit: StackFit.passthrough,
+                            children: [
+                              row,
+                              if (index > 0 && !ringed)
+                                Positioned(
+                                  left: tokens.metrics.spacingSm,
+                                  right: 0,
+                                  top: 0,
+                                  height: scale,
+                                  child: ColoredBox(color: colors.border),
+                                ),
+                            ],
                           ),
-                      ],
                     ),
                 ],
               ),

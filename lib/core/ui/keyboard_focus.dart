@@ -74,12 +74,17 @@ class GlitchKeyboardFocus extends StatefulWidget {
   const GlitchKeyboardFocus({
     required this.builder,
     this.ownFocusOnly = false,
+    this.includeSemantics = true,
     super.key,
   });
 
   final Widget Function(BuildContext context, bool focused) builder;
 
   final bool ownFocusOnly;
+
+  /// False where the widget only reads focus around a control that already has
+  /// its own semantics, so no focusable node of its own is added over them.
+  final bool includeSemantics;
 
   @override
   State<GlitchKeyboardFocus> createState() => _GlitchKeyboardFocusState();
@@ -133,6 +138,7 @@ class _GlitchKeyboardFocusState extends State<GlitchKeyboardFocus> {
     builder:
         (context, _) => Focus(
           focusNode: _node,
+          includeSemantics: widget.includeSemantics,
           onFocusChange:
               widget.ownFocusOnly
                   ? null
