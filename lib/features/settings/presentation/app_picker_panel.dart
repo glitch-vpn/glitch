@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/failure_text.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
@@ -22,32 +21,23 @@ import '../application/process_picker_controller.dart';
 import 'app_choice_row.dart';
 import 'process_picker_parts.dart';
 
-/// Opens the routing app/process picker and calls [onSelected] with the chosen
-/// entry: a sheet on the phone, a drawer on the desktop. Single-select: a tap
-/// picks and closes.
-Future<void> showAppPickerBody(
+/// The routing app/process picker as panel content: a tap on an app calls
+/// [onSelected]. A caller already inside a panel shows it as a step of that
+/// panel, with [onBack] returning to its own step.
+GlitchPanelContent appPickerContent(
   BuildContext context, {
   required RuleKind kind,
   required ValueChanged<PickableApp> onSelected,
+  VoidCallback? onBack,
 }) {
   final labels = context.t.settings.routing;
 
-  return showGlitchPanel<void>(
-    context,
-    mode: context.shellMode,
-    builder:
-        (panelContext) => GlitchPanelContent(
-          title:
-              kind == RuleKind.app ? labels.chooseApps : labels.chooseProcesses,
-          icon: panelContext.tokens.icons.selectApp,
-          body: AppPickerBody(
-            kind: kind,
-            onSelected: (app) {
-              onSelected(app);
-              closeGlitchPanel(panelContext);
-            },
-          ),
-        ),
+  return GlitchPanelContent(
+    title: kind == RuleKind.app ? labels.chooseApps : labels.chooseProcesses,
+    icon: context.tokens.icons.selectApp,
+    bodyKey: 'picker',
+    onBack: onBack,
+    body: AppPickerBody(kind: kind, onSelected: onSelected),
   );
 }
 

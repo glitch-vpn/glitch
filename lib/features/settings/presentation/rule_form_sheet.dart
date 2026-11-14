@@ -52,11 +52,17 @@ Future<void> showRuleForm(
   final labels = context.t.settings.routing;
   final routeFlow = RouteToFlow();
   final choosingTarget = ValueNotifier(false);
+  final choosingEntity = ValueNotifier(false);
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: Listenable.merge([draft, choosingTarget, routeFlow.changes]),
+    rebuildOn: Listenable.merge([
+      draft,
+      choosingTarget,
+      choosingEntity,
+      routeFlow.changes,
+    ]),
     builder: (panelContext) {
       if (choosingTarget.value) {
         return routeFlow.content(
@@ -68,12 +74,24 @@ Future<void> showRuleForm(
           },
         );
       }
+      if (choosingEntity.value) {
+        return appPickerContent(
+          panelContext,
+          kind: draft.value.kind,
+          onBack: () => choosingEntity.value = false,
+          onSelected: (app) {
+            draft.value = draft.value.copyWith(value: app.value);
+            choosingEntity.value = false;
+          },
+        );
+      }
       return GlitchPanelContent(
         title: rule == null ? labels.addRule : labels.form.editTitle,
         bodyKey: 'form',
         body: _RuleFormBody(
           draft: draft,
           ref: ref,
+          onChooseEntity: () => choosingEntity.value = true,
           onChooseTarget: () {
             routeFlow.reset(draft.value.target);
             choosingTarget.value = true;
@@ -92,6 +110,7 @@ Future<void> showRuleForm(
     draft.dispose();
     routeFlow.dispose();
     choosingTarget.dispose();
+    choosingEntity.dispose();
   });
 }
 
@@ -99,11 +118,13 @@ class _RuleFormBody extends StatefulWidget {
   const _RuleFormBody({
     required this.draft,
     required this.ref,
+    required this.onChooseEntity,
     required this.onChooseTarget,
   });
 
   final ValueNotifier<RuleDraft> draft;
   final WidgetRef ref;
+  final VoidCallback onChooseEntity;
   final VoidCallback onChooseTarget;
 
   @override
@@ -180,9 +201,7 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
               ? _EntityPicker(
                 draft: draft,
                 ref: widget.ref,
-                onPicked: (app) {
-                  _update((current) => current.copyWith(value: app));
-                },
+                onTap: widget.onChooseEntity,
               )
               : GlitchField(
                 type: GlitchFieldType.config,
@@ -254,12 +273,12 @@ class _EntityPicker extends StatelessWidget {
   const _EntityPicker({
     required this.draft,
     required this.ref,
-    required this.onPicked,
+    required this.onTap,
   });
 
   final RuleDraft draft;
   final WidgetRef ref;
-  final ValueChanged<String> onPicked;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -279,12 +298,7 @@ class _EntityPicker extends StatelessWidget {
       calm: colors.bg,
       hovered: colors.bg,
       pressed: colors.bg,
-      onTap:
-          () => showAppPickerBody(
-            context,
-            kind: draft.kind,
-            onSelected: (app) => onPicked(app.value),
-          ),
+      onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,

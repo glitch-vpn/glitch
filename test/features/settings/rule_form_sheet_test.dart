@@ -11,6 +11,7 @@ import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_routing_host.dart';
+import '../../support/process_picker_host.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
@@ -209,5 +210,43 @@ void main() {
     await pumpFrames(tester);
 
     expect(find.byType(EditableText), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('a phone rule sheet stays open when an app is picked', (
+    tester,
+  ) async {
+    repository = recordingRuleRepository();
+    await pumpScreen(
+      tester,
+      framed(advancedRoutingPage()),
+      size: const Size(390, 2600),
+      overrides: [
+        ...advancedRoutingOverrides(repository: repository),
+        offerableKindsProvider.overrideWithValue(const [
+          RuleKind.domain,
+          RuleKind.app,
+        ]),
+        windowsAppPicker(),
+      ],
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+
+    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.app));
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.chooseApps));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text('Telegram').last);
+    await pumpFrames(tester, frames: 12);
+
+    expect(find.text(labels.form.action), findsOneWidget);
+    await tester.tap(find.widgetWithText(GlitchButton, common.add));
+    await pumpFrames(tester, frames: 12);
+    expect(repository.added, [
+      (1, RuleKind.app, 'telegram.exe', RuleOutcome.proxy),
+    ]);
   });
 }
