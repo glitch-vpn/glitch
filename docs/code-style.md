@@ -194,7 +194,9 @@ never a ring.
 
 `GestureDetector` stays for gestures Material has no opinion about — the toast's horizontal
 swipe (`glitch_toast.dart`), the containers' scrim tap and the sheet's swipe (`glitch_container_route.dart`), the
-menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag.
+menu's barrier (`glitch_options_menu.dart`), and the top bar's window drag. The servers table's column
+handle is a `MouseRegion` for the `resizeColumn` cursor over a `GestureDetector` for a horizontal drag and a
+double click, which Material has no control for (`_ColumnHandle` in `servers_table.dart`).
 
 Where it lives: `glitch_surface.dart` — its `InkWell` reports both for every control on it,
 and `GlitchSurfaceTarget` forwards them from a descendant. `glitch_button.dart` and
@@ -875,6 +877,28 @@ callback, is a second way of saying the same thing. The state that drives a butt
 plain `bool`. A button with no visible label gets the same text as its tooltip and its semantic
 label. Where it lives: `_GroupHeader.onRefresh` in `servers_table.dart` and
 `SubscriptionSummary.onOpenAccount` in `subscription_summary.dart`.
+
+### 3.14 A layout a table resolves for its children travels with its callbacks in one `InheritedWidget`
+
+The head and every line of a table must draw a column at the same width, and a width depends on the
+table's own width and on what the user set. Resolve it once, in a `LayoutBuilder` above them, into one
+value that also holds what a head does with it (a drag, a reset), and hand it down in a scope. Passing
+the widths and callbacks through every group and line makes a head and a line that disagree
+representable. The read asserts (§3.5): a line outside a table is a wiring bug, not a reason for
+defaults.
+
+Where it lives: `ServersTableColumns.resolve` and `ServersTableColumnsScope` in `table_columns.dart`,
+mounted in `ServersTable.build` and read by the head, `_TableLine` and `_LeftOutServer`'s table branch.
+
+### 3.15 A value being dragged lives in state until the store echoes it
+
+A drag changes a value on every pointer move and writes once, at its end. The widget keeps the live
+value in its own state, shows it in place of the stored one, writes on release, and clears it when
+the stored stream delivers the same value (or the write fails). Clearing on the write's return shows
+the old value for a frame; writing on every move floods the store.
+
+Where it lives: `_ServersTableState._liveWidths` in `servers_table.dart`, over
+`serversTableColumnWidthsProvider`.
 
 ## 4. Results, state and policy across layers
 
