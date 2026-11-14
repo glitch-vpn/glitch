@@ -18,10 +18,10 @@ import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_surface.dart';
-import '../../../core/ui/glitch_toast.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/route_target.dart';
+import '../../../data/sources/rule_content.dart';
 import '../../../data/sources/rule_text.dart';
 import '../../../data/sources/rule_values.dart';
 import '../../../data/vpn/routing_rules_service.dart';
@@ -1031,123 +1031,106 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   }
 }
 
-/// The rules as text: one box per outcome, a line per rule, in every group.
-class _RulesText extends ConsumerWidget {
-  const _RulesText({required this.group});
 
-  static const _order = [
-    RuleOutcome.direct,
-    RuleOutcome.proxy,
-    RuleOutcome.reject,
-  ];
+/// The rules as text (K16): one editor for the group, a line per rule in list
+/// order, saved with Save and put back by Cancel.
+class _RulesText extends ConsumerStatefulWidget {
+  const _RulesText({required this.group});
 
   final RoutingGroupView group;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final t = context.t;
-    final rules = [for (final view in group.rules) view.rule];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
-      children: [
-        for (final outcome in _order) ...[
-          Text(
-            outcome == RuleOutcome.reject
-                ? t.settings.routing.textView.block
-                : ruleOutcomeLabel(t, outcome),
-            style: tokens.typography.label.copyWith(color: tokens.colors.fg),
-          ),
-          _OutcomeText(
-            key: ValueKey(
-              '${group.id}:${outcome.name}:${rulesToText(rules, outcome)}',
-            ),
-            groupId: group.id,
-            outcome: outcome,
-            seed: rulesToText(rules, outcome),
-          ),
-        ],
-        if (rules.any((rule) => rule.outcome == RuleOutcome.route))
-          Text(
-            t.settings.routing.namedInTable(
-              n:
-                  rules
-                      .where((rule) => rule.outcome == RuleOutcome.route)
-                      .length,
-            ),
-            style: tokens.typography.bodyS.copyWith(
-              color: tokens.colors.mutedFg,
-            ),
-          ),
-      ],
-    );
-  }
+  ConsumerState<_RulesText> createState() => _RulesTextState();
 }
 
-class _OutcomeText extends ConsumerStatefulWidget {
-  const _OutcomeText({
-    required this.groupId,
-    required this.outcome,
-    required this.seed,
-    super.key,
-  });
+class _RulesTextState extends ConsumerState<_RulesText> {
+  late final TextEditingController _controller;
+  late String _seed;
 
-  final int groupId;
-  final RuleOutcome outcome;
-  final String seed;
+  List<RoutingRule> get _rules => [
+    for (final view in widget.group.rules) view.rule,
+  ];
 
   @override
-  ConsumerState<_OutcomeText> createState() => _OutcomeTextState();
-}
-
-class _OutcomeTextState extends ConsumerState<_OutcomeText> {
-  late final _controller = TextEditingController(text: widget.seed);
-  late final _focus = FocusNode()..addListener(_onFocus);
-
-  void _onFocus() {
-    if (!_focus.hasFocus) _commit();
+  void initState() {
+    super.initState();
+    _seed = rulesToText(_rules);
+    _controller = TextEditingController(text: _seed)..addListener(_onEdited);
   }
 
-  Future<void> _commit() async {
-    if (_controller.text == widget.seed) return;
-    final translations = context.t;
-    final toasts = GlitchToastMessenger.maybeOf(context);
-    final report = repositoryFailureReporter(context);
-
-    final parsed = parseRulesText(_controller.text, widget.outcome);
-    if (parsed.invalid.isNotEmpty) {
-      toasts?.show(
-        type: GlitchToastType.error,
-        message: parsed.invalid.first.localized(translations),
-      );
-      return;
+  @override
+  void didUpdateWidget(_RulesText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final text = rulesToText(_rules);
+    if (oldWidget.group.id != widget.group.id || text != _seed) {
+      _seed = text;
+      _controller.text = text;
     }
-    report(
-      await ref
-          .read(routingControllerProvider.notifier)
-          .replaceGroupRulesForOutcome(widget.groupId, widget.outcome, [
-            for (final line in parsed.rules) (line.kind, line.value),
-          ]),
-    );
+  }
+
+  void _onEdited() => setState(() {});
+
+  void _cancel() => _controller.text = _seed;
+
+  Future<void> _save() async {
+    final parsed = parseRulesText(_controller.text);
+    if (parsed.invalid.isNotEmpty) return;
+    final report = repositoryFailureReporter(context);
+    final result = await ref
+        .read(routingControllerProvider.notifier)
+        .replaceGroupRules(widget.group.id, [
+          for (final line in parsed.rules)
+            RuleSpec(kind: line.kind, value: line.value, outcome: line.outcome),
+        ]);
+    report(result);
     if (mounted) announceRoutingChange(context, ref);
   }
 
   @override
   void dispose() {
-    _focus
-      ..removeListener(_onFocus)
+    _controller
+      ..removeListener(_onEdited)
       ..dispose();
-    _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => GlitchField(
-    type: GlitchFieldType.config,
-    controller: _controller,
-    focusNode: _focus,
-    messageLine: false,
-  );
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final t = context.t;
+    final invalid = parseRulesText(_controller.text).invalid;
+    final named = _rules
+        .where((rule) => rule.outcome == RuleOutcome.route)
+        .length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        GlitchField.configEditor(
+          controller: _controller,
+          tone: invalid.isEmpty ? GlitchFieldTone.none : GlitchFieldTone.error,
+          message: invalid.isEmpty ? null : invalid.first.localized(t),
+        ),
+        if (named > 0)
+          Text(
+            t.settings.routing.namedInTable(n: named),
+            style: tokens.typography.bodyS.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: tokens.metrics.spacingSm,
+          children: [
+            GlitchButton.secondary(label: t.common.cancel, onPressed: _cancel),
+            GlitchButton.primary(
+              label: t.common.save,
+              onPressed: invalid.isEmpty ? _save : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

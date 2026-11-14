@@ -185,6 +185,7 @@ areas:
       - test/data/repositories/subscription_repository_test.dart
       - test/data/repositories/rule_repository_test.dart
       - test/data/repositories/rule_repository_groups_test.dart
+      - test/data/repositories/rule_repository_text_test.dart
       - test/data/repositories/rule_route_target_test.dart
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart

@@ -8,48 +8,99 @@ import 'package:glitch_vpn/data/sources/rule_text.dart';
 
 import '../../support/fixtures.dart';
 
+Matcher _parsed(RuleOutcome outcome, RuleKind kind, String value) =>
+    isA<RuleLineParsed>()
+        .having((r) => r.outcome, 'outcome', outcome)
+        .having((r) => r.kind, 'kind', kind)
+        .having((r) => r.value, 'value', value);
+
+Matcher _invalid(RuleLineFault fault) =>
+    isA<RuleLineInvalid>().having((r) => r.fault, 'fault', fault);
+
 void main() {
   group('formatting a rule line', () {
-    test('joins the kind name and value with a colon', () {
-      expect(formatRuleLine(RuleKind.domain, '.ru'), 'domain:.ru');
-      expect(formatRuleLine(RuleKind.app, 'ru.oneme.app'), 'app:ru.oneme.app');
+    test('leads with the outbound, then the kind name and the value', () {
+      expect(
+        formatRuleLine(RuleOutcome.direct, RuleKind.domain, '.ru'),
+        'direct domain:.ru',
+      );
+      expect(
+        formatRuleLine(RuleOutcome.proxy, RuleKind.app, 'ru.oneme.app'),
+        'proxy app:ru.oneme.app',
+      );
     });
 
-    test('uses the enum name, not the label — ip, never ip/cidr', () {
-      expect(formatRuleLine(RuleKind.ip, '10.0.0.0/8'), 'ip:10.0.0.0/8');
+    test('writes reject as block and an address or block bare', () {
+      expect(
+        formatRuleLine(RuleOutcome.reject, RuleKind.process, 'steam.exe'),
+        'block process:steam.exe',
+      );
+      expect(
+        formatRuleLine(RuleOutcome.direct, RuleKind.ip, '192.168.0.0/16'),
+        'direct 192.168.0.0/16',
+      );
+    });
+
+    test('has no line for a rule that routes to a target', () {
+      expect(
+        formatRuleLine(RuleOutcome.route, RuleKind.domain, 'a.example'),
+        isNull,
+      );
     });
   });
 
-  group('serialising a section', () {
-    test('takes only the rules of the given outcome, in list order', () {
+  group('serialising the rules', () {
+    test('writes one line per rule in list order, whatever the outcome', () {
       final rules = [
         routingRule(1, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
         routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.proxy),
         routingRule(3, RuleKind.app, 'ru.oneme.app', RuleOutcome.direct),
+        routingRule(4, RuleKind.domain, 'ads.example', RuleOutcome.reject),
       ];
 
       expect(
-        rulesToText(rules, RuleOutcome.direct),
-        'ip:10.0.0.0/8\napp:ru.oneme.app',
+        rulesToText(rules),
+        'direct 10.0.0.0/8\n'
+        'proxy geoip:ru\n'
+        'direct app:ru.oneme.app\n'
+        'block domain:ads.example',
       );
-      expect(rulesToText(rules, RuleOutcome.proxy), 'geoip:ru');
-      expect(rulesToText(rules, RuleOutcome.reject), '');
+    });
+
+    test('leaves out a rule that routes to a target', () {
+      final rules = [
+        routingRule(1, RuleKind.domain, 'a.example', RuleOutcome.direct),
+        routingRule(2, RuleKind.domain, 'b.example', RuleOutcome.route),
+        routingRule(3, RuleKind.domain, 'c.example', RuleOutcome.proxy),
+      ];
+
+      expect(
+        rulesToText(rules),
+        'direct domain:a.example\nproxy domain:c.example',
+      );
     });
   });
 
   group('parsing one line', () {
-    test('reads a well-formed line into its kind and value', () {
+    test('reads a well-formed line into its outcome, kind and value', () {
       expect(
-        parseRuleLine('geosite:cn@ads'),
-        isA<RuleLineParsed>()
-            .having((r) => r.kind, 'kind', RuleKind.geosite)
-            .having((r) => r.value, 'value', 'cn@ads'),
+        parseRuleLine('direct geosite:cn@ads'),
+        _parsed(RuleOutcome.direct, RuleKind.geosite, 'cn@ads'),
       );
       expect(
-        parseRuleLine('geoip:!ru'),
-        isA<RuleLineParsed>()
-            .having((r) => r.kind, 'kind', RuleKind.geoip)
-            .having((r) => r.value, 'value', '!ru'),
+        parseRuleLine('block geoip:!ru'),
+        _parsed(RuleOutcome.reject, RuleKind.geoip, '!ru'),
+      );
+    });
+
+    test('reads a bare address or block as an ip rule', () {
+      expect(
+        parseRuleLine('direct 192.168.0.0/16'),
+        _parsed(RuleOutcome.direct, RuleKind.ip, '192.168.0.0/16'),
+      );
+      expect(
+        parseRuleLine('proxy 2001:db8::1'),
+        _parsed(RuleOutcome.proxy, RuleKind.ip, '2001:db8::1'),
       );
     });
 
@@ -57,60 +108,52 @@ void main() {
     /// kind off — otherwise the address is torn apart.
     test('splits on the first colon so IPv6 keeps its own', () {
       expect(
-        parseRuleLine('ip:2001:db8::1'),
-        isA<RuleLineParsed>()
-            .having((r) => r.kind, 'kind', RuleKind.ip)
-            .having((r) => r.value, 'value', '2001:db8::1'),
+        parseRuleLine('proxy ip:2001:db8::1'),
+        _parsed(RuleOutcome.proxy, RuleKind.ip, '2001:db8::1'),
       );
     });
 
-    test('trims the whitespace around the kind and the value', () {
+    test('trims the whitespace around the words and the value', () {
       expect(
-        parseRuleLine('  domain : .ru  '),
-        isA<RuleLineParsed>()
-            .having((r) => r.kind, 'kind', RuleKind.domain)
-            .having((r) => r.value, 'value', '.ru'),
+        parseRuleLine('  direct   domain : .ru  '),
+        _parsed(RuleOutcome.direct, RuleKind.domain, '.ru'),
+      );
+    });
+
+    test('rejects a first word that is not an outbound, naming it', () {
+      final result = parseRuleLine('prxy domain:ok.ru');
+
+      expect(result, _invalid(RuleLineFault.unknownOutbound));
+      expect((result as RuleLineInvalid).line, 'prxy');
+    });
+
+    test('rejects a line that holds no outbound but a matcher', () {
+      expect(
+        parseRuleLine('domain:ok.ru'),
+        _invalid(RuleLineFault.unknownOutbound),
       );
     });
 
     test('rejects a prefix that is not a rule kind', () {
       expect(
-        parseRuleLine('nonsense:value'),
-        isA<RuleLineInvalid>().having(
-          (r) => r.fault,
-          'fault',
-          RuleLineFault.unknownKind,
-        ),
+        parseRuleLine('direct nonsense:value'),
+        _invalid(RuleLineFault.unknownKind),
       );
-    });
-
-    test('rejects a line with no colon at all', () {
       expect(
-        parseRuleLine('just some text'),
-        isA<RuleLineInvalid>().having(
-          (r) => r.fault,
-          'fault',
-          RuleLineFault.unknownKind,
-        ),
+        parseRuleLine('direct just-text'),
+        _invalid(RuleLineFault.unknownKind),
       );
+      expect(parseRuleLine('direct'), _invalid(RuleLineFault.unknownKind));
     });
 
     test('rejects a value the core would refuse, naming it malformed', () {
       expect(
-        parseRuleLine('ip:10.0.0.0/33'),
-        isA<RuleLineInvalid>().having(
-          (r) => r.fault,
-          'fault',
-          RuleLineFault.malformedValue,
-        ),
+        parseRuleLine('direct ip:10.0.0.0/33'),
+        _invalid(RuleLineFault.malformedValue),
       );
       expect(
-        parseRuleLine('geoip:cn@ads'),
-        isA<RuleLineInvalid>().having(
-          (r) => r.fault,
-          'fault',
-          RuleLineFault.malformedValue,
-        ),
+        parseRuleLine('direct geoip:cn@ads'),
+        _invalid(RuleLineFault.malformedValue),
       );
     });
 
@@ -118,34 +161,40 @@ void main() {
     /// bucket, so `_isSeparatorFree` refuses it.
     test('rejects a comma in a free-form value', () {
       expect(
-        parseRuleLine('domain:a,b'),
-        isA<RuleLineInvalid>().having(
-          (r) => r.fault,
-          'fault',
-          RuleLineFault.malformedValue,
-        ),
+        parseRuleLine('direct domain:a,b'),
+        _invalid(RuleLineFault.malformedValue),
+      );
+    });
+
+    test('an app line that blocks is a fault, one that routes is a rule', () {
+      expect(
+        parseRuleLine('block app:ru.oneme.app'),
+        _invalid(RuleLineFault.appCannotReject),
+      );
+      expect(
+        parseRuleLine('proxy app:ru.oneme.app'),
+        _parsed(RuleOutcome.proxy, RuleKind.app, 'ru.oneme.app'),
       );
     });
   });
 
-  group('parsing a section', () {
-    test('reads every well-formed line and reports none', () {
+  group('parsing the whole text', () {
+    test('reads every well-formed line, in the order written', () {
       final result = parseRulesText(
-        'ip:10.0.0.0/8\napp:ru.oneme.app',
-        RuleOutcome.direct,
+        'proxy geoip:ru\ndirect 10.0.0.0/8\nblock domain:ads.example',
       );
 
       expect(result.invalid, isEmpty);
-      expect(result.rules.map((r) => (r.kind, r.value)), [
-        (RuleKind.ip, '10.0.0.0/8'),
-        (RuleKind.app, 'ru.oneme.app'),
+      expect(result.rules.map((r) => (r.outcome, r.kind, r.value)), [
+        (RuleOutcome.proxy, RuleKind.geoip, 'ru'),
+        (RuleOutcome.direct, RuleKind.ip, '10.0.0.0/8'),
+        (RuleOutcome.reject, RuleKind.domain, 'ads.example'),
       ]);
     });
 
     test('skips blank and whitespace-only lines without reporting them', () {
       final result = parseRulesText(
-        '\ngeoip:ru\n   \n\ngeosite:cn\n',
-        RuleOutcome.proxy,
+        '\nproxy geoip:ru\n   \n\ndirect geosite:cn\n',
       );
 
       expect(result.invalid, isEmpty);
@@ -154,33 +203,19 @@ void main() {
 
     test('keeps the good lines and reports the bad ones', () {
       final result = parseRulesText(
-        'geoip:ru\nnonsense:x\nip:10.0.0.0/33',
-        RuleOutcome.direct,
+        'proxy geoip:ru\nprxy domain:ok.ru\ndirect ip:10.0.0.0/33',
       );
 
       expect(result.rules.map((r) => r.value), ['ru']);
       expect(result.invalid.map((r) => r.fault), [
-        RuleLineFault.unknownKind,
+        RuleLineFault.unknownOutbound,
         RuleLineFault.malformedValue,
       ]);
     });
 
-    test('an app line in the block section is a fault, not a rule', () {
-      final blocked = parseRulesText('app:ru.oneme.app', RuleOutcome.reject);
-      expect(blocked.rules, isEmpty);
-      expect(blocked.invalid.single.fault, RuleLineFault.appCannotReject);
-
-      final routed = parseRulesText('app:ru.oneme.app', RuleOutcome.proxy);
-      expect(routed.invalid, isEmpty);
-      expect(routed.rules.single.kind, RuleKind.app);
-    });
-
     test('clamps the offending line it carries back', () {
       final bidi = String.fromCharCode(0x202e);
-      final result = parseRulesText(
-        '${bidi}evil${'a' * 200}:x',
-        RuleOutcome.direct,
-      );
+      final result = parseRulesText('direct ${bidi}evil${'a' * 200}:x');
 
       final invalid = result.invalid.single;
       expect(invalid.line, hasLength(RuleLineInvalid.lineLimit));
@@ -188,21 +223,25 @@ void main() {
     });
   });
 
-  test('a rule survives a round trip through the text form', () {
-    for (final (kind, value) in const [
-      (RuleKind.domain, '.ru'),
-      (RuleKind.ip, '2001:db8::/64'),
-      (RuleKind.geosite, 'geolocation-!cn'),
-      (RuleKind.geoip, '!ru'),
-      (RuleKind.app, 'ru.oneme.app'),
-    ]) {
-      expect(
-        parseRuleLine(formatRuleLine(kind, value)),
-        isA<RuleLineParsed>()
-            .having((r) => r.kind, 'kind', kind)
-            .having((r) => r.value, 'value', value),
-        reason: '$kind $value',
-      );
-    }
+  test('every rule survives a round trip through the text form', () {
+    final rules = [
+      for (final (outcome, kind, value) in const [
+        (RuleOutcome.direct, RuleKind.domain, '.ru'),
+        (RuleOutcome.proxy, RuleKind.ip, '2001:db8::/64'),
+        (RuleOutcome.reject, RuleKind.geosite, 'geolocation-!cn'),
+        (RuleOutcome.direct, RuleKind.geoip, '!ru'),
+        (RuleOutcome.proxy, RuleKind.app, 'ru.oneme.app'),
+        (RuleOutcome.reject, RuleKind.process, 'steam.exe'),
+      ])
+        routingRule(0, kind, value, outcome),
+    ];
+
+    final parsed = parseRulesText(rulesToText(rules));
+
+    expect(parsed.invalid, isEmpty);
+    expect(
+      parsed.rules.map((r) => (r.outcome, r.kind, r.value)),
+      rules.map((r) => (r.outcome, r.kind, r.value)),
+    );
   });
 }

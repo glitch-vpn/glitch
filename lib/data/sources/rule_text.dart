@@ -7,30 +7,57 @@ import '../db/app_database.dart';
 import '../db/tables.dart';
 import 'rule_values.dart';
 
-/// One rule serialised as the text view draws it: `<kind>:<value>`, where the
-/// kind is the [RuleKind] name the parser reads back — never the localized
-/// label, which differs (`ip/cidr` for [RuleKind.ip]).
-String formatRuleLine(RuleKind kind, String value) => '${kind.name}:$value';
+/// The word a text line leads with for an outcome: the outbound's name as the
+/// table writes it, `block` for [RuleOutcome.reject]. A [RuleOutcome.route]
+/// rule names a target a line cannot hold, so it has no word.
+String? outboundWord(RuleOutcome outcome) => switch (outcome) {
+  RuleOutcome.proxy => 'proxy',
+  RuleOutcome.direct => 'direct',
+  RuleOutcome.reject => 'block',
+  RuleOutcome.route => null,
+};
 
-/// The rules of one [outcome], one per line, in the order the list holds them.
-String rulesToText(List<RoutingRule> rules, RuleOutcome outcome) => rules
-    .where((rule) => rule.outcome == outcome)
-    .map((rule) => formatRuleLine(rule.kind, rule.value))
+RuleOutcome? _outcomeOfWord(String word) {
+  for (final outcome in RuleOutcome.values) {
+    if (outboundWord(outcome) == word) return outcome;
+  }
+  return null;
+}
+
+/// One rule serialised as the text view draws it: `<outbound> <matcher>`. The
+/// matcher is `<kind>:<value>` with the [RuleKind] name the parser reads back —
+/// never the localized label — and a bare address or block for [RuleKind.ip].
+/// A [RuleOutcome.route] rule has no line.
+String? formatRuleLine(RuleOutcome outcome, RuleKind kind, String value) {
+  final word = outboundWord(outcome);
+  if (word == null) return null;
+  final matcher = kind == RuleKind.ip ? value : '${kind.name}:$value';
+  return '$word $matcher';
+}
+
+/// The rules as the text view holds them: a line per rule in the order the
+/// list holds them, rules that route to a target left out.
+String rulesToText(List<RoutingRule> rules) => rules
+    .map((rule) => formatRuleLine(rule.outcome, rule.kind, rule.value))
+    .nonNulls
     .join('\n');
 
 /// Why a text line could not become a rule. Kept as a code so `data/` carries
 /// no user-facing words; `core/l10n/failure_text.dart` turns it into a message.
 enum RuleLineFault {
-  /// The prefix before the first colon is not a [RuleKind] name, or there is
-  /// no colon at all.
+  /// The line's first word is not an outbound.
+  unknownOutbound,
+
+  /// The matcher's prefix before its first colon is not a [RuleKind] name, and
+  /// the matcher is not a bare address or block either.
   unknownKind,
 
   /// The value the core would refuse — a comma in a domain, a tag
   /// outside the alphabet, a prefix length the family cannot reach.
   malformedValue,
 
-  /// An `app` rule under the block section: VpnService can route an app but
-  /// cannot reject it, the same rule the inline editor withholds.
+  /// An `app` rule that blocks: VpnService can route an app but cannot reject
+  /// it, the same rule the inline editor withholds.
   appCannotReject,
 }
 
@@ -39,14 +66,16 @@ sealed class RuleLineResult {
 }
 
 final class RuleLineParsed extends RuleLineResult {
-  const RuleLineParsed(this.kind, this.value);
+  const RuleLineParsed(this.outcome, this.kind, this.value);
 
+  final RuleOutcome outcome;
   final RuleKind kind;
   final String value;
 }
 
-/// The offending line is clamped on the way in — it is untrusted text that
-/// lands in a toast — exactly as [RuleEntryInvalid] clamps a delivered value.
+/// The offending text is clamped on the way in — it is untrusted text that
+/// lands in a message — exactly as [RuleEntryInvalid] clamps a delivered value.
+/// For an unknown outbound it is that first word alone, otherwise the line.
 final class RuleLineInvalid extends RuleLineResult {
   RuleLineInvalid(String line, this.fault)
     : line = clampedForDisplay(line, maximum: lineLimit);
@@ -57,22 +86,43 @@ final class RuleLineInvalid extends RuleLineResult {
   final RuleLineFault fault;
 }
 
-/// Splits on the **first** colon only, so an IPv6 value keeps the colons that
-/// are part of the address (`ip:2001:db8::1`). The prefix must name a
-/// [RuleKind]; the value must be one the routing core would accept.
+/// Reads `<outbound> <matcher>`. The outbound is the first word; the matcher is
+/// the rest, split on its **first** colon only, so an IPv6 value keeps the
+/// colons that are part of the address. A matcher with no [RuleKind] prefix is
+/// read as a bare IP or block. The value must be one the routing core would
+/// accept.
 RuleLineResult parseRuleLine(String line) {
   final trimmed = line.trim();
-  final colon = trimmed.indexOf(':');
-  if (colon <= 0) return RuleLineInvalid(line, RuleLineFault.unknownKind);
+  final gap = trimmed.indexOf(RegExp(r'\s'));
+  final word = gap < 0 ? trimmed : trimmed.substring(0, gap);
+  final outcome = _outcomeOfWord(word);
+  if (outcome == null) {
+    return RuleLineInvalid(word, RuleLineFault.unknownOutbound);
+  }
 
-  final kind = _kindByName(trimmed.substring(0, colon).trim());
-  if (kind == null) return RuleLineInvalid(line, RuleLineFault.unknownKind);
+  final matcher = gap < 0 ? '' : trimmed.substring(gap).trim();
+  final colon = matcher.indexOf(':');
+  final named =
+      colon <= 0 ? null : _kindByName(matcher.substring(0, colon).trim());
+  final RuleKind kind;
+  final String value;
+  if (named != null) {
+    kind = named;
+    value = matcher.substring(colon + 1).trim();
+  } else if (isWellFormedMatcher(RuleKind.ip, matcher)) {
+    kind = RuleKind.ip;
+    value = matcher;
+  } else {
+    return RuleLineInvalid(line, RuleLineFault.unknownKind);
+  }
 
-  final value = trimmed.substring(colon + 1).trim();
   if (!isWellFormedMatcher(kind, value)) {
     return RuleLineInvalid(line, RuleLineFault.malformedValue);
   }
-  return RuleLineParsed(kind, value);
+  if (kind == RuleKind.app && outcome == RuleOutcome.reject) {
+    return RuleLineInvalid(line, RuleLineFault.appCannotReject);
+  }
+  return RuleLineParsed(outcome, kind, value);
 }
 
 class RulesTextResult {
@@ -82,11 +132,9 @@ class RulesTextResult {
   final List<RuleLineInvalid> invalid;
 }
 
-/// Parses a whole section for [outcome]. Blank and whitespace-only lines are
-/// skipped rather than reported; every other line is a rule or a fault. An
-/// `app` line under [RuleOutcome.reject] is a fault here, mirroring the inline
-/// editor, though the repository would refuse it in any case.
-RulesTextResult parseRulesText(String text, RuleOutcome outcome) {
+/// Parses the whole text. Blank and whitespace-only lines are skipped rather
+/// than reported; every other line is a rule or a fault.
+RulesTextResult parseRulesText(String text) {
   final rules = <RuleLineParsed>[];
   final invalid = <RuleLineInvalid>[];
 
@@ -94,11 +142,7 @@ RulesTextResult parseRulesText(String text, RuleOutcome outcome) {
     if (line.trim().isEmpty) continue;
     switch (parseRuleLine(line)) {
       case RuleLineParsed parsed:
-        if (parsed.kind == RuleKind.app && outcome == RuleOutcome.reject) {
-          invalid.add(RuleLineInvalid(line, RuleLineFault.appCannotReject));
-        } else {
-          rules.add(parsed);
-        }
+        rules.add(parsed);
       case RuleLineInvalid invalidLine:
         invalid.add(invalidLine);
     }

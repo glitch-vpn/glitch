@@ -20,6 +20,7 @@ import 'package:glitch_vpn/data/geo/geo_rule_validation.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/sources/rule_content.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
@@ -69,7 +70,7 @@ class RecordingRuleRepository extends RuleRepository {
   /// compares by identity.
   final scopedToServerGroups = <(int, String)>[];
   final toggledServerGroups = <(int, int)>[];
-  final replaced = <(int, RuleOutcome, List<(RuleKind, String)>)>[];
+  final replaced = <(int, List<RuleSpec>)>[];
 
   @override
   Future<Result<void, RepositoryFailure>> reorderGroups(List<int> ids) async {
@@ -78,12 +79,11 @@ class RecordingRuleRepository extends RuleRepository {
   }
 
   @override
-  Future<Result<void, RepositoryFailure>> replaceGroupRulesForOutcome(
+  Future<Result<void, RepositoryFailure>> replaceGroupRules(
     int groupId,
-    RuleOutcome outcome,
-    List<(RuleKind, String)> rules,
+    List<RuleSpec> rules,
   ) async {
-    replaced.add((groupId, outcome, rules));
+    replaced.add((groupId, rules));
     return const Ok(null);
   }
 

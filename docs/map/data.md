@@ -325,6 +325,9 @@ stays and its target reads as missing (`RouteTarget.isMissing`), with the label 
 list. A chain is two or three servers, none twice; `app` and `process` rules take no route
 (`RuleFault.appCannotRoute`). Writing a rule's outcome away from `route` deletes its target. The text
 view and the profile parser never read or write `route`; a stored profile that carries it is refused.
+The text view writes a group's rules as one list in the order the user wrote them
+(`RuleRepository.replaceGroupRules`): a line equal to a stored rule leaves it in place, a new line is
+inserted before the next rule that stays, a rule with no line goes, and a `route` rule keeps its place.
 The delivered `proxy:<name>` entry of a profile is not read yet, so no `providerName` target is made
 by a parser.
 

@@ -12,6 +12,7 @@ import '../../../data/geo/geo_rule_validation.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/repositories/rule_repository.dart';
+import '../../../data/sources/rule_content.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 
 part 'routing_notifier.g.dart';
@@ -226,11 +227,8 @@ class RoutingController extends _$RoutingController {
   Future<Result<void, RepositoryFailure>> deleteGroup(int groupId) =>
       ref.read(ruleRepositoryProvider).deleteGroup(groupId);
 
-  Future<Result<void, RepositoryFailure>> replaceGroupRulesForOutcome(
+  Future<Result<void, RepositoryFailure>> replaceGroupRules(
     int groupId,
-    RuleOutcome outcome,
-    List<(RuleKind, String)> rules,
-  ) => ref
-      .read(ruleRepositoryProvider)
-      .replaceGroupRulesForOutcome(groupId, outcome, rules);
+    List<RuleSpec> rules,
+  ) => ref.read(ruleRepositoryProvider).replaceGroupRules(groupId, rules);
 }

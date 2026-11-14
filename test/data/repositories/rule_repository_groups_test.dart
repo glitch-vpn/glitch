@@ -3,14 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/address_policy.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/routing_profile.dart';
-import 'package:glitch_vpn/data/sources/rule_content.dart';
 
 import '../../support/results.dart';
 
@@ -28,91 +26,6 @@ void main() {
   });
 
   tearDown(() => db.close());
-
-  Future<int> providerGroup() async {
-    final providerId = await db
-        .into(db.providers)
-        .insert(
-          ProvidersCompanion.insert(
-            name: 'Remote',
-            kind: ProviderKind.subscription,
-          ),
-        );
-    valueOf(
-      await repository.replaceProviderGroup(
-        providerId,
-        const RuleGroupContent(
-          name: 'Remote rules',
-          rules: [
-            RuleSpec(
-              kind: RuleKind.domain,
-              value: 'example.com',
-              outcome: RuleOutcome.proxy,
-            ),
-            RuleSpec(
-              kind: RuleKind.domain,
-              value: 'direct.example',
-              outcome: RuleOutcome.direct,
-            ),
-          ],
-        ),
-      ),
-    );
-    return (await (db.select(db.ruleGroups)
-          ..where((g) => g.providerId.equals(providerId))).getSingle())
-        .id;
-  }
-
-  Future<List<RoutingRule>> rulesOf(int groupId) =>
-      (db.select(db.rules)..where((r) => r.groupId.equals(groupId))).get();
-
-  group('replacing a group\'s rules by outcome', () {
-    test('rewrites one outcome of a provider\'s group and no other', () async {
-      final group = await providerGroup();
-
-      valueOf(
-        await repository.replaceGroupRulesForOutcome(
-          group,
-          RuleOutcome.proxy,
-          const [
-            (RuleKind.domain, 'a.example'),
-            (RuleKind.domain, 'b.example'),
-          ],
-        ),
-      );
-
-      final rules = await rulesOf(group);
-      expect(
-        [for (final rule in rules) (rule.outcome, rule.value)],
-        unorderedEquals([
-          (RuleOutcome.direct, 'direct.example'),
-          (RuleOutcome.proxy, 'a.example'),
-          (RuleOutcome.proxy, 'b.example'),
-        ]),
-      );
-    });
-
-    test('refuses the whole batch for one matcher the core refuses', () async {
-      final result = await repository.replaceGroupRulesForOutcome(
-        userGroup,
-        RuleOutcome.proxy,
-        const [(RuleKind.domain, 'fine.example'), (RuleKind.domain, 'a,b')],
-      );
-
-      expect(result, isA<Err<void, RepositoryFailure>>());
-      expect(await rulesOf(userGroup), isEmpty);
-    });
-
-    test('says so for a group that is not there', () async {
-      final result = await repository.replaceGroupRulesForOutcome(
-        999,
-        RuleOutcome.proxy,
-        const [],
-      );
-
-      expect(failureOf(result), isA<RuleGroupMissing>());
-    });
-  });
 
   group('an empty group', () {
     test('is the user\'s own, last in the order, with no rules', () async {

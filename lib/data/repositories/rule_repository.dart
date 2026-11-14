@@ -396,42 +396,101 @@ class RuleRepository {
     });
   });
 
-  /// Replaces a group's rules of one [outcome] with the given ones, in order —
-  /// the write the text view commits. Each rule is re-validated the way
-  /// [addRule] validates one, so a malformed matcher or an `app`->`reject` takes
-  /// the whole batch down rather than landing a broken set.
-  Future<Result<void, RepositoryFailure>> replaceGroupRulesForOutcome(
+  /// Replaces the rules a group's text view shows with [rules], in the order
+  /// written — the write the text view commits. A rule that routes to a target
+  /// has no line of text, so it is never read here and keeps its place.
+  ///
+  /// A line that matches a rule already there, in the same relative order,
+  /// leaves that rule where it stands; a line with no match is a new rule set
+  /// before the next rule that stays, and a rule with no line goes. So an edit
+  /// moves only what changed. Each line is re-validated the way [addRule]
+  /// validates one, so a malformed matcher or an `app`->`reject` takes the whole
+  /// batch down rather than landing a broken set.
+  Future<Result<void, RepositoryFailure>> replaceGroupRules(
     int groupId,
-    RuleOutcome outcome,
-    List<(RuleKind, String)> rules,
+    List<RuleSpec> rules,
   ) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
       if (await _findGroup(groupId) == null) {
         return Err(RuleGroupMissing(groupId));
       }
 
-      for (final (kind, value) in rules) {
-        final applicable = _applicable(kind, value, outcome, null);
+      for (final rule in rules) {
+        final applicable = _applicable(
+          rule.kind,
+          rule.value,
+          rule.outcome,
+          null,
+        );
         if (applicable case Err()) return applicable;
       }
 
+      final stored =
+          await (_db.select(_db.rules)
+                ..where((r) => r.groupId.equals(groupId))
+                ..orderBy([
+                  (r) => OrderingTerm.asc(r.sortIndex),
+                  (r) => OrderingTerm.asc(r.id),
+                ]))
+              .get();
+      final lined = [
+        for (final rule in stored)
+          if (rule.outcome != RuleOutcome.route) rule,
+      ];
+      final kept = _longestCommonRun(
+        [for (final rule in lined) (rule.outcome, rule.kind, rule.value)],
+        [for (final rule in rules) (rule.outcome, rule.kind, rule.value.trim())],
+      );
+      final keptByStored = {
+        for (final (storedAt, lineAt) in kept) lined[storedAt].id: lineAt,
+      };
+
       await (_db.delete(_db.rules)..where(
-        (r) => r.groupId.equals(groupId) & r.outcome.equalsValue(outcome),
+        (r) =>
+            r.groupId.equals(groupId) &
+            r.outcome.equalsValue(RuleOutcome.route).not() &
+            r.id.isNotIn(keptByStored.keys),
       )).go();
 
-      final start = await _nextIndex(groupId);
-      await _db.batch((batch) {
-        batch.insertAll(_db.rules, [
-          for (final (index, (kind, value)) in rules.indexed)
-            RulesCompanion.insert(
-              groupId: groupId,
-              kind: kind,
-              value: value.trim(),
-              outcome: outcome,
-              sortIndex: Value(start + index),
-            ),
-        ]);
-      });
+      // The rules in their new order: a stored id, or a line still to insert.
+      final order = <Object>[];
+      var nextLine = 0;
+      for (final rule in stored) {
+        if (rule.outcome == RuleOutcome.route) {
+          order.add(rule.id);
+          continue;
+        }
+        final lineAt = keptByStored[rule.id];
+        if (lineAt == null) continue;
+        while (nextLine < lineAt) {
+          order.add(rules[nextLine++]);
+        }
+        order.add(rule.id);
+        nextLine = lineAt + 1;
+      }
+      while (nextLine < rules.length) {
+        order.add(rules[nextLine++]);
+      }
+
+      for (final (index, entry) in order.indexed) {
+        if (entry is int) {
+          await (_db.update(_db.rules)..where((r) => r.id.equals(entry))).write(
+            RulesCompanion(sortIndex: Value(index)),
+          );
+        } else if (entry is RuleSpec) {
+          await _db
+              .into(_db.rules)
+              .insert(
+                RulesCompanion.insert(
+                  groupId: groupId,
+                  kind: entry.kind,
+                  value: entry.value.trim(),
+                  outcome: entry.outcome,
+                  sortIndex: Value(index),
+                ),
+              );
+        }
+      }
       await recordGeoTagChecks(_db, groupId: groupId);
 
       return const Ok(null);
@@ -1175,4 +1234,37 @@ class RuleRepository {
       (await (_db.select(_db.providers)
             ..where((p) => p.id.equals(providerId))).getSingle())
           .name;
+}
+
+/// The index pairs of the longest run of equal entries the two lists share in
+/// the same order, found by dynamic programming (the lists are a group's rules,
+/// never large).
+List<(int, int)> _longestCommonRun<T>(List<T> stored, List<T> lines) {
+  final lengths = List.generate(
+    stored.length + 1,
+    (_) => List.filled(lines.length + 1, 0),
+  );
+  for (var i = stored.length - 1; i >= 0; i--) {
+    for (var j = lines.length - 1; j >= 0; j--) {
+      lengths[i][j] =
+          stored[i] == lines[j]
+              ? lengths[i + 1][j + 1] + 1
+              : lengths[i + 1][j] > lengths[i][j + 1]
+              ? lengths[i + 1][j]
+              : lengths[i][j + 1];
+    }
+  }
+  final pairs = <(int, int)>[];
+  var i = 0;
+  var j = 0;
+  while (i < stored.length && j < lines.length) {
+    if (stored[i] == lines[j]) {
+      pairs.add((i++, j++));
+    } else if (lengths[i + 1][j] >= lengths[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return pairs;
 }

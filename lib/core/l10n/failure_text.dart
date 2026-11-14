@@ -126,6 +126,7 @@ extension RuleLineInvalidText on RuleLineInvalid {
   String localized(Translations t) {
     final labels = t.settings.routing.textView;
     return switch (fault) {
+      RuleLineFault.unknownOutbound ||
       RuleLineFault.unknownKind => labels.unknownType(line: line),
       RuleLineFault.malformedValue => labels.malformed(line: line),
       RuleLineFault.appCannotReject => labels.appCannotBlock(line: line),

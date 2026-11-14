@@ -229,27 +229,85 @@ void main() {
     expect(repository.added, [(1, RuleKind.domain, '.ru', RuleOutcome.direct)]);
   });
 
-  testWidgets('the text view edits a provider group as well', (tester) async {
-    await pumpPage(tester);
+  group('the text view', () {
+    Future<void> openTextOf(WidgetTester tester, String group) async {
+      await pumpPage(tester);
+      await tester.tap(find.text(group).first);
+      await pumpFrames(tester);
+      await tester.tap(find.text(labels.viewMode.text));
+      await pumpFrames(tester);
+    }
 
-    await tester.tap(find.text('Glitch VPN').first);
-    await pumpFrames(tester);
-    await tester.tap(find.text(labels.viewMode.text));
-    await pumpFrames(tester);
-    // The first box is Direct, holding `geosite:cn`.
-    await tester.enterText(
-      find.byType(EditableText).first,
-      'geosite:cn\ndomain:a.example',
-    );
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    FocusManager.instance.primaryFocus?.unfocus();
-    await pumpFrames(tester);
+    testWidgets('holds one line per rule in the order of the list', (
+      tester,
+    ) async {
+      await openTextOf(tester, 'Glitch VPN');
 
-    expect(repository.replaced, hasLength(1));
-    final (groupId, outcome, rules) = repository.replaced.single;
-    expect(groupId, 3);
-    expect(outcome, RuleOutcome.direct);
-    expect(rules, [(RuleKind.geosite, 'cn'), (RuleKind.domain, 'a.example')]);
+      expect(find.byType(EditableText), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'proxy domain:example.com\ndirect geosite:cn',
+      );
+    });
+
+    testWidgets('Save writes the lines in the order written', (tester) async {
+      await openTextOf(tester, 'Glitch VPN');
+
+      await tester.enterText(
+        find.byType(EditableText),
+        'proxy domain:example.com\nblock keyword:ads\ndirect geosite:cn\n'
+        'direct 192.168.0.0/16',
+      );
+      await pumpFrames(tester);
+      expect(repository.replaced, isEmpty);
+      await tester.tap(find.text(AppLocale.en.translations.common.save));
+      await pumpFrames(tester);
+
+      expect(repository.replaced, hasLength(1));
+      final (groupId, rules) = repository.replaced.single;
+      expect(groupId, 3);
+      expect(
+        [for (final rule in rules) (rule.outcome, rule.kind, rule.value)],
+        [
+          (RuleOutcome.proxy, RuleKind.domain, 'example.com'),
+          (RuleOutcome.reject, RuleKind.keyword, 'ads'),
+          (RuleOutcome.direct, RuleKind.geosite, 'cn'),
+          (RuleOutcome.direct, RuleKind.ip, '192.168.0.0/16'),
+        ],
+      );
+    });
+
+    testWidgets('a malformed line shows its message and writes nothing', (
+      tester,
+    ) async {
+      await openTextOf(tester, 'Glitch VPN');
+
+      await tester.enterText(
+        find.byType(EditableText),
+        'proxy domain:example.com\nprxy domain:ok.ru',
+      );
+      await pumpFrames(tester);
+
+      expect(find.text(labels.textView.unknownType(line: 'prxy')), findsOne);
+      await tester.tap(find.text(AppLocale.en.translations.common.save));
+      await pumpFrames(tester);
+      expect(repository.replaced, isEmpty);
+    });
+
+    testWidgets('Cancel puts the rules back as stored', (tester) async {
+      await openTextOf(tester, 'Glitch VPN');
+
+      await tester.enterText(find.byType(EditableText), 'direct domain:a.b');
+      await pumpFrames(tester);
+      await tester.tap(find.text(AppLocale.en.translations.common.cancel));
+      await pumpFrames(tester);
+
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        'proxy domain:example.com\ndirect geosite:cn',
+      );
+      expect(repository.replaced, isEmpty);
+    });
   });
 
   testWidgets('Export saves the group as its profile', (tester) async {
