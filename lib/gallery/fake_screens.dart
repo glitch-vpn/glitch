@@ -12,18 +12,15 @@ import '../core/theme/glitch_tokens.dart';
 import '../core/ui/connect_button.dart';
 import '../data/live_session.dart';
 import '../core/ui/connection_status.dart';
-import '../core/result.dart';
-import '../core/ui/glitch_drawer.dart';
-import '../core/ui/glitch_sheet.dart';
-import '../core/ui/empty_state.dart';
 import '../core/ui/select_server_button.dart';
+import '../core/result.dart';
 import '../data/net/response_policy.dart';
 import '../features/home/application/add_config_flow.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/presentation/add_config_stepper.dart';
 import '../i18n/translations.g.dart';
 
-enum FakeScene { main, connected, empty, addConfig }
+enum FakeScene { main, connected }
 
 /// Each screen is drawn in the frame of the shell it belongs to, so a
 /// screenshot of one lands next to the design's frame at the same scale and the
@@ -31,20 +28,8 @@ enum FakeScene { main, connected, empty, addConfig }
 enum FakeScreen {
   mobileMain('mobile-main', ShellMode.mobile, FakeScene.main),
   mobileConnected('mobile-connected', ShellMode.mobile, FakeScene.connected),
-  mobileEmpty('mobile-empty', ShellMode.mobile, FakeScene.empty),
-  mobileAddConfig('mobile-add-config', ShellMode.mobile, FakeScene.addConfig),
   simpleMain('simple-main', ShellMode.desktopSimple, FakeScene.main),
-  simpleAddConfig(
-    'simple-add-config',
-    ShellMode.desktopSimple,
-    FakeScene.addConfig,
-  ),
-  advancedMain('advanced-main', ShellMode.desktopAdvanced, FakeScene.main),
-  advancedAddConfig(
-    'advanced-add-config',
-    ShellMode.desktopAdvanced,
-    FakeScene.addConfig,
-  );
+  advancedMain('advanced-main', ShellMode.desktopAdvanced, FakeScene.main);
 
   const FakeScreen(this.slug, this.mode, this.scene);
 
@@ -92,11 +77,9 @@ class _FakeScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final connected = scene == FakeScene.connected;
-    final overlay = scene == FakeScene.addConfig;
-    final empty = scene == FakeScene.empty || overlay;
     final desktop = context.shellMode.isDesktop;
 
-    final shell = GlitchShell(
+    return GlitchShell(
       selected: ShellDestination.home,
       onSelected: (_) {},
       onToggleTheme: () {},
@@ -105,60 +88,7 @@ class _FakeScreenBody extends StatelessWidget {
       onDragWindow: desktop ? () {} : null,
       onMinimize: desktop ? () {} : null,
       onClose: desktop ? () {} : null,
-      body: _Body(connected: connected, empty: empty),
-    );
-
-    if (!overlay) return shell;
-
-    final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
-    const content = GalleryAddStepper();
-
-    // The static frame stands in for the container's route: a drawer keeps the
-    // window's top bar and rail outside its scrim, a sheet covers the screen.
-    return Stack(
-      children: [
-        Positioned.fill(child: shell),
-        if (desktop)
-          Positioned(
-            left: tokens.metrics.rail,
-            top: tokens.metrics.windowHeader,
-            right: 0,
-            bottom: 0,
-            child: ColoredBox(
-              color: tokens.colors.overlay,
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: tokens.metrics.spacingXs,
-                  ),
-                  child: SizedBox(
-                    width: GlitchDrawer.width * scale,
-                    child: GlitchDrawer(
-                      title: context.t.addConfig.title,
-                      body: content,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          )
-        else
-          Positioned.fill(
-            child: ColoredBox(
-              color: tokens.colors.overlay,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: GlitchSheet(
-                  title: context.t.addConfig.title,
-                  icon: tokens.icons.vpnLock,
-                  body: content,
-                ),
-              ),
-            ),
-          ),
-      ],
+      body: _Body(connected: connected),
     );
   }
 }
@@ -214,10 +144,9 @@ class _GalleryAddStepperState extends State<GalleryAddStepper> {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.connected, required this.empty});
+  const _Body({required this.connected});
 
   final bool connected;
-  final bool empty;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +170,6 @@ class _Body extends StatelessWidget {
                   : context.t.connect.connect,
           mascotSeed: 11,
           animate: false,
-          dimmed: empty,
           onPressed: () {},
         ),
         SizedBox(height: metrics.spacingLg),
@@ -261,18 +189,7 @@ class _Body extends StatelessWidget {
                   )
                   : null,
         ),
-        if (empty)
-          Padding(
-            padding: EdgeInsets.only(top: metrics.spacingMd),
-            child: EmptyState(
-              title: context.t.home.empty.title,
-              description: context.t.home.empty.description,
-              actionLabel: context.t.home.empty.action,
-              mode: mode,
-              onAction: () {},
-            ),
-          )
-        else ...[
+        ...[
           SizedBox(height: metrics.spacingLg),
           Center(
             child: ConstrainedBox(
