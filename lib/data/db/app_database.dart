@@ -27,6 +27,7 @@ import 'schema_versions.dart'
         Schema29,
         Schema3,
         Schema30,
+        Schema33,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -43,6 +44,7 @@ const settingsRowId = 0;
     AppSettings,
     Subscriptions,
     RuleGroups,
+    RuleGroupScopes,
     Rules,
     RuleTargets,
     RuleTargetHops,
@@ -55,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 33;
+  static const latestSchemaVersion = 34;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -378,7 +380,13 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 25) {
         await _step('upgrade-to-25', () async {
-          await _addColumnOnce(m, ruleGroups, ruleGroups.appliesToAllServers);
+          if (!await _hasColumn('rule_groups', 'applies_to_all_servers')) {
+            await customStatement(
+              'ALTER TABLE rule_groups ADD COLUMN applies_to_all_servers '
+              'INTEGER NOT NULL DEFAULT 0 '
+              'CHECK (applies_to_all_servers IN (0, 1))',
+            );
+          }
           await _addColumnOnce(m, ruleGroups, ruleGroups.position);
           await _addColumnOnce(m, appSettings, appSettings.standardDns);
 
@@ -473,6 +481,18 @@ class AppDatabase extends _$AppDatabase {
       if (from < 33) {
         await _step('upgrade-to-33', () async {
           await _addColumnOnce(m, appSettings, appSettings.probeAddress);
+        });
+      }
+      if (from < 34) {
+        await _step('upgrade-to-34', () async {
+          final groupsAtV33 = Schema33(database: this).ruleGroups;
+          await _dropColumnOnce(
+            m,
+            groupsAtV33,
+            groupsAtV33.appliesToAllServers,
+          );
+          await _addColumnOnce(m, ruleGroups, ruleGroups.scopedToServerGroups);
+          await m.createTable(ruleGroupScopes);
         });
       }
     },

@@ -639,7 +639,9 @@ class HomeController extends _$HomeController {
 
     final ServerScope scope =
         selection.choosesEveryProvider
-            ? const EveryProviderServers()
+            ? EveryProviderServers({
+              for (final provider in pool.providers) provider.id,
+            })
             : ProviderServers(pool.providers.first.id);
     final inForce = groupsInForce(
       groups: ruleGroups,

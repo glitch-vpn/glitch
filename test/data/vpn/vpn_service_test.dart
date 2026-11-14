@@ -1239,29 +1239,21 @@ void main() {
   });
 
   group('the groups the engine receives', () {
-    final own = ruleGroupWithRules(
-      id: 1,
+    RuleGroupWithRules provider(int id, int providerId) => ruleGroupWithRules(
+      id: id,
+      provider: true,
+      providerId: providerId,
+      position: id,
       rules: [
-        routingRule(1, RuleKind.domain, 'own.example', RuleOutcome.proxy),
+        routingRule(
+          id,
+          RuleKind.domain,
+          'p$id.example',
+          RuleOutcome.direct,
+          groupId: id,
+        ),
       ],
     );
-    RuleGroupWithRules provider(int id, int providerId, {bool all = false}) =>
-        ruleGroupWithRules(
-          id: id,
-          provider: true,
-          providerId: providerId,
-          position: id,
-          appliesToAllServers: all,
-          rules: [
-            routingRule(
-              id,
-              RuleKind.domain,
-              'p$id.example',
-              RuleOutcome.direct,
-              groupId: id,
-            ),
-          ],
-        );
 
     Future<List<String>> directTiersFor(
       List<RuleGroupWithRules> groups,
@@ -1313,25 +1305,56 @@ void main() {
       return [for (final tier in routing.tiers) ...tier.direct];
     }
 
-    test("an All-servers group reaches the engine on another provider's "
-        'server', () async {
-      final groups = [own, provider(2, 10), provider(3, 20, all: true)];
+    RuleGroupWithRules userGroup(int id, {Set<int>? serverGroupIds}) =>
+        ruleGroupWithRules(
+          id: id,
+          isDefault: false,
+          position: id,
+          serverGroupIds: serverGroupIds,
+          rules: [
+            routingRule(
+              id,
+              RuleKind.domain,
+              'u$id.example',
+              RuleOutcome.direct,
+              groupId: id,
+            ),
+          ],
+        );
 
-      expect(await directTiersFor(groups, const ProviderServers(30)), [
-        'domain:p3.example',
-      ]);
+    test("a user's group reaches the engine on the servers of the providers "
+        'in its set', () async {
+      final groups = [
+        userGroup(5),
+        userGroup(6, serverGroupIds: {10}),
+        userGroup(7, serverGroupIds: {20}),
+        userGroup(8, serverGroupIds: {}),
+        provider(2, 10),
+      ];
+
       expect(await directTiersFor(groups, const ProviderServers(10)), [
         'domain:p2.example',
-        'domain:p3.example',
+        'domain:u5.example',
+        'domain:u6.example',
+      ]);
+      expect(await directTiersFor(groups, const ProviderServers(30)), [
+        'domain:u5.example',
       ]);
     });
 
-    test('Auto leaves own-servers groups out', () async {
-      final groups = [own, provider(2, 10), provider(3, 20, all: true)];
+    test("Auto takes a user's group only when it covers every provider of the "
+        'pool', () async {
+      final groups = [
+        userGroup(5),
+        userGroup(6, serverGroupIds: {10, 20}),
+        userGroup(7, serverGroupIds: {10}),
+        provider(2, 10),
+      ];
 
-      expect(await directTiersFor(groups, const EveryProviderServers()), [
-        'domain:p3.example',
-      ]);
+      expect(
+        await directTiersFor(groups, const EveryProviderServers({10, 20})),
+        ['domain:u5.example', 'domain:u6.example'],
+      );
     });
   });
 

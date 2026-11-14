@@ -143,10 +143,16 @@ included, is refused without regard to case. A provider's group is never renamed
 
 All groups, the user's and the providers', are one list ordered by `rule_groups.position`: a new group takes
 the next place, and `RuleRepository.reorderGroups` writes the whole order (a group the list leaves out follows
-it). `rule_groups.applies_to_all_servers` is the user's word on where a provider's group applies, written only by
-`setAppliesToAllServers`, which refuses a group of the user's own (`RuleGroupAppliesEverywhere`): no response, no
-withdrawal and no refresh writes it. Any group's rules and DNS fields are editable by the user, a provider's
-included.
+it). A provider's group applies to its own provider's servers only. A group of the user's own, the default
+one included, applies to «All servers» or to a set of server groups: `rule_groups.scoped_to_server_groups` says
+which, and `rule_group_scopes(group_id, provider_id)` holds the set, the user's own servers being a provider like
+any other. The flag is the only way to tell an empty set, which applies nowhere, from «All servers»; both
+sides of the link table cascade, so deleting a provider takes it out of every set and a set left empty is never
+widened. `RuleGroupWithRules.serverGroupIds` is null for «All servers» and for every provider's group, else the set
+(`appliesNowhere` when empty). `setGroupAppliesToAllServers` and `setGroupAppliesToServerGroups` write it and
+refuse a provider's group (`RuleGroupScopeFixed`); no response, withdrawal or refresh writes it.
+Any group's rules and DNS
+fields are editable by the user, a provider's included.
 
 A provider's routing profile, its per-app list and their withdrawal apply at once, whatever the subscription's
 transport: the user consented to everything that provider sends over it when they added the subscription, the add

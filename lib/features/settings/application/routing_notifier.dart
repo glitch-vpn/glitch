@@ -85,8 +85,6 @@ class RoutingGroupView {
   /// A group of the user's own, which they may rename and delete.
   bool get isOwn => !isProvider && !isDefault;
 
-  bool get appliesToAllServers => group.appliesToAllServers;
-
   int get leftOutEntries => group.droppedEntryCount;
 }
 

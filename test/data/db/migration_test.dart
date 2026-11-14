@@ -13,6 +13,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/database_key.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
+import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
@@ -49,6 +50,7 @@ import 'schema/schema_v29.dart';
 import 'schema/schema_v30.dart';
 import 'schema/schema_v31.dart';
 import 'schema/schema_v32.dart';
+import 'schema/schema_v33.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1653,7 +1655,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
@@ -1679,7 +1681,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.updateRoute, UpdateRouteChoice.proxy);
@@ -1712,7 +1714,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       await expectLater(
         db.customStatement(
@@ -1728,7 +1730,7 @@ void main() {
       () async {
         final schema = await proxiedAtV29();
         final migrated = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(migrated, 33);
+        await verifier.migrateAndValidate(migrated, 34);
         await migrated.customStatement(
           'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
           [UpdateRouteChoice.server.name],
@@ -1737,7 +1739,7 @@ void main() {
 
         final reopened = AppDatabase(schema.newConnection());
         addTearDown(reopened.close);
-        await verifier.migrateAndValidate(reopened, 33);
+        await verifier.migrateAndValidate(reopened, 34);
 
         final settings =
             await reopened.select(reopened.appSettings).getSingle();
@@ -1810,7 +1812,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1855,7 +1857,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       expect(await rulesOf(db, 2), [
         ('first.example', false),
@@ -1886,7 +1888,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       expect(await rulesOf(db, 2), isEmpty);
     });
@@ -1895,7 +1897,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 33);
+      await verifier.migrateAndValidate(db, 34);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1917,7 +1919,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 33);
+        await verifier.migrateAndValidate(db, 34);
 
         final group =
             await (db.select(db.ruleGroups)
@@ -2052,7 +2054,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 33);
+        await verifier.migrateAndValidate(db, 34);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.checkAddresses, isNull);
@@ -2075,11 +2077,122 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 33);
+        await verifier.migrateAndValidate(db, 34);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.probeAddress, isNull);
         expect(settings.tlsFingerprint, 'chrome');
+      },
+    );
+  });
+
+  group("v34 chooses a user group's servers and drops the provider switch", () {
+    Future<AppDatabase> upgraded({
+      Future<void> Function(GeneratedDatabase old)? beforeUpgrade,
+    }) async {
+      final schema = await verifier.schemaAt(33);
+      final old = DatabaseAtV33(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES "
+        "(1, 'One', 'subscription'), (2, 'Two', 'subscription')",
+      );
+      await old.customStatement(
+        'INSERT INTO rule_groups (id, provider_id, is_default, '
+        'applies_to_all_servers) VALUES '
+        '(1, NULL, 1, 0), (2, NULL, 0, 0), (3, 1, 0, 1), (4, 2, 0, 0)',
+      );
+      await old.customStatement(
+        "INSERT INTO rules (group_id, kind, value, outcome) VALUES "
+        "(2, 'domain', 'kept.example', 'direct')",
+      );
+      await beforeUpgrade?.call(old);
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 34);
+      return db;
+    }
+
+    test("drops the all-servers flag, and a provider's group that had it "
+        'set applies to its own provider again', () async {
+      final db = await upgraded();
+
+      final columns =
+          await db
+              .customSelect("SELECT name FROM pragma_table_info('rule_groups')")
+              .get();
+      expect([
+        for (final row in columns) row.read<String>('name'),
+      ], isNot(contains('applies_to_all_servers')));
+      final groups = await db.select(db.ruleGroups).get();
+      expect(groups, hasLength(4));
+      expect(groups.every((group) => !group.scopedToServerGroups), isTrue);
+      expect(groups.firstWhere((group) => group.id == 3).providerId, 1);
+    });
+
+    test(
+      "puts every existing group of the user's own on All servers",
+      () async {
+        final db = await upgraded();
+
+        final entries = await RuleRepository(db).loadGroups();
+        for (final entry in entries) {
+          expect(
+            entry.serverGroupIds,
+            isNull,
+            reason: 'group ${entry.group.id}',
+          );
+        }
+        expect(await db.select(db.ruleGroupScopes).get(), isEmpty);
+      },
+    );
+
+    test('keeps the rules', () async {
+      final db = await upgraded();
+
+      expect((await db.select(db.rules).getSingle()).value, 'kept.example');
+    });
+
+    test('takes a set after the upgrade', () async {
+      final db = await upgraded();
+
+      await RuleRepository(db).setGroupAppliesToServerGroups(2, {1});
+
+      final entries = await RuleRepository(db).loadGroups();
+      expect(
+        entries.firstWhere((entry) => entry.group.id == 2).serverGroupIds,
+        {1},
+      );
+    });
+
+    test('finishes after a run killed once the column was gone', () async {
+      await upgraded(
+        beforeUpgrade:
+            (old) => old.customStatement(
+              'ALTER TABLE rule_groups DROP COLUMN applies_to_all_servers',
+            ),
+      );
+    });
+
+    test(
+      'finishes after a run killed once the new column and table were made',
+      () async {
+        await upgraded(
+          beforeUpgrade: (old) async {
+            await old.customStatement(
+              'ALTER TABLE rule_groups ADD COLUMN scoped_to_server_groups '
+              'INTEGER NOT NULL DEFAULT 0 '
+              'CHECK (scoped_to_server_groups IN (0, 1))',
+            );
+            await old.customStatement(
+              'CREATE TABLE IF NOT EXISTS "rule_group_scopes" ("group_id" '
+              'INTEGER NOT NULL REFERENCES rule_groups (id) ON DELETE CASCADE, '
+              '"provider_id" INTEGER NOT NULL REFERENCES providers (id) ON '
+              'DELETE CASCADE, PRIMARY KEY (group_id, provider_id))',
+            );
+          },
+        );
       },
     );
   });

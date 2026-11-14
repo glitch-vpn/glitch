@@ -159,7 +159,7 @@ AssembledRouting _assembleOnProvider({
   final provider = groups.where((group) => group.group.providerId != null);
   final ServerScope scope =
       provider.isEmpty
-          ? const EveryProviderServers()
+          ? const EveryProviderServers({})
           : ProviderServers(provider.first.group.providerId!);
   final ordered = [
     for (final (index, group) in groups.indexed)

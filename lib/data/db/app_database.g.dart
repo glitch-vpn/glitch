@@ -4920,17 +4920,17 @@ class $RuleGroupsTable extends RuleGroups
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _appliesToAllServersMeta =
-      const VerificationMeta('appliesToAllServers');
+  static const VerificationMeta _scopedToServerGroupsMeta =
+      const VerificationMeta('scopedToServerGroups');
   @override
-  late final GeneratedColumn<bool> appliesToAllServers = GeneratedColumn<bool>(
-    'applies_to_all_servers',
+  late final GeneratedColumn<bool> scopedToServerGroups = GeneratedColumn<bool>(
+    'scoped_to_server_groups',
     aliasedName,
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("applies_to_all_servers" IN (0, 1))',
+      'CHECK ("scoped_to_server_groups" IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -4960,7 +4960,7 @@ class $RuleGroupsTable extends RuleGroups
     dnsDirectServers,
     dnsHosts,
     droppedEntryCount,
-    appliesToAllServers,
+    scopedToServerGroups,
     position,
   ];
   @override
@@ -5053,12 +5053,12 @@ class $RuleGroupsTable extends RuleGroups
         ),
       );
     }
-    if (data.containsKey('applies_to_all_servers')) {
+    if (data.containsKey('scoped_to_server_groups')) {
       context.handle(
-        _appliesToAllServersMeta,
-        appliesToAllServers.isAcceptableOrUnknown(
-          data['applies_to_all_servers']!,
-          _appliesToAllServersMeta,
+        _scopedToServerGroupsMeta,
+        scopedToServerGroups.isAcceptableOrUnknown(
+          data['scoped_to_server_groups']!,
+          _scopedToServerGroupsMeta,
         ),
       );
     }
@@ -5129,10 +5129,10 @@ class $RuleGroupsTable extends RuleGroups
             DriftSqlType.int,
             data['${effectivePrefix}dropped_entry_count'],
           )!,
-      appliesToAllServers:
+      scopedToServerGroups:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
-            data['${effectivePrefix}applies_to_all_servers'],
+            data['${effectivePrefix}scoped_to_server_groups'],
           )!,
       position:
           attachedDatabase.typeMapping.read(
@@ -5172,9 +5172,11 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
   /// the app would not apply them; zero on every group of the user's own.
   final int droppedEntryCount;
 
-  /// A provider's group acts on every server, as a group of the user's own
-  /// does. Only the user writes it; no response does.
-  final bool appliesToAllServers;
+  /// A group of the user's own applies to the server groups [RuleGroupScopes]
+  /// lists, and to none at all when it lists none; false applies it to every
+  /// server. Always false on a provider's group, which applies to its own
+  /// provider only. Only the user writes it.
+  final bool scopedToServerGroups;
 
   /// The place in the one ordered list of groups; the lower is read first.
   final int position;
@@ -5191,7 +5193,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     this.dnsDirectServers,
     this.dnsHosts,
     required this.droppedEntryCount,
-    required this.appliesToAllServers,
+    required this.scopedToServerGroups,
     required this.position,
   });
   @override
@@ -5225,7 +5227,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       map['dns_hosts'] = Variable<String>(dnsHosts);
     }
     map['dropped_entry_count'] = Variable<int>(droppedEntryCount);
-    map['applies_to_all_servers'] = Variable<bool>(appliesToAllServers);
+    map['scoped_to_server_groups'] = Variable<bool>(scopedToServerGroups);
     map['position'] = Variable<int>(position);
     return map;
   }
@@ -5265,7 +5267,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
               ? const Value.absent()
               : Value(dnsHosts),
       droppedEntryCount: Value(droppedEntryCount),
-      appliesToAllServers: Value(appliesToAllServers),
+      scopedToServerGroups: Value(scopedToServerGroups),
       position: Value(position),
     );
   }
@@ -5288,8 +5290,8 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       dnsDirectServers: serializer.fromJson<String?>(json['dnsDirectServers']),
       dnsHosts: serializer.fromJson<String?>(json['dnsHosts']),
       droppedEntryCount: serializer.fromJson<int>(json['droppedEntryCount']),
-      appliesToAllServers: serializer.fromJson<bool>(
-        json['appliesToAllServers'],
+      scopedToServerGroups: serializer.fromJson<bool>(
+        json['scopedToServerGroups'],
       ),
       position: serializer.fromJson<int>(json['position']),
     );
@@ -5310,7 +5312,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
       'dnsDirectServers': serializer.toJson<String?>(dnsDirectServers),
       'dnsHosts': serializer.toJson<String?>(dnsHosts),
       'droppedEntryCount': serializer.toJson<int>(droppedEntryCount),
-      'appliesToAllServers': serializer.toJson<bool>(appliesToAllServers),
+      'scopedToServerGroups': serializer.toJson<bool>(scopedToServerGroups),
       'position': serializer.toJson<int>(position),
     };
   }
@@ -5328,7 +5330,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     Value<String?> dnsDirectServers = const Value.absent(),
     Value<String?> dnsHosts = const Value.absent(),
     int? droppedEntryCount,
-    bool? appliesToAllServers,
+    bool? scopedToServerGroups,
     int? position,
   }) => RuleGroup(
     id: id ?? this.id,
@@ -5347,7 +5349,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
             : this.dnsDirectServers,
     dnsHosts: dnsHosts.present ? dnsHosts.value : this.dnsHosts,
     droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
-    appliesToAllServers: appliesToAllServers ?? this.appliesToAllServers,
+    scopedToServerGroups: scopedToServerGroups ?? this.scopedToServerGroups,
     position: position ?? this.position,
   );
   RuleGroup copyWithCompanion(RuleGroupsCompanion data) {
@@ -5376,10 +5378,10 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           data.droppedEntryCount.present
               ? data.droppedEntryCount.value
               : this.droppedEntryCount,
-      appliesToAllServers:
-          data.appliesToAllServers.present
-              ? data.appliesToAllServers.value
-              : this.appliesToAllServers,
+      scopedToServerGroups:
+          data.scopedToServerGroups.present
+              ? data.scopedToServerGroups.value
+              : this.scopedToServerGroups,
       position: data.position.present ? data.position.value : this.position,
     );
   }
@@ -5399,7 +5401,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           ..write('dnsDirectServers: $dnsDirectServers, ')
           ..write('dnsHosts: $dnsHosts, ')
           ..write('droppedEntryCount: $droppedEntryCount, ')
-          ..write('appliesToAllServers: $appliesToAllServers, ')
+          ..write('scopedToServerGroups: $scopedToServerGroups, ')
           ..write('position: $position')
           ..write(')'))
         .toString();
@@ -5419,7 +5421,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
     dnsDirectServers,
     dnsHosts,
     droppedEntryCount,
-    appliesToAllServers,
+    scopedToServerGroups,
     position,
   );
   @override
@@ -5438,7 +5440,7 @@ class RuleGroup extends DataClass implements Insertable<RuleGroup> {
           other.dnsDirectServers == this.dnsDirectServers &&
           other.dnsHosts == this.dnsHosts &&
           other.droppedEntryCount == this.droppedEntryCount &&
-          other.appliesToAllServers == this.appliesToAllServers &&
+          other.scopedToServerGroups == this.scopedToServerGroups &&
           other.position == this.position);
 }
 
@@ -5455,7 +5457,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
   final Value<String?> dnsDirectServers;
   final Value<String?> dnsHosts;
   final Value<int> droppedEntryCount;
-  final Value<bool> appliesToAllServers;
+  final Value<bool> scopedToServerGroups;
   final Value<int> position;
   const RuleGroupsCompanion({
     this.id = const Value.absent(),
@@ -5470,7 +5472,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.dnsDirectServers = const Value.absent(),
     this.dnsHosts = const Value.absent(),
     this.droppedEntryCount = const Value.absent(),
-    this.appliesToAllServers = const Value.absent(),
+    this.scopedToServerGroups = const Value.absent(),
     this.position = const Value.absent(),
   });
   RuleGroupsCompanion.insert({
@@ -5486,7 +5488,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     this.dnsDirectServers = const Value.absent(),
     this.dnsHosts = const Value.absent(),
     this.droppedEntryCount = const Value.absent(),
-    this.appliesToAllServers = const Value.absent(),
+    this.scopedToServerGroups = const Value.absent(),
     this.position = const Value.absent(),
   });
   static Insertable<RuleGroup> custom({
@@ -5502,7 +5504,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Expression<String>? dnsDirectServers,
     Expression<String>? dnsHosts,
     Expression<int>? droppedEntryCount,
-    Expression<bool>? appliesToAllServers,
+    Expression<bool>? scopedToServerGroups,
     Expression<int>? position,
   }) {
     return RawValuesInsertable({
@@ -5518,8 +5520,8 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       if (dnsDirectServers != null) 'dns_direct_servers': dnsDirectServers,
       if (dnsHosts != null) 'dns_hosts': dnsHosts,
       if (droppedEntryCount != null) 'dropped_entry_count': droppedEntryCount,
-      if (appliesToAllServers != null)
-        'applies_to_all_servers': appliesToAllServers,
+      if (scopedToServerGroups != null)
+        'scoped_to_server_groups': scopedToServerGroups,
       if (position != null) 'position': position,
     });
   }
@@ -5537,7 +5539,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     Value<String?>? dnsDirectServers,
     Value<String?>? dnsHosts,
     Value<int>? droppedEntryCount,
-    Value<bool>? appliesToAllServers,
+    Value<bool>? scopedToServerGroups,
     Value<int>? position,
   }) {
     return RuleGroupsCompanion(
@@ -5553,7 +5555,7 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
       dnsDirectServers: dnsDirectServers ?? this.dnsDirectServers,
       dnsHosts: dnsHosts ?? this.dnsHosts,
       droppedEntryCount: droppedEntryCount ?? this.droppedEntryCount,
-      appliesToAllServers: appliesToAllServers ?? this.appliesToAllServers,
+      scopedToServerGroups: scopedToServerGroups ?? this.scopedToServerGroups,
       position: position ?? this.position,
     );
   }
@@ -5597,8 +5599,10 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
     if (droppedEntryCount.present) {
       map['dropped_entry_count'] = Variable<int>(droppedEntryCount.value);
     }
-    if (appliesToAllServers.present) {
-      map['applies_to_all_servers'] = Variable<bool>(appliesToAllServers.value);
+    if (scopedToServerGroups.present) {
+      map['scoped_to_server_groups'] = Variable<bool>(
+        scopedToServerGroups.value,
+      );
     }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
@@ -5621,8 +5625,234 @@ class RuleGroupsCompanion extends UpdateCompanion<RuleGroup> {
           ..write('dnsDirectServers: $dnsDirectServers, ')
           ..write('dnsHosts: $dnsHosts, ')
           ..write('droppedEntryCount: $droppedEntryCount, ')
-          ..write('appliesToAllServers: $appliesToAllServers, ')
+          ..write('scopedToServerGroups: $scopedToServerGroups, ')
           ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RuleGroupScopesTable extends RuleGroupScopes
+    with TableInfo<$RuleGroupScopesTable, RuleGroupScope> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RuleGroupScopesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<int> groupId = GeneratedColumn<int>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES rule_groups (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _providerIdMeta = const VerificationMeta(
+    'providerId',
+  );
+  @override
+  late final GeneratedColumn<int> providerId = GeneratedColumn<int>(
+    'provider_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES providers (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [groupId, providerId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'rule_group_scopes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RuleGroupScope> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('provider_id')) {
+      context.handle(
+        _providerIdMeta,
+        providerId.isAcceptableOrUnknown(data['provider_id']!, _providerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_providerIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {groupId, providerId};
+  @override
+  RuleGroupScope map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RuleGroupScope(
+      groupId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}group_id'],
+          )!,
+      providerId:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}provider_id'],
+          )!,
+    );
+  }
+
+  @override
+  $RuleGroupScopesTable createAlias(String alias) {
+    return $RuleGroupScopesTable(attachedDatabase, alias);
+  }
+}
+
+class RuleGroupScope extends DataClass implements Insertable<RuleGroupScope> {
+  final int groupId;
+  final int providerId;
+  const RuleGroupScope({required this.groupId, required this.providerId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['group_id'] = Variable<int>(groupId);
+    map['provider_id'] = Variable<int>(providerId);
+    return map;
+  }
+
+  RuleGroupScopesCompanion toCompanion(bool nullToAbsent) {
+    return RuleGroupScopesCompanion(
+      groupId: Value(groupId),
+      providerId: Value(providerId),
+    );
+  }
+
+  factory RuleGroupScope.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RuleGroupScope(
+      groupId: serializer.fromJson<int>(json['groupId']),
+      providerId: serializer.fromJson<int>(json['providerId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'groupId': serializer.toJson<int>(groupId),
+      'providerId': serializer.toJson<int>(providerId),
+    };
+  }
+
+  RuleGroupScope copyWith({int? groupId, int? providerId}) => RuleGroupScope(
+    groupId: groupId ?? this.groupId,
+    providerId: providerId ?? this.providerId,
+  );
+  RuleGroupScope copyWithCompanion(RuleGroupScopesCompanion data) {
+    return RuleGroupScope(
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      providerId:
+          data.providerId.present ? data.providerId.value : this.providerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleGroupScope(')
+          ..write('groupId: $groupId, ')
+          ..write('providerId: $providerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(groupId, providerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RuleGroupScope &&
+          other.groupId == this.groupId &&
+          other.providerId == this.providerId);
+}
+
+class RuleGroupScopesCompanion extends UpdateCompanion<RuleGroupScope> {
+  final Value<int> groupId;
+  final Value<int> providerId;
+  final Value<int> rowid;
+  const RuleGroupScopesCompanion({
+    this.groupId = const Value.absent(),
+    this.providerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RuleGroupScopesCompanion.insert({
+    required int groupId,
+    required int providerId,
+    this.rowid = const Value.absent(),
+  }) : groupId = Value(groupId),
+       providerId = Value(providerId);
+  static Insertable<RuleGroupScope> custom({
+    Expression<int>? groupId,
+    Expression<int>? providerId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (groupId != null) 'group_id': groupId,
+      if (providerId != null) 'provider_id': providerId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RuleGroupScopesCompanion copyWith({
+    Value<int>? groupId,
+    Value<int>? providerId,
+    Value<int>? rowid,
+  }) {
+    return RuleGroupScopesCompanion(
+      groupId: groupId ?? this.groupId,
+      providerId: providerId ?? this.providerId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (groupId.present) {
+      map['group_id'] = Variable<int>(groupId.value);
+    }
+    if (providerId.present) {
+      map['provider_id'] = Variable<int>(providerId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RuleGroupScopesCompanion(')
+          ..write('groupId: $groupId, ')
+          ..write('providerId: $providerId, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -8013,6 +8243,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
   late final $RuleGroupsTable ruleGroups = $RuleGroupsTable(this);
+  late final $RuleGroupScopesTable ruleGroupScopes = $RuleGroupScopesTable(
+    this,
+  );
   late final $RulesTable rules = $RulesTable(this);
   late final $RuleTargetsTable ruleTargets = $RuleTargetsTable(this);
   late final $RuleTargetHopsTable ruleTargetHops = $RuleTargetHopsTable(this);
@@ -8036,6 +8269,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     appSettings,
     subscriptions,
     ruleGroups,
+    ruleGroupScopes,
     rules,
     ruleTargets,
     ruleTargetHops,
@@ -8101,6 +8335,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('rule_groups', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'rule_groups',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_group_scopes', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'providers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('rule_group_scopes', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -8301,6 +8549,26 @@ final class $$ProvidersTableReferences
     ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_ruleGroupsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$RuleGroupScopesTable, List<RuleGroupScope>>
+  _ruleGroupScopesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleGroupScopes,
+    aliasName: 'providers__id__rule_group_scopes__provider_id',
+  );
+
+  $$RuleGroupScopesTableProcessedTableManager get ruleGroupScopesRefs {
+    final manager = $$RuleGroupScopesTableTableManager(
+      $_db,
+      $_db.ruleGroupScopes,
+    ).filter((f) => f.providerId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _ruleGroupScopesRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8526,6 +8794,31 @@ class $$ProvidersTableFilterComposer
           }) => $$RuleGroupsTableFilterComposer(
             $db: $db,
             $table: $db.ruleGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> ruleGroupScopesRefs(
+    Expression<bool> Function($$RuleGroupScopesTableFilterComposer f) f,
+  ) {
+    final $$RuleGroupScopesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleGroupScopes,
+      getReferencedColumn: (t) => t.providerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupScopesTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleGroupScopes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8814,6 +9107,31 @@ class $$ProvidersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> ruleGroupScopesRefs<T extends Object>(
+    Expression<T> Function($$RuleGroupScopesTableAnnotationComposer a) f,
+  ) {
+    final $$RuleGroupScopesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleGroupScopes,
+      getReferencedColumn: (t) => t.providerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupScopesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleGroupScopes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> ruleTargetsRefs<T extends Object>(
     Expression<T> Function($$RuleTargetsTableAnnotationComposer a) f,
   ) {
@@ -8860,6 +9178,7 @@ class $$ProvidersTableTableManager
             bool updateServerProviderSettings,
             bool subscriptionsRefs,
             bool ruleGroupsRefs,
+            bool ruleGroupScopesRefs,
             bool ruleTargetsRefs,
           })
         > {
@@ -8939,6 +9258,7 @@ class $$ProvidersTableTableManager
             updateServerProviderSettings = false,
             subscriptionsRefs = false,
             ruleGroupsRefs = false,
+            ruleGroupScopesRefs = false,
             ruleTargetsRefs = false,
           }) {
             return PrefetchHooks(
@@ -8950,6 +9270,7 @@ class $$ProvidersTableTableManager
                 if (updateServerProviderSettings) db.appSettings,
                 if (subscriptionsRefs) db.subscriptions,
                 if (ruleGroupsRefs) db.ruleGroups,
+                if (ruleGroupScopesRefs) db.ruleGroupScopes,
                 if (ruleTargetsRefs) db.ruleTargets,
               ],
               addJoins: null,
@@ -9087,6 +9408,28 @@ class $$ProvidersTableTableManager
                           ),
                       typedResults: items,
                     ),
+                  if (ruleGroupScopesRefs)
+                    await $_getPrefetchedData<
+                      ConfigProvider,
+                      $ProvidersTable,
+                      RuleGroupScope
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ProvidersTableReferences
+                          ._ruleGroupScopesRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$ProvidersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleGroupScopesRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.providerId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                   if (ruleTargetsRefs)
                     await $_getPrefetchedData<
                       ConfigProvider,
@@ -9136,6 +9479,7 @@ typedef $$ProvidersTableProcessedTableManager =
         bool updateServerProviderSettings,
         bool subscriptionsRefs,
         bool ruleGroupsRefs,
+        bool ruleGroupScopesRefs,
         bool ruleTargetsRefs,
       })
     >;
@@ -11966,7 +12310,7 @@ typedef $$RuleGroupsTableCreateCompanionBuilder =
       Value<String?> dnsDirectServers,
       Value<String?> dnsHosts,
       Value<int> droppedEntryCount,
-      Value<bool> appliesToAllServers,
+      Value<bool> scopedToServerGroups,
       Value<int> position,
     });
 typedef $$RuleGroupsTableUpdateCompanionBuilder =
@@ -11983,7 +12327,7 @@ typedef $$RuleGroupsTableUpdateCompanionBuilder =
       Value<String?> dnsDirectServers,
       Value<String?> dnsHosts,
       Value<int> droppedEntryCount,
-      Value<bool> appliesToAllServers,
+      Value<bool> scopedToServerGroups,
       Value<int> position,
     });
 
@@ -12005,6 +12349,26 @@ final class $$RuleGroupsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$RuleGroupScopesTable, List<RuleGroupScope>>
+  _ruleGroupScopesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.ruleGroupScopes,
+    aliasName: 'rule_groups__id__rule_group_scopes__group_id',
+  );
+
+  $$RuleGroupScopesTableProcessedTableManager get ruleGroupScopesRefs {
+    final manager = $$RuleGroupScopesTableTableManager(
+      $_db,
+      $_db.ruleGroupScopes,
+    ).filter((f) => f.groupId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _ruleGroupScopesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 
@@ -12092,8 +12456,8 @@ class $$RuleGroupsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get appliesToAllServers => $composableBuilder(
-    column: $table.appliesToAllServers,
+  ColumnFilters<bool> get scopedToServerGroups => $composableBuilder(
+    column: $table.scopedToServerGroups,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12123,6 +12487,31 @@ class $$RuleGroupsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> ruleGroupScopesRefs(
+    Expression<bool> Function($$RuleGroupScopesTableFilterComposer f) f,
+  ) {
+    final $$RuleGroupScopesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleGroupScopes,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupScopesTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleGroupScopes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> rulesRefs(
@@ -12215,8 +12604,8 @@ class $$RuleGroupsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get appliesToAllServers => $composableBuilder(
-    column: $table.appliesToAllServers,
+  ColumnOrderings<bool> get scopedToServerGroups => $composableBuilder(
+    column: $table.scopedToServerGroups,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -12301,8 +12690,8 @@ class $$RuleGroupsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<bool> get appliesToAllServers => $composableBuilder(
-    column: $table.appliesToAllServers,
+  GeneratedColumn<bool> get scopedToServerGroups => $composableBuilder(
+    column: $table.scopedToServerGroups,
     builder: (column) => column,
   );
 
@@ -12330,6 +12719,31 @@ class $$RuleGroupsTableAnnotationComposer
           ),
     );
     return composer;
+  }
+
+  Expression<T> ruleGroupScopesRefs<T extends Object>(
+    Expression<T> Function($$RuleGroupScopesTableAnnotationComposer a) f,
+  ) {
+    final $$RuleGroupScopesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.ruleGroupScopes,
+      getReferencedColumn: (t) => t.groupId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupScopesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleGroupScopes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<T> rulesRefs<T extends Object>(
@@ -12371,7 +12785,11 @@ class $$RuleGroupsTableTableManager
           $$RuleGroupsTableUpdateCompanionBuilder,
           (RuleGroup, $$RuleGroupsTableReferences),
           RuleGroup,
-          PrefetchHooks Function({bool providerId, bool rulesRefs})
+          PrefetchHooks Function({
+            bool providerId,
+            bool ruleGroupScopesRefs,
+            bool rulesRefs,
+          })
         > {
   $$RuleGroupsTableTableManager(_$AppDatabase db, $RuleGroupsTable table)
     : super(
@@ -12398,7 +12816,7 @@ class $$RuleGroupsTableTableManager
                 Value<String?> dnsDirectServers = const Value.absent(),
                 Value<String?> dnsHosts = const Value.absent(),
                 Value<int> droppedEntryCount = const Value.absent(),
-                Value<bool> appliesToAllServers = const Value.absent(),
+                Value<bool> scopedToServerGroups = const Value.absent(),
                 Value<int> position = const Value.absent(),
               }) => RuleGroupsCompanion(
                 id: id,
@@ -12413,7 +12831,7 @@ class $$RuleGroupsTableTableManager
                 dnsDirectServers: dnsDirectServers,
                 dnsHosts: dnsHosts,
                 droppedEntryCount: droppedEntryCount,
-                appliesToAllServers: appliesToAllServers,
+                scopedToServerGroups: scopedToServerGroups,
                 position: position,
               ),
           createCompanionCallback:
@@ -12430,7 +12848,7 @@ class $$RuleGroupsTableTableManager
                 Value<String?> dnsDirectServers = const Value.absent(),
                 Value<String?> dnsHosts = const Value.absent(),
                 Value<int> droppedEntryCount = const Value.absent(),
-                Value<bool> appliesToAllServers = const Value.absent(),
+                Value<bool> scopedToServerGroups = const Value.absent(),
                 Value<int> position = const Value.absent(),
               }) => RuleGroupsCompanion.insert(
                 id: id,
@@ -12445,7 +12863,7 @@ class $$RuleGroupsTableTableManager
                 dnsDirectServers: dnsDirectServers,
                 dnsHosts: dnsHosts,
                 droppedEntryCount: droppedEntryCount,
-                appliesToAllServers: appliesToAllServers,
+                scopedToServerGroups: scopedToServerGroups,
                 position: position,
               ),
           withReferenceMapper:
@@ -12458,10 +12876,17 @@ class $$RuleGroupsTableTableManager
                         ),
                       )
                       .toList(),
-          prefetchHooksCallback: ({providerId = false, rulesRefs = false}) {
+          prefetchHooksCallback: ({
+            providerId = false,
+            ruleGroupScopesRefs = false,
+            rulesRefs = false,
+          }) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [if (rulesRefs) db.rules],
+              explicitlyWatchedTables: [
+                if (ruleGroupScopesRefs) db.ruleGroupScopes,
+                if (rulesRefs) db.rules,
+              ],
               addJoins: <
                 T extends TableManagerState<
                   dynamic,
@@ -12496,6 +12921,28 @@ class $$RuleGroupsTableTableManager
               },
               getPrefetchedDataCallback: (items) async {
                 return [
+                  if (ruleGroupScopesRefs)
+                    await $_getPrefetchedData<
+                      RuleGroup,
+                      $RuleGroupsTable,
+                      RuleGroupScope
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RuleGroupsTableReferences
+                          ._ruleGroupScopesRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$RuleGroupsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ruleGroupScopesRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.groupId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
                   if (rulesRefs)
                     await $_getPrefetchedData<
                       RuleGroup,
@@ -12538,7 +12985,374 @@ typedef $$RuleGroupsTableProcessedTableManager =
       $$RuleGroupsTableUpdateCompanionBuilder,
       (RuleGroup, $$RuleGroupsTableReferences),
       RuleGroup,
-      PrefetchHooks Function({bool providerId, bool rulesRefs})
+      PrefetchHooks Function({
+        bool providerId,
+        bool ruleGroupScopesRefs,
+        bool rulesRefs,
+      })
+    >;
+typedef $$RuleGroupScopesTableCreateCompanionBuilder =
+    RuleGroupScopesCompanion Function({
+      required int groupId,
+      required int providerId,
+      Value<int> rowid,
+    });
+typedef $$RuleGroupScopesTableUpdateCompanionBuilder =
+    RuleGroupScopesCompanion Function({
+      Value<int> groupId,
+      Value<int> providerId,
+      Value<int> rowid,
+    });
+
+final class $$RuleGroupScopesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $RuleGroupScopesTable, RuleGroupScope> {
+  $$RuleGroupScopesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $RuleGroupsTable _groupIdTable(_$AppDatabase db) =>
+      db.ruleGroups.createAlias('rule_group_scopes__group_id__rule_groups__id');
+
+  $$RuleGroupsTableProcessedTableManager get groupId {
+    final $_column = $_itemColumn<int>('group_id')!;
+
+    final manager = $$RuleGroupsTableTableManager(
+      $_db,
+      $_db.ruleGroups,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_groupIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProvidersTable _providerIdTable(_$AppDatabase db) =>
+      db.providers.createAlias('rule_group_scopes__provider_id__providers__id');
+
+  $$ProvidersTableProcessedTableManager get providerId {
+    final $_column = $_itemColumn<int>('provider_id')!;
+
+    final manager = $$ProvidersTableTableManager(
+      $_db,
+      $_db.providers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_providerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RuleGroupScopesTableFilterComposer
+    extends Composer<_$AppDatabase, $RuleGroupScopesTable> {
+  $$RuleGroupScopesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$RuleGroupsTableFilterComposer get groupId {
+    final $$RuleGroupsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.ruleGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupsTableFilterComposer(
+            $db: $db,
+            $table: $db.ruleGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableFilterComposer get providerId {
+    final $$ProvidersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableFilterComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleGroupScopesTableOrderingComposer
+    extends Composer<_$AppDatabase, $RuleGroupScopesTable> {
+  $$RuleGroupScopesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$RuleGroupsTableOrderingComposer get groupId {
+    final $$RuleGroupsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.ruleGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupsTableOrderingComposer(
+            $db: $db,
+            $table: $db.ruleGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableOrderingComposer get providerId {
+    final $$ProvidersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableOrderingComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleGroupScopesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RuleGroupScopesTable> {
+  $$RuleGroupScopesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$RuleGroupsTableAnnotationComposer get groupId {
+    final $$RuleGroupsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.groupId,
+      referencedTable: $db.ruleGroups,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RuleGroupsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ruleGroups,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProvidersTableAnnotationComposer get providerId {
+    final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.providerId,
+      referencedTable: $db.providers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProvidersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.providers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RuleGroupScopesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RuleGroupScopesTable,
+          RuleGroupScope,
+          $$RuleGroupScopesTableFilterComposer,
+          $$RuleGroupScopesTableOrderingComposer,
+          $$RuleGroupScopesTableAnnotationComposer,
+          $$RuleGroupScopesTableCreateCompanionBuilder,
+          $$RuleGroupScopesTableUpdateCompanionBuilder,
+          (RuleGroupScope, $$RuleGroupScopesTableReferences),
+          RuleGroupScope,
+          PrefetchHooks Function({bool groupId, bool providerId})
+        > {
+  $$RuleGroupScopesTableTableManager(
+    _$AppDatabase db,
+    $RuleGroupScopesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () =>
+                  $$RuleGroupScopesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () => $$RuleGroupScopesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer:
+              () => $$RuleGroupScopesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> groupId = const Value.absent(),
+                Value<int> providerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RuleGroupScopesCompanion(
+                groupId: groupId,
+                providerId: providerId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int groupId,
+                required int providerId,
+                Value<int> rowid = const Value.absent(),
+              }) => RuleGroupScopesCompanion.insert(
+                groupId: groupId,
+                providerId: providerId,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          $$RuleGroupScopesTableReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: ({groupId = false, providerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                T extends TableManagerState<
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic
+                >
+              >(state) {
+                if (groupId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.groupId,
+                            referencedTable: $$RuleGroupScopesTableReferences
+                                ._groupIdTable(db),
+                            referencedColumn:
+                                $$RuleGroupScopesTableReferences
+                                    ._groupIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (providerId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.providerId,
+                            referencedTable: $$RuleGroupScopesTableReferences
+                                ._providerIdTable(db),
+                            referencedColumn:
+                                $$RuleGroupScopesTableReferences
+                                    ._providerIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RuleGroupScopesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RuleGroupScopesTable,
+      RuleGroupScope,
+      $$RuleGroupScopesTableFilterComposer,
+      $$RuleGroupScopesTableOrderingComposer,
+      $$RuleGroupScopesTableAnnotationComposer,
+      $$RuleGroupScopesTableCreateCompanionBuilder,
+      $$RuleGroupScopesTableUpdateCompanionBuilder,
+      (RuleGroupScope, $$RuleGroupScopesTableReferences),
+      RuleGroupScope,
+      PrefetchHooks Function({bool groupId, bool providerId})
     >;
 typedef $$RulesTableCreateCompanionBuilder =
     RulesCompanion Function({
@@ -14784,6 +15598,8 @@ class $AppDatabaseManager {
       $$SubscriptionsTableTableManager(_db, _db.subscriptions);
   $$RuleGroupsTableTableManager get ruleGroups =>
       $$RuleGroupsTableTableManager(_db, _db.ruleGroups);
+  $$RuleGroupScopesTableTableManager get ruleGroupScopes =>
+      $$RuleGroupScopesTableTableManager(_db, _db.ruleGroupScopes);
   $$RulesTableTableManager get rules =>
       $$RulesTableTableManager(_db, _db.rules);
   $$RuleTargetsTableTableManager get ruleTargets =>

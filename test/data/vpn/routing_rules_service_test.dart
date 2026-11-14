@@ -19,9 +19,9 @@ import '../../support/fixtures.dart';
 const _service = RoutingRulesService();
 
 /// Plans a session over the user's groups and the providers' and assembles it.
-/// Every provider group applies wherever the session runs, so what is under test
-/// is what the assembler does with the groups and not which of them are in
-/// force; [userGroupsFirst] puts the user's ahead of the providers' in reading
+/// Auto is a pool of the providers the groups name, so a provider group is in
+/// force there as it is on its own provider's servers, and what is under test is
+/// what the assembler does with the groups; [userGroupsFirst] puts the user's ahead of the providers' in reading
 /// order.
 AssembledRouting _assemble({
   required VpnEngine engine,
@@ -43,10 +43,7 @@ AssembledRouting _assemble({
   final groups = [
     for (final (index, group) in ordered.indexed)
       RuleGroupWithRules(
-        group: group.group.copyWith(
-          position: index,
-          appliesToAllServers: group.group.providerId != null,
-        ),
+        group: group.group.copyWith(position: index),
         rules: group.rules,
         providerName: group.providerName,
         subscriptionOrigin: group.subscriptionOrigin,
@@ -55,7 +52,9 @@ AssembledRouting _assemble({
   final ServerScope scope =
       scopeOverride ??
       (spansProviders || providerRules.length != 1
-          ? const EveryProviderServers()
+          ? EveryProviderServers({
+            for (final group in providerRules) group.group.providerId!,
+          })
           : ProviderServers(providerRules.single.group.providerId!));
   final plan = planRouting(
     groups: groups,

@@ -1528,40 +1528,6 @@ void main() {
       expect(group.name, isNull);
       expect(await rulesOf(id), isEmpty);
     });
-
-    test('no refresh path writes applies_to_all_servers', () async {
-      final deliveries = <List<FetchResponse>>[
-        [delivering()],
-        [
-          fetchResponse(200, body: oneServerLink, headers: _autorouting),
-          fetchResponse(200, body: nativeRoutingBase64),
-        ],
-        [
-          fetchResponse(
-            200,
-            body: oneServerLink,
-            headers: {'routing': nativeRoutingBase64, 'routing-enable': '0'},
-          ),
-        ],
-        [fetchResponse(304)],
-      ];
-
-      for (final url in [_url, httpUrl]) {
-        final id = await create(url);
-        await seed(id);
-        final groupId = (await groupAfter(id)).id;
-        valueOf(await rules.setAppliesToAllServers(groupId, true));
-
-        for (final responses in deliveries) {
-          await refresherWith(responses).refresh(id);
-          expect(
-            (await groupAfter(id)).appliesToAllServers,
-            isTrue,
-            reason: '$url, ${responses.length} responses',
-          );
-        }
-      }
-    });
   });
 
   group('a subscription that answers 304 Not Modified', () {

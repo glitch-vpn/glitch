@@ -127,10 +127,10 @@ final class RuleGroupIsManaged extends RepositoryFailure {
   final String name;
 }
 
-/// A group of the user's own already acts on every server, so there is nothing
-/// for the switch to say.
-final class RuleGroupAppliesEverywhere extends RepositoryFailure {
-  const RuleGroupAppliesEverywhere();
+/// A provider's group applies to its own provider's servers only, so the user
+/// has no scope to choose for it.
+final class RuleGroupScopeFixed extends RepositoryFailure {
+  const RuleGroupScopeFixed();
 }
 
 /// Records are the user's own, so only the default group holds them.

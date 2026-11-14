@@ -29,6 +29,7 @@ class RuleGroupWithRules {
     this.providerName,
     this.subscriptionOrigin,
     this.targets = const {},
+    this.serverGroupIds,
   });
 
   final RuleGroup group;
@@ -42,6 +43,15 @@ class RuleGroupWithRules {
   /// stored resolvers are held to when a session reads them. Null for the user's
   /// own group and for a provider with no subscription.
   final Uri? subscriptionOrigin;
+
+  /// The server groups a group of the user's own applies to, by provider id (the
+  /// user's own servers are one). Null applies it to every server; an empty set
+  /// applies it nowhere, and is never read as every server. Always null on a
+  /// provider's group, which applies to its own provider only.
+  final Set<int>? serverGroupIds;
+
+  /// A group of the user's own whose set of server groups is empty.
+  bool get appliesNowhere => serverGroupIds?.isEmpty ?? false;
 
   /// Null for the user's own group.
   String? get label => group.name ?? providerName;
@@ -183,23 +193,66 @@ class RuleRepository {
     return const Ok(null);
   });
 
-  /// Only a provider's group has a scope to widen: the user's own already act
-  /// on every server. No response writes this; only the user does.
-  Future<Result<void, RepositoryFailure>> setAppliesToAllServers(
+  /// Applies a group of the user's own, the default one included, to every
+  /// server. A provider's group applies to its own provider only.
+  Future<Result<void, RepositoryFailure>> setGroupAppliesToAllServers(
     int groupId,
-    bool everywhere,
-  ) => guardedWrite(() async {
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final fixed = await _userOwnedScope(groupId);
+      if (fixed case Err()) return fixed;
+
+      await (_db.update(_db.ruleGroups)..where(
+        (g) => g.id.equals(groupId),
+      )).write(const RuleGroupsCompanion(scopedToServerGroups: Value(false)));
+      await (_db.delete(_db.ruleGroupScopes)
+        ..where((s) => s.groupId.equals(groupId))).go();
+      return const Ok(null);
+    }),
+  );
+
+  /// Applies a group of the user's own, the default one included, to the
+  /// servers of exactly [providerIds]: the user's own servers and the providers
+  /// are all providers. An empty set applies the group nowhere, never to every
+  /// server, and a provider the set names that is gone refuses the write.
+  Future<Result<void, RepositoryFailure>> setGroupAppliesToServerGroups(
+    int groupId,
+    Set<int> providerIds,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final fixed = await _userOwnedScope(groupId);
+      if (fixed case Err()) return fixed;
+
+      for (final providerId in providerIds) {
+        if (await _findProvider(providerId) == null) {
+          return Err(ProviderMissing(providerId));
+        }
+      }
+      await (_db.update(_db.ruleGroups)..where(
+        (g) => g.id.equals(groupId),
+      )).write(const RuleGroupsCompanion(scopedToServerGroups: Value(true)));
+      await (_db.delete(_db.ruleGroupScopes)
+        ..where((s) => s.groupId.equals(groupId))).go();
+      await _db.batch((batch) {
+        batch.insertAll(_db.ruleGroupScopes, [
+          for (final providerId in providerIds)
+            RuleGroupScopesCompanion.insert(
+              groupId: groupId,
+              providerId: providerId,
+            ),
+        ]);
+      });
+      return const Ok(null);
+    }),
+  );
+
+  /// A group whose scope the user may choose: their own, not a provider's.
+  Future<Result<void, RepositoryFailure>> _userOwnedScope(int groupId) async {
     final group = await _findGroup(groupId);
     if (group == null) return Err(RuleGroupMissing(groupId));
-    if (group.providerId == null) {
-      return const Err(RuleGroupAppliesEverywhere());
-    }
-
-    await (_db.update(_db.ruleGroups)..where(
-      (g) => g.id.equals(groupId),
-    )).write(RuleGroupsCompanion(appliesToAllServers: Value(everywhere)));
+    if (group.providerId != null) return const Err(RuleGroupScopeFixed());
     return const Ok(null);
-  });
+  }
 
   /// Numbers the groups in the order given, from zero; a group the list leaves
   /// out follows it in the order it had, and an id that names no group is
@@ -735,8 +788,7 @@ class RuleRepository {
   /// Takes back everything a provider delivered — its rules and the geo, DNS and
   /// strategy that rode with them — and keeps the row.
   ///
-  /// The row is what holds [RuleGroups.enabled], and that switch is the user's,
-  /// as is where the group applies:
+  /// The row is what holds [RuleGroups.enabled], and that switch is the user's:
   /// deleting the row would drop their refusal, and the next delivery would
   /// insert a group enabled by default and quietly reinstate rules they had
   /// turned off.
@@ -776,6 +828,10 @@ class RuleRepository {
         _db.subscriptions,
         _db.subscriptions.providerId.equalsExp(_db.ruleGroups.providerId),
       ),
+      leftOuterJoin(
+        _db.ruleGroupScopes,
+        _db.ruleGroupScopes.groupId.equalsExp(_db.ruleGroups.id),
+      ),
       leftOuterJoin(_db.rules, _db.rules.groupId.equalsExp(_db.ruleGroups.id)),
       leftOuterJoin(
         _db.ruleTargets,
@@ -801,6 +857,7 @@ class RuleRepository {
     final targetRows = <int, RuleTarget>{};
     final hopRows = <int, List<RuleTargetHop>>{};
     final listed = <int>{};
+    final scopes = <int, Set<int>>{};
 
     for (final row in rows) {
       final group = row.readTable(_db.ruleGroups);
@@ -813,6 +870,9 @@ class RuleRepository {
       if (subscriptionUrl != null) {
         origins.putIfAbsent(group.id, () => Uri.tryParse(subscriptionUrl));
       }
+      final scope = row.readTableOrNull(_db.ruleGroupScopes);
+      final scopeIds = scopes.putIfAbsent(group.id, () => {});
+      if (scope != null) scopeIds.add(scope.providerId);
       final rule = row.readTableOrNull(_db.rules);
       final bucket = grouped.putIfAbsent(group.id, () => []);
       if (rule == null) continue;
@@ -832,6 +892,8 @@ class RuleRepository {
           providerName: names[entry.key],
           subscriptionOrigin: origins[entry.key],
           rules: grouped[entry.key] ?? const [],
+          serverGroupIds:
+              entry.value.scopedToServerGroups ? scopes[entry.key] : null,
           targets: {
             for (final rule in grouped[entry.key] ?? const <RoutingRule>[])
               if (targetRows[rule.id] case final row?)

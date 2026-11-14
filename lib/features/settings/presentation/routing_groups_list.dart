@@ -26,7 +26,7 @@ import '../../../core/ui/glitch_focus_group.dart';
 
 /// Where a group applies, in the words of the list's second line.
 String groupScopeLabel(Translations t, RoutingGroupView group) =>
-    group.isProvider && !group.appliesToAllServers
+    group.isProvider
         ? t.settings.routing.scope.provider(provider: group.providerName ?? '')
         : t.settings.routing.scope.all;
 

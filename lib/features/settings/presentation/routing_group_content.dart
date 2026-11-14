@@ -11,7 +11,6 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_options_menu.dart';
-import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
@@ -22,7 +21,6 @@ import '../application/profile_files.dart';
 import '../application/routing_notifier.dart';
 import 'geo_settings_section.dart';
 import 'group_dns_section.dart';
-import 'routing_changes.dart';
 import 'routing_rules_section.dart';
 import 'split_tunneling_panel.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -105,16 +103,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     );
   }
 
-  Future<void> _setScope(bool everywhere) async {
-    final report = repositoryFailureReporter(context);
-    report(
-      await ref
-          .read(ruleRepositoryProvider)
-          .setAppliesToAllServers(_group.id, everywhere),
-    );
-    if (mounted) announceRoutingChange(context, ref);
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -180,15 +168,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
           style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
         ),
     ];
-
-    final appliesTo =
-        group.isProvider
-            ? _AppliesTo(
-              providerName: group.providerName ?? '',
-              everywhere: group.appliesToAllServers,
-              onChanged: _setScope,
-            )
-            : null;
 
     final geo = GeoSettingsSection(
       groupId: group.id,
@@ -275,78 +254,10 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
             ),
           ),
         SizedBox(height: tokens.metrics.spacingSm),
-        if (appliesTo != null) GlitchFocusGroup(child: appliesTo),
         GlitchFocusGroup(child: rows),
         SizedBox(height: tokens.metrics.spacingLg),
         GlitchFocusGroup(child: RoutingRulesSection(group: group)),
       ],
-    );
-  }
-}
-
-/// «Applies to»: a provider's group on its own servers or on every server.
-class _AppliesTo extends StatelessWidget {
-  const _AppliesTo({
-    required this.providerName,
-    required this.everywhere,
-    required this.onChanged,
-  });
-
-  final String providerName;
-  final bool everywhere;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final labels = context.t.settings.routing;
-    final desktop = context.shellMode.isDesktop;
-
-    final segments = GlitchSegmented<bool>(
-      selected: everywhere,
-      onSelected: onChanged,
-      fill: !desktop,
-      plate: !desktop,
-      options: [
-        GlitchSegment(
-          value: false,
-          label: labels.scope.provider(provider: providerName),
-        ),
-        GlitchSegment(value: true, label: labels.scope.all),
-      ],
-    );
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: tokens.metrics.spacingXs),
-      child:
-          desktop
-              ? SizedBox(
-                height: tokens.metrics.listRow,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 0),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: tokens.metrics.spacingSm,
-                        ),
-                        child: Text(
-                          labels.appliesTo,
-                          style: tokens.typography.rowTitle.copyWith(
-                            color: tokens.colors.fg,
-                          ),
-                        ),
-                      ),
-                    ),
-                    segments,
-                  ],
-                ),
-              )
-              : GlitchSettingsGroup(
-                children: [
-                  GlitchSettingsRow(label: labels.appliesTo, child: segments),
-                ],
-              ),
     );
   }
 }

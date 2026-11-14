@@ -1499,57 +1499,149 @@ void main() {
   });
 
   group('where a group applies', () {
-    Future<RuleGroup> row(int id) =>
-        (db.select(db.ruleGroups)..where((g) => g.id.equals(id))).getSingle();
+    Future<RuleGroupWithRules> entry(int id) async =>
+        (await repository.loadGroups()).firstWhere(
+          (entry) => entry.group.id == id,
+        );
 
-    test('applies-to refused on own groups', () async {
-      expect(
-        failureOf(await repository.setAppliesToAllServers(userGroup, true)),
-        isA<RuleGroupAppliesEverywhere>(),
-      );
-      final own = valueOf(
-        await _create(repository, const RoutingLinkImport(rules: []), 'Mine'),
-      );
-      expect(
-        failureOf(await repository.setAppliesToAllServers(own, true)),
-        isA<RuleGroupAppliesEverywhere>(),
-      );
-      expect((await row(own)).appliesToAllServers, isFalse);
+    Future<int> createOwn([String name = 'Mine']) async => valueOf(
+      await _create(repository, const RoutingLinkImport(rules: []), name),
+    );
+
+    test('a group of the user\'s own starts on All servers', () async {
+      final own = await createOwn();
+
+      expect((await entry(own)).serverGroupIds, isNull);
+      expect((await entry(own)).appliesNowhere, isFalse);
+      expect((await entry(userGroup)).serverGroupIds, isNull);
     });
 
-    test('a provider group is switched to all servers and back', () async {
-      final group = await provisionGroup(await insertProvider(), const []);
+    test('a provider\'s group has no scope to choose', () async {
+      final providerId = await insertProvider();
+      final group = await provisionGroup(providerId, const []);
 
-      valueOf(await repository.setAppliesToAllServers(group, true));
-      expect((await row(group)).appliesToAllServers, isTrue);
-
-      valueOf(await repository.setAppliesToAllServers(group, false));
-      expect((await row(group)).appliesToAllServers, isFalse);
+      expect(
+        failureOf(await repository.setGroupAppliesToAllServers(group)),
+        isA<RuleGroupScopeFixed>(),
+      );
+      expect(
+        failureOf(
+          await repository.setGroupAppliesToServerGroups(group, {providerId}),
+        ),
+        isA<RuleGroupScopeFixed>(),
+      );
+      expect((await entry(group)).serverGroupIds, isNull);
     });
 
     test('a group that is gone is refused', () async {
       expect(
-        failureOf(await repository.setAppliesToAllServers(4242, true)),
+        failureOf(await repository.setGroupAppliesToAllServers(4242)),
+        isA<RuleGroupMissing>(),
+      );
+      expect(
+        failureOf(await repository.setGroupAppliesToServerGroups(4242, {})),
         isA<RuleGroupMissing>(),
       );
     });
 
-    test("an update keeps the user's choice of all servers", () async {
-      final providerId = await insertProvider();
-      final group = await provisionGroup(providerId, const []);
-      valueOf(await repository.setAppliesToAllServers(group, true));
+    test(
+      'a set holds the chosen server groups, the default group\'s too',
+      () async {
+        final one = await insertProvider('One');
+        final two = await insertProvider('Two');
+        final own = await createOwn();
 
-      await repository.replaceProviderGroup(
-        providerId,
-        const RuleGroupContent(
-          rules: [],
-          name: 'Again',
-          domainStrategy: 'IPIfNonMatch',
+        valueOf(
+          await repository.setGroupAppliesToServerGroups(own, {one, two}),
+        );
+        valueOf(
+          await repository.setGroupAppliesToServerGroups(userGroup, {two}),
+        );
+
+        expect((await entry(own)).serverGroupIds, {one, two});
+        expect((await entry(userGroup)).serverGroupIds, {two});
+      },
+    );
+
+    test('a set is replaced whole, and All servers clears it', () async {
+      final one = await insertProvider('One');
+      final two = await insertProvider('Two');
+      final own = await createOwn();
+
+      valueOf(await repository.setGroupAppliesToServerGroups(own, {one}));
+      valueOf(await repository.setGroupAppliesToServerGroups(own, {two}));
+      expect((await entry(own)).serverGroupIds, {two});
+
+      valueOf(await repository.setGroupAppliesToAllServers(own));
+      expect((await entry(own)).serverGroupIds, isNull);
+      expect(await db.select(db.ruleGroupScopes).get(), isEmpty);
+    });
+
+    test('an empty set applies nowhere and is not All servers', () async {
+      final own = await createOwn();
+
+      valueOf(await repository.setGroupAppliesToServerGroups(own, {}));
+
+      expect((await entry(own)).serverGroupIds, isEmpty);
+      expect((await entry(own)).appliesNowhere, isTrue);
+    });
+
+    test('a set naming a provider that is gone is refused whole', () async {
+      final one = await insertProvider('One');
+      final own = await createOwn();
+
+      expect(
+        failureOf(
+          await repository.setGroupAppliesToServerGroups(own, {one, 4242}),
+        ),
+        isA<ProviderMissing>(),
+      );
+      expect((await entry(own)).serverGroupIds, isNull);
+    });
+
+    test('deleting a provider takes it out of every set', () async {
+      final one = await insertProvider('One');
+      final two = await insertProvider('Two');
+      final first = await createOwn('First');
+      final second = await createOwn('Second');
+      valueOf(
+        await repository.setGroupAppliesToServerGroups(first, {one, two}),
+      );
+      valueOf(await repository.setGroupAppliesToServerGroups(second, {one}));
+
+      await (db.delete(db.providers)..where((p) => p.id.equals(one))).go();
+
+      expect((await entry(first)).serverGroupIds, {two});
+      expect((await entry(second)).serverGroupIds, isEmpty);
+      expect((await entry(second)).appliesNowhere, isTrue);
+    });
+
+    test('deleting a group takes its set with it', () async {
+      final one = await insertProvider('One');
+      final own = await createOwn();
+      valueOf(await repository.setGroupAppliesToServerGroups(own, {one}));
+
+      valueOf(await repository.deleteGroup(own));
+
+      expect(await db.select(db.ruleGroupScopes).get(), isEmpty);
+    });
+
+    test('the stream carries a change of the set', () async {
+      final one = await insertProvider('One');
+      final own = await createOwn();
+      final seen = <Set<int>?>[];
+      final subscription = repository.watchGroups().listen(
+        (groups) => seen.add(
+          groups.firstWhere((entry) => entry.group.id == own).serverGroupIds,
         ),
       );
-      await repository.clearProviderGroup(providerId);
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
 
-      expect((await row(group)).appliesToAllServers, isTrue);
+      valueOf(await repository.setGroupAppliesToServerGroups(own, {one}));
+      await pumpEventQueue();
+
+      expect(seen.last, {one});
     });
   });
 

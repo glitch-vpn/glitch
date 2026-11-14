@@ -201,8 +201,8 @@ all, and leaves out the links it cannot carry. A pinned engine keeps what it car
 included. The links left out are not in the connect's record of ids, so they take no position. The
 picker and the table name them before any connect (`autoLeftOut`,
 `lib/features/home/application/auto_left_out.dart`), by the same `narrowToEngine`. A pool of several providers passes a fingerprint only when every provider
-names the same, and reads only the groups that apply to all servers (*Both rule sets always reach
-the engine*).
+names the same, and reads only the groups that apply to every provider of the pool (*Both rule sets
+always reach the engine*).
 
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
@@ -303,7 +303,7 @@ They are not synonyms, and this is the commonest place to get it wrong.
   no apps.
   A provider's `per-app-proxy-mode: on` (`app → proxy` rules marked `from_app_list`, `docs/map/data.md`)
   acts only when the session's servers all come from that provider (`ProviderServers`): the whitelist is
-  that provider's own group's, whether or not the group is set to all servers, and under Auto or on
+  that provider's own group's, and under Auto or on
   another provider's server it is ignored. It then makes the tun a whitelist in either
   mode, so only the apps some rule sends through the tunnel are in it; a user's `app → direct` for a listed
   app takes it out when the user's group is read first (below). In `proxy-all` a whitelist that comes out empty falls
@@ -393,11 +393,16 @@ One ordered list of groups, by `position` (`docs/map/data.md`), is read by every
 are in force is decided once, by `groupsInForce` in `lib/data/vpn/routing_plan.dart`, from the session's
 `ServerScope` and the `RoutingDepth` (`routingDepthOf`: Advanced when `desktopAdvanced`):
 
-- an enabled group of the user's own — the default one and each made from a routing link — always;
-- an enabled provider's group on its own provider's servers (`ProviderServers`), and in Advanced on
-  every server when the user set it to all servers (`applies_to_all_servers`);
-- under Auto across providers (`EveryProviderServers`) only the groups that apply to all servers;
-- in Standard a stored all-servers flag is ignored: a provider's group applies to its own servers only.
+- an enabled provider's group on its own provider's servers (`ProviderServers`);
+- an enabled group of the user's own — the default one and each made from a routing link — on every server
+  when it applies to «All servers», else on the servers of the providers in its set, the user's own servers
+  being one (`RuleGroupWithRules.serverGroupIds`, `docs/map/data.md`); a set left empty applies nowhere;
+- under Auto across providers (`EveryProviderServers(providerIds)`, the providers `ConnectPool.providers`
+  takes servers from, after the engine narrowed it) a group is in force only if it applies to every one of
+  those providers: «All servers», or a set holding them all, or a provider's group when the pool holds that
+  provider alone, since the balancer may land on any of them;
+- in Standard the set is ignored: a user's group stays in force on every server, and a provider's applies as
+  above.
 
 Each group in force is a tier of its own, in order. The group read first wins for a block too: a
 provider's `direct` above a user's `block` on the same address beats it. Blocks are not lifted above

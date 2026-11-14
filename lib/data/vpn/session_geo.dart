@@ -104,7 +104,9 @@ Future<String> sessionGeoDirectory({
       groups: ruleGroups,
       scope:
           selection.choosesEveryProvider
-              ? const EveryProviderServers()
+              ? EveryProviderServers({
+                for (final provider in pool.providers) provider.id,
+              })
               : ProviderServers(pool.providers.first.id),
       depth: depth,
     ),

@@ -483,7 +483,7 @@ class VpnService {
     String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> groups = const [],
-    ServerScope scope = const EveryProviderServers(),
+    ServerScope scope = const EveryProviderServers({}),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},

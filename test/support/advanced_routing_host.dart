@@ -56,7 +56,6 @@ class RecordingRuleRepository extends RuleRepository {
   RecordingRuleRepository(super.db);
 
   final reordered = <List<int>>[];
-  final scoped = <(int, bool)>[];
   final added = <(int, RuleKind, String, RuleOutcome)>[];
   final updated = <(int, RuleOutcome?)>[];
   final deleted = <int>[];
@@ -67,15 +66,6 @@ class RecordingRuleRepository extends RuleRepository {
   @override
   Future<Result<void, RepositoryFailure>> reorderGroups(List<int> ids) async {
     reordered.add(ids);
-    return const Ok(null);
-  }
-
-  @override
-  Future<Result<void, RepositoryFailure>> setAppliesToAllServers(
-    int groupId,
-    bool everywhere,
-  ) async {
-    scoped.add((groupId, everywhere));
     return const Ok(null);
   }
 
@@ -164,7 +154,6 @@ RoutingGroupView routingGroup({
   String? providerName,
   bool enabled = true,
   bool isDefault = false,
-  bool everywhere = false,
   int droppedEntries = 0,
 }) {
   // A provider's group given no [providerName] is labelled by its provider; one
@@ -175,7 +164,7 @@ RoutingGroupView routingGroup({
     providerName: providerName ?? (providerId == null ? null : label),
     group: RuleGroup(
       droppedEntryCount: droppedEntries,
-      appliesToAllServers: everywhere,
+      scopedToServerGroups: false,
       position: position,
       id: id,
       providerId: providerId,
@@ -260,7 +249,6 @@ RoutingState sampleRoutingState() => RoutingState(
       providerId: 43,
       label: 'NotAVPN',
       enabled: false,
-      everywhere: true,
       rules: const [],
     ),
   ],

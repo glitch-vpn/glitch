@@ -24,9 +24,13 @@ enum RoutingDepth { standard, advanced }
 RoutingDepth routingDepthOf(AppPreferences preferences) =>
     preferences.desktopAdvanced ? RoutingDepth.advanced : RoutingDepth.standard;
 
-/// The servers a session is made of, as far as a provider's group is concerned.
+/// The servers a session is made of, as far as a group's reach is concerned.
 sealed class ServerScope {
   const ServerScope();
+
+  /// Whether a group reaching the servers of [providerIds] applies to every
+  /// server of this scope.
+  bool isCoveredBy(Set<int> providerIds);
 }
 
 /// The session's servers all come from one provider.
@@ -34,40 +38,51 @@ final class ProviderServers extends ServerScope {
   const ProviderServers(this.providerId);
 
   final int providerId;
+
+  @override
+  bool isCoveredBy(Set<int> providerIds) => providerIds.contains(providerId);
 }
 
-/// Auto across providers: servers of every provider and the user's own.
+/// Auto across providers: the servers of every provider in the pool, the user's
+/// own included. [providerIds] are the providers the pool takes servers from.
 final class EveryProviderServers extends ServerScope {
-  const EveryProviderServers();
+  const EveryProviderServers(this.providerIds);
+
+  final Set<int> providerIds;
+
+  /// A group applies under Auto only where it applies to every provider of the
+  /// pool: the balancer may land on any of them, so a group that misses one
+  /// would be in force on some of the session's servers and not on others.
+  @override
+  bool isCoveredBy(Set<int> reached) =>
+      providerIds.isNotEmpty && reached.containsAll(providerIds);
 }
 
 /// The groups a session on [scope] reads, in the order they are read.
 ///
-/// A group is in force when it is enabled. The user's own always applies. A
-/// provider's applies on its own provider's servers, and in Advanced also on
-/// every server when its owner set it to all servers; under
-/// [EveryProviderServers] that leaves the all-servers ones alone. Standard
-/// ignores a stored all-servers flag.
+/// A group is in force when it is enabled and its reach covers the scope. A
+/// provider's group reaches its own provider's servers. A group of the user's
+/// own reaches every server, or the server groups it was set to; a set left
+/// empty reaches none. Under [EveryProviderServers] a group is in force only if
+/// it covers every provider of the pool, so a group of one provider is in force
+/// there only when the pool holds that provider alone. Standard ignores the set
+/// of a user's group, which stays in force on every server.
 List<RuleGroupWithRules> groupsInForce({
   required List<RuleGroupWithRules> groups,
   required ServerScope scope,
   required RoutingDepth depth,
 }) {
-  bool applies(RuleGroup group) {
-    final providerId = group.providerId;
-    if (providerId == null) return true;
-    final everywhere =
-        depth == RoutingDepth.advanced && group.appliesToAllServers;
-    if (everywhere) return true;
-    return switch (scope) {
-      ProviderServers(providerId: final own) => own == providerId,
-      EveryProviderServers() => false,
-    };
+  bool applies(RuleGroupWithRules entry) {
+    final providerId = entry.group.providerId;
+    if (providerId != null) return scope.isCoveredBy({providerId});
+    final chosen = entry.serverGroupIds;
+    if (chosen == null || depth == RoutingDepth.standard) return true;
+    return scope.isCoveredBy(chosen);
   }
 
   return [
     for (final group in groups)
-      if (group.group.enabled && applies(group.group)) group,
+      if (group.group.enabled && applies(group)) group,
   ]..sort((a, b) {
     final byPosition = a.group.position.compareTo(b.group.position);
     return byPosition != 0 ? byPosition : a.group.id.compareTo(b.group.id);

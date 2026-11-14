@@ -292,7 +292,7 @@ RuleGroupWithRules ruleGroupWithRules({
   String? dnsServers,
   String? dnsDirectServers,
   String? dnsHosts,
-  bool appliesToAllServers = false,
+  Set<int>? serverGroupIds,
   int position = 0,
   int? providerId,
   String? geoipUrl,
@@ -302,9 +302,10 @@ RuleGroupWithRules ruleGroupWithRules({
   Map<int, RouteTarget> targets = const {},
 }) => RuleGroupWithRules(
   targets: targets,
+  serverGroupIds: serverGroupIds,
   group: RuleGroup(
     droppedEntryCount: 0,
-    appliesToAllServers: appliesToAllServers,
+    scopedToServerGroups: serverGroupIds != null,
     position: position,
     id: id,
     providerId: provider ? (providerId ?? 42) : null,

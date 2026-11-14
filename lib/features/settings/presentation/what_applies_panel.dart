@@ -121,7 +121,10 @@ _resolve(
       return null;
     case SelectedAllProviders():
       return (
-        scope: const EveryProviderServers(),
+        scope: EveryProviderServers({
+          for (final provider in providers)
+            if (provider.servers.isNotEmpty) provider.provider.id,
+        }),
         title: t.serverSelection.auto.title,
         provider: null,
         flag: null,
@@ -291,8 +294,7 @@ class _PreviewBody extends ConsumerWidget {
                 ),
               ),
               Text(
-                group.group.providerId != null &&
-                        !group.group.appliesToAllServers
+                group.group.providerId != null
                     ? labels.scope.provider(provider: group.providerName ?? '')
                     : labels.scope.all,
                 style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),

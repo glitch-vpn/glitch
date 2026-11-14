@@ -54,7 +54,7 @@ class _DropsWhileConnecting extends FakeVpnService {
     String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> groups = const [],
-    ServerScope scope = const EveryProviderServers(),
+    ServerScope scope = const EveryProviderServers({}),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
@@ -132,7 +132,7 @@ class _HoldsTheMove extends FakeVpnService {
     String? mihomoBalancerStrategy,
     String? fingerprint,
     List<RuleGroupWithRules> groups = const [],
-    ServerScope scope = const EveryProviderServers(),
+    ServerScope scope = const EveryProviderServers({}),
     AppPreferences? preferences,
     String geoAssetsDir = '',
     Set<int> geoRuleIdsWithoutFile = const {},
@@ -543,7 +543,8 @@ void main() {
       expect(await settings().readConnectedServerIds(), hasLength(3));
     });
 
-    Future<({int ownProviderId, int remoteId})> seedProviderGroups() async {
+    Future<({int ownProviderId, int remoteId, int userGroupId})>
+    seedProviderGroups() async {
       final servers = await db.select(db.servers).get();
       final ownProviderId =
           servers.firstWhere((s) => s.host == 'own.example.com').providerId;
@@ -557,36 +558,44 @@ void main() {
               position: const Value(1),
             ),
           );
-      await db
-          .into(db.ruleGroups)
-          .insert(
-            RuleGroupsCompanion.insert(
-              providerId: Value(ownProviderId),
-              position: const Value(2),
-              appliesToAllServers: const Value(true),
-            ),
-          );
-      return (ownProviderId: ownProviderId, remoteId: remoteId);
+      final userGroupId = valueOf(
+        await RuleRepository(
+          db,
+        ).createEmptyGroup('Remote only', defaultGroupTitle: 'My rules'),
+      );
+      valueOf(
+        await RuleRepository(
+          db,
+        ).setGroupAppliesToServerGroups(userGroupId, {remoteId}),
+      );
+      return (
+        ownProviderId: ownProviderId,
+        remoteId: remoteId,
+        userGroupId: userGroupId,
+      );
     }
 
-    test('Auto leaves own-servers groups out', () async {
-      final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
-      await seed();
-      await seedProviderGroups();
-      await settings().setDesktopAdvanced(true);
+    test(
+      'Auto leaves out the groups that miss a provider of the pool',
+      () async {
+        final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
+        await seed();
+        await seedProviderGroups();
+        await settings().setDesktopAdvanced(true);
 
-      await controller().selectAllProviders();
-      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+        await controller().selectAllProviders();
+        expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
 
-      expect(linked.scope, isA<EveryProviderServers>());
-      expect(
-        [for (final group in linked.groups) group.group.appliesToAllServers],
-        [false, true],
-      );
-    });
+        expect(linked.scope, isA<EveryProviderServers>());
+        expect(
+          [for (final group in linked.groups) group.group.isDefault],
+          [true],
+        );
+      },
+    );
 
-    test("an All-servers group reaches the engine on another provider's "
-        'server', () async {
+    test("a user's group reaches the engine on a server of a provider in its "
+        'set', () async {
       final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
       await seed();
       final providers = await seedProviderGroups();
@@ -606,9 +615,12 @@ void main() {
           providers.remoteId,
         ),
       );
+      expect([
+        for (final group in linked.groups) group.group.id,
+      ], containsAll([providers.userGroupId]));
       expect(
         [for (final group in linked.groups) group.group.providerId],
-        [null, providers.remoteId, providers.ownProviderId],
+        [null, providers.remoteId, null],
       );
     });
 

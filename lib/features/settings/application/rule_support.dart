@@ -55,7 +55,9 @@ RuleSupportReport ruleSupport(Ref ref) {
             groups: every,
             scope:
                 preferences.selection!.choosesEveryProvider
-                    ? const EveryProviderServers()
+                    ? EveryProviderServers({
+                      for (final provider in pool.providers) provider.id,
+                    })
                     : ProviderServers(pool.providers.first.id),
             depth: routingDepthOf(preferences),
           );
@@ -95,7 +97,7 @@ RuleSupportReport ruleSupport(Ref ref) {
         rules: const {},
         catchAll: preferences.catchAll,
       ),
-      scope: const EveryProviderServers(),
+      scope: const EveryProviderServers({}),
       preferences: preferences,
       routes:
           live

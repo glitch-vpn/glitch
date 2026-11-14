@@ -362,13 +362,30 @@ class RuleGroups extends Table {
   /// the app would not apply them; zero on every group of the user's own.
   IntColumn get droppedEntryCount => integer().withDefault(const Constant(0))();
 
-  /// A provider's group acts on every server, as a group of the user's own
-  /// does. Only the user writes it; no response does.
-  BoolColumn get appliesToAllServers =>
+  /// A group of the user's own applies to the server groups [RuleGroupScopes]
+  /// lists, and to none at all when it lists none; false applies it to every
+  /// server. Always false on a provider's group, which applies to its own
+  /// provider only. Only the user writes it.
+  BoolColumn get scopedToServerGroups =>
       boolean().withDefault(const Constant(false))();
 
   /// The place in the one ordered list of groups; the lower is read first.
   IntColumn get position => integer().withDefault(const Constant(0))();
+}
+
+/// A server group (a provider, the user's own servers included) a group of the
+/// user's own applies to, while [RuleGroups.scopedToServerGroups] is set.
+/// Deleting either side removes the row, so a deleted provider leaves every
+/// set it was in.
+@DataClassName('RuleGroupScope')
+class RuleGroupScopes extends Table {
+  IntColumn get groupId =>
+      integer().references(RuleGroups, #id, onDelete: KeyAction.cascade)();
+  IntColumn get providerId =>
+      integer().references(Providers, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column<Object>> get primaryKey => {groupId, providerId};
 }
 
 @DataClassName('RoutingRule')

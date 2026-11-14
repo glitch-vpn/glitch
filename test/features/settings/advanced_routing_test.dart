@@ -112,19 +112,6 @@ void main() {
     expect(repository.reordered.single.first, isNot(1));
   });
 
-  testWidgets('a provider group applies to all servers by a tap', (
-    tester,
-  ) async {
-    await pumpPage(tester);
-
-    await tester.tap(find.text('Glitch VPN').first);
-    await pumpFrames(tester);
-    await tester.tap(find.text(labels.scope.all).last);
-    await pumpFrames(tester);
-
-    expect(repository.scoped, [(3, true)]);
-  });
-
   testWidgets('says how many entries a provider left out', (tester) async {
     await pumpPage(tester);
 

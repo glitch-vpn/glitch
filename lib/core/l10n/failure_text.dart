@@ -81,7 +81,7 @@ extension RepositoryFailureText on RepositoryFailure {
     GeoSourceMissing() => t.geo.sourceMissing,
     RuleGroupMissing() => t.routingRules.groupMissing,
     RuleGroupIsManaged(:final name) => t.routingRules.groupManaged(name: name),
-    RuleGroupAppliesEverywhere() ||
+    RuleGroupScopeFixed() ||
     RecordsOnlyInDefaultGroup() => t.routingRules.groupMissing,
     RuleMissing() => t.routingRules.ruleMissing,
     RuleValueEmpty() => t.routingRules.valueEmpty,
