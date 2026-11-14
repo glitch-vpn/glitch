@@ -81,6 +81,29 @@ void main() {
         await expectPage(tester, 'routing_advanced_provider_$suffix');
       });
 
+      testWidgets('routing advanced text ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, labels.viewMode.text);
+        await expectPage(tester, 'routing_advanced_text_$suffix');
+      });
+
+      testWidgets('routing advanced text error ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, labels.viewMode.text);
+        await tester.enterText(
+          find.byType(EditableText),
+          'proxy domain:example.com\ndirect geosite:cn\nprxy domain:ok.ru',
+        );
+        await pumpFrames(tester, frames: 12);
+        await expectPage(tester, 'routing_advanced_texterror_$suffix');
+      });
+
       testWidgets('routing advanced dns ${shell.key} ${variant.key}', (
         tester,
       ) async {
