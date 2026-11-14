@@ -95,6 +95,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0427](backlog/B-0427-rule-form-nested-panels-lose-draft.md) `app-ui` The phone's rule form loses its rule when Route to or the app picker opens
 - [B-0420](backlog/B-0420-check-address-field-short.md) `app-ui` The empty Check address field ends 8 px short of the controls beside it
 - [B-0421](backlog/B-0421-ping-address-in-a-panel.md) `app-ui` `copy` `design` The ping address is named for pings and set in a sheet or drawer
 - [B-0424](backlog/B-0424-own-servers-named-twice.md) `app-ui` The user's own servers are named one way on the home and another in «Applies to»
