@@ -34,10 +34,9 @@ class _StreamActions extends ConsumerWidget {
     );
     final controller = ref.read(inspectorControllerProvider.notifier);
 
-    // The desktop's icon-btn is 28; the toolbar holds every control to its
-    // control height.
+    // The desktop's icon-btn is 28.
     Widget box(Widget child) => SizedBox.square(
-      dimension: infoToolbarControlHeight * metrics.scale,
+      dimension: InfoToolbar.controlHeight * metrics.scale,
       child: Center(child: child),
     );
 
@@ -124,9 +123,9 @@ class _OutcomeTabs extends ConsumerWidget {
         selected: ref.watch(
           inspectorControllerProvider.select((state) => state.filter),
         ),
-        onSelected: ref.read(inspectorControllerProvider.notifier).filter,
+        onSelected: ref.read(inspectorControllerProvider.notifier).setFilter,
         itemWidth: _itemWidth,
-        height: infoToolbarControlHeight,
+        height: InfoToolbar.controlHeight,
         fill: fill,
       );
 }
@@ -136,18 +135,18 @@ class _OutcomeTabs extends ConsumerWidget {
 class _NoConnections extends StatelessWidget {
   const _NoConnections({required this.height, required this.inset});
 
-  /// The line's height and its own side padding, in design pixels.
+  /// The row height it stands in for, in design pixels, and the side padding
+  /// that row gives its text, already resolved.
   final double height;
   final double inset;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
     return SizedBox(
-      height: height * scale,
+      height: height * tokens.metrics.scale,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: inset * scale),
+        padding: EdgeInsets.symmetric(horizontal: inset),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
@@ -186,28 +185,21 @@ class InspectorView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            height: 48 * metrics.scale,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: tokens.colors.border,
-                    width: metrics.scale,
-                  ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: tokens.colors.border,
+                  width: metrics.scale,
                 ),
               ),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
-                child: Row(
-                  spacing: metrics.spacingSm,
-                  children: const [
-                    _OutcomeTabs(fill: false),
-                    Expanded(child: _HostSearch()),
-                    _StreamActions(phone: false),
-                  ],
-                ),
-              ),
+            ),
+            child: const InfoToolbar(
+              children: [
+                _OutcomeTabs(fill: false),
+                Expanded(child: _HostSearch()),
+                _StreamActions(phone: false),
+              ],
             ),
           ),
           Expanded(
@@ -231,7 +223,10 @@ class InspectorView extends ConsumerWidget {
                     children: [
                       InspectorTableHead(columns: columns),
                       if (records.isEmpty)
-                        const _NoConnections(height: 32, inset: 16)
+                        _NoConnections(
+                          height: InspectorRow.height,
+                          inset: metrics.spacingMd,
+                        )
                       else
                         Expanded(
                           child: ListView.builder(
@@ -283,6 +278,13 @@ class PhoneInspectorScreen extends ConsumerWidget {
     final records = ref.watch(
       inspectorControllerProvider.select((state) => state.visible),
     );
+    // A row's own spacingSm puts its text on the toolbar's spacingMd.
+    final listInsets = EdgeInsets.fromLTRB(
+      metrics.spacing2xs,
+      metrics.spacingXs,
+      metrics.spacing2xs,
+      0,
+    );
 
     return GlitchPushedScreen(
       title: context.t.inspector.title,
@@ -308,12 +310,9 @@ class PhoneInspectorScreen extends ConsumerWidget {
               child: Column(
                 spacing: metrics.spacingSm,
                 children: [
+                  const _OutcomeTabs(fill: true),
                   SizedBox(
-                    height: infoToolbarControlHeight * metrics.scale,
-                    child: const _OutcomeTabs(fill: true),
-                  ),
-                  SizedBox(
-                    height: infoToolbarControlHeight * metrics.scale,
+                    height: InfoToolbar.controlHeight * metrics.scale,
                     child: const _HostSearch(),
                   ),
                 ],
@@ -322,25 +321,18 @@ class PhoneInspectorScreen extends ConsumerWidget {
           ),
           if (records.isEmpty)
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                // A row's own 12 puts its text on the toolbar's 16.
-                metrics.spacing2xs,
-                metrics.spacingXs,
-                metrics.spacing2xs,
-                0,
+              padding: listInsets,
+              child: _NoConnections(
+                height: PhoneInspectorRow.height,
+                inset: metrics.spacingSm,
               ),
-              child: const _NoConnections(height: 48, inset: 12),
             )
           else
             Expanded(
               child: ListView.builder(
-                padding: EdgeInsets.fromLTRB(
-                  // A row's own 12 puts its text on the toolbar's 16.
-                  metrics.spacing2xs,
-                  metrics.spacingXs,
-                  metrics.spacing2xs,
+                padding: listInsets.copyWith(
                   // The floating navigation's container.
-                  120 * metrics.scale,
+                  bottom: 120 * metrics.scale,
                 ),
                 itemCount: records.length,
                 itemExtent: PhoneInspectorRow.height * metrics.scale,

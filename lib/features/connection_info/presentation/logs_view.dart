@@ -143,7 +143,6 @@ class _LogsToolbar extends ConsumerWidget {
   final bool phone;
 
   static const levelItemWidth = 64.0;
-  static const desktopHeight = 48.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -151,7 +150,7 @@ class _LogsToolbar extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final controller = ref.read(logsControllerProvider.notifier);
-    final box = infoToolbarControlHeight * metrics.scale;
+    final box = InfoToolbar.controlHeight * metrics.scale;
 
     Widget level({required bool fill}) {
       final levels = translations.logs.levels;
@@ -165,7 +164,7 @@ class _LogsToolbar extends ConsumerWidget {
         selected: state.level,
         onSelected: controller.setLevel,
         itemWidth: levelItemWidth,
-        height: infoToolbarControlHeight,
+        height: InfoToolbar.controlHeight,
         fill: fill,
       );
     }
@@ -201,54 +200,47 @@ class _LogsToolbar extends ConsumerWidget {
                 ],
               ),
             )
-            : SizedBox(
-              height: desktopHeight * metrics.scale,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: metrics.spacingLg),
-                child: Row(
-                  spacing: metrics.spacingSm,
-                  children: [
-                    levelLabel,
-                    level(fill: false),
-                    Expanded(child: search),
-                    SizedBox.square(
-                      dimension: box,
-                      child: Center(
-                        child: GlitchButton.icon(
-                          icon:
-                              state.paused
-                                  ? tokens.icons.resumeStream
-                                  : tokens.icons.pauseStream,
-                          semanticLabel:
-                              state.paused
-                                  ? translations.stream.resume
-                                  : translations.stream.pause,
-                          onPressed: controller.togglePause,
-                        ),
-                      ),
+            : InfoToolbar(
+              children: [
+                levelLabel,
+                level(fill: false),
+                Expanded(child: search),
+                SizedBox.square(
+                  dimension: box,
+                  child: Center(
+                    child: GlitchButton.icon(
+                      icon:
+                          state.paused
+                              ? tokens.icons.resumeStream
+                              : tokens.icons.pauseStream,
+                      semanticLabel:
+                          state.paused
+                              ? translations.stream.resume
+                              : translations.stream.pause,
+                      onPressed: controller.togglePause,
                     ),
-                    GlitchButton.secondary(
-                      label: translations.stream.clear,
-                      icon: tokens.icons.delete,
-                      onPressed: controller.clear,
-                    ),
-                    SizedBox.square(
-                      dimension: box,
-                      child: Center(
-                        child: GlitchButton.icon(
-                          icon: tokens.icons.share,
-                          semanticLabel: translations.accessibility.share,
-                          onPressed:
-                              () => showRecordShare(
-                                context,
-                                textFor: controller.textToShare,
-                              ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                GlitchButton.secondary(
+                  label: translations.stream.clear,
+                  icon: tokens.icons.delete,
+                  onPressed: controller.clear,
+                ),
+                SizedBox.square(
+                  dimension: box,
+                  child: Center(
+                    child: GlitchButton.icon(
+                      icon: tokens.icons.share,
+                      semanticLabel: translations.accessibility.share,
+                      onPressed:
+                          () => showRecordShare(
+                            context,
+                            textFor: controller.textToShare,
+                          ),
+                    ),
+                  ),
+                ),
+              ],
             );
 
     return DecoratedBox(
