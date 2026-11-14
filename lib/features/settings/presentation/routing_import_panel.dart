@@ -437,9 +437,8 @@ class _ProfileSummary extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(metrics.spacingSm),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.surface2,
         borderRadius: BorderRadius.circular(metrics.roundCard),
-        border: Border.all(color: colors.border, width: metrics.scale),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

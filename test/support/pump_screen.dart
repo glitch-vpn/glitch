@@ -176,6 +176,8 @@ Future<void> pumpScreen(
                   (context, ref, _) => MaterialApp(
                     navigatorObservers: [ref.watch(appRouteObserverProvider)],
                     debugShowCheckedModeBanner: false,
+                    // A desktop shell runs on a desktop platform: a text field
+                    // there draws no touch selection handle under its caret.
                     theme: glitchTheme(
                       variant,
                       scale: scale,
@@ -183,6 +185,11 @@ Future<void> pumpScreen(
                           mode.isDesktop
                               ? GlitchDensity.desktop
                               : GlitchDensity.touch,
+                    ).copyWith(
+                      platform:
+                          mode.isDesktop
+                              ? TargetPlatform.windows
+                              : TargetPlatform.android,
                     ),
                     locale: locale.flutterLocale,
                     builder:
