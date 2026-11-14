@@ -17,6 +17,7 @@ field in the row (K15; NP2, NM33). The person: the name is bad — it reads like
 
 The person, 2026-11-14:
 - The row is «Ping address» / «Адрес для пинга»; its description says the address also checks the connection.
+- Advanced only, on the desktop and the phone; Standard draws no row and keeps the stored address in force.
 - The row shows the address in force (the default when none is stored) and opens an F6 sheet on the phone, an
   F12 drawer on the desktop, holding the field (the validation message as today), a way back to the default,
   and Save — the shape the app's other one-value settings take in a panel (read how Mode, Engine on the phone
