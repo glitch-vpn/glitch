@@ -48,13 +48,24 @@ void main() {
         );
       });
 
-      test('${variant.name} keeps secondary text readable', () {
+      test('${variant.name} keeps secondary text readable where it sits', () {
         final c = GlitchColors.of(variant);
-        expect(
-          _contrast(c.mutedFg, c.surface),
-          greaterThanOrEqualTo(3),
-          reason: 'muted text on surface is too faint in ${variant.name}',
-        );
+        for (final surface in [
+          c.bg,
+          c.surface,
+          c.surface2,
+          c.surface3,
+          c.accentBgBlue,
+          c.accentBgGreen,
+          c.accentBgYellow,
+          c.accentBgPink,
+        ]) {
+          expect(
+            _contrast(c.mutedFg, surface),
+            greaterThanOrEqualTo(4.5),
+            reason: 'mutedFg on $surface fails WCAG AA in ${variant.name}',
+          );
+        }
       });
 
       test('${variant.name} keeps warning words readable where they sit', () {
@@ -83,6 +94,7 @@ void main() {
           'accentGreenFg': (c.accentGreenFg, c.accentBgGreen),
           'accentPinkFg': (c.accentPinkFg, c.accentBgPink),
           'warningFg': (c.warningFg, c.accentBgYellow),
+          'dangerFg': (c.dangerFg, c.accentBgPink),
         };
         for (final MapEntry(key: name, value: (shade, ownFill))
             in shades.entries) {

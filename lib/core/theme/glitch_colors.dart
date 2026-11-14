@@ -35,6 +35,7 @@ class GlitchColors {
     required this.accentBgPink,
     required this.accentBgYellow,
     required this.danger,
+    required this.dangerFg,
     required this.onDanger,
     required this.qrPaper,
     required this.qrInk,
@@ -84,6 +85,11 @@ class GlitchColors {
   final Color accentBgPink;
   final Color accentBgYellow;
   final Color danger;
+
+  /// Danger text and glyphs: [danger] stays on a fill, ring or bar, and is under
+  /// 4.5:1 as text on the dark surfaces and on `surface3` in the rose and cyan
+  /// themes.
+  final Color dangerFg;
   final Color onDanger;
   final Color qrPaper;
   final Color qrInk;
@@ -138,6 +144,7 @@ class GlitchColors {
     accentBgPink: Color(0xFF352C34),
     accentBgYellow: Color(0xFF32322D),
     danger: Color(0xFFD12E6F),
+    dangerFg: Color(0xFFE27DA5),
     onDanger: Color(0xFFFEFEF1),
     qrPaper: Color(0xFFFEFEF1),
     qrInk: Color(0xFF000000),
@@ -160,7 +167,7 @@ class GlitchColors {
     surface3: Color(0xFFDEDEDE),
     fg: Color(0xFF1C1C1C),
     strongMuted: Color(0xFF3D3D3D),
-    mutedFg: Color(0xFF6B6B6B),
+    mutedFg: Color(0xFF616161),
     border: Color(0xFFCFCFCF),
     divider: Color(0xFF9A9A9A),
     accentBlue: Color(0xFF1F9CEA),
@@ -177,6 +184,7 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFB81E5A),
+    dangerFg: Color(0xFFB81E5A),
     onDanger: Color(0xFFFFFFFF),
     qrPaper: Color(0xFFFFFFFF),
     qrInk: Color(0xFF1C1C1C),
@@ -186,10 +194,10 @@ class GlitchColors {
     overlayInverse: Color(0x59080808),
     syntaxSection: Color(0xFF0069A5),
     syntaxKey: Color(0xFF1C1C1C),
-    syntaxPunctuation: Color(0xFF6B6B6B),
+    syntaxPunctuation: Color(0xFF616161),
     syntaxString: Color(0xFF167930),
     syntaxNumber: Color(0xFF965A00),
-    syntaxComment: Color(0xFF6B6B6B),
+    syntaxComment: Color(0xFF616161),
   );
 
   static const _lightRose = GlitchColors(
@@ -199,7 +207,7 @@ class GlitchColors {
     surface3: Color(0xFFE3D3D2),
     fg: Color(0xFF1C1212),
     strongMuted: Color(0xFF433535),
-    mutedFg: Color(0xFF736160),
+    mutedFg: Color(0xFF685857),
     border: Color(0xFFD2BFBE),
     divider: Color(0xFF9C8686),
     accentBlue: Color(0xFF1F9CEA),
@@ -216,6 +224,7 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFBD0052),
+    dangerFg: Color(0xFFB80050),
     onDanger: Color(0xFFFFFAFA),
     qrPaper: Color(0xFFFFFAFA),
     qrInk: Color(0xFF1C1212),
@@ -225,10 +234,10 @@ class GlitchColors {
     overlayInverse: Color(0x59080808),
     syntaxSection: Color(0xFF0069A5),
     syntaxKey: Color(0xFF1C1212),
-    syntaxPunctuation: Color(0xFF736160),
+    syntaxPunctuation: Color(0xFF685857),
     syntaxString: Color(0xFF167930),
     syntaxNumber: Color(0xFF965A00),
-    syntaxComment: Color(0xFF736160),
+    syntaxComment: Color(0xFF685857),
   );
 
   static const _lightCyan = GlitchColors(
@@ -238,7 +247,7 @@ class GlitchColors {
     surface3: Color(0xFFCDDADE),
     fg: Color(0xFF0B171B),
     strongMuted: Color(0xFF2E3C40),
-    mutedFg: Color(0xFF56686E),
+    mutedFg: Color(0xFF4F5F65),
     border: Color(0xFFB7C7CC),
     divider: Color(0xFF7C8E94),
     accentBlue: Color(0xFF1F9CEA),
@@ -255,6 +264,7 @@ class GlitchColors {
     accentBgPink: Color(0xFFFFE1E9),
     accentBgYellow: Color(0xFFF8F3E8),
     danger: Color(0xFFBD0052),
+    dangerFg: Color(0xFFB80050),
     onDanger: Color(0xFFF9FCFE),
     qrPaper: Color(0xFFF9FCFE),
     qrInk: Color(0xFF0B171B),
@@ -264,10 +274,10 @@ class GlitchColors {
     overlayInverse: Color(0x59080808),
     syntaxSection: Color(0xFF0069A5),
     syntaxKey: Color(0xFF0B171B),
-    syntaxPunctuation: Color(0xFF56686E),
+    syntaxPunctuation: Color(0xFF4F5F65),
     syntaxString: Color(0xFF167930),
     syntaxNumber: Color(0xFF965A00),
-    syntaxComment: Color(0xFF56686E),
+    syntaxComment: Color(0xFF4F5F65),
   );
 
   static GlitchColors of(ThemeVariant variant) => switch (variant) {
@@ -301,6 +311,7 @@ class GlitchColors {
     accentBgPink: Color.lerp(accentBgPink, other.accentBgPink, t)!,
     accentBgYellow: Color.lerp(accentBgYellow, other.accentBgYellow, t)!,
     danger: Color.lerp(danger, other.danger, t)!,
+    dangerFg: Color.lerp(dangerFg, other.dangerFg, t)!,
     onDanger: Color.lerp(onDanger, other.onDanger, t)!,
     qrPaper: Color.lerp(qrPaper, other.qrPaper, t)!,
     qrInk: Color.lerp(qrInk, other.qrInk, t)!,
