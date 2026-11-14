@@ -119,6 +119,10 @@ class GlitchField extends StatefulWidget {
   /// A line of `code` text, 14/20.
   static const codeLineHeight = 20.0;
 
+  /// Below this many lines a config editor stops giving way to a short
+  /// container and the container's body scrolls instead (F2, *Config editor*).
+  static const minimumCodeLines = 3;
+
   final GlitchFieldType type;
   final TextEditingController controller;
 

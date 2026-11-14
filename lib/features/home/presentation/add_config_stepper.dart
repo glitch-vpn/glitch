@@ -75,10 +75,6 @@ class AddConfigStepperBody extends StatelessWidget {
   /// The sheet puts `spacing-sm` between its body and its footer.
   static const sheetActionsGap = 12.0;
 
-  /// Below this many lines the field stops giving way to a short container and
-  /// the container's body scrolls instead (F2, *Config editor*).
-  static const minimumFieldLines = 3;
-
   final AddConfigFlow flow;
   final bool fillSheet;
 
@@ -120,7 +116,8 @@ class AddConfigStepperBody extends StatelessWidget {
               budget: GlitchPanelBodyBudget.maybeOf(context),
               minimumHeight:
                   (2 * GlitchField.textVerticalPadding +
-                      minimumFieldLines * GlitchField.codeLineHeight) *
+                      GlitchField.minimumCodeLines *
+                          GlitchField.codeLineHeight) *
                   metrics.scale,
               stretching: _PasteField(flow: flow),
               fixed: Column(

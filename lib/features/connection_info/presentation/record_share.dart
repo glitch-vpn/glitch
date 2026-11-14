@@ -19,10 +19,6 @@ import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/text_sharer.dart';
 import '../../../i18n/translations.g.dart';
 
-/// Below this many lines the preview stops giving way to a short container and
-/// the container's body scrolls instead (F2, *Config editor*).
-const _minimumPreviewLines = 3;
-
 /// K31, opened by Share in Logs and the Routing Inspector: a drawer on the
 /// desktop (IP4, IP5), a sheet without × on the phone (IM6, IM7). [textFor] is
 /// what would leave for either position of «Hide app names», which is off every
@@ -94,7 +90,7 @@ class _ShareBody extends StatelessWidget {
           budget: budget == null ? null : budget - aboveField,
           minimumHeight:
               (2 * GlitchField.textVerticalPadding +
-                  _minimumPreviewLines * GlitchField.codeLineHeight) *
+                  GlitchField.minimumCodeLines * GlitchField.codeLineHeight) *
               metrics.scale,
           stretching: GlitchConfigPreview(text: text),
           fixed: const SizedBox.shrink(),
