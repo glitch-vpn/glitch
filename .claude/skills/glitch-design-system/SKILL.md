@@ -1153,7 +1153,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DESCRIBED_LABEL_COLUMN`, `DescribedRow`, `FieldRow`, `SettingCard`, `SectionOverline` |
 | K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `OpensValue`, `LanguageDesktopRow`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeDesktopRow`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `MimicDialog`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategySelect`, `BalancerStrategyRow` |
-| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Check address on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `ProbeAddressField`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `WifiOnlyRow`, `KillSwitchRow`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
+| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, input row, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the expanded Geo files row | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow` |
 | K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
@@ -1960,8 +1960,8 @@ for the copywriter.
 | platform | frames |
 |---|---|
 | desktop simple (rail of two, tabs General, Routing, About, the status bar below; a 640 column centred under the tabs; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About |
-| desktop advanced (four tabs, no status bar; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP19 TLS fingerprint, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules with the DNS row opened, NP8 Routing table Geo files, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP7 About |
-| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM28 TLS fingerprint, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules with the DNS row opened, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
+| desktop advanced (four tabs, no status bar; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP19 TLS fingerprint, NP27 Ping address, NP28 Ping address with an own address, NP29 Ping address with an address that does not read, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules with the DNS row opened, NP8 Routing table Geo files, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP7 About |
+| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM28 TLS fingerprint, NM37 Ping address, NM38 Ping address with an own address, NM39 Ping address with an address that does not read, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules with the DNS row opened, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
 
@@ -2077,19 +2077,17 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   are no fingerprints: the select is 0.4 and the description reads «Not used by AmneziaWG». The provider's
   choice in the subscription details (CONNECTION, «From the settings» by default) overrides the setting for
   that provider's servers (B-0133); a name the connecting engine does not know is not passed, the server
-  takes the fingerprint from its link. **Check address** (B-0391, DRAFT) under TLS fingerprint: the address
-  the core probes through the tunnel — the liveness check of the connection, a balancer's health check and
-  every ping. A row with a field (K13 `FieldRow`): the label in a 240 column, centred on the field's first
-  line, the F2 address field across the rest of the 792 — it wraps at its tokens, grows by lines of 20 and
-  is never cut. By default the field is empty and the default address, https://www.google.com/generate_204,
-  stands in it as a `muted-fg` placeholder — the first of the diagnostics' check addresses (K26), as the
-  built-in address of a geo file in K17. An address of the user's own is in `fg`, and on the field's
-  first line stands × (a dense ghost icon-btn 24, glyph 12 `muted-fg`, as in `RemovableField`): it
-  clears the field and the default address acts again; clearing the field by hand is the same. The
-  field's message line holds the description «Used by pings and health checks» (DRAFT); an address that
-  does not read puts the diagnostics' message «Only http and https addresses are supported»
-  (`url.schemeUnsupported`) in its place, in `danger`, with a `danger` ring. Simple has no row: the value
-  set in Advanced acts there too. **Download updates** (B-0315, DRAFT), the last row, under Check address: described
+  takes the fingerprint from its link. **Ping address** (B-0391, B-0421, DRAFT) under TLS fingerprint: the address
+  the core probes through the tunnel — every ping, and with it the connection's liveness check and a
+  balancer's health check. A described row (K13), as Download updates: the label in a 240 column, the
+  description «Also used to check the connection» (DRAFT), at the end the address in force in code-s
+  `muted-fg` and › 12; the address wraps at its tokens within the 360 control column and is never cut
+  (`OpensValue` with `address`). While no address of the user's own is set, the one in force is the
+  default, https://www.google.com/generate_204 — the first of the diagnostics' check addresses (K26). The
+  default is not marked on the row: the pages tell a default value only by the placeholder's tone in a
+  field (K17), and a row's value is `muted-fg` already; whether the default or the user's own is in force
+  is told by the choice in the drawer. The whole row opens the F12 drawer «Ping address» (below, «Ping
+  address panel»). Simple has no row: the value set in Advanced acts there too. **Download updates** (B-0315, DRAFT), the last row, under Ping address: described
   «Subscriptions and geo files», at the end the current value in body `muted-fg` and › 12; the whole row
   opens the F12 drawer «Download updates» with the same choices as the phone's sheet — K16 choice rows 40
   with no gap, the proxy field and the server button with «Change» under the chosen choice, indented to
@@ -2105,10 +2103,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   which raises the F6 sheet without × «TLS fingerprint» as Language does — «From the server» and the
   names as F18 items 48, the current one with `check` `accent-green`, a choice applies and closes it; the
   names follow the Engine row as on the desktop: under Auto those both engines list, with an engine pinned
-  its list. Then Check address (icon `pulse`), a tall F19 row: the label on a 24 line, 12
-  under it the address field across the row, 334 (294 beside the ×), the same field as on the desktop with
-  the same message line; then 48 «Background downloads on Wi-Fi only», and last Download updates.
-  HWID, IPv6, UDP, the engine, the fingerprint, Check address and the balancer strategies are Advanced
+  its list. Then Ping address (icon `pulse`), a row with the address in force
+  as the second line in code-s `muted-fg` (wrapping at its tokens), under it the description «Also used to
+  check the connection» and › 12, which raises the F6 sheet without × «Ping address» (below); then 48 «Background downloads on Wi-Fi only», and last Download updates.
+  HWID, IPv6, UDP, the engine, the fingerprint, Ping address and the balancer strategies are Advanced
   settings (B-0368, NM33), on the phone and on the desktop; the engine Advanced pinned stays in force in Standard (K14). What
   Advanced set stays in force in Standard — the rows are hidden, their values are not reset, and the
   strategy chosen in Advanced decides how Auto picks in Standard too;
@@ -2148,6 +2146,26 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   setting is the Connection tab and the drawer. Icons: `block`, `person_alert`, `globe_2_question`, `phone_cancel`.
   The toggler and checkbox are the F3 replicas in `system.jsx`; the whole row toggles, with the F19 hover
   and pressed.
+- **K15 Ping address panel (B-0421, DRAFT):** Advanced only, on the desktop and the phone; Standard draws no
+  row, and the stored address stays in force. The row opens a panel of one value, as Download updates: the
+  F12 drawer on the desktop (×, Esc, scrim; NP27–NP29), the F6 sheet without × on the phone (swipe, Back,
+  scrim; icon `pulse`; NM37–NM39), titled «Ping address». The panel has no description: it is on the row.
+  The body is K16 choice rows (radio and label; 40 with no gap in the drawer, 48 8 apart in the sheet), as
+  the choices of Download updates: «Default» — at the end of its row the default address in body-s
+  `muted-fg`, as the address of a DNS preset (K19); «Custom» — under it, inset to the label (40), the F2
+  address field in code: it wraps at its tokens, grows by lines of 20 and is never cut. The field's
+  message line is reserved and empty; an address that does not read puts a `danger` ring on the field and
+  the diagnostics' message «Only http and https addresses are supported» (`url.schemeUnsupported`) in
+  `danger` in the message line. An address typed in Custom is kept while Default is chosen and comes back
+  with Custom, as Custom in DNS Standard. The footer is an F1 secondary «Save» across the width (DRAFT): an
+  address is typed, not picked, so — unlike Mode, Engine and Download updates — a choice does not apply at
+  once; Save applies the choice and closes the panel. Save is disabled while Custom holds no address that
+  reads. Closing without Save keeps the address in force; to return to the default, choose Default and
+  Save. The row behind a panel with an address that does not read shows the address in force, not the
+  typed one. The strings are drafts until the copywriter: «Ping address», «Also used to check the
+  connection», «Default», «Custom», «Save»; in Russian the person chose «Адрес для пинга». On the phone's
+  NM37–NM39 the page is scrolled so that the cut falls above TLS fingerprint and the Ping address row
+  stands over the sheet.
 - **K16 model and layout:** both depths edit one data set: the ordered list of rule groups (My rules — the
   default group, the user's own groups and each provider's group), each with its rules, Split tunneling,
   Geo files and DNS (K19); outside the groups, Catch All and FakeIp. Standard is a projection: what it
