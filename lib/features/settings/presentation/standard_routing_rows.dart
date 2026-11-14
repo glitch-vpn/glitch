@@ -44,8 +44,7 @@ class StandardSection extends StatelessWidget {
 /// The row every Standard list is made of (K16, `ListRow`): a list row, 8
 /// taller with a second line, no fill at rest, `surface2` under the pointer and
 /// `surface3` pressed. A 24 lead column, the content, the trailing control.
-/// [grouped] is the phone's row of an F19 block: square, with the block's own
-/// padding.
+/// [grouped] is a row of an F19 block: square, with the block's own padding.
 class StandardRow extends StatelessWidget {
   const StandardRow({
     required this.content,
@@ -411,6 +410,9 @@ class StandardChoiceRow extends StatelessWidget {
 class RemoveSlot extends StatelessWidget {
   const RemoveSlot({required this.onRemove, super.key});
 
+  static const slotSize = 32.0;
+  static const glyphSize = 12.0;
+
   final VoidCallback onRemove;
 
   @override
@@ -419,7 +421,8 @@ class RemoveSlot extends StatelessWidget {
     final scale = tokens.metrics.scale;
 
     return Transform.translate(
-      offset: Offset(10 * scale, 0),
+      // The glyph's own inset in its slot is what reaches into the padding.
+      offset: Offset((slotSize - glyphSize) / 2 * scale, 0),
       child: Semantics(
         button: true,
         label: context.t.settings.routing.group.delete,
@@ -427,11 +430,11 @@ class RemoveSlot extends StatelessWidget {
           onTap: onRemove,
           radius: tokens.metrics.roundControl,
           child: SizedBox.square(
-            dimension: 32 * scale,
+            dimension: slotSize * scale,
             child: Center(
               child: GlyphSlot(
                 icon: tokens.icons.close,
-                size: 12,
+                size: glyphSize,
                 color: tokens.colors.mutedFg,
               ),
             ),
