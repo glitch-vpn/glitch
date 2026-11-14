@@ -836,6 +836,24 @@ looks the entity up by id (`RoutingState.groupById`); a panel whose body is sliv
 its own sliver widget. Where it lives: `_LiveGroup` in `group_setting_panels.dart`, and
 `_SplitTunnelingSlivers` in `split_tunneling_panel.dart`.
 
+### 3.11 A variant that changes a control's size or content is a named constructor, not a flag
+
+A control drawn in a second form — another size, an added icon, a different body — gets a named
+constructor that fixes what the form fixes, as `GlitchField.configEditor` does for the numbered
+editor. A boolean beside the ordinary parameters would override `height` and `itemWidth` and
+switch content on behind them, and a caller could set the flag and a parameter that disagree.
+
+```dart
+// Bad — one flag that quietly overrides the size parameters and turns icons on.
+GlitchSegmented(options: tabs, selected: tab, onSelected: pick, tabs: true);
+
+// Good — the variant fixes its own size and content.
+GlitchSegmented.tabs(options: tabs, selected: tab, onSelected: pick);
+```
+
+Where it lives: `glitch_field.dart` (`GlitchField.configEditor`), `glitch_segmented.dart`
+(`GlitchSegmented.tabs`).
+
 ## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`
