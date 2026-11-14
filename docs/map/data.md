@@ -151,7 +151,9 @@ sides of the link table cascade, so deleting a provider takes it out of every se
 widened. `RuleGroupWithRules.serverGroupIds` is null for «All servers» and for every provider's group, else the set
 (`appliesNowhere` when empty). `setGroupAppliesToAllServers` and `setGroupAppliesToServerGroups` write it and
 refuse a provider's group (`RuleGroupScopeFixed`); no response, withdrawal or refresh writes it.
-Any group's rules and DNS
+`createGroupCopyingRules` makes a group of the user's own from another group's rules once, route targets
+included, on «All servers»; the source's geo addresses, resolvers and strategy stay behind, and an `app:` rule
+is a rule like any other, so a provider's app list comes across as ordinary rules. Any group's rules and DNS
 fields are editable by the user, a provider's included.
 
 A provider's routing profile, its per-app list and their withdrawal apply at once, whatever the subscription's

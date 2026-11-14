@@ -9,6 +9,7 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_defaults.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
 import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/data/sources/rule_content.dart';
@@ -1643,6 +1644,157 @@ void main() {
 
       expect(seen.last, {one});
     });
+  });
+
+  group('a copy of another group\'s rules', () {
+    Future<RuleGroupWithRules> entry(int id) async =>
+        (await repository.loadGroups()).firstWhere(
+          (entry) => entry.group.id == id,
+        );
+
+    Future<Result<int, RepositoryFailure>> copy(int source, String name) =>
+        repository.createGroupCopyingRules(
+          sourceGroupId: source,
+          name: name,
+          defaultGroupTitle: _defaultTitle,
+        );
+
+    test('is a group of the user\'s own holding the rules in order', () async {
+      final providerId = await insertProvider();
+      final source = await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'one.example',
+          outcome: RuleOutcome.direct,
+        ),
+        RuleSpec(
+          kind: RuleKind.geoip,
+          value: 'ru',
+          outcome: RuleOutcome.reject,
+        ),
+      ]);
+
+      final created = await entry(valueOf(await copy(source, 'Mine')));
+
+      expect(created.group.providerId, isNull);
+      expect(created.group.isDefault, isFalse);
+      expect(created.label, 'Mine');
+      expect(created.serverGroupIds, isNull);
+      expect(
+        [
+          for (final rule in created.rules)
+            (rule.kind, rule.value, rule.outcome),
+        ],
+        [
+          (RuleKind.domain, 'one.example', RuleOutcome.direct),
+          (RuleKind.geoip, 'ru', RuleOutcome.reject),
+        ],
+      );
+    });
+
+    test(
+      'takes the rules only, not geo addresses, resolvers or strategy',
+      () async {
+        final providerId = await insertProvider();
+        valueOf(
+          await repository.replaceProviderGroup(
+            providerId,
+            const RuleGroupContent(
+              rules: [
+                RuleSpec(
+                  kind: RuleKind.domain,
+                  value: 'one.example',
+                  outcome: RuleOutcome.direct,
+                ),
+              ],
+              geoipUrl: 'https://geo.example/geoip.dat',
+              dnsServers: '["1.1.1.1"]',
+              domainStrategy: 'IPIfNonMatch',
+            ),
+          ),
+        );
+        final source =
+            (await repository.loadGroups())
+                .firstWhere((entry) => entry.group.providerId == providerId)
+                .group
+                .id;
+
+        final created =
+            (await entry(valueOf(await copy(source, 'Mine')))).group;
+
+        expect(created.geoipUrl, isNull);
+        expect(created.dnsServers, isNull);
+        expect(created.domainStrategy, isNull);
+      },
+    );
+
+    test('keeps the target of a route rule', () async {
+      final providerId = await insertProvider();
+      valueOf(
+        await repository.addRule(
+          groupId: userGroup,
+          kind: RuleKind.domain,
+          value: 'one.example',
+          outcome: RuleOutcome.route,
+          target: RouteTarget.group(providerId: providerId, name: 'Remote'),
+        ),
+      );
+
+      final created = await entry(valueOf(await copy(userGroup, 'Mine')));
+
+      final target = created.targets[created.rules.single.id]!;
+      expect(target.kind, RuleTargetKind.group);
+      expect(target.providerId, providerId);
+    });
+
+    test('does not follow the source\'s later updates', () async {
+      final providerId = await insertProvider();
+      final source = await provisionGroup(providerId, const [
+        RuleSpec(
+          kind: RuleKind.domain,
+          value: 'one.example',
+          outcome: RuleOutcome.direct,
+        ),
+      ]);
+      final created = valueOf(await copy(source, 'Mine'));
+
+      valueOf(
+        await repository.replaceProviderGroup(
+          providerId,
+          const RuleGroupContent(
+            rules: [
+              RuleSpec(
+                kind: RuleKind.domain,
+                value: 'two.example',
+                outcome: RuleOutcome.proxy,
+              ),
+            ],
+          ),
+        ),
+      );
+      await addRule(groupId: source, value: 'three.example');
+
+      expect(
+        [for (final rule in (await entry(created)).rules) rule.value],
+        ['one.example'],
+      );
+    });
+
+    test(
+      'refuses a name another group answers to, and a source that is gone',
+      () async {
+        final providerId = await insertProvider();
+        final source = await provisionGroup(providerId, const []);
+
+        expect(
+          failureOf(await copy(source, 'remote rules')),
+          isA<RuleGroupNameTaken>(),
+        );
+        expect(failureOf(await copy(source, ' ')), isA<RuleGroupNameEmpty>());
+        expect(failureOf(await copy(4242, 'Mine')), isA<RuleGroupMissing>());
+        expect(await repository.loadGroups(), hasLength(2));
+      },
+    );
   });
 
   group('the order of the groups', () {

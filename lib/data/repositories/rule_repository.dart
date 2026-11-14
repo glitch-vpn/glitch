@@ -408,6 +408,60 @@ class RuleRepository {
     defaultGroupTitle: defaultGroupTitle,
   );
 
+  /// Adds a rule group of the user's own named [name], holding a copy of the
+  /// rules of [sourceGroupId] as they are now, route targets included. The
+  /// rules are the user's from then on: the copy takes none of the source's
+  /// geo addresses, resolvers or strategy, applies to every server, and does
+  /// not follow the source's later updates. An `app:` rule is a rule like any
+  /// other here, so a provider's app list comes with it, as ordinary rules.
+  Future<Result<int, RepositoryFailure>> createGroupCopyingRules({
+    required int sourceGroupId,
+    required String name,
+    required String defaultGroupTitle,
+  }) => guardedWrite(
+    () => _db.transaction<Result<int, RepositoryFailure>>(() async {
+      if (await _findGroup(sourceGroupId) == null) {
+        return Err(RuleGroupMissing(sourceGroupId));
+      }
+      final created = await createEmptyGroup(
+        name,
+        defaultGroupTitle: defaultGroupTitle,
+      );
+      final int groupId;
+      switch (created) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(:final value):
+          groupId = value;
+      }
+
+      final source =
+          await (_db.select(_db.rules)
+                ..where((r) => r.groupId.equals(sourceGroupId))
+                ..orderBy([
+                  (r) => OrderingTerm.asc(r.sortIndex),
+                  (r) => OrderingTerm.asc(r.id),
+                ]))
+              .get();
+      for (final (index, rule) in source.indexed) {
+        final copy = await _db
+            .into(_db.rules)
+            .insertReturning(
+              RulesCompanion.insert(
+                groupId: groupId,
+                kind: rule.kind,
+                value: rule.value,
+                outcome: rule.outcome,
+                sortIndex: Value(index),
+              ),
+            );
+        await _writeTarget(copy.id, rule.outcome, await _storedTarget(rule.id));
+      }
+      await recordGeoTagChecks(_db, groupId: groupId);
+      return Ok(groupId);
+    }),
+  );
+
   /// The group as the routing profile document `routing.md` defines, the one a
   /// provider serves, so it comes back in by a link or a file.
   Future<Result<String, RepositoryFailure>> exportGroup(int groupId) =>
