@@ -118,7 +118,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final groups = ref.watch(providersByLastUseProvider);
+    final groups = ref.watch(configGroupsProvider);
 
     if (groups case AsyncValue(:final error?)) {
       return Center(child: StoreFailureCard(error: error));

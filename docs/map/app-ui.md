@@ -478,7 +478,8 @@ components and the containers, and this file does not repeat them.
   K10's provider list, and K11's servers swapped into the same container with ←. The home screen opens it
   and lists nothing itself. Providers are sorted by last use, servers by ping, an unmeasured one last
   (`data/server_choice.dart`). A pick stamps its group (`ConfigRepository.markSelectionUsed`), and
-  `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads; a stamp the store
+  `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads (the advanced table
+  does not read it, see below); a stamp the store
   refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
   provider's servers and shows the matches as K11 rows; K11's runs inside the provider.
   Under the Auto row, while it is the selection, `LeftOutLine` (`left_out_line.dart`) counts the servers
@@ -532,7 +533,9 @@ components and the containers, and this file does not repeat them.
 - The widgets read no clock: the panel takes `now` from the call that opens it.
 - **The advanced home** is `AdvancedHome` (`advanced_home.dart`): the servers table of K5 and K12 on the
   left (`servers_table.dart`), the mascot and K5's details on the right (`advanced_details.dart`). The
-  table is the picker, so advanced opens none of its own. A group's header folds it, and the fold is
+  table is the picker, so advanced opens none of its own. Its groups stand in the order they were added
+  (the store's order, `configGroupsProvider`): a pick, the Automatic chip and a connection move nothing, and
+  the user's own group, the store's first row, stays on top (B-0395). A group's header folds it, and the fold is
   `providers.folded`, the user's own state on the group's row, so it outlasts a restart and goes with
   the group (B-0050). The group the selection sits in is told by its selected «Automatic» chip alone, with no panel;
   «Automatic» is K11's Auto for that one provider and exists only on a group of several servers. K10's Auto row and K12's Auto line pick every

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
 import 'package:glitch_vpn/core/utils/timestamp_format.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
@@ -94,6 +96,28 @@ void main() {
       expect(
         (selection! as SelectedServer).serverId,
         store.groups.first.servers.last.id,
+      );
+    });
+
+    testWidgets('keeps the groups in the order they were added, not by use', (
+      tester,
+    ) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta'],
+      );
+      final [own, remote] = store.groups;
+      final usedLast = ProviderWithServers(
+        provider: remote.provider.copyWith(
+          lastUsedAt: Value(DateTime.utc(2026, 9)),
+        ),
+        servers: remote.servers,
+      );
+      await pumpAdvancedHome(tester, db: store.db, groups: [own, usedLast]);
+
+      expect(
+        tester.getTopLeft(find.text('Alpha')).dy,
+        lessThan(tester.getTopLeft(find.text('Beta')).dy),
       );
     });
 
