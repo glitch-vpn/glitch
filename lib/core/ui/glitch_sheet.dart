@@ -226,13 +226,23 @@ class _FadingBody extends StatefulWidget {
 class _FadingBodyState extends State<_FadingBody> {
   bool _moreBelow = false;
 
+  /// What the last metrics said, which a rebuild waiting for the next frame
+  /// reads rather than what the notification that scheduled it saw: several
+  /// notifications arrive in one layout, and the last one is true.
+  bool _latestMoreBelow = false;
+  bool _syncScheduled = false;
+
   bool _track(ScrollMetrics metrics) {
-    final moreBelow = metrics.extentAfter > 1;
-    if (moreBelow != _moreBelow) {
+    _latestMoreBelow = metrics.extentAfter > 1;
+    if (_latestMoreBelow != _moreBelow && !_syncScheduled) {
+      _syncScheduled = true;
       // A metrics notification arrives during layout, where a rebuild is not
       // allowed.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _moreBelow = moreBelow);
+        _syncScheduled = false;
+        if (mounted && _moreBelow != _latestMoreBelow) {
+          setState(() => _moreBelow = _latestMoreBelow);
+        }
       });
     }
     return false;
