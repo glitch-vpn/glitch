@@ -15,3 +15,8 @@ into the add field says «Не удалось разобрать ссылку» 
 
 The message names what was pasted in the field's words (a config or a link), as the add flow's frames draw the
 error.
+
+## Done
+
+83cff673: the add field says «unsupported format» (`addConfig.unsupportedFormat`, six locales) for a paste that is
+neither a link nor a config the app reads; `malformedLink` stays for a link that is malformed.
