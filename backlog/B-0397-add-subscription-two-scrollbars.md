@@ -30,3 +30,8 @@ second, inner scrollbar visible beside it where before they overlapped.
 
 Find which build the person saw it on before blaming d4d2884a. Suspect the stepper's step body keeps a
 scroll view of its own inside the drawer's.
+
+## Done
+
+7bbb7f3b. The step held no scroller; the desktop's default scroll behaviour added a bar of its own to the
+drawer's scroll view beside the one `GlitchDrawer` draws. The drawer's view opts out of the default bar.

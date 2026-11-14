@@ -34,3 +34,9 @@ pressed.
 Not reproduced yet. The rest state in the golden is the kit's; suspect an interaction state (focus taken by
 the button when the step appears, or hover) that the secondary button paints with a colour the kit does not
 give it. Compare with the AS6 frame and the kit's F-button states before changing anything.
+
+## Done
+
+3568635c. Every secondary button, not Done alone: its four-colour hover outline was four offset shadows
+behind the box, and while the fill faded in over 200 ms they showed through it as a magenta block. The
+outline is now painted only past the box's edge and fades on its own (`GlitchButtonLook.outline`).
