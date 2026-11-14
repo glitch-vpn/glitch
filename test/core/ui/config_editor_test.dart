@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/ui/config_editor/config_editor_body.dart';
 import 'package:glitch_vpn/core/ui/config_editor/config_syntax.dart';
 import 'package:glitch_vpn/core/ui/glitch_config_preview.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
 
@@ -342,6 +343,25 @@ void main() {
       await pumpEditor(tester, xray);
       expect(open, findsNWidgets(3));
       expect(closed, findsNothing);
+    });
+
+    testWidgets('a chevron says Fold, then Unfold, to a screen reader', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpEditor(tester, xray);
+      final labels = AppLocale.en.translations.common;
+
+      expect(find.bySemanticsLabel(labels.fold), findsNWidgets(3));
+      expect(find.bySemanticsLabel(labels.unfold), findsNothing);
+
+      await tester.tap(open.at(1));
+      await tester.pump();
+
+      expect(find.bySemanticsLabel(labels.fold), findsOneWidget);
+      expect(find.bySemanticsLabel(labels.unfold), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^\d+$')), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('INI and a value past the limits do not fold', (tester) async {

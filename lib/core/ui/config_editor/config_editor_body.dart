@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../theme/glitch_tokens.dart';
 import '../../theme/glitch_metrics.dart';
 import '../glitch_tap_target.dart';
+import '../../../i18n/translations.g.dart';
 import '../glyph_slot.dart';
 import 'config_editing_controller.dart';
 import 'config_folds.dart';
@@ -419,12 +420,13 @@ class _Gutter extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final chevronWidth = foldable ? _Gutter.chevronWidth(metrics) : 0.0;
-    return ExcludeSemantics(
-      child: SizedBox(
-        width: numberWidth + chevronWidth,
-        child: Stack(
-          children: [
-            SizedBox(
+    final t = context.t;
+    return SizedBox(
+      width: numberWidth + chevronWidth,
+      child: Stack(
+        children: [
+          ExcludeSemantics(
+            child: SizedBox(
               width: numberWidth,
               child: Text(
                 numbers,
@@ -440,31 +442,46 @@ class _Gutter extends StatelessWidget {
                 ),
               ),
             ),
-            for (final chevron in chevrons)
-              Positioned(
-                top: chevron.row * lineHeight,
-                left: numberWidth,
-                right: 0,
-                height: lineHeight,
-                child: GlitchTapTarget(
-                  onTap: () => onToggle(chevron.line),
-                  child: Padding(
-                    padding: EdgeInsets.only(left: metrics.spacing2xs),
-                    child: Center(
-                      child: GlyphSlot(
-                        icon:
-                            chevron.closed
-                                ? tokens.icons.expand
-                                : tokens.icons.chevronDown,
-                        size: _chevronSize,
-                        color: tokens.colors.mutedFg,
+          ),
+          for (final chevron in chevrons)
+            Positioned(
+              top: chevron.row * lineHeight,
+              left: numberWidth,
+              right: 0,
+              height: lineHeight,
+              child: Builder(
+                builder: (context) {
+                  final label =
+                      chevron.closed ? t.common.unfold : t.common.fold;
+                  return Semantics(
+                    button: true,
+                    label: label,
+                    excludeSemantics: true,
+                    child: Tooltip(
+                      message: label,
+                      excludeFromSemantics: true,
+                      child: GlitchTapTarget(
+                        onTap: () => onToggle(chevron.line),
+                        child: Padding(
+                          padding: EdgeInsets.only(left: metrics.spacing2xs),
+                          child: Center(
+                            child: GlyphSlot(
+                              icon:
+                                  chevron.closed
+                                      ? tokens.icons.expand
+                                      : tokens.icons.chevronDown,
+                              size: _chevronSize,
+                              color: tokens.colors.mutedFg,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
