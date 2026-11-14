@@ -14,9 +14,11 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
+import 'check_address_field.dart';
 import 'desktop_setting_rows.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
+import 'settings_field_row.dart';
 import 'updates_panel.dart';
 
 enum _Tab { general, connection, routing, about }
@@ -260,6 +262,10 @@ class _ConnectionTab extends StatelessWidget {
           label: labels.tlsFingerprint.title,
           description: labels.tlsFingerprint.description,
           control: TlsFingerprintSelect(preferences: preferences),
+        ),
+        SettingsFieldRow(
+          label: labels.checkAddress.title,
+          child: CheckAddressField(stored: preferences.probeAddress),
         ),
         DesktopDescribedRow(
           label: labels.updates.title,

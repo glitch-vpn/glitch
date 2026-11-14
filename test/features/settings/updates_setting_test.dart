@@ -82,7 +82,7 @@ void main() {
     await pumpFrames(tester);
 
     await tester.enterText(
-      find.byType(EditableText),
+      find.byType(EditableText).last,
       'socks5://me:pw@10.0.0.2:1080',
     );
     await pumpFrames(tester);
@@ -98,13 +98,13 @@ void main() {
     await tester.tap(find.text(_labels.settings.updates.proxy));
     await pumpFrames(tester);
     await tester.enterText(
-      find.byType(EditableText),
+      find.byType(EditableText).last,
       'socks5://me:pw@10.0.0.2:1080',
     );
     await pumpFrames(tester);
     expect((await stored()).updateProxy, isNotNull);
 
-    await tester.enterText(find.byType(EditableText), '');
+    await tester.enterText(find.byType(EditableText).last, '');
     await pumpFrames(tester);
 
     final row = await stored();
@@ -120,7 +120,10 @@ void main() {
     await tester.tap(find.text(_labels.settings.updates.proxy));
     await pumpFrames(tester);
 
-    await tester.enterText(find.byType(EditableText), 'socks4://10.0.0.2:1080');
+    await tester.enterText(
+      find.byType(EditableText).last,
+      'socks4://10.0.0.2:1080',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await pumpFrames(tester);
 

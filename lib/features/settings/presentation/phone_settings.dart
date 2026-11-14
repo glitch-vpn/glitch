@@ -26,6 +26,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/announcement_switches.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
+import 'check_address_field.dart';
 import 'kill_switch_row.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
@@ -270,6 +271,13 @@ class _Home extends ConsumerWidget {
                       preferences.engineMode,
                     ))
                       _StrategyRow(engine: engine, preferences: preferences),
+                    GlitchSettingsRow(
+                      icon: icons.measurePing,
+                      label: labels.checkAddress.title,
+                      child: CheckAddressField(
+                        stored: preferences.probeAddress,
+                      ),
+                    ),
                   ],
                   toggle(
                     // K15 draws this row with the glyph of Info (`mobiledata_arrows`).

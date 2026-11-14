@@ -22,6 +22,7 @@ import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/standard_routing.dart' show dnsServersRead;
 import 'routing_changes.dart';
+import 'settings_field_row.dart';
 
 /// The domain strategies the section offers; the stored form is the xray name,
 /// null for the default.
@@ -79,45 +80,6 @@ class GroupDnsSection extends ConsumerWidget {
             groupId: group.id,
             stored: stored.dnsHosts,
           ),
-      ],
-    );
-  }
-}
-
-/// A row of K19: the label in a 240 column and the control beside it on the
-/// desktop, the label over the control on the phone.
-class _FieldRow extends StatelessWidget {
-  const _FieldRow({required this.label, required this.child});
-
-  static const labelColumn = 240.0;
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final text = Text(
-      label,
-      style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
-    );
-
-    if (!context.shellMode.isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: tokens.metrics.spacingXs,
-        children: [text, child],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: labelColumn * tokens.metrics.scale,
-          height: GlitchField.regularHeight * tokens.metrics.scale,
-          child: Align(alignment: Alignment.centerLeft, child: text),
-        ),
-        Expanded(child: child),
       ],
     );
   }
@@ -187,7 +149,7 @@ class _ResolverFieldState extends ConsumerState<_ResolverField> {
     final tokens = context.tokens;
     final labels = context.t.settings;
 
-    return _FieldRow(
+    return SettingsFieldRow(
       label: widget.label,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -247,7 +209,7 @@ class _StrategyRow extends ConsumerWidget {
       if (context.mounted) announceRoutingChange(context, ref);
     }
 
-    return _FieldRow(
+    return SettingsFieldRow(
       label: labels.label,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -502,7 +464,7 @@ class _RecordsEditorState extends ConsumerState<_RecordsEditor> {
       ],
     );
 
-    return _FieldRow(
+    return SettingsFieldRow(
       label: labels.dns.hosts.title,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: colors.fg),
