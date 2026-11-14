@@ -124,12 +124,14 @@ areas:
       - lib/features/settings/application/routing_reconnect.dart
       - lib/features/settings/application/routing_reconnect.g.dart
       - lib/features/settings/application/selected_routing_group*
+      - lib/features/settings/application/server_group_choices*
       - lib/features/settings/application/typed_rule.dart
       - lib/features/settings/application/rule_*
       - lib/features/settings/application/app_picker_controller*
       - lib/features/settings/application/process_picker_controller*
       - lib/features/settings/application/executable_file*
       - lib/features/settings/application/split_tunneling_controller*
+      - lib/features/settings/presentation/applies_to.dart
       - lib/features/settings/presentation/advanced_routing.dart
       - lib/features/settings/presentation/group_dns_section.dart
       - lib/features/settings/presentation/new_group_panel.dart
