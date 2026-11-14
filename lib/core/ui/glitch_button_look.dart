@@ -37,6 +37,7 @@ class GlitchButtonLook {
     required this.fill,
     required this.content,
     this.shadows = const [],
+    this.outline = const [],
     this.ring,
     this.insetRing,
   });
@@ -47,6 +48,11 @@ class GlitchButtonLook {
   /// Zero-blur shadows outside the box: the primary's aberration, the
   /// secondary's hover outline, the danger button's outer ring.
   final List<BoxShadow> shadows;
+
+  /// Zero-blur shadows that show only beyond the box's edge: the secondary's
+  /// hover outline. Unlike [shadows] they never show through a fill that is
+  /// still fading in, which would tint the whole button.
+  final List<BoxShadow> outline;
 
   /// A 1px ring inside the box. Null where the type draws none.
   final Color? ring;
@@ -119,7 +125,7 @@ class GlitchButtonLook {
   ) => switch (state) {
     GlitchButtonState.hover => GlitchButtonLook(
       fill: colors.surface,
-      shadows: effects.buttonSecondaryHovered,
+      outline: effects.buttonSecondaryHovered,
       content: colors.fg,
     ),
     GlitchButtonState.pressed => GlitchButtonLook(

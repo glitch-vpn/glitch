@@ -481,94 +481,178 @@ class _ButtonBody extends StatelessWidget {
     final padding = _compact ? metrics.controlPadCompact : metrics.controlPad;
     final height = _height(metrics);
 
-    return SizedBox(
-      width:
-          _square
-              ? height
-              : block
-              ? double.infinity
-              : null,
-      height: height,
-      child: AnimatedContainer(
-        duration: GlitchMotion.stateDuration,
-        curve: GlitchMotion.stateCurve,
-        padding: EdgeInsets.symmetric(
-          horizontal: _square ? 0 : padding - (_drawsRing ? ringWidth : 0),
-        ),
-        foregroundDecoration:
-            look.insetRing == null
-                ? null
-                : BoxDecoration(
-                  borderRadius: BorderRadius.circular(metrics.roundControl),
-                  border: Border.all(
-                    color: look.insetRing!,
-                    width: GlitchButton.insetRingWidth * scale,
+    return _OutlineBehind(
+      outline: look.outline,
+      radius: metrics.roundControl,
+      child: SizedBox(
+        width:
+            _square
+                ? height
+                : block
+                ? double.infinity
+                : null,
+        height: height,
+        child: AnimatedContainer(
+          duration: GlitchMotion.stateDuration,
+          curve: GlitchMotion.stateCurve,
+          padding: EdgeInsets.symmetric(
+            horizontal: _square ? 0 : padding - (_drawsRing ? ringWidth : 0),
+          ),
+          foregroundDecoration:
+              look.insetRing == null
+                  ? null
+                  : BoxDecoration(
+                    borderRadius: BorderRadius.circular(metrics.roundControl),
+                    border: Border.all(
+                      color: look.insetRing!,
+                      width: GlitchButton.insetRingWidth * scale,
+                    ),
                   ),
-                ),
-        decoration: BoxDecoration(
-          color: look.fill,
-          borderRadius: BorderRadius.circular(metrics.roundControl),
-          boxShadow: look.shadows,
-          // The ring is always laid out, transparent where a state draws none,
-          // so the content does not move when one appears.
-          border:
-              _drawsRing
-                  ? Border.all(
-                    color: look.ring ?? colors.border.withAlpha(0),
-                    width: ringWidth,
-                  )
-                  : null,
-        ),
-        child: Align(
-          widthFactor: block || _square ? null : 1,
-          child: _ContentColor(
-            color:
-                muted
-                    ? colors.mutedFg
-                    : dangerGlyph
-                    ? colors.danger
-                    : look.content,
-            builder:
-                (contentColor) => _ContentOrLoader(
-                  loading: state == GlitchButtonState.loading,
-                  loader: GlitchButtonLoader(
-                    bars:
-                        _square
-                            ? GlitchButtonLoader.squareBarCount
-                            : GlitchButtonLoader.fullBarCount,
-                  ),
-                  content: Row(
-                    mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: metrics.spacingXs,
-                    children: [
-                      if (glyph != null)
-                        GlyphSlot(
-                          icon: glyph,
-                          size:
-                              type == GlitchButtonType.iconButton
-                                  ? glyphSize
-                                  : GlitchButton.iconSize,
-                          color: copied ? colors.accentGreen : contentColor,
-                        ),
-                      if (label case final label?)
-                        Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            softWrap: false,
-                            overflow: TextOverflow.ellipsis,
-                            style: labelStyle.copyWith(color: contentColor),
+          decoration: BoxDecoration(
+            color: look.fill,
+            borderRadius: BorderRadius.circular(metrics.roundControl),
+            boxShadow: look.shadows,
+            // The ring is always laid out, transparent where a state draws none,
+            // so the content does not move when one appears.
+            border:
+                _drawsRing
+                    ? Border.all(
+                      color: look.ring ?? colors.border.withAlpha(0),
+                      width: ringWidth,
+                    )
+                    : null,
+          ),
+          child: Align(
+            widthFactor: block || _square ? null : 1,
+            child: _ContentColor(
+              color:
+                  muted
+                      ? colors.mutedFg
+                      : dangerGlyph
+                      ? colors.danger
+                      : look.content,
+              builder:
+                  (contentColor) => _ContentOrLoader(
+                    loading: state == GlitchButtonState.loading,
+                    loader: GlitchButtonLoader(
+                      bars:
+                          _square
+                              ? GlitchButtonLoader.squareBarCount
+                              : GlitchButtonLoader.fullBarCount,
+                    ),
+                    content: Row(
+                      mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: metrics.spacingXs,
+                      children: [
+                        if (glyph != null)
+                          GlyphSlot(
+                            icon: glyph,
+                            size:
+                                type == GlitchButtonType.iconButton
+                                    ? glyphSize
+                                    : GlitchButton.iconSize,
+                            color: copied ? colors.accentGreen : contentColor,
                           ),
-                        ),
-                    ],
+                        if (label case final label?)
+                          Flexible(
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: labelStyle.copyWith(color: contentColor),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Paints [outline] under [child], and only past its edge, fading with the
+/// state change. A shadow behind a translucent fill would show through it
+/// while the fill animates in.
+class _OutlineBehind extends StatefulWidget {
+  const _OutlineBehind({
+    required this.outline,
+    required this.radius,
+    required this.child,
+  });
+
+  final List<BoxShadow> outline;
+  final double radius;
+  final Widget child;
+
+  @override
+  State<_OutlineBehind> createState() => _OutlineBehindState();
+}
+
+class _OutlineBehindState extends State<_OutlineBehind> {
+  // What keeps painting while the outline fades out.
+  List<BoxShadow> _fading = const [];
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.outline.isNotEmpty) _fading = widget.outline;
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: widget.outline.isEmpty ? 0 : 1),
+      duration: GlitchMotion.stateDuration,
+      curve: GlitchMotion.stateCurve,
+      builder:
+          (context, visibility, child) => CustomPaint(
+            painter: _OutlinePainter(
+              shadows: _fading,
+              radius: widget.radius,
+              visibility: visibility,
+            ),
+            child: child,
+          ),
+      child: widget.child,
+    );
+  }
+}
+
+class _OutlinePainter extends CustomPainter {
+  _OutlinePainter({
+    required this.shadows,
+    required this.radius,
+    required this.visibility,
+  });
+
+  final List<BoxShadow> shadows;
+  final double radius;
+  final double visibility;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (visibility <= 0) return;
+    final box = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final boxPath = Path()..addRRect(box);
+    for (final shadow in shadows) {
+      final shifted = Path()..addRRect(box.shift(shadow.offset));
+      canvas.drawPath(
+        Path.combine(PathOperation.difference, shifted, boxPath),
+        Paint()
+          ..color = shadow.color.withValues(alpha: shadow.color.a * visibility),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_OutlinePainter old) =>
+      old.shadows != shadows ||
+      old.radius != radius ||
+      old.visibility != visibility;
 }
 
 class _LinkBody extends StatelessWidget {

@@ -14,6 +14,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button_loader.dart';
+import 'package:glitch_vpn/core/ui/glitch_button_look.dart';
 import 'package:glitch_vpn/core/ui/glyph_slot.dart';
 
 import '../../support/focus_ring.dart';
@@ -120,8 +121,14 @@ void main() {
 
       await hoverOver(tester, find.byType(GlitchButton));
       expect(_decoration(tester).color, colors.surface);
+      expect(_decoration(tester).boxShadow, anyOf(isNull, isEmpty));
       expect(
-        _decoration(tester).boxShadow,
+        GlitchButtonLook.of(
+          GlitchButtonType.secondary,
+          GlitchButtonState.hover,
+          colors: colors,
+          effects: _effects(tester),
+        ).outline,
         _effects(tester).buttonSecondaryHovered,
       );
 
