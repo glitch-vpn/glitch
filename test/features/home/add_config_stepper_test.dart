@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
@@ -528,6 +529,46 @@ void main() {
       find.text(_labels.formats.docs(host: 'glitch-vpn.github.io/docs')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the formats row looks the same after a fold opens', (
+    tester,
+  ) async {
+    final run = _Run();
+    await run.open(tester);
+    await _enter(
+      tester,
+      '{\n  "outbounds": [\n    {\n      "port": 443\n    }\n  ]\n}',
+    );
+
+    TextStyle? toggleStyle() =>
+        tester.widget<Text>(find.text(_labels.formats.toggle)).style;
+    double opacityAbove(Finder finder) => tester
+        .widgetList<Opacity>(
+          find.ancestor(of: finder, matching: find.byType(Opacity)),
+        )
+        .fold(1.0, (product, widget) => product * widget.opacity);
+    final before = toggleStyle()?.color;
+    expect(opacityAbove(find.text(_labels.formats.toggle)), 1);
+
+    await tester.tap(find.byIcon(GlitchIcons.keyboardArrowDown).at(1));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(GlitchIcons.arrowForwardIos), findsOneWidget);
+    expect(toggleStyle()?.color, before);
+    expect(opacityAbove(find.text(_labels.formats.toggle)), 1);
+
+    await tester.tap(find.byIcon(GlitchIcons.arrowForwardIos));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(GlitchIcons.arrowForwardIos), findsNothing);
+    expect(toggleStyle()?.color, before);
+    expect(opacityAbove(find.text(_labels.formats.toggle)), 1);
+
+    await tester.tap(find.text(_labels.formats.toggle));
+    await tester.pumpAndSettle();
+    final docs = find.text(
+      _labels.formats.docs(host: 'glitch-vpn.github.io/docs'),
+    );
+    expect(opacityAbove(docs), 1);
   });
 
   group('closing', () {
