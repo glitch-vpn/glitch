@@ -107,6 +107,13 @@ class RoutingState {
   /// One ordered list, by position: the order the router reads the groups in.
   final List<RoutingGroupView> groups;
 
+  RoutingGroupView? groupById(int id) {
+    for (final group in groups) {
+      if (group.id == id) return group;
+    }
+    return null;
+  }
+
   RoutingGroupView? get defaultGroup {
     for (final group in groups) {
       if (group.isDefault) return group;

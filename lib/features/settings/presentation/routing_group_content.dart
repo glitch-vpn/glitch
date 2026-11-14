@@ -204,7 +204,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
               icon: tokens.icons.vpnLock,
               label: labels.appliesTo,
               value: scopeValue,
-              onTap: () => showAppliesToPanel(context, ref, groupId: group.id),
+              onTap: () => showAppliesToPanel(context, groupId: group.id),
             );
 
     final rows = _SettingRows(
@@ -219,13 +219,13 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
           icon: tokens.icons.globe,
           label: labels.geo.title,
           value: geoSummary,
-          onTap: () => showGeoFilesPanel(context, ref, groupId: group.id),
+          onTap: () => showGeoFilesPanel(context, groupId: group.id),
         ),
         _SettingRow(
           icon: tokens.icons.dns,
           label: labels.dns.title,
           value: dnsServers.isEmpty ? null : dnsServers,
-          onTap: () => showDnsPanel(context, ref, groupId: group.id),
+          onTap: () => showDnsPanel(context, groupId: group.id),
         ),
       ],
     );
@@ -252,8 +252,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
   }
 }
 
-/// The group's settings as one list: a block of rows on the phone, rows with no
-/// gap between them on the desktop.
 class _SettingRows extends StatelessWidget {
   const _SettingRows({required this.children});
 
@@ -273,7 +271,7 @@ class _SettingRows extends StatelessWidget {
 
 /// A row of the group's settings that opens its panel: the label, what it
 /// holds as [value], and the glyph that says it opens. A row with a [control]
-/// neither opens nor shows a value.
+/// opens nothing.
 class _SettingRow extends StatelessWidget {
   const _SettingRow({
     required this.icon,

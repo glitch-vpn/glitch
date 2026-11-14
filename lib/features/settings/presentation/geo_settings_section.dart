@@ -19,8 +19,8 @@ import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
 
-/// What the Geo files row holds: «Not downloaded yet» while either file is
-/// missing, else «Updated» with the older of the two dates.
+/// The Geo files row's value: the older of the two fetch dates, or «Not
+/// downloaded yet» while either is missing.
 String geoFilesSummary(Translations t, GeoSettingsState state) {
   final labels = t.settings.routing.geo;
   final geoip = state.geoip.fetchedAt;

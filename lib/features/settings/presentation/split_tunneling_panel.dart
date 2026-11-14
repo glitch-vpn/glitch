@@ -79,13 +79,7 @@ Future<void> showSplitTunneling(
 /// The group's rules as the routing state holds them now.
 List<RoutingRule> _rulesOf(WidgetRef ref, int groupId) => [
   for (final view
-      in ref
-              .read(routingControllerProvider)
-              .value
-              ?.groups
-              .where((group) => group.id == groupId)
-              .firstOrNull
-              ?.rules ??
+      in ref.read(routingControllerProvider).value?.groupById(groupId)?.rules ??
           const <RoutingRuleView>[])
     view.rule,
 ];
@@ -241,9 +235,7 @@ class _SplitTunnelingSliversState
           in ref
                   .watch(routingControllerProvider)
                   .value
-                  ?.groups
-                  .where((group) => group.id == widget.groupId)
-                  .firstOrNull
+                  ?.groupById(widget.groupId)
                   ?.rules ??
               const <RoutingRuleView>[])
         view.rule,

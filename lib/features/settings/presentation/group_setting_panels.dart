@@ -20,50 +20,41 @@ import 'routing_changes.dart';
 /// K16's «Applies to» of a group of the user's own, NP33 and NM41: the choice in
 /// a drawer on the desktop and a sheet on the phone. A tap writes at once and
 /// the panel stays open, so a set of server groups is ticked in one visit.
-Future<void> showAppliesToPanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required int groupId,
-}) => _showGroupPanel(
-  context,
-  groupId: groupId,
-  title: (t) => t.settings.routing.appliesTo,
-  icon: (tokens) => tokens.icons.vpnLock,
-  body: (group) => _AppliesToBody(group: group),
-);
+Future<void> showAppliesToPanel(BuildContext context, {required int groupId}) =>
+    _showGroupPanel(
+      context,
+      groupId: groupId,
+      title: (t) => t.settings.routing.appliesTo,
+      icon: (tokens) => tokens.icons.vpnLock,
+      body: (group) => _AppliesToBody(group: group),
+    );
 
 /// K17's «Geo files», NP8 and NM43: the two geodats in a panel.
-Future<void> showGeoFilesPanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required int groupId,
-}) => _showGroupPanel(
-  context,
-  groupId: groupId,
-  title: (t) => t.settings.routing.geo.title,
-  icon: (tokens) => tokens.icons.globe,
-  body:
-      (group) => GeoSettingsSection(
-        groupId: group.id,
-        geoipUrl: group.group.geoipUrl,
-        geositeUrl: group.group.geositeUrl,
-        editable: group.isDefault,
-      ),
-);
+Future<void> showGeoFilesPanel(BuildContext context, {required int groupId}) =>
+    _showGroupPanel(
+      context,
+      groupId: groupId,
+      title: (t) => t.settings.routing.geo.title,
+      icon: (tokens) => tokens.icons.globe,
+      body:
+          (group) => GeoSettingsSection(
+            groupId: group.id,
+            geoipUrl: group.group.geoipUrl,
+            geositeUrl: group.group.geositeUrl,
+            editable: group.isDefault,
+          ),
+    );
 
 /// K19's «DNS» of a group, NP6, NP34, NM10 and NM42: the servers, the domain
 /// strategy and the default group's records in a panel.
-Future<void> showDnsPanel(
-  BuildContext context,
-  WidgetRef ref, {
-  required int groupId,
-}) => _showGroupPanel(
-  context,
-  groupId: groupId,
-  title: (t) => t.settings.routing.dns.title,
-  icon: (tokens) => tokens.icons.dns,
-  body: (group) => GroupDnsSection(group: group),
-);
+Future<void> showDnsPanel(BuildContext context, {required int groupId}) =>
+    _showGroupPanel(
+      context,
+      groupId: groupId,
+      title: (t) => t.settings.routing.dns.title,
+      icon: (tokens) => tokens.icons.dns,
+      body: (group) => GroupDnsSection(group: group),
+    );
 
 /// A panel of one group's setting. The body follows the group as the routing
 /// state holds it, so a write shows in the panel that made it. Its fields
@@ -97,13 +88,10 @@ class _LiveGroup extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final group =
-        ref
-            .watch(routingControllerProvider)
-            .value
-            ?.groups
-            .where((candidate) => candidate.id == groupId)
-            .firstOrNull;
+    final group = ref
+        .watch(routingControllerProvider)
+        .value
+        ?.groupById(groupId);
     return group == null ? const SizedBox.shrink() : builder(group);
   }
 }
