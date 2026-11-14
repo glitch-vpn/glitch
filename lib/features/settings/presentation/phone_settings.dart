@@ -251,6 +251,25 @@ class _Home extends ConsumerWidget {
                               repository.setDisableUdp(!preferences.disableUdp),
                     ),
                     GlitchSettingsRow(
+                      icon: icons.engine,
+                      label: labels.engine.title,
+                      value: engineModeName(
+                        translations,
+                        preferences.engineMode,
+                      ),
+                      trail: GlitchRowTrail.link,
+                      onTap:
+                          () => showEnginePanel(
+                            context,
+                            ref,
+                            current: preferences.engineMode,
+                          ),
+                    ),
+                    for (final engine in strategyEnginesShown(
+                      preferences.engineMode,
+                    ))
+                      _StrategyRow(engine: engine, preferences: preferences),
+                    GlitchSettingsRow(
                       icon: icons.shieldLock,
                       label: labels.tlsFingerprint.title,
                       value:
@@ -267,10 +286,6 @@ class _Home extends ConsumerWidget {
                             preferences,
                           ),
                     ),
-                    for (final engine in strategyEnginesShown(
-                      preferences.engineMode,
-                    ))
-                      _StrategyRow(engine: engine, preferences: preferences),
                     GlitchSettingsRow(
                       icon: icons.measurePing,
                       label: labels.checkAddress.title,

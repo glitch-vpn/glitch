@@ -12,6 +12,7 @@ import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
+import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -83,7 +84,7 @@ void main() {
     expect(find.text(_labels.settings.about.core), findsOneWidget);
     expect(
       tester.getTopLeft(find.text(_labels.settings.about.core)).dy,
-      lessThan(tester.getTopLeft(find.text(AboutTab.xrayName)).dy),
+      lessThan(tester.getTopLeft(find.text(engineName(VpnEngine.xray))).dy),
     );
   });
 

@@ -5,13 +5,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show CoreVersions, VpnEngine;
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
+import 'rule_labels.dart';
 
 /// K20's About tab: the app's version and each engine's in one list, copyable,
 /// and under it the Support row. The column is 400 wide in the simple and the
@@ -26,8 +28,6 @@ class AboutTab extends ConsumerWidget {
   final VoidCallback? onCollectDiagnostics;
 
   static const appName = 'Glitch VPN';
-  static const xrayName = 'Xray-Core';
-  static const mihomoName = 'Mihomo';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,8 +70,8 @@ List<({String name, String? version})> aboutVersionEntries({
 }) => [
   (name: AboutTab.appName, version: appVersion),
   if (versions?.core case final core?) (name: coreName, version: core),
-  (name: AboutTab.xrayName, version: versions?.xrayCore),
-  (name: AboutTab.mihomoName, version: versions?.mihomo),
+  (name: engineName(VpnEngine.xray), version: versions?.xrayCore),
+  (name: engineName(VpnEngine.mihomo), version: versions?.mihomo),
 ];
 
 /// The versions as one F19 block of value rows. A version that is null reads

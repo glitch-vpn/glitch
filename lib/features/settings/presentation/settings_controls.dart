@@ -26,6 +26,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import 'rule_labels.dart';
 import 'standard_routing_rows.dart';
 
 /// K14's Mode: Standard or Advanced, written by a pick in [showModePanel]. The
@@ -100,10 +101,6 @@ class EngineControl extends ConsumerWidget {
 
   final EngineMode mode;
 
-  // The core's own product names, the same in every locale.
-  static const _xrayName = 'XRAY-CORE';
-  static const _mihomoName = 'MIHOMO';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final linked = ref.watch(availableEnginesProvider).value;
@@ -117,12 +114,12 @@ class EngineControl extends ConsumerWidget {
         GlitchSegment(value: EngineMode.auto, label: labels.auto),
         GlitchSegment(
           value: EngineMode.xray,
-          label: _xrayName,
+          label: engineName(VpnEngine.xray).toUpperCase(),
           disabled: missing(VpnEngine.xray),
         ),
         GlitchSegment(
           value: EngineMode.mihomo,
-          label: _mihomoName,
+          label: engineName(VpnEngine.mihomo).toUpperCase(),
           disabled: missing(VpnEngine.mihomo),
         ),
       ],
@@ -133,6 +130,71 @@ class EngineControl extends ConsumerWidget {
       },
     );
   }
+}
+
+String engineModeName(Translations translations, EngineMode mode) =>
+    switch (mode) {
+      EngineMode.auto => translations.serverSelection.auto.title,
+      EngineMode.xray => engineName(VpnEngine.xray),
+      EngineMode.mihomo => engineName(VpnEngine.mihomo),
+    };
+
+/// NM36: Auto and the engines as choice rows in a sheet. An engine the binary
+/// does not link is dimmed, inert and says so; nothing is dimmed while the
+/// linked set is still being read. A pick writes through the setter the
+/// desktop's [EngineControl] uses and closes; the current one only closes.
+Future<void> showEnginePanel(
+  BuildContext context,
+  WidgetRef ref, {
+  required EngineMode current,
+}) {
+  return showGlitchPanel<void>(
+    context,
+    mode: context.shellMode,
+    builder:
+        (panel) => GlitchPanelContent(
+          title: panel.t.settings.engine.title,
+          icon: panel.tokens.icons.engine,
+          body: Consumer(
+            builder: (_, panelRef, _) {
+              final linked = panelRef.watch(availableEnginesProvider).value;
+
+              Widget choice(EngineMode value) {
+                final engine = engineFor(value);
+                final missing =
+                    engine != null &&
+                    linked != null &&
+                    !linked.contains(engine);
+                return StandardChoiceRow(
+                  label: engineModeName(panel.t, value),
+                  selected: value == current,
+                  enabled: !missing,
+                  hint: missing ? panel.t.settings.engine.unavailable : null,
+                  onTap: () async {
+                    closeGlitchPanel(panel);
+                    if (value == current) return;
+                    final report = repositoryFailureReporter(context);
+                    report(
+                      await ref
+                          .read(settingsRepositoryProvider)
+                          .setEngineMode(value),
+                    );
+                  },
+                );
+              }
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: panel.tokens.metrics.listGap,
+                children: [
+                  for (final value in EngineMode.values) choice(value),
+                ],
+              );
+            },
+          ),
+        ),
+  );
 }
 
 /// The balancer strategy of one engine's pools, as a select: the desktop's.

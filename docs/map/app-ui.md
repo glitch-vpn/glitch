@@ -222,8 +222,12 @@ components and the containers, and this file does not repeat them.
   and the F12 drawer on the desktop, two `StandardChoiceRow`s each with a description (one text for both platforms, from
   `settings.mode.description.*`), and a pick writes
   `desktopAdvanced`, which moves the desktop shell and sets the phone's depth; leaving Advanced also writes the engine
-  back to Auto, since Standard is always Auto and has no engine control. The engine control (advanced desktop only)
-  writes `engineMode` unvalidated.
+  back to Auto, since Standard is always Auto and has no engine control. The engine control writes `engineMode`
+  unvalidated, in Advanced only: on the desktop a segmented row (`EngineControl`), on the phone an Engine row of the
+  CONNECTION group, under Disable UDP, whose second line is the engine and which opens `showEnginePanel` (NM36), an
+  F6 sheet of three `StandardChoiceRow`s. Both write through `setEngineMode`, and the strategy rows under them follow
+  it (`strategyEnginesShown`). The engines' names come from `engineName` (`rule_labels.dart`), the one place About, the
+  rule notes and both controls take them from; the row's «Auto» is `serverSelection.auto.title`.
 - A setting Advanced alone shows (HWID, IPv6, UDP, the balancer strategies, the TLS fingerprint, Download
   updates) keeps its value and stays in force in Standard, where it is neither drawn nor marked (the person,
   2026-11-11).

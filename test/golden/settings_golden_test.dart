@@ -66,6 +66,7 @@ List<Override> _overrides(
   ServerSelection? updateServer,
   Stream<UpdateRouteReset>? resets,
   bool? killSwitchOn = false,
+  Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
 }) => [
   systemKillSwitchProvider.overrideWithValue(
     FakeSystemKillSwitch(killSwitchOn),
@@ -116,9 +117,7 @@ List<Override> _overrides(
     geoipUrl: null,
     geositeUrl: null,
   ).overrideWith(() => StaticGeoSettingsController(emptyGeoSettingsState)),
-  availableEnginesProvider.overrideWith(
-    (ref) async => {VpnEngine.xray, VpnEngine.mihomo},
-  ),
+  availableEnginesProvider.overrideWith((ref) async => linkedEngines),
 ];
 
 final _labels = AppLocale.en.buildSync();
@@ -135,6 +134,7 @@ void main() {
     ServerSelection? updateServer,
     Stream<UpdateRouteReset>? resets,
     bool? killSwitchOn = false,
+    Set<VpnEngine> linkedEngines = const {VpnEngine.xray, VpnEngine.mihomo},
   }) async {
     // The screen reads an async preferences stream, and Riverpod reschedules
     // that rebuild on a ticker a muted `TickerMode` would freeze — so these
@@ -157,6 +157,7 @@ void main() {
         updateServer: updateServer,
         resets: resets,
         killSwitchOn: killSwitchOn,
+        linkedEngines: linkedEngines,
       ),
       settle: false,
       tickersEnabled: true,
@@ -223,6 +224,34 @@ void main() {
 
           await expectFrame(tester, 'settings_advanced_$suffix');
         });
+
+        // NM36, and the same sheet with Mihomo missing from the build.
+        for (final (name, linked) in [
+          ('', const {VpnEngine.xray, VpnEngine.mihomo}),
+          ('_unlinked', const {VpnEngine.xray}),
+        ]) {
+          testWidgets('settings engine$name ${shell.key} ${variant.key}', (
+            tester,
+          ) async {
+            await pumpSettings(
+              tester,
+              shell.value,
+              variant.value,
+              advanced: true,
+              linkedEngines: linked,
+            );
+            await tester.ensureVisible(
+              find.text(_labels.settings.engine.title),
+            );
+            await pumpFrames(tester);
+            await tap(tester, _labels.settings.engine.title);
+
+            await expectLater(
+              find.byType(MaterialApp),
+              matchesGoldenFile('goldens/settings_engine${name}_$suffix.png'),
+            );
+          });
+        }
       }
 
       if (shell.value == ShellMode.desktopAdvanced) {
