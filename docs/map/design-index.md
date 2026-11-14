@@ -56,7 +56,7 @@ and run `apply.py`, never the card's file.
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:97` — Раздельное туннелирование — тип правила, строка приложения, дровер и шторка
 - **K19** `design/cross-platform/kit-settings-dns.jsx:238` — DNS — секция группы маршрутизации: серверы, Domain Strategy, свои записи группы по умолчанию; Standard: секция DNS server в Routing
-- **K20** `design/cross-platform/kit-settings-about.jsx:86` — О приложении — версии, копирование и вход в диагностику Support
+- **K20** `design/cross-platform/kit-settings-about.jsx:91` — О приложении — версии, копирование и вход в диагностику Support
 - **K21** `design/cross-platform/kit-settings-phone.jsx:248` — Экран Routing на телефоне — шапка экрана, строка-переход, Advanced, правило, исход — сервер
 - **K22** `design/cross-platform/kit-info.jsx:657` — Сведения о подключении — полоса advanced и карточка телефона: сервер, время, адреса, протокол, трафик, статус
 - **K23** `design/cross-platform/kit-info.jsx:720` — Логи — уровень, тулбар, таблица, строка; на телефоне строка в две линии
@@ -368,11 +368,11 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/kit-settings-about.jsx`
 
-- `VersionRow` :21 — One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s muted-fg on the label line, with copy at its right e… — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
-- `VersionsList` :33 — The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of the rows, divided by its lines. — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
-- `SupportRow` :47 — The entry to the diagnostics for a provider's support (K26–K28): «Support» and the F1 secondary «Collect diagnostics». — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
-- `AboutTab` :67 — The desktop About tab: the versions, 24, the support row, in one 400 column centred in the body. — used by K20, NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
-- `AboutPhone` :77 — The phone's ABOUT section: the versions, then Support, 24 apart, one F19 block each. — used by K20, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20 and 8 more (1 cards, 19 frames)
+- `VersionRow` :26 — One version, a row of the versions' list: an F19 value row (SettingsGroupValueRow) — the name in label-s muted-fg on the label line, with copy at its right e… — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
+- `VersionsList` :38 — The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of the rows, divided by its lines. — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
+- `SupportRow` :52 — The entry to the diagnostics for a provider's support (K26–K28): «Support» and the F1 secondary «Collect diagnostics». — used by K20, NS7, NP7, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18 and 18 more (1 cards, 29 frames)
+- `AboutTab` :72 — The desktop About tab: the versions, 24, the support row, in one 400 column centred in the body. — used by K20, NS7, NP7, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3
+- `AboutPhone` :82 — The phone's ABOUT section: the versions, then Support, 24 apart, one F19 block each. — used by K20, NM1, NM27, NM34, NM35, NM2, NM33, NM28, NM17, NM18, NM19, NM20 and 8 more (1 cards, 19 frames)
 
 ### `design/cross-platform/kit-settings-connection.jsx`
 
