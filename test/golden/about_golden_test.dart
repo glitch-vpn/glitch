@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
+import 'package:glitch_vpn/features/settings/presentation/about_tab.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -84,6 +85,21 @@ void main() {
     }
     await pumpFrames(tester);
   }
+
+  testWidgets('the advanced window centres About in its body, as NP7 does', (
+    tester,
+  ) async {
+    await pumpAbout(
+      tester,
+      ShellMode.desktopAdvanced,
+      goldenVariants.values.first,
+      const CoreVersions(core: _coreVersion),
+    );
+
+    final block = tester.getRect(find.byType(AboutVersions));
+    final window = tester.getRect(find.byKey(frameKey));
+    expect(block.center.dx, closeTo(window.center.dx, 1));
+  });
 
   for (final shell in goldenShells.entries) {
     for (final variant in goldenVariants.entries) {

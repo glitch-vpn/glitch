@@ -101,11 +101,13 @@ class _DesktopSettingsState extends State<DesktopSettings> {
                   ? content
                   : _TabPage(
                     key: ValueKey(selected),
+                    // About is the page's own centred column in both windows
+                    // (K20, NP7); the other advanced tabs fill from the left.
                     column:
-                        advanced
+                        advanced && selected != _Tab.about
                             ? DesktopSettings.advancedColumn
                             : DesktopSettings.simpleColumn,
-                    centred: !advanced,
+                    centred: !advanced || selected == _Tab.about,
                     child: content,
                   ),
         ),
