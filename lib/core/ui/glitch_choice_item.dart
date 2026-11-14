@@ -9,10 +9,10 @@ import 'glitch_surface.dart';
 import 'glyph_slot.dart';
 import 'selectable_button_semantics.dart';
 
-/// F18's item standing straight on a `surface` container — a sheet, a drawer or
-/// a settings row that opens in place — where the choice list has no panel of its
-/// own. No fill at rest, `surface3` under the pointer, `border` pressed; the
-/// current choice carries a trailing `check` in `accent-green`.
+/// F18's item standing straight on a `surface` container — a sheet or a drawer
+/// — where the choice list has no panel of its own. No fill at rest, `surface3`
+/// under the pointer, `border` pressed; the current choice carries a trailing
+/// `check` in `accent-green`.
 class GlitchChoiceItem extends StatelessWidget {
   const GlitchChoiceItem({
     required this.label,
