@@ -107,6 +107,20 @@ function ProcessSearchLine({ search, source }) {
   );
 }
 
+// The phone's search line: the F2 search, and the F3 checkbox «Hide system apps» at the control's height,
+// on by default and not remembered. On, the list holds the apps a person can launch; off, every package.
+function HideSystemAppsLine({ search, hideSystem = true }) {
+  return (
+    <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      <Field type="search" placeholder="Search" value={search} state={search ? 'filled' : 'default'} style={{ flex: 1, minWidth: 0 }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+        <Checkbox on={hideSystem} />
+        <span style={{ ...T.rowTitle, color: 'var(--fg)', whiteSpace: 'nowrap' }}>Hide system apps</span>
+      </div>
+    </div>
+  );
+}
+
 const WINDOWS_APPS = [
   { name: 'Google Chrome', id: 'chrome.exe', checked: true },
   { name: 'Telegram', id: 'telegram.exe' },
@@ -139,8 +153,8 @@ const ANDROID_APPS = [
 // `ruleType` null: the App step of Standard's «Add rule» — the search and the rows alone; the wizard's
 // action picks the list. On Windows the search shares its line with «Installed | Running» (`source`), and
 // `offer` is the typed name the list ends with, «Use curl.exe» (`offerState` its row's state). Android lists
-// installed apps alone: no sources and no offer.
-function SplitTunnelingBody({ platform = 'windows', ruleType = 'direct', apps, search, source = 'installed', offer, offerState }) {
+// installed apps alone: no sources and no offer, and the search shares its line with «Hide system apps» (`hideSystem`).
+function SplitTunnelingBody({ platform = 'windows', ruleType = 'direct', apps, search, source = 'installed', offer, offerState, hideSystem = true }) {
   const windows = platform === 'windows';
   const rows = apps || (windows ? (source === 'running' ? WINDOWS_RUNNING : WINDOWS_APPS) : ANDROID_APPS);
   return (
@@ -150,7 +164,7 @@ function SplitTunnelingBody({ platform = 'windows', ruleType = 'direct', apps, s
       {windows ? (
         <ProcessSearchLine search={search} source={source} />
       ) : (
-        <Field type="search" placeholder="Search" value={search} state={search ? 'filled' : 'default'} />
+        <HideSystemAppsLine search={search} hideSystem={hideSystem} />
       )}
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
         {rows.map((app) => (
@@ -296,6 +310,7 @@ Object.assign(window, {
   TypedProcessRow,
   PROCESS_SOURCES,
   ProcessSearchLine,
+  HideSystemAppsLine,
   WINDOWS_APPS,
   WINDOWS_RUNNING,
   HELD_PROCESS,
