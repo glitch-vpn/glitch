@@ -131,7 +131,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   the unselected ones `strong-muted`), the ring of the theme swatch and of the Mimic tile in use, the
   scale's selected point, the check and radio marks, the rail's active icon, the
   Add-rule step indicator's reached bars. The selected tab — the desktop's settings and Info tabs and the
-  Inspector's outcome tabs — is the segment's picked look (K13, K14, K24). The chosen rule type stays the F1
+  Inspector's outcome tabs — is the segment's picked look (K13, K14, K24). The settings tab strip never cuts a label: when the labels do not fit whole (a drawer open on the simple desktop) the tabs show their icons alone, 32 square, the label as tooltip and aria-label (K13). Standard's routing toolbar wraps its mode segments under «Add rule» when both do not fit whole (K16). The chosen rule type stays the F1
   secondary's box (40, on the phone and in the desktop's rule drawer) with the picked look inside it: the ring inset, nothing outside the box, the same under the
   pointer. A selected segment of a choice that is not an outbound (mode,
   engine, domain strategy) is `accent-bg-green` with its label in `accent-green` (K14); an outbound

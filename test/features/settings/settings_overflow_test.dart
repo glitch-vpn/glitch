@@ -3,7 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show EdgeInsets, Element, Padding, Text;
+import 'package:flutter/widgets.dart' show EdgeInsets, Padding, Text;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -46,15 +46,6 @@ void _collect(FlutterErrorDetails details) {
           .take(2)
           .join(' | ');
   _overflows.add('${message.split('\n').first} ($where)');
-}
-
-bool _inTabStrip(Element element) {
-  var found = false;
-  element.visitAncestorElements((ancestor) {
-    found = ancestor.widget is GlitchTabStrip;
-    return !found;
-  });
-  return found;
 }
 
 void main() {
@@ -185,18 +176,10 @@ void main() {
         await walkTabs(tester);
         await tapTab(tester, locale.buildSync().settings.routing.title);
 
-        final routing = locale.buildSync().settings.routing;
-        final names = {
-          routing.addRule,
-          routing.mode.proxy,
-          routing.mode.direct,
-        };
         final cut = [
           for (final element in find.byType(Text).evaluate())
             if (element.renderObject case final RenderParagraph paragraph
-                when paragraph.didExceedMaxLines &&
-                    (_inTabStrip(element) ||
-                        names.contains(paragraph.text.toPlainText())))
+                when paragraph.didExceedMaxLines)
               paragraph.text.toPlainText(),
         ];
         expect(cut, isEmpty, reason: 'a label is never cut');

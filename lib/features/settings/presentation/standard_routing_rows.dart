@@ -84,10 +84,14 @@ class StandardRow extends StatelessWidget {
               grouped ? 0 : metrics.roundControl,
             ),
           ),
-      child: SizedBox(
-        height: tall ? metrics.listRowTall : metrics.listRow,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: tall ? metrics.listRowTall : metrics.listRow,
+        ),
         child: Padding(
           padding: EdgeInsetsDirectional.only(
+            top: metrics.spacing2xs,
+            bottom: metrics.spacing2xs,
             start: metrics.spacingSm,
             end:
                 grouped || endsAtBlockInset
@@ -120,7 +124,8 @@ class StandardRow extends StatelessWidget {
 }
 
 /// The value in `code-s` (or the label role for a [name]) and its tag in
-/// `body-s` muted, on one line.
+/// `body-s` muted, on one line while both fit whole and the tag under the value
+/// when they do not.
 class StandardValueLine extends StatelessWidget {
   const StandardValueLine({
     required this.value,
@@ -139,35 +144,67 @@ class StandardValueLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final valueStyle = (name
+            ? tokens.typography.rowTitle
+            : tokens.typography.codeS)
+        .copyWith(color: colors.fg);
+    final tagStyle = tokens.typography.bodyS.copyWith(color: colors.mutedFg);
+    final gap = tokens.metrics.spacingXs;
+
+    final valueText = Text(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: valueStyle,
+    );
+    final tagText =
+        tag == null
+            ? null
+            : Text(tag!, maxLines: 1, softWrap: false, style: tagStyle);
 
     return Opacity(
       opacity: dimmed ? 0.4 : 1,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        spacing: tokens.metrics.spacingXs,
-        children: [
-          Flexible(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: (name
-                      ? tokens.typography.rowTitle
-                      : tokens.typography.codeS)
-                  .copyWith(color: colors.fg),
-            ),
-          ),
-          if (tag != null)
-            Text(
-              tag!,
-              maxLines: 1,
-              softWrap: false,
-              style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wrapped =
+              tag != null &&
+              _width(context, value, valueStyle) +
+                      gap +
+                      _width(context, tag!, tagStyle) >
+                  constraints.maxWidth;
+          if (wrapped) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [valueText, tagText!],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            spacing: gap,
+            children: [
+              Flexible(child: valueText),
+              if (tagText != null) tagText,
+            ],
+          );
+        },
       ),
     );
+  }
+
+  double _width(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 }
 

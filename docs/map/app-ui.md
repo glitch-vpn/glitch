@@ -226,7 +226,7 @@ components and the containers, and this file does not repeat them.
 ### Settings in two depths
 
 - The page is K13: on the desktop a `GlitchTabStrip` over one column — General, Connection (advanced only),
-  Routing, About; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
+  Routing, About, which shows its icons alone (the label a tooltip and semantic label) when the labels do not fit whole, as with a drawer open on the simple desktop; DNS is part of Routing, not a tab — and on the phone a home of F19 blocks with Routing as a
   screen of its own, drawn in place under the bottom navigation with its own ← header (`PhoneSettings`). Mode is a row
   with the active mode as its value, as Language is; a tap opens `showModePanel` (NM34, NS9, NP24): the F6 sheet on the phone
   and the F12 drawer on the desktop, two `StandardChoiceRow`s each with a description (one text for both platforms, from
@@ -281,7 +281,7 @@ components and the containers, and this file does not repeat them.
   `StandardRoutingEditor` writes only the rules an entry names, so Standard never rewrites what it cannot
   show. The Add rule wizard (`add_rule_wizard.dart`, `AddRuleFlow`) writes through the same editor and moves
   a rule another list holds rather than doubling it. Provider groups are blocks of their own, read-only,
-  with a switch; Priority is `reorderGroups` with the default group first or last. The DNS server choice is
+  with a switch; the toolbar's mode segments wrap under Add rule when both do not fit whole; Priority is `reorderGroups` with the default group first or last. The DNS server choice is
   the section's last list (`standard_dns_section.dart`), `setStandardDns` and the default group's resolvers
   for Custom. Country presets list the device's region first, then RU CN IR TR BY KZ UZ TM AE SA PK EG VN
   MM, named neutrally.

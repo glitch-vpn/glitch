@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_colors.dart';
@@ -148,23 +150,64 @@ class GlitchSegmented<T> extends StatelessWidget {
                     color: tokens.colors.surface2,
                   )
                   : surfaceRing(tokens.colors.surface3, radius, scale),
-          child: Row(
-            mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
-            children: [
-              for (final option in options)
-                // A row that does not fit its column gives its labels an
-                // ellipsis rather than overflowing; tabs are never squeezed,
-                // since the strip drops to icons before they would be.
-                if (fill)
-                  Expanded(child: segment(option))
-                else if (tabs)
-                  segment(option)
-                else
-                  Flexible(child: segment(option)),
-            ],
+          // A row that does not fit its column gives its labels an ellipsis
+          // rather than overflowing; one that fits keeps every label whole.
+          // Tabs are never squeezed, since the strip drops to icons before
+          // they would be.
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final fits =
+                  tabs ||
+                  options.fold(
+                        0.0,
+                        (total, option) =>
+                            total + _naturalWidth(context, option, labelStyle),
+                      ) <=
+                      constraints.maxWidth;
+              return Row(
+                mainAxisSize: fill ? MainAxisSize.max : MainAxisSize.min,
+                children: [
+                  for (final option in options)
+                    if (fill)
+                      Expanded(child: segment(option))
+                    else if (fits)
+                      segment(option)
+                    else
+                      Flexible(child: segment(option)),
+                ],
+              );
+            },
           ),
         ),
       ),
+    );
+  }
+}
+
+extension<T> on GlitchSegmented<T> {
+  /// A segment's width at rest: its content and padding, or [itemWidth] when
+  /// that is more.
+  double _naturalWidth(
+    BuildContext context,
+    GlitchSegment<T> option,
+    TextStyle labelStyle,
+  ) {
+    final tokens = context.tokens;
+    final label = TextPainter(
+      text: TextSpan(
+        text: option.label,
+        style: DefaultTextStyle.of(context).style.merge(labelStyle),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final content = label.width;
+    label.dispose();
+    final icon = option.icon == null ? 0 : 16 + tokens.metrics.spacingXs;
+    return math.max(
+      itemWidth * tokens.metrics.scale,
+      2 * tokens.metrics.spacingSm + icon + content,
     );
   }
 }
