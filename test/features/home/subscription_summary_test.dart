@@ -164,5 +164,35 @@ void main() {
 
       expect(find.byType(GlitchButton), findsOneWidget);
     });
+
+    testWidgets('draws its actions as ghost icon buttons, as K11 does', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        root: SingleChildScrollView(
+          child: SubscriptionSummary(
+            subscription: subscriptionWithProvider(),
+            now: _now,
+            serverCount: 30,
+            measuring: false,
+            onMeasurePings: () {},
+            onOpenAccount: () {},
+            onOpenSupport: () {},
+          ),
+        ),
+        overrides: const [],
+      );
+
+      final buttons = tester.widgetList<GlitchButton>(
+        find.byType(GlitchButton),
+      );
+      expect(buttons, hasLength(3));
+      expect(
+        buttons.map((button) => button.type),
+        everyElement(GlitchButtonType.iconButton),
+      );
+      expect(buttons.any((button) => button.tonal), isFalse);
+    });
   });
 }

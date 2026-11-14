@@ -18,7 +18,7 @@ import '../../../i18n/translations.g.dart';
 import '../../../data/server_choice.dart';
 
 /// K11's summary at the top of a provider's servers: the usage bar and its
-/// value, the status and the dates under it, four F1 buttons, and when the
+/// value, the status and the dates under it, three F1 ghost icon buttons, and when the
 /// subscription was last updated. A subscription that did not answer well
 /// draws its one danger line in place of the figures.
 ///
@@ -74,32 +74,27 @@ class SubscriptionSummary extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Row(
-              spacing: tokens.metrics.spacingSm,
+              spacing: tokens.metrics.spacingMd,
               children: [
                 if (onOpenAccount != null)
-                  GlitchButton.secondaryIcon(
+                  GlitchButton.icon(
                     icon: tokens.icons.account,
                     semanticLabel: translations.serverSelection.account,
                     onPressed: onOpenAccount,
                   ),
                 if (onOpenSupport != null)
-                  GlitchButton.secondaryIcon(
+                  GlitchButton.icon(
                     icon: tokens.icons.support,
                     semanticLabel: translations.serverSelection.support,
                     onPressed: onOpenSupport,
                   ),
               ],
             ),
-            Row(
-              spacing: tokens.metrics.spacingSm,
-              children: [
-                GlitchButton.secondaryIcon(
-                  icon: tokens.icons.measurePing,
-                  semanticLabel: translations.serverSelection.summary.checkPing,
-                  loading: measuring,
-                  onPressed: onMeasurePings,
-                ),
-              ],
+            GlitchButton.icon(
+              icon: tokens.icons.measurePing,
+              semanticLabel: translations.serverSelection.summary.checkPing,
+              loading: measuring,
+              onPressed: onMeasurePings,
             ),
           ],
         ),
