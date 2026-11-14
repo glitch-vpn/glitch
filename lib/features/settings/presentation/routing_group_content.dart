@@ -17,13 +17,14 @@ import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/inline_name_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
+import '../../../data/sources/dns_editor_text.dart';
+import '../application/geo_settings_controller.dart';
 import '../application/profile_files.dart';
 import '../application/routing_notifier.dart';
 import '../application/server_group_choices.dart';
 import 'applies_to.dart';
 import 'geo_settings_section.dart';
-import 'group_dns_section.dart';
-import 'routing_changes.dart';
+import 'group_setting_panels.dart';
 import 'routing_rules_section.dart';
 import 'split_tunneling_panel.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -44,21 +45,13 @@ class RoutingGroupContent extends ConsumerStatefulWidget {
 
 class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
   bool _renaming = false;
-  bool _geoOpen = false;
-  bool _dnsOpen = false;
-  bool _appliesOpen = false;
 
   RoutingGroupView get _group => widget.group;
 
   @override
   void didUpdateWidget(RoutingGroupContent old) {
     super.didUpdateWidget(old);
-    if (old.group.id != widget.group.id) {
-      _renaming = false;
-      _geoOpen = false;
-      _dnsOpen = false;
-      _appliesOpen = false;
-    }
+    if (old.group.id != widget.group.id) _renaming = false;
   }
 
   Future<void> _rename(String name) async {
@@ -71,27 +64,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
           .read(routingControllerProvider.notifier)
           .renameGroup(_group.id, name, defaultGroupTitle: defaultTitle),
     );
-  }
-
-  Future<void> _applyToAllServers() async {
-    final result = await ref
-        .read(routingControllerProvider.notifier)
-        .setGroupAppliesToAllServers(_group.id);
-    if (mounted) reportRoutingWrite(context, ref, result);
-  }
-
-  Future<void> _applyToServerGroups(Set<int> providerIds) async {
-    final result = await ref
-        .read(routingControllerProvider.notifier)
-        .setGroupAppliesToServerGroups(_group.id, providerIds);
-    if (mounted) reportRoutingWrite(context, ref, result);
-  }
-
-  Future<void> _toggleServerGroup(int providerId) async {
-    final result = await ref
-        .read(routingControllerProvider.notifier)
-        .toggleGroupServerGroup(_group.id, providerId);
-    if (mounted) reportRoutingWrite(context, ref, result);
   }
 
   /// Writes the group out as the routing profile a provider serves.
@@ -190,13 +162,6 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       serverGroupIds: group.serverGroupIds,
       choices: choices,
     );
-    final appliesChoice = AppliesToChoice(
-      group: group,
-      onAllServers: _applyToAllServers,
-      onServerGroups: _applyToServerGroups,
-      onToggleServerGroup: _toggleServerGroup,
-    );
-
     final notes = <Widget>[
       if (group.appliesNowhere)
         Text(
@@ -215,114 +180,55 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
         ),
     ];
 
-    final geo = GeoSettingsSection(
-      groupId: group.id,
-      geoipUrl: group.group.geoipUrl,
-      geositeUrl: group.group.geositeUrl,
-      editable: group.isDefault,
-    );
-
-    final rows =
-        desktop
-            ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (group.isProvider)
-                  _DisclosureRow(
-                    icon: tokens.icons.vpnLock,
-                    label: labels.appliesTo,
-                    control: LockedField(value: scopeValue),
-                  )
-                else
-                  _DisclosureRow(
-                    icon: tokens.icons.vpnLock,
-                    label: labels.appliesTo,
-                    value: _appliesOpen ? null : scopeValue,
-                    trail:
-                        _appliesOpen
-                            ? tokens.icons.chevronUp
-                            : tokens.icons.chevronDown,
-                    onTap: () => setState(() => _appliesOpen = !_appliesOpen),
-                  ),
-                if (_appliesOpen && !group.isProvider)
-                  _Indented(child: appliesChoice),
-                _DisclosureRow(
-                  icon: tokens.icons.routing,
-                  label: labels.splitTunneling,
-                  trail: tokens.icons.expand,
-                  onTap: () => showSplitTunneling(context, ref, group),
-                ),
-                _DisclosureRow(
-                  icon: tokens.icons.globe,
-                  label: labels.geo.title,
-                  trail:
-                      _geoOpen
-                          ? tokens.icons.chevronUp
-                          : tokens.icons.chevronDown,
-                  onTap: () => setState(() => _geoOpen = !_geoOpen),
-                ),
-                if (_geoOpen) _Indented(child: geo),
-                _DisclosureRow(
-                  icon: tokens.icons.dns,
-                  label: labels.dns.title,
-                  trail:
-                      _dnsOpen
-                          ? tokens.icons.chevronUp
-                          : tokens.icons.chevronDown,
-                  onTap: () => setState(() => _dnsOpen = !_dnsOpen),
-                ),
-                if (_dnsOpen) _Indented(child: GroupDnsSection(group: group)),
-              ],
+    final dnsServers = dnsResolvers(group.group.dnsServers).join(', ');
+    final geoSummary =
+        ref
+            .watch(
+              geoSettingsControllerProvider(
+                groupId: group.id,
+                geoipUrl: group.group.geoipUrl,
+                geositeUrl: group.group.geositeUrl,
+              ),
             )
-            : GlitchSettingsGroup(
-              children: [
-                if (group.isProvider)
-                  GlitchSettingsRow(
-                    icon: tokens.icons.vpnLock,
-                    label: labels.appliesTo,
-                    control: LockedField(value: scopeValue),
-                  )
-                else
-                  GlitchSettingsRow(
-                    icon: tokens.icons.vpnLock,
-                    label: labels.appliesTo,
-                    value: _appliesOpen ? null : scopeValue,
-                    trail:
-                        _appliesOpen
-                            ? GlitchRowTrail.expanded
-                            : GlitchRowTrail.collapsed,
-                    onTap: () => setState(() => _appliesOpen = !_appliesOpen),
-                    childBleeds: true,
-                    child: _appliesOpen ? appliesChoice : null,
-                  ),
-                GlitchSettingsRow(
-                  icon: tokens.icons.routing,
-                  label: labels.splitTunneling,
-                  trail: GlitchRowTrail.link,
-                  onTap: () => showSplitTunneling(context, ref, group),
-                ),
-                GlitchSettingsRow(
-                  icon: tokens.icons.globe,
-                  label: labels.geo.title,
-                  trail:
-                      _geoOpen
-                          ? GlitchRowTrail.expanded
-                          : GlitchRowTrail.collapsed,
-                  onTap: () => setState(() => _geoOpen = !_geoOpen),
-                  child: _geoOpen ? geo : null,
-                ),
-                GlitchSettingsRow(
-                  icon: tokens.icons.dns,
-                  label: labels.dns.title,
-                  trail:
-                      _dnsOpen
-                          ? GlitchRowTrail.expanded
-                          : GlitchRowTrail.collapsed,
-                  onTap: () => setState(() => _dnsOpen = !_dnsOpen),
-                  child: _dnsOpen ? GroupDnsSection(group: group) : null,
-                ),
-              ],
+            .whenData((state) => geoFilesSummary(t, state))
+            .value;
+
+    final appliesTo =
+        group.isProvider
+            ? _SettingRow(
+              icon: tokens.icons.vpnLock,
+              label: labels.appliesTo,
+              control: LockedField(value: scopeValue),
+            )
+            : _SettingRow(
+              icon: tokens.icons.vpnLock,
+              label: labels.appliesTo,
+              value: scopeValue,
+              onTap: () => showAppliesToPanel(context, ref, groupId: group.id),
             );
+
+    final rows = _SettingRows(
+      children: [
+        appliesTo,
+        _SettingRow(
+          icon: tokens.icons.routing,
+          label: labels.splitTunneling,
+          onTap: () => showSplitTunneling(context, ref, group),
+        ),
+        _SettingRow(
+          icon: tokens.icons.globe,
+          label: labels.geo.title,
+          value: geoSummary,
+          onTap: () => showGeoFilesPanel(context, ref, groupId: group.id),
+        ),
+        _SettingRow(
+          icon: tokens.icons.dns,
+          label: labels.dns.title,
+          value: dnsServers.isEmpty ? null : dnsServers,
+          onTap: () => showDnsPanel(context, ref, groupId: group.id),
+        ),
+      ],
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -346,7 +252,68 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
   }
 }
 
-/// A desktop row that opens elsewhere or expands in place: 40, no fill at rest,
+/// The group's settings as one list: a block of rows on the phone, rows with no
+/// gap between them on the desktop.
+class _SettingRows extends StatelessWidget {
+  const _SettingRows({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!context.shellMode.isDesktop) {
+      return GlitchSettingsGroup(children: children);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    );
+  }
+}
+
+/// A row of the group's settings that opens its panel: the label, what it
+/// holds as [value], and the glyph that says it opens. A row with a [control]
+/// neither opens nor shows a value.
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.icon,
+    required this.label,
+    this.value,
+    this.control,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? value;
+  final Widget? control;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    if (!context.shellMode.isDesktop) {
+      return GlitchSettingsRow(
+        icon: icon,
+        label: label,
+        value: value,
+        control: control,
+        trail: control == null ? GlitchRowTrail.link : null,
+        onTap: onTap,
+      );
+    }
+    return _DisclosureRow(
+      icon: icon,
+      label: label,
+      value: value,
+      control: control,
+      trail: control == null ? tokens.icons.expand : null,
+      onTap: onTap,
+    );
+  }
+}
+
+/// A desktop row that opens a panel: 40, no fill at rest,
 /// hover `surface2`, the glyph 12 at the end.
 class _DisclosureRow extends StatelessWidget {
   const _DisclosureRow({
@@ -422,28 +389,6 @@ class _DisclosureRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// What opens under a desktop row, indented to its label.
-class _Indented extends StatelessWidget {
-  const _Indented({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        44 * tokens.metrics.scale,
-        tokens.metrics.spacingXs,
-        0,
-        tokens.metrics.spacingSm,
-      ),
-      child: child,
     );
   }
 }

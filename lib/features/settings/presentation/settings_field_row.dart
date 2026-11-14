@@ -4,16 +4,12 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_field.dart';
 
-/// A field row of K19 and K15: the label in a 240 column and the control beside
-/// it on the desktop, the label over the control on the phone.
+/// A labelled setting of a panel, K19: the label over the control, across the
+/// panel's body on the sheet and on the drawer alike.
 class SettingsFieldRow extends StatelessWidget {
   const SettingsFieldRow({required this.label, required this.child, super.key});
-
-  static const labelColumn = 240.0;
 
   final String label;
   final Widget child;
@@ -21,27 +17,16 @@ class SettingsFieldRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final text = Text(
-      label,
-      style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
-    );
 
-    if (!context.shellMode.isDesktop) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: tokens.metrics.spacingXs,
-        children: [text, child],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingXs,
       children: [
-        SizedBox(
-          width: labelColumn * tokens.metrics.scale,
-          height: GlitchField.regularHeight * tokens.metrics.scale,
-          child: Align(alignment: Alignment.centerLeft, child: text),
+        Text(
+          label,
+          style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
         ),
-        Expanded(child: child),
+        child,
       ],
     );
   }

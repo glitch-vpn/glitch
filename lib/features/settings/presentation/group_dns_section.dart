@@ -40,7 +40,7 @@ _Strategy _strategyOf(String? stored) => switch (stored) {
   _ => _Strategy.asIs,
 };
 
-/// K19: a routing group's DNS, as the rows that open under its DNS row — the
+/// K19: a routing group's DNS, as the settings of the panel its DNS row opens — the
 /// servers through the VPN and bypassing it, the domain strategy, and, in the
 /// default group only, the user's own records. A provider's DNS is edited like
 /// its rules; a subscription update returns what the provider set.
@@ -57,7 +57,7 @@ class GroupDnsSection extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacingSm,
+      spacing: tokens.metrics.spacingLg,
       children: [
         _ResolverField(
           key: ValueKey('servers:${group.id}:${stored.dnsServers}'),

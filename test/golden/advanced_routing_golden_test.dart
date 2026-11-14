@@ -69,14 +69,24 @@ void main() {
       testWidgets('routing advanced group ${shell.key} ${variant.key}', (
         tester,
       ) async {
-        await pump(tester, shell.value, variant.value);
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          state: sampleRoutingState(withDns: true),
+        );
         await expectPage(tester, 'routing_advanced_group_$suffix');
       });
 
       testWidgets('routing advanced provider ${shell.key} ${variant.key}', (
         tester,
       ) async {
-        await pump(tester, shell.value, variant.value);
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          state: sampleRoutingState(withDns: true),
+        );
         await tapText(tester, 'Glitch VPN');
         await expectPage(tester, 'routing_advanced_provider_$suffix');
       });
@@ -111,41 +121,40 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          size: shell.value == ShellMode.mobile ? const Size(390, 1700) : null,
+          state: sampleRoutingState(withDns: true),
         );
         await tapText(tester, labels.dns.title);
-        await expectPage(tester, 'routing_advanced_dns_$suffix');
+        await expectScreen(tester, 'routing_advanced_dns_$suffix');
       });
 
-      testWidgets('routing advanced geo ${shell.key} ${variant.key}', (
+      testWidgets('routing advanced dns provider ${shell.key} ${variant.key}', (
         tester,
       ) async {
         await pump(
           tester,
           shell.value,
           variant.value,
-          size: shell.value == ShellMode.mobile ? const Size(390, 1700) : null,
+          state: sampleRoutingState(withDns: true),
         );
+        await tapText(tester, 'Glitch VPN');
+        await tapText(tester, labels.dns.title);
+        await expectScreen(tester, 'routing_advanced_dnsprovider_$suffix');
+      });
+
+      testWidgets('routing advanced geo ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
         await tapText(tester, labels.geo.title);
-        await expectPage(tester, 'routing_advanced_geo_$suffix');
+        await expectScreen(tester, 'routing_advanced_geo_$suffix');
       });
 
       testWidgets('routing advanced geo read-only ${shell.key} '
           '${variant.key}', (tester) async {
-        await pump(
-          tester,
-          shell.value,
-          variant.value,
-          // Include the complete rule input below the expanded geo files.
-          size: switch (shell.value) {
-            ShellMode.mobile => const Size(390, 1700),
-            ShellMode.desktopSimple => Size(shell.value.frame.width, 900),
-            ShellMode.desktopAdvanced => null,
-          },
-        );
+        await pump(tester, shell.value, variant.value);
         await tapText(tester, 'Work');
         await tapText(tester, labels.geo.title);
-        await expectPage(tester, 'routing_advanced_georeadonly_$suffix');
+        await expectScreen(tester, 'routing_advanced_georeadonly_$suffix');
       });
 
       testWidgets('routing advanced what applies ${shell.key} ${variant.key}', (
@@ -204,7 +213,7 @@ void main() {
         await pump(tester, shell.value, variant.value);
         await tapText(tester, 'Work');
         await tapText(tester, labels.appliesTo);
-        await expectPage(tester, 'routing_advanced_appliesto_$suffix');
+        await expectScreen(tester, 'routing_advanced_appliesto_$suffix');
       });
 
       testWidgets('routing advanced applies to no servers ${shell.key} '

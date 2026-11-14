@@ -19,11 +19,22 @@ import '../../../data/geo/geo_refresh_failure.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/geo_settings_controller.dart';
 
-/// K17: the two geo files of a routing group, geoip over geosite 24 apart. A
+/// What the Geo files row holds: «Not downloaded yet» while either file is
+/// missing, else «Updated» with the older of the two dates.
+String geoFilesSummary(Translations t, GeoSettingsState state) {
+  final labels = t.settings.routing.geo;
+  final geoip = state.geoip.fetchedAt;
+  final geosite = state.geosite.fetchedAt;
+  if (geoip == null || geosite == null) return labels.never;
+  final older = geoip.isBefore(geosite) ? geoip : geosite;
+  return labels.updated(date: formatTimestamp(older.toLocal()));
+}
+
+/// K17: the two geo files of a routing group, in the panel its row opens, geoip
+/// over geosite 24 apart. A
 /// geodat is its name with the refresh at the right, the address in a field
 /// that wraps over as many lines as it needs, and a status line that keeps its
-/// place while a download runs. No card holds them: the group's column already
-/// is the container.
+/// place while a download runs.
 ///
 /// A group that names no address is fetched from the built-in one, which the
 /// field shows as its placeholder; typing replaces it and clearing the field

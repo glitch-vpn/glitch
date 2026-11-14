@@ -71,6 +71,9 @@ class RecordingRuleRepository extends RuleRepository {
   final created = <(String, int)>[];
   final copied = <(int, String)>[];
   final scopedToAll = <int>[];
+  final dnsServersWritten = <(int, String?)>[];
+  final dnsDirectServersWritten = <(int, String?)>[];
+  final domainStrategiesWritten = <(int, String?)>[];
 
   /// Each set is kept as its ids in order, comma separated, since a collection
   /// compares by identity.
@@ -126,6 +129,33 @@ class RecordingRuleRepository extends RuleRepository {
   }) async {
     copied.add((sourceGroupId, name));
     return const Ok(9);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setGroupDnsServers(
+    int groupId,
+    String? json,
+  ) async {
+    dnsServersWritten.add((groupId, json));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setGroupDnsDirectServers(
+    int groupId,
+    String? json,
+  ) async {
+    dnsDirectServersWritten.add((groupId, json));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setGroupDomainStrategy(
+    int groupId,
+    String? strategy,
+  ) async {
+    domainStrategiesWritten.add((groupId, strategy));
+    return const Ok(null);
   }
 
   @override
@@ -222,6 +252,7 @@ RoutingGroupView routingGroup({
   bool isDefault = false,
   int droppedEntries = 0,
   Set<int>? serverGroupIds,
+  String? dnsServers,
 }) {
   // A provider's group given no [providerName] is labelled by its provider; one
   // given it is labelled by its profile's name.
@@ -232,6 +263,7 @@ RoutingGroupView routingGroup({
     serverGroupIds: serverGroupIds,
     group: RuleGroup(
       droppedEntryCount: droppedEntries,
+      dnsServers: dnsServers,
       scopedToServerGroups: serverGroupIds != null,
       position: position,
       id: id,
@@ -262,12 +294,17 @@ List<ServerGroupChoice> sampleServerGroupChoices({
 /// servers and Glitch VPN's, a provider's on its own servers with entries left
 /// out, and a switched-off provider's.
 
-RoutingState sampleRoutingState() => RoutingState(
+/// [withDns] gives the default group and Glitch VPN's the resolvers their DNS
+/// rows show; What applies reads them too, so a frame that does not draw them
+/// leaves them out.
+RoutingState sampleRoutingState({bool withDns = false}) => RoutingState(
   groups: [
     routingGroup(
       id: 1,
       position: 0,
       isDefault: true,
+      dnsServers:
+          withDns ? '["https://cloudflare-dns.com/dns-query","1.1.1.1"]' : null,
       rules: [
         ruleView(1, RuleKind.domain, '.ru', RuleOutcome.direct),
         ruleView(2, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
@@ -309,6 +346,7 @@ RoutingState sampleRoutingState() => RoutingState(
       providerId: 42,
       label: 'Glitch VPN',
       droppedEntries: 3,
+      dnsServers: withDns ? '["10.8.0.1"]' : null,
       rules: [
         ruleView(
           7,
