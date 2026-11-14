@@ -46,6 +46,8 @@ const ADDRESS_STATES = {
   failed: 'Could not be checked',
 };
 
+const LONG_SERVER_NAME = 'Amsterdam 1 · Amsterdam · AMS-04 · VLESS Reality XHTTP · 10 Gbit/s · unlimited traffic · no logs · streaming and torrents allowed · backup route through Frankfurt';
+
 const CONNECTION_SAMPLE = {
   provider: 'Glitch VPN',
   server: 'Amsterdam 1',
@@ -72,24 +74,27 @@ function StatusWord({ state, style }) {
 }
 
 // A slot of the strip: its parts 8 apart (an icon 12 and its value 4 apart), on the strip's centre line.
-function StripSlot({ gap = 8, shrink = false, children }) {
-  return <div style={{ display: 'flex', alignItems: 'center', gap, flexShrink: shrink ? 1 : 0, minWidth: 0 }}>{children}</div>;
+// `grow` takes all the strip's free width, the one slot that does; the others keep their own.
+function StripSlot({ gap = 8, grow = false, children }) {
+  return <div style={{ display: 'flex', alignItems: 'center', gap, flex: grow ? '1 1 0' : '0 0 auto', minWidth: 0 }}>{children}</div>;
 }
 
 // advanced, under the window header across the body: 40 (the desktop's 32 grid), padding 0 24, slots 24
 // apart, a 1 px border line under it. Values are drawn only while connected; otherwise «-» in muted-fg. `selected` false writes
 // connectionInfo.notSelected in the server slot. `ipv4State` / `ipv6State` put a family's phrase in place of
 // its address.
+// The server's name is the strip's one growing slot: it ends in an ellipsis where it does not fit, shows whole in a
+// tooltip on hover (`title`) and is copied whole.
 function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State }) {
   const c = connection;
   const live = state === 'connected';
   return (
     <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
-      <StripSlot shrink>
+      <StripSlot grow>
         {selected ? (
           <>
             <Flag code={c.flag} />
-            <span style={{ ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE }}>{c.server}</span>
+            <span title={c.server} style={{ ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE }}>{c.server}</span>
             <span style={{ ...T.bodyS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{c.country}</span>
           </>
         ) : (
@@ -100,11 +105,11 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
         <Icon name="avg_time" size={12} color="var(--muted-fg)" />
         {live ? <span style={INFO_CODE}>{c.duration}</span> : NO_VALUE}
       </StripSlot>
-      <StripSlot shrink>
+      <StripSlot>
         <span style={INFO_LABEL}>IPv4</span>
         {live ? <AddressValue value={c.ipv4} state={ipv4State} /> : NO_VALUE}
       </StripSlot>
-      <StripSlot shrink>
+      <StripSlot>
         <span style={INFO_LABEL}>IPv6</span>
         {live ? <AddressValue value={c.ipv6} state={ipv6State} /> : NO_VALUE}
       </StripSlot>
@@ -121,7 +126,6 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
         <Icon name="arrow_upward" size={12} color="var(--muted-fg)" />
         {live ? <span style={INFO_CODE}>{c.uploaded}</span> : NO_VALUE}
       </StripSlot>
-      <span style={{ flex: 1 }} />
       <StatusWord state={state} />
     </div>
   );
@@ -850,6 +854,9 @@ XP.specs.K22 = () => (
       <Specimen caption="полоса advanced — подключено, 40 · тело 1124">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip /></Stage>
       </Specimen>
+      <Specimen caption="подключено — длинное имя сервера занимает всю свободную ширину, дальше многоточие">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip connection={{ ...CONNECTION_SAMPLE, server: LONG_SERVER_NAME }} /></Stage>
+      </Specimen>
       <Specimen caption="подключено — IPv6 ядро не сообщило: фраза connectionInfo.address.unsupported">
         <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip ipv6State="unsupported" /></Stage>
       </Specimen>
@@ -884,7 +891,7 @@ XP.specs.K22 = () => (
           items: [
             'Под шапкой окна во всю ширину тела 1124 (1180 − rail 56): высота 40 — сетка 32 десктопа, padding 0 24, слоты через 24 на одной оси, линия border 1px снизу. Вертикальных линий и знаков-разделителей между слотами нет.',
             'Слоты: флаг 16×12, имя сервера body-s fg и страна body-s muted-fg через 8; avg_time 12 и время сессии code-s; «IPv4» и «IPv6» — каждый свой слот, подпись label-s muted-fg через 8 перед значением code-s; протокол K8 «vless xhttp»; arrow_downward 12 и скачано; arrow_upward 12 и отдано (иконка и значение через 4). У правого края — статус label-s в цвете состояния.',
-            'Значения сессии — только при подключении, иначе «-» в muted-fg, как в K5. Без выбранного сервера в слоте сервера «Server not selected» body-s muted-fg, а слота протокола нет. Длинное имя сервера и адрес уступают место первыми — одна строка с многоточием.',
+            'Значения сессии — только при подключении, иначе «-» в muted-fg, как в K5. Без выбранного сервера в слоте сервера «Server not selected» body-s muted-fg, а слота протокола нет. Имя сервера — единственный растущий слот: оно занимает всю свободную ширину полосы, остальные слоты держат свою; длинное имя заканчивается многоточием, целиком видно в подсказке при наведении и копируется целиком.',
           ],
         },
         {
