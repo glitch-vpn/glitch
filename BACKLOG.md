@@ -70,6 +70,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0450](backlog/B-0450-design-pages-fold-remnants.md) `design` The pages still document rows that fold in place where none does
 - [B-0446](backlog/B-0446-held-process-rule-no-icon.md) `app-ui` `platform` A process rule for a program not in the installed list has no icon on Windows
 - [B-0433](backlog/B-0433-several-rules-removed-toast-singular.md) `copy` `app-ui` Deleting several selected rules says «Rule removed»
 - [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
