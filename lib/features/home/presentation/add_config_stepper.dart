@@ -13,7 +13,9 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_camera_view.dart';
 import '../../../core/ui/glitch_container_route.dart';
+import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_panel_body_budget.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/net/response_policy.dart';
@@ -73,6 +75,10 @@ class AddConfigStepperBody extends StatelessWidget {
   /// The sheet puts `spacing-sm` between its body and its footer.
   static const sheetActionsGap = 12.0;
 
+  /// Below this many lines the field stops giving way to a short container and
+  /// the container's body scrolls instead (F2, *Config editor*).
+  static const minimumFieldLines = 3;
+
   final AddConfigFlow flow;
   final bool fillSheet;
 
@@ -107,26 +113,39 @@ class AddConfigStepperBody extends StatelessWidget {
             _ScannerView(flow: flow, scan: scan),
             // The footer sits `spacing-sm` below; the design leaves `spacing-md`.
             SizedBox(height: metrics.spacing2xs),
-          ] else ...[
-            _PasteField(flow: flow),
-            SizedBox(height: metrics.spacingMd),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: GlitchButton.secondary(
-                label: context.t.accessibility.paste,
-                icon: tokens.icons.paste,
-                onPressed: flow.fieldLocked ? null : flow.paste,
+          ] else
+            // The field takes what the container leaves; Paste and the formats
+            // keep their place under it (K7).
+            BudgetedColumn(
+              budget: GlitchPanelBodyBudget.maybeOf(context),
+              minimumHeight:
+                  (2 * GlitchField.textVerticalPadding +
+                      minimumFieldLines * GlitchField.codeLineHeight) *
+                  metrics.scale,
+              stretching: _PasteField(flow: flow),
+              fixed: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: metrics.spacingMd),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: GlitchButton.secondary(
+                      label: context.t.accessibility.paste,
+                      icon: tokens.icons.paste,
+                      onPressed: flow.fieldLocked ? null : flow.paste,
+                    ),
+                  ),
+                  SizedBox(height: metrics.spacingMd),
+                  if (flow.fieldLocked)
+                    const _FetchingKind()
+                  else
+                    SupportedFormats(
+                      open: flow.formatsOpen,
+                      onToggle: flow.toggleFormats,
+                    ),
+                ],
               ),
             ),
-            SizedBox(height: metrics.spacingMd),
-            if (flow.fieldLocked)
-              const _FetchingKind()
-            else
-              SupportedFormats(
-                open: flow.formatsOpen,
-                onToggle: flow.toggleFormats,
-              ),
-          ],
         ],
       ),
     );
@@ -218,8 +237,7 @@ class _PasteField extends StatelessWidget {
       _ => (GlitchFieldTone.none, null),
     };
 
-    return GlitchField(
-      type: GlitchFieldType.config,
+    return GlitchField.configEditor(
       controller: flow.input,
       placeholder: translations.fieldPlaceholder,
       tone: tone,

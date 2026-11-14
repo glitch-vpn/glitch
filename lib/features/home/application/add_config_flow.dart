@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../core/result.dart';
+import '../../../core/ui/config_editor/config_editing_controller.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../data/repositories/repository_failure.dart';
@@ -159,7 +160,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Null where there is no camera to scan with: the desktop.
   final QrScanner? _scanner;
 
-  final TextEditingController input = TextEditingController();
+  final ConfigEditingController input = ConfigEditingController();
 
   ImportedLink? _link;
   AddConfigFieldError? _fieldError;

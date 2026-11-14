@@ -33,7 +33,39 @@ import '../support/subscription_details_fixture.dart';
 const _subscriptionLink = 'https://spellbox.io/sub/8f3ac91e2b7dasdpja';
 const _localLink = 'https://192.168.1.1/sub/8f3ac91e2b7dasdpja';
 const _httpLink = 'http://spellbox.io/sub/8f3ac91e2b7dasdpja';
-const _config = 'vless://uuid@a.example.com:443#A';
+
+/// The AmneziaWG config of the design's step 2.1, every key made up.
+final _pastedConfig = [
+  '[Interface]',
+  'PrivateKey = FAKEKEY0FAKEKEY0FAKEKEY0FAKEKEY0FAKEKEY0AAA=',
+  'Address = 10.8.0.2/32',
+  'Jc = 4',
+  'Jmin = 40',
+  'Jmax = 70',
+  'S1 = 52',
+  'S2 = 16',
+  'H1 = 1033759284',
+  'H2 = 2047281937',
+  'H3 = 3141592653',
+  'H4 = 4123456789',
+  '[Peer]',
+  'PublicKey = FAKEPUB0FAKEPUB0FAKEPUB0FAKEPUB0FAKEPUB0AAA=',
+  'Endpoint = 203.0.113.7:51820',
+  'AllowedIPs = 0.0.0.0/0, ::/0',
+].join('\n');
+
+/// A config of forty lines: more than a phone's sheet holds.
+final _longConfig = [
+  '[Interface]',
+  'PrivateKey = FAKEKEY0FAKEKEY0FAKEKEY0FAKEKEY0FAKEKEY0AAA=',
+  'Address = 10.8.0.2/32',
+  for (var peer = 1; peer <= 8; peer++) ...[
+    '[Peer]',
+    'PublicKey = FAKEPUB0FAKEPUB0FAKEPUB0FAKEPUB0FAKEPUB0AA$peer=',
+    'Endpoint = 203.0.113.$peer:51820',
+    'AllowedIPs = 10.8.$peer.0/24',
+  ],
+].join('\n');
 
 final _summary = AddedSubscription(
   providerId: 1,
@@ -130,6 +162,8 @@ Future<void> _expect(WidgetTester tester, String name) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(milliseconds: 400));
+  // The body's fade follows its scroll metrics a frame later.
+  await tester.pump();
   await expectLater(
     find.byType(MaterialApp),
     matchesGoldenFile('goldens/add_stepper_$name.png'),
@@ -438,13 +472,57 @@ void main() {
     }
   }
 
-  testWidgets('AM2 a raw config', (tester) async {
+  // Step 2.1: an AmneziaWG config pasted. The editor numbers its lines and
+  // colours the INI; the field grows to hold it whole.
+  for (final variant in goldenVariants.entries) {
+    for (final shell in goldenShells.entries) {
+      final id = switch (shell.value) {
+        ShellMode.mobile => 'am2',
+        ShellMode.desktopSimple => 'as2',
+        ShellMode.desktopAdvanced => 'ap2',
+      };
+      testWidgets('${id.toUpperCase()} a pasted config, ${variant.key}', (
+        tester,
+      ) async {
+        await _pumpEmptyHome(tester, mode: shell.value, variant: variant.value);
+        await _drive(tester, _Frame.step22, link: _pastedConfig);
+        await _expect(tester, '${id}_${variant.key}');
+      });
+    }
+  }
+
+  // A config longer than the sheet holds: the field stops growing where the
+  // container is at its maximum and scrolls inside, and with the keyboard up
+  // the sheet is lower, so it stops sooner.
+  testWidgets('AM2 a long config fills the sheet', (tester) async {
     await _pumpEmptyHome(
       tester,
       mode: ShellMode.mobile,
       variant: ThemeVariant.dark,
     );
-    await _drive(tester, _Frame.step22, link: _config);
-    await _expect(tester, 'am2_dark');
+    await _drive(tester, _Frame.step22, link: _longConfig);
+    await _expect(tester, 'am2_long_dark');
+  });
+
+  testWidgets('AM2 a long config with the keyboard up', (tester) async {
+    await _pumpEmptyHome(
+      tester,
+      mode: ShellMode.mobile,
+      variant: ThemeVariant.dark,
+    );
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    addTearDown(tester.view.resetViewInsets);
+    await _drive(tester, _Frame.step22, link: _longConfig);
+    await _expect(tester, 'am2_long_keyboard_dark');
+  });
+
+  testWidgets('AS2 a long config fills the drawer', (tester) async {
+    await _pumpEmptyHome(
+      tester,
+      mode: ShellMode.desktopSimple,
+      variant: ThemeVariant.dark,
+    );
+    await _drive(tester, _Frame.step22, link: _longConfig);
+    await _expect(tester, 'as2_long_dark');
   });
 }
