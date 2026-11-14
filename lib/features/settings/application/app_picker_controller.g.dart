@@ -8,6 +8,68 @@ part of 'app_picker_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Whether the Android picker hides system packages without a launcher entry.
+/// On by default and dropped with the picker, so a new picker starts hidden.
+
+@ProviderFor(HideSystemApps)
+final hideSystemAppsProvider = HideSystemAppsProvider._();
+
+/// Whether the Android picker hides system packages without a launcher entry.
+/// On by default and dropped with the picker, so a new picker starts hidden.
+final class HideSystemAppsProvider
+    extends $NotifierProvider<HideSystemApps, bool> {
+  /// Whether the Android picker hides system packages without a launcher entry.
+  /// On by default and dropped with the picker, so a new picker starts hidden.
+  HideSystemAppsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hideSystemAppsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hideSystemAppsHash();
+
+  @$internal
+  @override
+  HideSystemApps create() => HideSystemApps();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$hideSystemAppsHash() => r'ba5e23d65f3e1aeb537b25b75c48ee4e56b25bf0';
+
+/// Whether the Android picker hides system packages without a launcher entry.
+/// On by default and dropped with the picker, so a new picker starts hidden.
+
+abstract class _$HideSystemApps extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Drives the picker sheet: a debounced search over [InstalledAppsSource], with
 /// row artwork loaded lazily and best-effort behind the list. It reads the
 /// per-platform source, which already returns the right rows (Android app
@@ -54,7 +116,7 @@ final class AppPickerControllerProvider
 }
 
 String _$appPickerControllerHash() =>
-    r'aa2dfd8c3b8eff30690d3f110edbed2fa827a63d';
+    r'dab6e89f1d1ab04fa6c78a856102c63d2711a88d';
 
 /// Drives the picker sheet: a debounced search over [InstalledAppsSource], with
 /// row artwork loaded lazily and best-effort behind the list. It reads the

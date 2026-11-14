@@ -38,7 +38,7 @@ void main() {
       () => core.appsListing(
         any(),
         query: any(named: 'query'),
-        includeSystem: any(named: 'includeSystem'),
+        launchableOnly: any(named: 'launchableOnly'),
         limit: any(named: 'limit'),
       ),
     ).thenAnswer((invocation) async {
@@ -87,6 +87,32 @@ void main() {
     ]);
   });
 
+  test('turning off «hide system apps» lists every package again', () async {
+    answerListing();
+    final container = harness(RoutingPlatform.android);
+    await pumpEventQueue();
+    verify(
+      () => core.appsListing(
+        any(),
+        query: any(named: 'query'),
+        launchableOnly: true,
+        limit: any(named: 'limit'),
+      ),
+    ).called(1);
+
+    container.read(hideSystemAppsProvider.notifier).set(false);
+    await pumpEventQueue();
+
+    verify(
+      () => core.appsListing(
+        any(),
+        query: any(named: 'query'),
+        launchableOnly: false,
+        limit: any(named: 'limit'),
+      ),
+    ).called(1);
+  });
+
   test('fills row artwork in behind the list', () async {
     answerListing();
     final bytes = Uint8List.fromList(const [1, 2, 3]);
@@ -131,7 +157,7 @@ void main() {
       () => core.appsListing(
         any(),
         query: any(named: 'query'),
-        includeSystem: any(named: 'includeSystem'),
+        launchableOnly: any(named: 'launchableOnly'),
         limit: any(named: 'limit'),
       ),
     ).thenAnswer((_) async => const AndroidAppsPage(items: [], total: 0));
@@ -163,7 +189,7 @@ void main() {
       () => core.appsListing(
         any(),
         query: any(named: 'query'),
-        includeSystem: any(named: 'includeSystem'),
+        launchableOnly: any(named: 'launchableOnly'),
         limit: any(named: 'limit'),
       ),
     ).thenThrow(Exception('platform channel died'));

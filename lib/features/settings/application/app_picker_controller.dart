@@ -45,6 +45,16 @@ final class AppPickerUnavailable extends AppPickerState {
   final InstalledAppsFailure failure;
 }
 
+/// Whether the Android picker hides system packages without a launcher entry.
+/// On by default and dropped with the picker, so a new picker starts hidden.
+@riverpod
+class HideSystemApps extends _$HideSystemApps {
+  @override
+  bool build() => true;
+
+  void set(bool value) => state = value;
+}
+
 /// Drives the picker sheet: a debounced search over [InstalledAppsSource], with
 /// row artwork loaded lazily and best-effort behind the list. It reads the
 /// per-platform source, which already returns the right rows (Android app
@@ -56,6 +66,8 @@ class AppPickerController extends _$AppPickerController {
 
   Timer? _debounceTimer;
 
+  String? _query;
+
   /// A later query supersedes an earlier one whose listing or icons are still in
   /// flight: each load captures this and drops its result if it no longer wins.
   int _generation = 0;
@@ -63,19 +75,28 @@ class AppPickerController extends _$AppPickerController {
   @override
   AppPickerState build() {
     final source = ref.watch(installedAppsSourceProvider);
+    final hideSystemApps = ref.watch(hideSystemAppsProvider);
     ref.onDispose(() => _debounceTimer?.cancel());
     // Deferred: the load sets state, which a notifier cannot do during build.
-    unawaited(Future.microtask(() => _load(source, null)));
+    unawaited(Future.microtask(() => _load(source, _query, hideSystemApps)));
     return const AppPickerLoading();
   }
 
   void search(String query) {
     final source = ref.read(installedAppsSourceProvider);
+    _query = query;
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(_debounce, () => _load(source, query));
+    _debounceTimer = Timer(
+      _debounce,
+      () => _load(source, query, ref.read(hideSystemAppsProvider)),
+    );
   }
 
-  Future<void> _load(InstalledAppsSource source, String? query) async {
+  Future<void> _load(
+    InstalledAppsSource source,
+    String? query,
+    bool hideSystemApps,
+  ) async {
     final generation = ++_generation;
     // A re-query keeps the rows it has: a spinner here would flash the list
     // empty between each keystroke's debounce and its answer.
@@ -85,7 +106,10 @@ class AppPickerController extends _$AppPickerController {
       case AppPickerLoading() || AppPickerUnavailable():
         state = const AppPickerLoading();
     }
-    final result = await source.list(query: query);
+    final result = await source.list(
+      query: query,
+      hideSystemApps: hideSystemApps,
+    );
     if (generation != _generation) return;
     switch (result) {
       case Ok(:final value):

@@ -25,7 +25,7 @@ void main() {
       () => core.appsListing(
         any(),
         query: any(named: 'query'),
-        includeSystem: any(named: 'includeSystem'),
+        launchableOnly: any(named: 'launchableOnly'),
         limit: any(named: 'limit'),
       ),
     ).thenAnswer(
@@ -53,12 +53,27 @@ void main() {
       expect(app.iconKey, 'org.telegram.messenger');
     });
 
+    test('lists every package when system apps are not hidden', () async {
+      answerAndroidListing(const []);
+
+      await source().list(hideSystemApps: false);
+
+      verify(
+        () => core.appsListing(
+          any(),
+          query: any(named: 'query'),
+          launchableOnly: false,
+          limit: any(named: 'limit'),
+        ),
+      ).called(1);
+    });
+
     test('reports a listing that threw as a core error', () async {
       when(
         () => core.appsListing(
           any(),
           query: any(named: 'query'),
-          includeSystem: any(named: 'includeSystem'),
+          launchableOnly: any(named: 'launchableOnly'),
           limit: any(named: 'limit'),
         ),
       ).thenThrow(Exception('platform channel died'));
@@ -86,7 +101,7 @@ void main() {
           () => core.appsListing(
             any(),
             query: any(named: 'query'),
-            includeSystem: any(named: 'includeSystem'),
+            launchableOnly: any(named: 'launchableOnly'),
             limit: any(named: 'limit'),
           ),
         );
@@ -106,7 +121,7 @@ void main() {
             () => core.appsListing(
               any(),
               query: 'com.android.chrome',
-              includeSystem: true,
+              launchableOnly: false,
               limit: any(named: 'limit'),
             ),
           ).thenAnswer(
@@ -137,7 +152,7 @@ void main() {
           () => core.appsListing(
             any(),
             query: any(named: 'query'),
-            includeSystem: any(named: 'includeSystem'),
+            launchableOnly: any(named: 'launchableOnly'),
             limit: any(named: 'limit'),
           ),
         );

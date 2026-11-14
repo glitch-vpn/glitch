@@ -72,13 +72,18 @@ class InstalledAppsSource {
       _platform == RoutingPlatform.android ||
       defaultTargetPlatform == TargetPlatform.windows;
 
+  /// The picker's rows. On Android [hideSystemApps] lists only the apps a
+  /// person can launch; off, every package. Windows has no such split.
   Future<Result<List<PickableApp>, InstalledAppsFailure>> list({
     String? query,
+    bool hideSystemApps = true,
   }) async {
     if (!_supported) return const Err(InstalledAppsUnsupported());
     try {
       return switch (_platform) {
-        RoutingPlatform.android => Ok(await _listAndroid(query)),
+        RoutingPlatform.android => Ok(
+          await _listAndroid(query, hideSystemApps),
+        ),
         RoutingPlatform.desktop => Ok(await _listDesktop(query)),
       };
     } catch (_) {
@@ -115,7 +120,7 @@ class InstalledAppsSource {
       final page = await _core.appsListing(
         null,
         query: package,
-        includeSystem: true,
+        launchableOnly: false,
       );
       for (final info in page.items) {
         if (info.packageName == package) return info.appName;
@@ -140,12 +145,15 @@ class InstalledAppsSource {
     }
   }
 
-  /// The query and system-app exclusion are the plugin's to apply here.
-  Future<List<PickableApp>> _listAndroid(String? query) async {
+  /// The query and the launchable filter are the plugin's to apply here.
+  Future<List<PickableApp>> _listAndroid(
+    String? query,
+    bool hideSystemApps,
+  ) async {
     final page = await _core.appsListing(
       null,
       query: query,
-      includeSystem: false,
+      launchableOnly: hideSystemApps,
       limit: _pickerPageLimit,
     );
     return [for (final info in page.items) _fromAndroid(info)];

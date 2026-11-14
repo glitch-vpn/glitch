@@ -41,6 +41,7 @@ class _DeviceWithHiddenApps extends InstalledAppsSource {
   @override
   Future<Result<List<PickableApp>, InstalledAppsFailure>> list({
     String? query,
+    bool hideSystemApps = true,
   }) async => const Ok([]);
 
   @override
