@@ -17,3 +17,9 @@ system asks of text.
 
 The pages give warning text a shade that holds 4.5:1 in the light themes (a token, in four themes), and
 the app follows through `tokens-sync`.
+
+## Done
+
+85888a24 (pages: `warning-fg` in four themes; warning words use it, `accent-yellow` stays on rings, icons, bars
+and colour codes) and b53a0d81 (Dart: `warningFg`, the field tone owns its colours, 56 light goldens; a test
+holds the token to 4.5:1 on every surface). Light themes measure 4.56–6.59:1; the rest is B-0410.
