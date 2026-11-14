@@ -1627,12 +1627,8 @@ final class PreferencesProvider
 
 String _$preferencesHash() => r'd0daf510fdd441378f88b3cc208d97b6bd47936c';
 
-/// The widths the user set on the advanced servers table's columns.
-
 @ProviderFor(serversTableColumnWidths)
 final serversTableColumnWidthsProvider = ServersTableColumnWidthsProvider._();
-
-/// The widths the user set on the advanced servers table's columns.
 
 final class ServersTableColumnWidthsProvider
     extends
@@ -1644,7 +1640,6 @@ final class ServersTableColumnWidthsProvider
     with
         $FutureModifier<ServersTableColumnWidths>,
         $StreamProvider<ServersTableColumnWidths> {
-  /// The widths the user set on the advanced servers table's columns.
   ServersTableColumnWidthsProvider._()
     : super(
         from: null,

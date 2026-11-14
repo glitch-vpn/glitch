@@ -48,4 +48,4 @@ final class TextSharerProvider
   }
 }
 
-String _$textSharerHash() => r'faa88df5a26f5e826587c2b10f97af9234581ec8';
+String _$textSharerHash() => r'e218813691f0015b7842df869e61577c392fe0cb';

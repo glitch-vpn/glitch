@@ -8,33 +8,21 @@ part of 'live_session.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The newest status the core reported, null until it has said one.
-///
-/// Held as state rather than relayed as a stream: Flutter pauses the listener
-/// of a screen another route covers or a tab hides, and a paused
-/// `StreamSubscription` queues every event it misses, to deliver them all on
-/// return. State keeps the latest only, and a returning screen reads it as it
-/// builds.
+/// The newest status the core reported, null until it has said one. Held as
+/// state, not relayed as a stream (`docs/map/data.md`, *A live stream is held
+/// as state, never relayed to a screen*).
 
 @ProviderFor(ReportedStatus)
 final reportedStatusProvider = ReportedStatusProvider._();
 
-/// The newest status the core reported, null until it has said one.
-///
-/// Held as state rather than relayed as a stream: Flutter pauses the listener
-/// of a screen another route covers or a tab hides, and a paused
-/// `StreamSubscription` queues every event it misses, to deliver them all on
-/// return. State keeps the latest only, and a returning screen reads it as it
-/// builds.
+/// The newest status the core reported, null until it has said one. Held as
+/// state, not relayed as a stream (`docs/map/data.md`, *A live stream is held
+/// as state, never relayed to a screen*).
 final class ReportedStatusProvider
     extends $NotifierProvider<ReportedStatus, VpnStatusUpdate?> {
-  /// The newest status the core reported, null until it has said one.
-  ///
-  /// Held as state rather than relayed as a stream: Flutter pauses the listener
-  /// of a screen another route covers or a tab hides, and a paused
-  /// `StreamSubscription` queues every event it misses, to deliver them all on
-  /// return. State keeps the latest only, and a returning screen reads it as it
-  /// builds.
+  /// The newest status the core reported, null until it has said one. Held as
+  /// state, not relayed as a stream (`docs/map/data.md`, *A live stream is held
+  /// as state, never relayed to a screen*).
   ReportedStatusProvider._()
     : super(
         from: null,
@@ -64,13 +52,9 @@ final class ReportedStatusProvider
 
 String _$reportedStatusHash() => r'a2c9c4baecd6a7a071a3c3d250245132e519d0c7';
 
-/// The newest status the core reported, null until it has said one.
-///
-/// Held as state rather than relayed as a stream: Flutter pauses the listener
-/// of a screen another route covers or a tab hides, and a paused
-/// `StreamSubscription` queues every event it misses, to deliver them all on
-/// return. State keeps the latest only, and a returning screen reads it as it
-/// builds.
+/// The newest status the core reported, null until it has said one. Held as
+/// state, not relayed as a stream (`docs/map/data.md`, *A live stream is held
+/// as state, never relayed to a screen*).
 
 abstract class _$ReportedStatus extends $Notifier<VpnStatusUpdate?> {
   VpnStatusUpdate? build();
@@ -91,17 +75,14 @@ abstract class _$ReportedStatus extends $Notifier<VpnStatusUpdate?> {
 }
 
 /// The newest session figures the core reported, null until its first report.
-/// Held as state for the reason [ReportedStatus] is.
 
 @ProviderFor(ReportedStats)
 final reportedStatsProvider = ReportedStatsProvider._();
 
 /// The newest session figures the core reported, null until its first report.
-/// Held as state for the reason [ReportedStatus] is.
 final class ReportedStatsProvider
     extends $NotifierProvider<ReportedStats, VpnStats?> {
   /// The newest session figures the core reported, null until its first report.
-  /// Held as state for the reason [ReportedStatus] is.
   ReportedStatsProvider._()
     : super(
         from: null,
@@ -132,7 +113,6 @@ final class ReportedStatsProvider
 String _$reportedStatsHash() => r'ffd21b58b1316a8bb0f1680ce38070a8355e1aa9';
 
 /// The newest session figures the core reported, null until its first report.
-/// Held as state for the reason [ReportedStatus] is.
 
 abstract class _$ReportedStats extends $Notifier<VpnStats?> {
   VpnStats? build();
