@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
   - [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
-  - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
   - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
   - [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
   - [B-0403](backlog/B-0403-config-field-folds-blocks.md) `app-ui` The config field folds JSON and YAML blocks
@@ -20,7 +19,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
   - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
   - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
-  - [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
 
 ## Next
 
@@ -104,6 +102,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
+- [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
 - [B-0404](backlog/B-0404-advanced-about-off-centre.md) `app-ui` The advanced window's About block sits left of centre
 - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
 - [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals

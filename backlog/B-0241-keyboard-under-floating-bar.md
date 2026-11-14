@@ -19,3 +19,9 @@ The pill hides while the keyboard is up, or the page scrolls the focused field a
 ## Evidence
 
 Screenshot `26` in the walk's scratch folder (not kept in the repository).
+
+## Done
+
+The rebased fd81d4a8: the shell builds no floating bar on the phone while the keyboard is up
+(`viewInsets.bottom > 0`) and brings it back when the keyboard goes; the pages draw nothing for the bar
+over a keyboard, so the card's first option. Not walked with a real keyboard.
