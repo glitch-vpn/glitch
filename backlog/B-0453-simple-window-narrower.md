@@ -1,7 +1,7 @@
 # B-0453: The simple window could be narrower now that settings stand in one left column
 
 Domain: app-ui, design
-Kind: idea
+Kind: decision
 Weight: cosmetic
 Found: 2026-11-14, the person, after B-0434
 Related: B-0434, B-0442, B-0451
@@ -31,3 +31,11 @@ The person's remark, 2026-11-14.
 ## Notes
 
 The window's size is the shell's frame (`desktop_window.dart` reads it); the golden harness pumps at it.
+
+## Measured
+
+2026-11-14 (209c100c, 21686c61): the narrowest width at which every simple screen holds in six locales is
+886-889, bound by the home under the open servers drawer (the body is W - 56 - 364; the select-server
+button's title is cut in German below it, in five locales below 870). Settings hold at 700. The frame stays
+900; `test/app/simple_window_width_test.dart` guards it. A narrower window needs the home under the drawer
+to hold in less: a narrower drawer, or a different home layout beside it. Waiting on the person.
