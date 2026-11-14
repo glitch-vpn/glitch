@@ -34,9 +34,6 @@ class GlitchSegment<T> {
 /// `surface2` plate with no ring when it sits on a filled group. The
 /// selected segment is the picked green for every choice that is not an
 /// outbound; an outbound choice is a [GlitchOutboundSegmented].
-///
-/// [tabs] sizes the segments as the desktop's tabs (K13): the `tab` height, the
-/// label in `label` and each segment's [GlitchSegment.icon] before it.
 class GlitchSegmented<T> extends StatelessWidget {
   const GlitchSegmented({
     required this.options,
@@ -48,9 +45,23 @@ class GlitchSegmented<T> extends StatelessWidget {
     this.plate = false,
     this.enabled = true,
     this.code = false,
-    this.tabs = false,
     super.key,
-  });
+  }) : tabs = false;
+
+  /// The desktop's tab strip (K13): one row of tab-sized segments, each with
+  /// its [GlitchSegment.icon] before a label in `label`, hugging its content.
+  const GlitchSegmented.tabs({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+    super.key,
+  }) : itemWidth = 0,
+       height = null,
+       fill = false,
+       plate = false,
+       enabled = true,
+       code = false,
+       tabs = true;
 
   static const defaultItemWidth = 88.0;
 
@@ -78,7 +89,7 @@ class GlitchSegmented<T> extends StatelessWidget {
   /// Strategy's values.
   final bool code;
 
-  /// Draws the row as the tab strip: tab-sized segments with their icons.
+  /// Set by [GlitchSegmented.tabs]: tab-sized segments with their icons.
   final bool tabs;
 
   @override
@@ -108,7 +119,7 @@ class GlitchSegmented<T> extends StatelessWidget {
       plate: plate,
       enabled: enabled && !option.disabled,
       height: rowHeight,
-      minWidth: tabs ? 0 : itemWidth * scale,
+      minWidth: itemWidth * scale,
       onTap: () => onSelected(option.value),
     );
 

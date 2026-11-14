@@ -52,8 +52,7 @@ class GlitchTabStrip<T> extends StatelessWidget {
       ),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: GlitchSegmented<T>(
-          tabs: true,
+        child: GlitchSegmented<T>.tabs(
           selected: selected,
           onSelected: onSelected,
           options: [
