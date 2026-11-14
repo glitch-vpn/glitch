@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
   - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
-  - [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
   - [B-0405](backlog/B-0405-table-heads-upper-case-themselves.md) `app-ui` Four table heads upper-case their own text
   - [B-0406](backlog/B-0406-tab-misses-rows-past-lazy-list.md) `app-ui` Tab never reaches the servers table's rows past the lazy list's edge
   - [B-0407](backlog/B-0407-fold-chevron-has-no-label.md) `app-ui` `copy` The config field's fold chevron has no label a screen reader can say
@@ -101,6 +100,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0360](backlog/B-0360-long-config-field-height-cap.md) `app-ui` `copy` A long pasted config has no height cap with «Show all N lines»
 - [B-0403](backlog/B-0403-config-field-folds-blocks.md) `app-ui` The config field folds JSON and YAML blocks
 - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
 - [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
