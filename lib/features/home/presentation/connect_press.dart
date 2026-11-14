@@ -6,12 +6,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/failure_reporter.dart';
-import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
 import '../application/live_node.dart';
+import 'server_selection_panel.dart';
 
 /// The word on the mascot's visor.
 String visorLabel(Translations translations, ConnectionPhase phase) =>
@@ -32,7 +32,6 @@ Future<void> pressConnect(
   final phase = ref.read(connectionPhaseProvider);
   final home = ref.read(homeControllerProvider);
   final controller = ref.read(homeControllerProvider.notifier);
-  final translations = context.t;
   final hasServers = anyServers(
     ref.read(configGroupsProvider).value ?? const [],
   );
@@ -43,10 +42,7 @@ Future<void> pressConnect(
   }
   if (home.selection == null) {
     if (hasServers) {
-      GlitchToastMessenger.maybeOf(context)?.show(
-        type: GlitchToastType.warning,
-        title: translations.connectionInfo.notSelected,
-      );
+      await showServerSelection(context);
     } else {
       onAddConfig();
     }

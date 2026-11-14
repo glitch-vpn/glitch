@@ -179,7 +179,7 @@ Future<void> _chooseDelete(WidgetTester tester, Finder menu) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('connect with servers but none picked asks for one', (
+  testWidgets('connect with servers but none picked opens the selection', (
     tester,
   ) async {
     final vpn = FakeVpnService(failure: const NothingSelected());
@@ -189,9 +189,8 @@ void main() {
     await pumpFrames(tester);
 
     expect(vpn.connected, isNull);
-    expect(find.byType(GlitchToast), findsOneWidget);
-    expect(find.text(_labels.connectionInfo.notSelected), findsWidgets);
-    expect(find.text(_labels.connectFailure.nothingSelected), findsNothing);
+    expect(find.byType(GlitchToast), findsNothing);
+    expect(find.text(_labels.serverSelection.chooseProvider), findsOneWidget);
     expect(find.byType(AddConfigStepperBody), findsNothing);
   });
 
