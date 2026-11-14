@@ -200,6 +200,25 @@ Where it lives: `glitch_surface.dart` — its `InkWell` reports both for every c
 and `GlitchSurfaceTarget` forwards them from a descendant. `glitch_button.dart` and
 `connect_button.dart` take them off an `InkWell` of their own.
 
+**Every `InkWell` the app builds names `glitchClickCursor`.** Material's default cursor for an
+`InkWell` is the arrow on every platform but the web, so a control that leaves `mouseCursor`
+out shows no pointer on the desktop. `glitchClickCursor` is the pointer while the `InkWell` is
+enabled and the arrow once its `onTap` is null; a control that is blocked while its tap is set
+(`GlitchButton` while loading) says the arrow itself.
+
+```dart
+// Bad — the arrow over a control a click acts on.
+InkWell(onTap: onPressed, child: ...)
+
+// Good
+InkWell(onTap: onPressed, mouseCursor: glitchClickCursor, child: ...)
+```
+
+Where it lives: `glitchClickCursor` in `glitch_interaction.dart`, named by `glitch_surface.dart`
+(and so by every control on it), `glitch_tap_target.dart`, `connect_button.dart`,
+`glitch_button.dart`, the top bar, the rail and the ⋮ trigger. `pointer_cursor_test.dart` reads
+the cursor off the mouse tracker, since a golden draws none.
+
 **The window drag wraps the bar's empty stretches, one by one.** Where the drag may lie is
 `docs/map/platform.md`, *Windows*. In code it is a small private widget placed around each
 empty stretch of the row, never one detector around the row:
@@ -292,6 +311,16 @@ A ring is `ring:` on the surface: a 1 px stroke inside the box, painted over the
 adds no width and nothing a neighbour or a scroll view paints reaches it. A box that is not a
 `GlitchSurface` draws it as `foregroundDecoration: surfaceRing(color, radius, scale)`. A
 `BoxShadow` spread is for the aberration outside the box, never for a ring.
+
+A control whose ring stands outside its box and whose next neighbour paints after it — the ⋮
+button in a list's row — would have the ring's far edge covered by that neighbour. It wraps
+itself in `GlitchFocusRing.above`, which draws the ring in the overlay, following the control and
+cut to the viewport of the scroll view the control is in. A control with room around it keeps
+`GlitchFocusRing.around`; one a clip cuts keeps the ring inside its edge.
+
+Where it lives: `GlitchFocusRing.above` in `keyboard_focus.dart`, used by the trigger in
+`glitch_options_menu.dart`; `glitch_options_menu_test.dart` pins that the ring is out of the
+list and clipped to its viewport.
 
 `GlitchSurfaceTarget` hands the gesture to a descendant while the fill stays on the surface
 above: a card whose header is the tap target but whose whole body lightens.
