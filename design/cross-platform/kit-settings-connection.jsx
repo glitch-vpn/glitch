@@ -31,7 +31,8 @@ const FROM_SERVER = 'From the server';
 const TLS_FINGERPRINT = { icon: 'shield_lock', label: 'TLS fingerprint', description: 'Replaces the one each server sets', awg: 'Not used by AmneziaWG' };
 const fingerprintOptions = (engine) => [FROM_SERVER, ...tlsFingerprintsFor(engine)];
 
-// Desktop: a described row of the Connection tab ending in the K14 select, 200 wide at the control's 32.
+// Desktop: a row of the Connection tab's group (F19, density desktop) ending in the K14 select, 200 wide at the
+// control's 32, 12 from the block's edge.
 // Opened, the F18 panel hangs under it at its width, the current item checked. With AmneziaWG pinned the
 // select is disabled and the description says why.
 const FINGERPRINT_SELECT_WIDTH = 200;
@@ -39,7 +40,9 @@ const FINGERPRINT_SELECT_WIDTH = 200;
 function FingerprintDesktopRow({ value = FROM_SERVER, state = 'calm', engine = 'auto' }) {
   const awg = engine === 'awg';
   return (
-    <DescribedRow
+    <SettingsGroupRow
+      density="desktop"
+      icon={TLS_FINGERPRINT.icon}
       label={TLS_FINGERPRINT.label}
       description={awg ? TLS_FINGERPRINT.awg : TLS_FINGERPRINT.description}
       control={<SettingsSelect value={value} options={fingerprintOptions(engine)} state={awg ? 'disabled' : state} width={FINGERPRINT_SELECT_WIDTH} />}
@@ -97,10 +100,10 @@ const probeInForce = (stored) => stored || CHECK_ADDRESSES[0];
 // An address as a row's value: code-s muted-fg, wrapping at its tokens and never cut (F2, «Width and wrap»).
 const ProbeAddressValue = ({ stored = '' }) => <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP }}>{breakAtTokens(probeInForce(stored))}</span>;
 
-// The desktop: a described row of the Connection tab, as Download updates — the label, the description, and
-// at the end the address in force and › 12; the whole row opens the drawer. `stored`: '' for the default.
-function ProbeAddressDesktopRow({ stored = '' }) {
-  return <DescribedRow label={PROBE_ADDRESS.label} description={PROBE_ADDRESS.description} control={<OpensValue value={probeInForce(stored)} address />} />;
+// The desktop: the phone's row in the Connection tab's group — the address in force as its second line, the
+// description under it, › 12; the whole row opens the drawer. `stored`: '' for the default.
+function ProbeAddressDesktopRow({ stored = '', state }) {
+  return <SettingsGroupRow density="desktop" icon={PROBE_ADDRESS.icon} label={PROBE_ADDRESS.label} value={<ProbeAddressValue stored={stored} />} description={PROBE_ADDRESS.description} trail="link" state={state} />;
 }
 
 // The phone: a row of the CONNECTION group, the address in force as its second line and the description
@@ -151,20 +154,21 @@ function ProbeAddressDrawer(props) {
   );
 }
 
-// The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint
-// (`fingerprint`: its value, the select's state, the engine whose names it offers), the ping address
-// (`probe`: the stored address, '' for the default), then the row of how updates download (`updates`, the
-// route); the last two open their drawers.
+// The Connection tab (advanced only): one F19 block of rows, three ending in their toggle, then the TLS
+// fingerprint (`fingerprint`: its value, the select's state, the engine whose names it offers), the ping
+// address (`probe`: the stored address, '' for the default), and the row of how updates download (`updates`,
+// the route); the last two open their drawers. An open select hangs over the block's edge, so the block does
+// not clip then.
 function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct' }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
+    <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
-        <DescribedRow key={id} label={s.label} description={s.description} danger={s.danger} control={<Toggle on={values[id]} />} />
+        <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger)' : undefined} control={<Toggle on={values[id]} />} />
       ))}
       <FingerprintDesktopRow {...fingerprint} />
       <ProbeAddressDesktopRow stored={probe} />
       <UpdatesDesktopRow route={updates} />
-    </div>
+    </SettingsGroup>
   );
 }
 
@@ -199,11 +203,10 @@ function UpdatesRouteRow({ route = 'direct', state }) {
   return <SettingsGroupRow icon={UPDATES_ROUTE.icon} label={UPDATES_ROUTE.label} value={UPDATES_ROUTES[route]} trail="link" state={state} />;
 }
 
-// Desktop: a described row of the Connection tab — the label, «Subscriptions and geo files», and at the end
-// the current route in body muted-fg and › 12; the whole row opens the drawer, so the drawer does not repeat
-// the description.
-function UpdatesDesktopRow({ route = 'direct' }) {
-  return <DescribedRow label={UPDATES_ROUTE.label} description={UPDATES_ROUTE.description} control={<OpensValue value={UPDATES_ROUTES[route]} />} />;
+// Desktop: a row of the Connection tab's group — the label, the current route as its second line, «Subscriptions
+// and geo files» under it, › 12; the whole row opens the drawer, so the drawer does not repeat the description.
+function UpdatesDesktopRow({ route = 'direct', state }) {
+  return <SettingsGroupRow density="desktop" icon={UPDATES_ROUTE.icon} label={UPDATES_ROUTE.label} value={UPDATES_ROUTES[route]} description={UPDATES_ROUTE.description} trail="link" state={state} />;
 }
 
 // What the chosen route holds, under its choice row and inset to its label (the row's 12, the radio 16 and
@@ -342,19 +345,19 @@ XP.specs.K15 = () => (
       </Stage>
     </Specimen>
     <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Ping address — адрес по умолчанию, Download updates — Direct">
-      <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
+      <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
         <ConnectionRows />
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="TLS fingerprint · desktop — селект открыт (Engine Auto: имена, общие для обоих движков) / Engine Xray-Core: выбран chrome / Engine AmneziaWG: недоступен">
-        <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+          <SettingsGroup style={{ overflow: 'visible' }}>
             <FingerprintDesktopRow state="open" />
             <div style={{ height: 368 }} />
             <FingerprintDesktopRow value="chrome" engine="xray" />
             <FingerprintDesktopRow engine="awg" />
-          </div>
+          </SettingsGroup>
         </Stage>
       </Specimen>
       <Specimen caption="TLS fingerprint · телефон, Advanced — строка CONNECTION со значением и › / под курсором; шторка F6 без × — имена пунктами F18 48, текущий отмечен">
@@ -373,11 +376,11 @@ XP.specs.K15 = () => (
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Ping address · desktop (ЧЕРНОВИК) — строка с описанием, в конце адрес в силе и ›: адрес по умолчанию / свой адрес; вся строка открывает дровер F12">
-        <Stage platform="desktop" width={ADVANCED_SETTINGS_COLUMN + 32} padding="4px 16px">
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+          <SettingsGroup>
             <ProbeAddressDesktopRow />
             <ProbeAddressDesktopRow stored={PROBE_SAMPLES.own} />
-          </div>
+          </SettingsGroup>
         </Stage>
       </Specimen>
       <Specimen caption="Ping address · телефон, Advanced — строка CONNECTION: адрес в силе второй строкой, под ним описание, ›: по умолчанию / свой адрес / под курсором">

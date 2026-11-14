@@ -50,13 +50,15 @@ function SettingsTab({ icon, label, state = 'default', style }) {
   );
 }
 
-// The strip at the top of the body, 40 (--tab-strip): padding 4 24 (the page's side padding) round the
-// 32 tabs, which hug their labels at the left, 4 apart, and a 1 px border line closes it. `tabs`:
+// The strip at the top of the body, 40 (--tab-strip): padding 4 24 (the page's side padding) round the 32
+// tabs, which hug their labels at the left, 4 apart, and a 1 px border line closes it. `clear` (the settings
+// pages) stands it clear of the window header by the page's own 12 (--spacing-sm); the Info page's strip
+// sits under its own connection strip and has none. `tabs`:
 // SETTINGS_TABS on advanced, SIMPLE_TABS on simple.
 // `hover` names a tab under the pointer.
-function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null }) {
+function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null, clear = false }) {
   return (
-    <div role="tablist" style={{ height: 'var(--tab-strip)', boxSizing: 'border-box', padding: '4px 24px', display: 'flex', alignItems: 'center', gap: 4, boxShadow: 'inset 0 -1px 0 0 var(--border)', flexShrink: 0 }}>
+    <div role="tablist" style={{ height: clear ? 'calc(var(--tab-strip) + var(--spacing-sm))' : 'var(--tab-strip)', boxSizing: 'border-box', padding: clear ? 'calc(var(--spacing-sm) + 4px) 24px 4px' : '4px 24px', display: 'flex', alignItems: 'center', gap: 4, boxShadow: 'inset 0 -1px 0 0 var(--border)', flexShrink: 0 }}>
       {tabs.map((tab) => (
         <SettingsTab key={tab.id} icon={tab.icon} label={tab.label} state={tab.id === active ? 'active' : tab.id === hover ? 'hover' : 'default'} />
       ))}
@@ -64,43 +66,10 @@ function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = nu
   );
 }
 
-// The desktop setting row of General: the lead icon and the label take what is left, the control sits in
-// a 360 column (a dropdown fills it, a segmented row or the swatches start at its left, a toggle ends
-// at its right). Min height 40, the desktop's row on its 32 grid; rows stand with no gap between them,
-// and a taller control (the scale) grows its row. The label wraps and is never cut: a longer one grows the
-// row by its lines, padding 4 above and below (a 32 control in a 40 row).
-function SettingRow({ icon, label, control, controlAlign = 'flex-start' }) {
-  return (
-    <div style={{ minHeight: 40, boxSizing: 'border-box', padding: '4px 0', display: 'flex', alignItems: 'center', gap: 24, minWidth: 0 }}>
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
-        {icon && <SettingsLeadIcon name={icon} />}
-        <span style={{ ...SET_LABEL, overflowWrap: 'break-word', minWidth: 0 }}>{label}</span>
-      </div>
-      <div style={{ width: CONTROL_COLUMN, flexShrink: 0, display: 'flex', justifyContent: controlAlign }}>{control}</div>
-    </div>
-  );
-}
-
+// The label column of a field row.
 const DESCRIBED_LABEL_COLUMN = 240;
 
-// The desktop row with an explanation (Connection, FakeIp, Domain Strategy): the
-// label in a 240 column (`labelWidth` widens it for a longer label), the description with its warning or
-// danger line in the middle, the control at the end. Padding 8 0: one line of notes makes it 40, as the
-// rows of General, and rows stand with no gap. The label and the notes start at the top; the control is
-// centred on the label's first line. `notes` replaces the notes column (a note in its own tone).
-function DescribedRow({ label, description, warning, danger, notes, control, labelWidth = DESCRIBED_LABEL_COLUMN }) {
-  return (
-    <div style={{ boxSizing: 'border-box', padding: '8px 0', display: 'grid', gridTemplateColumns: `${labelWidth}px minmax(0, 1fr) auto`, gap: 24, alignItems: 'start' }}>
-      <span style={{ ...SET_LABEL, paddingTop: 2 }}>{label}</span>
-      <div style={{ paddingTop: 4, minWidth: 0 }}>
-        {notes || <SettingNotes description={description} warning={warning} danger={danger} />}
-      </div>
-      <div style={{ minHeight: 24, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>{control}</div>
-    </div>
-  );
-}
-
-// The desktop row whose control is a field or a list of them (the DNS servers, the records): the label in
+// The row whose control is a field or a list of them (a routing group's DNS servers, the records): the label in
 // the 240 column, centred on the field's first 32 line, the field across the rest. Padding 8 0, no gap
 // between rows.
 function FieldRow({ label, children, labelWidth = DESCRIBED_LABEL_COLUMN }) {
@@ -141,6 +110,7 @@ function SectionOverline({ children, style }) {
 // ── Cards ──
 
 const DESKTOP_SIMPLE_BODY = 792;
+
 XP.specs.K13 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -161,26 +131,30 @@ XP.specs.K13 = () => (
     </div>
     <Specimen caption="tab strip · advanced — тело 1124, General активна, Routing под курсором">
       <Stage width={DESKTOP_ADVANCED_BODY + 32}>
-        <SettingsTabStrip active="general" hover="routing" />
+        <SettingsTabStrip active="general" hover="routing" clear />
       </Stage>
     </Specimen>
     <Specimen caption="tab strip · simple — тело 824, без Connection">
       <Stage width={DESKTOP_SIMPLE_BODY + 32}>
-        <SettingsTabStrip tabs={SIMPLE_TABS} active="routing" />
+        <SettingsTabStrip tabs={SIMPLE_TABS} active="routing" clear />
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="setting row · desktop — иконка и подпись, контрол в колонке 360">
-        <Stage platform="desktop" width={DESKTOP_SIMPLE_BODY + 32} padding="8px 16px">
-          <LanguageDesktopRow />
-          <SettingRow icon="dark_mode" label="App theme" control={<ThemePicker />} />
+      <Specimen caption="settings group · desktop — F19, строки 40: значение второй строкой, контрол с отступом 12 от края блока">
+        <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+          <SettingsGroup>
+            <LanguageRow density="desktop" state="hover" />
+            <ThemeDesktopRow />
+          </SettingsGroup>
         </Stage>
       </Specimen>
     </div>
-    <Specimen caption="described row · desktop — подпись 240, описание и предупреждение, контрол в конце">
-      <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
-        <DescribedRow label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
-        <DescribedRow label="Disable UDP" danger="Breaks QUIC, DoH and WebRTC" control={<Toggle />} />
+    <Specimen caption="settings group · desktop, строки с описанием — 48, описание второй строкой, тоглер у правого отступа">
+      <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+        <SettingsGroup>
+          <SettingsGroupRow density="desktop" icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
+          <SettingsGroupRow density="desktop" icon="phone_cancel" label="Disable UDP" description="Breaks QUIC, DoH and WebRTC" tone="var(--danger)" control={<Toggle />} />
+        </SettingsGroup>
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -213,16 +187,15 @@ XP.specs.K13 = () => (
           items: [
             'settings-desktop-menu-item: высота 32, padding 0 12, радиус 8, иконка 16, gap 8, подпись label 14/20 (Tektur остаётся у вкладок).',
             'Активная — заливка surface2, иконка accent-green; кольца нет ни в одном состоянии. hover — заливка surface, иконка fg; pressed — surface3.',
-            'Полоса вкладок 40: padding 4 24 — боковой отступ страницы; вкладки по ширине своих подписей, слева от отступа 24, через 4; снизу линия border 1px. На simple вкладки Connection нет.',
+            'Полоса вкладок: на страницах настроек (clear) сверху от шапки окна отступ 12 (--spacing-sm, свой отступ страницы; у полосы страницы Info его нет), затем 40 — padding 4 24, боковой отступ страницы; вкладки по ширине своих подписей, слева от отступа 24, через 4; снизу линия border 1px. На simple вкладки Connection нет.',
           ],
         },
         {
           t: 'Строки desktop',
           items: [
-            'General: ведущая иконка 16 в 32, подпись row-title, контрол в колонке 360 справа: выпадающий список её заполняет, сегменты и темы начинаются с её левого края, тоглер стоит у правого. Строка 40 — сетка 32 десктопа; строки идут без зазора, их делит собственный отступ; высокий контрол (масштаб) растит свою строку. Колонка 640 на simple и 792 на advanced остаётся читаемой: подпись и контрол не расходятся дальше колонки.',
-            'Текст настроек не обрезается: подпись строки General переносится и растит строку, padding 4 0 (контрол 32 в строке 40); у строки с описанием переносятся и подпись, и описание.',
-            'Строка с описанием: подпись в колонке 240, в середине описание body-s muted-fg, под ним предупреждение warning-fg или опасность danger, контрол в конце; padding 8 0 — с одной строкой описания 40. Подпись и текст сверху, контрол по центру первой строки.',
-            'Строка с полем (FieldRow; серверы и записи DNS): подпись в колонке 240 по центру первой строки поля 32, поле — на остаток колонки, padding 8 0, без зазора между строками. Одна настройка — строка, не карточка (F19).',
+            'Страницы General, Connection, Routing и About — одна колонка 640 у левого края, в simple и в advanced, отступ страницы 24. Каждая секция — один блок группы F19 (`SettingsGroup`, заливка surface без кольца, радиус 8): строки 40, 48 со второй строкой (density desktop, padding 4 12), между ними линия border с отступом 12. Контрол стоит у правого отступа строки — 12 от края блока: тоглер, сегменты, плитки тем, выпадающий список; высокий контрол (масштаб) растит свою строку.',
+            'Значение выбора (Mode, Language, стратегия балансировщика) — второй строкой под подписью, › у правого отступа, как на телефоне. Текст настроек не обрезается: подпись, значение и описание переносятся и растят строку. Заголовок секции (Notifications) — overline над блоком, до блока 12, блоки через 24.',
+            'Строка с полем (FieldRow; серверы и записи DNS в группе маршрутизации): подпись в колонке 240 по центру первой строки поля 32, поле — на остаток колонки, padding 8 0, без зазора между строками. Одна настройка — строка, не карточка (F19).',
           ],
         },
         {
@@ -243,9 +216,7 @@ Object.assign(window, {
   SIMPLE_TABS,
   SettingsTab,
   SettingsTabStrip,
-  SettingRow,
   DESCRIBED_LABEL_COLUMN,
-  DescribedRow,
   FieldRow,
   SettingCard,
   SectionOverline,

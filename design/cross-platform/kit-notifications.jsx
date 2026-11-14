@@ -86,15 +86,17 @@ const ANNOUNCEMENT_SWITCHES = [
   { name: 'SpeedyVPN', on: false },
 ];
 
-// Settings, desktop: the section «Notifications» under General's rows, one 40 row per provider with a
-// subscription — the provider's name as the label, the F3 toggler at the control column's right edge; rows
-// with no gap, as General's. With no subscription the section is not drawn.
+// Settings, desktop: the section «Notifications» under General's block, one F19 block with a 40 row per
+// provider with a subscription — the provider's name as the label, the F3 toggler at the row's right padding.
+// With no subscription the section is not drawn.
 function AnnouncementSwitches({ providers = ANNOUNCEMENT_SWITCHES }) {
   return (
-    <Section title="Notifications" gap={LIST_GAP}>
-      {providers.map((p) => (
-        <SettingRow key={p.name} label={p.name} control={<Toggle on={p.on} />} controlAlign="flex-end" />
-      ))}
+    <Section title="Notifications">
+      <SettingsGroup>
+        {providers.map((p) => (
+          <SettingsGroupRow key={p.name} density="desktop" label={p.name} control={<Toggle on={p.on} />} />
+        ))}
+      </SettingsGroup>
     </Section>
   );
 }

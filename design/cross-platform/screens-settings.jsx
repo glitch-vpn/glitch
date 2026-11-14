@@ -18,7 +18,7 @@ function SettingsWindow({ advanced = false, tab, drawer, dialog, children }) {
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="settings" mode={advanced ? 'advanced' : 'simple'} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <SettingsTabStrip tabs={advanced ? SETTINGS_TABS : SIMPLE_TABS} active={tab} />
+          <SettingsTabStrip tabs={advanced ? SETTINGS_TABS : SIMPLE_TABS} active={tab} clear />
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{children}</div>
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
@@ -62,15 +62,15 @@ function useScrollToSection(title) {
   return scroller;
 }
 
-// A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 centred
-// on simple, 792 from the left on advanced. `scrolled`: the body a number of px short of its end, so the
-// top cut falls between rows.
-function SettingsPage({ column = SIMPLE_COLUMN, center = true, padding = 'var(--spacing-lg)', scrolled = null, children }) {
+// A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 from the
+// left, in the simple and the advanced window alike. `scrolled`: the body a number of px short of its end,
+// so the top cut falls between rows.
+function SettingsPage({ column = SETTINGS_COLUMN, padding = 'var(--spacing-lg)', scrolled = null, children }) {
   const scroller = useScrollToEnd(scrolled !== null, scrolled || 0);
   return (
     <div ref={scroller} style={{ flex: 1, minHeight: 0, ...PAGE_SCROLL }}>
       <div style={{ boxSizing: 'border-box', padding }}>
-        <div style={{ width: column, maxWidth: '100%', margin: center ? '0 auto' : 0, display: 'flex', flexDirection: 'column', minWidth: 0 }}>{children}</div>
+        <div style={{ width: column, maxWidth: '100%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>{children}</div>
       </div>
     </div>
   );
@@ -253,7 +253,7 @@ Object.assign(XP.screens, {
   ),
   NP18: () => (
     <SettingsWindow advanced tab="general" drawer={<LanguageDrawer />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
+      <SettingsPage><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
   ),
   NM27: () => <MobileSettings sheet={<LanguageSheet />} />,
@@ -264,12 +264,12 @@ Object.assign(XP.screens, {
   ),
   NP24: () => (
     <SettingsWindow advanced tab="general" drawer={<ModeDrawer selected="advanced" />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
+      <SettingsPage><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
   ),
   NP30: () => (
     <SettingsWindow advanced tab="general" drawer={<BalancerStrategyDrawer engine="xray" />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
+      <SettingsPage><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
   ),
   NM34: () => <MobileSettings sheet={<ModeSheet />} />,
@@ -324,63 +324,63 @@ Object.assign(XP.screens, {
 
   NP1: () => (
     <SettingsWindow advanced tab="general">
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}>
+      <SettingsPage>
         <GeneralTab advanced />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP2: () => (
     <SettingsWindow advanced tab="connection">
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP15: () => (
     <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="proxy" />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows updates="proxy" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP16: () => (
     <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="server" />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows updates="server" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP17: () => (
     <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="server" picker />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows updates="server" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP19: () => (
     <SettingsWindow advanced tab="connection">
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows fingerprint={{ value: 'chrome', state: 'open' }} />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP27: () => (
     <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP28: () => (
     <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.own} />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows probe={PROBE_SAMPLES.own} />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP29: () => (
     <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.unreadable} error />}>
-      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+      <SettingsPage>
         <ConnectionRows />
       </SettingsPage>
     </SettingsWindow>

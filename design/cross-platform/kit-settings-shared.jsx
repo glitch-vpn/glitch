@@ -93,14 +93,13 @@ const LIST_GAP = 'calc(var(--control) - 32px)';
 // desktop (--round-card).
 const CARD = { boxSizing: 'border-box', borderRadius: 'var(--round-card)', background: 'var(--surface)', color: 'var(--fg)', minWidth: 0 };
 const SET_SURFACE = { background: 'var(--surface)' };
-// Desktop simple's Settings pages are one 640 column centred under the tabs.
-const SIMPLE_COLUMN = 640;
-// Advanced's General and Connection keep a 792 column at the page's left edge, as Figma's advanced frames end their controls where the rows of the simple body did.
-const ADVANCED_SETTINGS_COLUMN = 792;
+// The desktop Settings pages — General, Connection, Routing in Standard, About — are one 640 column at the
+// page's left edge, in the simple and the advanced window alike.
+const SETTINGS_COLUMN = 640;
 const DESKTOP_ADVANCED_BODY = 1072;
 const PHONE_COLUMN = 358;
 const SET_DRAWER_BODY = 504;
-const STAGE_SIMPLE = SIMPLE_COLUMN + 48;
+const STAGE_SIMPLE = SETTINGS_COLUMN + 48;
 
 const stageFor = (width, child, padding = 16, height) => (
   <Stage width={width} height={height} padding={padding}>
@@ -227,8 +226,7 @@ Object.assign(window, {
   LIST_GAP,
   CARD,
   SET_SURFACE,
-  SIMPLE_COLUMN,
-  ADVANCED_SETTINGS_COLUMN,
+  SETTINGS_COLUMN,
   DESKTOP_ADVANCED_BODY,
   PHONE_COLUMN,
   SET_DRAWER_BODY,

@@ -1232,8 +1232,8 @@ const GROUP_WRAP = { overflowWrap: 'break-word', minWidth: 0 };
 
 // UI-kit F19 — the settings group: the items of one section in one block. A fill and no ring — one cue
 // per container — surface, radius 12 on the phone and 8 on the desktop (--round-card); between rows a
-// 1px border line inset 12 from the left, the rows' padding. The popup's and the phone's settings; the
-// desktop draws its settings as rows in the tab's column, with no block.
+// 1px border line inset 12 from the left, the rows' padding. The popup's, the phone's and the desktop's
+// settings: the desktop tabs draw each section as one block in the tab's column.
 function SettingsGroup({ children, style }) {
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
@@ -1249,7 +1249,7 @@ function SettingsGroup({ children, style }) {
 }
 
 // UI-kit F19 — a row of the group: at least 48, or 56 with a second line (the phone's density; the
-// extension popup's is 40 and 48, `density` popup); padding 8 12 (4 12 in the popup), gap 12; the icon 16,
+// extension popup's and the desktop's are 40 and 48, `density` popup or desktop); padding 8 12 (4 12 in the popup), gap 12; the icon 16,
 // the label in the row-title role (Fira Sans 500 14/20), 4 under it the second line in body-s — the
 // chosen value in muted-fg, or the description in muted-fg or `tone` — then at the right the control or
 // the trailing glyph, on the row's centre line. The label, the value and the description wrap and are
@@ -1258,8 +1258,8 @@ function SettingsGroup({ children, style }) {
 // the label line 24, the control 12 under it — and stays in the block. state: calm | hover | pressed |
 // focus | disabled; hover and pressed only on a row that navigates or acts. `danger` paints the icon and
 // the label (Log out).
-const GROUP_ROW_HEIGHT = { phone: { plain: 48, described: 56 }, popup: { plain: 40, described: 48 } };
-const GROUP_ROW_PAD = { phone: 8, popup: 4 };
+const GROUP_ROW_HEIGHT = { phone: { plain: 48, described: 56 }, popup: { plain: 40, described: 48 }, desktop: { plain: 40, described: 48 } };
+const GROUP_ROW_PAD = { phone: 8, popup: 4, desktop: 4 };
 
 function SettingsGroupRow({ icon, label, description, tone, value, control, trail, state = 'calm', danger = false, density = 'phone', children, style }) {
   const color = danger ? 'var(--danger)' : 'var(--fg)';

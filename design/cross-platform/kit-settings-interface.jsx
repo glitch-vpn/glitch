@@ -98,6 +98,11 @@ function EngineRow({ selected = 'auto', state }) {
   return <SettingsGroupRow icon="build" label="Engine" value={engineName(selected)} trail="link" state={state} />;
 }
 
+// The desktop's Engine: the K14 segments stay in the row, 12 from the block's edge.
+function EngineDesktopRow({ selected = 'auto' }) {
+  return <SettingsGroupRow density="desktop" icon="build" label="Engine" control={<EngineSegmented selected={selected} />} />;
+}
+
 function EngineChoices({ selected = 'auto', unavailable = [] }) {
   return (
     <ChoiceList
@@ -178,26 +183,8 @@ function SettingsSelect({ value, options = [], state = 'calm', width = '100%', h
 
 const LANGUAGES = ['English', 'Русский', 'Deutsch', 'Español', 'Türkçe', '中文'];
 
-// The end of a desktop row that opens a container: the current value in body muted-fg and › 12. An address
-// (`address`, K15's ping address) is code-s and wraps at its tokens, never cut, within the General rows'
-// control column (360), so a long one does not crowd out the row's description.
-const OpensValue = ({ value, address = false }) => (
-  <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: address ? CONTROL_COLUMN : undefined, minWidth: 0 }}>
-    {address ? (
-      <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP, minWidth: 0 }}>{breakAtTokens(value)}</span>
-    ) : (
-      <span style={{ ...T.body, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{value}</span>
-    )}
-    <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
-  </span>
-);
-
-function LanguageDesktopRow({ value = 'English' }) {
-  return <SettingRow icon="language" label="Language" controlAlign="flex-end" control={<OpensValue value={value} />} />;
-}
-
-function LanguageRow({ value = 'English' }) {
-  return <SettingsGroupRow icon="language" label="Language" value={value} trail="link" />;
+function LanguageRow({ value = 'English', state, density }) {
+  return <SettingsGroupRow icon="language" label="Language" value={value} trail="link" state={state} density={density} />;
 }
 
 function LanguageChoices({ value = 'English' }) {
@@ -219,12 +206,8 @@ function LanguageDrawer({ value = 'English' }) {
 // Mode, as Language: a row with the active mode and ›, opening the F6 sheet without × on the phone and the
 // F12 drawer on the desktop. Its body is the two modes as K16 choice rows with their descriptions, the
 // radio marking the active one; a pick applies and closes the container.
-function ModeDesktopRow({ selected = 'standard' }) {
-  return <SettingRow icon="tune" label="Mode" controlAlign="flex-end" control={<OpensValue value={modeLabel(selected)} />} />;
-}
-
-function ModeRow({ selected = 'standard', state }) {
-  return <SettingsGroupRow icon="tune" label="Mode" value={modeLabel(selected)} trail="link" state={state} />;
+function ModeRow({ selected = 'standard', state, density }) {
+  return <SettingsGroupRow icon="tune" label="Mode" value={modeLabel(selected)} trail="link" state={state} density={density} />;
 }
 
 function ModeChoices({ selected = 'standard' }) {
@@ -394,6 +377,11 @@ function ThemeRow({ selected = 'dark' }) {
   );
 }
 
+// The desktop's App theme: the swatches are the row's control, 12 from the block's edge.
+function ThemeDesktopRow({ selected = 'dark' }) {
+  return <SettingsGroupRow density="desktop" icon="dark_mode" label="App theme" control={<ThemePicker selected={selected} />} />;
+}
+
 // A tap on a tile other than the active one asks first, since Android closes the app's window when the
 // launcher identity changes; the tunnel's service lives on in the same process. The strings are drafts.
 function MimicDialog({ to = 'weather' }) {
@@ -404,10 +392,10 @@ function MimicDialog({ to = 'weather' }) {
 // A taller row's control spans the block's width less the row's padding 12 at each side.
 const PHONE_ROW_INNER = PHONE_COLUMN - 24;
 
-function ScaleRow({ selected = '1' }) {
+function ScaleRow({ selected = '1', density }) {
   return (
-    <SettingsGroupRow icon="design_services" label="Interface scale">
-      <ScaleSlider selected={selected} width={PHONE_ROW_INNER} />
+    <SettingsGroupRow icon="design_services" label="Interface scale" density={density}>
+      <ScaleSlider selected={selected} width={density === 'desktop' ? SETTINGS_COLUMN - 24 : PHONE_ROW_INNER} />
     </SettingsGroupRow>
   );
 }
@@ -442,12 +430,8 @@ const balancerEngines = (engine) => (engine === 'auto' ? ['xray', 'mihomo'] : [b
 // Its body is the engine's strategies as K16 choice rows, the radio marking the one in force; a pick applies
 // and closes the container. The desktop row stands in General under Engine; the phone's follows Engine in
 // the CONNECTION group.
-function BalancerStrategyDesktopRow({ engine = 'xray', value = BALANCER_DEFAULTS[balancerEngine(engine)] }) {
-  return <SettingRow icon="vpn_lock" label={BALANCER_LABELS[balancerEngine(engine)]} controlAlign="flex-end" control={<OpensValue value={value} />} />;
-}
-
-function BalancerStrategyRow({ engine = 'xray', value = BALANCER_DEFAULTS[balancerEngine(engine)], state }) {
-  return <SettingsGroupRow icon="vpn_lock" label={BALANCER_LABELS[balancerEngine(engine)]} value={value} trail="link" state={state} />;
+function BalancerStrategyRow({ engine = 'xray', value = BALANCER_DEFAULTS[balancerEngine(engine)], state, density }) {
+  return <SettingsGroupRow icon="vpn_lock" label={BALANCER_LABELS[balancerEngine(engine)]} value={value} trail="link" state={state} density={density} />;
 }
 
 function BalancerStrategyChoices({ engine = 'xray', value = BALANCER_DEFAULTS[balancerEngine(engine)] }) {
@@ -470,18 +454,18 @@ function BalancerStrategyDrawer({ engine = 'xray', value }) {
   );
 }
 
-// The General tab's rows, desktop: Mode first in both modes; on advanced Engine, and under it the balancer
-// strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise.
+// The General tab's rows, desktop: one F19 block, Mode first in both modes; on advanced Engine, and under it
+// the balancer strategy rows: Xray's and Mihomo's under Auto, the pinned engine's alone otherwise.
 function GeneralRows({ advanced = false, mode, engine = 'auto', strategies = BALANCER_DEFAULTS, language = 'English', theme = 'dark', scale = '1' }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <ModeDesktopRow selected={mode || (advanced ? 'advanced' : 'standard')} />
-      {advanced && <SettingRow icon="build" label="Engine" control={<EngineSegmented selected={engine} />} />}
-      {advanced && balancerEngines(engine).map((id) => <BalancerStrategyDesktopRow key={id} engine={id} value={strategies[id]} />)}
-      <LanguageDesktopRow value={language} />
-      <SettingRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} />
-      <SettingRow icon="design_services" label="Interface scale" control={<ScaleSlider selected={scale} />} />
-    </div>
+    <SettingsGroup>
+      <ModeRow density="desktop" selected={mode || (advanced ? 'advanced' : 'standard')} />
+      {advanced && <EngineDesktopRow selected={engine} />}
+      {advanced && balancerEngines(engine).map((id) => <BalancerStrategyRow key={id} density="desktop" engine={id} value={strategies[id]} />)}
+      <LanguageRow density="desktop" value={language} />
+      <ThemeDesktopRow selected={theme} />
+      <ScaleRow density="desktop" selected={scale} />
+    </SettingsGroup>
   );
 }
 
@@ -508,7 +492,7 @@ XP.specs.K14 = () => (
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Mode · desktop — строка со значением и › открывает дровер F12 (NS9, NP24)">
-        {desktopStageFor(STAGE_SIMPLE, <ModeDesktopRow />)}
+        {desktopStageFor(STAGE_SIMPLE, <SettingsGroup><ModeRow density="desktop" /></SettingsGroup>)}
       </Specimen>
       <Specimen caption="Mode · phone — первая строка INTERFACE открывает шторку F6 (NM34); Advanced под курсором">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><ModeRow /><ModeRow selected="advanced" state="hover" /></SettingsGroup>)}
@@ -524,7 +508,7 @@ XP.specs.K14 = () => (
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="language · desktop — строка открывает дровер F12 (NS8, NP18)">
-        {desktopStageFor(STAGE_SIMPLE, <LanguageDesktopRow />)}
+        {desktopStageFor(STAGE_SIMPLE, <SettingsGroup><LanguageRow density="desktop" /></SettingsGroup>)}
       </Specimen>
       <Specimen caption="language · phone — строка группы открывает шторку F6 (NM27)">
         {stageFor(PHONE_COLUMN + 32, <SettingsGroup><LanguageRow /></SettingsGroup>)}
@@ -560,9 +544,9 @@ XP.specs.K14 = () => (
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="Стратегия балансировщика · desktop — строки General под Engine: стратегия в силе и › открывают дровер F12 (NP30)">
         {desktopStageFor(STAGE_SIMPLE, (
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {balancerEngines('auto').map((id) => <BalancerStrategyDesktopRow key={id} engine={id} />)}
-          </div>
+          <SettingsGroup>
+            {balancerEngines('auto').map((id) => <BalancerStrategyRow key={id} density="desktop" engine={id} />)}
+          </SettingsGroup>
         ))}
       </Specimen>
       <Specimen caption="Стратегия балансировщика · F12 desktop «Xray balancer» — строки выбора K16, в силе Least ping отмечена радио">
@@ -606,10 +590,10 @@ XP.specs.K14 = () => (
       </Specimen>
     </div>
     <Specimen caption="General · desktop advanced, Auto — Mode, Engine, Xray и Mihomo balancer, Language, App theme, Interface scale">
-      {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced />, '8px 16px')}
+      {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced />)}
     </Specimen>
     <Specimen caption="General · desktop advanced, Engine Mihomo — одна строка, Mihomo balancer">
-      {desktopStageFor(DESKTOP_ADVANCED_BODY + 32, <GeneralRows advanced engine="mihomo" />, '8px 16px')}
+      {desktopStageFor(STAGE_SIMPLE, <GeneralRows advanced engine="mihomo" />)}
     </Specimen>
     <Specimen caption="phone · INTERFACE — одна группа F19: Mode, Language, App theme, Interface scale, Mimic to app; справа Mode — Advanced второй строкой">
       <Stage width={PHONE_COLUMN * 2 + 56} padding={16}>
@@ -684,19 +668,18 @@ Object.assign(window, {
   MODES,
   ENGINE_OPTIONS,
   EngineRow,
+  EngineDesktopRow,
+  ThemeDesktopRow,
   EngineChoices,
   EngineSheet,
   SettingsSelect,
   LANGUAGES,
-  OpensValue,
-  LanguageDesktopRow,
   LanguageRow,
   LanguageChoices,
   LanguageSheet,
   LanguageDrawer,
   THEMES,
   ThemePicker,
-  ModeDesktopRow,
   ModeRow,
   ModeChoices,
   ModeSheet,
@@ -710,7 +693,6 @@ Object.assign(window, {
   GeneralRows,
   BALANCER_STRATEGIES,
   balancerEngines,
-  BalancerStrategyDesktopRow,
   BalancerStrategyRow,
   BalancerStrategyChoices,
   BalancerStrategySheet,

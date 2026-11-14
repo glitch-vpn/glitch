@@ -548,20 +548,20 @@ function ValueLine({ value, tag, name = false, dim = 1 }) {
   );
 }
 
-// × 12 in the 32 trailing slot: removes, with an undo toast and no dialog. In an F19 row the slot reaches
-// into the row's padding, so the glyph ends on the padding like the group's other trailing glyphs.
-function RemoveSlot({ grouped = false }) {
+// × 12 in the 32 trailing slot: removes, with an undo toast and no dialog. The slot reaches into the F19
+// row's padding, so the glyph ends on the padding like the group's other trailing glyphs.
+function RemoveSlot() {
   return (
-    <span aria-label="Remove" style={{ width: 32, height: 32, marginRight: grouped ? -10 : 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+    <span aria-label="Remove" style={{ width: 32, height: 32, marginRight: -10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
       <Icon name="close" size={12} color="var(--muted-fg)" />
     </span>
   );
 }
 
-function EntryRow({ kind, value, flag, code, status, grouped = false, state, ...progress }) {
+function EntryRow({ kind, value, flag, code, status, state, ...progress }) {
   const dim = status === 'unsupported' ? 0.4 : 1;
   return (
-    <ListRow tall={Boolean(status)} grouped={grouped} state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<RemoveSlot grouped={grouped} />}>
+    <ListRow tall={Boolean(status)} grouped state={state} lead={<span style={{ display: 'flex', opacity: dim }}><EntryMark kind={kind} value={value} flag={flag} code={code} /></span>} trailing={<RemoveSlot />}>
       <ValueLine value={value} tag={ENTRY_KIND[kind].tag} dim={dim} />
       {status && <EntryStatus status={status} {...progress} />}
     </ListRow>
@@ -570,15 +570,10 @@ function EntryRow({ kind, value, flag, code, status, grouped = false, state, ...
 
 const EMPTY_LIST = 'No rules';
 
-// The desktop's entries are list rows with no gap between them; the phone's (`grouped`) one F19 block.
-function DesktopRows({ children }) {
-  return <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>{children}</div>;
-}
-
-function EntryRows({ entries, grouped = false }) {
+// A list's entries are the rows of one F19 block, on the desktop and the phone alike.
+function EntryRows({ entries }) {
   if (!entries.length) return <span style={{ ...SET_DESCRIPTION, height: 16 }}>{EMPTY_LIST}</span>;
-  const rows = entries.map((e) => <EntryRow key={`${e.kind}:${e.value}`} {...e} grouped={grouped} />);
-  return grouped ? <SettingsGroup>{rows}</SettingsGroup> : <DesktopRows>{rows}</DesktopRows>;
+  return <SettingsGroup>{entries.map((e) => <EntryRow key={`${e.kind}:${e.value}`} {...e} />)}</SettingsGroup>;
 }
 
 // The rules a mode cannot show stay untouched; one F1 link to the Mode setting counts them.
@@ -588,9 +583,9 @@ function MoreRulesLine({ count = 3 }) {
 
 const ADS_PRESET = 'Ads and trackers';
 
-function PresetRow({ on = true, grouped = false }) {
+function PresetRow({ on = true }) {
   return (
-    <ListRow grouped={grouped} lead={<Icon name="block" size={16} color="var(--fg)" />} trailing={<Toggle on={on} />}>
+    <ListRow grouped lead={<Icon name="block" size={16} color="var(--fg)" />} trailing={<Toggle on={on} />}>
       <span style={{ ...SET_LABEL, ...ONE_LINE }}>{ADS_PRESET}</span>
     </ListRow>
   );
@@ -643,9 +638,9 @@ const PRIORITY_OPTIONS = [
 
 // «Priority»: the position of My rules in the group order, first or last. On the phone's F19 block the
 // segmented row is a plate with no ring.
-function PriorityRow({ selected = 'mine', grouped = false }) {
+function PriorityRow({ selected = 'mine' }) {
   return (
-    <ListRow grouped={grouped} trailing={<Segmented options={PRIORITY_OPTIONS} selected={selected} itemWidth={96} plate={grouped} style={{ alignSelf: 'center' }} />}>
+    <ListRow grouped trailing={<Segmented options={PRIORITY_OPTIONS} selected={selected} itemWidth={96} plate style={{ alignSelf: 'center' }} />}>
       <span style={{ ...SET_LABEL, ...ONE_LINE }}>Priority</span>
     </ListRow>
   );
@@ -697,41 +692,40 @@ function RoutingToolbar({ form = 'desktop', mode = 'proxy' }) {
   );
 }
 
-// Block's rows: the preset first, then the entries. The phone puts them in one F19 block.
-function BlockRows({ ads = true, block = BLOCK_ENTRIES, grouped = false }) {
-  const rows = [<PresetRow key="preset" on={ads} grouped={grouped} />, ...block.map((e) => <EntryRow key={e.value} {...e} grouped={grouped} />)];
-  return grouped ? <SettingsGroup>{rows}</SettingsGroup> : <DesktopRows>{rows}</DesktopRows>;
+// Block's rows: the preset first, then the entries, in one F19 block.
+function BlockRows({ ads = true, block = BLOCK_ENTRIES }) {
+  return (
+    <SettingsGroup>
+      <PresetRow on={ads} />
+      {block.map((e) => <EntryRow key={e.value} {...e} />)}
+    </SettingsGroup>
+  );
 }
 
 // Routing in Standard, desktop tab and phone screen alike: the toolbar, the mode's list, Block (the preset
 // first), Provider rules (a row per provider, then Priority), the «more rules» line, and last the DNS
-// server (K19's DnsStandard) — Standard has no Connection tab and no DNS of its own. On the phone each list
-// is one F19 block and Priority a block of its own under the providers' groups, which keep their own
+// server (K19's DnsStandard) — Standard has no Connection tab and no DNS of its own. Each list is one
+// F19 block, on the desktop as on the phone, and Priority a block of its own under the providers' groups, which keep their own
 // surface: a group is a thing with its own content. A provider's group applies on its provider's servers
 // alone and the user's rules on all servers; a stored «All servers» is not shown here. `dns`: DnsStandard's
 // props.
 function StandardRouting({ form = 'desktop', mode = 'proxy', entries = STANDARD_ENTRIES, block = BLOCK_ENTRIES, ads = true, providers = STANDARD_PROVIDERS, openProvider = 'glitch', priority = 'mine', more = 3, dns = {} }) {
-  const grouped = form === 'phone';
   return (
     <Sections>
       <RoutingToolbar form={form} mode={mode} />
       <Section title={LIST_TITLE[mode]}>
-        <EntryRows entries={entries} grouped={grouped} />
+        <EntryRows entries={entries} />
       </Section>
       <Section title="Block">
-        <BlockRows ads={ads} block={block} grouped={grouped} />
+        <BlockRows ads={ads} block={block} />
       </Section>
       <Section title="Provider rules">
         {providers.map((p) => (
           <ProviderRuleGroup key={p.id} {...p} open={openProvider === p.id} />
         ))}
-        {grouped ? (
-          <SettingsGroup>
-            <PriorityRow selected={priority} grouped />
-          </SettingsGroup>
-        ) : (
+        <SettingsGroup>
           <PriorityRow selected={priority} />
-        )}
+        </SettingsGroup>
       </Section>
       {more > 0 && <MoreRulesLine count={more} />}
       <DnsStandard {...dns} />
@@ -1669,7 +1663,6 @@ XP.specs.K16 = () => (
       <Specimen caption="строки записей · телефон, одна группа F19 · сайт, приложение, страна с флагом и кодом, IP; статусы">
         {stageFor(PHONE_COLUMN + 32, (
           <EntryRows
-            grouped
             entries={[
               { kind: 'site', value: 'sberbank.ru' },
               { kind: 'app', value: 'Telegram' },
@@ -1687,16 +1680,16 @@ XP.specs.K16 = () => (
         {stageFor(PHONE_COLUMN + 32, (
           <Sections>
             <Section title={LIST_TITLE.proxy}>
-              <EntryRows entries={[]} grouped />
+              <EntryRows entries={[]} />
             </Section>
             <Section title="Block">
-              <BlockRows ads={false} block={[]} grouped />
+              <BlockRows ads={false} block={[]} />
             </Section>
             <Section title="Provider rules">
               <ProviderRuleGroup {...STANDARD_PROVIDERS[0]} open />
               <ProviderRuleGroup {...STANDARD_PROVIDERS[1]} />
               <SettingsGroup>
-                <PriorityRow grouped />
+                <PriorityRow />
               </SettingsGroup>
             </Section>
           </Sections>
