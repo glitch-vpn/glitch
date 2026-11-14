@@ -817,9 +817,8 @@ checked, state })`.
   (`MENU_ITEM_HEIGHT`) sets `2 × --control` − 32, so 48 on the phone and 32 on the desktop's grid.
 - **destructive:** always last; icon and label `danger`. It opens dialog F13: nothing is deleted from
   the menu itself.
-- **choice:** the panel of an open select (K14: TLS fingerprint, balancer strategy) — the
-  current item has a trailing `check` 16 `accent-green`. The strategy list holds only the strategies
-  the selected engine supports.
+- **choice:** the panel of an open select (K14: TLS fingerprint) — the
+  current item has a trailing `check` 16 `accent-green`.
 - **close:** choosing an item, a click outside, Esc. **keys:** arrows move focus, Enter chooses.
 - **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
   opacity, 100ms ease-in.
@@ -1152,7 +1151,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DESCRIBED_LABEL_COLUMN`, `DescribedRow`, `FieldRow`, `SettingCard`, `SectionOverline` |
-| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `OpensValue`, `LanguageDesktopRow`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeDesktopRow`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `MimicDialog`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategySelect`, `BalancerStrategyRow` |
+| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `OpensValue`, `LanguageDesktopRow`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeDesktopRow`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `MimicDialog`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategyDesktopRow`, `BalancerStrategyRow`, `BalancerStrategyChoices`, `BalancerStrategySheet`, `BalancerStrategyDrawer` |
 | K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, input row, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the expanded Geo files row | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow` |
@@ -1990,19 +1989,22 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
 - **K14 engine and balancer strategy:** one per engine, for the pools that engine runs — across all providers and
   inside one. Auto rows (K10–K12) have no strategy menu; their caption names the strategy of the engine
   the pool runs on («Least ping across all providers»). Desktop advanced: under Engine one row per
-  engine, «Xray balancer» and «Mihomo balancer» (`vpn_lock`), each a select
-  (`BalancerStrategySelect`, 32: the desktop's control height) in a 360 column, the label naming the
-  engine. Under Engine Auto both rows
-  stand, one under the other; with an engine pinned, only its
-  row. Simple has no rows of its own, as
-  it has no Engine: the ones chosen in advanced apply. Phone: the rows (`BalancerStrategyRow`) follow the
-  Engine row (below) in the CONNECTION group, only in Advanced (B-0368), and follow it as the desktop's do —
-  under Auto two, Xray balancer then Mihomo balancer, with an engine pinned only its row; after them
-  stands TLS fingerprint (K15). The current strategy is the second line and ⌄, opening in place with F18
-  items; in Standard there are no rows, and the strategies chosen in Advanced stay in force. Xray: Default, Least ping, Random,
-  Round robin, default «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash),
-  default «URL test», the engine's own strategy. The current one has `check` `accent-green`. The row
-  labels are proposed on the page; the person approves the text.
+  engine, «Xray balancer» and «Mihomo balancer» (`vpn_lock`), each a row as Mode is
+  (`BalancerStrategyDesktopRow`): the label naming the engine, the strategy in force at the end in body `muted-fg`
+  and › 12. Under Engine Auto both rows stand, one under the other; with an engine pinned, only its
+  row. Simple has no rows of its own, as it has no Engine: the ones chosen in advanced apply. Phone: the rows
+  (`BalancerStrategyRow`) follow the Engine row (below) in the CONNECTION group, only in Advanced (B-0368), and
+  follow it as the desktop's do — under Auto two, Xray balancer then Mihomo balancer, with an engine pinned only
+  its row; after them stands TLS fingerprint (K15). The strategy in force is the second line and ›, as Engine's.
+  A tap opens (B-0425; NP30, NM40) the F12 drawer on the desktop and the F6 sheet without × on the phone, titled
+  with the row's label (`vpn_lock` in the sheet), the engine's strategies as K16 choice rows — the radio and the
+  name, 48 apart 8 in the sheet, 40 with no gap in the drawer, the one in force marked by the radio, no
+  descriptions, footer or nested card (`BalancerStrategyChoices`, one body for both engines). A pick applies and
+  closes, with no Save, as Mode and Engine do; the one in force only closes; closing without a pick keeps the
+  strategy. In Standard there are no rows, and the strategies chosen in Advanced stay in force. Xray: Default,
+  Least ping, Random, Round robin, default «Least ping». Mihomo: URL test, Fallback, Load balance, Load
+  balance (hash), default «URL test», the engine's own strategy. The row labels are proposed on the page;
+  the person approves the text.
 - **K14 Engine on the phone** (B-0411, `EngineRow`, `EngineSheet`; NM36): Advanced only, a row of the
   CONNECTION group under Disable UDP (K15), drawn as Mode is: icon `build`, the label Engine, the current
   engine as the second line (Auto, Xray-Core, Mihomo — body-s `muted-fg`) and › 12. A tap raises the F6
@@ -2098,7 +2100,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   providers, Disable IPv6, Disable UDP (rows 56 with an icon, a label, a description line and a toggler;
   UDP's line in `danger`), then Engine (K14, B-0411; NM36) — the engine as the second line and ›, which
   raises the F6 sheet of engines — and right after it its balancer strategies (K14), rows 56 with the
-  value as the second line and ⌄: under Auto Xray balancer and Mihomo balancer, with an engine pinned its
+  value as the second line and ›, opening a sheet (NM40): under Auto Xray balancer and Mihomo balancer, with an engine pinned its
   row alone; then «TLS fingerprint» (`shield_lock`), a 56 row with the value as the second line and › 12,
   which raises the F6 sheet without × «TLS fingerprint» as Language does — «From the server» and the
   names as F18 items 48, the current one with `check` `accent-green`, a choice applies and closes it; the
