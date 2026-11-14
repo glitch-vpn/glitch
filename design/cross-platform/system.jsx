@@ -1450,7 +1450,7 @@ function Sheet({ title, icon, iconColor = 'var(--fg)', back = false, close = tru
           {close && <IconBtn icon="close" />}
         </div>
         <div style={{ position: 'relative', flex: '0 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <div ref={scroller} onScroll={measure} style={{ flex: '0 1 auto', minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'thin' }}>
+          <div ref={scroller} onScroll={measure} style={{ flex: '0 1 auto', minHeight: 0, margin: '0 -4px', padding: '0 4px', overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'thin' }}>
             <div ref={content} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {children}
             </div>

@@ -126,11 +126,13 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   one choice of a set (`ChoiceRow`, K10 `choice`) takes no fill at all: the F3 radio alone says which is
   picked. The in-use group of the advanced table is told by its selected Automatic chip alone, with no
   panel. Premium without access: 0.5 and `lock` in `accent-yellow`.
-- **Where green stays** — only on a control that is picked, never on a row: a segment, a filter chip and
-  the Automatic chip (`PICKED`: `accent-bg-green` fill, 1px `accent-green` ring, label `accent-green`;
+- **Where green stays** — only on a control that is picked, never on a row: a segment, a filter chip, the
+  Automatic chip and the chosen rule type (K16, K21 `RuleTypeChoices`) (`PICKED`: `accent-bg-green` fill, 1px `accent-green` ring, label `accent-green`;
   the unselected ones `strong-muted`), the ring of the theme swatch and of the Mimic tile in use, the
   scale's selected point, the check and radio marks, the rail's and a tab's active icon, the
-  Add-rule step indicator's reached bars. A selected segment of a choice that is not an outbound (mode,
+  Add-rule step indicator's reached bars. The chosen rule type stays the F1 secondary's box (40 phone, 32
+  desktop) with the picked look inside it: the ring inset, nothing outside the box, the same under the
+  pointer. A selected segment of a choice that is not an outbound (mode,
   engine, domain strategy) is `accent-bg-green` with its label in `accent-green` (K14); an outbound
   choice takes its outbound's colour (K16).
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
@@ -949,7 +951,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **handle** 48×4, radius full, `divider` at 80 %, 8 from the top, centred.
 - **header** min-height 32: an icon 16 in a 32 box, coloured by meaning; the title in title 16/24 `fg`
   (≤ 2 lines); **close** — F1 ghost icon-btn 32 `close`.
-- **body** by content; beyond the max it scrolls inside under a 36 fade into `surface`; the header
+- **body** by content; the scroller is 4 wider each side and inset by the same, so it never cuts the 2px
+  focus ring of a field at the column's edge; beyond the max it scrolls inside under a 36 fade into `surface`; the header
   stays. **footer** — the actions, last in the content, pinned at the bottom while scrolling, the
   panel's inner width; a stepper keeps its actions inside the body.
 - **close:** scrim tap, Esc, swipe down by the handle past 30 % of the height. × by platform: in a
@@ -2310,8 +2313,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   0 8, radius 8, code-s on `surface3` with no ring (on a selected row, which is `surface3` itself, it steps
   up to `border`); a keycap is 20, padding 0 6, radius 4, a `border` ring, code-s, its word in body-s
   `muted-fg`. The input row is always open and has no frame of its own. In the `RuleInputRow` specimen,
-  Type comes first: single-select wrapping F1 buttons, primary for the selected type, secondary for the
-  others, height 32 on desktop, gap 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, process).
+  Type comes first: single-select wrapping F1 secondaries, the chosen one picked green (`PICKED_TYPE`:
+  `accent-bg-green`, 1px `accent-green` ring inset, label `accent-green`; the same under the pointer),
+  height 32 on desktop, gap 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, process).
   Prefixes still select the type; choosing a type keeps the value. The F2 code field and its message
   line follow, then the outcome selector 32 (with «server», the target too), 8 apart; Enter adds.
   The keycaps 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add stand under the row. Editing uses the same
@@ -2518,8 +2522,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   wrapping at the column's edge; Cancel or unchecking the last row leaves the selection and hides the
   checkboxes. Text is the desktop's editor. Adding and editing is the F6 sheet without ×: «Add rule» opens an
   empty «Add rule», a tap on a rule opens «Edit rule» with its values. The form, 24 apart: Type —
-  single-select wrapping F1 buttons, height 40, primary for the selected type, secondary for the others,
-  gap 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process is not offered on Android),
+  single-select wrapping F1 secondaries, height 40, the chosen type picked green (K16), gap 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process is not offered on Android),
   Value — the F2 field in code with a message line (a parse error in `danger`), Action — the outbound 32
   (reject, direct, proxy, server; app has direct and proxy, process has no server); with server, 8 under the
   outbound, the target 40 across the column — a select box with the flag and the server's name, a group's
