@@ -10,6 +10,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
   - [B-0355](backlog/B-0355-warning-text-contrast-light-themes.md) `design` `app-ui` Warning words in `accent-yellow` are hard to read in the light themes
   - [B-0409](backlog/B-0409-overline-style-follows-platform.md) `app-ui` The overline renders differently under the Windows platform theme
+  - [B-0411](backlog/B-0411-phone-engine-choice.md) `app-ui` `design` The phone chooses its engine in Advanced
   - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
   - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
 

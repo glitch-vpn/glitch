@@ -31,6 +31,7 @@ interface are on the pages first.
 - B-0406 Tab never reaches the servers table's rows past the lazy list's edge
 - B-0407 The config field's fold chevron has no label a screen reader can say
 - B-0409 The overline renders differently under the Windows platform theme
+- B-0411 The phone chooses its engine in Advanced
 - B-0391 The probe address is the user's setting (K15; the core and the plugin take it)
 - B-0393 A reconnect asked from outside the home drops its failure
 - B-0385 The subscription summary's buttons are secondary where K11 draws ghost icon buttons
