@@ -13,6 +13,7 @@ import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
+import 'info_toolbar.dart';
 import 'inspector_rows.dart';
 import 'record_share.dart';
 
@@ -33,9 +34,10 @@ class _StreamActions extends ConsumerWidget {
     );
     final controller = ref.read(inspectorControllerProvider.notifier);
 
-    // The desktop's icon-btn is 28; the toolbar holds every control to 32.
+    // The desktop's icon-btn is 28; the toolbar holds every control to its
+    // control height.
     Widget box(Widget child) => SizedBox.square(
-      dimension: 32 * metrics.scale,
+      dimension: infoToolbarControlHeight * metrics.scale,
       child: Center(child: child),
     );
 
@@ -93,9 +95,6 @@ class _HostSearch extends ConsumerWidget {
   );
 }
 
-/// Every control of a toolbar line stands in a box this high, in design pixels.
-const _controlHeight = 32.0;
-
 /// K24's outcome tabs: K14's segmented control in the picked green, at the
 /// toolbar's control height. The outcome words are the engine's own and stay
 /// as it writes them; only All is the product's word.
@@ -127,7 +126,7 @@ class _OutcomeTabs extends ConsumerWidget {
         ),
         onSelected: ref.read(inspectorControllerProvider.notifier).filter,
         itemWidth: _itemWidth,
-        height: _controlHeight,
+        height: infoToolbarControlHeight,
         fill: fill,
       );
 }
@@ -310,11 +309,11 @@ class PhoneInspectorScreen extends ConsumerWidget {
                 spacing: metrics.spacingSm,
                 children: [
                   SizedBox(
-                    height: _controlHeight * metrics.scale,
+                    height: infoToolbarControlHeight * metrics.scale,
                     child: const _OutcomeTabs(fill: true),
                   ),
                   SizedBox(
-                    height: _controlHeight * metrics.scale,
+                    height: infoToolbarControlHeight * metrics.scale,
                     child: const _HostSearch(),
                   ),
                 ],

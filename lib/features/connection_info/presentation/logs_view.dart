@@ -19,6 +19,7 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/logs_controller.dart';
+import 'info_toolbar.dart';
 import 'record_share.dart';
 
 /// The core's level word, as it writes it, in its colour (K23).
@@ -141,9 +142,6 @@ class _LogsToolbar extends ConsumerWidget {
   final LogsState state;
   final bool phone;
 
-  /// Every control of the line stands in a box this high (K23), on both
-  /// platforms.
-  static const controlHeight = 32.0;
   static const levelItemWidth = 64.0;
   static const desktopHeight = 48.0;
 
@@ -153,7 +151,7 @@ class _LogsToolbar extends ConsumerWidget {
     final metrics = tokens.metrics;
     final translations = context.t;
     final controller = ref.read(logsControllerProvider.notifier);
-    final box = controlHeight * metrics.scale;
+    final box = infoToolbarControlHeight * metrics.scale;
 
     Widget level({required bool fill}) {
       final levels = translations.logs.levels;
@@ -167,7 +165,7 @@ class _LogsToolbar extends ConsumerWidget {
         selected: state.level,
         onSelected: controller.setLevel,
         itemWidth: levelItemWidth,
-        height: controlHeight,
+        height: infoToolbarControlHeight,
         fill: fill,
       );
     }
