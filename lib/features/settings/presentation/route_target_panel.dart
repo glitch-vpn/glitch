@@ -30,100 +30,136 @@ Future<void> showRouteTo(
   required ValueChanged<RouteTarget> onChosen,
   RouteTarget? initial,
 }) {
-  final mode = ValueNotifier<RuleTargetKind>(
-    initial?.kind == RuleTargetKind.chain
-        ? RuleTargetKind.chain
-        : RuleTargetKind.server,
-  );
-  final hops = ValueNotifier<List<RouteHop?>>(
-    initial?.kind == RuleTargetKind.chain &&
-            initial!.hops.length >= minChainHops
-        ? [for (final hop in initial.hops) hop.serverId == null ? null : hop]
-        : const [null, null],
-  );
-  final step = ValueNotifier<_Step>(const _Home());
+  final flow = RouteToFlow(initial: initial);
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: Listenable.merge([mode, hops, step]),
-    builder: (panelContext) {
-      final t = panelContext.t.settings.routing.route;
+    rebuildOn: flow.changes,
+    builder:
+        (panelContext) => flow.content(
+          panelContext,
+          onChosen: (target) {
+            closeGlitchPanel(panelContext);
+            onChosen(target);
+          },
+        ),
+  ).whenComplete(flow.dispose);
+}
 
-      void choose(RouteTarget target) {
-        closeGlitchPanel(panelContext);
-        onChosen(target);
-      }
+/// The steps of «Route to» as panel content, for a caller that shows them in a
+/// panel of its own: one sheet or drawer is up at a time, so a rule's form hosts
+/// the choice as a step of itself rather than opening a second panel.
+class RouteToFlow {
+  RouteToFlow({RouteTarget? initial}) {
+    reset(initial);
+  }
 
-      switch (step.value) {
-        case _Home():
-          return GlitchPanelContent(
-            title: t.title,
-            bodyKey: 'home',
-            focusesField: false,
-            body: _RouteHome(
-              mode: mode,
-              hops: hops,
-              step: step,
-              onChosen: choose,
-            ),
-            footer:
-                mode.value == RuleTargetKind.chain
-                    ? _ChainDone(hops: hops, onDone: choose)
-                    : null,
-          );
-        case _Providers(:final hop):
-          return GlitchPanelContent(
-            title: panelContext.t.serverSelection.chooseProvider,
-            bodyKey: 'providers:$hop',
-            focusesField: false,
-            onBack: () => step.value = const _Home(),
-            body: ProviderPickBody(
-              current: null,
-              allowsAllProviders: false,
-              allowsProviderAuto: hop == null,
-              onPicked: (selection) {
-                if (selection is SelectedServer) {
-                  _picked(selection, hop, hops, step, choose, panelContext);
-                }
-              },
-              onOpen: (provider) => step.value = _Servers(provider.id, hop),
-            ),
-          );
-        case _Servers(:final providerId, :final hop):
-          final providers =
-              ProviderScope.containerOf(
-                panelContext,
-              ).read(configGroupsProvider).value ??
-              const <ProviderWithServers>[];
-          final provider =
-              providers
-                  .where((entry) => entry.provider.id == providerId)
-                  .firstOrNull;
-          return GlitchPanelContent(
-            title:
-                provider == null
-                    ? panelContext.t.serverSelection.chooseProvider
-                    : providerDisplayName(panelContext.t, provider.provider),
-            bodyKey: 'servers:$providerId:$hop',
-            focusesField: false,
-            onBack: () => step.value = _Providers(hop),
-            body: ServerPickBody(
-              providerId: providerId,
-              current: null,
-              allowsProviderAuto: hop == null,
-              onPicked:
-                  (selection) =>
-                      _picked(selection, hop, hops, step, choose, panelContext),
-            ),
-          );
-      }
-    },
-  ).whenComplete(() {
-    mode.dispose();
-    hops.dispose();
-    step.dispose();
-  });
+  final _mode = ValueNotifier<RuleTargetKind>(RuleTargetKind.server);
+  final _hops = ValueNotifier<List<RouteHop?>>(const [null, null]);
+  final _step = ValueNotifier<_Step>(const _Home());
+
+  /// Notifies whenever the shown step or its choices change.
+  late final Listenable changes = Listenable.merge([_mode, _hops, _step]);
+
+  /// Starts again from [initial], on the home step.
+  void reset(RouteTarget? initial) {
+    final chain =
+        initial?.kind == RuleTargetKind.chain &&
+        initial!.hops.length >= minChainHops;
+    _mode.value = chain ? RuleTargetKind.chain : RuleTargetKind.server;
+    _hops.value =
+        chain
+            ? [
+              for (final hop in initial.hops) hop.serverId == null ? null : hop,
+            ]
+            : const [null, null];
+    _step.value = const _Home();
+  }
+
+  void dispose() {
+    _mode.dispose();
+    _hops.dispose();
+    _step.dispose();
+  }
+
+  /// The panel content of the current step. [onBack] is the home step's back
+  /// control; the other steps go back a step.
+  GlitchPanelContent content(
+    BuildContext panelContext, {
+    required ValueChanged<RouteTarget> onChosen,
+    VoidCallback? onBack,
+  }) {
+    final t = panelContext.t.settings.routing.route;
+    final mode = _mode;
+    final hops = _hops;
+    final step = _step;
+
+    switch (step.value) {
+      case _Home():
+        return GlitchPanelContent(
+          title: t.title,
+          bodyKey: 'home',
+          focusesField: false,
+          onBack: onBack,
+          body: _RouteHome(
+            mode: mode,
+            hops: hops,
+            step: step,
+            onChosen: onChosen,
+          ),
+          footer:
+              mode.value == RuleTargetKind.chain
+                  ? _ChainDone(hops: hops, onDone: onChosen)
+                  : null,
+        );
+      case _Providers(:final hop):
+        return GlitchPanelContent(
+          title: panelContext.t.serverSelection.chooseProvider,
+          bodyKey: 'providers:$hop',
+          focusesField: false,
+          onBack: () => step.value = const _Home(),
+          body: ProviderPickBody(
+            current: null,
+            allowsAllProviders: false,
+            allowsProviderAuto: hop == null,
+            onPicked: (selection) {
+              if (selection is SelectedServer) {
+                _picked(selection, hop, hops, step, onChosen, panelContext);
+              }
+            },
+            onOpen: (provider) => step.value = _Servers(provider.id, hop),
+          ),
+        );
+      case _Servers(:final providerId, :final hop):
+        final providers =
+            ProviderScope.containerOf(
+              panelContext,
+            ).read(configGroupsProvider).value ??
+            const <ProviderWithServers>[];
+        final provider =
+            providers
+                .where((entry) => entry.provider.id == providerId)
+                .firstOrNull;
+        return GlitchPanelContent(
+          title:
+              provider == null
+                  ? panelContext.t.serverSelection.chooseProvider
+                  : providerDisplayName(panelContext.t, provider.provider),
+          bodyKey: 'servers:$providerId:$hop',
+          focusesField: false,
+          onBack: () => step.value = _Providers(hop),
+          body: ServerPickBody(
+            providerId: providerId,
+            current: null,
+            allowsProviderAuto: hop == null,
+            onPicked:
+                (selection) =>
+                    _picked(selection, hop, hops, step, onChosen, panelContext),
+          ),
+        );
+    }
+  }
 }
 
 /// A pick of the server step: the whole target for «Server», one hop of the

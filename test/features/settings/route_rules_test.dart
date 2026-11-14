@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/data/repositories/route_target.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/route_target_panel.dart';
@@ -106,6 +107,125 @@ void main() {
       isNull,
       reason: 'a route has nowhere to go until a target is chosen',
     );
+  });
+
+  /// Add rule, a domain, Route to, then [choose] drives the picker to a target.
+  Future<void> addPhoneRouteRule(
+    WidgetTester tester,
+    Future<void> Function() choose,
+  ) async {
+    await pump(tester, ShellMode.mobile);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await tester.tap(find.text(labels.ruleOutcome.route).last);
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.route.chooseServer));
+    await pumpFrames(tester, frames: 12);
+    await choose();
+
+    // The rule's sheet is still up, holding the pick, and Add writes it.
+    expect(find.text(labels.form.action), findsOneWidget);
+    final add = find.widgetWithText(GlitchButton, common.add);
+    expect(tester.widget<GlitchButton>(add).onPressed, isNotNull);
+    await tester.tap(add);
+    await pumpFrames(tester, frames: 12);
+    expect(repository.added, [
+      (1, RuleKind.domain, 'example.org', RuleOutcome.route),
+    ]);
+  }
+
+  testWidgets('a phone rule sheet takes a server and adds the rule', (
+    tester,
+  ) async {
+    await addPhoneRouteRule(tester, () async {
+      await tester.tap(find.text('Glitch VPN').last);
+      await pumpFrames(tester, frames: 12);
+      await tester.tap(find.text('Frankfurt').last);
+      await pumpFrames(tester, frames: 12);
+    });
+
+    expect(repository.addedTargets.single?.serverId, 102);
+  });
+
+  testWidgets('a phone rule sheet takes a provider’s group', (tester) async {
+    await addPhoneRouteRule(tester, () async {
+      await tester.tap(find.text('Glitch VPN').last);
+      await pumpFrames(tester, frames: 12);
+      await tester.tap(
+        find.text(AppLocale.en.translations.serverSelection.auto.title).last,
+      );
+      await pumpFrames(tester, frames: 12);
+    });
+
+    expect(repository.addedTargets.single?.kind, RuleTargetKind.group);
+  });
+
+  testWidgets('a phone rule sheet takes a chain', (tester) async {
+    await addPhoneRouteRule(tester, () async {
+      await tester.tap(find.text(labels.route.chain));
+      await pumpFrames(tester, frames: 12);
+      for (final name in ['Amsterdam', 'Frankfurt']) {
+        await tester.tap(find.text(labels.route.chooseServer).first);
+        await pumpFrames(tester, frames: 12);
+        await tester.tap(find.text('Glitch VPN').last);
+        await pumpFrames(tester, frames: 12);
+        await tester.tap(find.text(name).last);
+        await pumpFrames(tester, frames: 12);
+      }
+      await tester.tap(find.widgetWithText(GlitchButton, common.done));
+      await pumpFrames(tester, frames: 12);
+    });
+
+    expect(repository.addedTargets.single?.kind, RuleTargetKind.chain);
+  });
+
+  testWidgets('back from the phone rule sheet’s Route to keeps the draft', (
+    tester,
+  ) async {
+    await pump(tester, ShellMode.mobile);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await tester.tap(find.text(labels.ruleOutcome.route).last);
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.route.chooseServer));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(
+      find.byIcon(
+        tester.element(find.byType(RoutingSettingsBody)).tokens.icons.back,
+      ),
+    );
+    await pumpFrames(tester, frames: 12);
+
+    expect(find.text(labels.form.action), findsOneWidget);
+    expect(find.text('example.org'), findsOneWidget);
+  });
+
+  testWidgets('the desktop’s input row adds a rule through a server', (
+    tester,
+  ) async {
+    await pump(tester, ShellMode.desktopAdvanced);
+
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.ruleOutcome.route).last);
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.route.chooseServer));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text('Glitch VPN').last);
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text('Frankfurt').last);
+    await pumpFrames(tester, frames: 12);
+
+    await tester.tap(find.byType(EditableText).last);
+    await pumpFrames(tester);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFrames(tester);
+    expect(repository.added, [
+      (1, RuleKind.domain, 'example.org', RuleOutcome.route),
+    ]);
+    expect(repository.addedTargets.single?.serverId, 102);
   });
 
   group('Route to', () {

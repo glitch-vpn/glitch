@@ -196,7 +196,8 @@ components and the containers, and this file does not repeat them.
 - One sheet or drawer at a time: opening one while another is up asks the first to close through its own
   guard and goes ahead only when it does. A dialog opens over either. A panel's own work, such as a
   fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is
-  already leaving alone.
+  already leaving alone. A choice made from inside a panel, such as the rule form's Route to, is a step of
+  that panel (`RouteToFlow`), never a second one: the first would close and take its draft with it.
 - Focus starts on the first field of the body, else its first button, then the footer, and the header's
   buttons last (`GlitchInitialFocus`); a dialog starts on Cancel. Content that asks for focus keeps it.
   A panel whose frames draw its search at rest — the server picker, K10 and K11 — sets

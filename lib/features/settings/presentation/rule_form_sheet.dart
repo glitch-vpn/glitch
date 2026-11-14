@@ -50,32 +50,61 @@ Future<void> showRuleForm(
         : RuleDraft.forRule(rule, target: target),
   );
   final labels = context.t.settings.routing;
+  final routeFlow = RouteToFlow();
+  final choosingTarget = ValueNotifier(false);
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: draft,
-    builder:
-        (panelContext) => GlitchPanelContent(
-          title: rule == null ? labels.addRule : labels.form.editTitle,
-          bodyKey: 'form',
-          body: _RuleFormBody(draft: draft, ref: ref),
-          footer: _RuleFormFooter(
-            draft: draft,
-            ref: ref,
-            groupId: groupId,
-            rule: rule,
-            close: () => closeGlitchPanel(panelContext),
-          ),
+    rebuildOn: Listenable.merge([draft, choosingTarget, routeFlow.changes]),
+    builder: (panelContext) {
+      if (choosingTarget.value) {
+        return routeFlow.content(
+          panelContext,
+          onBack: () => choosingTarget.value = false,
+          onChosen: (target) {
+            draft.value = draft.value.copyWith(target: target);
+            choosingTarget.value = false;
+          },
+        );
+      }
+      return GlitchPanelContent(
+        title: rule == null ? labels.addRule : labels.form.editTitle,
+        bodyKey: 'form',
+        body: _RuleFormBody(
+          draft: draft,
+          ref: ref,
+          onChooseTarget: () {
+            routeFlow.reset(draft.value.target);
+            choosingTarget.value = true;
+          },
         ),
-  ).whenComplete(draft.dispose);
+        footer: _RuleFormFooter(
+          draft: draft,
+          ref: ref,
+          groupId: groupId,
+          rule: rule,
+          close: () => closeGlitchPanel(panelContext),
+        ),
+      );
+    },
+  ).whenComplete(() {
+    draft.dispose();
+    routeFlow.dispose();
+    choosingTarget.dispose();
+  });
 }
 
 class _RuleFormBody extends StatefulWidget {
-  const _RuleFormBody({required this.draft, required this.ref});
+  const _RuleFormBody({
+    required this.draft,
+    required this.ref,
+    required this.onChooseTarget,
+  });
 
   final ValueNotifier<RuleDraft> draft;
   final WidgetRef ref;
+  final VoidCallback onChooseTarget;
 
   @override
   State<_RuleFormBody> createState() => _RuleFormBodyState();
@@ -199,14 +228,7 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
                 RouteTargetField(
                   target: draft.target,
                   height: 40,
-                  onTap:
-                      () => showRouteTo(
-                        context,
-                        initial: draft.target,
-                        onChosen:
-                            (target) =>
-                                _update((c) => c.copyWith(target: target)),
-                      ),
+                  onTap: widget.onChooseTarget,
                 ),
             ],
           ),

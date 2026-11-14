@@ -59,6 +59,7 @@ class RecordingRuleRepository extends RuleRepository {
 
   final reordered = <List<int>>[];
   final added = <(int, RuleKind, String, RuleOutcome)>[];
+  final addedTargets = <RouteTarget?>[];
   final updated = <(int, RuleOutcome?)>[];
   final deleted = <int>[];
   final exported = <int>[];
@@ -166,6 +167,7 @@ class RecordingRuleRepository extends RuleRepository {
     RouteTarget? target,
   }) async {
     added.add((groupId, kind, value, outcome));
+    addedTargets.add(target);
     return const Ok(null);
   }
 }
