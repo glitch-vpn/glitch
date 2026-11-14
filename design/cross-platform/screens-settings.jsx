@@ -134,11 +134,17 @@ const NAMED_INPUT = { value: 'domain:twitch.tv', outcome: 'route', target: ROUTE
 const PHONE_NAMED_RULES = NAMED_RULES.filter((r) => r.type !== 'process').slice(0, 5);
 
 // Split tunneling on Windows: the rule type is direct, and Telegram sits in Through VPN, the opposite list.
-const DRAWER_APPS = [WINDOWS_APPS[0], { ...WINDOWS_APPS[1], conflict: 'proxy' }, WINDOWS_APPS[2], WINDOWS_APPS[3]];
+// The group holds curl.exe, which no installed app has: it stands first, checked (K18).
+const DRAWER_APPS = [HELD_PROCESS, WINDOWS_APPS[0], { ...WINDOWS_APPS[1], conflict: 'proxy' }, WINDOWS_APPS[2], WINDOWS_APPS[3]];
 
-const SplitTunnelingDrawer = () => (
+// What runs now, before curl.exe is in the group; Telegram is in Through VPN, as on Installed.
+const DRAWER_RUNNING = WINDOWS_RUNNING.map((app) =>
+  app.name === 'Telegram' ? { ...app, conflict: 'proxy' } : app.name === 'curl.exe' ? { ...app, state: 'hover' } : app,
+);
+
+const SplitTunnelingDrawer = ({ source = 'installed', apps = DRAWER_APPS, search, offer }) => (
   <RightDrawer title="Split tunneling" footer={<SplitTunnelingFooter />}>
-    <SplitTunnelingBody platform="windows" ruleType="direct" apps={DRAWER_APPS} />
+    <SplitTunnelingBody platform="windows" ruleType="direct" source={source} apps={apps} search={search} offer={offer} offerState="hover" />
   </RightDrawer>
 );
 
@@ -366,6 +372,16 @@ Object.assign(XP.screens, {
   ),
   NP5: () => (
     <SettingsWindow advanced tab="routing" drawer={<SplitTunnelingDrawer />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP25: () => (
+    <SettingsWindow advanced tab="routing" drawer={<SplitTunnelingDrawer apps={[]} search="curl.exe" offer="curl.exe" />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP26: () => (
+    <SettingsWindow advanced tab="routing" drawer={<SplitTunnelingDrawer source="running" apps={DRAWER_RUNNING} />}>
       <AdvancedRoutingTab />
     </SettingsWindow>
   ),
