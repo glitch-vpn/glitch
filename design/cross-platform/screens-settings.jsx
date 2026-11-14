@@ -268,6 +268,11 @@ Object.assign(XP.screens, {
       <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
     </SettingsWindow>
   ),
+  NP30: () => (
+    <SettingsWindow advanced tab="general" drawer={<BalancerStrategyDrawer engine="xray" />}>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false}><GeneralTab advanced /></SettingsPage>
+    </SettingsWindow>
+  ),
   NM34: () => <MobileSettings sheet={<ModeSheet />} />,
   NM35: () => <MobileSettings dialog={<MimicDialog />} />,
   NS1: () => (
@@ -498,6 +503,7 @@ Object.assign(XP.screens, {
   NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
   NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
   NM36: () => <MobileSettings section="Connection" advanced sheet={<EngineSheet />} />,
+  NM40: () => <MobileSettings section="Connection" advanced killSwitch sheet={<BalancerStrategySheet engine="mihomo" />} />,
   NM37: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch sheet={<ProbeAddressSheet />} />,
   NM38: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch probe={PROBE_SAMPLES.own} sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.own} />} />,
   NM39: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />} />,
