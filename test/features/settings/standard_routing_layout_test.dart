@@ -2,8 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:ui' show Size;
-
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
@@ -65,5 +64,30 @@ void main() {
         expect(edges, hasLength(1));
       },
     );
+
+    for (final locale in AppLocale.values) {
+      testWidgets(
+        'no label of the Priority row is cut on ${mode.name} in ${locale.name}',
+        (tester) async {
+          await pumpRouting(tester, mode, locale);
+
+          final routing = locale.buildSync().settings.routing;
+          for (final label in [
+            routing.priority,
+            routing.userRules,
+            routing.providerRules,
+          ]) {
+            final paragraph = tester.renderObject<RenderParagraph>(
+              find.text(label).last,
+            );
+            expect(
+              paragraph.didExceedMaxLines,
+              isFalse,
+              reason: '«$label» is cut',
+            );
+          }
+        },
+      );
+    }
   }
 }

@@ -600,7 +600,9 @@ class _ProviderRuleLine extends ConsumerWidget {
 }
 
 /// «Priority»: where My rules stand among the groups, first or last, a block of
-/// its own under the providers' groups.
+/// its own under the providers' groups. The label and the segments share a
+/// line while both fit whole, and the segments drop under the label when they
+/// do not: neither is ever cut.
 class _PriorityRow extends ConsumerWidget {
   const _PriorityRow({required this.projection});
 
@@ -609,38 +611,54 @@ class _PriorityRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final metrics = tokens.metrics;
     final t = context.t.settings.routing;
 
-    final row = StandardRow(
-      grouped: true,
-      content: [
-        Text(
-          t.priority,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: tokens.typography.rowTitle.copyWith(color: tokens.colors.fg),
-        ),
+    final segments = GlitchSegmented<StandardPriority>(
+      options: [
+        GlitchSegment(value: StandardPriority.mine, label: t.userRules),
+        GlitchSegment(value: StandardPriority.provider, label: t.providerRules),
       ],
-      trailing: GlitchSegmented<StandardPriority>(
-        options: [
-          GlitchSegment(value: StandardPriority.mine, label: t.userRules),
-          GlitchSegment(
-            value: StandardPriority.provider,
-            label: t.providerRules,
-          ),
-        ],
-        selected: projection.priority,
-        onSelected: (priority) async {
-          final result = await ref
-              .read(standardRoutingEditorProvider)
-              .setPriority(projection, priority);
-          if (context.mounted) reportRoutingWrite(context, ref, result);
-        },
-        itemWidth: 96,
-        plate: true,
-      ),
+      selected: projection.priority,
+      onSelected: (priority) async {
+        final result = await ref
+            .read(standardRoutingEditorProvider)
+            .setPriority(projection, priority);
+        if (context.mounted) reportRoutingWrite(context, ref, result);
+      },
+      itemWidth: 96,
+      plate: true,
     );
 
-    return GlitchSettingsGroup(children: [row]);
+    return GlitchSettingsGroup(
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: metrics.listRow),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: metrics.spacingSm,
+              vertical: (metrics.listRow - metrics.segment) / 2,
+            ),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: metrics.spacingSm,
+              runSpacing: metrics.spacingXs,
+              children: [
+                Text(
+                  t.priority,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: tokens.typography.rowTitle.copyWith(
+                    color: tokens.colors.fg,
+                  ),
+                ),
+                segments,
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
