@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
+import 'glitch_panel_body_budget.dart';
 
 /// F12, the panel of a drawer: a header, a body that fills the rest and scrolls
 /// inside, and a footer for actions other than closing. The scrim, the width
@@ -119,11 +120,22 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                             controller: _scroll,
                             child: Padding(
                               padding: gutter,
-                              child: CustomScrollView(
-                                controller: _scroll,
-                                slivers:
-                                    widget.slivers ??
-                                    [SliverToBoxAdapter(child: widget.body)],
+                              child: LayoutBuilder(
+                                builder:
+                                    (context, constraints) =>
+                                        GlitchPanelBodyBudget.fromConstraints(
+                                          constraints: constraints,
+                                          child: CustomScrollView(
+                                            controller: _scroll,
+                                            slivers:
+                                                widget.slivers ??
+                                                [
+                                                  SliverToBoxAdapter(
+                                                    child: widget.body,
+                                                  ),
+                                                ],
+                                          ),
+                                        ),
                               ),
                             ),
                           ),

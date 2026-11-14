@@ -132,6 +132,17 @@ components and the containers, and this file does not repeat them.
   at a time; it never scrolls or ellipsises its value (F2, *Width and wrap*). Every such field has its message line, and a message longer than the
   line wraps and grows it rather than being cut. A resolver or a record that does not read is flagged
   and not stored.
+- The one field that scrolls is the config editor (`GlitchField.configEditor`, K7; read-only as
+  `GlitchConfigPreview`): it numbers its lines once there is a second (a wrapped line takes no number;
+  `config_editor_body.dart` measures the gutter with the editor's own text style and width) and scrolls
+  vertically inside once its parent bounds its height. The bound comes from the container:
+  `GlitchSheet` and `GlitchDrawer` hand their body's room down as `GlitchPanelBodyBudget`, and a body
+  lays the editor out under a `BudgetedColumn`, which gives the editor what is left of the budget after
+  what stands under it, and never less than three lines. Colours come from the controller, not the
+  field: `ConfigEditingController` draws the `--syntax-*` tokens through `highlightConfig`
+  (`config_syntax.dart`: INI, YAML and JSON as the design's `ConfigEditor` reads them; a link and
+  unknown text are plain; none above 2000 lines or 64 KB, in bytes). Highlighting costs the engine a
+  style run per token on every edit, so those two limits are the cost's ceiling. Folding is not built.
 
 ### Sheets, drawers and dialogs
 

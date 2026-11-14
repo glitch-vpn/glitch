@@ -1,0 +1,326 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/config_editor/budgeted_column.dart';
+import 'package:glitch_vpn/core/ui/config_editor/config_editing_controller.dart';
+import 'package:glitch_vpn/core/ui/config_editor/config_editor_body.dart';
+import 'package:glitch_vpn/core/ui/config_editor/config_syntax.dart';
+import 'package:glitch_vpn/core/ui/glitch_config_preview.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+
+import '../../support/pump_screen.dart';
+
+const _lineHeight = 20.0;
+const _verticalPadding = 12.0;
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  final colors = GlitchColors.of(ThemeVariant.dark);
+
+  Future<ConfigEditingController> pumpEditor(
+    WidgetTester tester,
+    String text, {
+    double width = 358,
+    double? budget,
+    double fixedHeight = 0,
+  }) async {
+    final controller = ConfigEditingController(text: text);
+    addTearDown(controller.dispose);
+    final field = GlitchField.configEditor(
+      controller: controller,
+      messageLine: false,
+    );
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: width,
+          child:
+              budget == null
+                  ? field
+                  : BudgetedColumn(
+                    budget: budget,
+                    minimumHeight: 3 * _lineHeight + _verticalPadding,
+                    stretching: field,
+                    fixed: SizedBox(height: fixedHeight),
+                  ),
+        ),
+      ),
+      size: const Size(600, 800),
+    );
+    return controller;
+  }
+
+  Finder gutterWith(String data) => find.text(data);
+
+  double editorHeight(WidgetTester tester) =>
+      tester.getSize(find.byType(EditableText)).height;
+
+  group('the gutter', () {
+    testWidgets('one line has none', (tester) async {
+      await pumpEditor(tester, 'vless://uuid@a.example.com:443#A');
+      expect(find.text('1'), findsNothing);
+    });
+
+    testWidgets('a link that wraps by width still has none', (tester) async {
+      await pumpEditor(
+        tester,
+        'https://spellbox.io/sub/${'8f3ac91e2b7d' * 12}',
+        width: 240,
+      );
+      expect(find.text('1'), findsNothing);
+      expect(editorHeight(tester), greaterThan(_lineHeight));
+    });
+
+    testWidgets('numbers each line once there is more than one', (
+      tester,
+    ) async {
+      await pumpEditor(tester, '[Interface]\nListenPort = 51820\nMTU = 1280');
+      expect(gutterWith('1\n2\n3'), findsOneWidget);
+    });
+
+    testWidgets('a wrapped line takes no new number', (tester) async {
+      final long = 'AllowedIPs = ${List.filled(12, '10.0.0.2/32').join(', ')}';
+      await pumpEditor(tester, '[Peer]\n$long\nEndpoint = a.example.com:51820');
+
+      final gutter = tester.widget<Text>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              (widget.data ?? '').startsWith('1\n') &&
+              (widget.data ?? '').contains('3'),
+        ),
+      );
+      final rows = gutter.data!.split('\n');
+      final numbered = rows.where((row) => row.isNotEmpty).toList();
+      expect(numbered, ['1', '2', '3']);
+      // The gutter's rows are the editor's visual lines, one for one.
+      expect(rows.length, greaterThan(3));
+      expect(editorHeight(tester), rows.length * _lineHeight);
+    });
+
+    testWidgets('is as wide as the largest number', (tester) async {
+      Future<double> widthFor(int lines) async {
+        await pumpEditor(tester, List.filled(lines, 'a').join('\n'));
+        final gutter = find.ancestor(
+          of: find.byWidgetPredicate(
+            (widget) =>
+                widget is Text && (widget.data ?? '').startsWith('1\n2'),
+          ),
+          matching: find.byType(SizedBox),
+        );
+        return tester.getSize(gutter.first).width;
+      }
+
+      final nine = await widthFor(9);
+      final ten = await widthFor(10);
+      final hundred = await widthFor(100);
+      expect(ten, closeTo(nine * 2, 0.01));
+      expect(hundred, closeTo(nine * 3, 0.01));
+    });
+
+    testWidgets('keeps 12 between the numbers and the text', (tester) async {
+      await pumpEditor(tester, 'a\nb');
+      final number = tester.getTopRight(
+        find
+            .ancestor(of: find.text('1\n2'), matching: find.byType(SizedBox))
+            .first,
+      );
+      final text = tester.getTopLeft(find.byType(EditableText));
+      expect(text.dx - number.dx, 12);
+    });
+
+    testWidgets('writes muted-fg in code-s', (tester) async {
+      await pumpEditor(tester, 'a\nb');
+      final gutter = tester.widget<Text>(find.text('1\n2'));
+      expect(gutter.style!.color, colors.mutedFg);
+      expect(gutter.style!.fontSize, 12);
+      expect(gutter.textAlign, TextAlign.right);
+    });
+  });
+
+  group('the colours', () {
+    /// The colour each run of the editor's text is drawn in.
+    List<String> colouredRuns(WidgetTester tester) {
+      final state = tester.state<EditableTextState>(find.byType(EditableText));
+      final runs = <String>[];
+      state.renderEditable.text!.visitChildren((span) {
+        if (span is TextSpan && span.text != null) {
+          runs.add('${span.style?.color?.toARGB32()}:${span.text}');
+        }
+        return true;
+      });
+      return runs;
+    }
+
+    bool hasColouredRuns(WidgetTester tester) {
+      final state = tester.state<EditableTextState>(find.byType(EditableText));
+      return (state.renderEditable.text! as TextSpan).children?.isNotEmpty ??
+          false;
+    }
+
+    testWidgets('draw an INI through the syntax tokens', (tester) async {
+      await pumpEditor(tester, '[Interface]\nListenPort = 51820');
+      final runs = colouredRuns(tester);
+      String inColor(Color color) => runs
+          .where((run) => run.startsWith('${color.toARGB32()}:'))
+          .map((run) => run.substring(run.indexOf(':') + 1).trim())
+          .join('|');
+      expect(inColor(colors.syntaxSection), '[Interface]');
+      expect(inColor(colors.syntaxPunctuation), '=');
+      expect(inColor(colors.syntaxNumber), '51820');
+      // A key reads in the text's own colour, so it is plain text.
+      expect(colors.syntaxKey, colors.fg);
+    });
+
+    testWidgets('leave a link plain', (tester) async {
+      await pumpEditor(tester, 'vless://uuid@a.example.com:443#A');
+      expect(hasColouredRuns(tester), isFalse);
+    });
+
+    testWidgets('stop above 2000 lines, and the numbers stay', (tester) async {
+      final text = '[Interface]\n${'A = 1\n' * 2000}A = 1';
+      await pumpEditor(tester, text);
+      expect(hasColouredRuns(tester), isFalse);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is Text && (widget.data ?? '').endsWith('\n2002'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('are drawn in a light theme from the light tokens', (
+      tester,
+    ) async {
+      final controller = ConfigEditingController(text: '[Peer]\nA = 1');
+      addTearDown(controller.dispose);
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 358,
+            child: GlitchField.configEditor(controller: controller),
+          ),
+        ),
+        variant: ThemeVariant.lightNeutral,
+      );
+      final light = GlitchColors.of(ThemeVariant.lightNeutral);
+      expect(light.syntaxSection, isNot(colors.syntaxSection));
+      final state = tester.state<EditableTextState>(find.byType(EditableText));
+      final colours = <int?>[];
+      state.renderEditable.text!.visitChildren((span) {
+        if (span is TextSpan) colours.add(span.style?.color?.toARGB32());
+        return true;
+      });
+      expect(colours, contains(light.syntaxSection.toARGB32()));
+    });
+  });
+
+  group('the height', () {
+    final nineteen = List.filled(19, 'a').join('\n');
+
+    testWidgets('grows with the value while there is room', (tester) async {
+      await pumpEditor(tester, 'a\nb\nc\nd', budget: 400);
+      expect(editorHeight(tester), 4 * _lineHeight);
+      final box = tester.getSize(find.byType(GlitchField));
+      expect(box.height, 4 * _lineHeight + _verticalPadding);
+    });
+
+    testWidgets('stops at the budget less what stands under it, then scrolls', (
+      tester,
+    ) async {
+      await pumpEditor(tester, nineteen, budget: 300, fixedHeight: 100);
+      expect(tester.getSize(find.byType(GlitchField)).height, 200);
+      final scrollable = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(SingleChildScrollView),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(scrollable.position.maxScrollExtent, greaterThan(0));
+      expect(scrollable.axisDirection, AxisDirection.down);
+    });
+
+    testWidgets('does not scroll sideways on a long token', (tester) async {
+      await pumpEditor(tester, 'a\n${'x' * 200}', budget: 300);
+      final scrollables = tester.stateList<ScrollableState>(
+        find.descendant(
+          of: find.byType(GlitchField),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(
+        scrollables.every((state) => state.widget.axis == Axis.vertical),
+        isTrue,
+      );
+    });
+
+    testWidgets('never gives way below three lines', (tester) async {
+      await pumpEditor(tester, nineteen, budget: 150, fixedHeight: 140);
+      expect(
+        tester.getSize(find.byType(GlitchField)).height,
+        3 * _lineHeight + _verticalPadding,
+      );
+    });
+
+    testWidgets('a shorter budget, as with the keyboard up, caps it sooner', (
+      tester,
+    ) async {
+      await pumpEditor(tester, nineteen, budget: 400, fixedHeight: 100);
+      final tall = tester.getSize(find.byType(GlitchField)).height;
+      await pumpEditor(tester, nineteen, budget: 250, fixedHeight: 100);
+      final short = tester.getSize(find.byType(GlitchField)).height;
+      expect(tall, 300);
+      expect(short, 150);
+    });
+  });
+
+  group('read-only', () {
+    testWidgets('selects but does not edit, and is not dimmed', (tester) async {
+      await pumpScreen(
+        tester,
+        const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 358,
+            child: GlitchConfigPreview(text: '[Interface]\nMTU = 1280'),
+          ),
+        ),
+      );
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.readOnly, isTrue);
+      expect(field.enabled, isTrue);
+      expect(tester.widget<Opacity>(find.byType(Opacity).first).opacity, 1);
+      expect(find.text('1\n2'), findsOneWidget);
+
+      await tester.enterText(find.byType(EditableText), 'changed');
+      await tester.pump();
+      expect(find.textContaining('MTU', findRichText: true), findsOneWidget);
+    });
+  });
+
+  test('the gutter counts a trailing newline as a line', () {
+    expect(
+      wrappedLineCounts(
+        text: 'a\n',
+        style: const TextStyle(fontSize: 14),
+        width: 300,
+        textScaler: TextScaler.noScaling,
+      ),
+      [1, 1],
+    );
+    expect(gutterText([1, 3, 1]), '1\n2\n\n\n3');
+    expect(countLines('a\n'), 2);
+  });
+}

@@ -10,6 +10,7 @@ import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
+import 'config_editor/config_editor_body.dart';
 import 'glitch_hit_area.dart';
 import 'glyph_slot.dart';
 import 'keyboard_focus.dart';
@@ -43,6 +44,7 @@ class GlitchField extends StatefulWidget {
     this.compact = false,
     this.minLines,
     this.actionsOutside = false,
+    this.readOnly = false,
     this.autofocus = false,
     this.keyboardType,
     this.textInputAction,
@@ -65,7 +67,42 @@ class GlitchField extends StatefulWidget {
        assert(
          !actionsOutside || type == GlitchFieldType.rename,
          'only a rename has a cross and a check to move out of it',
-       );
+       ),
+       assert(
+         !readOnly || type == GlitchFieldType.config,
+         'only a config can be shown read-only',
+       ),
+       configEditor = false;
+
+  /// F2's config editor (K7): a config that numbers its lines and scrolls
+  /// inside once its parent bounds its height. Highlighting is the
+  /// controller's: a `ConfigEditingController` draws the `--syntax-*` colours,
+  /// any other controller draws plain text.
+  ///
+  /// The field takes the height its parent allows, so a caller that wants the
+  /// editor to give way to the rest of its container lays it out under a
+  /// `BudgetedColumn`.
+  const GlitchField.configEditor({
+    required this.controller,
+    this.focusNode,
+    this.placeholder,
+    this.tone = GlitchFieldTone.none,
+    this.message,
+    this.messageLine = true,
+    this.enabled = true,
+    this.readOnly = false,
+    this.minLines,
+    this.autofocus = false,
+    this.onChanged,
+    super.key,
+  }) : type = GlitchFieldType.config,
+       compact = false,
+       actionsOutside = false,
+       keyboardType = null,
+       textInputAction = null,
+       onSubmitted = null,
+       onCancelled = null,
+       configEditor = true;
 
   static const regularHeight = 32.0;
   static const messageHeight = 16.0;
@@ -78,6 +115,9 @@ class GlitchField extends StatefulWidget {
   /// leaves 6 above and below: between `spacing-2xs` and `spacing-xs`, with no
   /// token of its own.
   static const textVerticalPadding = 6.0;
+
+  /// A line of `code` text, 14/20.
+  static const codeLineHeight = 20.0;
 
   final GlitchFieldType type;
   final TextEditingController controller;
@@ -108,6 +148,13 @@ class GlitchField extends StatefulWidget {
   /// drawn in the field but beside it, as [RenameTouchActions] the caller lays
   /// out, so a finger has room for them.
   final bool actionsOutside;
+
+  /// The text can be selected and copied but not changed, and is not dimmed
+  /// (a preview); [enabled] false is the dimmed, inert state.
+  final bool readOnly;
+
+  /// Numbered lines and the inside scroll; see [GlitchField.configEditor].
+  final bool configEditor;
   final bool autofocus;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
@@ -325,17 +372,25 @@ class _GlitchFieldState extends State<GlitchField> {
 
     final box = ConstrainedBox(
       constraints: BoxConstraints(minHeight: height),
-      child: Padding(
-        padding: padding,
-        child:
-            multiline
-                ? content
-                : Align(
-                  alignment: Alignment.centerLeft,
-                  heightFactor: 1,
-                  child: content,
-                ),
-      ),
+      child:
+          widget.configEditor
+              ? ConfigEditorBody(
+                controller: widget.controller,
+                editor: editor,
+                textStyle: textStyle,
+                padding: padding,
+              )
+              : Padding(
+                padding: padding,
+                child:
+                    multiline
+                        ? content
+                        : Align(
+                          alignment: Alignment.centerLeft,
+                          heightFactor: 1,
+                          child: content,
+                        ),
+              ),
     );
 
     final ringReach = GlitchFocusRing.reach(scale);
@@ -395,33 +450,43 @@ class _GlitchFieldState extends State<GlitchField> {
       ),
     );
 
+    Widget withMessage(bool bounded) =>
+        _hasMessageLine
+            ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // A bounded editor gives way to the message under it.
+                bounded ? Flexible(child: field) : field,
+                SizedBox(height: metrics.spacing2xs),
+                // One reserved line; copy written to the budget fits it, and
+                // one that does not wraps and grows the line rather than lose
+                // its end.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: GlitchField.messageHeight * scale,
+                  ),
+                  child: Text(
+                    widget.message ?? '',
+                    style: tokens.typography.bodyS.copyWith(
+                      color: _messageColor(tokens),
+                    ),
+                  ),
+                ),
+              ],
+            )
+            : field;
+
     return Material(
       type: MaterialType.transparency,
       child:
-          _hasMessageLine
-              ? Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  field,
-                  SizedBox(height: metrics.spacing2xs),
-                  // One reserved line; copy written to the budget fits it, and
-                  // one that does not wraps and grows the line rather than lose
-                  // its end.
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: GlitchField.messageHeight * scale,
-                    ),
-                    child: Text(
-                      widget.message ?? '',
-                      style: tokens.typography.bodyS.copyWith(
-                        color: _messageColor(tokens),
-                      ),
-                    ),
-                  ),
-                ],
+          widget.configEditor
+              ? LayoutBuilder(
+                builder:
+                    (context, constraints) =>
+                        withMessage(constraints.hasBoundedHeight),
               )
-              : field,
+              : withMessage(false),
     );
   }
 }
@@ -496,6 +561,7 @@ class _Editor extends StatelessWidget {
       controller: field.controller,
       focusNode: focusNode,
       enabled: field.enabled,
+      readOnly: field.readOnly,
       autofocus: field.autofocus,
       style: style,
       cursorColor: colors.accentBlue,

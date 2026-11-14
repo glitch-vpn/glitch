@@ -8,6 +8,7 @@ import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
 import 'glitch_container_motion.dart';
+import 'glitch_panel_body_budget.dart';
 
 /// The route's end of a swipe on the sheet's handle. The sheet reports the
 /// finger; the route owns the panel's offset and decides whether it leaves.
@@ -179,9 +180,18 @@ class GlitchSheet extends StatelessWidget {
                       padding: EdgeInsets.symmetric(
                         horizontal: metrics.spacingMd,
                       ),
-                      child: _FadingBody(
-                        bodyKey: bodyKey,
-                        slivers: slivers ?? [SliverToBoxAdapter(child: body)],
+                      child: LayoutBuilder(
+                        builder:
+                            (context, constraints) =>
+                                GlitchPanelBodyBudget.fromConstraints(
+                                  constraints: constraints,
+                                  child: _FadingBody(
+                                    bodyKey: bodyKey,
+                                    slivers:
+                                        slivers ??
+                                        [SliverToBoxAdapter(child: body)],
+                                  ),
+                                ),
                       ),
                     ),
                   ),

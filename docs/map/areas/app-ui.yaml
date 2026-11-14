@@ -324,6 +324,7 @@ areas:
       - lib/core/ui/subscriptions_footer.dart
       - lib/core/ui/chevron_text_button.dart
       - lib/core/ui/subscription_tones.dart
+      - lib/core/ui/config_editor/**
       - test/core/ui/ping_badge_test.dart
       - test/core/ui/protocol_line_test.dart
       - test/golden/protocol_line_golden_test.dart
@@ -338,6 +339,8 @@ areas:
       - test/core/ui/subscription_status_bar_test.dart
       - test/core/ui/glitch_*_test.dart
       - test/core/ui/nested_keyboard_focus_test.dart
+      - test/core/ui/config_editor_test.dart
+      - test/core/ui/config_syntax_test.dart
       - test/support/focus_ring.dart
       - test/support/field_ring.dart
       - test/golden/glitch_button_golden_test.dart
@@ -348,6 +351,8 @@ areas:
       - test/golden/glitch_step_bars_golden_test.dart
       - test/golden/goldens/glitch_button_*
       - test/golden/glitch_field_golden_test.dart
+      - test/golden/config_editor_golden_test.dart
+      - test/golden/goldens/config_editor_*
       - test/golden/goldens/glitch_field_*
       - test/golden/inline_name_field_golden_test.dart
       - test/golden/goldens/inline_rename_*
