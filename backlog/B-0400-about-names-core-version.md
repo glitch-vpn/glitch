@@ -30,3 +30,9 @@ Settings → About, on the desktop and the phone.
 ## Notes
 
 An older core answers null: the line is then left out, not drawn with a dash.
+
+## Done
+
+The rebased 990fed01: `aboutVersionEntries` orders app, Core, Xray-Core, Mihomo for the desktop tab and the
+phone's section; the Core line is left out when the core answers null. The About goldens redrawn on every
+shell.
