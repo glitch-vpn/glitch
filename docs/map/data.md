@@ -149,7 +149,8 @@ which, and `rule_group_scopes(group_id, provider_id)` holds the set, the user's 
 any other. The flag is the only way to tell an empty set, which applies nowhere, from «All servers»; both
 sides of the link table cascade, so deleting a provider takes it out of every set and a set left empty is never
 widened. `RuleGroupWithRules.serverGroupIds` is null for «All servers» and for every provider's group, else the set
-(`appliesNowhere` when empty). `setGroupAppliesToAllServers` and `setGroupAppliesToServerGroups` write it and
+(`appliesNowhere` when empty). `setGroupAppliesToAllServers`, `setGroupAppliesToServerGroups` and `toggleGroupServerGroup`
+(one server group in or out of the stored set, so quick taps all hold) write it and
 refuse a provider's group (`RuleGroupScopeFixed`); no response, withdrawal or refresh writes it.
 `createGroupCopyingRules` makes a group of the user's own from another group's rules once, route targets
 included, on «All servers»; the source's geo addresses, resolvers and strategy stay behind, and an `app:` rule

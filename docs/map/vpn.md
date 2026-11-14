@@ -391,7 +391,9 @@ WireGuard links run on mihomo.
 
 One ordered list of groups, by `position` (`docs/map/data.md`), is read by every connect. Which of them
 are in force is decided once, by `groupsInForce` in `lib/data/vpn/routing_plan.dart`, from the session's
-`ServerScope` and the `RoutingDepth` (`routingDepthOf`: Advanced when `desktopAdvanced`):
+`ServerScope`. The scope is `serverScopeOf` over the session's pool for the connect, the rule support marks
+and the view of what applies alike; the last two take the pool from `sessionPoolFor`, the connect's own
+`connectPoolFor` then `narrowToEngine` (`lib/data/repositories/active_connection.dart`):
 
 - an enabled provider's group on its own provider's servers (`ProviderServers`);
 - an enabled group of the user's own — the default one and each made from a routing link — on every server
