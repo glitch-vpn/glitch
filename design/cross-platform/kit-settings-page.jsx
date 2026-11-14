@@ -20,11 +20,13 @@ const SIMPLE_TABS = SETTINGS_TABS.filter((tab) => tab.id !== 'connection');
 // padding 24. The strip is 40 (--tab-strip), the row centred in it. `clear` (the settings pages) stands it
 // clear of the window header by the page's own 12 (--spacing-sm); the Info page's strip sits under its own
 // connection strip and has none. `tabs`: SETTINGS_TABS on advanced, SIMPLE_TABS on simple. `hover` names a
-// tab under the pointer.
-function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null, clear = false }) {
+// tab under the pointer. `iconsOnly`: the body is too narrow for the labels whole (a drawer open on the simple
+// desktop), so the tabs show their icons alone, each label its tooltip and accessible name; the labels come
+// back as soon as they fit.
+function SettingsTabStrip({ tabs = SETTINGS_TABS, active = 'general', hover = null, clear = false, iconsOnly = false }) {
   return (
     <div style={{ height: clear ? 'calc(var(--tab-strip) + var(--spacing-sm))' : 'var(--tab-strip)', boxSizing: 'border-box', padding: clear ? 'calc(var(--spacing-sm) + 4px) 24px 4px' : '4px 24px', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-      <Segmented tabs options={tabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon }))} selected={active} hover={hover} />
+      <Segmented tabs options={tabs.map((tab) => ({ id: tab.id, label: tab.label, icon: tab.icon }))} selected={active} hover={hover} iconsOnly={iconsOnly} />
     </div>
   );
 }
@@ -98,6 +100,11 @@ XP.specs.K13 = () => (
         <SettingsTabStrip tabs={SIMPLE_TABS} active="routing" clear />
       </Stage>
     </Specimen>
+    <Specimen caption="tab strip · подписи не помещаются целиком (simple с открытой панелью, тело 370–440) — только иконки, подпись в tooltip и aria-label">
+      <Stage width={440 + 32}>
+        <SettingsTabStrip tabs={SIMPLE_TABS} active="routing" clear iconsOnly />
+      </Stage>
+    </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="settings group · desktop — F19, строки 40: значение второй строкой, контрол с отступом 12 от края блока">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
@@ -144,7 +151,7 @@ XP.specs.K13 = () => (
         {
           t: 'Вкладки',
           items: [
-            'Вкладки — сегменты K14 (Segmented tabs): один ряд в кольце surface3 1px, радиус 8, вкладка 32 (--tab), padding 0 12, иконка 16 и подпись label 14/20 через 8 (Tektur остаётся у вкладок); ряд по ширине подписей, слева от отступа 24.',
+            'Вкладки — сегменты K14 (Segmented tabs): один ряд в кольце surface3 1px, радиус 8, вкладка 32 (--tab), padding 0 12, иконка 16 и подпись label 14/20 через 8 (Tektur остаётся у вкладок); ряд по ширине подписей, слева от отступа 24. Подпись не режется никогда: когда подписи не помещаются целиком в тело (simple с открытой панелью), вкладки показывают одни иконки (32×32, --tab), подпись — tooltip и aria-label; как только места хватает, возвращаются иконка и подпись.',
             'Выбранная — зелёная плашка K14: заливка accent-bg-green, иконка и подпись accent-green; остальные strong-muted, под курсором заливка surface2. Тот же компонент на странице Info (Logs, Routing Inspector).',
             'Полоса вкладок 40: ряд по центру, padding 4 24 — боковой отступ страницы; линии под полосой нет — ряд сам один признак. На страницах настроек (clear) сверху от шапки окна отступ 12 (--spacing-sm, свой отступ страницы; у полосы страницы Info его нет). На simple вкладки Connection нет.',
           ],

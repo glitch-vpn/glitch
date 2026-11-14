@@ -685,8 +685,9 @@ const STANDARD_PROVIDERS = [
 ];
 
 // The toolbar over Standard's lists. Desktop: one row of 32 — «Add rule» at the left, the routing mode at
-// the column's right edge, the segmented row raised to the button's 32 (--control). Phone: «Add rule»
-// across the column, the routing mode under it at full width.
+// the column's right edge, the segmented row raised to the button's 32 (--control); when both do not fit
+// whole the segments drop under «Add rule», at the left, and the toolbar grows: neither is cut. Phone:
+// «Add rule» across the column, the routing mode under it at full width.
 function RoutingToolbar({ form = 'desktop', mode = 'proxy' }) {
   if (form === 'phone') {
     return (
@@ -697,9 +698,8 @@ function RoutingToolbar({ form = 'desktop', mode = 'proxy' }) {
     );
   }
   return (
-    <div style={{ height: 'var(--control)', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+    <div style={{ minHeight: 'var(--control)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', minWidth: 0 }}>
       <BtnSecondary label="Add rule" icon="add" />
-      <span style={{ flex: 1 }} />
       <Segmented options={ROUTING_MODES} selected={mode} itemWidth={128} height="var(--control)" style={{ alignSelf: 'center' }} />
     </div>
   );
@@ -1688,6 +1688,9 @@ XP.specs.K16 = () => (
             ]}
           />
         ))}
+      </Specimen>
+      <Specimen caption="тулбар · «Add rule» и сегменты не помещаются в строку (simple с открытой панелью, колонка 370) — сегменты уходят под кнопку, влево">
+        {stageFor(370 + 32, <RoutingToolbar />)}
       </Specimen>
       <Specimen caption="Priority · подпись и сегменты не помещаются в строку — сегменты уходят под подпись, влево">
         {stageFor(260 + 32, (

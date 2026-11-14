@@ -13,11 +13,12 @@
 // the pointer. A segment the build cannot offer is disabled at 0.4. options: [{ id, label, icon, disabled }].
 // `tabs` is the desktop's tab strip (K13, the Info page's too): the same row with the segments sized as a
 // tab — 32 tall (--tab), padding 0 12 hugging the label, the label in label with the option's `icon` 16
-// before it, gap 8; the icon takes the label's colour.
+// before it, gap 8; the icon takes the label's colour. `iconsOnly` is the strip when its labels do not fit
+// whole: the tabs keep their icons alone, 32 square with the label as `title` and aria-label.
 // `hover` names a segment under the pointer; `fill` stretches the row and shares it equally. A numeric
 // `height` of 40 matches the segmented row to the 40 buttons of a toolbar, in label; `var(--control)` to
 // the 32 controls of a desktop toolbar.
-function Segmented({ options, selected, itemWidth = 88, hover = null, fill = false, plate = false, disabled = false, height = 'var(--segment)', code = false, tabs = false, style }) {
+function Segmented({ options, selected, itemWidth = 88, hover = null, fill = false, plate = false, disabled = false, height = 'var(--segment)', code = false, tabs = false, iconsOnly = false, style }) {
   const text = code ? T.codeS : tabs || (typeof height === 'number' && height >= 40) ? T.label : T.labelS;
   return (
     <div
@@ -47,11 +48,13 @@ function Segmented({ options, selected, itemWidth = 88, hover = null, fill = fal
             aria-checked={tabs ? undefined : on}
             aria-selected={tabs ? on : undefined}
             aria-disabled={option.disabled || undefined}
-            title={option.disabled ? 'Not in this build' : undefined}
+            title={option.disabled ? 'Not in this build' : tabs && iconsOnly ? option.label : undefined}
+            aria-label={tabs && iconsOnly ? option.label : undefined}
             style={{
               height: tabs ? 'var(--tab)' : height,
               boxSizing: 'border-box',
-              padding: '0 12px',
+              padding: tabs && iconsOnly ? 0 : '0 12px',
+              width: tabs && iconsOnly ? 'var(--tab)' : undefined,
               gap: 8,
               minWidth: tabs ? 0 : itemWidth,
               flex: fill ? '1 1 0' : '0 0 auto',
@@ -64,7 +67,7 @@ function Segmented({ options, selected, itemWidth = 88, hover = null, fill = fal
             }}
           >
             {tabs && option.icon && <Icon name={option.icon} size={16} color={on ? PICKED.text : 'var(--strong-muted)'} />}
-            <span style={{ ...text, ...ONE_LINE }}>{option.label}</span>
+            {!(tabs && iconsOnly) && <span style={{ ...text, ...ONE_LINE }}>{option.label}</span>}
           </div>
         );
       })}
