@@ -854,6 +854,28 @@ GlitchSegmented.tabs(options: tabs, selected: tab, onSelected: pick);
 Where it lives: `glitch_field.dart` (`GlitchField.configEditor`), `glitch_segmented.dart`
 (`GlitchSegmented.tabs`).
 
+### 3.12 A panel supplies its header controls and its pull-to-refresh through `GlitchPanelContent`
+
+A sheet or drawer whose content has icon buttons of its own — the provider choice's refresh and ping
+over every provider — hands them to the container as `GlitchPanelContent.actions`; the header draws
+them between the title and the close button, in the sheet and the drawer alike. A body is never given
+a row of controls above its first field to stand in for them. A phone list that refreshes when pulled
+down hands the container `GlitchPanelContent.onRefresh`: only `GlitchSheet` draws it (a
+`RefreshIndicator` over the body's scroll), and the drawer ignores it. A golden of such a panel builds
+its content through the same helper the panel opens with, so the controls are in the picture. Where it
+lives: `showServerSelection` and `providerChoiceActions` in `server_selection_panel.dart`;
+`GlitchContainerHeader.actions` and `_FadingBody` in `core/ui/`.
+
+### 3.13 An optional button is absent by a null callback
+
+A button that some rows have and others do not — the group header's refresh, which a group of the
+user's own configs lacks; the summary's account and support links — takes a nullable callback, and
+the widget draws the button only when it is non-null. A second flag, or a nullable state beside the
+callback, is a second way of saying the same thing. The state that drives a button's loader stays a
+plain `bool`. A button with no visible label gets the same text as its tooltip and its semantic
+label. Where it lives: `_GroupHeader.onRefresh` in `servers_table.dart` and
+`SubscriptionSummary.onOpenAccount` in `subscription_summary.dart`.
+
 ## 4. Results, state and policy across layers
 
 ### 4.1 One failure channel out of a repository or service: `Result`
