@@ -489,9 +489,7 @@ const DetailsSheet = (details) =>
     </ScrolledToEnd>,
   );
 
-const ADVANCED_ORDER = ['SecureNet Pro', 'StreamGuard VPN', 'PrivacyLink'];
-const advancedGroups = (menuOpen) =>
-  ADVANCED_ORDER.map((name) => TABLE_GROUPS.find((g) => g.name === name)).map((g) => (menuOpen && g.name === 'SecureNet Pro' ? { ...g, menuOpen: true } : g));
+const advancedGroups = (menuOpen) => TABLE_GROUPS.map((g) => (menuOpen && g.name === 'SecureNet Pro' ? { ...g, menuOpen: true } : g));
 
 Object.assign(XP.screens, {
   AS8: () => <SimpleHome drawer={<ConfirmDrawer kind="subscription" />} />,

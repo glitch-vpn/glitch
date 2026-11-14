@@ -85,8 +85,9 @@ const ServerDrawer = () => (
 
 // ── Desktop advanced: AdvancedHome's geometry with the servers in the table ──
 
-const groupNamed = (name) => TABLE_GROUPS.find((g) => g.name === name);
-const hovering = (group, rowName) => ({ ...group, rows: group.rows.map((r) => (r.name === rowName ? { ...r, state: 'hover' } : r)) });
+// The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a
+// connection moves none. SP3 shares a server of the user's own, so My own servers stand at the top.
+const hovering =(group, rowName) => ({ ...group, rows: group.rows.map((r) => (r.name === rowName ? { ...r, state: 'hover' } : r)) });
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
@@ -213,11 +214,11 @@ Object.assign(XP.screens, {
 
   SS6: () => <SimpleServerHome drawer={<LeftOutDrawer />} />,
 
-  SP1: () => <AdvancedServerHome groups={[hovering(groupNamed('SecureNet Pro'), 'Drexel'), groupNamed('StreamGuard VPN'), groupNamed('PrivacyLink')]} />,
-  SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" groups={[groupNamed('StreamGuard VPN'), groupNamed('SecureNet Pro'), groupNamed('PrivacyLink')]} />,
-  SP3: () => <AdvancedServerHome groups={[groupNamed('SecureNet Pro'), groupNamed('StreamGuard VPN'), groupNamed('PrivacyLink')]} drawer={<ShareDrawer />} />,
+  SP1: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel'))} />,
+  SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
+  SP3: () => <AdvancedServerHome groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} drawer={<ShareDrawer />} />,
 
-  SP4: () => <AdvancedServerHome autoSelected leftOut="open" groups={[groupNamed('SecureNet Pro'), groupNamed('StreamGuard VPN'), groupNamed('PrivacyLink')]} />,
+  SP4: () => <AdvancedServerHome autoSelected leftOut="open" />,
 
   SM1: () => <MobileServerHome />,
   SM2: () => <MobileServerHome state="connected" />,

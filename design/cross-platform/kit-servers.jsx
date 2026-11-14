@@ -655,16 +655,9 @@ function TableGroup({ name, count, expanded = true, chip = 'default', mine = fal
   );
 }
 
+// The providers' groups in the order their subscriptions were added. A pick never moves a group: the one
+// the connection runs through keeps its place.
 const TABLE_GROUPS = [
-  {
-    name: 'StreamGuard VPN',
-    count: '50 servers',
-    rows: [
-      { name: 'BrightWave', ping: 1800, protocol: { transport: 'vmess', network: 'ws' }, updated: '15.03.2026' },
-      { name: 'SecureWeb', ping: 1700, protocol: { transport: 'trojan', network: 'h2' }, updated: '20.06.2026' },
-      { name: 'DataShield', ping: 2100, protocol: { transport: 'vless', network: 'ws' }, updated: '10.09.2027' },
-    ],
-  },
   {
     name: 'SecureNet Pro',
     count: '30 servers',
@@ -672,6 +665,15 @@ const TABLE_GROUPS = [
       { name: 'Drexel', ping: 1400, protocol: { transport: 'vless', network: 'ws' }, updated: '01.11.2026' },
       { name: 'NordShield', ping: 1600, protocol: { transport: 'vmess', network: 'h2' }, updated: '05.12.2026' },
       { name: 'QuantumGuard', ping: 2000, protocol: { transport: 'trojan', network: 'ws' }, updated: '12.01.2027' },
+    ],
+  },
+  {
+    name: 'StreamGuard VPN',
+    count: '50 servers',
+    rows: [
+      { name: 'BrightWave', ping: 1800, protocol: { transport: 'vmess', network: 'ws' }, updated: '15.03.2026' },
+      { name: 'SecureWeb', ping: 1700, protocol: { transport: 'trojan', network: 'h2' }, updated: '20.06.2026' },
+      { name: 'DataShield', ping: 2100, protocol: { transport: 'vless', network: 'ws' }, updated: '10.09.2027' },
     ],
   },
   {
@@ -683,6 +685,18 @@ const TABLE_GROUPS = [
     ],
   },
 ];
+
+// My own servers in the table, at the top: the user added a server to them, and that lifts their group
+// over the providers'. Updated is the day each server was added.
+const OWN_TABLE_GROUP = {
+  name: 'My own servers',
+  count: '2 servers',
+  mine: true,
+  rows: [
+    { flag: 'de', name: 'Sindre Germany', ping: 320, protocol: { transport: 'vless', network: 'xhttp' }, updated: '13.11.2026' },
+    { flag: null, name: 'Home router', ping: 24, protocol: { transport: 'awg' }, updated: '14.11.2026' },
+  ],
+};
 
 const UNENCRYPTED_ROW = TABLE_GROUPS.flatMap((g) => g.rows).find((r) => r.protocol.unencrypted);
 
@@ -1060,11 +1074,11 @@ const tableStage = (child) => <Stage platform="desktop" width={TABLE_INNER + 24}
 XP.specs.K12 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`servers-table · колонка 672, внутри ${TABLE_INNER} · подключено через StreamGuard VPN, PrivacyLink свёрнута`}>
+      <Specimen caption="servers-table · 672 · сверху My own servers, ниже по порядку добавления; StreamGuard подключена">
         <Stage platform="desktop" width={672} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <Field type="search" />
           <ServersTableHead />
-          <ServersTableBody inUse="StreamGuard VPN" collapsed={['PrivacyLink']} />
+          <ServersTableBody groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} inUse="StreamGuard VPN" collapsed={['PrivacyLink']} />
         </Stage>
       </Specimen>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -1126,7 +1140,8 @@ XP.specs.K12 = () => (
           items: [
             'Шапка 40: keyboard_arrow_down (раскрыта) или arrow_forward_ios (свёрнута) 12 в 32; имя label strong-muted и «30 servers» body-s muted-fg; линия 1px border на остаток; pulse — замерить пинг серверов группы, F1 ghost icon-btn 28; чип; ⋮ → опции провайдера (у My own servers — опции своих конфигов). gap 12. pulse есть у каждой группы, и у своих серверов: другого места для замера в advanced нет.',
             'Свёрнутая — только шапка. Между группами 8.',
-            'in use — группа, через которую идёт подключение: её показывает только чип в selected. Сама группа без заливки и кольца, как остальные.',
+            'Порядок групп (B-0395) — порядок добавления: подписка, добавленная позже, встаёт ниже. My own servers встаёт на самый верх, когда пользователь добавляет в неё сервер. Выбор ничего не двигает: ни выбор сервера, ни чип Automatic, ни подключение не меняют места группы — таблица не прыгает под курсором. По последнему использованию упорядочен только выбор провайдера в Standard (K10), не таблица.',
+            'in use — группа, через которую идёт подключение: её показывает только чип в selected. Сама группа без заливки и кольца, как остальные, и стоит на своём месте.',
           ],
         },
         {
@@ -1167,6 +1182,7 @@ Object.assign(window, {
   PROVIDERS,
   SERVERS,
   TABLE_GROUPS,
+  OWN_TABLE_GROUP,
 });
 
 // ── K29: share a server of the user's own ──
