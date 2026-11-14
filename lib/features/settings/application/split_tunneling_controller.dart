@@ -45,10 +45,11 @@ class SplitTunnelingRow {
   final AppPlacement placement;
 }
 
-/// The listing's apps with each one's placement, followed by the group's rule
-/// values the listing does not carry (a hand-typed name, an app no longer
-/// installed) that match [query], so a rule is never invisible and can be
-/// removed. Rules of other kinds are not read.
+/// The listing's apps with each one's placement, and the group's rule values
+/// the listing does not carry (a hand-typed name, an app no longer installed)
+/// that match [query], so a rule is never invisible and can be removed. On
+/// Windows those names stand first, on Android after the listing. Rules of
+/// other kinds are not read.
 List<SplitTunnelingRow> splitTunnelingRows({
   required List<PickableApp> apps,
   required List<RoutingRule> rules,
@@ -68,9 +69,11 @@ List<SplitTunnelingRow> splitTunnelingRows({
 
   final listed = {for (final app in apps) app.value};
   final needle = query.trim().toLowerCase();
-  return [
+  final listedRows = [
     for (final app in apps)
       SplitTunnelingRow(app: app, placement: placementOf(app.value)),
+  ];
+  final heldRows = [
     for (final value in held.keys)
       if (!listed.contains(value) && value.toLowerCase().contains(needle))
         SplitTunnelingRow(
@@ -83,6 +86,9 @@ List<SplitTunnelingRow> splitTunnelingRows({
           placement: placementOf(value),
         ),
   ];
+  return kind == RuleKind.process
+      ? [...heldRows, ...listedRows]
+      : [...listedRows, ...heldRows];
 }
 
 /// Writes a group's app rules for the split-tunnelling picker: one rule per

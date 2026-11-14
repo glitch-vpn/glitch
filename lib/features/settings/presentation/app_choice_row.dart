@@ -14,11 +14,18 @@ import '../../../data/db/tables.dart';
 import '../../../data/vpn/installed_apps_source.dart';
 import '../../../i18n/translations.g.dart';
 
+/// What an [AppChoiceRow] writes under the app's name.
+enum AppRowDetail { value, path, none }
+
 /// K18's app row: a list row (56 on the phone, 48 on the desktop) with a 32
 /// disc for the app's icon, the name over its package or executable, and the
 /// checkbox in a 32 slot, left out when [checked] is null (a picker that takes
 /// one app on a tap). [movesFrom] names the opposite list that already
 /// holds the app: the row grows by one line saying ticking it moves it.
+///
+/// [detail] is the line under the name: the package or executable (the
+/// default), a running process's whole path cut at its start, or none, which
+/// leaves a one-line row.
 class AppChoiceRow extends StatelessWidget {
   const AppChoiceRow({
     required this.app,
@@ -26,6 +33,7 @@ class AppChoiceRow extends StatelessWidget {
     required this.onTap,
     this.movesFrom,
     this.icon,
+    this.detail = AppRowDetail.value,
     super.key,
   });
 
@@ -36,6 +44,7 @@ class AppChoiceRow extends StatelessWidget {
   /// The app's artwork once it has arrived; the disc stays plain until then.
   final Uint8List? icon;
   final VoidCallback onTap;
+  final AppRowDetail detail;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +53,7 @@ class AppChoiceRow extends StatelessWidget {
     final metrics = tokens.metrics;
     final t = context.t.settings.routing;
 
+    final path = detail == AppRowDetail.path ? app.subtitle : null;
     final conflict = switch (movesFrom) {
       RuleOutcome.direct => t.wizard.movesHere.bypass,
       RuleOutcome.proxy => t.wizard.movesHere.through,
@@ -76,7 +86,10 @@ class AppChoiceRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
-                  height: metrics.listRowTall,
+                  height:
+                      detail == AppRowDetail.none && app.value == app.label
+                          ? metrics.listRow
+                          : metrics.listRowTall,
                   child: Row(
                     spacing: metrics.spacingSm,
                     children: [
@@ -95,7 +108,18 @@ class AppChoiceRow extends StatelessWidget {
                                 color: colors.fg,
                               ),
                             ),
-                            if (app.value != app.label)
+                            if (path != null)
+                              Tooltip(
+                                message: path,
+                                child: _StartCutText(
+                                  path,
+                                  style: tokens.typography.codeS.copyWith(
+                                    color: colors.mutedFg,
+                                  ),
+                                ),
+                              )
+                            else if (detail == AppRowDetail.value &&
+                                app.value != app.label)
                               Text(
                                 app.value,
                                 maxLines: 1,
@@ -131,4 +155,42 @@ class AppChoiceRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A one-line text that, where it does not fit, loses its start to an
+/// ellipsis rather than its end, so a path keeps its exe and its folder.
+class _StartCutText extends StatelessWidget {
+  const _StartCutText(this.text, {required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      double width(String candidate) =>
+          (TextPainter(
+            text: TextSpan(text: candidate, style: style),
+            maxLines: 1,
+            textDirection: TextDirection.ltr,
+          )..layout()).width;
+
+      var shown = text;
+      if (width(text) > constraints.maxWidth) {
+        var low = 0;
+        var high = text.length;
+        // The least start offset whose tail, after the ellipsis, fits.
+        while (low < high) {
+          final middle = (low + high) ~/ 2;
+          if (width('…${text.substring(middle)}') <= constraints.maxWidth) {
+            high = middle;
+          } else {
+            low = middle + 1;
+          }
+        }
+        shown = '…${text.substring(low)}';
+      }
+      return Text(shown, maxLines: 1, softWrap: false, style: style);
+    },
+  );
 }

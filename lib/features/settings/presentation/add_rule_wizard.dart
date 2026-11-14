@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:typed_data';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
@@ -20,12 +21,17 @@ import '../../../core/ui/glitch_segmented.dart';
 import '../../../core/ui/glitch_step_bars.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/vpn/installed_apps_source.dart';
+import '../../../data/vpn/routing_rules_service.dart'
+    show RoutingPlatform, defaultRoutingPlatform;
 import '../../../core/l10n/country_names.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_rule_flow.dart';
 import '../application/app_picker_controller.dart';
+import '../application/process_picker_controller.dart';
 import '../application/standard_routing.dart';
 import 'app_choice_row.dart';
+import 'process_picker_parts.dart';
 import 'routing_changes.dart';
 import 'standard_routing_rows.dart';
 
@@ -42,6 +48,19 @@ Future<void> showAddRuleWizard(
   final report = repositoryFailureReporter(context);
   final editor = ref.read(standardRoutingEditorProvider);
   final region = deviceRegion ?? PlatformDispatcher.instance.locale.countryCode;
+  final windows = defaultRoutingPlatform() == RoutingPlatform.desktop;
+  final searchReset = ValueNotifier<int>(0);
+
+  /// A name the user picks from a file joins the rule's apps as a typed one
+  /// does, and the search is emptied so it stands in view.
+  Future<void> browse() async {
+    final name =
+        await ref.read(processPickerControllerProvider.notifier).browse();
+    if (name == null) return;
+    searchReset.value++;
+    ref.read(appPickerControllerProvider.notifier).search('');
+    if (!flow.apps.contains(name)) flow.toggleApp(name);
+  }
 
   return showGlitchPanel<void>(
     context,
@@ -61,7 +80,17 @@ Future<void> showAddRuleWizard(
         if (context.mounted) announceRoutingChange(context, ref);
       }
 
-      final footer = second ? _WizardFooter(flow: flow, onAdd: add) : null;
+      final footer =
+          second
+              ? _WizardFooter(
+                flow: flow,
+                onAdd: add,
+                onBrowse:
+                    windows && flow.kind == StandardEntryKind.app
+                        ? browse
+                        : null,
+              )
+              : null;
 
       if (!second) {
         return GlitchPanelContent(
@@ -100,12 +129,12 @@ Future<void> showAddRuleWizard(
             SliverToBoxAdapter(
               child: SizedBox(height: panelContext.tokens.metrics.spacingSm),
             ),
-            _AppSlivers(flow: flow),
+            _AppSlivers(flow: flow, windows: windows, searchReset: searchReset),
           ],
         ),
       };
     },
-  );
+  ).whenComplete(searchReset.dispose);
 }
 
 /// The step bars over the step's content, 12 apart.
@@ -308,29 +337,141 @@ class _CountrySearch extends StatelessWidget {
 }
 
 /// The app step's search and rows: each app a 48-tall row with a 32 disc, the
-/// name over its package or executable, and the checkbox.
-class _AppSlivers extends ConsumerWidget {
-  const _AppSlivers({required this.flow});
+/// name over its package or executable, and the checkbox. On Windows the search
+/// shares its line with «Installed | Running», the names the rule already holds
+/// stand first, and a typed name ends the list as «Use $name».
+class _AppSlivers extends ConsumerStatefulWidget {
+  const _AppSlivers({
+    required this.flow,
+    required this.windows,
+    required this.searchReset,
+  });
 
   final AddRuleFlow flow;
+  final bool windows;
+
+  /// Counts up when something other than the user empties the search.
+  final ValueNotifier<int> searchReset;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AppSlivers> createState() => _AppSliversState();
+}
+
+class _AppSliversState extends ConsumerState<_AppSlivers> {
+  String _query = '';
+
+  @override
+  void initState() {
+    super.initState();
+    widget.searchReset.addListener(_clearQuery);
+  }
+
+  @override
+  void dispose() {
+    widget.searchReset.removeListener(_clearQuery);
+    super.dispose();
+  }
+
+  void _clearQuery() => setState(() => _query = '');
+
+  void _search(String query) {
+    setState(() => _query = query);
+    ref.read(appPickerControllerProvider.notifier).search(query);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final t = context.t;
-    final state = ref.watch(appPickerControllerProvider);
+    final flow = widget.flow;
+    final installed = ref.watch(appPickerControllerProvider);
+    final processPicker =
+        widget.windows ? ref.watch(processPickerControllerProvider) : null;
+    final state =
+        processPicker == null
+            ? installed
+            : openProcessList(installed, processPicker, _query);
 
     final search = SliverToBoxAdapter(
       child: Padding(
         padding: EdgeInsets.only(bottom: tokens.metrics.spacingSm),
-        child: GlitchSearchField(
-          placeholder: t.common.search,
-          onChanged:
-              (query) =>
-                  ref.read(appPickerControllerProvider.notifier).search(query),
-        ),
+        child:
+            processPicker == null
+                ? GlitchSearchField(
+                  placeholder: t.common.search,
+                  onChanged: _search,
+                )
+                : ProcessSearchLine(
+                  key: ValueKey(widget.searchReset.value),
+                  source: processPicker.source,
+                  onQuery: _search,
+                  onSource:
+                      (source) => ref
+                          .read(processPickerControllerProvider.notifier)
+                          .select(source),
+                ),
       ),
     );
+
+    Widget rows(List<PickableApp> apps, Map<String, Uint8List> icons) {
+      final listed = {for (final app in apps) app.value};
+      final needle = _query.trim().toLowerCase();
+      final held = [
+        if (widget.windows)
+          for (final name in flow.apps)
+            if (!listed.contains(name) && name.toLowerCase().contains(needle))
+              PickableApp(
+                value: name,
+                label: name,
+                subtitle: null,
+                iconKey: name,
+              ),
+      ];
+      final shown = [...held, ...apps];
+      final offer =
+          widget.windows
+              ? typedProcessOffer(_query, [for (final app in shown) app.value])
+              : null;
+      if (shown.isEmpty && offer == null) {
+        return SliverToBoxAdapter(
+          child: _Note(
+            state is AppPickerUnavailable
+                ? t.settings.routing.appPicker.unsupported
+                : t.settings.routing.appPicker.empty,
+          ),
+        );
+      }
+      return SliverList.separated(
+        itemCount: shown.length + (offer == null ? 0 : 1),
+        separatorBuilder: (_, _) => SizedBox(height: tokens.metrics.listGap),
+        itemBuilder: (context, index) {
+          if (index == shown.length && offer != null) {
+            return UseNameRow(
+              name: offer,
+              onTap: () {
+                widget.searchReset.value++;
+                ref.read(appPickerControllerProvider.notifier).search('');
+                if (!flow.apps.contains(offer)) flow.toggleApp(offer);
+              },
+            );
+          }
+          final app = shown[index];
+          return AppChoiceRow(
+            app: app,
+            checked: flow.apps.contains(app.value),
+            movesFrom: flow.movesFrom(app.value),
+            icon: icons[app.iconKey],
+            detail: switch ((processPicker?.source, app.subtitle)) {
+              (null, _) => AppRowDetail.value,
+              (_, null) => AppRowDetail.none,
+              (ProcessSource.running, _) => AppRowDetail.path,
+              (ProcessSource.installed, _) => AppRowDetail.value,
+            },
+            onTap: () => flow.toggleApp(app.value),
+          );
+        },
+      );
+    }
 
     return SliverMainAxisGroup(
       slivers: [
@@ -339,27 +480,11 @@ class _AppSlivers extends ConsumerWidget {
           AppPickerLoading() => const SliverToBoxAdapter(
             child: Center(child: GlitchLoader()),
           ),
-          AppPickerUnavailable() => SliverToBoxAdapter(
+          AppPickerUnavailable() when !widget.windows => SliverToBoxAdapter(
             child: _Note(t.settings.routing.appPicker.unsupported),
           ),
-          AppPickerReady(:final apps) when apps.isEmpty => SliverToBoxAdapter(
-            child: _Note(t.settings.routing.appPicker.empty),
-          ),
-          AppPickerReady(:final apps, :final icons) => SliverList.separated(
-            itemCount: apps.length,
-            separatorBuilder:
-                (_, _) => SizedBox(height: tokens.metrics.listGap),
-            itemBuilder: (context, index) {
-              final app = apps[index];
-              return AppChoiceRow(
-                app: app,
-                checked: flow.apps.contains(app.value),
-                movesFrom: flow.movesFrom(app.value),
-                icon: icons[app.iconKey],
-                onTap: () => flow.toggleApp(app.value),
-              );
-            },
-          ),
+          AppPickerUnavailable() => rows(const [], const {}),
+          AppPickerReady(:final apps, :final icons) => rows(apps, icons),
         },
       ],
     );
@@ -390,10 +515,17 @@ class _Note extends StatelessWidget {
 /// mode's list (the default) and Block, and Add stays off until there is a
 /// value to add.
 class _WizardFooter extends StatelessWidget {
-  const _WizardFooter({required this.flow, required this.onAdd});
+  const _WizardFooter({
+    required this.flow,
+    required this.onAdd,
+    required this.onBrowse,
+  });
 
   final AddRuleFlow flow;
   final VoidCallback onAdd;
+
+  /// Windows' file dialog for a program; null where there is none.
+  final VoidCallback? onBrowse;
 
   @override
   Widget build(BuildContext context) {
@@ -410,6 +542,13 @@ class _WizardFooter extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingSm,
       children: [
+        if (onBrowse != null)
+          Center(
+            child: GlitchButton.link(
+              label: labels.wizard.browse,
+              onPressed: onBrowse,
+            ),
+          ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: tokens.metrics.spacing2xs,
