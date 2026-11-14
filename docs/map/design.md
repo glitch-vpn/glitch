@@ -13,7 +13,8 @@ digest, rather than the pages.
 - The source of truth is the person's Claude Design project «Glitch Extension». Figma is not updated
   any more: the old file `l5Kiis8finPGtgMJaxiqPw` is history, and nothing is built from it.
 - `design/` is a full file-for-file copy of that project — every page, asset and video — plus a
-  `README.md` saying what changed against the download. It is gitignored. The person attaches the
+  `README.md` saying what changed against the download. Git tracks it, but for the promo videos and
+  audio (`.gitignore`), which stay beside it untracked. The person attaches the
   folder in Claude Design and its agent moves it in; DesignSync is not used, because this is a
   regular project (`PROJECT_TYPE_PROJECT`) and the tool serves design-system projects alone.
 - **One system.** «UI-kit - Design System» is the design system for the extension and the app: it

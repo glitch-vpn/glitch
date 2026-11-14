@@ -142,7 +142,7 @@ function DnsPanelField({ label, control, children }) {
 }
 
 // The panel's body, 24 between the settings: the two servers (fields with their formats line and tags),
-// Domain Strategy — the K14 segmented row on the desktop, the dropdown on the phone (`phone`), the
+// Domain Strategy — the K14 segmented row, across the panel on the phone (`phone`), the
 // engine note and the leak warning under it — and, in the default group alone, Custom DNS records.
 // `locked`: the engine is not Xray.
 function DnsBody({ group, phone = false, selected = 'asis', locked = false }) {
@@ -158,7 +158,7 @@ function DnsBody({ group, phone = false, selected = 'asis', locked = false }) {
       <DnsPanelField label="Domain Strategy">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
           {phone ? (
-            <SettingsSelect value={DOMAIN_STRATEGIES.find((s) => s.id === selected).label} options={DOMAIN_STRATEGIES.map((s) => s.label)} state={locked ? 'disabled' : 'calm'} />
+            <Segmented options={DOMAIN_STRATEGIES} selected={selected} fill itemWidth={0} plate disabled={locked} height="var(--control)" code />
           ) : (
             <Segmented options={DOMAIN_STRATEGIES} selected={selected} itemWidth={104} disabled={locked} height="var(--control)" code />
           )}
@@ -265,7 +265,7 @@ XP.specs.K19 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон — My rules, тело шторки: Domain Strategy выпадающим списком, заблокирована (движок не Xray)">
+      <Specimen caption="телефон — My rules, тело шторки: Domain Strategy сегментами на всю ширину, заблокирована (движок не Xray)">
         {stageFor(PHONE_COLUMN + 32, <DnsBody group={groupById('mine')} phone locked />)}
       </Specimen>
       <Specimen caption="телефон — группа провайдера: DNS правится, записей нет">
@@ -304,7 +304,7 @@ XP.specs.K19 = () => (
         {
           t: 'Advanced · DNS группы',
           items: [
-            'DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split tunneling и Geo files: в конце значение — серверы «DNS through VPN» группы через запятую, одной строкой с многоточием, — и ›; у группы без DNS значения нет. Нажатие открывает панель «DNS» (иконка dns): дровер F12 на desktop, шторка F6 без × на телефоне; поля стоят одно под другим, подпись над полем (8), через 24: DNS through VPN, DNS bypassing VPN, Domain Strategy (на desktop сегменты K14 32, на телефоне выпадающий список; под ними «Xray-Core only» и предупреждение) и только в группе по умолчанию (My rules) — Custom DNS records. Футера нет: поле записывается, когда теряет фокус. Переключателя «Use provider DNS settings» нет (B-0314).',
+            'DNS — часть группы маршрутизации, не своя вкладка. В правой колонке Routing это строка DNS (иконка dns) рядом со Split tunneling и Geo files: в конце значение — серверы «DNS through VPN» группы через запятую, одной строкой с многоточием, — и ›; у группы без DNS значения нет. Нажатие открывает панель «DNS» (иконка dns): дровер F12 на desktop, шторка F6 без × на телефоне; поля стоят одно под другим, подпись над полем (8), через 24: DNS through VPN, DNS bypassing VPN, Domain Strategy (сегменты K14 32, на телефоне на всю ширину панели; под ними «Xray-Core only» и предупреждение) и только в группе по умолчанию (My rules) — Custom DNS records. Футера нет: поле записывается, когда теряет фокус. Переключателя «Use provider DNS settings» нет (B-0314).',
             'Какой DNS используется: первая по порядку включённая группа, которая применяется к серверу и задаёт DNS. Это читается в просмотре «See what applies to a server» (K16): секция DNS — серверы, Domain Strategy и «From <группа>». В самой секции DNS группы строки «чей DNS» и затемнения нет.',
             'FakeIp — настройка вне групп: сверху колонки групп Routing вместе с Catch All (K16), не здесь.',
             'Custom DNS records — записи строками: поле F2 домена и icon-btn delete_forever на его первой строке (на телефоне — только в режиме правки), через 4 поле адресов (по одному на строку), кончается там же, где поле домена; у обоих полей строки сообщения. Записи через 8 с линией border между ними, внизу ссылка F1 с иконкой «Add record» (черновик). JSON — только через Export группы и импорт в новую группу. Ошибка записи — кольцо danger и сообщение в строке своего поля («Not an IP address» — черновик).',
@@ -313,7 +313,7 @@ XP.specs.K19 = () => (
         {
           t: 'Телефон и группа провайдера',
           items: [
-            'Телефон: DNS — строка того же блока F19, что Split tunneling и Geo files, значение второй строкой и ›; шторка F6 со всеми полями — два сервера, Domain Strategy (подпись, выпадающий список, «Xray-Core only», предупреждение) и Custom DNS records, у которых в строке подписи справа «Edit».',
+            'Телефон: DNS — строка того же блока F19, что Split tunneling и Geo files, значение второй строкой и ›; шторка F6 со всеми полями — два сервера, Domain Strategy (подпись, сегменты на всю ширину, «Xray-Core only», предупреждение) и Custom DNS records, у которых в строке подписи справа «Edit».',
             'Записи телефона: оба поля во всю колонку строки (334) со своими строками сообщения; в строке подписи справа «Edit» (черновик) — F1 secondary compact 32. В режиме правки у поля домена dense ghost icon-btn × (close) 24 с глифом 12 muted-fg в слоте 32, поля сужаются до 294, кнопка читается «Done». × убирает запись сразу: тост F8 success «Record removed» (черновик) с Undo, 5 с, 358 в ширину.',
             'Группа провайдера: её DNS правится, как и её правила, — те же поля со строками форматов и тегами; под шапкой группы строка «Changes are reset when the subscription updates» (K16) говорит, что обновление подписки вернёт значения провайдера. Записей у группы провайдера нет — они только в группе по умолчанию.',
             'Заблокированная Domain Strategy (движок не Xray): контрол 0.4, пометка «Xray-Core only» в warning-fg.',
