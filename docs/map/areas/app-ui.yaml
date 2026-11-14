@@ -191,6 +191,7 @@ areas:
       - lib/features/settings/presentation/standard_*
       - lib/features/settings/presentation/add_rule_wizard.dart
       - test/features/settings/standard_routing_test.dart
+      - test/features/settings/standard_choice_row_test.dart
       - test/features/settings/standard_routing_screen_test.dart
       - test/features/settings/app_rule_icons_test.dart
       - test/features/settings/settings_tab_order_test.dart

@@ -334,7 +334,7 @@ class StandardChoiceRow extends StatelessWidget {
                         child: Center(child: lead),
                       ),
                     ),
-                  Expanded(
+                  _labelSlot(
                     child: Opacity(
                       opacity: enabled ? 1 : 0.4,
                       child: Column(
@@ -364,12 +364,16 @@ class StandardChoiceRow extends StatelessWidget {
                     ),
                   ),
                   if (hint != null)
-                    Text(
-                      hint!,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: colors.mutedFg,
+                    Expanded(
+                      child: Text(
+                        hint!,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: tokens.typography.bodyS.copyWith(
+                          color: colors.mutedFg,
+                        ),
                       ),
                     ),
                 ],
@@ -380,6 +384,13 @@ class StandardChoiceRow extends StatelessWidget {
       ),
     );
   }
+
+  /// The label keeps its whole text beside a [hint]: the label is laid out at
+  /// its own width first and the hint, an address that may be cut, takes what
+  /// is left. Without a hint, or with a wrapping [description], the label
+  /// fills the row.
+  Widget _labelSlot({required Widget child}) =>
+      hint != null && description == null ? child : Expanded(child: child);
 }
 
 /// × in the 32 trailing slot: removes. In a grouped row the slot reaches into
