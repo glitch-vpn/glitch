@@ -248,7 +248,7 @@ class SubscriptionInfo extends StatelessWidget {
         line,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: bodyS.copyWith(color: colors.danger),
+        style: bodyS.copyWith(color: colors.dangerFg),
       );
     }
 

@@ -198,7 +198,7 @@ class _GlitchMenuRowState extends State<GlitchMenuRow> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
-    final tone = widget.danger ? colors.danger : colors.fg;
+    final tone = widget.danger ? colors.dangerFg : colors.fg;
     final glyph = widget.icon;
     final gap = tokens.metrics.spacingSm;
     final panelLink =

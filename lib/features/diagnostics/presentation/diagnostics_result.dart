@@ -80,7 +80,7 @@ class DiagnosticsSummary extends StatelessWidget {
                     Text(
                       '$value',
                       style: tokens.typography.codeS.copyWith(
-                        color: colors.danger,
+                        color: colors.dangerFg,
                       ),
                     ),
                   ],

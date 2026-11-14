@@ -178,7 +178,7 @@ class GlitchSettingsRow extends StatelessWidget {
     final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final inset = tokens.metrics.spacingSm;
-    final tone = danger ? colors.danger : colors.fg;
+    final tone = danger ? colors.dangerFg : colors.fg;
     final tall = child != null;
 
     final line = Row(

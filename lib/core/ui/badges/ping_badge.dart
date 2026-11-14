@@ -78,5 +78,5 @@ class PingBadge extends StatelessWidget {
 Color pingGradeColor(GlitchColors colors, PingGrade grade) => switch (grade) {
   PingGrade.low => colors.accentGreenFg,
   PingGrade.medium => colors.warningFg,
-  PingGrade.high || PingGrade.unknown => colors.danger,
+  PingGrade.high || PingGrade.unknown => colors.dangerFg,
 };

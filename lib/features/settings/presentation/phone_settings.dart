@@ -215,7 +215,7 @@ class _Home extends ConsumerWidget {
                       icon: icons.disableUdp,
                       label: labels.disableUdp.title,
                       description: labels.disableUdp.warning,
-                      descriptionColor: tokens.colors.danger,
+                      descriptionColor: tokens.colors.dangerFg,
                       value: preferences.disableUdp,
                       write:
                           (repository) =>

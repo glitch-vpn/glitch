@@ -117,7 +117,7 @@ class RouteTargetLine extends ConsumerWidget {
             icon: tokens.icons.warning,
             size: CountryFlag.rowGlyphSize,
             box: dense ? CountryFlag.rowWidth : null,
-            color: colors.danger,
+            color: colors.dangerFg,
           )
         else if (part.isGroup)
           GlyphSlot(
@@ -134,7 +134,7 @@ class RouteTargetLine extends ConsumerWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: tokens.typography.codeS.copyWith(
-              color: part.isMissing ? colors.danger : colors.fg,
+              color: part.isMissing ? colors.dangerFg : colors.fg,
             ),
           ),
         ),
@@ -217,7 +217,7 @@ class RouteTargetField extends StatelessWidget {
             color: fill,
             borderRadius: BorderRadius.circular(tokens.metrics.roundControl),
             border: Border.all(
-              color: isMissing ? colors.danger : colors.strongMuted,
+              color: isMissing ? colors.dangerFg : colors.strongMuted,
               width: tokens.metrics.scale,
             ),
           ),

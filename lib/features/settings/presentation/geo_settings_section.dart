@@ -250,7 +250,7 @@ class _Status extends StatelessWidget {
       trailing = size == null ? null : formatBytes(size, units);
     }
 
-    final tone = danger ? colors.danger : colors.mutedFg;
+    final tone = danger ? colors.dangerFg : colors.mutedFg;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

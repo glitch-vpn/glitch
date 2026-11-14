@@ -69,7 +69,7 @@ class SubscriptionSummary extends StatelessWidget {
         if (subscription.insecure)
           Text(labels.insecure, style: body.copyWith(color: colors.warningFg)),
         if (line != null)
-          Text(line, style: body.copyWith(color: colors.danger))
+          Text(line, style: body.copyWith(color: colors.dangerFg))
         else
           _Figures(subscription: subscription, now: now),
         Row(
@@ -172,7 +172,7 @@ class _Figures extends StatelessWidget {
         refill == null && usage.exhausted
             ? Text(
               translations.serverSelection.summary.limitReached,
-              style: body.copyWith(color: colors.danger),
+              style: body.copyWith(color: colors.dangerFg),
             )
             : null;
     final right = refill ?? expiry;
@@ -195,7 +195,7 @@ class _Figures extends StatelessWidget {
                 '${formatBytes(usage.used, units)} / '
                 '${formatBytes(usage.total!, units)}',
                 style: tokens.typography.codeS.copyWith(
-                  color: usage.exhausted ? colors.danger : colors.mutedFg,
+                  color: usage.exhausted ? colors.dangerFg : colors.mutedFg,
                 ),
               ),
             ],

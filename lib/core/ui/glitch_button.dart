@@ -534,7 +534,7 @@ class _ButtonBody extends StatelessWidget {
                   muted
                       ? colors.mutedFg
                       : dangerGlyph
-                      ? colors.danger
+                      ? colors.dangerFg
                       : look.content,
               builder:
                   (contentColor) => _ContentOrLoader(

@@ -37,9 +37,9 @@ enum GlitchFieldTone {
   };
 
   Color messageColor(GlitchColors colors) => switch (this) {
-    none => colors.divider,
+    none => colors.mutedFg,
     warning => colors.warningFg,
-    error => colors.danger,
+    error => colors.dangerFg,
   };
 }
 

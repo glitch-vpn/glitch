@@ -26,7 +26,7 @@ Color phaseColor(GlitchColors colors, ConnectionPhase phase) => switch (phase) {
   ConnectionPhase.connected => colors.accentGreenFg,
   ConnectionPhase.connecting ||
   ConnectionPhase.disconnecting => colors.warningFg,
-  ConnectionPhase.error => colors.danger,
+  ConnectionPhase.error => colors.dangerFg,
   ConnectionPhase.disconnected => colors.mutedFg,
 };
 

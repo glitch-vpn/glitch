@@ -13,7 +13,7 @@ Color deadlineToneColor(GlitchColors colors, DeadlineTone tone) =>
     switch (tone) {
       DeadlineTone.calm => colors.mutedFg,
       DeadlineTone.warning => colors.warningFg,
-      DeadlineTone.danger => colors.danger,
+      DeadlineTone.danger => colors.dangerFg,
     };
 
 /// The colour of a traffic bar at the rung its allowance is on.
@@ -27,7 +27,7 @@ Color usageToneColor(GlitchColors colors, UsageTone tone) => switch (tone) {
 /// bar's green where the figures stay quiet until the allowance runs low.
 Color usageFiguresColor(GlitchColors colors, UsageTone tone, {Color? calm}) =>
     switch (tone) {
-      UsageTone.spent => colors.danger,
+      UsageTone.spent => colors.dangerFg,
       UsageTone.nearlySpent => colors.warningFg,
       UsageTone.calm => calm ?? colors.accentGreenFg,
     };

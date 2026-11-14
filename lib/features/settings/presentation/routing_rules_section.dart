@@ -444,7 +444,7 @@ class _SelectionBar extends StatelessWidget {
             action(
               context.t.common.delete,
               colors.surface2,
-              colors.danger,
+              colors.dangerFg,
               onDelete,
             ),
           ],
@@ -739,7 +739,7 @@ class RuleRow extends ConsumerWidget {
                 style: tokens.typography.bodyS.copyWith(
                   color:
                       view.isInvalid || targetGone
-                          ? colors.danger
+                          ? colors.dangerFg
                           : colors.mutedFg,
                 ),
               ),

@@ -24,7 +24,7 @@ import 'record_share.dart';
 
 /// The core's level word, as it writes it, in its colour (K23).
 Color logLevelColor(GlitchColors colors, VpnLogLevel level) => switch (level) {
-  VpnLogLevel.fatal || VpnLogLevel.error => colors.danger,
+  VpnLogLevel.fatal || VpnLogLevel.error => colors.dangerFg,
   VpnLogLevel.warn => colors.warningFg,
   VpnLogLevel.info => colors.accentBlueFg,
   VpnLogLevel.debug => colors.strongMuted,

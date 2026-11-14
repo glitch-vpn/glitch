@@ -524,7 +524,7 @@ class _FetchFailedActions extends StatelessWidget {
               ),
               Text(
                 failure.localized(context.t),
-                style: tokens.typography.bodyS.copyWith(color: colors.danger),
+                style: tokens.typography.bodyS.copyWith(color: colors.dangerFg),
               ),
               Text(
                 translations.retriedHourly,

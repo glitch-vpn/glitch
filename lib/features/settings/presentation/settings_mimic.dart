@@ -180,7 +180,7 @@ class _SettingsMimicState extends State<SettingsMimic> {
                 Text(
                   context.t.connectionInfo.state.error,
                   style: tokens.typography.bodyS.copyWith(
-                    color: tokens.colors.danger,
+                    color: tokens.colors.dangerFg,
                   ),
                 ),
                 GlitchButton.secondary(

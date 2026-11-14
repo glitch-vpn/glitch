@@ -152,7 +152,7 @@ class DiagnosticServerRow extends StatelessWidget {
           maxLines: 1,
           softWrap: false,
           overflow: TextOverflow.ellipsis,
-          style: tokens.typography.bodyS.copyWith(color: colors.danger),
+          style: tokens.typography.bodyS.copyWith(color: colors.dangerFg),
         ),
       ),
       ServerAnswered(

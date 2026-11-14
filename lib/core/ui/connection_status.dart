@@ -86,7 +86,7 @@ class ConnectionStatus extends StatelessWidget {
                       status,
                       maxLines: 1,
                       style: tokens.typography.bodyS.copyWith(
-                        color: isError ? colors.danger : colors.mutedFg,
+                        color: isError ? colors.dangerFg : colors.mutedFg,
                       ),
                     ),
                     if (collecting) const _CollectingDots(),
