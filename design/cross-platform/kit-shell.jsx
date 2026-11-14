@@ -511,6 +511,20 @@ const TABLE_COLUMNS = [
   { label: 'Updated', width: 80, align: 'right' },
 ];
 
+// K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes
+// every subscription, pulse pings every server; tooltips «Update all» and «Ping all». The one that runs
+// shows the loader in its place. A table with no servers has no such pair: there is nothing to refresh
+// or ping. The pair stands beside the field, which F2 allows once; here it is two, as the person chose.
+function ServersToolbar({ placeholder, refreshing = false, pinging = false }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
+      <Field type="search" placeholder={placeholder} style={{ flex: '1 1 0', minWidth: 0 }} />
+      <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+      <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
+    </div>
+  );
+}
+
 function ServersTableHead() {
   return (
     <div
@@ -955,9 +969,9 @@ XP.specs.K4 = () => (
 XP.specs.K5 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="верх servers-table — поиск F2 (UI-kit) и шапка, 648">
+      <Specimen caption="верх servers-table — поиск F2 (UI-kit) с двумя icon-btn и шапка, 648">
         <Stage width={672} padding={12} platform="desktop" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Field type="search" />
+          <ServersToolbar />
           <ServersTableHead />
         </Stage>
       </Specimen>
@@ -975,7 +989,7 @@ XP.specs.K5 = () => (
           t: 'servers-table',
           items: [
             'Колонка 672 с правой границей border, padding 12, gap 16: поиск, шапка таблицы, содержимое. От rail её отделяет 8.',
-            'Поиск — поле F2 search (UI-kit) десктопа, 32 во всю ширину: заливка surface2 без кольца, радиус 8; плейсхолдер «Search by name, protocol or country».',
+            'Поиск — поле F2 search (UI-kit) десктопа, 32: заливка surface2 без кольца, радиус 8; плейсхолдер «Search by name, protocol or country». За ним через 8 два F1 ghost icon-btn 28 на одной оси: reset — обновить все подписки, pulse — замерить пинг всех серверов, подсказки «Update all» и «Ping all»; работающий показывает лоадер на месте иконки. F2 допускает у поля один icon-btn, здесь их два: так выбрал владелец. Без серверов пары нет — одно поле.',
             'Шапка 24, нижняя граница border, overline (Tektur 500 12/16, +8 %, верхний регистр), muted-fg: Server 240 · ping 56 вправо · Protocol 120 · Updated 80 вправо, gap 24, отступы 8 / 72 — справа gap 24, слот ⋮ 32 и 16 строк K12.',
           ],
         },
@@ -1020,6 +1034,7 @@ Object.assign(window, {
   TrafficBar,
   TABLE_COLUMNS,
   ServersTableHead,
+  ServersToolbar,
   AdvancedDetails,
   FILL,
   DRAWER_BOX,

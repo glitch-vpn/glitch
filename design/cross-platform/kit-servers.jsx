@@ -403,12 +403,27 @@ const PROVIDERS = [
 // phone, none in the desktop drawer, where the rows' own padding divides them.
 const SEARCH_GAP = 12;
 
-// K10 — choose-provider: search, 12, the Auto row and the providers. `selected` is the provider of the
-// current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto` false leaves
-// out Auto across all providers, which a routing rule's target cannot be (K16).
-function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false }) {
+// The head of a list of every provider (K10): two F1 ghost icon-btns at the right, 16 apart so the
+// phone's 48 hit areas meet — reset refreshes every subscription, pulse pings every server. The one
+// that runs shows the loader in its place; the other stays. In the tooltip: «Update all», «Ping all».
+function ListHeadActions({ refreshing = false, pinging = false }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: SUMMARY_ACTION_GAP }}>
+      <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+      <IconBtn icon="pulse" state={pinging ? 'loading' : 'calm'} />
+    </div>
+  );
+}
+
+// K10 — choose-provider: the head's two actions, 12, the search, 12, the Auto row and the providers.
+// `selected` is the provider of the current selection (or 'Auto'); `menu` opens one provider's ⋮,
+// `renaming` edits one. `auto` false leaves out Auto across all providers, which a routing rule's
+// target cannot be (K16). `actions` false leaves out the head's two: a list that picks a provider for
+// something other than Home has nothing to refresh or ping.
+function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, actions = auto, refreshing = false, pinging = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
+      {actions && <ListHeadActions refreshing={refreshing} pinging={pinging} />}
       <Field type="search" placeholder="Search by name, protocol or country" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
         {!auto ? null : leftOut ? (
@@ -458,10 +473,11 @@ const SUMMARY = {
 const SUMMARY_ACTION_GAP = 16;
 
 // K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar
-// and value · status and refill · three F1 ghost icon-btns (Account, Support | ping) · the server count
-// at the left and «Updated at …» at the right. Refreshing lives in the subscription's details
-// (UPDATES). state: normal | unlimited | reached | refill | payment | insecure.
-function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08' }) {
+// and value · status and refill · F1 ghost icon-btns (Account, Support | refresh, ping) · the server count
+// at the left and «Updated at …» at the right. The icon-btns at the right are reset (refresh now; the
+// loader while the fetch runs) and pulse (measure ping). state: normal | unlimited | reached | refill |
+// payment | insecure.
+function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false }) {
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
@@ -484,7 +500,10 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
           <IconBtn icon="account_circle" />
           <IconBtn icon="help_center" />
         </div>
-        <IconBtn icon="pulse" />
+        <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
+          <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+          <IconBtn icon="pulse" />
+        </div>
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
         <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
@@ -628,9 +647,10 @@ function AutoChip({ state = 'default' }) {
 }
 
 // K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s),
-// a 1px border rule over the rest, pulse (measure the group's pings, an F1 ghost icon-btn 28), the chip
-// and ⋮; gap 12.
-function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false }) {
+// a 1px border rule over the rest, reset (refresh the subscription now, a subscription's group only;
+// the loader while the fetch runs) and pulse (measure the group's pings), F1 ghost icon-btns 28, the
+// chip and ⋮; gap 12.
+function GroupHeader({ name, count, expanded = true, chip = 'default', mine = false, menuOpen = false, refreshing = false }) {
   return (
     <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
       <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -639,6 +659,7 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
       <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{name}</span>
       <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{count}</span>
       <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
+      {!mine && <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />}
       <IconBtn icon="pulse" />
       <AutoChip state={chip} />
       <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} anchor={RIGHT_EDGE} />
@@ -648,10 +669,10 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
 
 // K12 — a provider group: the header and, expanded, its 32 lines. The group the connection runs
 // through is told by its selected chip alone: the group itself takes no fill or ring.
-function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false }) {
+function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false, refreshing = false }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      <GroupHeader name={name} count={count} expanded={expanded} chip={chip} mine={mine} menuOpen={menuOpen} />
+      <GroupHeader name={name} count={count} expanded={expanded} chip={chip} mine={mine} menuOpen={menuOpen} refreshing={refreshing} />
       {expanded && rows.map((r) => <TableRow key={r.name} options={mine} {...r} />)}
     </div>
   );
@@ -937,7 +958,8 @@ XP.specs.K10 = () => (
         {
           t: 'Состав',
           items: [
-            'Поиск F2 «Search by name, protocol or country», через 12 — строка Auto и провайдеры. Провайдеры всегда отсортированы по последнему использованию.',
+            'Голова списка — два F1 ghost icon-btn справа через 16, чтобы зоны касания 48 встречались: reset обновляет все подписки, pulse замеряет пинг всех серверов; подсказки «Update all» и «Ping all». Тот, что работает, показывает лоадер на месте иконки; второй доступен. Под ними через 12 поиск F2 «Search by name, protocol or country», через 12 — строка Auto и провайдеры. Провайдеры всегда отсортированы по последнему использованию. В списке, где провайдер выбирается не для Home (Route to, Download updates), головы нет.',
+            'Телефон: список тянется вниз — обновляются все подписки, как по reset головы; своей отметки у жеста нет, идёт тот же лоадер головы.',
             'Внутри drawer F12 (тело 504) на desktop, внутри шторки F6 (тело 358) на телефоне.',
           ],
         },
@@ -982,6 +1004,7 @@ const SUMMARY_STATES = [
   ['… with refill', 'refill'],
   ['payment required', 'payment'],
   ['insecure', 'insecure'],
+  ['refreshing', 'normal', true],
 ];
 
 XP.specs.K11 = () => (
@@ -991,7 +1014,7 @@ XP.specs.K11 = () => (
         columns={[`сводка подписки · ${DRAWER_BODY}`]}
         labelWidth={120}
         align="start"
-        rows={SUMMARY_STATES.map(([label, s]) => row(label, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><SubscriptionSummary state={s} /></Stage>))}
+        rows={SUMMARY_STATES.map(([label, s, refreshing]) => row(label, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><SubscriptionSummary state={s} refreshing={refreshing} /></Stage>))}
       />
       <SpecGrid
         columns={[`строка сервера · ${DRAWER_BODY}`]}
@@ -1035,9 +1058,10 @@ XP.specs.K11 = () => (
           t: 'Сводка подписки',
           items: [
             'Строки через 8. Шкала трафика K4 (4, дорожка border 70 %) и справа значение code-s «20 GB / 20 GB»; цвет шкалы по расходу, как в K4.',
-            'Под ней строка: статус слева, пополнение справа, body-s. Ниже три F1 ghost icon-btn (32 на телефоне, 28 в дровере): account_circle и help_center слева, pulse (замерить пинг) справа, через 16 — зоны касания 48 сходятся.',
+            'Под ней строка: статус слева, пополнение справа, body-s. Ниже F1 ghost icon-btn (32 на телефоне, 28 в дровере): account_circle и help_center слева, reset (обновить подписку сейчас) и pulse (замерить пинг) справа, через 16 — зоны касания 48 сходятся. Пока запрос идёт, reset показывает лоадер.',
             'Последняя строка body-s muted-fg: число серверов провайдера слева («30 servers»), «Updated at 13:04 26.08» справа.',
-            'Обновить подписку — в её деталях, секция UPDATES (AS12, AP10, AM14): там кнопка reset и Interval.',
+            'reset обновляет подписку и здесь, и в её деталях (секция UPDATES: AS12, AP10, AM14, там же Interval): те же тосты результата.',
+            'Телефон: список серверов тянется вниз — обновляются все подписки, как по reset головы списка провайдеров (K10); своей отметки у жеста нет.',
           ],
         },
         {
@@ -1078,7 +1102,7 @@ XP.specs.K12 = () => (
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="servers-table · 672 · сверху My own servers, ниже по порядку добавления; StreamGuard подключена">
         <Stage platform="desktop" width={672} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Field type="search" />
+          <ServersToolbar />
           <ServersTableHead />
           <ServersTableBody groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} inUse="StreamGuard VPN" collapsed={['PrivacyLink']} />
         </Stage>
@@ -1096,6 +1120,8 @@ XP.specs.K12 = () => (
             row('expanded', tableStage(<GroupHeader name="SecureNet Pro" count="30 servers" />)),
             row('collapsed', tableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
             row('in use', tableStage(<GroupHeader name="StreamGuard VPN" count="50 servers" chip="selected" />)),
+            row('refreshing', tableStage(<GroupHeader name="SecureNet Pro" count="30 servers" refreshing />)),
+            row('my own servers', tableStage(<GroupHeader name="My own servers" count="2 servers" mine />)),
           ]}
         />
       </div>
@@ -1124,7 +1150,7 @@ XP.specs.K12 = () => (
         {
           t: 'Колонки',
           items: [
-            'Над таблицей — поиск и шапка K5. Колонки: Server 240 (флаг 16, gap 8, имя row-title), ping 56 вправо, Protocol 120, Updated 80 вправо code-s muted-fg, слот ⋮ 32; gap 24, padding 0 16 0 8.',
+            'Над таблицей — поиск с двумя icon-btn и шапка K5. Колонки: Server 240 (флаг 16, gap 8, имя row-title), ping 56 вправо, Protocol 120, Updated 80 вправо code-s muted-fg, слот ⋮ 32; gap 24, padding 0 16 0 8.',
             'Figma даёт Server 264 — сужено до 240, чтобы слот ⋮ с gap 24 влез в 648 внутри колонки 672: 8 + 240 + 56 + 120 + 80 + 32 + 4 × 24 + 16 = 648.',
             'Слот ⋮ есть у каждой строки, даже без меню, — колонки не сдвигаются.',
           ],
@@ -1140,7 +1166,7 @@ XP.specs.K12 = () => (
         {
           t: 'Группа',
           items: [
-            'Шапка 40: keyboard_arrow_down (раскрыта) или arrow_forward_ios (свёрнута) 12 в 32; имя label strong-muted и «30 servers» body-s muted-fg; линия 1px border на остаток; pulse — замерить пинг серверов группы, F1 ghost icon-btn 28; чип; ⋮ → опции провайдера (у My own servers — опции своих конфигов). gap 12. pulse есть у каждой группы, и у своих серверов: другого места для замера в advanced нет.',
+            'Шапка 40: keyboard_arrow_down (раскрыта) или arrow_forward_ios (свёрнута) 12 в 32; имя label strong-muted и «30 servers» body-s muted-fg; линия 1px border на остаток; reset — обновить подписку сейчас, только у групп подписки (у My own servers её нет), пока запрос идёт — лоадер на месте иконки; pulse — замерить пинг серверов группы; оба F1 ghost icon-btn 28, подсказки «Update» и «Check ping»; чип; ⋮ → опции провайдера (у My own servers — опции своих конфигов). gap 12. pulse есть у каждой группы, и у своих серверов: другого места для замера в advanced нет.',
             'Свёрнутая — только шапка. Между группами 8.',
             'Порядок групп (B-0395) — порядок добавления: подписка, добавленная позже, встаёт ниже. My own servers встаёт на самый верх, когда пользователь добавляет в неё сервер. Выбор ничего не двигает: ни выбор сервера, ни чип Automatic, ни подключение не меняют места группы — таблица не прыгает под курсором. По последнему использованию упорядочен только выбор провайдера в Standard (K10), не таблица.',
             'in use — группа, через которую идёт подключение: её показывает только чип в selected. Сама группа без заливки и кольца, как остальные, и стоит на своём месте.',
@@ -1172,6 +1198,7 @@ Object.assign(window, {
   LEFT_OUT,
   ProviderRow,
   ProviderList,
+  ListHeadActions,
   SubscriptionSummary,
   ServerRow,
   ServerList,

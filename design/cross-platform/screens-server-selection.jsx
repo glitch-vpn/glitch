@@ -99,7 +99,7 @@ function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, l
         <Rail active="home" />
         <div style={{ marginLeft: 8, flex: 1, minWidth: 0, display: 'flex' }}>
           <div style={{ width: SERVERS_TABLE, flexShrink: 0, boxSizing: 'border-box', padding: 'var(--spacing-sm) var(--spacing-sm) 0', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', boxShadow: TABLE_RULE }}>
-            <Field type="search" placeholder={SEARCH_ALL} />
+            <ServersToolbar placeholder={SEARCH_ALL} />
             <ServersTableHead />
             <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>
               <ServersTableBody groups={groups} inUse={inUse} leftOut={leftOut} autoSelected={autoSelected} />
