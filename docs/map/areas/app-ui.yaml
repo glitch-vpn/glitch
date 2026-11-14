@@ -150,6 +150,7 @@ areas:
       - test/features/settings/advanced_routing_test.dart
       - test/features/settings/group_setting_panels_test.dart
       - test/features/settings/rule_form_sheet_test.dart
+      - test/features/settings/rule_form_process_step_test.dart
       - test/features/settings/rule_drawer_test.dart
       - test/features/settings/rule_type_choices_test.dart
       - test/features/settings/route_rules_test.dart
@@ -180,7 +181,7 @@ areas:
       - test/golden/goldens/process_picker_*
       - test/golden/goldens/split_tunneling_*
     tests:
-      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/group_setting_panels_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/rule_drawer_test.dart test/features/settings/rule_type_choices_test.dart test/features/settings/route_rules_test.dart test/features/settings/rule_support_test.dart test/features/settings/rule_left_out_note_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart test/features/settings/split_tunneling_panel_test.dart test/features/settings/process_picker_test.dart test/features/settings/process_picker_wizard_test.dart
+      - flutter test test/features/settings/rule_draft_controller_test.dart test/features/settings/advanced_routing_test.dart test/features/settings/group_setting_panels_test.dart test/features/settings/rule_form_sheet_test.dart test/features/settings/rule_drawer_test.dart test/features/settings/rule_type_choices_test.dart test/features/settings/route_rules_test.dart test/features/settings/rule_support_test.dart test/features/settings/rule_left_out_note_test.dart test/features/settings/routing_import_panel_test.dart test/features/settings/application/app_picker_controller_test.dart test/features/settings/split_tunneling_panel_test.dart test/features/settings/process_picker_test.dart test/features/settings/process_picker_wizard_test.dart test/features/settings/rule_form_process_step_test.dart
       - flutter test test/golden/advanced_routing_golden_test.dart test/golden/route_rules_golden_test.dart test/golden/routing_import_golden_test.dart test/golden/app_picker_golden_test.dart test/golden/split_tunneling_golden_test.dart test/golden/process_picker_golden_test.dart test/golden/standard_routing_golden_test.dart
     checks: [AF-02/split-tunnel]
     checklists: [UC-07]

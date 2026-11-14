@@ -23,7 +23,9 @@ import 'process_picker_parts.dart';
 
 /// The routing app/process picker as panel content: a tap on an app calls
 /// [onSelected]. A caller already inside a panel shows it as a step of that
-/// panel, with [onBack] returning to its own step.
+/// panel, with [onBack] returning to its own step. An `app` rule's picker is a
+/// fixed box under a search field; a `process` rule's, on the desktop, is lazy
+/// rows filling the drawer with «Browse…» pinned under them.
 GlitchPanelContent appPickerContent(
   BuildContext context, {
   required RuleKind kind,
@@ -32,168 +34,199 @@ GlitchPanelContent appPickerContent(
 }) {
   final labels = context.t.settings.routing;
 
-  return GlitchPanelContent(
-    title: kind == RuleKind.app ? labels.chooseApps : labels.chooseProcesses,
-    icon: context.tokens.icons.selectApp,
-    bodyKey: 'picker',
-    onBack: onBack,
-    body: AppPickerBody(kind: kind, onSelected: onSelected),
-  );
+  return switch (kind) {
+    RuleKind.process => GlitchPanelContent.slivers(
+      title: labels.chooseProcesses,
+      icon: context.tokens.icons.selectApp,
+      bodyKey: 'picker',
+      onBack: onBack,
+      slivers: [ProcessPickerSlivers(onSelected: onSelected)],
+      footer: _BrowseFooter(onSelected: onSelected),
+    ),
+    _ => GlitchPanelContent(
+      title: labels.chooseApps,
+      icon: context.tokens.icons.selectApp,
+      bodyKey: 'picker',
+      onBack: onBack,
+      body: AppPickerBody(onSelected: onSelected),
+    ),
+  };
 }
 
-/// The routing app/process picker's body: a search field over the list. For a
-/// process rule the search shares its line with «Installed | Running», a typed
-/// name ends the list as «Use $name», and «Browse…» takes a name from a file;
-/// each of those picks the name at once, as a tap on a row does.
-class AppPickerBody extends ConsumerStatefulWidget {
-  const AppPickerBody({
-    required this.kind,
-    required this.onSelected,
-    super.key,
-  });
+/// An `app` rule's picker body: a search field over a fixed box of rows.
+class AppPickerBody extends ConsumerWidget {
+  const AppPickerBody({required this.onSelected, super.key});
 
   static const visibleRows = 5.5;
 
-  final RuleKind kind;
   final ValueChanged<PickableApp> onSelected;
 
   @override
-  ConsumerState<AppPickerBody> createState() => _AppPickerBodyState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final metrics = context.tokens.metrics;
+    final labels = context.t.settings.routing;
+    final state = ref.watch(appPickerControllerProvider);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSearchLine(
+          placeholder: labels.appPicker.search,
+          onChanged: ref.read(appPickerControllerProvider.notifier).search,
+        ),
+        SizedBox(height: metrics.spacingSm),
+        // A fixed list area — not one that grows with the result count — so
+        // narrowing the search does not resize the container.
+        SizedBox(
+          height: metrics.listRowTall * visibleRows,
+          child: switch (state) {
+            AppPickerLoading() => const _Centered(child: GlitchLoader()),
+            AppPickerUnavailable(:final failure) => _Note(
+              failure.localized(context.t),
+            ),
+            AppPickerReady(:final apps) when apps.isEmpty => _Note(
+              labels.appPicker.empty,
+            ),
+            AppPickerReady(:final apps, :final icons) => SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: metrics.listGap,
+                children: [
+                  for (final app in apps)
+                    AppChoiceRow(
+                      app: app,
+                      checked: null,
+                      icon: icons[app.iconKey],
+                      onTap: () => onSelected(app),
+                    ),
+                ],
+              ),
+            ),
+          },
+        ),
+      ],
+    );
+  }
 }
 
-class _AppPickerBodyState extends ConsumerState<AppPickerBody> {
-  String _query = '';
+/// A `process` rule's search line with «Installed | Running» and its rows, the
+/// drawer's one lazy list; a typed name ends the list as «Use $name».
+class ProcessPickerSlivers extends ConsumerStatefulWidget {
+  const ProcessPickerSlivers({required this.onSelected, super.key});
 
-  bool get _windows => widget.kind == RuleKind.process;
+  final ValueChanged<PickableApp> onSelected;
+
+  @override
+  ConsumerState<ProcessPickerSlivers> createState() =>
+      _ProcessPickerSliversState();
+}
+
+class _ProcessPickerSliversState extends ConsumerState<ProcessPickerSlivers> {
+  String _query = '';
 
   void _search(String query) {
     setState(() => _query = query);
     ref.read(appPickerControllerProvider.notifier).search(query);
   }
 
-  void _pickName(String name) => widget.onSelected(
-    PickableApp(value: name, label: name, subtitle: null, iconKey: name),
-  );
-
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
+    final metrics = context.tokens.metrics;
     final labels = context.t.settings.routing;
-    final installed = ref.watch(appPickerControllerProvider);
-    final processPicker =
-        _windows ? ref.watch(processPickerControllerProvider) : null;
-    final state =
-        processPicker == null
-            ? installed
-            : openProcessList(installed, processPicker, _query);
-    final offer =
-        _windows && state is! AppPickerLoading
-            ? typedProcessOffer(_query, [
-              if (state case AppPickerReady(:final apps))
-                for (final app in apps) app.value,
-            ])
-            : null;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (processPicker == null)
-          AppSearchLine(
-            placeholder: labels.appPicker.search,
-            onChanged: _search,
-          )
-        else
-          ProcessSearchLine(
-            source: processPicker.source,
-            onQuery: _search,
-            onSource:
-                (source) => ref
-                    .read(processPickerControllerProvider.notifier)
-                    .select(source),
-          ),
-        SizedBox(height: metrics.spacingSm),
-        // A fixed list area — not one that grows with the result count — so
-        // narrowing the search does not resize the container.
-        SizedBox(
-          height: metrics.listRowTall * AppPickerBody.visibleRows,
-          child: _Body(
-            state: state,
-            source: processPicker?.source,
-            offer: offer,
-            onSelected: widget.onSelected,
-            onPickName: _pickName,
-          ),
-        ),
-        if (_windows) ...[
-          SizedBox(height: metrics.spacingSm),
-          Center(
-            child: GlitchButton.link(
-              label: labels.wizard.browse,
-              onPressed: () async {
-                final name =
-                    await ref
-                        .read(processPickerControllerProvider.notifier)
-                        .browse();
-                if (name != null) _pickName(name);
-              },
-            ),
-          ),
-        ],
-      ],
+    final picker = ref.watch(processPickerControllerProvider);
+    final state = openProcessList(
+      ref.watch(appPickerControllerProvider),
+      picker,
+      _query,
     );
-  }
-}
+    final apps = switch (state) {
+      AppPickerReady(:final apps) => apps,
+      _ => const <PickableApp>[],
+    };
+    final icons = switch (state) {
+      AppPickerReady(:final icons) => icons,
+      _ => const <String, Uint8List>{},
+    };
+    final offer =
+        state is AppPickerLoading
+            ? null
+            : typedProcessOffer(_query, [for (final app in apps) app.value]);
 
-/// The picker's body per state: a spinner while loading, the failure worded when
-/// unavailable, an empty note when the listing has no rows, and otherwise the
-/// scrollable rows under the design's left rail.
-class _Body extends StatelessWidget {
-  const _Body({
-    required this.state,
-    required this.source,
-    required this.offer,
-    required this.onSelected,
-    required this.onPickName,
-  });
-
-  final AppPickerState state;
-  final ProcessSource? source;
-  final String? offer;
-  final ValueChanged<PickableApp> onSelected;
-  final ValueChanged<String> onPickName;
-
-  @override
-  Widget build(BuildContext context) {
-    final labels = context.t.settings.routing;
-
-    return switch (state) {
-      AppPickerLoading() => const _Centered(child: GlitchLoader()),
-      AppPickerUnavailable(:final failure) when offer == null => _Note(
-        failure.localized(context.t),
+    final search = SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.only(bottom: metrics.spacingSm),
+        child: ProcessSearchLine(
+          source: picker.source,
+          onQuery: _search,
+          onSource:
+              (source) => ref
+                  .read(processPickerControllerProvider.notifier)
+                  .select(source),
+        ),
       ),
-      AppPickerReady(:final apps) when apps.isEmpty && offer == null => _Note(
-        labels.appPicker.empty,
+    );
+
+    final Widget rows = switch (state) {
+      AppPickerLoading() => const SliverToBoxAdapter(
+        child: _Centered(child: GlitchLoader()),
       ),
-      AppPickerUnavailable() => _AppList(
-        apps: const [],
-        icons: const {},
-        source: source,
-        offer: offer,
-        onSelected: onSelected,
-        onPickName: onPickName,
+      AppPickerUnavailable(:final failure) when offer == null =>
+        SliverToBoxAdapter(child: _Note(failure.localized(context.t))),
+      AppPickerReady() when apps.isEmpty && offer == null => SliverToBoxAdapter(
+        child: _Note(labels.appPicker.empty),
       ),
-      AppPickerReady(:final apps, :final icons) => _AppList(
-        apps: apps,
-        icons: icons,
-        source: source,
-        offer: offer,
-        onSelected: onSelected,
-        onPickName: onPickName,
+      _ => SliverList.separated(
+        itemCount: apps.length + (offer == null ? 0 : 1),
+        separatorBuilder: (_, _) => SizedBox(height: metrics.listGap),
+        itemBuilder: (context, index) {
+          if (index == apps.length) {
+            final name = offer!;
+            return UseNameRow(name: name, onTap: () => _pick(name));
+          }
+          final app = apps[index];
+          return AppChoiceRow(
+            app: app,
+            checked: null,
+            icon: icons[app.iconKey],
+            detail: switch (picker.source) {
+              ProcessSource.running => AppRowDetail.path,
+              ProcessSource.installed => AppRowDetail.value,
+            },
+            onTap: () => widget.onSelected(app),
+          );
+        },
       ),
     };
+
+    return SliverMainAxisGroup(slivers: [search, rows]);
   }
+
+  void _pick(String name) => widget.onSelected(_namedProcess(name));
+}
+
+PickableApp _namedProcess(String name) =>
+    PickableApp(value: name, label: name, subtitle: null, iconKey: name);
+
+/// The drawer's footer: «Browse…» takes a name from a file and picks it at
+/// once, as a tap on a row does.
+class _BrowseFooter extends ConsumerWidget {
+  const _BrowseFooter({required this.onSelected});
+
+  final ValueChanged<PickableApp> onSelected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: GlitchButton.link(
+      label: context.t.settings.routing.wizard.browse,
+      onPressed: () async {
+        final name =
+            await ref.read(processPickerControllerProvider.notifier).browse();
+        if (name != null) onSelected(_namedProcess(name));
+      },
+    ),
+  );
 }
 
 class _Centered extends StatelessWidget {
@@ -228,52 +261,6 @@ class _Note extends StatelessWidget {
           textAlign: TextAlign.center,
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
-      ),
-    );
-  }
-}
-
-class _AppList extends StatelessWidget {
-  const _AppList({
-    required this.apps,
-    required this.icons,
-    required this.source,
-    required this.offer,
-    required this.onSelected,
-    required this.onPickName,
-  });
-
-  final List<PickableApp> apps;
-  final Map<String, Uint8List> icons;
-  final ProcessSource? source;
-  final String? offer;
-  final ValueChanged<PickableApp> onSelected;
-  final ValueChanged<String> onPickName;
-
-  @override
-  Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
-
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: metrics.listGap,
-        children: [
-          for (final app in apps)
-            AppChoiceRow(
-              app: app,
-              checked: null,
-              icon: icons[app.iconKey],
-              detail: switch (source) {
-                ProcessSource.running => AppRowDetail.path,
-                _ => AppRowDetail.value,
-              },
-              onTap: () => onSelected(app),
-            ),
-          if (offer case final name?)
-            UseNameRow(name: name, onTap: () => onPickName(name)),
-        ],
       ),
     );
   }

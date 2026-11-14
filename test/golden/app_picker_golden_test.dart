@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
 import 'package:glitch_vpn/features/settings/presentation/app_picker_panel.dart';
@@ -69,7 +68,7 @@ Future<void> _pump(
         (context) => GlitchPanelContent(
           title: context.t.settings.routing.chooseApps,
           icon: context.tokens.icons.selectApp,
-          body: AppPickerBody(kind: RuleKind.app, onSelected: (_) {}),
+          body: AppPickerBody(onSelected: (_) {}),
         ),
   );
 }

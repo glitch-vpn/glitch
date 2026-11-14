@@ -313,14 +313,15 @@ components and the containers, and this file does not repeat them.
   decided in the sheet. Rule values the listing lacks are folded in (`splitTunnelingRows`), or they
   become invisible and cannot be removed. While a search re-queries, the rows stay rather than blanking
   to a spinner. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
-  the Add rule wizard's App step. The single-value `AppPickerBody` serves the rule form only.
+  the Add rule wizard's App step. The rule form's `app` picker is `AppPickerBody`, a fixed box of rows.
 - **The Windows process picker** (a `process` rule: split tunnelling, the wizard's App step, the rule
-  form's `AppPickerBody`) adds to the installed list a second source and two ways to name an exe, all in
+  form's `ProcessPickerSlivers`: lazy rows filling the drawer above a pinned «Browse…») adds to the installed list a second source and two ways to name an exe, all in
   `process_picker_controller.dart` and `process_picker_parts.dart`. «Installed | Running» shares the
   search line; the Running list is read again each time the tab opens (`RunningProcessesSource`,
   `docs/map/vpn.md`). A typed name with no row is offered last as «Use $name» (`typedProcessOffer`: a bare
   name gets `.exe`; next to matches only an `.exe` name no row has); «Browse…» takes the name of a file
-  from `ExecutableFile`; a held name the open list lacks stands first. Only the exe name is stored, never
+  from `ExecutableFile`; a held name the open list lacks stands first. No build of this app is listed on either tab
+  (`withoutOwnBuilds`, `installed_apps_source.dart`); a rule held for one still shows. Only the exe name is stored, never
   a path. The tabs and the extras key on the rule kind, so Android is as it was.
 
 ### Tokens, never literals
