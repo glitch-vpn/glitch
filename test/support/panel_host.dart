@@ -13,6 +13,7 @@ import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import 'pump_screen.dart';
 
@@ -25,6 +26,8 @@ const _hostBodyKey = Key('panel-host-body');
 Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
   WidgetTester tester, {
   ShellMode mode = ShellMode.mobile,
+  Size? size,
+  AppLocale locale = AppLocale.en,
   ThemeVariant variant = ThemeVariant.dark,
   List<Override> overrides = const [],
 }) async {
@@ -45,6 +48,8 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
       },
     ),
     mode: mode,
+    size: size,
+    locale: locale,
     variant: variant,
     overrides: overrides,
   );

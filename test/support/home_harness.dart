@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -75,6 +76,7 @@ Future<void> pumpHome(
   ShellMode mode = ShellMode.mobile,
   Size? size,
   double scale = 1,
+  AppLocale locale = AppLocale.en,
 }) async {
   await pumpScreen(
     tester,
@@ -83,6 +85,7 @@ Future<void> pumpHome(
     mode: mode,
     size: size,
     scale: scale,
+    locale: locale,
     settle: false,
     tickersEnabled: true,
   );
