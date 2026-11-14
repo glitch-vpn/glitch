@@ -224,7 +224,6 @@ areas:
     what: The settings screen around its parts — groups, interface controls, language, theme, scale, the shell setting
     paths:
       - lib/features/settings/presentation/settings_*
-      - lib/features/settings/presentation/desktop_setting_rows.dart
       - lib/features/settings/presentation/desktop_settings.dart
       - lib/features/settings/presentation/phone_settings.dart
       - lib/features/settings/presentation/kill_switch_row.dart

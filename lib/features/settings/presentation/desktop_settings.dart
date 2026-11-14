@@ -7,16 +7,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/balancer_text.dart';
 import '../../../core/layout/shell_mode.dart';
+import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
+import '../../../core/ui/glitch_toggle.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/data_providers.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
+import '../application/announcement_switches.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'balancer_strategy_panel.dart';
-import 'desktop_setting_rows.dart';
 import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
 import 'settings_controls.dart';
@@ -24,9 +30,9 @@ import 'updates_panel.dart';
 
 enum _Tab { general, connection, routing, about }
 
-/// K13's desktop page: the tab strip over one column. The simple window keeps
-/// the column 640 wide and centred under the tabs, the advanced one 792 wide
-/// from the left padding, and the advanced window adds Connection.
+/// K13's desktop page: the tab strip over one 640 column at the page's left
+/// padding, in the simple and the advanced window alike, each section one F19
+/// block. The advanced window adds Connection.
 class DesktopSettings extends StatefulWidget {
   const DesktopSettings({
     required this.preferences,
@@ -37,8 +43,7 @@ class DesktopSettings extends StatefulWidget {
   final AppPreferences preferences;
   final VoidCallback? onCollectDiagnostics;
 
-  static const simpleColumn = 640.0;
-  static const advancedColumn = 792.0;
+  static const column = 640.0;
 
   @override
   State<DesktopSettings> createState() => _DesktopSettingsState();
@@ -93,6 +98,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         GlitchTabStrip<_Tab>(
+          standsClear: true,
           tabs: tabs,
           selected: selected,
           onSelected: (tab) => setState(() => _selected = tab),
@@ -102,17 +108,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
               selected == _Tab.routing && advanced
                   // Advanced routing lays out its own columns and scrolls them.
                   ? content
-                  : _TabPage(
-                    key: ValueKey(selected),
-                    // About is the page's own centred column in both windows
-                    // (K20, NP7); the other advanced tabs fill from the left.
-                    column:
-                        advanced && selected != _Tab.about
-                            ? DesktopSettings.advancedColumn
-                            : DesktopSettings.simpleColumn,
-                    centred: !advanced || selected == _Tab.about,
-                    child: content,
-                  ),
+                  : _TabPage(key: ValueKey(selected), child: content),
         ),
       ],
     );
@@ -121,15 +117,8 @@ class _DesktopSettingsState extends State<DesktopSettings> {
 
 /// A tab's one column, scrolling inside the body with the page's 24 padding.
 class _TabPage extends StatelessWidget {
-  const _TabPage({
-    required this.column,
-    required this.centred,
-    required this.child,
-    super.key,
-  });
+  const _TabPage({required this.child, super.key});
 
-  final double column;
-  final bool centred;
   final Widget child;
 
   @override
@@ -140,9 +129,11 @@ class _TabPage extends StatelessWidget {
       child: SingleChildScrollView(
         padding: EdgeInsets.all(metrics.spacingLg),
         child: Align(
-          alignment: centred ? Alignment.topCenter : Alignment.topLeft,
+          alignment: Alignment.topLeft,
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: column * metrics.scale),
+            constraints: BoxConstraints(
+              maxWidth: DesktopSettings.column * metrics.scale,
+            ),
             child: child,
           ),
         ),
@@ -167,70 +158,68 @@ class _GeneralTab extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingLg,
       children: [
-        DesktopSettingRow(
-          icon: icons.mode,
-          label: labels.mode.title,
-          controlAlignment: Alignment.centerRight,
-          control: ChoiceValue(
-            value: modeName(translations, preferences.desktopAdvanced),
-            glyph: icons.expand,
-          ),
-          onTap:
-              () => showModePanel(
-                context,
-                ref,
-                advanced: preferences.desktopAdvanced,
-              ),
-        ),
-        if (advanced) ...[
-          DesktopSettingRow(
-            icon: icons.engine,
-            label: labels.engine.title,
-            control: EngineControl(mode: preferences.engineMode),
-          ),
-          for (final engine in strategyEnginesShown(preferences.engineMode))
-            DesktopSettingRow(
-              icon: icons.vpnLock,
-              label: balancerTitle(engine, translations),
-              controlAlignment: Alignment.centerRight,
-              control: ChoiceValue(
-                value: balancerStrategyText(
-                  currentBalancerStrategy(engine, preferences),
-                  translations,
-                ),
-                glyph: icons.expand,
-              ),
+        GlitchSettingsGroup(
+          children: [
+            GlitchSettingsRow(
+              icon: icons.mode,
+              label: labels.mode.title,
+              value: modeName(translations, preferences.desktopAdvanced),
+              trail: GlitchRowTrail.link,
               onTap:
-                  () => showBalancerStrategyPanel(
+                  () => showModePanel(
                     context,
                     ref,
-                    engine: engine,
-                    current: currentBalancerStrategy(engine, preferences),
+                    advanced: preferences.desktopAdvanced,
                   ),
             ),
-        ],
-        DesktopSettingRow(
-          icon: icons.language,
-          label: labels.language.title,
-          controlAlignment: Alignment.centerRight,
-          control: ChoiceValue(
-            value: endonym(translations, locale),
-            glyph: icons.expand,
-          ),
-          onTap: () => showLanguagePanel(context, ref),
+            if (advanced) ...[
+              GlitchSettingsRow(
+                icon: icons.engine,
+                label: labels.engine.title,
+                control: EngineControl(mode: preferences.engineMode),
+              ),
+              for (final engine in strategyEnginesShown(preferences.engineMode))
+                GlitchSettingsRow(
+                  icon: icons.vpnLock,
+                  label: balancerTitle(engine, translations),
+                  value: balancerStrategyText(
+                    currentBalancerStrategy(engine, preferences),
+                    translations,
+                  ),
+                  trail: GlitchRowTrail.link,
+                  onTap:
+                      () => showBalancerStrategyPanel(
+                        context,
+                        ref,
+                        engine: engine,
+                        current: currentBalancerStrategy(engine, preferences),
+                      ),
+                ),
+            ],
+            GlitchSettingsRow(
+              icon: icons.language,
+              label: labels.language.title,
+              value: endonym(translations, locale),
+              trail: GlitchRowTrail.link,
+              onTap: () => showLanguagePanel(context, ref),
+            ),
+            GlitchSettingsRow(
+              icon: icons.themeDark,
+              label: labels.theme.title,
+              control: ThemePicker(selected: preferences.themeVariant),
+            ),
+            GlitchSettingsRow(
+              icon: icons.interfaceScale,
+              label: labels.scale.title,
+              child: ScaleSlider(scale: preferences.interfaceScale),
+            ),
+          ],
         ),
-        DesktopSettingRow(
-          icon: icons.themeDark,
-          label: labels.theme.title,
-          control: ThemePicker(selected: preferences.themeVariant),
-        ),
-        DesktopSettingRow(
-          icon: icons.interfaceScale,
-          label: labels.scale.title,
-          control: ScaleSlider(scale: preferences.interfaceScale),
-        ),
-        const DesktopAnnouncementSwitches(),
+        // The column's spacing would still count an empty section.
+        if (ref.watch(announcementSwitchesProvider).isNotEmpty)
+          const AnnouncementSwitches(),
       ],
     );
   }
@@ -243,46 +232,73 @@ class _ConnectionTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
     final labels = context.t.settings;
+    final icons = tokens.icons;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    GlitchSettingsRow toggle({
+      required IconData icon,
+      required String title,
+      required bool value,
+      required Future<Result<void, RepositoryFailure>> Function(
+        SettingsRepository,
+      )
+      write,
+      String? description,
+      Color? descriptionColor,
+    }) => GlitchSettingsRow(
+      icon: icon,
+      label: title,
+      description: description,
+      descriptionColor: descriptionColor,
+      control: GlitchRowToggle(value: value),
+      onTap: () async {
+        final report = repositoryFailureReporter(context);
+        report(await write(ref.read(settingsRepositoryProvider)));
+      },
+    );
+
+    return GlitchSettingsGroup(
       children: [
-        DesktopToggleRow(
-          label: labels.hwid.title,
+        toggle(
+          icon: icons.shareHwid,
+          title: labels.hwid.title,
           description: labels.hwid.description,
           value: preferences.shareHwid,
           write:
               (repository) => repository.setShareHwid(!preferences.shareHwid),
         ),
-        DesktopToggleRow(
-          label: labels.disableIpv6.title,
+        toggle(
+          icon: icons.disableIpv6,
+          title: labels.disableIpv6.title,
           description: labels.disableIpv6.description,
           value: preferences.disableIpv6,
           write:
               (repository) =>
                   repository.setDisableIpv6(!preferences.disableIpv6),
         ),
-        DesktopToggleRow(
-          label: labels.disableUdp.title,
-          danger: labels.disableUdp.warning,
+        toggle(
+          icon: icons.disableUdp,
+          title: labels.disableUdp.title,
+          description: labels.disableUdp.warning,
+          descriptionColor: tokens.colors.danger,
           value: preferences.disableUdp,
           write:
               (repository) => repository.setDisableUdp(!preferences.disableUdp),
         ),
-        DesktopDescribedRow(
+        GlitchSettingsRow(
+          icon: icons.shieldLock,
           label: labels.tlsFingerprint.title,
           description: labels.tlsFingerprint.description,
           control: TlsFingerprintSelect(preferences: preferences),
         ),
-        DesktopDescribedRow(
+        GlitchSettingsRow(
+          icon: icons.measurePing,
           label: labels.pingAddress.title,
+          value: preferences.effectiveProbeAddress,
+          address: true,
           description: labels.pingAddress.description,
-          control: ChoiceValue(
-            value: preferences.effectiveProbeAddress,
-            glyph: context.tokens.icons.expand,
-            address: true,
-          ),
+          trail: GlitchRowTrail.link,
           onTap:
               () => showPingAddressPanel(
                 context,
@@ -290,13 +306,12 @@ class _ConnectionTab extends ConsumerWidget {
                 stored: preferences.probeAddress,
               ),
         ),
-        DesktopDescribedRow(
+        GlitchSettingsRow(
+          icon: icons.download,
           label: labels.updates.title,
+          value: updateRouteLabel(context.t, preferences),
           description: labels.updates.description,
-          control: ChoiceValue(
-            value: updateRouteLabel(context.t, preferences),
-            glyph: context.tokens.icons.expand,
-          ),
+          trail: GlitchRowTrail.link,
           onTap: () => showUpdatesPanel(context),
         ),
       ],

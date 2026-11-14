@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show CoreVersions, VpnEngine;
 
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -16,12 +17,9 @@ import '../../../i18n/translations.g.dart';
 import 'rule_labels.dart';
 
 /// K20's About tab: the app's version and each engine's in one list, copyable,
-/// and under it the Support row. The column is 400 wide in the simple and the
-/// advanced window alike.
+/// and under it the Support row, in the page's column.
 class AboutTab extends ConsumerWidget {
   const AboutTab({this.onCollectDiagnostics, super.key});
-
-  static const column = 400.0;
 
   /// Opens the diagnostics wizard. The Support row is not drawn without it, and
   /// its button is disabled while no provider has servers to check.
@@ -34,28 +32,22 @@ class AboutTab extends ConsumerWidget {
     final metrics = context.tokens.metrics;
     final versions = ref.watch(coreVersionsProvider).value;
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: column * metrics.scale),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: metrics.spacingLg,
-          children: [
-            AboutVersions(
-              versions: aboutVersionEntries(
-                appVersion: ref.watch(appVersionProvider),
-                coreName: context.t.settings.about.core,
-                versions: versions,
-              ),
-            ),
-            if (onCollectDiagnostics case final collect?)
-              SupportRow(
-                onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
-              ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: metrics.spacingLg,
+      children: [
+        AboutVersions(
+          versions: aboutVersionEntries(
+            appVersion: ref.watch(appVersionProvider),
+            coreName: context.t.settings.about.core,
+            versions: versions,
+          ),
         ),
-      ),
+        if (onCollectDiagnostics case final collect?)
+          SupportGroup(
+            onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
+          ),
+      ],
     );
   }
 }
@@ -129,10 +121,10 @@ class _VersionRow extends StatelessWidget {
 bool hasServersToCheck(WidgetRef ref) =>
     ref.watch(providersWithServersProvider)?.isNotEmpty ?? false;
 
-/// The phone's Support row (K20, NM2): an F19 group of one row, `support_agent`,
-/// the label, and the F1 secondary compact at its end.
-class PhoneSupportGroup extends StatelessWidget {
-  const PhoneSupportGroup({required this.onCollectDiagnostics, super.key});
+/// The Support row (K20, NM2, NS7): an F19 group of one row, `support_agent`,
+/// the label, and the F1 secondary at its end, compact on the phone.
+class SupportGroup extends StatelessWidget {
+  const SupportGroup({required this.onCollectDiagnostics, super.key});
 
   /// Null disables the button.
   final VoidCallback? onCollectDiagnostics;
@@ -148,58 +140,11 @@ class PhoneSupportGroup extends StatelessWidget {
           label: about.support,
           control: GlitchButton.secondary(
             label: about.collectDiagnostics,
-            size: GlitchButtonSize.compact,
+            size:
+                context.shellMode.isDesktop
+                    ? GlitchButtonSize.regular
+                    : GlitchButtonSize.compact,
             onPressed: onCollectDiagnostics,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The entry to diagnostics for a provider's support: one 40 row in the
-/// versions' column, the F1 secondary at its end.
-class SupportRow extends StatelessWidget {
-  const SupportRow({required this.onCollectDiagnostics, super.key});
-
-  /// Null disables the button.
-  final VoidCallback? onCollectDiagnostics;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final about = context.t.settings.about;
-
-    return GlitchSettingsGroup(
-      children: [
-        SizedBox(
-          height: metrics.listRow,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: metrics.spacingSm,
-              end: metrics.spacing2xs,
-            ),
-            child: Row(
-              spacing: metrics.spacingSm,
-              children: [
-                Expanded(
-                  child: Text(
-                    about.support,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.rowTitle.copyWith(
-                      color: tokens.colors.fg,
-                    ),
-                  ),
-                ),
-                GlitchButton.secondary(
-                  label: about.collectDiagnostics,
-                  onPressed: onCollectDiagnostics,
-                ),
-              ],
-            ),
           ),
         ),
       ],

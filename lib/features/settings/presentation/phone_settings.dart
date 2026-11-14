@@ -211,7 +211,7 @@ class _Home extends ConsumerWidget {
           ),
           // The column's spacing would still count an empty section.
           if (ref.watch(announcementSwitchesProvider).isNotEmpty)
-            const PhoneAnnouncementSwitches(),
+            const AnnouncementSwitches(),
           GlitchSection(
             title: labels.connectionSection,
             children: [
@@ -363,7 +363,7 @@ class _Home extends ConsumerWidget {
             ],
           ),
           if (onCollectDiagnostics case final collect?)
-            PhoneSupportGroup(
+            SupportGroup(
               onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
             ),
         ],

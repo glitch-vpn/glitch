@@ -399,14 +399,13 @@ class StandardChoiceRow extends StatelessWidget {
       hint != null && description == null ? child : Expanded(child: child);
 }
 
-/// × in the 32 trailing slot: removes. In a grouped row the slot reaches into
-/// the row's padding, so the glyph ends on the padding like the group's other
-/// trailing glyphs.
+/// × in the 32 trailing slot: removes. The slot reaches into the F19 row's
+/// padding, so the glyph ends on the padding like the group's other trailing
+/// glyphs.
 class RemoveSlot extends StatelessWidget {
-  const RemoveSlot({required this.onRemove, required this.grouped, super.key});
+  const RemoveSlot({required this.onRemove, super.key});
 
   final VoidCallback onRemove;
-  final bool grouped;
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +413,7 @@ class RemoveSlot extends StatelessWidget {
     final scale = tokens.metrics.scale;
 
     return Transform.translate(
-      offset: Offset(grouped ? 10 * scale : 0, 0),
+      offset: Offset(10 * scale, 0),
       child: Semantics(
         button: true,
         label: context.t.settings.routing.group.delete,

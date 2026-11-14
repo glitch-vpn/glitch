@@ -22,17 +22,22 @@ class GlitchTab<T> {
 /// left, 4 apart, between the page's side padding, closed by a 1 px `border`
 /// line. A tab is a fill and never a ring: the active one `surface2` with its
 /// icon in `accent-green`, hover `surface`, pressed `surface3`.
+///
+/// [standsClear] puts the page's own 12 between the window header and the tabs,
+/// for the settings pages; a strip that sits under another strip has none.
 class GlitchTabStrip<T> extends StatelessWidget {
   const GlitchTabStrip({
     required this.tabs,
     required this.selected,
     required this.onSelected,
+    this.standsClear = false,
     super.key,
   });
 
   final List<GlitchTab<T>> tabs;
   final T selected;
   final ValueChanged<T> onSelected;
+  final bool standsClear;
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +45,15 @@ class GlitchTabStrip<T> extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
 
+    final clearance = standsClear ? metrics.spacingSm : 0.0;
+
     return Container(
-      height: metrics.tabStrip,
-      padding: EdgeInsets.symmetric(
-        horizontal: metrics.spacingLg,
-        vertical: metrics.spacing2xs,
+      height: metrics.tabStrip + clearance,
+      padding: EdgeInsets.fromLTRB(
+        metrics.spacingLg,
+        metrics.spacing2xs + clearance,
+        metrics.spacingLg,
+        metrics.spacing2xs,
       ),
       decoration: BoxDecoration(
         border: Border(

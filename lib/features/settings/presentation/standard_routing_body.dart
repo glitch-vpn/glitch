@@ -35,8 +35,8 @@ import 'standard_routing_rows.dart';
 
 /// Routing in Standard (K16; NS2, NM3): the toolbar, the mode's list, Block,
 /// the providers' rules with Priority, the count of what Advanced edits, and
-/// the DNS server. Desktop tab and phone screen draw the same column; on the
-/// phone each list is one F19 block.
+/// the DNS server. Desktop tab and phone screen draw the same column, each list
+/// one F19 block; only the toolbar differs.
 class StandardRoutingBody extends ConsumerWidget {
   const StandardRoutingBody({required this.onOpenMode, super.key});
 
@@ -71,7 +71,7 @@ class _Standard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final t = context.t.settings.routing;
-    final grouped = !context.shellMode.isDesktop;
+    final phone = !context.shellMode.isDesktop;
     final listTitle = switch (projection.mode) {
       CatchAll.proxyAll => t.list.bypass,
       CatchAll.directAll => t.list.through,
@@ -81,12 +81,11 @@ class _Standard extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingLg,
       children: [
-        _Toolbar(projection: projection, grouped: grouped),
+        _Toolbar(projection: projection, phone: phone),
         StandardSection(
           title: listTitle,
           children: [
             _Rows(
-              grouped: grouped,
               empty: projection.listed.isEmpty,
               children: [
                 for (final entry in projection.listed)
@@ -94,7 +93,6 @@ class _Standard extends ConsumerWidget {
                     key: ValueKey(entry.key),
                     entry: entry,
                     projection: projection,
-                    grouped: grouped,
                   ),
               ],
             ),
@@ -104,16 +102,14 @@ class _Standard extends ConsumerWidget {
           title: t.list.block,
           children: [
             _Rows(
-              grouped: grouped,
               empty: false,
               children: [
-                _AdsPresetRow(projection: projection, grouped: grouped),
+                _AdsPresetRow(projection: projection),
                 for (final entry in projection.blocked)
                   _EntryRow(
                     key: ValueKey(entry.key),
                     entry: entry,
                     projection: projection,
-                    grouped: grouped,
                   ),
               ],
             ),
@@ -130,7 +126,7 @@ class _Standard extends ConsumerWidget {
                   projection: projection,
                   onOpenMode: onOpenMode,
                 ),
-              _PriorityRow(projection: projection, grouped: grouped),
+              _PriorityRow(projection: projection),
             ],
           ),
         if (projection.hiddenRuleCount > 0)
@@ -151,10 +147,10 @@ class _Standard extends ConsumerWidget {
 /// and the mode at the column's right edge, raised to the button's height.
 /// Phone: the button across the column and the mode under it.
 class _Toolbar extends ConsumerWidget {
-  const _Toolbar({required this.projection, required this.grouped});
+  const _Toolbar({required this.projection, required this.phone});
 
   final StandardProjection projection;
-  final bool grouped;
+  final bool phone;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -164,7 +160,7 @@ class _Toolbar extends ConsumerWidget {
     final add = GlitchButton.secondary(
       label: t.addRule,
       icon: tokens.icons.add,
-      block: grouped,
+      block: phone,
       onPressed: () => showAddRuleWizard(context, ref, projection: projection),
     );
 
@@ -185,7 +181,7 @@ class _Toolbar extends ConsumerWidget {
       height: fill ? null : tokens.metrics.control / tokens.metrics.scale,
     );
 
-    if (grouped) {
+    if (phone) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: tokens.metrics.spacingXs,
@@ -200,16 +196,10 @@ class _Toolbar extends ConsumerWidget {
   }
 }
 
-/// A list's rows: on the phone one F19 block, on the desktop flush rows. An
-/// empty list says «No rules».
+/// A list's rows as one F19 block. An empty list says «No rules».
 class _Rows extends StatelessWidget {
-  const _Rows({
-    required this.grouped,
-    required this.empty,
-    required this.children,
-  });
+  const _Rows({required this.empty, required this.children});
 
-  final bool grouped;
   final bool empty;
   final List<Widget> children;
 
@@ -226,26 +216,21 @@ class _Rows extends StatelessWidget {
         ),
       );
     }
-    if (grouped) return GlitchSettingsGroup(children: children);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    );
+    return GlitchSettingsGroup(children: children);
   }
 }
 
 class _AdsPresetRow extends ConsumerWidget {
-  const _AdsPresetRow({required this.projection, required this.grouped});
+  const _AdsPresetRow({required this.projection});
 
   final StandardProjection projection;
-  final bool grouped;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
 
     return StandardRow(
-      grouped: grouped,
+      grouped: true,
       lead: GlyphSlot(
         icon: tokens.icons.blocked,
         size: 16,
@@ -278,16 +263,10 @@ Uint8List? _appIcon(WidgetRef ref, StandardEntry entry) =>
         : null;
 
 class _EntryRow extends ConsumerWidget {
-  const _EntryRow({
-    required this.entry,
-    required this.projection,
-    required this.grouped,
-    super.key,
-  });
+  const _EntryRow({required this.entry, required this.projection, super.key});
 
   final StandardEntry entry;
   final StandardProjection projection;
-  final bool grouped;
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final report = repositoryFailureReporter(context);
@@ -353,7 +332,7 @@ class _EntryRow extends ConsumerWidget {
     };
 
     return StandardRow(
-      grouped: grouped,
+      grouped: true,
       tall: status != null,
       lead: Opacity(
         opacity: entry.geoFileMissing ? 0.4 : 1,
@@ -363,10 +342,7 @@ class _EntryRow extends ConsumerWidget {
           icon: _appIcon(ref, entry),
         ),
       ),
-      trailing: RemoveSlot(
-        grouped: grouped,
-        onRemove: () => _remove(context, ref),
-      ),
+      trailing: RemoveSlot(onRemove: () => _remove(context, ref)),
       content: [
         StandardValueLine(
           value: name,
@@ -622,13 +598,12 @@ class _ProviderRuleLine extends ConsumerWidget {
   }
 }
 
-/// «Priority»: where My rules stand among the groups, first or last. On the
-/// phone it is a block of its own under the providers' groups.
+/// «Priority»: where My rules stand among the groups, first or last, a block of
+/// its own under the providers' groups.
 class _PriorityRow extends ConsumerWidget {
-  const _PriorityRow({required this.projection, required this.grouped});
+  const _PriorityRow({required this.projection});
 
   final StandardProjection projection;
-  final bool grouped;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -636,7 +611,7 @@ class _PriorityRow extends ConsumerWidget {
     final t = context.t.settings.routing;
 
     final row = StandardRow(
-      grouped: grouped,
+      grouped: true,
       content: [
         Text(
           t.priority,
@@ -661,10 +636,10 @@ class _PriorityRow extends ConsumerWidget {
           if (context.mounted) reportRoutingWrite(context, ref, result);
         },
         itemWidth: 96,
-        plate: grouped,
+        plate: true,
       ),
     );
 
-    return grouped ? GlitchSettingsGroup(children: [row]) : row;
+    return GlitchSettingsGroup(children: [row]);
   }
 }
