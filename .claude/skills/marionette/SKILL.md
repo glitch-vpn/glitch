@@ -97,6 +97,10 @@ before the first connection is only in the `flutter run` output.
 - A label can appear twice on one screen (`proxy` is both the catch-all's segment and an outcome): tap by
   the coordinates of the element the listing names, not by its text.
 - Routing changes apply on the next connect: disconnect and connect again before measuring a rule.
+- `press-key enter` does not reach a multi-line field's Enter on Windows: a real Enter there goes through
+  the window (SendKeys), one key per call — a `{TAB 30}` burst once typed into the search field.
+- Ticking a row's checkbox puts the selection bar above the rows and moves every row under it: list
+  again before the second tap.
 
 ## Traps on the phone
 
