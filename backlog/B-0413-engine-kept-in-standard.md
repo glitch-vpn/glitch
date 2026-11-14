@@ -18,3 +18,8 @@ flow N (steps 14, 51) say what Advanced set stays in force in Standard.
 The person's rule (`docs/map/app-ui.md`: an Advanced-only setting keeps its value when the mode goes back to
 Standard and stays in force there, only not drawn): a pinned engine stays pinned in Standard. Leaving Advanced
 writes nothing but the mode. K14's rule on the pages says so.
+
+## Done
+
+The pages and d5488fe4: leaving Advanced writes only the mode; a pinned engine stays pinned in Standard.
+Connect, pings, update routes and rule support already read the stored mode.

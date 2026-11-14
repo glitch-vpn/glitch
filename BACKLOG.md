@@ -7,9 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
-  - [B-0413](backlog/B-0413-engine-kept-in-standard.md) `app-ui` `design` Leaving Advanced resets the engine to Auto
-  - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
-  - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
 
 ## Next
 
@@ -96,6 +93,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0413](backlog/B-0413-engine-kept-in-standard.md) `app-ui` `design` Leaving Advanced resets the engine to Auto
+- [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
+- [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
 - [B-0409](backlog/B-0409-overline-style-follows-platform.md) `app-ui` The overline renders differently under the Windows platform theme
 - [B-0411](backlog/B-0411-phone-engine-choice.md) `app-ui` `design` The phone chooses its engine in Advanced
 - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps

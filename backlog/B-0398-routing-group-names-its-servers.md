@@ -47,3 +47,12 @@ not drawn: a user's group applies to its set there too, an empty one included. A
 user's group whose chosen provider is deleted loses it from its set, and a group left with no server group
 applies nowhere and says so on its head — never widened to all servers. «Copy rules from another group» is
 a one-time copy: the new group is the user's and does not follow the provider's later updates.
+
+## Done
+
+39527ac3..2ac3eae2 on oss: `rule_group_scopes` and the `scoped_to_server_groups` flag (schema 34, the provider's
+all-servers switch dropped); `groupsInForce` reads a user's set on every session, Standard included; deleting a
+provider leaves its sets by cascade and an empty set applies nowhere; «Copy rules from another group» is a
+one-time copy of the rules; K16/K21's «Applies to» with the locked field and the checkboxes, each tap a toggle.
+A separate review found a chain's hops doubled in a group of several server groups, the What-applies pool and
+geo resolution dropping the set; all fixed with tests first.

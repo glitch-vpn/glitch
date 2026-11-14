@@ -29,3 +29,9 @@ one line, return to the table.
 Within a tier the engine reads block, direct and proxy in a fixed order (`docs/map/vpn.md`), so the meaning
 is unchanged; only the user's list moves. The text view writes one box per outcome, which is the likely
 cause.
+
+## Done
+
+46daec4d and 34430b56: K16's text view is one editor per group, a line per rule `<outbound> <matcher>` in list
+order, Cancel and Save; Save matches the written lines against the stored rules so an untouched rule keeps its
+row and place, `route` rules are never touched, and a malformed line writes nothing.
