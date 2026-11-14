@@ -535,7 +535,7 @@
         "chooseServer": "Sunucu seç",
         "choose": "Seç",
         "addServer": "Sunucu ekle",
-        "exitNote": "Trafik son sunucudan çıkar",
+        "exitNote": "Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar",
         "group": "$provider Otomatik",
         "missing": {
           "server": "Sunucu bulunamadı, trafik engellendi",
@@ -556,6 +556,7 @@
       "entryLeftOut": {
         "android": "Android'de desteklenmiyor",
         "engine": "Desteklenmiyor: $engine",
+        "chainEngine": "Zincir $engine tarafından desteklenmiyor",
         "geoMissing": "Geo dosyası yok"
       },
       "moreRules": {

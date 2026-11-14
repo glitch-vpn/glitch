@@ -1639,7 +1639,7 @@ class _Translations$settings$routing$route$es extends Translations$settings$rout
 	@override String get chooseServer => 'Elegir servidor';
 	@override String get choose => 'Elegir';
 	@override String get addServer => 'Añadir servidor';
-	@override String get exitNote => 'El tráfico sale por el último servidor';
+	@override String get exitNote => 'El tráfico pasa por cada servidor en orden y sale por el último';
 	@override String group({required Object provider}) => '${provider} Auto';
 	@override late final _Translations$settings$routing$route$missing$es missing = _Translations$settings$routing$route$missing$es._(_root);
 }
@@ -1678,6 +1678,7 @@ class _Translations$settings$routing$entryLeftOut$es extends Translations$settin
 	// Translations
 	@override String get android => 'No compatible con Android';
 	@override String engine({required Object engine}) => 'No compatible con ${engine}';
+	@override String chainEngine({required Object engine}) => 'Cadena no compatible con ${engine}';
 	@override String get geoMissing => 'Falta el archivo geo';
 }
 
@@ -2172,7 +2173,7 @@ extension on TranslationsEs {
 			'settings.routing.route.chooseServer' => 'Elegir servidor',
 			'settings.routing.route.choose' => 'Elegir',
 			'settings.routing.route.addServer' => 'Añadir servidor',
-			'settings.routing.route.exitNote' => 'El tráfico sale por el último servidor',
+			'settings.routing.route.exitNote' => 'El tráfico pasa por cada servidor en orden y sale por el último',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Servidor no encontrado, tráfico bloqueado',
 			'settings.routing.route.missing.chain' => 'Servidor de la cadena no encontrado, tráfico bloqueado',
@@ -2185,6 +2186,7 @@ extension on TranslationsEs {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'No compatible con Android',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'No compatible con ${engine}',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Cadena no compatible con ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla más en modo Avanzado', other: '${n} reglas más en modo Avanzado', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en Tabla', other: '${n} reglas con servidor están en Tabla', ), 
@@ -2300,9 +2302,9 @@ extension on TranslationsEs {
 			'diagnostics.discard.verb' => 'Descartar',
 			'accessibility.add' => 'Añadir configuración',
 			'accessibility.scanQr' => 'Escanear código QR',
-			'accessibility.notifications' => 'Notificaciones',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.notifications' => 'Notificaciones',
 			'accessibility.back' => 'Atrás',
 			'accessibility.close' => 'Cerrar',
 			'accessibility.paste' => 'Pegar',

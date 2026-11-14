@@ -1627,7 +1627,7 @@ class _Translations$settings$routing$route$zh extends Translations$settings$rout
 	@override String get chooseServer => '选择服务器';
 	@override String get choose => '选择';
 	@override String get addServer => '添加服务器';
-	@override String get exitNote => '流量从最后一个服务器流出';
+	@override String get exitNote => '流量按顺序经过各服务器，从最后一个流出';
 	@override String group({required Object provider}) => '${provider} 自动';
 	@override late final _Translations$settings$routing$route$missing$zh missing = _Translations$settings$routing$route$missing$zh._(_root);
 }
@@ -1666,6 +1666,7 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 	// Translations
 	@override String get android => 'Android 不支持';
 	@override String engine({required Object engine}) => '${engine} 不支持';
+	@override String chainEngine({required Object engine}) => '${engine} 不支持链';
 	@override String get geoMissing => '缺少 geo 文件';
 }
 
@@ -2160,7 +2161,7 @@ extension on TranslationsZh {
 			'settings.routing.route.chooseServer' => '选择服务器',
 			'settings.routing.route.choose' => '选择',
 			'settings.routing.route.addServer' => '添加服务器',
-			'settings.routing.route.exitNote' => '流量从最后一个服务器流出',
+			'settings.routing.route.exitNote' => '流量按顺序经过各服务器，从最后一个流出',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} 自动',
 			'settings.routing.route.missing.server' => '未找到服务器，流量已拦截',
 			'settings.routing.route.missing.chain' => '未找到代理链中的服务器，流量已拦截',
@@ -2173,6 +2174,7 @@ extension on TranslationsZh {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => '${engine} 不支持',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => '${engine} 不支持链',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
@@ -2288,9 +2290,9 @@ extension on TranslationsZh {
 			'diagnostics.discard.verb' => '放弃',
 			'accessibility.add' => '添加配置',
 			'accessibility.scanQr' => '扫描二维码',
-			'accessibility.notifications' => '通知',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.notifications' => '通知',
 			'accessibility.back' => '返回',
 			'accessibility.close' => '关闭',
 			'accessibility.paste' => '粘贴',

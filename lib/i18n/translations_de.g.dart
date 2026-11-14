@@ -1639,7 +1639,7 @@ class _Translations$settings$routing$route$de extends Translations$settings$rout
 	@override String get chooseServer => 'Server wählen';
 	@override String get choose => 'Wählen';
 	@override String get addServer => 'Server hinzufügen';
-	@override String get exitNote => 'Der Datenverkehr tritt am letzten Server aus';
+	@override String get exitNote => 'Der Datenverkehr läuft der Reihe nach durch die Server und tritt am letzten aus';
 	@override String group({required Object provider}) => '${provider} Auto';
 	@override late final _Translations$settings$routing$route$missing$de missing = _Translations$settings$routing$route$missing$de._(_root);
 }
@@ -1678,6 +1678,7 @@ class _Translations$settings$routing$entryLeftOut$de extends Translations$settin
 	// Translations
 	@override String get android => 'Auf Android nicht unterstützt';
 	@override String engine({required Object engine}) => 'Von ${engine} nicht unterstützt';
+	@override String chainEngine({required Object engine}) => 'Kette von ${engine} nicht unterstützt';
 	@override String get geoMissing => 'Geo-Datei fehlt';
 }
 
@@ -2172,7 +2173,7 @@ extension on TranslationsDe {
 			'settings.routing.route.chooseServer' => 'Server wählen',
 			'settings.routing.route.choose' => 'Wählen',
 			'settings.routing.route.addServer' => 'Server hinzufügen',
-			'settings.routing.route.exitNote' => 'Der Datenverkehr tritt am letzten Server aus',
+			'settings.routing.route.exitNote' => 'Der Datenverkehr läuft der Reihe nach durch die Server und tritt am letzten aus',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server nicht gefunden, Datenverkehr blockiert',
 			'settings.routing.route.missing.chain' => 'Server der Kette nicht gefunden, Datenverkehr blockiert',
@@ -2185,6 +2186,7 @@ extension on TranslationsDe {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Von ${engine} nicht unterstützt',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Kette von ${engine} nicht unterstützt',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im Erweitert-Modus', other: '${n} weitere Regeln im Erweitert-Modus', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in Tabelle', other: '${n} Regeln mit Server stehen in Tabelle', ), 
@@ -2300,9 +2302,9 @@ extension on TranslationsDe {
 			'diagnostics.discard.verb' => 'Verwerfen',
 			'accessibility.add' => 'Konfiguration hinzufügen',
 			'accessibility.scanQr' => 'QR-Code scannen',
-			'accessibility.notifications' => 'Benachrichtigungen',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.notifications' => 'Benachrichtigungen',
 			'accessibility.back' => 'Zurück',
 			'accessibility.close' => 'Schließen',
 			'accessibility.paste' => 'Einfügen',

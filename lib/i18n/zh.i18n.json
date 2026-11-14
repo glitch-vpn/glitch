@@ -535,7 +535,7 @@
         "chooseServer": "选择服务器",
         "choose": "选择",
         "addServer": "添加服务器",
-        "exitNote": "流量从最后一个服务器流出",
+        "exitNote": "流量按顺序经过各服务器，从最后一个流出",
         "group": "$provider 自动",
         "missing": {
           "server": "未找到服务器，流量已拦截",
@@ -556,6 +556,7 @@
       "entryLeftOut": {
         "android": "Android 不支持",
         "engine": "$engine 不支持",
+        "chainEngine": "$engine 不支持链",
         "geoMissing": "缺少 geo 文件"
       },
       "moreRules": {

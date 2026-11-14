@@ -1675,7 +1675,7 @@ class _Translations$settings$routing$route$ru extends Translations$settings$rout
 	@override String get chooseServer => 'Выберите сервер';
 	@override String get choose => 'Выбрать';
 	@override String get addServer => 'Добавить сервер';
-	@override String get exitNote => 'Трафик выходит через последний сервер';
+	@override String get exitNote => 'Трафик идёт через серверы по порядку и выходит через последний';
 	@override String group({required Object provider}) => 'Авто: ${provider}';
 	@override late final _Translations$settings$routing$route$missing$ru missing = _Translations$settings$routing$route$missing$ru._(_root);
 }
@@ -1714,6 +1714,7 @@ class _Translations$settings$routing$entryLeftOut$ru extends Translations$settin
 	// Translations
 	@override String get android => 'Не поддерживается на Android';
 	@override String engine({required Object engine}) => 'Не поддерживается в ${engine}';
+	@override String chainEngine({required Object engine}) => 'Цепочка не поддерживается в ${engine}';
 	@override String get geoMissing => 'Нет geo-файла';
 }
 
@@ -2208,7 +2209,7 @@ extension on TranslationsRu {
 			'settings.routing.route.chooseServer' => 'Выберите сервер',
 			'settings.routing.route.choose' => 'Выбрать',
 			'settings.routing.route.addServer' => 'Добавить сервер',
-			'settings.routing.route.exitNote' => 'Трафик выходит через последний сервер',
+			'settings.routing.route.exitNote' => 'Трафик идёт через серверы по порядку и выходит через последний',
 			'settings.routing.route.group' => ({required Object provider}) => 'Авто: ${provider}',
 			'settings.routing.route.missing.server' => 'Сервер не найден, трафик заблокирован',
 			'settings.routing.route.missing.chain' => 'Сервер цепочки не найден, трафик заблокирован',
@@ -2221,6 +2222,7 @@ extension on TranslationsRu {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Не поддерживается в ${engine}',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Цепочка не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
@@ -2336,9 +2338,9 @@ extension on TranslationsRu {
 			'diagnostics.discard.verb' => 'Удалить',
 			'accessibility.add' => 'Добавить конфигурацию',
 			'accessibility.scanQr' => 'Сканировать QR-код',
-			'accessibility.notifications' => 'Уведомления',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.notifications' => 'Уведомления',
 			'accessibility.back' => 'Назад',
 			'accessibility.close' => 'Закрыть',
 			'accessibility.paste' => 'Вставить',

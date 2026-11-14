@@ -2722,8 +2722,8 @@ class Translations$settings$routing$route$en {
 	/// en: 'Add server'
 	String get addServer => 'Add server';
 
-	/// en: 'Traffic leaves through the last server'
-	String get exitNote => 'Traffic leaves through the last server';
+	/// en: 'Traffic goes through each server in order and exits at the last'
+	String get exitNote => 'Traffic goes through each server in order and exits at the last';
 
 	/// en: '$provider Auto'
 	String group({required Object provider}) => '${provider} Auto';
@@ -2783,6 +2783,9 @@ class Translations$settings$routing$entryLeftOut$en {
 
 	/// en: 'Not supported by $engine'
 	String engine({required Object engine}) => 'Not supported by ${engine}';
+
+	/// en: 'Chain not supported by $engine'
+	String chainEngine({required Object engine}) => 'Chain not supported by ${engine}';
 
 	/// en: 'Geo file missing'
 	String get geoMissing => 'Geo file missing';
@@ -3334,7 +3337,7 @@ extension on Translations {
 			'settings.routing.route.chooseServer' => 'Choose a server',
 			'settings.routing.route.choose' => 'Choose',
 			'settings.routing.route.addServer' => 'Add server',
-			'settings.routing.route.exitNote' => 'Traffic leaves through the last server',
+			'settings.routing.route.exitNote' => 'Traffic goes through each server in order and exits at the last',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Auto',
 			'settings.routing.route.missing.server' => 'Server not found, traffic blocked',
 			'settings.routing.route.missing.chain' => 'Chain server not found, traffic blocked',
@@ -3347,6 +3350,7 @@ extension on Translations {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Not supported by ${engine}',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Chain not supported by ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
@@ -3462,9 +3466,9 @@ extension on Translations {
 			'diagnostics.discard.verb' => 'Discard',
 			'accessibility.add' => 'Add configuration',
 			'accessibility.scanQr' => 'Scan QR code',
-			'accessibility.notifications' => 'Notifications',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.notifications' => 'Notifications',
 			'accessibility.back' => 'Back',
 			'accessibility.close' => 'Close',
 			'accessibility.paste' => 'Paste',

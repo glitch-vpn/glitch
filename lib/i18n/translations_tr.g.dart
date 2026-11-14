@@ -1627,7 +1627,7 @@ class _Translations$settings$routing$route$tr extends Translations$settings$rout
 	@override String get chooseServer => 'Sunucu seç';
 	@override String get choose => 'Seç';
 	@override String get addServer => 'Sunucu ekle';
-	@override String get exitNote => 'Trafik son sunucudan çıkar';
+	@override String get exitNote => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar';
 	@override String group({required Object provider}) => '${provider} Otomatik';
 	@override late final _Translations$settings$routing$route$missing$tr missing = _Translations$settings$routing$route$missing$tr._(_root);
 }
@@ -1666,6 +1666,7 @@ class _Translations$settings$routing$entryLeftOut$tr extends Translations$settin
 	// Translations
 	@override String get android => 'Android\'de desteklenmiyor';
 	@override String engine({required Object engine}) => 'Desteklenmiyor: ${engine}';
+	@override String chainEngine({required Object engine}) => 'Zincir ${engine} tarafından desteklenmiyor';
 	@override String get geoMissing => 'Geo dosyası yok';
 }
 
@@ -2160,7 +2161,7 @@ extension on TranslationsTr {
 			'settings.routing.route.chooseServer' => 'Sunucu seç',
 			'settings.routing.route.choose' => 'Seç',
 			'settings.routing.route.addServer' => 'Sunucu ekle',
-			'settings.routing.route.exitNote' => 'Trafik son sunucudan çıkar',
+			'settings.routing.route.exitNote' => 'Trafik sunucuların içinden sırayla geçer ve sonuncudan çıkar',
 			'settings.routing.route.group' => ({required Object provider}) => '${provider} Otomatik',
 			'settings.routing.route.missing.server' => 'Sunucu bulunamadı, trafik engellendi',
 			'settings.routing.route.missing.chain' => 'Zincirdeki sunucu bulunamadı, trafik engellendi',
@@ -2173,6 +2174,7 @@ extension on TranslationsTr {
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
 			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Desteklenmiyor: ${engine}',
+			'settings.routing.entryLeftOut.chainEngine' => ({required Object engine}) => 'Zincir ${engine} tarafından desteklenmiyor',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
@@ -2288,9 +2290,9 @@ extension on TranslationsTr {
 			'diagnostics.discard.verb' => 'Sil',
 			'accessibility.add' => 'Yapılandırma ekle',
 			'accessibility.scanQr' => 'QR kodunu tara',
-			'accessibility.notifications' => 'Bildirimler',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.notifications' => 'Bildirimler',
 			'accessibility.back' => 'Geri',
 			'accessibility.close' => 'Kapat',
 			'accessibility.paste' => 'Yapıştır',

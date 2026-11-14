@@ -540,7 +540,7 @@
         "chooseServer": "Choose a server",
         "choose": "Choose",
         "addServer": "Add server",
-        "exitNote": "Traffic leaves through the last server",
+        "exitNote": "Traffic goes through each server in order and exits at the last",
         "group": "$provider Auto",
         "missing": {
           "server": "Server not found, traffic blocked",
@@ -561,6 +561,7 @@
       "entryLeftOut": {
         "android": "Not supported on Android",
         "engine": "Not supported by $engine",
+        "chainEngine": "Chain not supported by $engine",
         "geoMissing": "Geo file missing"
       },
       "moreRules": {

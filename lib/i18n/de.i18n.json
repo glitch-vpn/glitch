@@ -540,7 +540,7 @@
         "chooseServer": "Server wählen",
         "choose": "Wählen",
         "addServer": "Server hinzufügen",
-        "exitNote": "Der Datenverkehr tritt am letzten Server aus",
+        "exitNote": "Der Datenverkehr läuft der Reihe nach durch die Server und tritt am letzten aus",
         "group": "$provider Auto",
         "missing": {
           "server": "Server nicht gefunden, Datenverkehr blockiert",
@@ -561,6 +561,7 @@
       "entryLeftOut": {
         "android": "Auf Android nicht unterstützt",
         "engine": "Von $engine nicht unterstützt",
+        "chainEngine": "Kette von $engine nicht unterstützt",
         "geoMissing": "Geo-Datei fehlt"
       },
       "moreRules": {
