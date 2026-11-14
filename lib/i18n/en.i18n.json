@@ -13,7 +13,9 @@
     "delete": "Delete",
     "undo": "Undo",
     "refresh": "Refresh",
-    "search": "Search"
+    "search": "Search",
+    "fold": "Fold",
+    "unfold": "Unfold"
   },
   "connect": {
     "connect": "CONNECT",
@@ -547,6 +549,7 @@
       },
       "entryLeftOut": {
         "android": "Not supported on Android",
+        "engine": "Not supported by $engine",
         "geoMissing": "Geo file missing"
       },
       "moreRules": {

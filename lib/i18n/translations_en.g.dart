@@ -128,6 +128,12 @@ class Translations$common$en {
 
 	/// en: 'Search'
 	String get search => 'Search';
+
+	/// en: 'Fold'
+	String get fold => 'Fold';
+
+	/// en: 'Unfold'
+	String get unfold => 'Unfold';
 }
 
 // Path: connect
@@ -2742,6 +2748,9 @@ class Translations$settings$routing$entryLeftOut$en {
 	/// en: 'Not supported on Android'
 	String get android => 'Not supported on Android';
 
+	/// en: 'Not supported by $engine'
+	String engine({required Object engine}) => 'Not supported by ${engine}';
+
 	/// en: 'Geo file missing'
 	String get geoMissing => 'Geo file missing';
 }
@@ -2921,6 +2930,8 @@ extension on Translations {
 			'common.undo' => 'Undo',
 			'common.refresh' => 'Refresh',
 			'common.search' => 'Search',
+			'common.fold' => 'Fold',
+			'common.unfold' => 'Unfold',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
 			'connect.error' => 'ERROR',
@@ -3294,6 +3305,7 @@ extension on Translations {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Overrides ${provider} rule',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Not supported on Android',
+			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Not supported by ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo file missing',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} more rule in Advanced mode', other: '${n} more rules in Advanced mode', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule with a server is in Table', other: '${n} rules with a server are in Table', ), 
@@ -3418,11 +3430,11 @@ extension on Translations {
 			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
 			'accessibility.removeServer' => 'Remove server',
+			_ => null,
+		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
-			_ => null,
-		} ?? switch (path) {
 			'notification.connected' => 'Connected',
 			'notification.disconnecting' => 'Disconnecting…',
 			'notification.disconnectAction' => 'Disconnect',

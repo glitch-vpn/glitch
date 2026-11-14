@@ -103,6 +103,8 @@ class _Translations$common$es extends Translations$common$en {
 	@override String get undo => 'Deshacer';
 	@override String get refresh => 'Actualizar';
 	@override String get search => 'Buscar';
+	@override String get fold => 'Plegar';
+	@override String get unfold => 'Desplegar';
 }
 
 // Path: connect
@@ -1662,6 +1664,7 @@ class _Translations$settings$routing$entryLeftOut$es extends Translations$settin
 
 	// Translations
 	@override String get android => 'No compatible con Android';
+	@override String engine({required Object engine}) => 'No compatible con ${engine}';
 	@override String get geoMissing => 'Falta el archivo geo';
 }
 
@@ -1785,6 +1788,8 @@ extension on TranslationsEs {
 			'common.undo' => 'Deshacer',
 			'common.refresh' => 'Actualizar',
 			'common.search' => 'Buscar',
+			'common.fold' => 'Plegar',
+			'common.unfold' => 'Desplegar',
 			'connect.connect' => 'CONECTAR',
 			'connect.disconnect' => 'DESCONECTAR',
 			'connect.error' => 'ERROR',
@@ -2158,6 +2163,7 @@ extension on TranslationsEs {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Anula la regla de ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'No compatible con Android',
+			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'No compatible con ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Falta el archivo geo',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla más en modo Avanzado', other: '${n} reglas más en modo Avanzado', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla con servidor está en Tabla', other: '${n} reglas con servidor están en Tabla', ), 
@@ -2282,11 +2288,11 @@ extension on TranslationsEs {
 			'accessibility.hideAddress' => 'Ocultar dirección',
 			'accessibility.moreOptions' => 'Más opciones',
 			'accessibility.removeServer' => 'Quitar servidor',
+			_ => null,
+		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',
-			_ => null,
-		} ?? switch (path) {
 			'notification.connected' => 'Conectado',
 			'notification.disconnecting' => 'Desconectando…',
 			'notification.disconnectAction' => 'Desconectar',

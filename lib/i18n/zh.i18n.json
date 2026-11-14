@@ -13,7 +13,9 @@
     "delete": "删除",
     "undo": "撤销",
     "refresh": "刷新",
-    "search": "搜索"
+    "search": "搜索",
+    "fold": "折叠",
+    "unfold": "展开"
   },
   "connect": {
     "connect": "连接",
@@ -543,6 +545,7 @@
       },
       "entryLeftOut": {
         "android": "Android 不支持",
+        "engine": "$engine 不支持",
         "geoMissing": "缺少 geo 文件"
       },
       "moreRules": {

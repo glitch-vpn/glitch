@@ -103,6 +103,8 @@ class _Translations$common$tr extends Translations$common$en {
 	@override String get undo => 'Geri al';
 	@override String get refresh => 'Yenile';
 	@override String get search => 'Ara';
+	@override String get fold => 'Katla';
+	@override String get unfold => 'Katlamayı aç';
 }
 
 // Path: connect
@@ -1651,6 +1653,7 @@ class _Translations$settings$routing$entryLeftOut$tr extends Translations$settin
 
 	// Translations
 	@override String get android => 'Android\'de desteklenmiyor';
+	@override String engine({required Object engine}) => 'Desteklenmiyor: ${engine}';
 	@override String get geoMissing => 'Geo dosyası yok';
 }
 
@@ -1774,6 +1777,8 @@ extension on TranslationsTr {
 			'common.undo' => 'Geri al',
 			'common.refresh' => 'Yenile',
 			'common.search' => 'Ara',
+			'common.fold' => 'Katla',
+			'common.unfold' => 'Katlamayı aç',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
 			'connect.error' => 'HATA',
@@ -2147,6 +2152,7 @@ extension on TranslationsTr {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '${provider} kuralını geçersiz kılar',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android\'de desteklenmiyor',
+			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Desteklenmiyor: ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo dosyası yok',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Gelişmiş modda ${n} kural daha', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Sunucuya yönlendiren ${n} kural Tablo görünümünde', ), 
@@ -2271,11 +2277,11 @@ extension on TranslationsTr {
 			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
 			'accessibility.removeServer' => 'Sunucuyu kaldır',
+			_ => null,
+		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
-			_ => null,
-		} ?? switch (path) {
 			'notification.connected' => 'Bağlandı',
 			'notification.disconnecting' => 'Bağlantı kesiliyor…',
 			'notification.disconnectAction' => 'Bağlantıyı kes',

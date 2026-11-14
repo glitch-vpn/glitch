@@ -103,6 +103,8 @@ class _Translations$common$de extends Translations$common$en {
 	@override String get undo => 'Rückgängig';
 	@override String get refresh => 'Aktualisieren';
 	@override String get search => 'Suchen';
+	@override String get fold => 'Einklappen';
+	@override String get unfold => 'Ausklappen';
 }
 
 // Path: connect
@@ -1662,6 +1664,7 @@ class _Translations$settings$routing$entryLeftOut$de extends Translations$settin
 
 	// Translations
 	@override String get android => 'Auf Android nicht unterstützt';
+	@override String engine({required Object engine}) => 'Von ${engine} nicht unterstützt';
 	@override String get geoMissing => 'Geo-Datei fehlt';
 }
 
@@ -1785,6 +1788,8 @@ extension on TranslationsDe {
 			'common.undo' => 'Rückgängig',
 			'common.refresh' => 'Aktualisieren',
 			'common.search' => 'Suchen',
+			'common.fold' => 'Einklappen',
+			'common.unfold' => 'Ausklappen',
 			'connect.connect' => 'VERBINDEN',
 			'connect.disconnect' => 'TRENNEN',
 			'connect.error' => 'FEHLER',
@@ -2158,6 +2163,7 @@ extension on TranslationsDe {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Überschreibt die Regel von ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Auf Android nicht unterstützt',
+			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Von ${engine} nicht unterstützt',
 			'settings.routing.entryLeftOut.geoMissing' => 'Geo-Datei fehlt',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} weitere Regel im Erweitert-Modus', other: '${n} weitere Regeln im Erweitert-Modus', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel mit Server steht in Tabelle', other: '${n} Regeln mit Server stehen in Tabelle', ), 
@@ -2282,11 +2288,11 @@ extension on TranslationsDe {
 			'accessibility.hideAddress' => 'Adresse ausblenden',
 			'accessibility.moreOptions' => 'Weitere Optionen',
 			'accessibility.removeServer' => 'Server entfernen',
+			_ => null,
+		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',
-			_ => null,
-		} ?? switch (path) {
 			'notification.connected' => 'Verbunden',
 			'notification.disconnecting' => 'Verbindung wird getrennt…',
 			'notification.disconnectAction' => 'Trennen',

@@ -103,6 +103,8 @@ class _Translations$common$ru extends Translations$common$en {
 	@override String get undo => 'Отменить';
 	@override String get refresh => 'Обновить';
 	@override String get search => 'Поиск';
+	@override String get fold => 'Свернуть';
+	@override String get unfold => 'Развернуть';
 }
 
 // Path: connect
@@ -1695,6 +1697,7 @@ class _Translations$settings$routing$entryLeftOut$ru extends Translations$settin
 
 	// Translations
 	@override String get android => 'Не поддерживается на Android';
+	@override String engine({required Object engine}) => 'Не поддерживается в ${engine}';
 	@override String get geoMissing => 'Нет geo-файла';
 }
 
@@ -1818,6 +1821,8 @@ extension on TranslationsRu {
 			'common.undo' => 'Отменить',
 			'common.refresh' => 'Обновить',
 			'common.search' => 'Поиск',
+			'common.fold' => 'Свернуть',
+			'common.unfold' => 'Развернуть',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
 			'connect.error' => 'ОШИБКА',
@@ -2191,6 +2196,7 @@ extension on TranslationsRu {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => 'Заменяет правило ${provider}',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} МБ',
 			'settings.routing.entryLeftOut.android' => 'Не поддерживается на Android',
+			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => 'Не поддерживается в ${engine}',
 			'settings.routing.entryLeftOut.geoMissing' => 'Нет geo-файла',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Ещё ${n} правил в расширенном режиме', one: 'Ещё ${n} правило в расширенном режиме', few: 'Ещё ${n} правила в расширенном режиме', many: 'Ещё ${n} правил в расширенном режиме', other: 'Ещё ${n} правила в расширенном режиме', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил с сервером — в таблице', one: '${n} правило с сервером — в таблице', few: '${n} правила с сервером — в таблице', many: '${n} правил с сервером — в таблице', other: '${n} правила с сервером — в таблице', ), 
@@ -2315,11 +2321,11 @@ extension on TranslationsRu {
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
 			'accessibility.removeServer' => 'Удалить сервер',
+			_ => null,
+		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
-			_ => null,
-		} ?? switch (path) {
 			'notification.connected' => 'Подключено',
 			'notification.disconnecting' => 'Отключение…',
 			'notification.disconnectAction' => 'Отключить',

@@ -13,7 +13,9 @@
     "delete": "Löschen",
     "undo": "Rückgängig",
     "refresh": "Aktualisieren",
-    "search": "Suchen"
+    "search": "Suchen",
+    "fold": "Einklappen",
+    "unfold": "Ausklappen"
   },
   "connect": {
     "connect": "VERBINDEN",
@@ -547,6 +549,7 @@
       },
       "entryLeftOut": {
         "android": "Auf Android nicht unterstützt",
+        "engine": "Von $engine nicht unterstützt",
         "geoMissing": "Geo-Datei fehlt"
       },
       "moreRules": {

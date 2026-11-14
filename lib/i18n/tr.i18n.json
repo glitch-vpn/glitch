@@ -13,7 +13,9 @@
     "delete": "Sil",
     "undo": "Geri al",
     "refresh": "Yenile",
-    "search": "Ara"
+    "search": "Ara",
+    "fold": "Katla",
+    "unfold": "Katlamayı aç"
   },
   "connect": {
     "connect": "BAĞLAN",
@@ -543,6 +545,7 @@
       },
       "entryLeftOut": {
         "android": "Android'de desteklenmiyor",
+        "engine": "Desteklenmiyor: $engine",
         "geoMissing": "Geo dosyası yok"
       },
       "moreRules": {

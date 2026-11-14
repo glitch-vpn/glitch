@@ -103,6 +103,8 @@ class _Translations$common$zh extends Translations$common$en {
 	@override String get undo => '撤销';
 	@override String get refresh => '刷新';
 	@override String get search => '搜索';
+	@override String get fold => '折叠';
+	@override String get unfold => '展开';
 }
 
 // Path: connect
@@ -1651,6 +1653,7 @@ class _Translations$settings$routing$entryLeftOut$zh extends Translations$settin
 
 	// Translations
 	@override String get android => 'Android 不支持';
+	@override String engine({required Object engine}) => '${engine} 不支持';
 	@override String get geoMissing => '缺少 geo 文件';
 }
 
@@ -1774,6 +1777,8 @@ extension on TranslationsZh {
 			'common.undo' => '撤销',
 			'common.refresh' => '刷新',
 			'common.search' => '搜索',
+			'common.fold' => '折叠',
+			'common.unfold' => '展开',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
 			'connect.error' => '错误',
@@ -2147,6 +2152,7 @@ extension on TranslationsZh {
 			'settings.routing.entryStatus.overrides' => ({required Object provider}) => '覆盖 ${provider} 的规则',
 			'settings.routing.entryStatus.progress' => ({required Object done, required Object total}) => '${done} / ${total} MB',
 			'settings.routing.entryLeftOut.android' => 'Android 不支持',
+			'settings.routing.entryLeftOut.engine' => ({required Object engine}) => '${engine} 不支持',
 			'settings.routing.entryLeftOut.geoMissing' => '缺少 geo 文件',
 			'settings.routing.moreRules' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '高级模式中还有 ${n} 条规则', ), 
 			'settings.routing.namedInTable' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条指向服务器的规则在“表格”中', ), 
@@ -2271,11 +2277,11 @@ extension on TranslationsZh {
 			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
 			'accessibility.removeServer' => '移除服务器',
+			_ => null,
+		} ?? switch (path) {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
-			_ => null,
-		} ?? switch (path) {
 			'notification.connected' => '已连接',
 			'notification.disconnecting' => '正在断开…',
 			'notification.disconnectAction' => '断开',

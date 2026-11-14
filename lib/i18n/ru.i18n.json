@@ -13,7 +13,9 @@
     "delete": "Удалить",
     "undo": "Отменить",
     "refresh": "Обновить",
-    "search": "Поиск"
+    "search": "Поиск",
+    "fold": "Свернуть",
+    "unfold": "Развернуть"
   },
   "connect": {
     "connect": "ПОДКЛЮЧИТЬ",
@@ -559,6 +561,7 @@
       },
       "entryLeftOut": {
         "android": "Не поддерживается на Android",
+        "engine": "Не поддерживается в $engine",
         "geoMissing": "Нет geo-файла"
       },
       "moreRules": {
