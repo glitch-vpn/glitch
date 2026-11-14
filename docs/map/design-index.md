@@ -51,7 +51,7 @@ and run `apply.py`, never the card's file.
 - **K12** `design/cross-platform/kit-servers.jsx:1075` — Таблица серверов advanced — строки, группы, чип Automatic
 - **K13** `design/cross-platform/kit-settings-page.jsx:144` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:478` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
-- **K15** `design/cross-platform/kit-settings-connection.jsx:326` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
+- **K15** `design/cross-platform/kit-settings-connection.jsx:327` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1680` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст; исход — сервер, группа, цепочка, выбор Route to
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:175` — Раздельное туннелирование — тип правила, строка приложения, на Windows запущенные процессы, набранное имя и файл, дровер и шторка
@@ -408,26 +408,26 @@ and run `apply.py`, never the card's file.
 - `FingerprintRow` :52 — The phone: a row of the CONNECTION group, the current value at its right and ›; it opens the F6 sheet of the names, as Language does — the list is too long t… — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
 - `FingerprintChoices` :56 — used by K15, NM28
 - `FingerprintSheet` :64 — used by K15, NM28
-- `probeInForce` :94 — The address in force: the stored one, or the default when none is stored (''). — used by K15, K21, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17, NM1, NM27 and 21 more (2 cards, 31 frames)
-- `ProbeAddressValue` :97 — An address as a row's value: code-s muted-fg, wrapping at its tokens and never cut (F2, «Width and wrap»). — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
-- `ProbeAddressDesktopRow` :101 — The desktop: a described row of the Connection tab, as Download updates — the label, the description, and at the end the address in force and › 12; the whole… — used by K15, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17
-- `ProbeAddressRow` :107 — The phone: a row of the CONNECTION group, the address in force as its second line and the description under it, › 12; a tap raises the sheet. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
-- `ProbeAddressChoices` :114 — The panel's body: Default with the default address at its end, Custom with the address field under it when chosen. — used by K15, NP27, NP28, NP29, NM37, NM38, NM39
-- `ProbeAddressFooter` :133 — used by K15, NP27, NP28, NP29, NM37, NM38, NM39
-- `ProbeAddressSheet` :136 — The setting's F6 sheet, without × on the phone. — used by K15, NM37, NM38, NM39
-- `ProbeAddressDrawer` :145 — The setting's F12 drawer on the desktop. — used by K15, NP27, NP28, NP29
-- `ConnectionRows` :157 — The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint (`fingerprint`: its value, the select's state, the e… — used by K15, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17
-- `ConnectionRow` :172 — The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under the label — the description in muted-fg, or the danger… — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
-- `UpdatesRouteRow` :197 — The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the setting's sheet. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
-- `UpdatesDesktopRow` :204 — Desktop: a described row of the Connection tab — the label, «Subscriptions and geo files», and at the end the current route in body muted-fg and › 12; the wh… — used by K15, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17
-- `UpdatesProxyField` :215 — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
-- `UpdatesServerButton` :225 — The desktop's button ends in «Change» (32), the phone's in ›. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
-- `UpdatesChoices` :231 — The container's body: on the phone the line saying what downloads, then the three routes as K16 choice rows, the chosen one carrying its proxy or its server. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
-- `UpdatesSheet` :250 — The setting's F6 sheet, without × on the phone. — used by K15, NM17, NM18, NM19, NM20
-- `UpdatesDrawer` :266 — The setting's F12 drawer on the desktop; `picker` as the sheet's. — used by NP15, NP16, NP17
-- `KillSwitchRow` :290 — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
-- `WifiOnlyRow` :295 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
-- `ConnectionGroup` :306 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
+- `probeInForce` :95 — The address in force: the stored one, or the default when none is stored (''). — used by K15, K21, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17, NM1, NM27 and 21 more (2 cards, 31 frames)
+- `ProbeAddressValue` :98 — An address as a row's value: code-s muted-fg, wrapping at its tokens and never cut (F2, «Width and wrap»). — used by K15, K21, NP27, NP28, NP29, NM1, NM27, NM34, NM35, NM2, NM33, NM36 and 16 more (2 cards, 26 frames)
+- `ProbeAddressDesktopRow` :102 — The desktop: a described row of the Connection tab, as Download updates — the label, the description, and at the end the address in force and › 12; the whole… — used by K15, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17
+- `ProbeAddressRow` :108 — The phone: a row of the CONNECTION group, the address in force as its second line and the description under it, › 12; a tap raises the sheet. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
+- `ProbeAddressChoices` :115 — The panel's body: Default with the default address as its second line, Custom with the address field under it when chosen. — used by K15, NP27, NP28, NP29, NM37, NM38, NM39
+- `ProbeAddressFooter` :134 — used by K15, NP27, NP28, NP29, NM37, NM38, NM39
+- `ProbeAddressSheet` :137 — The setting's F6 sheet, without × on the phone. — used by K15, NM37, NM38, NM39
+- `ProbeAddressDrawer` :146 — The setting's F12 drawer on the desktop. — used by K15, NP27, NP28, NP29
+- `ConnectionRows` :158 — The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint (`fingerprint`: its value, the select's state, the e… — used by K15, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17
+- `ConnectionRow` :173 — The same setting as a row of the phone's CONNECTION group: icon, label and toggle, its one line under the label — the description in muted-fg, or the danger… — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
+- `UpdatesRouteRow` :198 — The row of the CONNECTION group: the label, the current route at its right and ›; a tap opens the setting's sheet. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
+- `UpdatesDesktopRow` :205 — Desktop: a described row of the Connection tab — the label, «Subscriptions and geo files», and at the end the current route in body muted-fg and › 12; the wh… — used by K15, NP2, NP19, NP27, NP28, NP29, NP15, NP16, NP17
+- `UpdatesProxyField` :216 — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
+- `UpdatesServerButton` :226 — The desktop's button ends in «Change» (32), the phone's in ›. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
+- `UpdatesChoices` :232 — The container's body: on the phone the line saying what downloads, then the three routes as K16 choice rows, the chosen one carrying its proxy or its server. — used by K15, NP15, NP16, NP17, NM17, NM18, NM19, NM20
+- `UpdatesSheet` :251 — The setting's F6 sheet, without × on the phone. — used by K15, NM17, NM18, NM19, NM20
+- `UpdatesDrawer` :267 — The setting's F12 drawer on the desktop; `picker` as the sheet's. — used by NP15, NP16, NP17
+- `KillSwitchRow` :291 — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
+- `WifiOnlyRow` :296 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
+- `ConnectionGroup` :307 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM37, NM38 and 13 more (2 cards, 23 frames)
 
 ### `design/cross-platform/kit-settings-dns.jsx`
 

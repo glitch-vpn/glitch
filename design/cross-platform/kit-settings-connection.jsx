@@ -75,7 +75,8 @@ function FingerprintSheet({ value = FROM_SERVER }) {
 // desktop. The pages mark no default in a row's value (K17: the placeholder's tone is the only mark, and a
 // row's value is muted-fg already), so the row shows the address alone; the panel's Default says which is in
 // force. The panel takes Download updates' shape: K16 choice rows, the chosen one carrying what it holds.
-// Default carries the default address at its end, as a DNS preset carries its server (K19); Custom carries
+// Default carries the default address as the row's second line, in code-s as an address is drawn everywhere
+// (ProbeAddressValue), so the line wraps at its tokens and is never cut; Custom carries
 // the F2 address field, inset to the label. An address is typed, not picked, so the panel ends in Save, an F1
 // secondary across the footer, disabled while Custom holds no address that reads; closing without Save keeps
 // the address in force. The strings are drafts.
@@ -108,17 +109,17 @@ function ProbeAddressRow({ stored = '', state }) {
   return <SettingsGroupRow icon={PROBE_ADDRESS.icon} label={PROBE_ADDRESS.label} value={<ProbeAddressValue stored={stored} />} description={PROBE_ADDRESS.description} trail="link" state={state} />;
 }
 
-// The panel's body: Default with the default address at its end, Custom with the address field under it when
+// The panel's body: Default with the default address as its second line, Custom with the address field under it when
 // chosen. `custom`: the field's value, '' while Default is chosen; `error`: it does not read — the danger ring,
 // and the diagnostics' message (url.schemeUnsupported) in the field's message line, empty otherwise.
 function ProbeAddressChoices({ custom = '', error = false }) {
   const chosen = custom ? 'custom' : 'default';
-  const hint = { default: CHECK_ADDRESSES[0] };
+  const description = { default: <ProbeAddressValue /> };
   return (
     <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
       {Object.entries(PROBE_ADDRESS.choices).map(([id, label]) => (
         <div key={id} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <ChoiceRow label={label} hint={hint[id]} selected={id === chosen} />
+          <ChoiceRow label={label} description={description[id]} selected={id === chosen} />
           {id === chosen && id === 'custom' && (
             <div style={{ paddingLeft: CHOICE_INSET, paddingRight: 12, minWidth: 0 }}>
               <Field type="config" state={error ? 'error' : 'filled'} value={custom} placeholder={PROBE_ADDRESS.placeholder} message={error ? PROBE_ADDRESS.invalid : ''} />
@@ -390,7 +391,7 @@ XP.specs.K15 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="шторка F6 без × — Default: адрес по умолчанию в конце строки">
+      <Specimen caption="шторка F6 без × — Default: адрес по умолчанию второй строкой">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 300, overflow: 'hidden' }}>
           <ProbeAddressSheet />
         </Stage>
@@ -501,7 +502,7 @@ XP.specs.K15 = () => (
           t: 'Ping address: дровер и шторка (B-0421)',
           items: [
             'Только Advanced, на desktop и телефоне; Standard строки не рисует, а сохранённый адрес остаётся в силе. Строка открывает панель настройки одного значения, как Download updates: дровер F12 на desktop (×, Esc, скрим), шторку F6 без × на телефоне (свайп, Back, скрим; иконка pulse), заголовок «Ping address». Описания в панели нет — оно на строке.',
-            'Тело — строки выбора K16 (радио и подпись; 40 без зазора в дровере, 48 через 8 в шторке), как варианты Download updates: «Default» — в конце строки адрес по умолчанию в body-s muted-fg, как адрес у пресета DNS (K19); «Custom» — под ним, с отступом до подписи (40), поле F2 адреса в code: переносится по краю токена, растёт строками по 20, не обрезается. Строка сообщения поля зарезервирована и пуста; адрес не читается — кольцо danger и в строке сообщения сообщение диагностики «Only http and https addresses are supported» (url.schemeUnsupported) в danger. Адрес, набранный в Custom, держится, пока выбран Default, и возвращается с Custom, как Custom в DNS Standard.',
+            'Тело — строки выбора K16 (радио и подпись; 40 без зазора в дровере, 48 через 8 в шторке), как варианты Download updates: «Default» — адрес по умолчанию второй строкой под подписью в code-s muted-fg, как адрес показывают везде, строка в 56 на телефоне и 48 в дровере, адрес переносится по краю токена и не обрезается, в конце строки ничего нет; «Custom» — под ним, с отступом до подписи (40), поле F2 адреса в code: переносится по краю токена, растёт строками по 20, не обрезается. Строка сообщения поля зарезервирована и пуста; адрес не читается — кольцо danger и в строке сообщения сообщение диагностики «Only http and https addresses are supported» (url.schemeUnsupported) в danger. Адрес, набранный в Custom, держится, пока выбран Default, и возвращается с Custom, как Custom в DNS Standard.',
             'Футер — F1 secondary «Save» во всю ширину (ЧЕРНОВИК): адрес набирают, а не выбирают, поэтому, в отличие от Mode, Engine и Download updates, выбор не применяется сразу — Save применяет выбранное и закрывает панель. Save неактивна, пока в Custom нет читаемого адреса. Закрытие без Save оставляет в силе прежний адрес. Вернуться к адресу по умолчанию — выбрать Default и Save.',
             'Строки — ЧЕРНОВИКИ до копирайтера: «Ping address», «Also used to check the connection», «Default», «Custom», «Save»; по-русски человек выбрал «Адрес для пинга».',
           ],
