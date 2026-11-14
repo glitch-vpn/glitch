@@ -102,6 +102,30 @@ class InstalledAppsSource {
     }
   }
 
+  /// The label of one Android app by [package], system apps included and
+  /// wherever the app sits in the picker's listing; null when it is not
+  /// installed, off Android, or the lookup failed. The existence check is
+  /// cheap, so a removed app never costs the listing.
+  Future<String?> label(String package) async {
+    if (_platform != RoutingPlatform.android) return null;
+    try {
+      if (!(await _core.appsInstalled([package])).contains(package)) {
+        return null;
+      }
+      final page = await _core.appsListing(
+        null,
+        query: package,
+        includeSystem: true,
+      );
+      for (final info in page.items) {
+        if (info.packageName == package) return info.appName;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Best-effort artwork by [keys] ([PickableApp.iconKey]). A missing or failed
   /// icon is simply absent, so the row falls back to a placeholder; no failure
   /// is raised, and an off-backend platform yields an empty map on its own.

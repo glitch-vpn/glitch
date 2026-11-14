@@ -93,6 +93,63 @@ void main() {
       },
     );
 
+    group('label', () {
+      void installed(Set<String> packages) => when(
+        () => core.appsInstalled(any()),
+      ).thenAnswer((_) async => packages);
+
+      test(
+        'finds a system app by its package, past the picker listing',
+        () async {
+          installed({'com.android.chrome'});
+          when(
+            () => core.appsListing(
+              any(),
+              query: 'com.android.chrome',
+              includeSystem: true,
+              limit: any(named: 'limit'),
+            ),
+          ).thenAnswer(
+            (_) async => AndroidAppsPage(
+              items: const [
+                AndroidAppInfo(
+                  packageName: 'com.android.chrome.beta',
+                  appName: 'Chrome Beta',
+                ),
+                AndroidAppInfo(
+                  packageName: 'com.android.chrome',
+                  appName: 'Chrome',
+                ),
+              ],
+              total: 2,
+            ),
+          );
+
+          expect(await source().label('com.android.chrome'), 'Chrome');
+        },
+      );
+
+      test('is null without a listing for a package not installed', () async {
+        installed(const {});
+
+        expect(await source().label('com.gone'), isNull);
+        verifyNever(
+          () => core.appsListing(
+            any(),
+            query: any(named: 'query'),
+            includeSystem: any(named: 'includeSystem'),
+            limit: any(named: 'limit'),
+          ),
+        );
+      });
+
+      test('is null when the core throws', () async {
+        when(() => core.appsInstalled(any())).thenThrow(Exception('died'));
+
+        expect(await source().label('com.one'), isNull);
+      });
+    });
+
     test('reports a failed read as a core error', () async {
       when(
         () => core.appsInstalled(any()),
