@@ -11,6 +11,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/country_flag.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -216,11 +217,17 @@ void main() {
         await openPicker(tester, mode, choose);
         await tester.tap(_provider.last);
         await pumpFrames(tester);
-        await tester.tap(find.text(_labels.serverSelection.auto.title));
+        await tester.tap(find.text(_labels.serverSelection.auto.title).last);
         await pumpFrames(tester);
 
         expect(settings.selections, [const SelectedBalancer(42)]);
-        expect(find.text(_labels.serverSelection.auto.title), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(SelectServerButton),
+            matching: find.text(_labels.serverSelection.auto.title),
+          ),
+          findsOneWidget,
+        );
         expect(_provider.first, findsOneWidget);
       });
 
@@ -233,7 +240,7 @@ void main() {
         await pumpFrames(tester);
 
         await openPicker(tester, mode, choose);
-        await tester.tap(find.text(_labels.serverSelection.auto.title));
+        await tester.tap(find.text(_labels.serverSelection.auto.title).last);
         await pumpFrames(tester);
 
         expect(settings.selections, [const SelectedAllProviders()]);
