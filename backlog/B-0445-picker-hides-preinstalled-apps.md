@@ -36,3 +36,6 @@ icons on Windows) reads `appIcons` from the same plugin and goes in the same rel
 The person, 2026-11-14: the picker has a «Hide system apps» checkbox by its search, on by default (the
 launchable list above) and off showing every package; and the app itself is never in the list, on the phone or
 on Windows.
+
+The person, 2026-11-14: the «Hide system apps» checkbox with its label stands under the search field, not on one
+line with it.
