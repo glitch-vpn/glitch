@@ -21,6 +21,10 @@ class GlitchTab<T> {
 /// side padding, the chosen one in the picked green. The strip is 40 tall with
 /// the row centred in it and no rule under it.
 ///
+/// A label is never cut: when the labels do not fit whole between the side
+/// padding, the tabs show their icons alone, each label its tooltip and
+/// semantic label, and the labels return as soon as there is room.
+///
 /// [standsClear] puts the page's own 12 between the window header and the tabs,
 /// for the settings pages; a strip that sits under another strip has none.
 class GlitchTabStrip<T> extends StatelessWidget {
@@ -50,17 +54,52 @@ class GlitchTabStrip<T> extends StatelessWidget {
         metrics.spacingLg,
         metrics.spacing2xs,
       ),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: GlitchSegmented<T>.tabs(
-          selected: selected,
-          onSelected: onSelected,
-          options: [
-            for (final tab in tabs)
-              GlitchSegment(value: tab.id, label: tab.label, icon: tab.icon),
-          ],
-        ),
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) => Align(
+              alignment: Alignment.centerLeft,
+              child: GlitchSegmented<T>.tabs(
+                selected: selected,
+                onSelected: onSelected,
+                iconsOnly: _labelsWidth(context) > constraints.maxWidth,
+                options: [
+                  for (final tab in tabs)
+                    GlitchSegment(
+                      value: tab.id,
+                      label: tab.label,
+                      icon: tab.icon,
+                    ),
+                ],
+              ),
+            ),
       ),
     );
+  }
+
+  /// The row's width with every tab holding its padding, icon, gap and label
+  /// (the ring is drawn over the row and adds nothing).
+  double _labelsWidth(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final textScaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    // What the segment's own Text resolves: the label over the inherited style.
+    final labelStyle = DefaultTextStyle.of(
+      context,
+    ).style.merge(tokens.typography.label);
+
+    var width = 0.0;
+    for (final tab in tabs) {
+      final label = TextPainter(
+        text: TextSpan(text: tab.label, style: labelStyle),
+        textDirection: direction,
+        textScaler: textScaler,
+        maxLines: 1,
+      )..layout();
+      width +=
+          2 * metrics.spacingSm + 16 + metrics.spacingXs + label.width.ceil();
+      label.dispose();
+    }
+    return width;
   }
 }

@@ -3,10 +3,13 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show EdgeInsets, Element, Padding, Text;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -43,6 +46,15 @@ void _collect(FlutterErrorDetails details) {
           .take(2)
           .join(' | ');
   _overflows.add('${message.split('\n').first} ($where)');
+}
+
+bool _inTabStrip(Element element) {
+  var found = false;
+  element.visitAncestorElements((ancestor) {
+    found = ancestor.widget is GlitchTabStrip;
+    return !found;
+  });
+  return found;
 }
 
 void main() {
@@ -82,13 +94,21 @@ void main() {
     }
   }
 
+  Future<void> tapTab(WidgetTester tester, String label) async {
+    // A strip too narrow for its labels shows icons alone, the label a tooltip.
+    final labelled = find.text(label);
+    await tester.tap(
+      (labelled.evaluate().isNotEmpty ? labelled : find.byTooltip(label)).first,
+    );
+    await pumpFrames(tester);
+  }
+
   Future<void> walkTabs(WidgetTester tester) async {
     final strip = tester.widget<GlitchTabStrip<Object?>>(
       find.byWidgetPredicate((widget) => widget is GlitchTabStrip),
     );
     for (final tab in strip.tabs) {
-      await tester.tap(find.text(tab.label).first);
-      await pumpFrames(tester);
+      await tapTab(tester, tab.label);
     }
   }
 
@@ -136,6 +156,50 @@ void main() {
         await pumpFrames(tester);
         await tester.tap(find.text(locale.buildSync().settings.routing.title));
         await pumpFrames(tester);
+      });
+
+      expect(_overflows, isEmpty);
+    });
+
+    testWidgets('the simple desktop body fits beside an open drawer in '
+        '${locale.name}', (tester) async {
+      final frame = ShellMode.desktopSimple.frame;
+      await collectingOverflows(() async {
+        await pumpScreen(
+          tester,
+          Padding(
+            padding: const EdgeInsets.only(right: GlitchDrawer.width),
+            child: const SettingsScreen(),
+          ),
+          mode: ShellMode.desktopSimple,
+          locale: locale,
+          size: Size(frame.width, 2000),
+          overrides: [
+            ...settingsOverrides(advanced: false),
+            ...standardRoutingOverrides(),
+          ],
+          settle: false,
+          tickersEnabled: true,
+        );
+        await pumpFrames(tester);
+        await walkTabs(tester);
+        await tapTab(tester, locale.buildSync().settings.routing.title);
+
+        final routing = locale.buildSync().settings.routing;
+        final names = {
+          routing.addRule,
+          routing.mode.proxy,
+          routing.mode.direct,
+        };
+        final cut = [
+          for (final element in find.byType(Text).evaluate())
+            if (element.renderObject case final RenderParagraph paragraph
+                when paragraph.didExceedMaxLines &&
+                    (_inTabStrip(element) ||
+                        names.contains(paragraph.text.toPlainText())))
+              paragraph.text.toPlainText(),
+        ];
+        expect(cut, isEmpty, reason: 'a label is never cut');
       });
 
       expect(_overflows, isEmpty);

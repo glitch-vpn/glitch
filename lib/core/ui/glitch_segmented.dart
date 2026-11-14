@@ -46,14 +46,19 @@ class GlitchSegmented<T> extends StatelessWidget {
     this.enabled = true,
     this.code = false,
     super.key,
-  }) : tabs = false;
+  }) : tabs = false,
+       iconsOnly = false;
 
   /// The desktop's tab strip (K13): one row of tab-sized segments, each with
   /// its [GlitchSegment.icon] before a label in `label`, hugging its content.
+  ///
+  /// [iconsOnly] keeps the icons alone, each a square tab with its label as
+  /// tooltip and semantic label, for a column too narrow for the labels whole.
   const GlitchSegmented.tabs({
     required this.options,
     required this.selected,
     required this.onSelected,
+    this.iconsOnly = false,
     super.key,
   }) : itemWidth = 0,
        height = null,
@@ -92,6 +97,9 @@ class GlitchSegmented<T> extends StatelessWidget {
   /// Set by [GlitchSegmented.tabs]: tab-sized segments with their icons.
   final bool tabs;
 
+  /// With [tabs], the segments show their icons alone.
+  final bool iconsOnly;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -113,6 +121,7 @@ class GlitchSegmented<T> extends StatelessWidget {
     Widget segment(GlitchSegment<T> option) => _Segment(
       label: option.label,
       icon: option.icon,
+      iconOnly: iconsOnly,
       style: labelStyle,
       selected: option.value == selected,
       dimmed: option.disabled,
@@ -144,9 +153,12 @@ class GlitchSegmented<T> extends StatelessWidget {
             children: [
               for (final option in options)
                 // A row that does not fit its column gives its labels an
-                // ellipsis rather than overflowing.
+                // ellipsis rather than overflowing; tabs are never squeezed,
+                // since the strip drops to icons before they would be.
                 if (fill)
                   Expanded(child: segment(option))
+                else if (tabs)
+                  segment(option)
                 else
                   Flexible(child: segment(option)),
             ],
@@ -161,6 +173,7 @@ class _Segment extends StatelessWidget {
   const _Segment({
     required this.label,
     required this.icon,
+    required this.iconOnly,
     required this.style,
     required this.selected,
     required this.dimmed,
@@ -173,6 +186,9 @@ class _Segment extends StatelessWidget {
 
   final String label;
   final IconData? icon;
+
+  /// Draws [icon] without [label], which stays its tooltip and semantic label.
+  final bool iconOnly;
   final TextStyle style;
   final bool selected;
   final bool dimmed;
@@ -194,11 +210,12 @@ class _Segment extends StatelessWidget {
     final picked = GlitchPicked(colors);
     final textColor = selected ? picked.text : colors.strongMuted;
 
-    return Semantics(
+    final face = Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
       selected: selected,
       enabled: enabled,
+      label: iconOnly ? label : null,
       child: Opacity(
         opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
         child: GlitchSurface(
@@ -214,7 +231,8 @@ class _Segment extends StatelessWidget {
               height: height,
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: tokens.metrics.spacingSm,
+                  horizontal:
+                      iconOnly ? (height - 16) / 2 : tokens.metrics.spacingSm,
                 ),
                 child: Center(
                   widthFactor: 1,
@@ -224,15 +242,16 @@ class _Segment extends StatelessWidget {
                     children: [
                       if (icon case final glyph?)
                         GlyphSlot(icon: glyph, size: 16, color: textColor),
-                      Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.ellipsis,
-                          style: style.copyWith(color: textColor),
+                      if (!iconOnly)
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                            style: style.copyWith(color: textColor),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -242,6 +261,7 @@ class _Segment extends StatelessWidget {
         ),
       ),
     );
+    return iconOnly ? Tooltip(message: label, child: face) : face;
   }
 }
 

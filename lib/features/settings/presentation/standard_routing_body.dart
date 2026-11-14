@@ -189,9 +189,12 @@ class _Toolbar extends ConsumerWidget {
       );
     }
 
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       spacing: tokens.metrics.spacingSm,
-      children: [add, const Spacer(), mode(fill: false)],
+      runSpacing: tokens.metrics.spacingXs,
+      children: [add, mode(fill: false)],
     );
   }
 }
