@@ -416,10 +416,10 @@ function outcomeOf({ outbound, target }) {
 // it carries its `target`, written by NamedOutbound.
 const outcomeColor = (outbound) => OUTBOUND[outcomeOf({ outbound })].accent;
 
-// The outcome filter's tabs: the outcome words as the engine writes them, lower case, and «all» in the same
-// case beside them, as K16's «server» stands beside reject, direct and proxy. «all» is a draft.
+// The outcome filter's tabs: the outcome words as the engine writes them, lower case, and «All» before them,
+// capitalised — it is the product's word, translated, as the rules filter's «All» is.
 const OUTCOME_FILTERS = [
-  { id: 'all', label: 'all' },
+  { id: 'all', label: 'All' },
   { id: 'direct', label: 'direct' },
   { id: 'proxy', label: 'proxy' },
   { id: 'reject', label: 'reject' },
@@ -1035,9 +1035,9 @@ XP.specs.K24 = () => (
         {
           t: 'Вкладки исходов',
           items: [
-            'Вкладки «all | direct | proxy | reject» оставляют в списке записи одного исхода; по умолчанию all. Это Segmented K14 высотой 32 — высота контролов тулбара — с вкладками одной ширины 72, в начале полосы, перед поиском; на телефоне — своя строка во всю колонку над поиском. Подписи перед ними нет: слова те же, что в колонке Outbound. Фильтр и поиск действуют вместе.',
-            'Слова исходов — как их пишет движок, в нижнем регистре; «all» в том же регистре, как «server» рядом с reject, direct и proxy в K16 (ЧЕРНОВИК). Вкладка reject — слово исхода K16, хотя Xray-Core пишет тег block.',
-            'Цвет — как у уровня логов K23: выбранная вкладка — зелёный K14 (accent-bg-green, слово accent-green), остальные strong-muted, своих цветов у вариантов нет. Это выбор того, что показать, а не выхода: окраска сегментов K16 говорит «направить трафик сюда», а у all цвета нет вовсе; цвет исхода остаётся у записей под вкладками.',
+            'Вкладки «All | direct | proxy | reject» оставляют в списке записи одного исхода; по умолчанию All, не запоминается. Это Segmented K14 высотой 32 — высота контролов тулбара — с вкладками одной ширины 72, в начале полосы, перед поиском; на телефоне — своя строка во всю колонку над поиском. Подписи перед ними нет: слова те же, что в колонке Outbound. Фильтр и поиск действуют вместе.',
+            'Слова исходов — как их пишет движок, в нижнем регистре, не переводятся; «All» — слово продукта, с заглавной и переводится, как «All» фильтра правил. Вкладка reject — слово исхода K16, хотя Xray-Core пишет тег block.',
+            'Цвет — как у уровня логов K23: выбранная вкладка — зелёный K14 (accent-bg-green, слово accent-green), остальные strong-muted, своих цветов у вариантов нет. Это выбор того, что показать, а не выхода: окраска сегментов K16 говорит «направить трафик сюда», а у All цвета нет вовсе; цвет исхода остаётся у записей под вкладками.',
             'Под какую вкладку попадает запись: block и отклонённое — reject; direct — direct; всё, что уходит через сервер, — proxy: теги proxy, proxy-2 и соединение, ушедшее на названный сервер, группу или цепочку (исход server, K16). Под proxy такая запись пишется как везде — именем цели в fg со знаком.',
             'Пусто — ни одна запись не попала под вкладку, список очищен или соединений ещё нет: шапка таблицы стоит, под ней одна строка «No connections» body muted-fg на отступе текста строк (16; на телефоне 12, строка 48), без иллюстрации — как пустой список K16 «No rules» и K30 «No notifications» (ЧЕРНОВИК).',
           ],
