@@ -24,3 +24,10 @@ The person, 2026-11-14:
   and the update proxy do it).
 - The pages draw it first (K15, NP2, NM33, a frame for the open panel), then the copy (the `settings.checkAddress`
   keys renamed for what they are), then the code.
+
+## Done
+
+The `settings.pingAddress.*` keys («Ping address» / «Адрес для пинга», «Also used to check the connection» /
+«Также проверяет соединение», Default / Custom) and the row on both shells opening a drawer or sheet with Default,
+Custom and Save; the inline field and its goldens are gone. The panels share `DisposesWith` and the choice row's
+label indent.

@@ -15,3 +15,7 @@ inside the other controls' right edge.
 ## What should happen
 
 The field ends where the column's controls end, as K15 draws it.
+
+## Done
+
+Gone with B-0421: the field left the row for the ping address panel.
