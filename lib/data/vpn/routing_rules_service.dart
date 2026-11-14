@@ -218,6 +218,7 @@ List<RuleGroupWithRules> resolveGeoRules(
         ],
         providerName: group.providerName,
         subscriptionOrigin: group.subscriptionOrigin,
+        serverGroupIds: group.serverGroupIds,
         targets: group.targets,
       ),
   ];

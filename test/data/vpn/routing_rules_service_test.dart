@@ -1456,6 +1456,45 @@ void main() {
       });
     }
 
+    test('keeps where a user\'s group applies, an empty set included', () {
+      final scoped = [
+        ruleGroupWithRules(
+          id: 1,
+          serverGroupIds: {7},
+          rules: [routingRule(1, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+        ),
+        ruleGroupWithRules(
+          id: 2,
+          serverGroupIds: const {},
+          rules: [routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+        ),
+        ruleGroupWithRules(
+          id: 3,
+          rules: [routingRule(3, RuleKind.geoip, 'ru', RuleOutcome.direct)],
+        ),
+      ];
+
+      final resolved = resolveGeoRules(
+        scoped,
+        inputs: resolveGeoInputs(scoped),
+        geoipFiles: const [],
+        geositeFiles: const [],
+      );
+
+      expect(
+        [for (final group in resolved) group.serverGroupIds],
+        [
+          {7},
+          <int>{},
+          null,
+        ],
+      );
+      expect(
+        [for (final group in resolved) group.group.scopedToServerGroups],
+        [true, true, false],
+      );
+    });
+
     group('a route rule left out of the groups', () {
       const target = RouteTarget.server(serverId: 1, name: 'one');
       final routed = ruleGroupWithRules(
