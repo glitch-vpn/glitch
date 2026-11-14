@@ -163,6 +163,7 @@ class _Segment extends StatelessWidget {
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
+      selected: selected,
       enabled: enabled,
       child: Opacity(
         opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
@@ -335,6 +336,7 @@ class _OutboundSegment extends StatelessWidget {
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: selected,
+      selected: selected,
       // The mark is the fill, so every rung holds it.
       child: GlitchSurface(
         calm: fill,

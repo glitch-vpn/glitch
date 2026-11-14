@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -128,6 +130,26 @@ void main() {
     await pumpFrames(tester);
 
     expect((await stored()).engineMode, EngineMode.xray);
+  });
+
+  testWidgets('the engine control marks the chosen engine selected', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpSettings(
+      tester,
+      ShellMode.desktopAdvanced,
+      engineMode: EngineMode.xray,
+    );
+
+    bool isSelected(String label) =>
+        tester.getSemantics(find.text(label)).flagsCollection.isSelected ==
+        Tristate.isTrue;
+
+    expect(isSelected('XRAY-CORE'), isTrue);
+    expect(isSelected('AUTO'), isFalse);
+    expect(isSelected('MIHOMO'), isFalse);
+    semantics.dispose();
   });
 
   testWidgets('leaving Advanced keeps a pinned engine', (tester) async {
