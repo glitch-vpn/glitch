@@ -525,7 +525,37 @@ function ServersToolbar({ placeholder, refreshing = false, pinging = false }) {
   );
 }
 
-function ServersTableHead() {
+// The table's column edges are resizable: a handle in the gap before Ping, Protocol and Updated, a
+// 24 hit zone (the gap itself) with a 1 x 12 hairline centred on the head's line. Dragging a handle
+// to the left widens the column on its right and takes the width from Server, which keeps what the
+// others leave; a double click puts the column's default width back. The minimums keep each head
+// label and each line's content whole (K12).
+const TABLE_COLUMN_MINIMUMS = { Server: 80, ping: 48, Protocol: 96, Updated: 76 };
+const HANDLE_COLOR = { rest: 'var(--border)', hover: 'var(--muted-fg)', drag: 'var(--fg)' };
+const TABLE_HEAD_GAP = 24;
+
+function ColumnHandle({ state = 'rest' }) {
+  return (
+    <span
+      style={{
+        position: 'absolute',
+        left: -TABLE_HEAD_GAP,
+        top: 0,
+        width: TABLE_HEAD_GAP,
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'col-resize',
+      }}
+    >
+      <span style={{ width: 1, height: 12, background: HANDLE_COLOR[state] }} />
+    </span>
+  );
+}
+
+// `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }.
+function ServersTableHead({ handle = null }) {
   return (
     <div
       style={{
@@ -543,9 +573,10 @@ function ServersTableHead() {
       {TABLE_COLUMNS.map((c) => (
         <span
           key={c.label}
-          style={{ ...T.overline, width: c.width, flexShrink: c.label === 'Server' ? 1 : 0, minWidth: 0, textAlign: c.align || 'left', color: 'var(--muted-fg)' }}
+          style={{ ...T.overline, position: 'relative', alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: c.align === 'right' ? 'flex-end' : 'flex-start', width: c.width, flexShrink: c.label === 'Server' ? 1 : 0, minWidth: 0, color: 'var(--muted-fg)' }}
         >
           {c.label}
+          {c.label !== 'Server' && <ColumnHandle state={handle && handle.column === c.label ? handle.state : 'rest'} />}
         </span>
       ))}
     </div>
@@ -1033,6 +1064,7 @@ Object.assign(window, {
   SubscriptionsFooter,
   TrafficBar,
   TABLE_COLUMNS,
+  TABLE_COLUMN_MINIMUMS,
   ServersTableHead,
   ServersToolbar,
   AdvancedDetails,

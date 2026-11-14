@@ -1144,6 +1144,15 @@ XP.specs.K12 = () => (
         rows={[...TABLE_STATES.map((s) => row(s, tableStage(<TableAutoRow state={s} />))), row('selected', tableStage(<TableAutoRow selected />)), row('mihomo', tableStage(<TableAutoRow engine="mihomo" />))]}
       />
     </div>
+    <SpecGrid
+      columns={['шапка · ручка края']}
+      labelWidth={96}
+      rows={[
+        row('rest', tableStage(<ServersTableHead />)),
+        row('hover', tableStage(<ServersTableHead handle={{ column: 'Protocol', state: 'hover' }} />)),
+        row('drag', tableStage(<ServersTableHead handle={{ column: 'Protocol', state: 'drag' }} />)),
+      ]}
+    />
     <SpecRules
       columns={4}
       rules={[
@@ -1153,6 +1162,7 @@ XP.specs.K12 = () => (
             'Над таблицей — поиск с двумя icon-btn и шапка K5. Колонки: Server 240 (флаг 16, gap 8, имя row-title), ping 56 вправо, Protocol 120, Updated 80 вправо code-s muted-fg, слот ⋮ 32; gap 24, padding 0 16 0 8.',
             'Figma даёт Server 264 — сужено до 240, чтобы слот ⋮ с gap 24 влез в 648 внутри колонки 672: 8 + 240 + 56 + 120 + 80 + 32 + 4 × 24 + 16 = 648.',
             'Слот ⋮ есть у каждой строки, даже без меню, — колонки не сдвигаются.',
+            'Ширина колонок (B-0436): край ping, Protocol и Updated можно тянуть в шапке; ручка — в gap 24 перед колонкой, зона 24 × 24 шапки, волосок 1 × 12 по центру линии: border, под курсором muted-fg, при перетаскивании fg. Курсор на ней — resize-колонки (col-resize). Тянуть влево — колонка шире, и ширину отдаёт Server: он берёт то, что оставили остальные. Минимум: Server 80, ping 48, Protocol 96, Updated 76 — метка шапки и содержимое строки целы; таблица не прокручивается вбок, колонка шире остатка не растёт. Двойной щелчок по ручке возвращает колонке ширину по умолчанию (56, 120, 80). Ширины хранятся на устройстве между запусками, в пикселях макета, и не зависят от масштаба интерфейса.',
           ],
         },
         {
