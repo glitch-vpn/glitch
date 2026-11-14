@@ -258,25 +258,15 @@ class _DrawerStrip extends StatelessWidget {
 
     final drawerWidth = GlitchDrawer.width * context.tokens.metrics.scale;
 
+    // The same element chain whether or not a drawer is open, so the page keeps
+    // its state, its tab and its context while the drawer narrows it.
     return ContainerOpenBuilder(
       kind: ContainerKind.drawer,
       builder:
-          (context, open) =>
-              open
-                  ? LayoutBuilder(
-                    builder:
-                        (context, constraints) => Align(
-                          alignment: Alignment.centerLeft,
-                          child: SizedBox(
-                            width: (constraints.maxWidth - drawerWidth).clamp(
-                              0,
-                              constraints.maxWidth,
-                            ),
-                            child: child,
-                          ),
-                        ),
-                  )
-                  : child,
+          (context, open) => Padding(
+            padding: EdgeInsets.only(right: open ? drawerWidth : 0),
+            child: child,
+          ),
     );
   }
 }

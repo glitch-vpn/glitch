@@ -35,8 +35,58 @@ GlitchPanelContent _content(BuildContext context) =>
 BuildContext _bodyContext(WidgetTester tester) =>
     tester.element(find.byKey(_bodyKey));
 
+class _Counter extends StatefulWidget {
+  const _Counter();
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  int taps = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    key: _bodyKey,
+    behavior: HitTestBehavior.opaque,
+    onTap: () => setState(() => taps++),
+    child: Align(alignment: Alignment.topLeft, child: Text('taps $taps')),
+  );
+}
+
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('the simple desktop keeps the body mounted through a drawer', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      GlitchShell(
+        selected: ShellDestination.home,
+        onSelected: (_) {},
+        onToggleTheme: () {},
+        onAdd: () {},
+        onMinimize: () {},
+        onClose: () {},
+        body: const _Counter(),
+      ),
+      mode: ShellMode.desktopSimple,
+    );
+    await tester.tap(find.byKey(_bodyKey));
+    await tester.pump();
+    final state = tester.state(find.byType(_Counter));
+
+    unawaited(showGlitchDrawer<void>(_bodyContext(tester), builder: _content));
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(_Counter)), same(state));
+    expect(find.text('taps 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    Navigator.of(_bodyContext(tester)).pop();
+    await tester.pumpAndSettle();
+    expect(tester.state(find.byType(_Counter)), same(state));
+  });
 
   for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
     group('a drawer on ${mode.name}', () {
