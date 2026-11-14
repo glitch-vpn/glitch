@@ -321,6 +321,80 @@ void main() {
       );
     });
 
+    group('with app names kept', () {
+      String keptMessage(String raw) =>
+          _redactor.log(_line(raw), hideAppNames: false).message.value;
+
+      test('every app form leaves as the screen shows it', () {
+        for (final rule in [
+          'ProcessName chrome.exe',
+          'ProcessPath C:/Apps/chrome.exe',
+          'PackageName com.android.chrome',
+          'ProcessNameRegex(.*chrome.*)',
+          r'ProcessPathRegex(^/opt/(a|b)/x$)',
+          'ProcessNameWildcard(chrome*)',
+          'ProcessPathWildcard C:/Apps/*',
+          'Uid(10234)',
+          'ProcessName/chrome.exe',
+          'PackageName/com.android.chrome',
+        ]) {
+          final shared = _redactor.connection(
+            _connection(engine: 'mihomo', rule: rule),
+            hideAppNames: false,
+          );
+          expect(shared.rule.value, rule, reason: rule);
+          expect(
+            keptMessage('match $rule using DIRECT'),
+            'match $rule using DIRECT',
+          );
+        }
+      });
+
+      test('the dial warning keeps its app and still masks the address', () {
+        expect(
+          keptMessage(
+            '[TCP] dial vpn (match ProcessName/chrome.exe) 192.0.2.44:51234'
+            '(chrome.exe, uid=10234) --> a.example.com:443 error: i/o timeout',
+          ),
+          '[TCP] dial vpn (match ProcessName/chrome.exe) <ip>:51234'
+          '(chrome.exe, uid=10234) --> a.example.com:443 error: i/o timeout',
+        );
+        expect(
+          keptMessage('process: firefox app_name=Mail'),
+          'process: firefox app_name=Mail',
+        );
+      });
+
+      test('hosts, links, keys and the share text still go through', () {
+        expect(
+          keptMessage(
+            'match ProcessName(chrome.exe) 198.51.100.7 '
+            'vless://11111111-2222-3333-4444-555555555555@h.example.net:443 '
+            'password: hunter2 https://x.example.org/a?token=1',
+          ),
+          'match ProcessName(chrome.exe) <server> <link> '
+          'password: <redacted> https://x.example.org',
+        );
+        final connection = _redactor.connection(
+          _connection(engine: 'mihomo', rule: 'ProcessName(chrome.exe)'),
+          hideAppNames: false,
+        );
+        expect(connection.outbound.value, 'proxy');
+        expect(
+          connectionsShareText([connection]),
+          contains('[ProcessName(chrome.exe)]'),
+        );
+        expect(
+          connectionsShareText([
+            _redactor.connection(
+              _connection(engine: 'mihomo', rule: 'ProcessName(chrome.exe)'),
+            ),
+          ]),
+          contains('[ProcessName(<app>)]'),
+        );
+      });
+    });
+
     test('a word after Process in prose is left alone', () {
       expect(_message('Process terminated'), 'Process terminated');
     });

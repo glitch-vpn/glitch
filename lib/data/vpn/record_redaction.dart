@@ -229,11 +229,14 @@ class RecordRedactor {
   /// remarks of the links, which name servers and never leave, cut from text.
   final RegExp? _proxyNamePattern;
 
-  SharedLogLine log(VpnLog line) => SharedLogLine._(
+  /// A log line as it may leave the device. [hideAppNames] false lets the
+  /// process or package behind a line leave as the screen shows it; every
+  /// other redaction acts either way.
+  SharedLogLine log(VpnLog line, {bool hideAppNames = true}) => SharedLogLine._(
     at: line.at,
     level: line.level,
-    component: text(line.component),
-    message: text(line.message),
+    component: text(line.component, hideAppNames: hideAppNames),
+    message: text(line.message, hideAppNames: hideAppNames),
   );
 
   /// A log line for a file handed to a third party. [log] keeps destination
@@ -265,27 +268,32 @@ class RecordRedactor {
   /// A record of the inspector: the source is dropped, the destination host and
   /// the rule stay, and the outbound is a tag, never the name of a server or
   /// group that the core resolved.
-  SharedConnection connection(VpnConnEvent event) => SharedConnection._(
-    at: event.at,
-    engine: event.engine,
-    status: event.status,
-    network: event.network,
-    port: event.port,
-    inbound: text(event.inbound).value,
-    host: RedactedText._(_hideStoredHosts(event.host)),
-    outbound: RedactedText._(_outboundTag(event)),
-    rule: RedactedText._(_hideApps(_hideStoredHosts(event.rule))),
-  );
+  /// [hideAppNames] is as for [log].
+  SharedConnection connection(VpnConnEvent event, {bool hideAppNames = true}) {
+    final rule = _hideStoredHosts(event.rule);
+    return SharedConnection._(
+      at: event.at,
+      engine: event.engine,
+      status: event.status,
+      network: event.network,
+      port: event.port,
+      inbound: text(event.inbound, hideAppNames: hideAppNames).value,
+      host: RedactedText._(_hideStoredHosts(event.host)),
+      outbound: RedactedText._(_outboundTag(event)),
+      rule: RedactedText._(hideAppNames ? _hideApps(rule) : rule),
+    );
+  }
 
-  /// Free text from the core: a log message, a refusal's reason.
-  RedactedText text(String raw) {
+  /// Free text from the core: a log message, a refusal's reason. App and
+  /// process names are masked unless [hideAppNames] is false.
+  RedactedText text(String raw, {bool hideAppNames = true}) {
     final named = _proxyNamePattern;
     var out = named == null ? raw : raw.replaceAll(named, _proxyMark);
     out = _dropBracketedNames(out);
     out = out.replaceAllMapped(_url, (m) => _urlHead(m[0]!));
     out = _hideStoredHosts(out);
     out = out.replaceAll(_uuid, _idMark);
-    out = _hideApps(out);
+    if (hideAppNames) out = _hideApps(out);
     out = out.replaceAllMapped(_secretField, (m) => '${m[1]}$_secretMark');
     out = out.replaceAll(_ipv4, _ipMark);
     out = out.replaceAllMapped(_ipv6, (m) {

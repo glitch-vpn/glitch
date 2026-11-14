@@ -104,7 +104,8 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   `VpnConnEvent` as they are; Share and Copy JSON take only `SharedLogLine` and `SharedConnection`,
   which only `RecordRedactor` (`record_redaction.dart`) makes: the source is dropped, a stored server's
   or subscription's host is `<server>`, IP literals, URL userinfo, paths and queries, UUIDs, keys and
-  tokens are removed, share links are dropped whole, the app behind a connection is masked, and an
+  tokens are removed, share links are dropped whole, the app behind a connection is masked unless the caller passes
+  `hideAppNames: false` (Share's switch; every other redaction stays whatever it is), and an
   outbound goes out as a tag of the core's own, else as a placeholder, never the name of a server or
   group. The destination host and the rule stay. mihomo names a proxy by its link's `#remark`, and
   two sets of names follow from it, never one. `mihomoPoolNames` is the last connect's own pool as the
