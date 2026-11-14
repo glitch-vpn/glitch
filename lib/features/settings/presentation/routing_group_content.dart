@@ -201,7 +201,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       if (group.appliesNowhere)
         Text(
           labels.scope.appliesToNone,
-          style: tokens.typography.bodyS.copyWith(color: colors.accentYellow),
+          style: tokens.typography.bodyS.copyWith(color: colors.warningFg),
         ),
       if (group.isProvider)
         Text(
