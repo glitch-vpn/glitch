@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_effects.dart';
+import 'glitch_picked.dart';
 
 enum GlitchButtonType {
   primary,
@@ -69,10 +70,13 @@ class GlitchButtonLook {
     required GlitchColors colors,
     required GlitchEffects effects,
     bool tonal = false,
+    bool picked = false,
   }) => switch (type) {
     GlitchButtonType.primary => _primary(state, colors, effects),
-    GlitchButtonType.secondary ||
-    GlitchButtonType.secondaryIcon => _secondary(state, colors, effects),
+    GlitchButtonType.secondary || GlitchButtonType.secondaryIcon =>
+      picked && state != GlitchButtonState.disabled
+          ? _picked(colors)
+          : _secondary(state, colors, effects),
     GlitchButtonType.danger => _danger(state, colors, effects),
     GlitchButtonType.iconButton =>
       tonal ? _tonalIconButton(state, colors) : _iconButton(state, colors),
@@ -147,6 +151,18 @@ class GlitchButtonLook {
       content: colors.fg,
     ),
   };
+
+  /// A secondary that is the chosen one of a set: the picked green inside the
+  /// same box, so nothing stands outside it and the pointer changes nothing.
+  static GlitchButtonLook _picked(GlitchColors colors) {
+    final picked = GlitchPicked(colors);
+
+    return GlitchButtonLook(
+      fill: picked.fill,
+      ring: picked.ring,
+      content: picked.text,
+    );
+  }
 
   static GlitchButtonLook _danger(
     GlitchButtonState state,

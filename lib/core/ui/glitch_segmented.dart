@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
+import 'glitch_picked.dart';
 import 'glitch_surface.dart';
 
 /// One choice of a [GlitchSegmented] row.
@@ -159,6 +160,7 @@ class _Segment extends StatelessWidget {
     // A fade from nothing keeps the hover colour's channels, where fading from
     // `Colors.transparent` would pass through grey on the light palettes.
     final calm = hover.withAlpha(0);
+    final picked = GlitchPicked(colors);
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -168,9 +170,9 @@ class _Segment extends StatelessWidget {
       child: Opacity(
         opacity: dimmed ? GlitchMetrics.disabledOpacity : 1,
         child: GlitchSurface(
-          calm: selected ? colors.accentBgGreen : calm,
-          hovered: selected ? colors.accentBgGreen : hover,
-          pressed: selected ? colors.accentBgGreen : press,
+          calm: selected ? picked.fill : calm,
+          hovered: selected ? picked.fill : hover,
+          pressed: selected ? picked.fill : press,
           enabled: enabled,
           onTap: enabled ? onTap : null,
           decoration: (fill, _) => BoxDecoration(color: fill),
@@ -190,7 +192,7 @@ class _Segment extends StatelessWidget {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: style.copyWith(
-                      color: selected ? colors.accentGreen : colors.strongMuted,
+                      color: selected ? picked.text : colors.strongMuted,
                     ),
                   ),
                 ),

@@ -100,10 +100,7 @@ void main() {
     await tester.tap(find.text('.ru').first);
     await pumpFrames(tester, frames: 12);
     final selected = find.widgetWithText(GlitchButton, labels.ruleKind.domain);
-    expect(
-      tester.widget<GlitchButton>(selected).type,
-      GlitchButtonType.primary,
-    );
+    expect(tester.widget<GlitchButton>(selected).picked, isTrue);
     await tester.tap(selected);
     await pumpFrames(tester);
     expect(

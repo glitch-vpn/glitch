@@ -37,16 +37,11 @@ class RuleTypeChoices extends StatelessWidget {
             label: ruleKindLabel(context.t, kind),
             selected: kind == selected,
             onTap: () => onSelected(kind),
-            child:
-                kind == selected
-                    ? GlitchButton.primary(
-                      label: ruleKindLabel(context.t, kind),
-                      onPressed: () => onSelected(kind),
-                    )
-                    : GlitchButton.secondary(
-                      label: ruleKindLabel(context.t, kind),
-                      onPressed: () => onSelected(kind),
-                    ),
+            child: GlitchButton.secondary(
+              label: ruleKindLabel(context.t, kind),
+              picked: kind == selected,
+              onPressed: () => onSelected(kind),
+            ),
           ),
       ],
     );

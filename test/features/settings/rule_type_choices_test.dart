@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/selectable_button_semantics.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -71,6 +72,40 @@ void main() {
       }
     }
   }
+
+  testWidgets('the chosen type is picked green, the others secondary', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topLeft,
+        child: RuleTypeChoices(
+          kinds: const [RuleKind.domain, RuleKind.full],
+          selected: RuleKind.full,
+          onSelected: _ignoreSelection,
+        ),
+      ),
+      mode: ShellMode.desktopAdvanced,
+    );
+    final colors = tester.element(find.byType(RuleTypeChoices)).tokens.colors;
+    final chosen = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(GlitchButton).at(1),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final chosenBox = chosen.decoration as BoxDecoration;
+    expect(chosenBox.color, colors.accentBgGreen);
+    expect(chosenBox.border!.top.color, colors.accentGreen);
+    expect(chosenBox.boxShadow, anyOf(isNull, isEmpty));
+    expect(
+      tester.widget<GlitchButton>(find.byType(GlitchButton).at(0)).picked,
+      isFalse,
+    );
+  });
 
   // Goldens cannot observe keyboard traversal or the selected semantics flag.
   testWidgets(

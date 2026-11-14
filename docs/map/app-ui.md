@@ -283,8 +283,9 @@ components and the containers, and this file does not repeat them.
   the default group only) and its Rules. Rules are a table with an input row on the desktop and a sheet
   (`rule_form_sheet.dart`) on the phone, whose rows select after a long press; a rule the engine does not carry
   is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen.
-  Type in the rule form and desktop input uses `RuleTypeChoices`: wrapping F1 buttons for all
-  `offerableKindsProvider` values, primary when selected and secondary otherwise. The form retains
+  Type in the rule form and desktop input uses `RuleTypeChoices`: wrapping F1 secondaries for all
+  `offerableKindsProvider` values, the chosen one `picked` (`GlitchPicked`, the one place of the picked green that
+  the filter chip, the Automatic chip and the segments share). The form retains
   text between matcher types and clears an entity when its kind changes; selecting the current kind
   preserves its value. The desktop keeps prefix parsing and replaces only the prefix when a type is
   chosen. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo

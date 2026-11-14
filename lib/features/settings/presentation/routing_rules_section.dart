@@ -14,6 +14,7 @@ import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_checkbox.dart';
+import '../../../core/ui/glitch_picked.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_segmented.dart';
@@ -332,12 +333,13 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
-    final tone = picked ? colors.accentGreen : colors.strongMuted;
+    final pickedLook = GlitchPicked(colors);
+    final tone = picked ? pickedLook.ring : colors.strongMuted;
 
     return GlitchSurface(
-      calm: picked ? colors.accentBgGreen : colors.bg,
-      hovered: picked ? colors.accentBgGreen : colors.surface,
-      pressed: picked ? colors.accentBgGreen : colors.surface2,
+      calm: picked ? pickedLook.fill : colors.bg,
+      hovered: picked ? pickedLook.fill : colors.surface,
+      pressed: picked ? pickedLook.fill : colors.surface2,
       onTap: onTap,
       decoration:
           (fill, _) => BoxDecoration(

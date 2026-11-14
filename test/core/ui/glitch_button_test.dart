@@ -109,6 +109,50 @@ void main() {
   });
 
   group('the secondary button', () {
+    testWidgets('picked wears the picked green in every state, nothing outside '
+        'its box', (tester) async {
+      await pump(
+        tester,
+        GlitchButton.secondary(label: _label, picked: true, onPressed: () {}),
+        animated: true,
+      );
+
+      void expectPicked() {
+        final decoration = _decoration(tester);
+        expect(decoration.color, colors.accentBgGreen);
+        expect(decoration.border!.top.color, colors.accentGreen);
+        expect(decoration.boxShadow, anyOf(isNull, isEmpty));
+        expect(
+          tester.widget<Text>(find.text(_label)).style!.color,
+          colors.accentGreen,
+        );
+      }
+
+      expectPicked();
+      for (final state in GlitchButtonState.values.where(
+        (state) => state != GlitchButtonState.disabled,
+      )) {
+        expect(
+          GlitchButtonLook.of(
+            GlitchButtonType.secondary,
+            state,
+            colors: colors,
+            effects: _effects(tester),
+            picked: true,
+          ).outline,
+          isEmpty,
+        );
+      }
+
+      await hoverOver(tester, find.byType(GlitchButton));
+      expectPicked();
+
+      final gesture = await press(tester);
+      expectPicked();
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('outlines hover in four accents and dims its label on press', (
       tester,
     ) async {

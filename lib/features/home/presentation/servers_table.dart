@@ -13,6 +13,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_picked.dart';
 import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
@@ -612,13 +613,14 @@ class _AutoChip extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
+    final picked = GlitchPicked(colors);
 
     return GlitchSurface(
-      calm: selected ? colors.accentBgGreen : colors.bg,
-      hovered: selected ? colors.accentBgGreen : colors.surface,
-      pressed: colors.accentBgGreen,
+      calm: selected ? picked.fill : colors.bg,
+      hovered: selected ? picked.fill : colors.surface,
+      pressed: picked.fill,
       onTap: onTap,
-      ring: selected ? colors.accentGreen : colors.strongMuted,
+      ring: selected ? picked.ring : colors.strongMuted,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
@@ -634,7 +636,7 @@ class _AutoChip extends StatelessWidget {
               context.t.serverSelection.auto.chip,
               maxLines: 1,
               style: tokens.typography.labelS.copyWith(
-                color: selected ? colors.accentGreen : colors.strongMuted,
+                color: selected ? picked.text : colors.strongMuted,
               ),
             ),
           ),

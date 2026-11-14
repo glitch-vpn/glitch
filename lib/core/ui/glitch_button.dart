@@ -35,6 +35,7 @@ class GlitchButton extends StatefulWidget {
     this.external = false,
     this.confirmsCopy = false,
     this.tonal = false,
+    this.picked = false,
     this.dense = false,
     this.dangerGlyph = false,
     this.glyphSize = iconSize,
@@ -65,7 +66,8 @@ class GlitchButton extends StatefulWidget {
        );
 
   /// With [confirmsCopy] the icon turns into a check for [copiedDuration] after
-  /// a tap, and the label stays.
+  /// a tap, and the label stays. [picked] marks the chosen one of a set in the
+  /// picked green, unchanged under the pointer.
   const GlitchButton.secondary({
     required String label,
     required VoidCallback? onPressed,
@@ -74,6 +76,7 @@ class GlitchButton extends StatefulWidget {
     bool block = false,
     bool loading = false,
     bool confirmsCopy = false,
+    bool picked = false,
     GlitchButtonState? forcedState,
     Key? key,
   }) : this._(
@@ -85,6 +88,7 @@ class GlitchButton extends StatefulWidget {
          block: block,
          loading: loading,
          confirmsCopy: confirmsCopy,
+         picked: picked,
          forcedState: forcedState,
          key: key,
        );
@@ -230,6 +234,7 @@ class GlitchButton extends StatefulWidget {
   final bool external;
   final bool confirmsCopy;
   final bool tonal;
+  final bool picked;
   final bool dense;
   final bool dangerGlyph;
   final double glyphSize;
@@ -324,6 +329,7 @@ class _GlitchButtonState extends State<GlitchButton> {
                   label: widget.label,
                   icon: widget.icon,
                   tonal: widget.tonal,
+                  picked: widget.picked,
                   dense: widget.dense,
                   glyphSize: widget.glyphSize,
                   muted: widget.dismisses,
@@ -416,6 +422,7 @@ class _ButtonBody extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.tonal,
+    required this.picked,
     required this.dense,
     required this.glyphSize,
     required this.muted,
@@ -429,6 +436,7 @@ class _ButtonBody extends StatelessWidget {
   final String? label;
   final IconData? icon;
   final bool tonal;
+  final bool picked;
   final bool dense;
   final double glyphSize;
 
@@ -472,6 +480,7 @@ class _ButtonBody extends StatelessWidget {
       colors: colors,
       effects: tokens.effects,
       tonal: tonal,
+      picked: picked,
     );
     final copied = state == GlitchButtonState.copied;
     final ringWidth = GlitchButton.ringWidth * scale;
