@@ -178,10 +178,16 @@ function SettingsSelect({ value, options = [], state = 'calm', width = '100%', h
 
 const LANGUAGES = ['English', 'Русский', 'Deutsch', 'Español', 'Türkçe', '中文'];
 
-// The end of a desktop row that opens a container: the current value in body muted-fg and › 12.
-const OpensValue = ({ value }) => (
-  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-    <span style={{ ...T.body, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{value}</span>
+// The end of a desktop row that opens a container: the current value in body muted-fg and › 12. An address
+// (`address`, K15's ping address) is code-s and wraps at its tokens, never cut, within the General rows'
+// control column (360), so a long one does not crowd out the row's description.
+const OpensValue = ({ value, address = false }) => (
+  <span style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: address ? CONTROL_COLUMN : undefined, minWidth: 0 }}>
+    {address ? (
+      <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP, minWidth: 0 }}>{breakAtTokens(value)}</span>
+    ) : (
+      <span style={{ ...T.body, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{value}</span>
+    )}
     <Icon name="arrow_forward_ios" size={12} color="var(--muted-fg)" />
   </span>
 );

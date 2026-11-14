@@ -29,11 +29,11 @@ function NavGroup({ ids, hover = null }) {
 
 // The phone's CONNECTION: its settings' group, then 24 under it the block of Routing — the section's link,
 // which opens a screen of its own; a group's DNS is part of Routing. The props are ConnectionGroup's (K15).
-function PhoneConnection({ advanced, values, updates, killSwitch }) {
+function PhoneConnection({ advanced, values, updates, killSwitch, probe }) {
   return (
     <Sections>
       <Section title="Connection">
-        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} />
+        <ConnectionGroup advanced={advanced} values={values} updates={updates} killSwitch={killSwitch} probe={probe} />
       </Section>
       <NavGroup ids={['routing']} />
     </Sections>

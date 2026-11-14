@@ -120,6 +120,10 @@ const PROVIDER_RULES = [
 // preview action, so the action the sheet came from shows under the scrim.
 const PREVIEW_CUT = 76;
 
+// The phone's settings scrolled under the ping address sheet: the cut falls between the balancer rows and
+// TLS fingerprint, so the Ping address row the sheet came from shows under the scrim.
+const PROBE_CUT = 120;
+
 // The same provider rules on the phone, where Android has no equivalent of the `process:` rule: it is left out.
 const PHONE_PROVIDER_RULES = PROVIDER_RULES.map((r) => (r.type === 'process' ? { ...r, unsupported: RULE_LEFT_OUT.android } : r));
 
@@ -162,11 +166,12 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // Settings main. scrollTo 'connection': the page runs out before CONNECTION can reach the top, so it
 // scrolls to the end, where all of CONNECTION and ABOUT stand above the nav. sheet: the F6 sheet at
 // MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
-// advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates and killSwitch: what
-// CONNECTION's rows read (K15). `scrollTo` shows the page at its end (ABOUT); `section` instead starts it
-// at that section. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX.
-function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast, advanced = false, updates, killSwitch }) {
-  const toEnd = useScrollToEnd(Boolean(scrollTo));
+// advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates, killSwitch and probe:
+// what CONNECTION's rows read (K15). `scrollTo` shows the page at its end (ABOUT), or `short` px before it
+// so a row above the sheet shows with the top cut between rows; `section` instead starts it at that
+// section. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX.
+function MobileSettings({ scrollTo = null, short = 0, section = null, sheet, dialog, toast, advanced = false, updates, killSwitch, probe }) {
+  const toEnd = useScrollToEnd(Boolean(scrollTo), short);
   const toSection = useScrollToSection(section);
   const scroller = section ? toSection : toEnd;
   return (
@@ -180,7 +185,7 @@ function MobileSettings({ scrollTo = null, section = null, sheet, dialog, toast,
               <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} />
             </Section>
             <PhoneAnnouncementSwitches />
-            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} />
+            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} />
             <Section title="About">
               <AboutPhone />
             </Section>
@@ -355,6 +360,27 @@ Object.assign(XP.screens, {
       </SettingsPage>
     </SettingsWindow>
   ),
+  NP27: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer />}>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+        <ConnectionRows />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP28: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.own} />}>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+        <ConnectionRows probe={PROBE_SAMPLES.own} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP29: () => (
+    <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.unreadable} error />}>
+      <SettingsPage column={ADVANCED_SETTINGS_COLUMN} center={false} padding="var(--spacing-sm) var(--spacing-lg)">
+        <ConnectionRows />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
   NP3: () => (
     <SettingsWindow advanced tab="routing">
       <AdvancedRoutingTab selected="glitch-vpn-rules" rows={PROVIDER_RULES} dns="expanded" />
@@ -472,6 +498,9 @@ Object.assign(XP.screens, {
   NM31: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet picked="Glitch VPN" />} />,
   NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
   NM36: () => <MobileSettings section="Connection" advanced sheet={<EngineSheet />} />,
+  NM37: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch sheet={<ProbeAddressSheet />} />,
+  NM38: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch probe={PROBE_SAMPLES.own} sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.own} />} />,
+  NM39: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />} />,
   NM28: () => <MobileSettings scrollTo="connection" advanced sheet={<FingerprintSheet value="chrome" />} />,
   NM17: () => <MobileSettings scrollTo="connection" advanced sheet={<UpdatesSheet />} />,
   NM18: () => <MobileSettings scrollTo="connection" advanced updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,

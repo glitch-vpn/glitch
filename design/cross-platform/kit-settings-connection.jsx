@@ -1,4 +1,4 @@
-// Cross-platform app — K15, connection: HWID, IPv6 and UDP on desktop, the TLS fingerprint and the check
+// Cross-platform app — K15, connection: HWID, IPv6 and UDP on desktop, the TLS fingerprint and the ping
 // address, and the phone's CONNECTION group with the kill switch, the engine and its balancer strategies.
 
 // ── K15: connection ──
@@ -65,70 +65,103 @@ function FingerprintSheet({ value = FROM_SERVER }) {
   return <Sheet title={TLS_FINGERPRINT.label} icon={TLS_FINGERPRINT.icon} close={false} maxHeight={PHONE_SHEET_MAX}><FingerprintChoices value={value} /></Sheet>;
 }
 
-// ── K15: the check address ──
+// ── K15: the ping address ──
 
-// The address the core probes through the tunnel: its liveness check, a balancer's health check and every
-// ping (B-0391). Advanced only, as the other connection settings. An empty field is the default — the
-// diagnostics' first check address (CHECK_ADDRESSES[0], K26), standing in the field as its placeholder, as
-// K17 shows a geo file's built-in address; an address of the user's own is set in fg, and the field's
-// first line carries × (RemovableField's close), which empties it: the default is back. The message line
-// holds the description, and an address that does not read puts the diagnostics' own message
-// (url.schemeUnsupported) in its place, in danger. The label and the description are drafts.
+// The address the core probes through the tunnel: every ping, and with it the connection's liveness check
+// and a balancer's health check (B-0391, B-0421). Advanced only, as the other connection settings: Standard
+// draws no row and the stored address stays in force. The row reads the address in force — the default,
+// the diagnostics' first check address (CHECK_ADDRESSES[0], K26), when none is stored — and opens the
+// setting's panel, as Download updates does: the F6 sheet without × on the phone, the F12 drawer on the
+// desktop. The pages mark no default in a row's value (K17: the placeholder's tone is the only mark, and a
+// row's value is muted-fg already), so the row shows the address alone; the panel's Default says which is in
+// force. The panel takes Download updates' shape: K16 choice rows, the chosen one carrying what it holds.
+// Default carries the default address at its end, as a DNS preset carries its server (K19); Custom carries
+// the F2 address field, inset to the label. An address is typed, not picked, so the panel ends in Save, an F1
+// secondary across the footer, disabled while Custom holds no address that reads; closing without Save keeps
+// the address in force. The strings are drafts.
 const PROBE_ADDRESS = {
   icon: 'pulse',
-  label: 'Check address',
-  description: 'Used by pings and health checks',
+  label: 'Ping address',
+  description: 'Also used to check the connection',
+  choices: { default: 'Default', custom: 'Custom' },
+  placeholder: 'https://',
   invalid: 'Only http and https addresses are supported',
+  save: 'Save',
 };
 const PROBE_SAMPLES = { own: 'https://cp.cloudflare.com/generate_204', unreadable: 'htps://cp.cloudflare.com/generate_204' };
 
-// value: '' for the default, else the address set; error: the address does not read.
-function ProbeAddressField({ value = '', error = false }) {
-  const own = value !== '';
+// The address in force: the stored one, or the default when none is stored ('').
+const probeInForce = (stored) => stored || CHECK_ADDRESSES[0];
+
+// An address as a row's value: code-s muted-fg, wrapping at its tokens and never cut (F2, «Width and wrap»).
+const ProbeAddressValue = ({ stored = '' }) => <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP }}>{breakAtTokens(probeInForce(stored))}</span>;
+
+// The desktop: a described row of the Connection tab, as Download updates — the label, the description, and
+// at the end the address in force and › 12; the whole row opens the drawer. `stored`: '' for the default.
+function ProbeAddressDesktopRow({ stored = '' }) {
+  return <DescribedRow label={PROBE_ADDRESS.label} description={PROBE_ADDRESS.description} control={<OpensValue value={probeInForce(stored)} address />} />;
+}
+
+// The phone: a row of the CONNECTION group, the address in force as its second line and the description
+// under it, › 12; a tap raises the sheet.
+function ProbeAddressRow({ stored = '', state }) {
+  return <SettingsGroupRow icon={PROBE_ADDRESS.icon} label={PROBE_ADDRESS.label} value={<ProbeAddressValue stored={stored} />} description={PROBE_ADDRESS.description} trail="link" state={state} />;
+}
+
+// The panel's body: Default with the default address at its end, Custom with the address field under it when
+// chosen. `custom`: the field's value, '' while Default is chosen; `error`: it does not read — the danger ring,
+// and the diagnostics' message (url.schemeUnsupported) in the field's message line, empty otherwise.
+function ProbeAddressChoices({ custom = '', error = false }) {
+  const chosen = custom ? 'custom' : 'default';
+  const hint = { default: CHECK_ADDRESSES[0] };
   return (
-    <RemovableField remove={own ? 'close' : null}>
-      <Field
-        type="config"
-        state={error ? 'error' : own ? 'filled' : 'default'}
-        value={value}
-        placeholder={breakAtTokens(CHECK_ADDRESSES[0])}
-        message={error ? PROBE_ADDRESS.invalid : PROBE_ADDRESS.description}
-      />
-    </RemovableField>
+    <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+      {Object.entries(PROBE_ADDRESS.choices).map(([id, label]) => (
+        <div key={id} style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          <ChoiceRow label={label} hint={hint[id]} selected={id === chosen} />
+          {id === chosen && id === 'custom' && (
+            <div style={{ paddingLeft: CHOICE_INSET, paddingRight: 12, minWidth: 0 }}>
+              <Field type="config" state={error ? 'error' : 'filled'} value={custom} placeholder={PROBE_ADDRESS.placeholder} message={error ? PROBE_ADDRESS.invalid : ''} />
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }
 
-// The desktop: a field row of the Connection tab (K13 FieldRow) — the label in the 240 column, the field
-// across the rest of the 792.
-function ProbeAddressDesktopRow(props) {
+const ProbeAddressFooter = ({ error = false }) => <BtnSecondary label={PROBE_ADDRESS.save} state={error ? 'disabled' : 'calm'} block />;
+
+// The setting's F6 sheet, without × on the phone.
+function ProbeAddressSheet(props) {
   return (
-    <FieldRow label={PROBE_ADDRESS.label}>
-      <ProbeAddressField {...props} />
-    </FieldRow>
+    <Sheet title={PROBE_ADDRESS.label} icon={PROBE_ADDRESS.icon} close={false} maxHeight={PHONE_SHEET_MAX} footer={<ProbeAddressFooter {...props} />}>
+      <ProbeAddressChoices {...props} />
+    </Sheet>
   );
 }
 
-// The phone: a tall row of the CONNECTION group (F19), the field under its label.
-function ProbeAddressRow(props) {
+// The setting's F12 drawer on the desktop.
+function ProbeAddressDrawer(props) {
   return (
-    <SettingsGroupRow icon={PROBE_ADDRESS.icon} label={PROBE_ADDRESS.label}>
-      <ProbeAddressField {...props} />
-    </SettingsGroupRow>
+    <RightDrawer title={PROBE_ADDRESS.label} footer={<ProbeAddressFooter {...props} />}>
+      <ProbeAddressChoices {...props} />
+    </RightDrawer>
   );
 }
 
 // The Connection tab (advanced only): three described rows, each ending in its toggle, the TLS fingerprint
-// (`fingerprint`: its value, the select's state, the engine whose names it offers), the check address
-// (`probe`: its value and error), then the row of how updates download (`updates`, the route), which opens
-// its drawer.
-function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = {}, updates = 'direct' }) {
+// (`fingerprint`: its value, the select's state, the engine whose names it offers), the ping address
+// (`probe`: the stored address, '' for the default), then the row of how updates download (`updates`, the
+// route); the last two open their drawers.
+function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe = '', updates = 'direct' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
         <DescribedRow key={id} label={s.label} description={s.description} danger={s.danger} control={<Toggle on={values[id]} />} />
       ))}
       <FingerprintDesktopRow {...fingerprint} />
-      <ProbeAddressDesktopRow {...probe} />
+      <ProbeAddressDesktopRow stored={probe} />
       <UpdatesDesktopRow route={updates} />
     </div>
   );
@@ -268,16 +301,16 @@ function WifiOnlyRow({ on = false }) {
 // TLS fingerprint, whose names follow the engine. What Advanced set stays in force in Standard: the rows are
 // hidden, their values are not reset. `engine`: the Engine row's choice; `updates`: the route of the Advanced
 // row of how updates download; `killSwitch`: the state the kill switch row reads (KillSwitchRow); `probe`:
-// the check address's value and error (ProbeAddressRow). The Advanced rows are a list, not a fragment:
+// the stored ping address, '' for the default (ProbeAddressRow). The Advanced rows are a list, not a fragment:
 // SettingsGroup flattens lists and draws its dividers between the rows it gets, and a fragment is one row.
-function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = {} }) {
+function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = '' }) {
   const advancedRows = advanced
     ? [
         Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} on={values[id]} />),
         <EngineRow key="engine" selected={engine} />,
         balancerEngines(engine).map((id) => <BalancerStrategyRow key={id} engine={id} />),
         <FingerprintRow key="fingerprint" value={fingerprint} />,
-        <ProbeAddressRow key="probe" {...probe} />,
+        <ProbeAddressRow key="probe" stored={probe} />,
       ]
     : [];
   return (
@@ -307,7 +340,7 @@ XP.specs.K15 = () => (
         />
       </Stage>
     </Specimen>
-    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Check address — адрес по умолчанию, Download updates — Direct">
+    <Specimen caption="Connection · desktop advanced — значения по умолчанию: HWID вкл, IPv6 выкл, UDP выкл, TLS fingerprint — From the server, Ping address — адрес по умолчанию, Download updates — Direct">
       <Stage platform="desktop" width={DESKTOP_ADVANCED_BODY + 32} padding="4px 16px">
         <ConnectionRows />
       </Stage>
@@ -338,22 +371,43 @@ XP.specs.K15 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Check address · desktop (ЧЕРНОВИК) — по умолчанию: поле пустое, адрес по умолчанию плейсхолдером / свой адрес: × на первой строке поля возвращает адрес по умолчанию / адрес не читается: кольцо и сообщение danger">
+      <Specimen caption="Ping address · desktop (ЧЕРНОВИК) — строка с описанием, в конце адрес в силе и ›: адрес по умолчанию / свой адрес; вся строка открывает дровер F12">
         <Stage platform="desktop" width={ADVANCED_SETTINGS_COLUMN + 32} padding="4px 16px">
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <ProbeAddressDesktopRow />
-            <ProbeAddressDesktopRow value={PROBE_SAMPLES.own} />
-            <ProbeAddressDesktopRow value={PROBE_SAMPLES.unreadable} error />
+            <ProbeAddressDesktopRow stored={PROBE_SAMPLES.own} />
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Check address · телефон, Advanced — высокая строка CONNECTION: по умолчанию / свой адрес с × / не читается">
+      <Specimen caption="Ping address · телефон, Advanced — строка CONNECTION: адрес в силе второй строкой, под ним описание, ›: по умолчанию / свой адрес / под курсором">
         <Stage width={PHONE_COLUMN + 32} padding={16}>
           <SettingsGroup>
             <ProbeAddressRow />
-            <ProbeAddressRow value={PROBE_SAMPLES.own} />
-            <ProbeAddressRow value={PROBE_SAMPLES.unreadable} error />
+            <ProbeAddressRow stored={PROBE_SAMPLES.own} />
+            <ProbeAddressRow state="hover" />
           </SettingsGroup>
+        </Stage>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="шторка F6 без × — Default: адрес по умолчанию в конце строки">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 300, overflow: 'hidden' }}>
+          <ProbeAddressSheet />
+        </Stage>
+      </Specimen>
+      <Specimen caption="шторка — Custom: поле адреса под выбором">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 360, overflow: 'hidden' }}>
+          <ProbeAddressSheet custom={PROBE_SAMPLES.own} />
+        </Stage>
+      </Specimen>
+      <Specimen caption="шторка — адрес не читается: кольцо и сообщение danger, Save неактивна">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 360, overflow: 'hidden' }}>
+          <ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />
+        </Stage>
+      </Specimen>
+      <Specimen caption="дровер F12 · desktop — Custom">
+        <Stage platform="desktop" width={536} padding={0} style={{ position: 'relative', height: 300, overflow: 'hidden' }}>
+          <ProbeAddressDrawer custom={PROBE_SAMPLES.own} />
         </Stage>
       </Specimen>
     </div>
@@ -367,7 +421,7 @@ XP.specs.K15 = () => (
         </SettingsGroup>
       </Stage>
     </Specimen>
-    <Specimen caption="CONNECTION · phone — одна группа F19: Standard — Kill switch и фоновые загрузки; Advanced — Kill switch, HWID, IPv6, UDP, Engine и его стратегии, TLS fingerprint, Check address, фоновые загрузки, Download updates (переход Routing — следующий блок, K21); справа Advanced с Engine Mihomo — одна строка стратегии">
+    <Specimen caption="CONNECTION · phone — одна группа F19: Standard — Kill switch и фоновые загрузки; Advanced — Kill switch, HWID, IPv6, UDP, Engine и его стратегии, TLS fingerprint, Ping address, фоновые загрузки, Download updates (переход Routing — следующий блок, K21); справа Advanced с Engine Mihomo — одна строка стратегии">
       <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
         <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
           <div style={{ width: PHONE_COLUMN }}><Section title="Connection"><ConnectionGroup /></Section></div>
@@ -428,19 +482,28 @@ XP.specs.K15 = () => (
             'По умолчанию HWID включён, IPv6 и UDP не отключены.',
             'Под Disable UDP — «TLS fingerprint» (B-0132, ЧЕРНОВИК): строка с описанием «Replaces the one each server sets» и в конце селект K14 200 × 32. По умолчанию «From the server» — каждый сервер берёт отпечаток из своей ссылки; дальше — имена uTLS движка (fingerprintsFor): при Engine Auto — общие для Xray-Core и Mihomo (chrome, firefox, safari, ios, android, edge, 360, qq, random, randomized), чтобы выбор держался на любом движке; при закреплённом движке — его список (у Xray ещё randomizednoalpn, unsafe; у Mihomo chrome120, firefox120, safari16). Открыт — панель F18 под полем по его ширине, пункты 32, текущий с check accent-green. При Engine AmneziaWG отпечатков нет: селект 0.4, описание «Not used by AmneziaWG».',
             'Выбор провайдера в деталях подписки (CONNECTION, «From the settings» по умолчанию) перекрывает настройку для серверов этого провайдера (B-0133). Имя, которого движок подключения не знает, не передаётся: сервер берёт отпечаток из ссылки. В simple вкладки Connection нет — отпечаток из ссылки или от провайдера.',
-            'Под TLS fingerprint — «Check address» (B-0391, ЧЕРНОВИК): адрес, который ядро проверяет через туннель, — проверка живости соединения, проверка здоровья балансировщика и каждый пинг. Строка с полем (K13 FieldRow): подпись в колонке 240 по центру первой строки поля, поле F2 адреса на остаток колонки 792 — переносится по краю токена, растёт строками по 20, не обрезается. По умолчанию поле пустое, а в нём плейсхолдером muted-fg стоит адрес по умолчанию https://www.google.com/generate_204 — первый из адресов проверки диагностики (K26), как встроенный адрес geo-файла в K17. Свой адрес — в fg, и на первой строке поля встаёт × (dense ghost icon-btn 24, глиф 12 muted-fg, как в RemovableField): он очищает поле, и снова действует адрес по умолчанию; очистить поле руками — то же самое. Строка сообщения поля держит описание «Used by pings and health checks» (ЧЕРНОВИК); адрес не читается — на её месте сообщение диагностики «Only http and https addresses are supported» (url.schemeUnsupported) в danger и кольцо danger. В simple строки нет, значение из advanced действует и там.',
-            'Последняя строка, под Check address, — «Download updates» с описанием «Subscriptions and geo files» и в конце текущим значением body muted и › 12 (B-0315, ЧЕРНОВИК): вся строка открывает дровер F12 «Download updates» с теми же вариантами, что шторка телефона, — строки выбора 40 без зазора, поле прокси и кнопка сервера с «Change» под выбранным вариантом с отступом до подписи; строки описания в дровере нет — она на строке. «Change» заменяет содержимое дровера выбором провайдера с ← (SS3, SS4).',
+            'Под TLS fingerprint — «Ping address» (B-0391, B-0421, ЧЕРНОВИК): адрес, который ядро проверяет через туннель, — каждый пинг, а с ним проверка живости соединения и проверка здоровья балансировщика. Строка с описанием (K13), как Download updates: подпись в колонке 240, описание «Also used to check the connection» (ЧЕРНОВИК), в конце адрес в силе в code-s muted-fg и › 12 — адрес переносится по краю токена в пределах колонки контролов 360 и не обрезается. Пока свой адрес не задан, в силе адрес по умолчанию https://www.google.com/generate_204 — первый из адресов проверки диагностики (K26). Значение по умолчанию на строке ничем не помечено: на страницах значение по умолчанию отличает только тон плейсхолдера в поле (K17), а значение строки и так muted-fg; что в силе — по умолчанию или своё, — говорит выбор в дровере. Вся строка открывает дровер F12 «Ping address» (ниже). В simple строки нет, значение из advanced действует и там.',
+            'Последняя строка, под Ping address, — «Download updates» с описанием «Subscriptions and geo files» и в конце текущим значением body muted и › 12 (B-0315, ЧЕРНОВИК): вся строка открывает дровер F12 «Download updates» с теми же вариантами, что шторка телефона, — строки выбора 40 без зазора, поле прокси и кнопка сервера с «Change» под выбранным вариантом с отступом до подписи; строки описания в дровере нет — она на строке. «Change» заменяет содержимое дровера выбором провайдера с ← (SS3, SS4).',
           ],
         },
         {
           t: 'Телефон',
           items: [
-            'Секция CONNECTION — один блок, группа настроек F19. В Standard в нём две строки — Kill switch и Background downloads on Wi-Fi only. В Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; под ними Engine (K14, B-0411) — движок второй строкой и ›, открывает шторку F6 с движками; сразу за ним его стратегии балансировщика (K14), строки 56 со значением второй строкой и ⌄: при Auto Xray balancer и Mihomo balancer, при выбранном движке — только его; затем TLS fingerprint; затем Check address (иконка pulse) — высокая строка F19: подпись на строке 24, через 12 поле адреса во всю строку 334 (294 рядом с ×), то же поле, что на desktop, с той же строкой сообщения; за ними Background downloads on Wi-Fi only и последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
-            'HWID, IPv6, UDP, движок, отпечаток, Check address и стратегии балансировщика — настройки Advanced (B-0368), на телефоне и на desktop; выбранный в Advanced движок в Standard остаётся в силе (K14). Что задано в Advanced, остаётся в силе в Standard: строки скрыты, значения не сбрасываются; стратегия, выбранная в Advanced, решает, как выбирает Auto и в Standard. Standard о скрытой включённой настройке ничего не пишет — ни строки, ни метки, как simple на desktop не пишет о вкладке Connection.',
-            'Телефон: после Check address строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети; включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates, второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в любой сети.',
+            'Секция CONNECTION — один блок, группа настроек F19. В Standard в нём две строки — Kill switch и Background downloads on Wi-Fi only. В Advanced: Kill switch, Share HWID with providers, Disable IPv6, Disable UDP — строки 56 с иконкой, подписью, строкой описания и тоглером; у UDP строка в danger; под ними Engine (K14, B-0411) — движок второй строкой и ›, открывает шторку F6 с движками; сразу за ним его стратегии балансировщика (K14), строки 56 со значением второй строкой и ⌄: при Auto Xray balancer и Mihomo balancer, при выбранном движке — только его; затем TLS fingerprint; затем Ping address (иконка pulse) — адрес в силе второй строкой в code-s muted-fg (переносится по краю токена), под ним описание «Also used to check the connection» и › 12; нажатие поднимает шторку F6 без × «Ping address» (ниже); за ними Background downloads on Wi-Fi only и последней — Download updates. Переход Routing — следующий блок через 24 (K21).',
+            'HWID, IPv6, UDP, движок, отпечаток, Ping address и стратегии балансировщика — настройки Advanced (B-0368), на телефоне и на desktop; выбранный в Advanced движок в Standard остаётся в силе (K14). Что задано в Advanced, остаётся в силе в Standard: строки скрыты, значения не сбрасываются; стратегия, выбранная в Advanced, решает, как выбирает Auto и в Standard. Standard о скрытой включённой настройке ничего не пишет — ни строки, ни метки, как simple на desktop не пишет о вкладке Connection.',
+            'Телефон: после Ping address строка 48 блока CONNECTION «Background downloads on Wi-Fi only» (ЧЕРНОВИК, B-0324) — общая настройка приложения, в обеих глубинах: по умолчанию выключена — фоновое обновление geo-файлов идёт в любой сети; включена — ждёт Wi-Fi (сеть без лимита). Загрузка, начатая пользователем (Обновить, новое правило), идёт в любой сети всегда. Иконка mobiledata_arrows, тоглер F3; нажатие на всю строку переключает. Своей вкладки General на телефоне нет — главная настроек и есть общие настройки, а INTERFACE — только вид; поэтому строка стоит рядом с Download updates, второй настройкой загрузок. На desktop переключателя нет: desktop всегда считается сетью без лимита и качает в фоне в любой сети.',
             'Телефон, только Advanced: под стратегиями балансировщика строка 56 «TLS fingerprint» (иконка shield_lock), значение второй строкой и › 12; нажатие поднимает шторку F6 без × «TLS fingerprint», как Language: «From the server» и имена пунктами F18 48, текущий с check accent-green; выбор применяется и закрывает шторку. Имена следуют строке Engine, как на desktop: при Auto — общие для Xray-Core и Mihomo, при выбранном движке — его список. В Standard строки нет.',
             'Kill switch (B-0379, ЧЕРНОВИК) — первая строка CONNECTION в обеих глубинах: иконка block, подпись «Kill switch», описание «Set in Android VPN settings», справа состояние body muted-fg — «On» или «Off» — и ↗ 12 (arrow_outward): строка уводит из приложения. Тоглера нет: держать трафик без VPN Android умеет только своим «Постоянным VPN» с «Блокировать соединения без VPN», и включает их сам пользователь; приложение этого сделать не может. Нажатие на всю строку открывает системные настройки VPN (Settings.ACTION_VPN_SETTINGS). Состояние — то, что сервис узнаёт у системы (Android 10 и выше: постоянный VPN и блокировка): «On» — включены оба, иначе «Off»; при блокировке система сама держит сервис запущенным, поэтому остановленный сервис значит «Off». На Android 9 и ниже состояние не прочитать — значения нет, строка только с описанием и ↗. Вернувшись из системных настроек, строка показывает новое состояние.',
             'Иконки: block, person_alert, globe_2_question, phone_cancel. Тоглер и чекбокс — реплики F3 в system.jsx; переключение — по всей строке, у неё hover и pressed F19.',
+          ],
+        },
+        {
+          t: 'Ping address: дровер и шторка (B-0421)',
+          items: [
+            'Только Advanced, на desktop и телефоне; Standard строки не рисует, а сохранённый адрес остаётся в силе. Строка открывает панель настройки одного значения, как Download updates: дровер F12 на desktop (×, Esc, скрим), шторку F6 без × на телефоне (свайп, Back, скрим; иконка pulse), заголовок «Ping address». Описания в панели нет — оно на строке.',
+            'Тело — строки выбора K16 (радио и подпись; 40 без зазора в дровере, 48 через 8 в шторке), как варианты Download updates: «Default» — в конце строки адрес по умолчанию в body-s muted-fg, как адрес у пресета DNS (K19); «Custom» — под ним, с отступом до подписи (40), поле F2 адреса в code: переносится по краю токена, растёт строками по 20, не обрезается. Строка сообщения поля зарезервирована и пуста; адрес не читается — кольцо danger и в строке сообщения сообщение диагностики «Only http and https addresses are supported» (url.schemeUnsupported) в danger. Адрес, набранный в Custom, держится, пока выбран Default, и возвращается с Custom, как Custom в DNS Standard.',
+            'Футер — F1 secondary «Save» во всю ширину (ЧЕРНОВИК): адрес набирают, а не выбирают, поэтому, в отличие от Mode, Engine и Download updates, выбор не применяется сразу — Save применяет выбранное и закрывает панель. Save неактивна, пока в Custom нет читаемого адреса. Закрытие без Save оставляет в силе прежний адрес. Вернуться к адресу по умолчанию — выбрать Default и Save.',
+            'Строки — ЧЕРНОВИКИ до копирайтера: «Ping address», «Also used to check the connection», «Default», «Custom», «Save»; по-русски человек выбрал «Адрес для пинга».',
           ],
         },
         {
@@ -472,9 +535,12 @@ Object.assign(window, {
   ConnectionRow,
   ConnectionGroup,
   PROBE_ADDRESS,
-  ProbeAddressField,
+  PROBE_SAMPLES,
   ProbeAddressDesktopRow,
   ProbeAddressRow,
+  ProbeAddressChoices,
+  ProbeAddressSheet,
+  ProbeAddressDrawer,
   WifiOnlyRow,
   KillSwitchRow,
   UPDATES_SERVERS,
