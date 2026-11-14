@@ -316,6 +316,81 @@ void main() {
     });
   });
 
+  group('the keyboard ring of a trigger in a scroll view', () {
+    const viewportKey = Key('viewport');
+    late ScrollController controller;
+    setUp(() => controller = ScrollController());
+    tearDown(() => controller.dispose());
+
+    Future<void> pumpScrolling(WidgetTester tester) async {
+      await pumpScreen(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            key: viewportKey,
+            height: 100,
+            child: SingleChildScrollView(
+              controller: controller,
+              child: Column(
+                children: [
+                  for (var row = 0; row < 20; row++)
+                    SizedBox(
+                      height: 32,
+                      child: Row(children: [GlitchOptionsMenu(items: items())]),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        mode: ShellMode.desktopAdvanced,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+    }
+
+    Rect ringClip(WidgetTester tester) {
+      final clip = tester.widget<ClipRect>(
+        find
+            .ancestor(
+              of: find.byType(GlitchFocusRing),
+              matching: find.byType(ClipRect),
+            )
+            .first,
+      );
+      return clip.clipper!.getClip(
+        tester.getSize(
+          find
+              .ancestor(
+                of: find.byType(GlitchFocusRing),
+                matching: find.byType(ClipRect),
+              )
+              .first,
+        ),
+      );
+    }
+
+    testWidgets('is cut to the viewport while the trigger is partly out', (
+      tester,
+    ) async {
+      await pumpScrolling(tester);
+      controller.jumpTo(20);
+      await tester.pump();
+
+      final viewport = tester.getRect(find.byKey(viewportKey));
+      expect(ringClip(tester), viewport);
+    });
+
+    testWidgets('is not drawn once the trigger is wholly out', (tester) async {
+      await pumpScrolling(tester);
+      controller.jumpTo(400);
+      await tester.pump();
+
+      expect(ringClip(tester), Rect.zero);
+    });
+  });
+
   group('the keyboard ring', () {
     /// The rows the panel's ring layer is currently attached to.
     Finder ringedRows(WidgetTester tester) {

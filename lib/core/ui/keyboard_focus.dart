@@ -229,22 +229,34 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   Widget build(BuildContext context) {
     final overflow = GlitchFocusRing.reach(widget.scale);
 
+    final scrollable = Scrollable.maybeOf(context);
+
     return CompositedTransformTarget(
       link: _link,
       child: OverlayPortal(
         controller: _portal,
         overlayChildBuilder:
-            (context) => Align(
-              alignment: Alignment.topLeft,
-              child: CompositedTransformFollower(
-                link: _link,
-                showWhenUnlinked: false,
-                offset: Offset(-overflow, -overflow),
-                child: IgnorePointer(
-                  child: SizedBox(
-                    width: widget.size.width + 2 * overflow,
-                    height: widget.size.height + 2 * overflow,
-                    child: GlitchFocusRing(radius: widget.radius),
+            (overlayContext) => ClipRect(
+              clipper:
+                  scrollable == null
+                      ? null
+                      : _ViewportClipper(
+                        target: this.context,
+                        scrollable: scrollable,
+                        overlayContext: overlayContext,
+                      ),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: CompositedTransformFollower(
+                  link: _link,
+                  showWhenUnlinked: false,
+                  offset: Offset(-overflow, -overflow),
+                  child: IgnorePointer(
+                    child: SizedBox(
+                      width: widget.size.width + 2 * overflow,
+                      height: widget.size.height + 2 * overflow,
+                      child: GlitchFocusRing(radius: widget.radius),
+                    ),
                   ),
                 ),
               ),
@@ -255,12 +267,56 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   }
 }
 
+/// Cuts the ring, which is drawn in the overlay, to the viewport of the
+/// scrollable its control sits in, so it is never drawn where the control is
+/// not: nothing at all once the control has scrolled wholly out.
+class _ViewportClipper extends CustomClipper<Rect> {
+  _ViewportClipper({
+    required this.target,
+    required this.scrollable,
+    required this.overlayContext,
+  }) : super(reclip: scrollable.position);
+
+  final BuildContext target;
+  final ScrollableState scrollable;
+  final BuildContext overlayContext;
+
+  @override
+  Rect getClip(Size size) {
+    final clipBox = overlayContext.findRenderObject();
+    final viewportBox = scrollable.context.findRenderObject();
+    final targetBox = target.findRenderObject();
+    if (clipBox is! RenderBox ||
+        viewportBox is! RenderBox ||
+        targetBox is! RenderBox ||
+        !clipBox.attached ||
+        !viewportBox.attached ||
+        !targetBox.attached) {
+      return Offset.zero & size;
+    }
+    Rect inClip(RenderBox box) => MatrixUtils.transformRect(
+      box.getTransformTo(clipBox),
+      Offset.zero & box.size,
+    );
+    final viewport = inClip(viewportBox);
+    final control = inClip(targetBox);
+
+    return control.overlaps(viewport) ? viewport : Rect.zero;
+  }
+
+  @override
+  bool shouldReclip(_ViewportClipper oldClipper) =>
+      oldClipper.target != target ||
+      oldClipper.scrollable != scrollable ||
+      oldClipper.overlayContext != overlayContext;
+}
+
 /// F1's focus ring: [width] of `accent-blue` standing [offset] off a control.
 ///
 /// A control the ring may overflow wraps itself in [around]. One whose
 /// neighbours would paint over the overflow wraps itself in [above], which
-/// draws the ring in the overlay where nothing covers it. A control clipped by its
-/// block draws [innerRing] inside its own edge instead (F19's offset of −2).
+/// draws the ring in the overlay where nothing covers it, cut to its scroll
+/// view's viewport. A control clipped by its block draws [innerRing] inside its own edge instead (F19's offset of −2).
 class GlitchFocusRing extends StatelessWidget {
   const GlitchFocusRing({required this.radius, super.key});
 
