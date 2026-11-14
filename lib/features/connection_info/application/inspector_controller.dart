@@ -8,7 +8,6 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../core/ui/text_sharer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
@@ -142,15 +141,15 @@ class InspectorController extends _$InspectorController {
     state = state.copyWith(records: const []);
   }
 
-  /// What Share hands the system: the rows on the screen, through the redactor.
-  String shareText() {
+  /// What Share would hand the system: the rows on the screen, through the
+  /// redactor.
+  String textToShare({required bool hideAppNames}) {
     final redactor = ref.read(vpnServiceProvider).recordRedactor;
     return connectionsShareText([
-      for (final record in state.visible) redactor.connection(record.event),
+      for (final record in state.visible)
+        redactor.connection(record.event, hideAppNames: hideAppNames),
     ]);
   }
-
-  Future<void> share() => ref.read(textSharerProvider)(shareText());
 }
 
 /// What the stored servers and rules say a core id (`s12`, `g3`, `n7`, `c9`) is,

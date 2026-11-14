@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../core/ui/text_sharer.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
@@ -135,13 +134,13 @@ class LogsController extends _$LogsController {
     );
   }
 
-  /// Hands the lines on screen to the system, each through the redactor: a
-  /// raw line never becomes share text.
-  Future<void> share() {
+  /// What Share would hand the system: the lines on screen, each through the
+  /// redactor, so a raw line never becomes share text.
+  String textToShare({required bool hideAppNames}) {
     final redactor = ref.read(vpnServiceProvider).recordRedactor;
-    final text = shareText([
-      for (final line in state.visible) redactor.log(line),
+    return shareText([
+      for (final line in state.visible)
+        redactor.log(line, hideAppNames: hideAppNames),
     ]);
-    return ref.read(textSharerProvider)(text);
   }
 }

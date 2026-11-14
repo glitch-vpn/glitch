@@ -100,6 +100,10 @@ class AppIcons {
 
   IconData get language => GlitchIcons.language;
   IconData get disguise => GlitchIcons.visibilityOff;
+
+  /// K31's «Hide app names» row.
+  IconData get hideAppNames => GlitchIcons.visibilityOff;
+
   IconData get interfaceScale => GlitchIcons.designServices;
   IconData get mode => GlitchIcons.tune;
   IconData get engine => GlitchIcons.build;
@@ -173,6 +177,7 @@ class AppIcons {
     language,
     interfaceScale,
     disguise,
+    hideAppNames,
     mode,
     engine,
     shareHwid,

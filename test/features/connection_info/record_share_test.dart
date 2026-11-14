@@ -1,0 +1,189 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_config_preview.dart';
+import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch_vpn/core/ui/text_sharer.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
+
+import '../../support/copy_button.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/inspector_host.dart';
+import '../../support/pump_screen.dart';
+
+/// K31: Share in Logs and the Routing Inspector opens the preview of what
+/// leaves, with «Hide app names» off every time.
+void main() {
+  setUpAll(loadAppFonts);
+
+  late FakeVpnService vpn;
+  late List<String> shared;
+  late List<String> copied;
+
+  setUp(() {
+    vpn = FakeVpnService();
+    shared = [];
+    copied = [];
+    captureClipboard((text) => copied.add(text!));
+  });
+
+  Future<void> pumpPage(WidgetTester tester, ShellMode mode) => pumpScreen(
+    tester,
+    const ConnectionInfoPage(),
+    mode: mode,
+    overrides: [
+      ...inspectorOverrides(vpn),
+      textSharerProvider.overrideWithValue((text) async => shared.add(text)),
+      connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+        const ConnectionInfo(
+          phase: ConnectionPhase.disconnected,
+          node: null,
+          stats: null,
+          ipv4: AddressUnavailable(AddressPhrase.pending),
+          ipv6: AddressUnavailable(AddressPhrase.pending),
+        ),
+      ),
+    ],
+    settle: false,
+    tickersEnabled: true,
+  );
+
+  String preview(WidgetTester tester) =>
+      tester.widget<GlitchConfigPreview>(find.byType(GlitchConfigPreview)).text;
+
+  bool hidden(WidgetTester tester) =>
+      tester.widget<GlitchRowToggle>(find.byType(GlitchRowToggle)).value;
+
+  Future<void> openFromLogs(WidgetTester tester, ShellMode mode) async {
+    vpn.loggedLines.add(
+      VpnLog(
+        at: DateTime.utc(2026, 11, 11, 12, 47, 4),
+        level: VpnLogLevel.info,
+        component: 'mihomo',
+        message:
+            '[TCP] 192.0.2.44:51234(chrome.exe) --> a.example.com:443 '
+            'match ProcessName(chrome.exe)',
+      ),
+    );
+    await pumpPage(tester, mode);
+    await pumpFrames(tester);
+    if (!mode.isDesktop) {
+      await tester.tap(find.text('Logs'));
+      await pumpFrames(tester);
+    }
+    await tester.tap(findIconButton('Share'));
+    await pumpFrames(tester);
+  }
+
+  for (final mode in [ShellMode.mobile, ShellMode.desktopAdvanced]) {
+    group('in Logs on $mode', () {
+      testWidgets('opens with the names shown and the switch off', (
+        tester,
+      ) async {
+        await openFromLogs(tester, mode);
+
+        expect(find.text('Hide app names'), findsOneWidget);
+        expect(hidden(tester), isFalse);
+        expect(preview(tester), contains('(chrome.exe)'));
+        expect(preview(tester), contains('ProcessName(chrome.exe)'));
+        expect(preview(tester), isNot(contains('192.0.2.44')));
+        expect(shared, isEmpty);
+        expect(copied, isEmpty);
+      });
+
+      testWidgets('the switch masks the names in the preview as it flips', (
+        tester,
+      ) async {
+        await openFromLogs(tester, mode);
+
+        await tester.tap(find.text('Hide app names'));
+        await pumpFrames(tester);
+
+        expect(hidden(tester), isTrue);
+        expect(preview(tester), contains('ProcessName(<app>)'));
+        expect(preview(tester), isNot(contains('chrome')));
+
+        await tester.tap(find.text('Hide app names'));
+        await pumpFrames(tester);
+        expect(preview(tester), contains('ProcessName(chrome.exe)'));
+      });
+
+      testWidgets('Copy copies exactly the preview', (tester) async {
+        await openFromLogs(tester, mode);
+        await tester.tap(find.text('Hide app names'));
+        await pumpFrames(tester);
+
+        await tester.tap(find.text('Copy'));
+        await pumpFrames(tester);
+
+        expect(copied, [preview(tester)]);
+        expect(shared, isEmpty);
+      });
+
+      testWidgets('Share hands over exactly the preview', (tester) async {
+        await openFromLogs(tester, mode);
+
+        await tester.tap(find.widgetWithText(GlitchButton, 'Share'));
+        await pumpFrames(tester);
+
+        expect(shared, [preview(tester)]);
+        expect(shared.single, contains('ProcessName(chrome.exe)'));
+        expect(copied, isEmpty);
+      });
+
+      testWidgets('reopening starts off again', (tester) async {
+        await openFromLogs(tester, mode);
+        await tester.tap(find.text('Hide app names'));
+        await pumpFrames(tester);
+        expect(hidden(tester), isTrue);
+
+        Navigator.of(tester.element(find.byType(GlitchConfigPreview))).pop();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await pumpFrames(tester);
+        expect(find.byType(GlitchConfigPreview), findsNothing);
+
+        await tester.tap(findIconButton('Share'));
+        await pumpFrames(tester);
+
+        expect(hidden(tester), isFalse);
+        expect(preview(tester), contains('ProcessName(chrome.exe)'));
+      });
+    });
+  }
+
+  testWidgets('the Routing Inspector shares its rows through the same sheet', (
+    tester,
+  ) async {
+    await pumpPage(tester, ShellMode.desktopAdvanced);
+    await pumpFrames(tester);
+    await tester.tap(find.text('Routing Inspector'));
+    await pumpFrames(tester);
+    vpn.emitConnection(
+      connectionEvent(
+        millisecond: 5,
+        host: 'netflix.com',
+        rule: 'ProcessName(chrome.exe)',
+      ),
+    );
+    await pumpFrames(tester);
+
+    await tester.tap(findIconButton('Share'));
+    await pumpFrames(tester);
+    expect(hidden(tester), isFalse);
+    expect(preview(tester), contains('[ProcessName(chrome.exe)]'));
+    expect(preview(tester), isNot(contains('10.0.14.23')));
+
+    await tester.tap(find.text('Hide app names'));
+    await pumpFrames(tester);
+    expect(preview(tester), contains('[ProcessName(<app>)]'));
+  });
+}

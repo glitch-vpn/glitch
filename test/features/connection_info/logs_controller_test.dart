@@ -4,7 +4,6 @@
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
@@ -22,15 +21,11 @@ VpnLog _line(String message, {String component = 'proxy'}) => VpnLog(
 
 void main() {
   late FakeVpnService service;
-  late List<String> shared;
   late ProviderContainer container;
 
   ProviderContainer build() {
     final container = ProviderContainer(
-      overrides: [
-        vpnServiceProvider.overrideWithValue(service),
-        textSharerProvider.overrideWithValue((text) async => shared.add(text)),
-      ],
+      overrides: [vpnServiceProvider.overrideWithValue(service)],
     );
     addTearDown(container.dispose);
     // The controller is autoDispose: something listens, as the view does.
@@ -44,7 +39,6 @@ void main() {
 
   setUp(() {
     service = FakeVpnService();
-    shared = [];
   });
 
   test('starts from the lines the plugin holds and takes new ones', () async {
@@ -108,9 +102,9 @@ void main() {
       container.invalidate(logsControllerProvider);
       expect([for (final line in state().visible) line.message], ['new']);
 
-      await controller().share();
-      expect(shared.single, contains('new'));
-      expect(shared.single, isNot(contains('old')));
+      final text = controller().textToShare(hideAppNames: true);
+      expect(text, contains('new'));
+      expect(text, isNot(contains('old')));
     },
   );
 
@@ -151,7 +145,7 @@ void main() {
     expect(service.logLevelsSet, [LogLevelChoice.debug]);
   });
 
-  test("share hands over the redactor's text, never a raw line", () async {
+  test("the share text is the redactor's, never a raw line", () async {
     service.rememberStored(
       providers: const [],
       subscriptionHosts: {'sub.provider.example'},
@@ -160,10 +154,10 @@ void main() {
     service.loggedLines.add(raw);
     container = build();
 
-    await controller().share();
+    final text = controller().textToShare(hideAppNames: true);
 
     final expected = shareText([service.recordRedactor.log(raw)]);
-    expect(shared, [expected]);
-    expect(shared.single, isNot(contains('sub.provider.example')));
+    expect(text, expected);
+    expect(text, isNot(contains('sub.provider.example')));
   });
 }

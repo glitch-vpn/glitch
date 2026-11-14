@@ -594,7 +594,7 @@ Logs (K23): `LogsController` (`connection_info/application`) holds the newest 50
 the level, the search and the pause. Pause freezes the list while lines keep arriving; Resume shows them.
 Clear empties it, and `LogsClearedMark` (kept alive for the session) remembers the newest line it
 emptied, so reopening Logs seeds only what came after. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.
-Share goes through `RecordRedactor.log` and `shareText`, never a `VpnLog` (`textSharerProvider`, shared with the inspector and the link, is the seam a
+Share opens K31 (`showRecordShare`: a drawer on the desktop, a sheet on the phone) over `LogsController.textToShare` and `InspectorController.textToShare`, which pass «Hide app names» (off at every opening, not kept) to `RecordRedactor.log` and `shareText`, never a `VpnLog`; Copy and Share take the preview's text alone (`textSharerProvider`, shared with the inspector and the link, is the seam a
 test overrides). `LogsView` is the toolbar and the lazy list and takes `onSelected` for K25; `LogsScreen` is the
 phone's pushed screen (every `GlitchPushedScreen` registers with the shell's `PushedScreenPresence`, and the
 phone shell hides its top bar and its status-bar padding while one stands: the pushed header is the top of the frame and

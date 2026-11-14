@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/vpn/record_redaction.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
-import 'package:glitch_vpn/core/ui/text_sharer.dart';
 import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
@@ -136,8 +135,9 @@ void main() {
         final expected = connectionsShareText([
           for (final event in shown) vpn.recordRedactor.connection(event),
         ]);
-        final text =
-            container.read(inspectorControllerProvider.notifier).shareText();
+        final text = container
+            .read(inspectorControllerProvider.notifier)
+            .textToShare(hideAppNames: true);
 
         expect(text, expected);
         for (final event in shown) {
@@ -156,28 +156,21 @@ void main() {
       shown = ValueNotifier(true);
     });
 
-    Future<void> pumpHost(WidgetTester tester, {List<String>? shared}) =>
-        pumpScreen(
-          tester,
-          ValueListenableBuilder<bool>(
-            valueListenable: shown,
-            builder:
-                (context, visible, _) =>
-                    visible
-                        ? InspectorView(onSelect: (_) {})
-                        : const SizedBox.shrink(),
-          ),
-          mode: ShellMode.desktopAdvanced,
-          overrides: [
-            ...inspectorOverrides(vpn),
-            if (shared != null)
-              textSharerProvider.overrideWithValue(
-                (text) async => shared.add(text),
-              ),
-          ],
-          settle: false,
-          tickersEnabled: true,
-        );
+    Future<void> pumpHost(WidgetTester tester) => pumpScreen(
+      tester,
+      ValueListenableBuilder<bool>(
+        valueListenable: shown,
+        builder:
+            (context, visible, _) =>
+                visible
+                    ? InspectorView(onSelect: (_) {})
+                    : const SizedBox.shrink(),
+      ),
+      mode: ShellMode.desktopAdvanced,
+      overrides: inspectorOverrides(vpn),
+      settle: false,
+      tickersEnabled: true,
+    );
 
     testWidgets('is on while the tab is shown and off once it is left', (
       tester,
@@ -250,28 +243,6 @@ void main() {
       }
       await pumpFrames(tester);
       expect(vpn.inspectorSwitches, [true, false, true]);
-    });
-
-    testWidgets('Share hands over the redactor\'s text for the rows shown', (
-      tester,
-    ) async {
-      final shared = <String>[];
-      await pumpHost(tester, shared: shared);
-      await pumpFrames(tester);
-      for (final event in connectionSamples.take(4)) {
-        vpn.emitConnection(event);
-      }
-      await pumpFrames(tester);
-
-      await tester.tap(find.bySemanticsLabel('Share'));
-      await pumpFrames(tester);
-
-      expect(shared, [
-        connectionsShareText([
-          for (final event in connectionSamples.take(4))
-            vpn.recordRedactor.connection(event),
-        ]),
-      ]);
     });
   });
 }

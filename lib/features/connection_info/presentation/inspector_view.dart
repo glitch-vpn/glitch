@@ -13,6 +13,7 @@ import '../../../core/ui/glitch_search_field.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
 import 'inspector_rows.dart';
+import 'record_share.dart';
 
 /// Pause, Clear and Share: the toolbar's on the desktop, the screen header's on
 /// the phone.
@@ -46,7 +47,8 @@ class _StreamActions extends ConsumerWidget {
     final share = GlitchButton.icon(
       icon: tokens.icons.share,
       semanticLabel: translations.accessibility.share,
-      onPressed: controller.share,
+      onPressed:
+          () => showRecordShare(context, textFor: controller.textToShare),
     );
 
     if (phone) {

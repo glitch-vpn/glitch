@@ -18,6 +18,7 @@ import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/session_records.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/logs_controller.dart';
+import 'record_share.dart';
 
 /// The core's level word, as it writes it, in its colour (K23).
 Color logLevelColor(GlitchColors colors, VpnLogLevel level) => switch (level) {
@@ -118,7 +119,8 @@ class LogsScreen extends ConsumerWidget {
         GlitchButton.icon(
           icon: icons.share,
           semanticLabel: translations.accessibility.share,
-          onPressed: controller.share,
+          onPressed:
+              () => showRecordShare(context, textFor: controller.textToShare),
         ),
       ],
       body: LogsView(
@@ -237,7 +239,11 @@ class _LogsToolbar extends ConsumerWidget {
                         child: GlitchButton.icon(
                           icon: tokens.icons.share,
                           semanticLabel: translations.accessibility.share,
-                          onPressed: controller.share,
+                          onPressed:
+                              () => showRecordShare(
+                                context,
+                                textFor: controller.textToShare,
+                              ),
                         ),
                       ),
                     ),
