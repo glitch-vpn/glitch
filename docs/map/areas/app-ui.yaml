@@ -241,6 +241,7 @@ areas:
       - test/features/settings/setting_label_typography_test.dart
       - test/features/settings/settings_tab_order_test.dart
       - test/features/settings/settings_tabs_test.dart
+      - test/features/settings/settings_in_shell_test.dart
       - lib/features/settings/presentation/check_address_field.dart
       - test/features/settings/check_address_setting_test.dart
       - test/golden/check_address_golden_test.dart
