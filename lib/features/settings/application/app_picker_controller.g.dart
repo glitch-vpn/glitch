@@ -79,58 +79,98 @@ abstract class _$AppPickerController extends $Notifier<AppPickerState> {
   }
 }
 
-/// package → app label, read once, for resolving an `app` rule's stored package
-/// to the name the design's calm row shows. An unresolved package falls back to
-/// its raw value at the call site; a source that cannot list yields an empty map.
+/// One app's label by its package, for resolving an `app` rule's stored
+/// package to the name the design's calm row shows. One lookup per package,
+/// cached by the provider family and independent of the picker's listing; null
+/// where the app is not installed, so the call site keeps the package name.
 
-@ProviderFor(installedAppLabels)
-final installedAppLabelsProvider = InstalledAppLabelsProvider._();
+@ProviderFor(installedAppLabel)
+final installedAppLabelProvider = InstalledAppLabelFamily._();
 
-/// package → app label, read once, for resolving an `app` rule's stored package
-/// to the name the design's calm row shows. An unresolved package falls back to
-/// its raw value at the call site; a source that cannot list yields an empty map.
+/// One app's label by its package, for resolving an `app` rule's stored
+/// package to the name the design's calm row shows. One lookup per package,
+/// cached by the provider family and independent of the picker's listing; null
+/// where the app is not installed, so the call site keeps the package name.
 
-final class InstalledAppLabelsProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<Map<String, String>>,
-          Map<String, String>,
-          FutureOr<Map<String, String>>
-        >
-    with
-        $FutureModifier<Map<String, String>>,
-        $FutureProvider<Map<String, String>> {
-  /// package → app label, read once, for resolving an `app` rule's stored package
-  /// to the name the design's calm row shows. An unresolved package falls back to
-  /// its raw value at the call site; a source that cannot list yields an empty map.
-  InstalledAppLabelsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'installedAppLabelsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+final class InstalledAppLabelProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, FutureOr<String?>>
+    with $FutureModifier<String?>, $FutureProvider<String?> {
+  /// One app's label by its package, for resolving an `app` rule's stored
+  /// package to the name the design's calm row shows. One lookup per package,
+  /// cached by the provider family and independent of the picker's listing; null
+  /// where the app is not installed, so the call site keeps the package name.
+  InstalledAppLabelProvider._({
+    required InstalledAppLabelFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'installedAppLabelProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
-  String debugGetCreateSourceHash() => _$installedAppLabelsHash();
+  String debugGetCreateSourceHash() => _$installedAppLabelHash();
+
+  @override
+  String toString() {
+    return r'installedAppLabelProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
-  $FutureProviderElement<Map<String, String>> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  $FutureProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
 
   @override
-  FutureOr<Map<String, String>> create(Ref ref) {
-    return installedAppLabels(ref);
+  FutureOr<String?> create(Ref ref) {
+    final argument = this.argument as String;
+    return installedAppLabel(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is InstalledAppLabelProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
   }
 }
 
-String _$installedAppLabelsHash() =>
-    r'64687b4b93ab34426a93903e7ab7ffce19ef979f';
+String _$installedAppLabelHash() => r'caca585ad0a9512efc735a398644d3cd01fc45d7';
+
+/// One app's label by its package, for resolving an `app` rule's stored
+/// package to the name the design's calm row shows. One lookup per package,
+/// cached by the provider family and independent of the picker's listing; null
+/// where the app is not installed, so the call site keeps the package name.
+
+final class InstalledAppLabelFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<String?>, String> {
+  InstalledAppLabelFamily._()
+    : super(
+        retry: null,
+        name: r'installedAppLabelProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One app's label by its package, for resolving an `app` rule's stored
+  /// package to the name the design's calm row shows. One lookup per package,
+  /// cached by the provider family and independent of the picker's listing; null
+  /// where the app is not installed, so the call site keeps the package name.
+
+  InstalledAppLabelProvider call(String package) =>
+      InstalledAppLabelProvider._(argument: package, from: this);
+
+  @override
+  String toString() => r'installedAppLabelProvider';
+}
 
 /// One app's artwork by its package, for an `app` rule's mark; null where the
 /// source has none, so the mark stays its plain disc. One call per package,

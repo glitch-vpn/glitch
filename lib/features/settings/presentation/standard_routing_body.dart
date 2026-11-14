@@ -315,7 +315,6 @@ class _EntryRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    final appLabels = ref.watch(installedAppLabelsProvider).value ?? const {};
     final download =
         entry.awaitingGeoFile
             ? ref.watch(
@@ -328,7 +327,8 @@ class _EntryRow extends ConsumerWidget {
             : null;
 
     final name = switch (entry.kind) {
-      StandardEntryKind.app => appLabels[entry.value] ?? entry.value,
+      StandardEntryKind.app =>
+        ref.watch(installedAppLabelProvider(entry.value)).value ?? entry.value,
       StandardEntryKind.country => countryName(
         entry.value,
         t.$meta.locale.flutterLocale,
@@ -487,7 +487,6 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
     final metrics = tokens.metrics;
     final t = context.t;
     final group = widget.group;
-    final appLabels = ref.watch(installedAppLabelsProvider).value ?? const {};
     final entries = StandardProjection.entriesOf(
       group.rules,
       widget.projection.appKind,
@@ -540,7 +539,7 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
               child: Column(
                 children: [
                   for (final entry in entries.take(_shownProviderRules))
-                    _ProviderRuleLine(entry: entry, appLabels: appLabels),
+                    _ProviderRuleLine(entry: entry),
                   if (entries.length > _shownProviderRules)
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -563,10 +562,9 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
 /// A provider's rule, read-only: the mark, the value and its tag, and the
 /// outcome in its outbound's accent at the end.
 class _ProviderRuleLine extends ConsumerWidget {
-  const _ProviderRuleLine({required this.entry, required this.appLabels});
+  const _ProviderRuleLine({required this.entry});
 
   final StandardEntry entry;
-  final Map<String, String> appLabels;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -574,7 +572,8 @@ class _ProviderRuleLine extends ConsumerWidget {
     final colors = tokens.colors;
     final t = context.t;
     final name = switch (entry.kind) {
-      StandardEntryKind.app => appLabels[entry.value] ?? entry.value,
+      StandardEntryKind.app =>
+        ref.watch(installedAppLabelProvider(entry.value)).value ?? entry.value,
       StandardEntryKind.country => countryName(
         entry.value,
         t.$meta.locale.flutterLocale,

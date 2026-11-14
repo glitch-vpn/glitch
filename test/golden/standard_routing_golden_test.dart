@@ -131,9 +131,7 @@ List<Override> _overrides(
     ),
   ),
   standardRoutingProvider.overrideWith((ref) => Stream.value(projection)),
-  installedAppLabelsProvider.overrideWith(
-    (ref) async => {_telegram: 'Telegram'},
-  ),
+  installedAppLabelProvider(_telegram).overrideWith((ref) async => 'Telegram'),
   appPickerControllerProvider.overrideWith(_StaticAppPicker.new),
   geoSettingsControllerProvider(
     groupId: 1,

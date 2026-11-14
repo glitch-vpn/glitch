@@ -151,8 +151,6 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
     final mode = ref.watch(ruleViewModeControllerProvider(_group.id));
     final report = ref.watch(ruleSupportProvider);
     final support = report.states;
-    final appLabels =
-        ref.watch(installedAppLabelsProvider).value ?? const <String, String>{};
 
     final errors = _group.rules.where((view) => _isError(view, support)).length;
     final unsupported =
@@ -247,7 +245,6 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
           group: _group,
           support: support,
           engines: report.engines,
-          appLabels: appLabels,
           selected: _selected,
           showCheckboxes: desktop || _selecting,
           onToggle: _toggleSelected,
@@ -477,7 +474,6 @@ class _RuleRows extends ConsumerWidget {
     required this.group,
     required this.support,
     required this.engines,
-    required this.appLabels,
     required this.selected,
     required this.showCheckboxes,
     required this.onToggle,
@@ -490,7 +486,6 @@ class _RuleRows extends ConsumerWidget {
   final RoutingGroupView group;
   final Map<int, RuleSupportState> support;
   final Map<int, VpnEngine> engines;
-  final Map<String, String> appLabels;
   final Set<int> selected;
   final bool showCheckboxes;
   final ValueChanged<int> onToggle;
@@ -526,7 +521,10 @@ class _RuleRows extends ConsumerWidget {
               view: view,
               displayValue:
                   view.rule.kind == RuleKind.app
-                      ? (appLabels[view.rule.value] ?? view.rule.value)
+                      ? (ref
+                              .watch(installedAppLabelProvider(view.rule.value))
+                              .value ??
+                          view.rule.value)
                       : view.rule.value,
               support: support[view.rule.id] ?? RuleSupportState.supported,
               engine: engines[view.rule.id],

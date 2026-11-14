@@ -8,9 +8,13 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
+import 'package:glitch_vpn/data/vpn/routing_rules_service.dart';
 import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn/features/settings/presentation/add_rule_wizard.dart';
@@ -20,6 +24,34 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import '../../support/fixtures.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
+
+class _FakeCore extends Mock implements GlitchVpnCore {}
+
+/// Neither app is in a picker's first page: one is a system app, the other
+/// sits past it, and only the per-package lookup can reach them.
+class _DeviceWithHiddenApps extends InstalledAppsSource {
+  _DeviceWithHiddenApps()
+    : super(core: _FakeCore(), platform: RoutingPlatform.android);
+
+  static const labels = {
+    'com.android.chrome': 'Chrome',
+    'com.example.late': 'Late Arrival',
+  };
+
+  @override
+  Future<Result<List<PickableApp>, InstalledAppsFailure>> list({
+    String? query,
+  }) async => const Ok([]);
+
+  @override
+  Future<String?> label(String package) async => labels[package];
+
+  @override
+  Future<Map<String, Uint8List>> icons(List<String> keys) async => {
+    for (final key in keys)
+      if (labels.containsKey(key)) key: _artwork,
+  };
+}
 
 const _telegram = 'org.telegram.messenger';
 
@@ -75,9 +107,9 @@ void main() {
       overrides: [
         preferencesProvider.overrideWith((ref) => Stream.value(preferences())),
         standardRoutingProvider.overrideWith((ref) => Stream.value(projection)),
-        installedAppLabelsProvider.overrideWith(
-          (ref) async => {_telegram: 'Telegram'},
-        ),
+        installedAppLabelProvider(
+          _telegram,
+        ).overrideWith((ref) async => 'Telegram'),
         installedAppIconProvider(
           _telegram,
         ).overrideWith((ref) async => _artwork),
@@ -89,6 +121,61 @@ void main() {
 
     expect(find.byWidgetPredicate(_drawsArtwork), findsOneWidget);
   });
+
+  testWidgets(
+    'a rule for a system app or one past the picker listing shows its label and icon',
+    (tester) async {
+      final projection = StandardProjection.read(
+        mode: CatchAll.proxyAll,
+        appKind: RuleKind.app,
+        groups: [
+          ruleGroupWithRules(
+            rules: [
+              routingRule(
+                1,
+                RuleKind.app,
+                'com.android.chrome',
+                RuleOutcome.direct,
+              ),
+              routingRule(
+                2,
+                RuleKind.app,
+                'com.example.late',
+                RuleOutcome.direct,
+              ),
+            ],
+          ),
+        ],
+      );
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: SingleChildScrollView(
+            child: StandardRoutingBody(onOpenMode: () {}),
+          ),
+        ),
+        overrides: [
+          preferencesProvider.overrideWith(
+            (ref) => Stream.value(preferences()),
+          ),
+          standardRoutingProvider.overrideWith(
+            (ref) => Stream.value(projection),
+          ),
+          installedAppsSourceProvider.overrideWithValue(
+            _DeviceWithHiddenApps(),
+          ),
+        ],
+        settle: false,
+        tickersEnabled: true,
+      );
+      await pumpFrames(tester);
+
+      expect(find.text('Chrome'), findsOneWidget);
+      expect(find.text('Late Arrival'), findsOneWidget);
+      expect(find.text('com.android.chrome'), findsNothing);
+      expect(find.byWidgetPredicate(_drawsArtwork), findsNWidgets(2));
+    },
+  );
 
   testWidgets("the Add rule picker draws each app's icon", (tester) async {
     final labels = AppLocale.en.buildSync().settings.routing;

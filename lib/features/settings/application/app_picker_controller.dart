@@ -110,20 +110,13 @@ class AppPickerController extends _$AppPickerController {
   }
 }
 
-/// package → app label, read once, for resolving an `app` rule's stored package
-/// to the name the design's calm row shows. An unresolved package falls back to
-/// its raw value at the call site; a source that cannot list yields an empty map.
+/// One app's label by its package, for resolving an `app` rule's stored
+/// package to the name the design's calm row shows. One lookup per package,
+/// cached by the provider family and independent of the picker's listing; null
+/// where the app is not installed, so the call site keeps the package name.
 @riverpod
-Future<Map<String, String>> installedAppLabels(Ref ref) async {
-  final result = await ref.watch(installedAppsSourceProvider).list();
-  return switch (result) {
-    Ok(:final value) => {
-      for (final app in value)
-        if (app.value.isNotEmpty) app.value: app.label,
-    },
-    Err() => const {},
-  };
-}
+Future<String?> installedAppLabel(Ref ref, String package) =>
+    ref.watch(installedAppsSourceProvider).label(package);
 
 /// One app's artwork by its package, for an `app` rule's mark; null where the
 /// source has none, so the mark stays its plain disc. One call per package,

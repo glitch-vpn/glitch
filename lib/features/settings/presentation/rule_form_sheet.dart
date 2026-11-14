@@ -244,14 +244,13 @@ class _EntityPicker extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing;
-    final appLabels =
-        ref.watch(installedAppLabelsProvider).value ?? const <String, String>{};
     final empty = draft.value.trim().isEmpty;
     final prompt =
         draft.kind == RuleKind.app ? labels.chooseApps : labels.chooseProcesses;
     final shown =
         draft.kind == RuleKind.app
-            ? (appLabels[draft.value] ?? draft.value)
+            ? (ref.watch(installedAppLabelProvider(draft.value)).value ??
+                draft.value)
             : draft.value;
 
     return GlitchSurface(
