@@ -492,7 +492,7 @@ components and the containers, and this file does not repeat them.
   the mascot rests dimmed and unpressable and the line reads `home.status.collecting` with three dots that
   `ConnectionStatus` draws itself (still with reduced motion). On the phone the saved servers set the
   layout, so until `configGroupsProvider` has answered nothing is drawn: no loader, and a mascot that
-  appears where it stays. `vpnStatusProvider` (`lib/data/live_session.dart`) does not rely on hearing the replay: the plugin's status
+  appears where it stays. `reportedStatusProvider` (`lib/data/live_session.dart`) does not rely on hearing the replay: the plugin's status
   stream keeps no last value, and a home that first listens after `initialize()` replayed a live session
   (Back and reopen, a disguise switch: the process outlives the activity) would read disconnected over a
   running tunnel, so once `initialize()` has returned with no event heard it emits the service's `status`.

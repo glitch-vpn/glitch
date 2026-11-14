@@ -126,7 +126,7 @@ final class CoreCollectingProvider extends $FunctionalProvider<bool, bool, bool>
   }
 }
 
-String _$coreCollectingHash() => r'e8ed24cc31e6aa7ffd0790e3c6051366ed8b34ca';
+String _$coreCollectingHash() => r'e74cc6dceb14ded4cb9246fae8cfc9322dbc0345';
 
 /// A geo-preparation failure rides its own signal, not the connect result: the
 /// connect reporter speaks on failure alone, and a session without its geo files

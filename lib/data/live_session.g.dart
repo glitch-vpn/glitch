@@ -8,79 +8,149 @@ part of 'live_session.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The newest status the core reported, null until it has said one.
+///
+/// Held as state rather than relayed as a stream: Flutter pauses the listener
+/// of a screen another route covers or a tab hides, and a paused
+/// `StreamSubscription` queues every event it misses, to deliver them all on
+/// return. State keeps the latest only, and a returning screen reads it as it
+/// builds.
 
-@ProviderFor(vpnStatus)
-final vpnStatusProvider = VpnStatusProvider._();
+@ProviderFor(ReportedStatus)
+final reportedStatusProvider = ReportedStatusProvider._();
 
-final class VpnStatusProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<VpnStatusUpdate>,
-          VpnStatusUpdate,
-          Stream<VpnStatusUpdate>
-        >
-    with $FutureModifier<VpnStatusUpdate>, $StreamProvider<VpnStatusUpdate> {
-  VpnStatusProvider._()
+/// The newest status the core reported, null until it has said one.
+///
+/// Held as state rather than relayed as a stream: Flutter pauses the listener
+/// of a screen another route covers or a tab hides, and a paused
+/// `StreamSubscription` queues every event it misses, to deliver them all on
+/// return. State keeps the latest only, and a returning screen reads it as it
+/// builds.
+final class ReportedStatusProvider
+    extends $NotifierProvider<ReportedStatus, VpnStatusUpdate?> {
+  /// The newest status the core reported, null until it has said one.
+  ///
+  /// Held as state rather than relayed as a stream: Flutter pauses the listener
+  /// of a screen another route covers or a tab hides, and a paused
+  /// `StreamSubscription` queues every event it misses, to deliver them all on
+  /// return. State keeps the latest only, and a returning screen reads it as it
+  /// builds.
+  ReportedStatusProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'vpnStatusProvider',
+        name: r'reportedStatusProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$vpnStatusHash();
+  String debugGetCreateSourceHash() => _$reportedStatusHash();
 
   @$internal
   @override
-  $StreamProviderElement<VpnStatusUpdate> $createElement(
-    $ProviderPointer pointer,
-  ) => $StreamProviderElement(pointer);
+  ReportedStatus create() => ReportedStatus();
 
-  @override
-  Stream<VpnStatusUpdate> create(Ref ref) {
-    return vpnStatus(ref);
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VpnStatusUpdate? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VpnStatusUpdate?>(value),
+    );
   }
 }
 
-String _$vpnStatusHash() => r'c6ef22176e689f0e093bec8ff2288f9b938995ab';
+String _$reportedStatusHash() => r'a2c9c4baecd6a7a071a3c3d250245132e519d0c7';
 
-@ProviderFor(vpnStats)
-final vpnStatsProvider = VpnStatsProvider._();
+/// The newest status the core reported, null until it has said one.
+///
+/// Held as state rather than relayed as a stream: Flutter pauses the listener
+/// of a screen another route covers or a tab hides, and a paused
+/// `StreamSubscription` queues every event it misses, to deliver them all on
+/// return. State keeps the latest only, and a returning screen reads it as it
+/// builds.
 
-final class VpnStatsProvider
-    extends
-        $FunctionalProvider<AsyncValue<VpnStats>, VpnStats, Stream<VpnStats>>
-    with $FutureModifier<VpnStats>, $StreamProvider<VpnStats> {
-  VpnStatsProvider._()
+abstract class _$ReportedStatus extends $Notifier<VpnStatusUpdate?> {
+  VpnStatusUpdate? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<VpnStatusUpdate?, VpnStatusUpdate?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<VpnStatusUpdate?, VpnStatusUpdate?>,
+              VpnStatusUpdate?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// The newest session figures the core reported, null until its first report.
+/// Held as state for the reason [ReportedStatus] is.
+
+@ProviderFor(ReportedStats)
+final reportedStatsProvider = ReportedStatsProvider._();
+
+/// The newest session figures the core reported, null until its first report.
+/// Held as state for the reason [ReportedStatus] is.
+final class ReportedStatsProvider
+    extends $NotifierProvider<ReportedStats, VpnStats?> {
+  /// The newest session figures the core reported, null until its first report.
+  /// Held as state for the reason [ReportedStatus] is.
+  ReportedStatsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'vpnStatsProvider',
+        name: r'reportedStatsProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$vpnStatsHash();
+  String debugGetCreateSourceHash() => _$reportedStatsHash();
 
   @$internal
   @override
-  $StreamProviderElement<VpnStats> $createElement($ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
+  ReportedStats create() => ReportedStats();
 
-  @override
-  Stream<VpnStats> create(Ref ref) {
-    return vpnStats(ref);
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VpnStats? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VpnStats?>(value),
+    );
   }
 }
 
-String _$vpnStatsHash() => r'3b91f09de04c6fea7be67f2b8e0e89c27294d4d2';
+String _$reportedStatsHash() => r'ffd21b58b1316a8bb0f1680ce38070a8355e1aa9';
+
+/// The newest session figures the core reported, null until its first report.
+/// Held as state for the reason [ReportedStatus] is.
+
+abstract class _$ReportedStats extends $Notifier<VpnStats?> {
+  VpnStats? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<VpnStats?, VpnStats?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<VpnStats?, VpnStats?>,
+              VpnStats?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
@@ -376,4 +446,4 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'712b3e440bd8e9376a5017a8487b2248040e36c1';
+String _$connectionPhaseHash() => r'0b12fc20cdbdc3d8e20781fcbaee0107a643f1f1';

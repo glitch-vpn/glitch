@@ -2,8 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:glitch_vpn_core/vpn_server_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -28,32 +26,44 @@ enum ConnectionPhase {
   error,
 }
 
+/// The newest status the core reported, null until it has said one. Held as
+/// state, not relayed as a stream (`docs/map/data.md`, *A live stream is held
+/// as state, never relayed to a screen*).
 @Riverpod(keepAlive: true)
-Stream<VpnStatusUpdate> vpnStatus(Ref ref) {
-  final service = ref.watch(vpnServiceProvider);
-  final updates = StreamController<VpnStatusUpdate>();
-  var heard = false;
-  final subscription = service.onStatusChanged.listen((update) {
-    heard = true;
-    updates.add(update);
-  });
-  // The status stream does not replay, and `initialize()` replays a live
-  // session once: a home that first listens after that (a relaunch over a live
-  // tunnel, where opening the database delays it) would never hear it. When
-  // the core has answered and said nothing, what it holds is the answer.
-  ref.watch(vpnInitializationProvider.future).whenComplete(() {
-    if (!heard && !updates.isClosed) updates.add(service.status);
-  });
-  ref.onDispose(() {
-    subscription.cancel();
-    updates.close();
-  });
-  return updates.stream;
+class ReportedStatus extends _$ReportedStatus {
+  @override
+  VpnStatusUpdate? build() {
+    final service = ref.watch(vpnServiceProvider);
+    var heard = false;
+    final subscription = service.onStatusChanged.listen((update) {
+      heard = true;
+      state = update;
+    });
+    ref.onDispose(subscription.cancel);
+    // The status stream does not replay, and `initialize()` replays a live
+    // session once: a home that first listens after that (a relaunch over a
+    // live tunnel, where opening the database delays it) would never hear it.
+    // When the core has answered and said nothing, what it holds is the answer.
+    ref.watch(vpnInitializationProvider.future).whenComplete(() {
+      if (!heard && ref.mounted) state = service.status;
+    });
+    return null;
+  }
 }
 
+/// The newest session figures the core reported, null until its first report.
 @Riverpod(keepAlive: true)
-Stream<VpnStats> vpnStats(Ref ref) =>
-    ref.watch(vpnServiceProvider).onStatsChanged;
+class ReportedStats extends _$ReportedStats {
+  @override
+  VpnStats? build() {
+    final subscription = ref
+        .watch(vpnServiceProvider)
+        .onStatsChanged
+        .listen((stats) => state = stats);
+    ref.onDispose(subscription.cancel);
+    return null;
+  }
+}
 
 /// The core pushes the live pool as an event — on every balancer re-pick, and
 /// again when `initialize()` re-registers the status port — and reports nothing
@@ -137,7 +147,7 @@ class ExternalAddressesController extends _$ExternalAddressesController {
 
 @riverpod
 ConnectionPhase connectionPhase(Ref ref) {
-  final status = ref.watch(vpnStatusProvider).value?.status;
+  final status = ref.watch(reportedStatusProvider)?.status;
   return switch (status) {
     VpnStatus.connected => ConnectionPhase.connected,
     VpnStatus.connecting => ConnectionPhase.connecting,

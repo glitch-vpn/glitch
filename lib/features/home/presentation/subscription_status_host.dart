@@ -71,7 +71,7 @@ class _SubscriptionStatusHostState
 
     final connected =
         ref.watch(connectionPhaseProvider) == ConnectionPhase.connected;
-    final stats = connected ? ref.watch(vpnStatsProvider).value : null;
+    final stats = connected ? ref.watch(reportedStatsProvider) : null;
     final height = SubscriptionStatusBar.height * context.tokens.metrics.scale;
 
     // Details floats above the bar, outside the bar's own box, where a Stack
@@ -126,7 +126,7 @@ class _Details extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final translations = context.t;
     final units = translations.notification.units;
-    final stats = connected ? ref.watch(vpnStatsProvider).value : null;
+    final stats = connected ? ref.watch(reportedStatsProvider) : null;
     final addresses =
         connected ? ref.watch(externalAddressesControllerProvider) : null;
 

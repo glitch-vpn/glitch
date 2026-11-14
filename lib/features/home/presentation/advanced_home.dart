@@ -175,7 +175,7 @@ class ConnectedDetails extends ConsumerWidget {
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(configGroupsProvider).value ?? const [];
     final (group: selectedGroup, server: selected) = selectionIn(groups, home);
-    final stats = ref.watch(vpnStatsProvider).value;
+    final stats = ref.watch(reportedStatsProvider);
     final addresses = ref.watch(externalAddressesControllerProvider);
     final units = translations.notification.units;
     final node = liveNode(

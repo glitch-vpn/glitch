@@ -66,7 +66,7 @@ final class ConnectionInfoProvider
   }
 }
 
-String _$connectionInfoHash() => r'4dd85258cabcc9c14ca9fb82c5392b2de3db075b';
+String _$connectionInfoHash() => r'2bfe6c000dad9c51916791c33fb99b75bf51c1af';
 
 final class ConnectionInfoFamily extends $Family
     with $FunctionalFamilyOverride<ConnectionInfo, ConnectionSelection> {

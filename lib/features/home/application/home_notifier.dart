@@ -81,7 +81,7 @@ int _lastUsedFirst(DateTime? usedA, DateTime? usedB) => switch ((
 @riverpod
 bool coreCollecting(Ref ref) =>
     ref.watch(vpnInitializationProvider).isLoading &&
-    !ref.watch(vpnStatusProvider).hasValue;
+    ref.watch(reportedStatusProvider) == null;
 
 /// A geo-preparation failure rides its own signal, not the connect result: the
 /// connect reporter speaks on failure alone, and a session without its geo files

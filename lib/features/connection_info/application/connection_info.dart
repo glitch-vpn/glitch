@@ -102,7 +102,7 @@ ConnectionInfo connectionInfo(Ref ref, ConnectionSelection selection) {
       selectedServer: selection.server,
       balancerSelected: selection.balancerSelected,
     ),
-    stats: connected ? ref.watch(vpnStatsProvider).value : null,
+    stats: connected ? ref.watch(reportedStatsProvider) : null,
     ipv4: _readingOf(addresses.ipv4),
     ipv6: _readingOf(addresses.ipv6),
   );

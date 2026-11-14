@@ -190,7 +190,7 @@ SessionFigures? _session(
   Translations translations,
 ) {
   if (phase != ConnectionPhase.connected) return null;
-  final stats = ref.watch(vpnStatsProvider).value;
+  final stats = ref.watch(reportedStatsProvider);
   if (stats == null) return null;
   final units = translations.notification.units;
 

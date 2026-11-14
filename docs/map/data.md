@@ -9,6 +9,17 @@ development documentation only.
 
 ## Rules and traps
 
+### A live stream is held as state, never relayed to a screen
+
+Flutter pauses the listener of a screen another route covers or a tab hides, and Riverpod then pauses a
+`StreamProvider`'s `StreamSubscription`. A paused subscription queues every event it misses: a stats
+stream at one reading a second held a minute of readings, and the screen replayed them all on return,
+first drawing the value it had left. A core stream that is only worth its newest value
+(`onStatusChanged`, `onStatsChanged`) is therefore a keep-alive notifier that listens by hand and keeps
+`state` (`ReportedStatus`, `ReportedStats` in `live_session.dart`), so nothing queues and a returning
+screen reads the current value as it builds. A stream whose every record matters (logs, connections) is
+listened to the same way by its controller, which keeps its own capped list.
+
 ### Where a server comes from
 
 A provider is a source of servers, and every server came from one:
@@ -634,7 +645,7 @@ Areas: `docs/map/areas/data.yaml`.
   `repository_failure.dart`.
 - `lib/data/data_providers.dart` — the providers the app reads the data layer through;
   `lib/data/pending_removal_sweeper.dart`; `lib/data/live_session.dart` — the providers of the live
-  session (`vpnStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
+  session (`reportedStatusProvider`, `reportedStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
   `connectionPhaseProvider`), read by the home and the Info destination alike.
 - `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
   arrived over the wire.
