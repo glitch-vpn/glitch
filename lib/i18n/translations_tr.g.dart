@@ -47,6 +47,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$logs$tr logs = _Translations$logs$tr._(_root);
 	@override late final _Translations$inspector$tr inspector = _Translations$inspector$tr._(_root);
 	@override late final _Translations$stream$tr stream = _Translations$stream$tr._(_root);
+	@override late final _Translations$shareSheet$tr shareSheet = _Translations$shareSheet$tr._(_root);
 	@override late final _Translations$record$tr record = _Translations$record$tr._(_root);
 	@override late final _Translations$home$tr home = _Translations$home$tr._(_root);
 	@override late final _Translations$addConfig$tr addConfig = _Translations$addConfig$tr._(_root);
@@ -199,6 +200,17 @@ class _Translations$stream$tr extends Translations$stream$en {
 	@override String get pause => 'Duraklat';
 	@override String get resume => 'Sürdür';
 	@override String get clear => 'Temizle';
+}
+
+// Path: shareSheet
+class _Translations$shareSheet$tr extends Translations$shareSheet$en {
+	_Translations$shareSheet$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get hideAppNames => 'Uygulama adlarını gizle';
+	@override String get copy => 'Kopyala';
 }
 
 // Path: record
@@ -486,6 +498,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
 	@override late final _Translations$settings$tlsFingerprint$tr tlsFingerprint = _Translations$settings$tlsFingerprint$tr._(_root);
+	@override late final _Translations$settings$checkAddress$tr checkAddress = _Translations$settings$checkAddress$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
 	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
 	@override String get aboutSection => 'Hakkında';
@@ -1070,6 +1083,17 @@ class _Translations$settings$tlsFingerprint$tr extends Translations$settings$tls
 	@override String get fromServer => 'Sunucudan';
 }
 
+// Path: settings.checkAddress
+class _Translations$settings$checkAddress$tr extends Translations$settings$checkAddress$en {
+	_Translations$settings$checkAddress$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Kontrol adresi';
+	@override String get description => 'Ping ve sağlık kontrollerinde kullanılır';
+}
+
 // Path: settings.tab
 class _Translations$settings$tab$tr extends Translations$settings$tab$en {
 	_Translations$settings$tab$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1146,6 +1170,7 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get core => 'Çekirdek';
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
 }
@@ -1418,6 +1443,9 @@ class _Translations$settings$routing$scope$tr extends Translations$settings$rout
 	@override String provider({required Object provider}) => '${provider} sunucuları';
 	@override String get all => 'Tüm sunucular';
 	@override String providerOnly({required Object provider}) => 'Yalnızca ${provider} sunucuları';
+	@override String get selected => 'Seçili sunucular';
+	@override String get none => 'Sunucu yok';
+	@override String get appliesToNone => 'Hiçbir sunucuya uygulanmaz';
 }
 
 // Path: settings.routing.fakeIp
@@ -1500,6 +1528,7 @@ class _Translations$settings$routing$newGroup$tr extends Translations$settings$r
 	@override String get name => 'Ad';
 	@override String get rules => 'Kurallar';
 	@override String get empty => 'Boş';
+	@override String get fromGroup => 'Kuralları başka bir gruptan kopyala';
 	@override String get fromFile => 'Dosyadan içe aktar';
 	@override String get fromLink => 'Bağlantıdan içe aktar';
 	@override String get create => 'Oluştur';
@@ -1797,6 +1826,8 @@ extension on TranslationsTr {
 			'stream.pause' => 'Duraklat',
 			'stream.resume' => 'Sürdür',
 			'stream.clear' => 'Temizle',
+			'shareSheet.hideAppNames' => 'Uygulama adlarını gizle',
+			'shareSheet.copy' => 'Kopyala',
 			'record.time' => 'Zaman',
 			'record.level' => 'Düzey',
 			'record.component' => 'Bileşen',
@@ -2036,6 +2067,9 @@ extension on TranslationsTr {
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} sunucuları',
 			'settings.routing.scope.all' => 'Tüm sunucular',
 			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Yalnızca ${provider} sunucuları',
+			'settings.routing.scope.selected' => 'Seçili sunucular',
+			'settings.routing.scope.none' => 'Sunucu yok',
+			'settings.routing.scope.appliesToNone' => 'Hiçbir sunucuya uygulanmaz',
 			'settings.routing.appliesTo' => 'Uygulandığı yer',
 			'settings.routing.orderNote' => 'Uygulanabilen ilk grup geçerlidir',
 			'settings.routing.fakeIp.title' => 'FakeIp\'i etkinleştir',
@@ -2068,6 +2102,7 @@ extension on TranslationsTr {
 			'settings.routing.newGroup.name' => 'Ad',
 			'settings.routing.newGroup.rules' => 'Kurallar',
 			'settings.routing.newGroup.empty' => 'Boş',
+			'settings.routing.newGroup.fromGroup' => 'Kuralları başka bir gruptan kopyala',
 			'settings.routing.newGroup.fromFile' => 'Dosyadan içe aktar',
 			'settings.routing.newGroup.fromLink' => 'Bağlantıdan içe aktar',
 			'settings.routing.newGroup.create' => 'Oluştur',
@@ -2148,6 +2183,8 @@ extension on TranslationsTr {
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
+			'settings.checkAddress.title' => 'Kontrol adresi',
+			'settings.checkAddress.description' => 'Ping ve sağlık kontrollerinde kullanılır',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
@@ -2178,6 +2215,7 @@ extension on TranslationsTr {
 			'settings.updates.ownReset' => 'Güncellemeler artık doğrudan gidiyor',
 			'settings.updates.proxyInvalid' => 'Proxy adresi değil',
 			'settings.backgroundWifiOnly' => 'Arka plan indirmeleri yalnızca Wi-Fi\'de',
+			'settings.about.core' => 'Çekirdek',
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
 			'settings.killSwitch.title' => 'Kill switch',
@@ -2236,6 +2274,8 @@ extension on TranslationsTr {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
+			_ => null,
+		} ?? switch (path) {
 			'notification.connected' => 'Bağlandı',
 			'notification.disconnecting' => 'Bağlantı kesiliyor…',
 			'notification.disconnectAction' => 'Bağlantıyı kes',
@@ -2245,8 +2285,6 @@ extension on TranslationsTr {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Bildirimler',
-			_ => null,
-		} ?? switch (path) {
 			'notificationCentre.empty' => 'Bildirim yok',
 			'notificationCentre.time.now' => 'Az önce',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} dk önce',

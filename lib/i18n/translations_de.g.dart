@@ -47,6 +47,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$logs$de logs = _Translations$logs$de._(_root);
 	@override late final _Translations$inspector$de inspector = _Translations$inspector$de._(_root);
 	@override late final _Translations$stream$de stream = _Translations$stream$de._(_root);
+	@override late final _Translations$shareSheet$de shareSheet = _Translations$shareSheet$de._(_root);
 	@override late final _Translations$record$de record = _Translations$record$de._(_root);
 	@override late final _Translations$home$de home = _Translations$home$de._(_root);
 	@override late final _Translations$addConfig$de addConfig = _Translations$addConfig$de._(_root);
@@ -199,6 +200,17 @@ class _Translations$stream$de extends Translations$stream$en {
 	@override String get pause => 'Pause';
 	@override String get resume => 'Fortsetzen';
 	@override String get clear => 'Leeren';
+}
+
+// Path: shareSheet
+class _Translations$shareSheet$de extends Translations$shareSheet$en {
+	_Translations$shareSheet$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get hideAppNames => 'App-Namen ausblenden';
+	@override String get copy => 'Kopieren';
 }
 
 // Path: record
@@ -488,6 +500,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$de disableIpv6 = _Translations$settings$disableIpv6$de._(_root);
 	@override late final _Translations$settings$disableUdp$de disableUdp = _Translations$settings$disableUdp$de._(_root);
 	@override late final _Translations$settings$tlsFingerprint$de tlsFingerprint = _Translations$settings$tlsFingerprint$de._(_root);
+	@override late final _Translations$settings$checkAddress$de checkAddress = _Translations$settings$checkAddress$de._(_root);
 	@override String get comingSoon => 'Noch nicht verfügbar';
 	@override late final _Translations$settings$tab$de tab = _Translations$settings$tab$de._(_root);
 	@override String get aboutSection => 'Über';
@@ -1079,6 +1092,17 @@ class _Translations$settings$tlsFingerprint$de extends Translations$settings$tls
 	@override String get fromServer => 'Vom Server';
 }
 
+// Path: settings.checkAddress
+class _Translations$settings$checkAddress$de extends Translations$settings$checkAddress$en {
+	_Translations$settings$checkAddress$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Prüfadresse';
+	@override String get description => 'Für Pings und Verfügbarkeitsprüfungen';
+}
+
 // Path: settings.tab
 class _Translations$settings$tab$de extends Translations$settings$tab$en {
 	_Translations$settings$tab$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1155,6 +1179,7 @@ class _Translations$settings$about$de extends Translations$settings$about$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get core => 'Kern';
 	@override String get support => 'Support';
 	@override String get collectDiagnostics => 'Diagnose sammeln';
 }
@@ -1428,6 +1453,9 @@ class _Translations$settings$routing$scope$de extends Translations$settings$rout
 	@override String provider({required Object provider}) => '${provider}-Server';
 	@override String get all => 'Alle Server';
 	@override String providerOnly({required Object provider}) => 'Nur ${provider}-Server';
+	@override String get selected => 'Ausgewählte Server';
+	@override String get none => 'Keine Server';
+	@override String get appliesToNone => 'Gilt für keine Server';
 }
 
 // Path: settings.routing.fakeIp
@@ -1510,6 +1538,7 @@ class _Translations$settings$routing$newGroup$de extends Translations$settings$r
 	@override String get name => 'Name';
 	@override String get rules => 'Regeln';
 	@override String get empty => 'Leer';
+	@override String get fromGroup => 'Regeln aus anderer Gruppe kopieren';
 	@override String get fromFile => 'Aus Datei importieren';
 	@override String get fromLink => 'Über Link importieren';
 	@override String get create => 'Erstellen';
@@ -1808,6 +1837,8 @@ extension on TranslationsDe {
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Fortsetzen',
 			'stream.clear' => 'Leeren',
+			'shareSheet.hideAppNames' => 'App-Namen ausblenden',
+			'shareSheet.copy' => 'Kopieren',
 			'record.time' => 'Zeit',
 			'record.level' => 'Level',
 			'record.component' => 'Komponente',
@@ -2047,6 +2078,9 @@ extension on TranslationsDe {
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider}-Server',
 			'settings.routing.scope.all' => 'Alle Server',
 			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Nur ${provider}-Server',
+			'settings.routing.scope.selected' => 'Ausgewählte Server',
+			'settings.routing.scope.none' => 'Keine Server',
+			'settings.routing.scope.appliesToNone' => 'Gilt für keine Server',
 			'settings.routing.appliesTo' => 'Gilt für',
 			'settings.routing.orderNote' => 'Die erste zutreffende Gruppe gilt',
 			'settings.routing.fakeIp.title' => 'FakeIp aktivieren',
@@ -2079,6 +2113,7 @@ extension on TranslationsDe {
 			'settings.routing.newGroup.name' => 'Name',
 			'settings.routing.newGroup.rules' => 'Regeln',
 			'settings.routing.newGroup.empty' => 'Leer',
+			'settings.routing.newGroup.fromGroup' => 'Regeln aus anderer Gruppe kopieren',
 			'settings.routing.newGroup.fromFile' => 'Aus Datei importieren',
 			'settings.routing.newGroup.fromLink' => 'Über Link importieren',
 			'settings.routing.newGroup.create' => 'Erstellen',
@@ -2159,6 +2194,8 @@ extension on TranslationsDe {
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
+			'settings.checkAddress.title' => 'Prüfadresse',
+			'settings.checkAddress.description' => 'Für Pings und Verfügbarkeitsprüfungen',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',
 			'settings.tab.connection' => 'Verbindung',
@@ -2189,6 +2226,7 @@ extension on TranslationsDe {
 			'settings.updates.ownReset' => 'Updates laufen jetzt direkt',
 			'settings.updates.proxyInvalid' => 'Keine Proxy-Adresse',
 			'settings.backgroundWifiOnly' => 'Hintergrund-Downloads nur im WLAN',
+			'settings.about.core' => 'Kern',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
 			'settings.killSwitch.title' => 'Kill Switch',
@@ -2247,6 +2285,8 @@ extension on TranslationsDe {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN-Status',
 			'notification.connecting' => 'Verbindung wird hergestellt…',
+			_ => null,
+		} ?? switch (path) {
 			'notification.connected' => 'Verbunden',
 			'notification.disconnecting' => 'Verbindung wird getrennt…',
 			'notification.disconnectAction' => 'Trennen',
@@ -2256,8 +2296,6 @@ extension on TranslationsDe {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Benachrichtigungen',
-			_ => null,
-		} ?? switch (path) {
 			'notificationCentre.empty' => 'Keine Benachrichtigungen',
 			'notificationCentre.time.now' => 'Gerade eben',
 			'notificationCentre.time.minutes' => ({required Object n}) => 'vor ${n} Min.',

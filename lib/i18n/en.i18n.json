@@ -87,6 +87,10 @@
     "resume": "Resume",
     "clear": "Clear"
   },
+  "shareSheet": {
+    "hideAppNames": "Hide app names",
+    "copy": "Copy"
+  },
   "record": {
     "time": "Time",
     "level": "Level",
@@ -425,7 +429,10 @@
       "scope": {
         "provider": "$provider servers",
         "all": "All servers",
-        "providerOnly": "$provider servers only"
+        "providerOnly": "$provider servers only",
+        "selected": "Selected servers",
+        "none": "No servers",
+        "appliesToNone": "Applies to no servers"
       },
       "appliesTo": "Applies to",
       "orderNote": "The first group that applies wins",
@@ -472,6 +479,7 @@
         "name": "Name",
         "rules": "Rules",
         "empty": "Empty",
+        "fromGroup": "Copy rules from another group",
         "fromFile": "Import from file",
         "fromLink": "Import from link",
         "create": "Create"
@@ -599,6 +607,10 @@
       "description": "Overrides the server fingerprint",
       "fromServer": "From the server"
     },
+    "checkAddress": {
+      "title": "Check address",
+      "description": "Used by pings and health checks"
+    },
     "comingSoon": "Not available yet",
     "tab": {
       "general": "General",
@@ -644,6 +656,7 @@
     },
     "backgroundWifiOnly": "Background downloads on Wi-Fi only",
     "about": {
+      "core": "Core",
       "support": "Support",
       "collectDiagnostics": "Collect diagnostics"
     },

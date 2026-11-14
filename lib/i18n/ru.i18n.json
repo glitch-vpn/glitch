@@ -87,6 +87,10 @@
     "resume": "Продолжить",
     "clear": "Очистить"
   },
+  "shareSheet": {
+    "hideAppNames": "Скрыть имена приложений",
+    "copy": "Копировать"
+  },
   "record": {
     "time": "Время",
     "level": "Уровень",
@@ -434,7 +438,10 @@
       "scope": {
         "provider": "Серверы $provider",
         "all": "Все серверы",
-        "providerOnly": "Только серверы $provider"
+        "providerOnly": "Только серверы $provider",
+        "selected": "Выбранные серверы",
+        "none": "Нет серверов",
+        "appliesToNone": "Не применяется ни к одному серверу"
       },
       "appliesTo": "Применяется к",
       "orderNote": "Действует первая подходящая группа",
@@ -481,6 +488,7 @@
         "name": "Название",
         "rules": "Правила",
         "empty": "Пустая",
+        "fromGroup": "Копировать правила из другой группы",
         "fromFile": "Импорт из файла",
         "fromLink": "Импорт по ссылке",
         "create": "Создать"
@@ -617,6 +625,10 @@
       "description": "Заменяет отпечаток сервера",
       "fromServer": "От сервера"
     },
+    "checkAddress": {
+      "title": "Адрес проверки",
+      "description": "Для пингов и проверки работоспособности"
+    },
     "comingSoon": "Пока недоступно",
     "tab": {
       "general": "Общие",
@@ -662,6 +674,7 @@
     },
     "backgroundWifiOnly": "Фоновые загрузки только по Wi-Fi",
     "about": {
+      "core": "Ядро",
       "support": "Поддержка",
       "collectDiagnostics": "Собрать диагностику"
     },

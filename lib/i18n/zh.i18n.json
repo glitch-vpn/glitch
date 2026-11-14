@@ -87,6 +87,10 @@
     "resume": "继续",
     "clear": "清除"
   },
+  "shareSheet": {
+    "hideAppNames": "隐藏应用名称",
+    "copy": "复制"
+  },
   "record": {
     "time": "时间",
     "level": "级别",
@@ -422,7 +426,10 @@
       "scope": {
         "provider": "$provider 服务器",
         "all": "所有服务器",
-        "providerOnly": "仅 $provider 服务器"
+        "providerOnly": "仅 $provider 服务器",
+        "selected": "所选服务器",
+        "none": "无服务器",
+        "appliesToNone": "不适用于任何服务器"
       },
       "appliesTo": "适用于",
       "orderNote": "采用第一个适用的组",
@@ -469,6 +476,7 @@
         "name": "名称",
         "rules": "规则",
         "empty": "空",
+        "fromGroup": "从其他规则组复制规则",
         "fromFile": "从文件导入",
         "fromLink": "从链接导入",
         "create": "创建"
@@ -593,6 +601,10 @@
       "description": "替换服务器的指纹",
       "fromServer": "来自服务器"
     },
+    "checkAddress": {
+      "title": "检测地址",
+      "description": "用于 ping 和健康检查"
+    },
     "comingSoon": "尚不可用",
     "tab": {
       "general": "常规",
@@ -638,6 +650,7 @@
     },
     "backgroundWifiOnly": "仅在 Wi-Fi 下后台下载",
     "about": {
+      "core": "内核",
       "support": "支持",
       "collectDiagnostics": "收集诊断信息"
     },

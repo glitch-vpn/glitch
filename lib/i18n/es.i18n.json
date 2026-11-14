@@ -87,6 +87,10 @@
     "resume": "Reanudar",
     "clear": "Borrar"
   },
+  "shareSheet": {
+    "hideAppNames": "Ocultar nombres de apps",
+    "copy": "Copiar"
+  },
   "record": {
     "time": "Hora",
     "level": "Nivel",
@@ -425,7 +429,10 @@
       "scope": {
         "provider": "Servidores de $provider",
         "all": "Cualquier servidor",
-        "providerOnly": "Solo servidores de $provider"
+        "providerOnly": "Solo servidores de $provider",
+        "selected": "Servidores seleccionados",
+        "none": "Ningún servidor",
+        "appliesToNone": "No se aplica a ningún servidor"
       },
       "appliesTo": "Se aplica a",
       "orderNote": "Gana el primer grupo que se aplica",
@@ -472,6 +479,7 @@
         "name": "Nombre",
         "rules": "Reglas",
         "empty": "Vacío",
+        "fromGroup": "Copiar reglas de otro grupo",
         "fromFile": "Importar desde archivo",
         "fromLink": "Importar desde enlace",
         "create": "Crear"
@@ -599,6 +607,10 @@
       "description": "Sustituye la huella del servidor",
       "fromServer": "Del servidor"
     },
+    "checkAddress": {
+      "title": "Dirección de prueba",
+      "description": "Se usa en pings y comprobaciones de estado"
+    },
     "comingSoon": "Aún no disponible",
     "tab": {
       "general": "General",
@@ -644,6 +656,7 @@
     },
     "backgroundWifiOnly": "Descargas de fondo solo con Wi-Fi",
     "about": {
+      "core": "Núcleo",
       "support": "Soporte",
       "collectDiagnostics": "Recopilar diagnóstico"
     },

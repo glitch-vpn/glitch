@@ -87,6 +87,10 @@
     "resume": "Sürdür",
     "clear": "Temizle"
   },
+  "shareSheet": {
+    "hideAppNames": "Uygulama adlarını gizle",
+    "copy": "Kopyala"
+  },
   "record": {
     "time": "Zaman",
     "level": "Düzey",
@@ -422,7 +426,10 @@
       "scope": {
         "provider": "$provider sunucuları",
         "all": "Tüm sunucular",
-        "providerOnly": "Yalnızca $provider sunucuları"
+        "providerOnly": "Yalnızca $provider sunucuları",
+        "selected": "Seçili sunucular",
+        "none": "Sunucu yok",
+        "appliesToNone": "Hiçbir sunucuya uygulanmaz"
       },
       "appliesTo": "Uygulandığı yer",
       "orderNote": "Uygulanabilen ilk grup geçerlidir",
@@ -469,6 +476,7 @@
         "name": "Ad",
         "rules": "Kurallar",
         "empty": "Boş",
+        "fromGroup": "Kuralları başka bir gruptan kopyala",
         "fromFile": "Dosyadan içe aktar",
         "fromLink": "Bağlantıdan içe aktar",
         "create": "Oluştur"
@@ -593,6 +601,10 @@
       "description": "Sunucunun parmak izini değiştirir",
       "fromServer": "Sunucudan"
     },
+    "checkAddress": {
+      "title": "Kontrol adresi",
+      "description": "Ping ve sağlık kontrollerinde kullanılır"
+    },
     "comingSoon": "Henüz kullanılamıyor",
     "tab": {
       "general": "Genel",
@@ -638,6 +650,7 @@
     },
     "backgroundWifiOnly": "Arka plan indirmeleri yalnızca Wi-Fi'de",
     "about": {
+      "core": "Çekirdek",
       "support": "Destek",
       "collectDiagnostics": "Tanılama topla"
     },

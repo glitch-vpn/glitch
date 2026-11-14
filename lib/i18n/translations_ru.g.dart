@@ -47,6 +47,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$logs$ru logs = _Translations$logs$ru._(_root);
 	@override late final _Translations$inspector$ru inspector = _Translations$inspector$ru._(_root);
 	@override late final _Translations$stream$ru stream = _Translations$stream$ru._(_root);
+	@override late final _Translations$shareSheet$ru shareSheet = _Translations$shareSheet$ru._(_root);
 	@override late final _Translations$record$ru record = _Translations$record$ru._(_root);
 	@override late final _Translations$home$ru home = _Translations$home$ru._(_root);
 	@override late final _Translations$addConfig$ru addConfig = _Translations$addConfig$ru._(_root);
@@ -199,6 +200,17 @@ class _Translations$stream$ru extends Translations$stream$en {
 	@override String get pause => 'Пауза';
 	@override String get resume => 'Продолжить';
 	@override String get clear => 'Очистить';
+}
+
+// Path: shareSheet
+class _Translations$shareSheet$ru extends Translations$shareSheet$en {
+	_Translations$shareSheet$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get hideAppNames => 'Скрыть имена приложений';
+	@override String get copy => 'Копировать';
 }
 
 // Path: record
@@ -494,6 +506,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
 	@override late final _Translations$settings$tlsFingerprint$ru tlsFingerprint = _Translations$settings$tlsFingerprint$ru._(_root);
+	@override late final _Translations$settings$checkAddress$ru checkAddress = _Translations$settings$checkAddress$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
 	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
 	@override String get aboutSection => 'О приложении';
@@ -1106,6 +1119,17 @@ class _Translations$settings$tlsFingerprint$ru extends Translations$settings$tls
 	@override String get fromServer => 'От сервера';
 }
 
+// Path: settings.checkAddress
+class _Translations$settings$checkAddress$ru extends Translations$settings$checkAddress$en {
+	_Translations$settings$checkAddress$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Адрес проверки';
+	@override String get description => 'Для пингов и проверки работоспособности';
+}
+
 // Path: settings.tab
 class _Translations$settings$tab$ru extends Translations$settings$tab$en {
 	_Translations$settings$tab$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1182,6 +1206,7 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get core => 'Ядро';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
 }
@@ -1458,6 +1483,9 @@ class _Translations$settings$routing$scope$ru extends Translations$settings$rout
 	@override String provider({required Object provider}) => 'Серверы ${provider}';
 	@override String get all => 'Все серверы';
 	@override String providerOnly({required Object provider}) => 'Только серверы ${provider}';
+	@override String get selected => 'Выбранные серверы';
+	@override String get none => 'Нет серверов';
+	@override String get appliesToNone => 'Не применяется ни к одному серверу';
 }
 
 // Path: settings.routing.fakeIp
@@ -1540,6 +1568,7 @@ class _Translations$settings$routing$newGroup$ru extends Translations$settings$r
 	@override String get name => 'Название';
 	@override String get rules => 'Правила';
 	@override String get empty => 'Пустая';
+	@override String get fromGroup => 'Копировать правила из другой группы';
 	@override String get fromFile => 'Импорт из файла';
 	@override String get fromLink => 'Импорт по ссылке';
 	@override String get create => 'Создать';
@@ -1841,6 +1870,8 @@ extension on TranslationsRu {
 			'stream.pause' => 'Пауза',
 			'stream.resume' => 'Продолжить',
 			'stream.clear' => 'Очистить',
+			'shareSheet.hideAppNames' => 'Скрыть имена приложений',
+			'shareSheet.copy' => 'Копировать',
 			'record.time' => 'Время',
 			'record.level' => 'Уровень',
 			'record.component' => 'Компонент',
@@ -2080,6 +2111,9 @@ extension on TranslationsRu {
 			'settings.routing.scope.provider' => ({required Object provider}) => 'Серверы ${provider}',
 			'settings.routing.scope.all' => 'Все серверы',
 			'settings.routing.scope.providerOnly' => ({required Object provider}) => 'Только серверы ${provider}',
+			'settings.routing.scope.selected' => 'Выбранные серверы',
+			'settings.routing.scope.none' => 'Нет серверов',
+			'settings.routing.scope.appliesToNone' => 'Не применяется ни к одному серверу',
 			'settings.routing.appliesTo' => 'Применяется к',
 			'settings.routing.orderNote' => 'Действует первая подходящая группа',
 			'settings.routing.fakeIp.title' => 'Включить FakeIp',
@@ -2112,6 +2146,7 @@ extension on TranslationsRu {
 			'settings.routing.newGroup.name' => 'Название',
 			'settings.routing.newGroup.rules' => 'Правила',
 			'settings.routing.newGroup.empty' => 'Пустая',
+			'settings.routing.newGroup.fromGroup' => 'Копировать правила из другой группы',
 			'settings.routing.newGroup.fromFile' => 'Импорт из файла',
 			'settings.routing.newGroup.fromLink' => 'Импорт по ссылке',
 			'settings.routing.newGroup.create' => 'Создать',
@@ -2192,6 +2227,8 @@ extension on TranslationsRu {
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
+			'settings.checkAddress.title' => 'Адрес проверки',
+			'settings.checkAddress.description' => 'Для пингов и проверки работоспособности',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
@@ -2222,6 +2259,7 @@ extension on TranslationsRu {
 			'settings.updates.ownReset' => 'Теперь обновления идут напрямую',
 			'settings.updates.proxyInvalid' => 'Неверный адрес прокси',
 			'settings.backgroundWifiOnly' => 'Фоновые загрузки только по Wi-Fi',
+			'settings.about.core' => 'Ядро',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'settings.killSwitch.title' => 'Kill switch',
@@ -2280,6 +2318,8 @@ extension on TranslationsRu {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
+			_ => null,
+		} ?? switch (path) {
 			'notification.connected' => 'Подключено',
 			'notification.disconnecting' => 'Отключение…',
 			'notification.disconnectAction' => 'Отключить',
@@ -2289,8 +2329,6 @@ extension on TranslationsRu {
 			'notification.units.gigabytes' => 'ГБ',
 			'notification.units.terabytes' => 'ТБ',
 			'notificationCentre.title' => 'Уведомления',
-			_ => null,
-		} ?? switch (path) {
 			'notificationCentre.empty' => 'Нет уведомлений',
 			'notificationCentre.time.now' => 'Только что',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} мин назад',

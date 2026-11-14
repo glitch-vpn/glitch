@@ -87,6 +87,10 @@
     "resume": "Fortsetzen",
     "clear": "Leeren"
   },
+  "shareSheet": {
+    "hideAppNames": "App-Namen ausblenden",
+    "copy": "Kopieren"
+  },
   "record": {
     "time": "Zeit",
     "level": "Level",
@@ -425,7 +429,10 @@
       "scope": {
         "provider": "$provider-Server",
         "all": "Alle Server",
-        "providerOnly": "Nur $provider-Server"
+        "providerOnly": "Nur $provider-Server",
+        "selected": "Ausgewählte Server",
+        "none": "Keine Server",
+        "appliesToNone": "Gilt für keine Server"
       },
       "appliesTo": "Gilt für",
       "orderNote": "Die erste zutreffende Gruppe gilt",
@@ -472,6 +479,7 @@
         "name": "Name",
         "rules": "Regeln",
         "empty": "Leer",
+        "fromGroup": "Regeln aus anderer Gruppe kopieren",
         "fromFile": "Aus Datei importieren",
         "fromLink": "Über Link importieren",
         "create": "Erstellen"
@@ -599,6 +607,10 @@
       "description": "Ersetzt den Fingerabdruck des Servers",
       "fromServer": "Vom Server"
     },
+    "checkAddress": {
+      "title": "Prüfadresse",
+      "description": "Für Pings und Verfügbarkeitsprüfungen"
+    },
     "comingSoon": "Noch nicht verfügbar",
     "tab": {
       "general": "Allgemein",
@@ -644,6 +656,7 @@
     },
     "backgroundWifiOnly": "Hintergrund-Downloads nur im WLAN",
     "about": {
+      "core": "Kern",
       "support": "Support",
       "collectDiagnostics": "Diagnose sammeln"
     },

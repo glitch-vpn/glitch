@@ -47,6 +47,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$logs$zh logs = _Translations$logs$zh._(_root);
 	@override late final _Translations$inspector$zh inspector = _Translations$inspector$zh._(_root);
 	@override late final _Translations$stream$zh stream = _Translations$stream$zh._(_root);
+	@override late final _Translations$shareSheet$zh shareSheet = _Translations$shareSheet$zh._(_root);
 	@override late final _Translations$record$zh record = _Translations$record$zh._(_root);
 	@override late final _Translations$home$zh home = _Translations$home$zh._(_root);
 	@override late final _Translations$addConfig$zh addConfig = _Translations$addConfig$zh._(_root);
@@ -199,6 +200,17 @@ class _Translations$stream$zh extends Translations$stream$en {
 	@override String get pause => '暂停';
 	@override String get resume => '继续';
 	@override String get clear => '清除';
+}
+
+// Path: shareSheet
+class _Translations$shareSheet$zh extends Translations$shareSheet$en {
+	_Translations$shareSheet$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get hideAppNames => '隐藏应用名称';
+	@override String get copy => '复制';
 }
 
 // Path: record
@@ -486,6 +498,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
 	@override late final _Translations$settings$tlsFingerprint$zh tlsFingerprint = _Translations$settings$tlsFingerprint$zh._(_root);
+	@override late final _Translations$settings$checkAddress$zh checkAddress = _Translations$settings$checkAddress$zh._(_root);
 	@override String get comingSoon => '尚不可用';
 	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
 	@override String get aboutSection => '关于';
@@ -1070,6 +1083,17 @@ class _Translations$settings$tlsFingerprint$zh extends Translations$settings$tls
 	@override String get fromServer => '来自服务器';
 }
 
+// Path: settings.checkAddress
+class _Translations$settings$checkAddress$zh extends Translations$settings$checkAddress$en {
+	_Translations$settings$checkAddress$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '检测地址';
+	@override String get description => '用于 ping 和健康检查';
+}
+
 // Path: settings.tab
 class _Translations$settings$tab$zh extends Translations$settings$tab$en {
 	_Translations$settings$tab$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1146,6 +1170,7 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get core => '内核';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
 }
@@ -1418,6 +1443,9 @@ class _Translations$settings$routing$scope$zh extends Translations$settings$rout
 	@override String provider({required Object provider}) => '${provider} 服务器';
 	@override String get all => '所有服务器';
 	@override String providerOnly({required Object provider}) => '仅 ${provider} 服务器';
+	@override String get selected => '所选服务器';
+	@override String get none => '无服务器';
+	@override String get appliesToNone => '不适用于任何服务器';
 }
 
 // Path: settings.routing.fakeIp
@@ -1500,6 +1528,7 @@ class _Translations$settings$routing$newGroup$zh extends Translations$settings$r
 	@override String get name => '名称';
 	@override String get rules => '规则';
 	@override String get empty => '空';
+	@override String get fromGroup => '从其他规则组复制规则';
 	@override String get fromFile => '从文件导入';
 	@override String get fromLink => '从链接导入';
 	@override String get create => '创建';
@@ -1797,6 +1826,8 @@ extension on TranslationsZh {
 			'stream.pause' => '暂停',
 			'stream.resume' => '继续',
 			'stream.clear' => '清除',
+			'shareSheet.hideAppNames' => '隐藏应用名称',
+			'shareSheet.copy' => '复制',
 			'record.time' => '时间',
 			'record.level' => '级别',
 			'record.component' => '组件',
@@ -2036,6 +2067,9 @@ extension on TranslationsZh {
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} 服务器',
 			'settings.routing.scope.all' => '所有服务器',
 			'settings.routing.scope.providerOnly' => ({required Object provider}) => '仅 ${provider} 服务器',
+			'settings.routing.scope.selected' => '所选服务器',
+			'settings.routing.scope.none' => '无服务器',
+			'settings.routing.scope.appliesToNone' => '不适用于任何服务器',
 			'settings.routing.appliesTo' => '适用于',
 			'settings.routing.orderNote' => '采用第一个适用的组',
 			'settings.routing.fakeIp.title' => '启用 FakeIp',
@@ -2068,6 +2102,7 @@ extension on TranslationsZh {
 			'settings.routing.newGroup.name' => '名称',
 			'settings.routing.newGroup.rules' => '规则',
 			'settings.routing.newGroup.empty' => '空',
+			'settings.routing.newGroup.fromGroup' => '从其他规则组复制规则',
 			'settings.routing.newGroup.fromFile' => '从文件导入',
 			'settings.routing.newGroup.fromLink' => '从链接导入',
 			'settings.routing.newGroup.create' => '创建',
@@ -2148,6 +2183,8 @@ extension on TranslationsZh {
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
+			'settings.checkAddress.title' => '检测地址',
+			'settings.checkAddress.description' => '用于 ping 和健康检查',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
@@ -2178,6 +2215,7 @@ extension on TranslationsZh {
 			'settings.updates.ownReset' => '更新现在直连',
 			'settings.updates.proxyInvalid' => '不是代理地址',
 			'settings.backgroundWifiOnly' => '仅在 Wi-Fi 下后台下载',
+			'settings.about.core' => '内核',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'settings.killSwitch.title' => '断网保护',
@@ -2236,6 +2274,8 @@ extension on TranslationsZh {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
+			_ => null,
+		} ?? switch (path) {
 			'notification.connected' => '已连接',
 			'notification.disconnecting' => '正在断开…',
 			'notification.disconnectAction' => '断开',
@@ -2245,8 +2285,6 @@ extension on TranslationsZh {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => '通知',
-			_ => null,
-		} ?? switch (path) {
 			'notificationCentre.empty' => '没有通知',
 			'notificationCentre.time.now' => '刚刚',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} 分钟前',

@@ -48,6 +48,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$logs$en logs = Translations$logs$en.internal(_root);
 	late final Translations$inspector$en inspector = Translations$inspector$en.internal(_root);
 	late final Translations$stream$en stream = Translations$stream$en.internal(_root);
+	late final Translations$shareSheet$en shareSheet = Translations$shareSheet$en.internal(_root);
 	late final Translations$record$en record = Translations$record$en.internal(_root);
 	late final Translations$home$en home = Translations$home$en.internal(_root);
 	late final Translations$addConfig$en addConfig = Translations$addConfig$en.internal(_root);
@@ -305,6 +306,21 @@ class Translations$stream$en {
 
 	/// en: 'Clear'
 	String get clear => 'Clear';
+}
+
+// Path: shareSheet
+class Translations$shareSheet$en {
+	Translations$shareSheet$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Hide app names'
+	String get hideAppNames => 'Hide app names';
+
+	/// en: 'Copy'
+	String get copy => 'Copy';
 }
 
 // Path: record
@@ -830,6 +846,7 @@ class Translations$settings$en {
 	late final Translations$settings$disableIpv6$en disableIpv6 = Translations$settings$disableIpv6$en.internal(_root);
 	late final Translations$settings$disableUdp$en disableUdp = Translations$settings$disableUdp$en.internal(_root);
 	late final Translations$settings$tlsFingerprint$en tlsFingerprint = Translations$settings$tlsFingerprint$en.internal(_root);
+	late final Translations$settings$checkAddress$en checkAddress = Translations$settings$checkAddress$en.internal(_root);
 
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
@@ -1782,6 +1799,21 @@ class Translations$settings$tlsFingerprint$en {
 	String get fromServer => 'From the server';
 }
 
+// Path: settings.checkAddress
+class Translations$settings$checkAddress$en {
+	Translations$settings$checkAddress$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Check address'
+	String get title => 'Check address';
+
+	/// en: 'Used by pings and health checks'
+	String get description => 'Used by pings and health checks';
+}
+
 // Path: settings.tab
 class Translations$settings$tab$en {
 	Translations$settings$tab$en.internal(this._root);
@@ -1904,6 +1936,9 @@ class Translations$settings$about$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Core'
+	String get core => 'Core';
 
 	/// en: 'Support'
 	String get support => 'Support';
@@ -2357,6 +2392,15 @@ class Translations$settings$routing$scope$en {
 
 	/// en: '$provider servers only'
 	String providerOnly({required Object provider}) => '${provider} servers only';
+
+	/// en: 'Selected servers'
+	String get selected => 'Selected servers';
+
+	/// en: 'No servers'
+	String get none => 'No servers';
+
+	/// en: 'Applies to no servers'
+	String get appliesToNone => 'Applies to no servers';
 }
 
 // Path: settings.routing.fakeIp
@@ -2494,6 +2538,9 @@ class Translations$settings$routing$newGroup$en {
 
 	/// en: 'Empty'
 	String get empty => 'Empty';
+
+	/// en: 'Copy rules from another group'
+	String get fromGroup => 'Copy rules from another group';
 
 	/// en: 'Import from file'
 	String get fromFile => 'Import from file';
@@ -2926,6 +2973,8 @@ extension on Translations {
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Resume',
 			'stream.clear' => 'Clear',
+			'shareSheet.hideAppNames' => 'Hide app names',
+			'shareSheet.copy' => 'Copy',
 			'record.time' => 'Time',
 			'record.level' => 'Level',
 			'record.component' => 'Component',
@@ -3165,6 +3214,9 @@ extension on Translations {
 			'settings.routing.scope.provider' => ({required Object provider}) => '${provider} servers',
 			'settings.routing.scope.all' => 'All servers',
 			'settings.routing.scope.providerOnly' => ({required Object provider}) => '${provider} servers only',
+			'settings.routing.scope.selected' => 'Selected servers',
+			'settings.routing.scope.none' => 'No servers',
+			'settings.routing.scope.appliesToNone' => 'Applies to no servers',
 			'settings.routing.appliesTo' => 'Applies to',
 			'settings.routing.orderNote' => 'The first group that applies wins',
 			'settings.routing.fakeIp.title' => 'Enable FakeIp',
@@ -3197,6 +3249,7 @@ extension on Translations {
 			'settings.routing.newGroup.name' => 'Name',
 			'settings.routing.newGroup.rules' => 'Rules',
 			'settings.routing.newGroup.empty' => 'Empty',
+			'settings.routing.newGroup.fromGroup' => 'Copy rules from another group',
 			'settings.routing.newGroup.fromFile' => 'Import from file',
 			'settings.routing.newGroup.fromLink' => 'Import from link',
 			'settings.routing.newGroup.create' => 'Create',
@@ -3277,6 +3330,8 @@ extension on Translations {
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
+			'settings.checkAddress.title' => 'Check address',
+			'settings.checkAddress.description' => 'Used by pings and health checks',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
@@ -3307,6 +3362,7 @@ extension on Translations {
 			'settings.updates.ownReset' => 'Updates now go directly',
 			'settings.updates.proxyInvalid' => 'Not a proxy address',
 			'settings.backgroundWifiOnly' => 'Background downloads on Wi-Fi only',
+			'settings.about.core' => 'Core',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'settings.killSwitch.title' => 'Kill switch',
@@ -3365,6 +3421,8 @@ extension on Translations {
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
+			_ => null,
+		} ?? switch (path) {
 			'notification.connected' => 'Connected',
 			'notification.disconnecting' => 'Disconnecting…',
 			'notification.disconnectAction' => 'Disconnect',
@@ -3374,8 +3432,6 @@ extension on Translations {
 			'notification.units.gigabytes' => 'GB',
 			'notification.units.terabytes' => 'TB',
 			'notificationCentre.title' => 'Notifications',
-			_ => null,
-		} ?? switch (path) {
 			'notificationCentre.empty' => 'No notifications',
 			'notificationCentre.time.now' => 'Just now',
 			'notificationCentre.time.minutes' => ({required Object n}) => '${n} min ago',
