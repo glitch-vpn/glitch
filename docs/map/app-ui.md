@@ -198,6 +198,9 @@ components and the containers, and this file does not repeat them.
   fetch, can outlast a close, so it closes itself with `closeGlitchPanel`, which leaves a panel that is
   already leaving alone. A choice made from inside a panel, such as the rule form's Route to, is a step of
   that panel (`RouteToFlow`), never a second one: the first would close and take its draft with it.
+- A panel's content reads providers through its own `ref` (a `ConsumerWidget`), never the `WidgetRef` of the
+  screen that opened it: a watch through the caller's ref rebuilds the caller, so a value that arrives later
+  (an app's label) never reaches the panel.
 - Focus starts on the first field of the body, else its first button, then the footer, and the header's
   buttons last (`GlitchInitialFocus`); a dialog starts on Cancel. Content that asks for focus keeps it.
   A panel whose frames draw its search at rest — the server picker, K10 and K11 — sets
@@ -280,15 +283,14 @@ components and the containers, and this file does not repeat them.
   press), each saying where it applies, with Catch All and FakeIp over it and the selected group's content beside
   it (desktop: two columns that scroll apart) or under it (phone). `routing_settings_body.dart` is where the
   depth is chosen. A group's content holds its «Applies to» (`applies_to.dart`: a provider's group shows its provider in a `LockedField`; a group of the user's own, the default one included, opens to «All servers» or «Selected servers» with a checkbox per server group from `serverGroupChoicesProvider`, and a set left empty says «Applies to no servers» in the head), Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
-  the default group only) and its Rules. Rules are a table with an input row on the desktop and a sheet
-  (`rule_form_sheet.dart`) on the phone, whose rows select after a long press; a rule the engine does not carry
+  the default group only) and its Rules. Rules are a table whose «Add rule» and a row's pencil open the rule form
+  (`rule_form_sheet.dart`) in the F12 drawer on the desktop and the F6 sheet on the phone, whose rows select after a long press; a rule the engine does not carry
   is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen.
-  Type in the rule form and desktop input uses `RuleTypeChoices`: wrapping F1 secondaries for all
+  Type in the rule form uses `RuleTypeChoices`: wrapping F1 secondaries for all
   `offerableKindsProvider` values, the chosen one `picked` (`GlitchPicked`, the one place of the picked green that
   the filter chip, the Automatic chip and the segments share). The form retains
   text between matcher types and clears an entity when its kind changes; selecting the current kind
-  preserves its value. The desktop keeps prefix parsing and replaces only the prefix when a type is
-  chosen. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
+  preserves its value. A change that waits for a connection says so through `announceRoutingChange` and a removal offers Undo
   (`routing_changes.dart`); Reconnect is `routingReconnectProvider`, wired to the home controller in
   `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the

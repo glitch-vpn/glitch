@@ -24,20 +24,16 @@ import '../../../data/db/tables.dart';
 import '../../../data/repositories/route_target.dart';
 import '../../../data/sources/rule_content.dart';
 import '../../../data/sources/rule_text.dart';
-import '../../../data/sources/rule_values.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 import '../application/routing_notifier.dart';
 import '../application/rule_support.dart';
 import '../application/rule_view_mode_controller.dart';
-import '../application/typed_rule.dart';
 import '../../../core/ui/route_target_line.dart';
-import 'route_target_panel.dart';
 import 'routing_changes.dart';
 import 'rule_form_sheet.dart';
 import 'rule_labels.dart';
-import 'rule_type_choices.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 
 enum _Filter { all, errors, unsupported }
@@ -61,7 +57,6 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
   String _search = '';
   final Set<int> _selected = {};
   bool _selecting = false;
-  RoutingRule? _editing;
 
   RoutingGroupView get _group => widget.group;
 
@@ -223,13 +218,12 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
         );
       } else {
         children.addAll([
-          if (!desktop)
-            GlitchButton.secondary(
-              label: labels.addRule,
-              icon: tokens.icons.add,
-              block: true,
-              onPressed: () => showRuleForm(context, ref, groupId: _group.id),
-            ),
+          GlitchButton.secondary(
+            label: labels.addRule,
+            icon: tokens.icons.add,
+            block: true,
+            onPressed: () => showRuleForm(context, groupId: _group.id),
+          ),
           _FilterChips(
             filter: _filter,
             errors: errors,
@@ -251,19 +245,8 @@ class _RoutingRulesSectionState extends ConsumerState<RoutingRulesSection> {
           onToggle: _toggleSelected,
           onLongPress: _startSelecting,
           onDelete: _deleteOne,
-          onEdit: (rule) => setState(() => _editing = rule),
         ),
       );
-      if (desktop) {
-        children.add(
-          _RuleInputRow(
-            key: ValueKey(_editing?.id ?? -1),
-            group: _group,
-            editing: _editing,
-            onDone: () => setState(() => _editing = null),
-          ),
-        );
-      }
     }
 
     return Column(
@@ -482,7 +465,6 @@ class _RuleRows extends ConsumerWidget {
     required this.onToggle,
     required this.onLongPress,
     required this.onDelete,
-    required this.onEdit,
   });
 
   final List<RoutingRuleView> rules;
@@ -494,7 +476,6 @@ class _RuleRows extends ConsumerWidget {
   final ValueChanged<int> onToggle;
   final ValueChanged<int> onLongPress;
   final ValueChanged<RoutingRule> onDelete;
-  final ValueChanged<RoutingRule> onEdit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -540,7 +521,7 @@ class _RuleRows extends ConsumerWidget {
                       ? () => onToggle(view.rule.id)
                       : () => _open(context, ref, view.rule),
               onDelete: () => onDelete(view.rule),
-              onEdit: () => onEdit(view.rule),
+              onEdit: () => _open(context, ref, view.rule),
             ),
           ),
       ],
@@ -548,10 +529,8 @@ class _RuleRows extends ConsumerWidget {
   }
 
   void _open(BuildContext context, WidgetRef ref, RoutingRule rule) {
-    if (context.shellMode.isDesktop) return;
     showRuleForm(
       context,
-      ref,
       groupId: group.id,
       rule: rule,
       target:
@@ -818,218 +797,6 @@ class _KindChip extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The desktop's input row, always open: one code field that reads the core's
-/// prefixes, with the parse error on its own message line, wrapping type choices
-/// above it and the outcome below. Enter adds.
-class _RuleInputRow extends ConsumerStatefulWidget {
-  const _RuleInputRow({
-    required this.group,
-    required this.editing,
-    required this.onDone,
-    super.key,
-  });
-
-  final RoutingGroupView group;
-
-  /// The rule the row stands in for, or null when it adds one.
-  final RoutingRule? editing;
-  final VoidCallback onDone;
-
-  @override
-  ConsumerState<_RuleInputRow> createState() => _RuleInputRowState();
-}
-
-class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
-  late final _controller = TextEditingController(text: _seed);
-  late RuleOutcome _outcome = widget.editing?.outcome ?? RuleOutcome.proxy;
-  late RuleKind _kind = widget.editing?.kind ?? RuleKind.domain;
-  late RouteTarget? _target =
-      widget.group.rules
-          .where((view) => view.rule.id == widget.editing?.id)
-          .firstOrNull
-          ?.target;
-
-  String get _seed => switch (widget.editing) {
-    null => '',
-    RoutingRule(kind: RuleKind.domain, :final value) => value,
-    RoutingRule(:final kind, :final value) => '${kind.name}:$value',
-  };
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _selectKind(RuleKind kind) {
-    final typed = readTypedRule(_controller.text);
-    if (kind == (typed?.kind ?? _kind)) return;
-    final value = typed?.value ?? '';
-    _controller.text = '${kind.name}:$value';
-    _controller.selection = TextSelection.collapsed(
-      offset: _controller.text.length,
-    );
-    setState(() {
-      _kind = kind;
-      _normalizeOutcome(kind);
-    });
-  }
-
-  void _normalizeOutcome(RuleKind kind) {
-    if ((kind == RuleKind.app && _outcome == RuleOutcome.reject) ||
-        ((kind == RuleKind.app || kind == RuleKind.process) &&
-            _outcome == RuleOutcome.route)) {
-      _outcome = RuleOutcome.proxy;
-    }
-  }
-
-  Future<void> _add() async {
-    final typed = readTypedRule(_controller.text);
-    if (typed == null || !typed.isValid) return;
-    // Enter does not add a route that has nowhere to go.
-    final target = _outcome == RuleOutcome.route ? _target : null;
-    if (_outcome == RuleOutcome.route && !(target?.isWellFormed ?? false)) {
-      return;
-    }
-    final report = repositoryFailureReporter(context);
-    final controller = ref.read(routingControllerProvider.notifier);
-    final editing = widget.editing;
-    final result =
-        editing == null
-            ? await controller.addRule(
-              groupId: widget.group.id,
-              kind: typed.kind,
-              value: typed.value,
-              outcome: _outcome,
-              target: target,
-            )
-            : await controller.updateRule(
-              editing.id,
-              kind: typed.kind,
-              value: typed.value,
-              outcome: _outcome,
-              target: target,
-            );
-    report(result);
-    if (result is! Ok || !mounted) return;
-    _controller.clear();
-    setState(() {});
-    widget.onDone();
-    announceRoutingChange(context, ref);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final t = context.t;
-    final typed = readTypedRule(_controller.text);
-    final kinds = ref.watch(offerableKindsProvider);
-    final fault = typed?.fault;
-    final reason = switch (fault) {
-      MatcherFault.comma => t.settings.routing.invalid.comma,
-      MatcherFault.regexpSpace => t.settings.routing.invalid.regexpSpace,
-      MatcherFault.other => t.settings.routing.invalid.other,
-      null => null,
-    };
-    final labels = t.settings.routing.outcome;
-    final allowsReject = typed?.kind != RuleKind.app;
-    final allowsRoute =
-        typed?.kind != RuleKind.app && typed?.kind != RuleKind.process;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: tokens.metrics.spacing2xs,
-      children: [
-        Text(
-          t.settings.routing.form.type,
-          style: tokens.typography.label.copyWith(color: tokens.colors.fg),
-        ),
-        RuleTypeChoices(
-          kinds: kinds,
-          selected: typed?.kind ?? _kind,
-          onSelected: _selectKind,
-        ),
-        GlitchField(
-          type: GlitchFieldType.config,
-          controller: _controller,
-          placeholder: t.settings.routing.entityHint,
-          tone: reason == null ? GlitchFieldTone.none : GlitchFieldTone.error,
-          message: reason,
-          onChanged:
-              (_) => setState(() {
-                final kind = readTypedRule(_controller.text)?.kind ?? _kind;
-                _kind = kind;
-                _normalizeOutcome(kind);
-              }),
-          onSubmitted: (_) => _add(),
-        ),
-        Row(
-          spacing: tokens.metrics.spacingXs,
-          children: [
-            if (widget.editing != null) const Spacer(),
-            GlitchOutboundSegmented<RuleOutcome>(
-              height: 32,
-              selected: _outcome,
-              onSelected: (outcome) => setState(() => _outcome = outcome),
-              options: [
-                if (allowsReject)
-                  GlitchOutboundOption(
-                    value: RuleOutcome.reject,
-                    label: labels.block,
-                    tone: GlitchOutboundTone.reject,
-                  ),
-                GlitchOutboundOption(
-                  value: RuleOutcome.direct,
-                  label: labels.direct,
-                  tone: GlitchOutboundTone.direct,
-                ),
-                GlitchOutboundOption(
-                  value: RuleOutcome.proxy,
-                  label: labels.proxy,
-                  tone: GlitchOutboundTone.proxy,
-                ),
-                if (allowsRoute)
-                  GlitchOutboundOption(
-                    value: RuleOutcome.route,
-                    label: t.settings.routing.ruleOutcome.route,
-                    tone: GlitchOutboundTone.proxy,
-                  ),
-              ],
-            ),
-            if (_outcome == RuleOutcome.route && allowsRoute)
-              Expanded(
-                child: RouteTargetField(
-                  target: _target,
-                  height: 32,
-                  onTap:
-                      () => showRouteTo(
-                        context,
-                        initial: _target,
-                        onChosen: (target) => setState(() => _target = target),
-                      ),
-                ),
-              ),
-            if (widget.editing != null) ...[
-              GlitchButton.icon(
-                icon: tokens.icons.close,
-                semanticLabel: t.common.cancel,
-                dense: true,
-                onPressed: widget.onDone,
-              ),
-              GlitchButton.icon(
-                icon: tokens.icons.check,
-                semanticLabel: t.common.save,
-                dense: true,
-                onPressed: typed?.isValid ?? false ? _add : null,
-              ),
-            ],
-          ],
-        ),
-      ],
     );
   }
 }

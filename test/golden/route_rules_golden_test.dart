@@ -76,16 +76,14 @@ void main() {
         );
       });
 
-      if (shell.value == ShellMode.mobile) {
-        testWidgets('route form ${shell.key} ${variant.key}', (tester) async {
-          await pump(tester, shell.value, variant.value);
-          await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-          await pumpFrames(tester, frames: 12);
-          await tester.tap(find.text(labels.ruleOutcome.route).last);
-          await pumpFrames(tester, frames: 12);
-          await expectScreen(tester, 'route_form_$suffix');
-        });
-      }
+      testWidgets('route form ${shell.key} ${variant.key}', (tester) async {
+        await pump(tester, shell.value, variant.value);
+        await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+        await pumpFrames(tester, frames: 12);
+        await tester.tap(find.text(labels.ruleOutcome.route).last);
+        await pumpFrames(tester, frames: 12);
+        await expectScreen(tester, 'route_form_$suffix');
+      });
 
       testWidgets('route to ${shell.key} ${variant.key}', (tester) async {
         await pump(tester, shell.value, variant.value);

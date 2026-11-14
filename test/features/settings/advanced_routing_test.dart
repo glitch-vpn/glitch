@@ -38,6 +38,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   final labels = AppLocale.en.translations.settings.routing;
+  final common = AppLocale.en.translations.common;
   late RecordingRuleRepository repository;
 
   Future<void> pumpPage(
@@ -75,6 +76,15 @@ void main() {
       tickersEnabled: true,
     );
     await pumpFrames(tester);
+  }
+
+  Future<void> addDomainRule(WidgetTester tester, String domain) async {
+    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, domain);
+    await pumpFrames(tester);
+    await tester.tap(find.widgetWithText(GlitchButton, common.add));
+    await pumpFrames(tester, frames: 12);
   }
 
   testWidgets('lists the groups in one order, each saying where it applies', (
@@ -184,14 +194,12 @@ void main() {
     expect(find.byType(GlitchToggle), findsNWidgets(4));
   });
 
-  testWidgets('adding a rule through the input row says it waits for the next '
+  testWidgets('adding a rule through the drawer says it waits for the next '
       'connection while a session is up', (tester) async {
     final vpn = FakeVpnService()..emit(VpnStatus.connected);
     await pumpPage(tester, vpn: vpn);
 
-    await tester.enterText(find.byType(EditableText).last, 'example.org');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFrames(tester);
+    await addDomainRule(tester, 'example.org');
 
     expect(repository.added, [
       (1, RuleKind.domain, 'example.org', RuleOutcome.proxy),
@@ -211,9 +219,7 @@ void main() {
       reconnect: () async => const Err(NothingSelected()),
     );
 
-    await tester.enterText(find.byType(EditableText).last, 'example.org');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFrames(tester);
+    await addDomainRule(tester, 'example.org');
     await tester.tap(find.text(labels.reconnect));
     await pumpFrames(tester);
 
@@ -226,9 +232,7 @@ void main() {
   ) async {
     await pumpPage(tester);
 
-    await tester.enterText(find.byType(EditableText).last, 'example.org');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFrames(tester);
+    await addDomainRule(tester, 'example.org');
 
     expect(find.text(labels.appliesOnNextConnection), findsNothing);
   });

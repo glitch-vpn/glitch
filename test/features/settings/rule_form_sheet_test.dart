@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
@@ -112,38 +111,6 @@ void main() {
     );
   });
 
-  testWidgets(
-    'desktop type selection keeps the value and submits its matcher',
-    (tester) async {
-      repository = recordingRuleRepository();
-      await pumpScreen(
-        tester,
-        framed(advancedRoutingPage()),
-        mode: ShellMode.desktopAdvanced,
-        overrides: advancedRoutingOverrides(repository: repository),
-        // The routing page has indefinite animations, so pump bounded frames.
-        settle: false,
-        // Riverpod needs tickers to deliver the routing providers' rebuilds.
-        tickersEnabled: true,
-      );
-      await pumpFrames(tester);
-      final field = find.byType(EditableText).last;
-      await tester.enterText(field, 'example.org');
-      await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.full));
-      await pumpFrames(tester);
-      expect(
-        tester.widget<EditableText>(field).controller.text,
-        'full:example.org',
-      );
-      await tester.tap(field);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await pumpFrames(tester);
-      expect(repository.added, [
-        (1, RuleKind.full, 'example.org', RuleOutcome.proxy),
-      ]);
-    },
-  );
-
   testWidgets('a value the core would refuse says why and cannot be added', (
     tester,
   ) async {
@@ -192,21 +159,6 @@ void main() {
     await tester.tap(find.text(common.cancel));
     await pumpFrames(tester);
     expect(find.text(labels.selected(count: 1)), findsNothing);
-  });
-
-  testWidgets('the desktop keeps the input row', (tester) async {
-    repository = recordingRuleRepository();
-    await pumpScreen(
-      tester,
-      framed(advancedRoutingPage()),
-      mode: ShellMode.desktopAdvanced,
-      overrides: advancedRoutingOverrides(repository: repository),
-      settle: false,
-      tickersEnabled: true,
-    );
-    await pumpFrames(tester);
-
-    expect(find.byType(EditableText), findsAtLeastNWidgets(1));
   });
 
   testWidgets('a phone rule sheet stays open when an app is picked', (

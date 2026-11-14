@@ -70,23 +70,6 @@ void main() {
     });
   }
 
-  testWidgets('the desktop’s input row takes a target before it adds', (
-    tester,
-  ) async {
-    await pump(tester, ShellMode.desktopAdvanced);
-
-    await tester.enterText(find.byType(EditableText).last, 'example.org');
-    await pumpFrames(tester);
-    await tester.tap(find.text(labels.ruleOutcome.route).last);
-    await pumpFrames(tester);
-
-    expect(find.text(labels.route.chooseServer), findsOneWidget);
-
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFrames(tester);
-    expect(repository.added, isEmpty);
-  });
-
   testWidgets('a phone rule sheet offers the server outcome and its target', (
     tester,
   ) async {
@@ -202,32 +185,6 @@ void main() {
     expect(find.text('example.org'), findsOneWidget);
   });
 
-  testWidgets('the desktop’s input row adds a rule through a server', (
-    tester,
-  ) async {
-    await pump(tester, ShellMode.desktopAdvanced);
-
-    await tester.enterText(find.byType(EditableText).last, 'example.org');
-    await pumpFrames(tester);
-    await tester.tap(find.text(labels.ruleOutcome.route).last);
-    await pumpFrames(tester);
-    await tester.tap(find.text(labels.route.chooseServer));
-    await pumpFrames(tester, frames: 12);
-    await tester.tap(find.text('Glitch VPN').last);
-    await pumpFrames(tester, frames: 12);
-    await tester.tap(find.text('Frankfurt').last);
-    await pumpFrames(tester, frames: 12);
-
-    await tester.tap(find.byType(EditableText).last);
-    await pumpFrames(tester);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await pumpFrames(tester);
-    expect(repository.added, [
-      (1, RuleKind.domain, 'example.org', RuleOutcome.route),
-    ]);
-    expect(repository.addedTargets.single?.serverId, 102);
-  });
-
   group('Route to', () {
     Future<List<RouteTarget>> open(
       WidgetTester tester,
@@ -249,12 +206,7 @@ void main() {
       testWidgets('a server is one pick on ${mode.name}', (tester) async {
         final chosen = await open(tester, mode);
 
-        // The desktop's drawer stands over the input row, whose Action
-        // segment names the same word.
-        expect(
-          find.text(labels.route.server),
-          findsNWidgets(mode == ShellMode.mobile ? 1 : 2),
-        );
+        expect(find.text(labels.route.server), findsOneWidget);
         expect(find.text(labels.route.chain), findsOneWidget);
 
         await tester.tap(find.text('Glitch VPN').last);

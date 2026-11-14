@@ -61,6 +61,7 @@ class RecordingRuleRepository extends RuleRepository {
   final added = <(int, RuleKind, String, RuleOutcome)>[];
   final addedTargets = <RouteTarget?>[];
   final updated = <(int, RuleOutcome?)>[];
+  final edited = <(int, RuleKind?, String?, RuleOutcome?)>[];
   final deleted = <int>[];
   final exported = <int>[];
   final created = <(String, int)>[];
@@ -149,6 +150,18 @@ class RecordingRuleRepository extends RuleRepository {
     int providerId,
   ) async {
     toggledServerGroups.add((groupId, providerId));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> updateRule(
+    int ruleId, {
+    RuleKind? kind,
+    String? value,
+    RuleOutcome? outcome,
+    RouteTarget? target,
+  }) async {
+    edited.add((ruleId, kind, value, outcome));
     return const Ok(null);
   }
 

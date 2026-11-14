@@ -34,8 +34,7 @@ import 'rule_type_choices.dart';
 /// opens an empty form; a rule opens it with its values, and Delete removes it
 /// with an Undo toast rather than a dialog.
 Future<void> showRuleForm(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required int groupId,
   RoutingRule? rule,
   RouteTarget? target,
@@ -90,7 +89,6 @@ Future<void> showRuleForm(
         bodyKey: 'form',
         body: _RuleFormBody(
           draft: draft,
-          ref: ref,
           onChooseEntity: () => choosingEntity.value = true,
           onChooseTarget: () {
             routeFlow.reset(draft.value.target);
@@ -99,7 +97,6 @@ Future<void> showRuleForm(
         ),
         footer: _RuleFormFooter(
           draft: draft,
-          ref: ref,
           groupId: groupId,
           rule: rule,
           close: () => closeGlitchPanel(panelContext),
@@ -114,24 +111,22 @@ Future<void> showRuleForm(
   });
 }
 
-class _RuleFormBody extends StatefulWidget {
+class _RuleFormBody extends ConsumerStatefulWidget {
   const _RuleFormBody({
     required this.draft,
-    required this.ref,
     required this.onChooseEntity,
     required this.onChooseTarget,
   });
 
   final ValueNotifier<RuleDraft> draft;
-  final WidgetRef ref;
   final VoidCallback onChooseEntity;
   final VoidCallback onChooseTarget;
 
   @override
-  State<_RuleFormBody> createState() => _RuleFormBodyState();
+  ConsumerState<_RuleFormBody> createState() => _RuleFormBodyState();
 }
 
-class _RuleFormBodyState extends State<_RuleFormBody> {
+class _RuleFormBodyState extends ConsumerState<_RuleFormBody> {
   late final _value = TextEditingController(text: widget.draft.value.value);
 
   @override
@@ -148,7 +143,7 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
     final tokens = context.tokens;
     final labels = context.t.settings.routing;
     final draft = widget.draft.value;
-    final kinds = widget.ref.watch(offerableKindsProvider);
+    final kinds = ref.watch(offerableKindsProvider);
     final fault = draft.fault;
     final reason = switch (fault) {
       MatcherFault.comma => labels.invalid.comma,
@@ -198,11 +193,7 @@ class _RuleFormBodyState extends State<_RuleFormBody> {
         section(
           labels.form.value,
           draft.picksEntity
-              ? _EntityPicker(
-                draft: draft,
-                ref: widget.ref,
-                onTap: widget.onChooseEntity,
-              )
+              ? _EntityPicker(draft: draft, onTap: widget.onChooseEntity)
               : GlitchField(
                 type: GlitchFieldType.config,
                 controller: _value,
@@ -269,19 +260,14 @@ String _actionLabel(Translations t, RuleOutcome outcome) {
 
 /// An `app` or `process` value is picked, not typed: a select box that opens the
 /// picker.
-class _EntityPicker extends StatelessWidget {
-  const _EntityPicker({
-    required this.draft,
-    required this.ref,
-    required this.onTap,
-  });
+class _EntityPicker extends ConsumerWidget {
+  const _EntityPicker({required this.draft, required this.onTap});
 
   final RuleDraft draft;
-  final WidgetRef ref;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final labels = context.t.settings.routing;
@@ -328,22 +314,20 @@ class _EntityPicker extends StatelessWidget {
   }
 }
 
-class _RuleFormFooter extends StatelessWidget {
+class _RuleFormFooter extends ConsumerWidget {
   const _RuleFormFooter({
     required this.draft,
-    required this.ref,
     required this.groupId,
     required this.rule,
     required this.close,
   });
 
   final ValueNotifier<RuleDraft> draft;
-  final WidgetRef ref;
   final int groupId;
   final RoutingRule? rule;
   final VoidCallback close;
 
-  Future<void> _save(BuildContext context) async {
+  Future<void> _save(BuildContext context, WidgetRef ref) async {
     final report = repositoryFailureReporter(context);
     final controller = ref.read(routingControllerProvider.notifier);
     final current = draft.value;
@@ -370,7 +354,7 @@ class _RuleFormFooter extends StatelessWidget {
     if (context.mounted) announceRoutingChange(context, ref);
   }
 
-  Future<void> _delete(BuildContext context) async {
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final removed = rule!;
     final report = repositoryFailureReporter(context);
     final result = await ref
@@ -383,14 +367,14 @@ class _RuleFormFooter extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final common = context.t.common;
 
     return rule == null
         ? GlitchButton.secondary(
           label: common.add,
           block: true,
-          onPressed: draft.value.canCommit ? () => _save(context) : null,
+          onPressed: draft.value.canCommit ? () => _save(context, ref) : null,
         )
         : Row(
           spacing: context.tokens.metrics.spacingSm,
@@ -399,14 +383,15 @@ class _RuleFormFooter extends StatelessWidget {
               child: GlitchButton.danger(
                 label: common.delete,
                 block: true,
-                onPressed: () => _delete(context),
+                onPressed: () => _delete(context, ref),
               ),
             ),
             Expanded(
               child: GlitchButton.secondary(
                 label: common.save,
                 block: true,
-                onPressed: draft.value.canCommit ? () => _save(context) : null,
+                onPressed:
+                    draft.value.canCommit ? () => _save(context, ref) : null,
               ),
             ),
           ],
