@@ -68,6 +68,7 @@ class RecordingRuleRepository extends RuleRepository {
   /// Each set is kept as its ids in order, comma separated, since a collection
   /// compares by identity.
   final scopedToServerGroups = <(int, String)>[];
+  final toggledServerGroups = <(int, int)>[];
   final replaced = <(int, RuleOutcome, List<(RuleKind, String)>)>[];
 
   @override
@@ -138,6 +139,15 @@ class RecordingRuleRepository extends RuleRepository {
       groupId,
       (providerIds.toList()..sort()).join(','),
     ));
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> toggleGroupServerGroup(
+    int groupId,
+    int providerId,
+  ) async {
+    toggledServerGroups.add((groupId, providerId));
     return const Ok(null);
   }
 

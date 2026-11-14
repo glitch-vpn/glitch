@@ -373,7 +373,7 @@ void main() {
       await tester.tap(inChoice(find.text(notAVpnServers)));
       await pumpFrames(tester);
 
-      expect(repository.scopedToServerGroups, [(2, '41,42,43')]);
+      expect(repository.toggledServerGroups, [(2, 43)]);
     });
 
     testWidgets('unticking takes a server group out of the set', (
@@ -386,7 +386,22 @@ void main() {
       await tester.tap(inChoice(find.text(glitchServers)));
       await pumpFrames(tester);
 
-      expect(repository.scopedToServerGroups, [(2, '41')]);
+      expect(repository.toggledServerGroups, [(2, 42)]);
+    });
+
+    testWidgets('two taps before a rebuild each toggle one server group', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await open(tester, 'Work');
+      await openAppliesTo(tester);
+
+      await tester.tap(inChoice(find.text(notAVpnServers)));
+      await tester.tap(inChoice(find.text(servers)));
+      await pumpFrames(tester);
+
+      expect(repository.toggledServerGroups, [(2, 43), (2, ownServersId)]);
+      expect(repository.scopedToServerGroups, isEmpty);
     });
 
     testWidgets('All servers writes that', (tester) async {
@@ -438,7 +453,7 @@ void main() {
       expect(inChoice(find.byType(GlitchCheckbox)), findsNWidgets(3));
       await tester.tap(inChoice(find.text(glitchServers)));
       await pumpFrames(tester);
-      expect(repository.scopedToServerGroups, [(2, '41')]);
+      expect(repository.toggledServerGroups, [(2, 42)]);
     });
   });
 

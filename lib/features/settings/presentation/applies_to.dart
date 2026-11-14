@@ -101,6 +101,7 @@ class AppliesToChoice extends ConsumerWidget {
     required this.group,
     required this.onAllServers,
     required this.onServerGroups,
+    required this.onToggleServerGroup,
     super.key,
   });
 
@@ -110,6 +111,7 @@ class AppliesToChoice extends ConsumerWidget {
   final RoutingGroupView group;
   final VoidCallback onAllServers;
   final ValueChanged<Set<int>> onServerGroups;
+  final ValueChanged<int> onToggleServerGroup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,13 +156,7 @@ class AppliesToChoice extends ConsumerWidget {
                     checkbox: true,
                     label: serverGroupLabel(t, choice),
                     selected: ticked.contains(choice.providerId),
-                    onTap:
-                        () => onServerGroups({
-                          for (final id in ticked)
-                            if (id != choice.providerId) id,
-                          if (!ticked.contains(choice.providerId))
-                            choice.providerId,
-                        }),
+                    onTap: () => onToggleServerGroup(choice.providerId),
                   ),
               ],
             ),

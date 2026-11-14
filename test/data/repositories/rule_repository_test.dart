@@ -1588,6 +1588,55 @@ void main() {
       expect((await entry(own)).appliesNowhere, isTrue);
     });
 
+    test(
+      'a toggle applies to the stored set, so two in a row both hold',
+      () async {
+        final one = await insertProvider('One');
+        final two = await insertProvider('Two');
+        final three = await insertProvider('Three');
+        final own = await createOwn();
+        valueOf(await repository.setGroupAppliesToServerGroups(own, {one}));
+
+        await Future.wait([
+          repository.toggleGroupServerGroup(own, two),
+          repository.toggleGroupServerGroup(own, three),
+        ]);
+        expect((await entry(own)).serverGroupIds, {one, two, three});
+
+        valueOf(await repository.toggleGroupServerGroup(own, one));
+        valueOf(await repository.toggleGroupServerGroup(own, three));
+        expect((await entry(own)).serverGroupIds, {two});
+
+        valueOf(await repository.toggleGroupServerGroup(own, two));
+        expect((await entry(own)).serverGroupIds, isEmpty);
+        expect((await entry(own)).appliesNowhere, isTrue);
+      },
+    );
+
+    test('a toggle refuses a provider group, a gone group or provider, and '
+        'leaves All servers alone', () async {
+      final one = await insertProvider('One');
+      final own = await createOwn();
+      final providerGroup = await provisionGroup(one, const []);
+
+      expect(
+        failureOf(await repository.toggleGroupServerGroup(providerGroup, one)),
+        isA<RuleGroupScopeFixed>(),
+      );
+      expect(
+        failureOf(await repository.toggleGroupServerGroup(4242, one)),
+        isA<RuleGroupMissing>(),
+      );
+      valueOf(await repository.setGroupAppliesToServerGroups(own, {}));
+      expect(
+        failureOf(await repository.toggleGroupServerGroup(own, 4242)),
+        isA<ProviderMissing>(),
+      );
+      valueOf(await repository.setGroupAppliesToAllServers(own));
+      valueOf(await repository.toggleGroupServerGroup(own, one));
+      expect((await entry(own)).serverGroupIds, isNull);
+    });
+
     test('a set naming a provider that is gone is refused whole', () async {
       final one = await insertProvider('One');
       final own = await createOwn();

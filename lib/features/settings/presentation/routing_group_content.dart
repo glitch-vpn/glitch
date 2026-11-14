@@ -87,6 +87,13 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
     if (mounted) reportRoutingWrite(context, ref, result);
   }
 
+  Future<void> _toggleServerGroup(int providerId) async {
+    final result = await ref
+        .read(routingControllerProvider.notifier)
+        .toggleGroupServerGroup(_group.id, providerId);
+    if (mounted) reportRoutingWrite(context, ref, result);
+  }
+
   /// Writes the group out as the routing profile a provider serves.
   Future<void> _export() async {
     final report = repositoryFailureReporter(context);
@@ -187,6 +194,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       group: group,
       onAllServers: _applyToAllServers,
       onServerGroups: _applyToServerGroups,
+      onToggleServerGroup: _toggleServerGroup,
     );
 
     final notes = <Widget>[

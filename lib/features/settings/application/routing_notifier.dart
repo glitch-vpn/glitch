@@ -208,6 +208,13 @@ class RoutingController extends _$RoutingController {
       .read(ruleRepositoryProvider)
       .setGroupAppliesToServerGroups(groupId, providerIds);
 
+  Future<Result<void, RepositoryFailure>> toggleGroupServerGroup(
+    int groupId,
+    int providerId,
+  ) => ref
+      .read(ruleRepositoryProvider)
+      .toggleGroupServerGroup(groupId, providerId);
+
   Future<Result<void, RepositoryFailure>> renameGroup(
     int groupId,
     String name, {

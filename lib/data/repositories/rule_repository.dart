@@ -246,6 +246,47 @@ class RuleRepository {
     }),
   );
 
+  /// Takes [providerId] out of the set the group applies to, or puts it in,
+  /// against the set as stored, so two toggles made before the screen redrew
+  /// both hold. A group that applies to every server has no set to change, and
+  /// a provider that is gone refuses the write.
+  Future<Result<void, RepositoryFailure>> toggleGroupServerGroup(
+    int groupId,
+    int providerId,
+  ) => guardedWrite(
+    () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+      final fixed = await _userOwnedScope(groupId);
+      if (fixed case Err()) return fixed;
+      if (await _findProvider(providerId) == null) {
+        return Err(ProviderMissing(providerId));
+      }
+
+      final group = (await _findGroup(groupId))!;
+      if (!group.scopedToServerGroups) return const Ok(null);
+
+      final scope = _db.ruleGroupScopes;
+      final held =
+          await (_db.select(scope)..where(
+            (s) => s.groupId.equals(groupId) & s.providerId.equals(providerId),
+          )).get();
+      if (held.isEmpty) {
+        await _db
+            .into(scope)
+            .insert(
+              RuleGroupScopesCompanion.insert(
+                groupId: groupId,
+                providerId: providerId,
+              ),
+            );
+      } else {
+        await (_db.delete(scope)..where(
+          (s) => s.groupId.equals(groupId) & s.providerId.equals(providerId),
+        )).go();
+      }
+      return const Ok(null);
+    }),
+  );
+
   /// A group whose scope the user may choose: their own, not a provider's.
   Future<Result<void, RepositoryFailure>> _userOwnedScope(int groupId) async {
     final group = await _findGroup(groupId);
