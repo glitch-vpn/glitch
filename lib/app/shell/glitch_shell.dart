@@ -163,18 +163,21 @@ class GlitchShell extends StatelessWidget {
                         Positioned.fill(
                           child: SafeArea(top: false, child: body),
                         ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: SafeArea(
-                            child: GlitchBottomBar(
-                              destinations: ShellDestination.values,
-                              selected: selected,
-                              onSelected: onSelected,
+                        // The bar rides on the keyboard's edge, over the field
+                        // being typed into, so it gives way while one is up.
+                        if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: SafeArea(
+                              child: GlitchBottomBar(
+                                destinations: ShellDestination.values,
+                                selected: selected,
+                                onSelected: onSelected,
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
           ),

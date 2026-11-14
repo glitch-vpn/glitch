@@ -193,6 +193,8 @@ components and the containers, and this file does not repeat them.
   A panel whose frames draw its search at rest — the server picker, K10 and K11 — sets
   `GlitchPanelContent.focusesField` false: focus rests on the container's own node and the search takes it
   only when tapped, so the keyboard stays down.
+- The phone shell's floating bar is not built while the keyboard is up (`viewInsets.bottom > 0`): it would ride on
+  the keyboard's edge over the field being typed into.
 - A sheet rises and falls with the keyboard, so `KeyboardSettleGuard` absorbs touches on it while the inset
   moves and for `settleDuration` after: a tap that hides the keyboard must not land on what the layout
   carried under the finger (the summary's Support button in K11).

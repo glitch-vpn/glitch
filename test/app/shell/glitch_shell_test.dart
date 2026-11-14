@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/bottom_bar.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/glitch_top_bar.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -81,6 +82,47 @@ void main() {
     await pumpScreen(tester, _shell());
 
     expect(tester.getRect(find.byType(GlitchTopBar)).top, _statusBar.top);
+  });
+
+  group("the phone's floating bar", () {
+    const keyboardHeight = 300.0;
+    const fieldKey = Key('shell-field');
+
+    Widget shellWithField({required double keyboard}) => Builder(
+      builder:
+          (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(viewInsets: EdgeInsets.only(bottom: keyboard)),
+            child: GlitchShell(
+              selected: ShellDestination.home,
+              onSelected: (_) {},
+              onToggleTheme: () {},
+              body: const Align(
+                alignment: Alignment.bottomCenter,
+                child: SizedBox(key: fieldKey, height: 48, width: 200),
+              ),
+            ),
+          ),
+    );
+
+    testWidgets('floats over the body while no keyboard is up', (tester) async {
+      await pumpScreen(tester, shellWithField(keyboard: 0));
+
+      expect(find.byType(GlitchBottomBar), findsOneWidget);
+    });
+
+    testWidgets('leaves a field the keyboard raised uncovered', (tester) async {
+      await pumpScreen(tester, shellWithField(keyboard: keyboardHeight));
+
+      final bar = find.byType(GlitchBottomBar);
+      final field = tester.getRect(find.byKey(fieldKey));
+      expect(
+        bar.evaluate().isEmpty || !tester.getRect(bar).overlaps(field),
+        isTrue,
+      );
+      expect(find.byType(GlitchBottomBar), findsNothing);
+    });
   });
 
   group('a pushed screen', () {
