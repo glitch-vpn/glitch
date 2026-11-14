@@ -34,3 +34,10 @@ As K7, AS2, AP2 and AM2 draw it on the pages:
 The `--syntax-*` tokens need `tokens-sync` first. A ready-made editor package is checked for its licence
 before it goes in (CLAUDE.md, *Hard rules*); highlighting through a `TextEditingController.buildTextSpan`
 override needs no package, and the gutter has to follow the wrapped layout of each line.
+
+## Done
+
+1deffe2d (the sheet's bottom fade kept in step with its scroll), 5ed930b4 (`GlitchField.configEditor` and
+`GlitchConfigPreview` in `lib/core/ui/`), c82cacfb (the add stepper's field). Folding is B-0403. A
+whole-field edit at 64 KB costs about 140 ms in a debug test on the desktop (highlighting alone about
+2 ms); not measured in release or on the phone.
