@@ -2011,7 +2011,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   not link is a row at 0.4 with «Not in this build» (body-s `muted-fg`) at its end: a phone has no hover
   for the desktop's hint. A pick applies the engine at once and closes the sheet; a pick of the current
   one only closes it; swipe down, Back or the scrim close it with no change. In Standard there is no row
-  and the engine is Auto: leaving Advanced returns Auto, on the phone and on the desktop. The engines'
+  and the engine Advanced pinned stays in force: leaving Advanced writes only the mode, on the phone and on the desktop. The engines'
   names are their own, as in About; the row's «Auto» is a draft (the desktop segment's is «AUTO»).
 - **K14 controls:** the UI-kit has no segments or select — K14 defines them. **Segmented:** a row 32 on
   the phone and 28 on the desktop in a 1px `surface3` ring, radius 8; on a filled container (an F19
@@ -2109,7 +2109,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   under it the address field across the row, 334 (294 beside the ×), the same field as on the desktop with
   the same message line; then 48 «Background downloads on Wi-Fi only», and last Download updates.
   HWID, IPv6, UDP, the engine, the fingerprint, Check address and the balancer strategies are Advanced
-  settings (B-0368, NM33), on the phone and on the desktop; the engine in Standard is Auto (K14). What
+  settings (B-0368, NM33), on the phone and on the desktop; the engine Advanced pinned stays in force in Standard (K14). What
   Advanced set stays in force in Standard — the rows are hidden, their values are not reset, and the
   strategy chosen in Advanced decides how Auto picks in Standard too;
   Standard writes nothing about a hidden setting that is on, no row and no mark, as simple on the desktop
