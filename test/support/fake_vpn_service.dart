@@ -227,8 +227,8 @@ class FakeVpnService extends VpnService {
   @override
   Future<Result<List<PingResult>, PingRunFailed>> measurePings(
     List<String> links, {
+    required String probeUrl,
     VpnEngine? engine,
-    String? probeUrl,
   }) async {
     pingedProbeUrls.add(probeUrl);
     pingedEngines.add(engine);
@@ -247,9 +247,8 @@ class FakeVpnService extends VpnService {
     ]);
   }
 
-  /// The probe address each ping run was asked to measure through; null is the
-  /// engine's own.
-  final pingedProbeUrls = <String?>[];
+  /// The probe address each ping run was asked to measure through.
+  final pingedProbeUrls = <String>[];
 
   /// The engine each ping run was asked to measure on; null is none pinned.
   final pingedEngines = <VpnEngine?>[];

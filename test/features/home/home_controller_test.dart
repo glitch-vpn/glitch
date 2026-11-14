@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/geo/geo_fetch_result.dart';
@@ -329,6 +330,22 @@ void main() {
       await controller().measurePings(providerId);
 
       expect(vpn.pingedEngines, [null]);
+    });
+
+    test('passes the default probe address, then the user’s own', () async {
+      final providerId = await addProvider();
+      vpn.pingedProbeUrls.clear();
+
+      await controller().measurePings(providerId);
+      await container
+          .read(settingsRepositoryProvider)
+          .setProbeAddress('https://probe.example.com/204');
+      await controller().measurePings(providerId);
+
+      expect(vpn.pingedProbeUrls, [
+        defaultProbeAddress,
+        'https://probe.example.com/204',
+      ]);
     });
 
     test('passes the pinned engine', () async {

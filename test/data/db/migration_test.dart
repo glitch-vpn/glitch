@@ -48,6 +48,7 @@ import 'schema/schema_v28.dart';
 import 'schema/schema_v29.dart';
 import 'schema/schema_v30.dart';
 import 'schema/schema_v31.dart';
+import 'schema/schema_v32.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1652,7 +1653,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
@@ -1678,7 +1679,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.updateRoute, UpdateRouteChoice.proxy);
@@ -1711,7 +1712,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       await expectLater(
         db.customStatement(
@@ -1727,7 +1728,7 @@ void main() {
       () async {
         final schema = await proxiedAtV29();
         final migrated = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(migrated, 32);
+        await verifier.migrateAndValidate(migrated, 33);
         await migrated.customStatement(
           'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
           [UpdateRouteChoice.server.name],
@@ -1736,7 +1737,7 @@ void main() {
 
         final reopened = AppDatabase(schema.newConnection());
         addTearDown(reopened.close);
-        await verifier.migrateAndValidate(reopened, 32);
+        await verifier.migrateAndValidate(reopened, 33);
 
         final settings =
             await reopened.select(reopened.appSettings).getSingle();
@@ -1809,7 +1810,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1854,7 +1855,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       expect(await rulesOf(db, 2), [
         ('first.example', false),
@@ -1885,7 +1886,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       expect(await rulesOf(db, 2), isEmpty);
     });
@@ -1894,7 +1895,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 32);
+      await verifier.migrateAndValidate(db, 33);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1916,7 +1917,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 32);
+        await verifier.migrateAndValidate(db, 33);
 
         final group =
             await (db.select(db.ruleGroups)
@@ -2051,10 +2052,33 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 32);
+        await verifier.migrateAndValidate(db, 33);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.checkAddresses, isNull);
+        expect(settings.tlsFingerprint, 'chrome');
+      },
+    );
+  });
+
+  group('v33 stores the address the core probes through a server', () {
+    test(
+      'leaves it unset, so the default stands, and keeps the rest',
+      () async {
+        final schema = await verifier.schemaAt(32);
+        final old = DatabaseAtV32(schema.newConnection());
+        await old.customStatement(
+          'INSERT INTO app_settings (id, tls_fingerprint) VALUES (0, ?)',
+          ['chrome'],
+        );
+        await old.close();
+
+        final db = AppDatabase(schema.newConnection());
+        addTearDown(db.close);
+        await verifier.migrateAndValidate(db, 33);
+
+        final settings = await db.select(db.appSettings).getSingle();
+        expect(settings.probeAddress, isNull);
         expect(settings.tlsFingerprint, 'chrome');
       },
     );

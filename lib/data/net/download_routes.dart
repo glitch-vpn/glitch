@@ -72,10 +72,7 @@ class DownloadRoutes implements UpdateRoutes {
         yield const DirectUpdates();
         if (routingDepthOf(preferences) == RoutingDepth.standard &&
             !isLocalHost(url.host)) {
-          yield* _throughBest(
-            await _serversOwnedBy(owner),
-            preferences.engineMode,
-          );
+          yield* _throughBest(await _serversOwnedBy(owner), preferences);
         }
       case UpdateRouteChoice.proxy:
         yield switch (ProxyAddress.parse(preferences.updateProxy ?? '')) {
@@ -87,13 +84,13 @@ class DownloadRoutes implements UpdateRoutes {
           yield const UnusableUpdateRoute();
           return;
         }
-        yield* _chosen(preferences.updateServer, preferences.engineMode);
+        yield* _chosen(preferences.updateServer, preferences);
     }
   }
 
   Stream<UpdateRoute> _chosen(
     ServerSelection? selection,
-    EngineMode engineMode,
+    AppPreferences preferences,
   ) async* {
     final groups = await _groups();
     final List<String> links;
@@ -109,12 +106,12 @@ class DownloadRoutes implements UpdateRoutes {
           for (final group in groups)
             if (group.provider.id == providerId)
               for (final server in group.servers) server.rawLink,
-        ], engineMode);
+        ], preferences);
       case SelectedAllProviders():
         links = await _ranked([
           for (final group in groups)
             for (final server in group.servers) server.rawLink,
-        ], engineMode);
+        ], preferences);
       case null:
         links = const [];
     }
@@ -122,14 +119,14 @@ class DownloadRoutes implements UpdateRoutes {
       yield const UnusableUpdateRoute();
       return;
     }
-    yield* _through(links, engineMode);
+    yield* _through(links, preferences.engineMode);
   }
 
   Stream<UpdateRoute> _throughBest(
     List<String> links,
-    EngineMode engineMode,
+    AppPreferences preferences,
   ) async* {
-    yield* _through(await _ranked(links, engineMode), engineMode);
+    yield* _through(await _ranked(links, preferences), preferences.engineMode);
   }
 
   /// A relay per server, the next only when the one before it did not connect:
@@ -165,7 +162,7 @@ class DownloadRoutes implements UpdateRoutes {
 
   /// The links that answer, fastest first. Nothing answers when the core refuses
   /// the run.
-  Future<List<String>> _ranked(List<String> links, EngineMode engineMode) {
+  Future<List<String>> _ranked(List<String> links, AppPreferences preferences) {
     final distinct = links.toSet().toList();
     if (distinct.isEmpty) return Future.value(const []);
 
@@ -174,14 +171,23 @@ class DownloadRoutes implements UpdateRoutes {
       (_, ranking) =>
           now.difference(ranking.at) >= ServerRelayRoutes.reuseWindow,
     );
-    final key = '${engineMode.name}\n${distinct.join('\n')}';
-    return (_rankings[key] ??= (at: now, links: _rank(distinct, engineMode)))
+    final key =
+        '${preferences.engineMode.name}\n${preferences.effectiveProbeAddress}\n'
+        '${distinct.join('\n')}';
+    return (_rankings[key] ??= (at: now, links: _rank(distinct, preferences)))
         .links;
   }
 
-  Future<List<String>> _rank(List<String> links, EngineMode engineMode) async {
+  Future<List<String>> _rank(
+    List<String> links,
+    AppPreferences preferences,
+  ) async {
     try {
-      switch (await _vpn.measurePings(links, engine: engineFor(engineMode))) {
+      switch (await _vpn.measurePings(
+        links,
+        engine: engineFor(preferences.engineMode),
+        probeUrl: preferences.effectiveProbeAddress,
+      )) {
         case Ok(:final value):
           final alive =
               value

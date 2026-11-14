@@ -40,6 +40,7 @@ class AppPreferences {
     this.updateProxy,
     this.updateServer,
     this.checkAddresses = defaultCheckAddresses,
+    this.probeAddress,
   });
 
   final AppThemeMode themeMode;
@@ -75,6 +76,13 @@ class AppPreferences {
   /// What a diagnostics run requests through each server under test; empty when
   /// the user removed every address.
   final List<String> checkAddresses;
+
+  /// The user's own address for the core's probes; null is [defaultProbeAddress].
+  final String? probeAddress;
+
+  /// What the core's liveness probe, a balancer's health check and every ping
+  /// request through a server.
+  String get effectiveProbeAddress => probeAddress ?? defaultProbeAddress;
 
   ThemeVariant get themeVariant => ThemeVariant.of(themeMode, lightPalette);
 }
@@ -227,6 +235,17 @@ class SettingsRepository {
     ),
   );
 
+  /// Null returns the address to the default. Throws [ArgumentError] for an
+  /// address `isValidCheckAddress` refuses: the editor checks before it writes.
+  Future<Result<void, RepositoryFailure>> setProbeAddress(String? address) {
+    final trimmed = address?.trim();
+    final own = trimmed == null || trimmed.isEmpty ? null : trimmed;
+    if (own != null && !isValidCheckAddress(own)) {
+      throw ArgumentError.value(address, 'address', 'not a check address');
+    }
+    return _write(AppSettingsCompanion(probeAddress: Value(own)));
+  }
+
   Future<Result<void, RepositoryFailure>> setBackgroundWifiOnly(bool on) =>
       _write(AppSettingsCompanion(backgroundWifiOnly: Value(on)));
 
@@ -336,6 +355,7 @@ class SettingsRepository {
               : null,
       backgroundWifiOnly: row.backgroundWifiOnly,
       checkAddresses: decodeCheckAddresses(row.checkAddresses),
+      probeAddress: decodeProbeAddress(row.probeAddress),
     );
   }
 

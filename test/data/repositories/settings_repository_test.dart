@@ -72,6 +72,62 @@ void main() {
     expect((await repository.read()).backgroundWifiOnly, isTrue);
   });
 
+  group('the probe address', () {
+    test('is the default until chosen', () async {
+      final preferences = await repository.read();
+
+      expect(preferences.probeAddress, isNull);
+      expect(preferences.effectiveProbeAddress, defaultProbeAddress);
+    });
+
+    test('is stored trimmed', () async {
+      await repository.setProbeAddress(' https://a.example.com/204 ');
+
+      final preferences = await repository.read();
+      expect(preferences.probeAddress, 'https://a.example.com/204');
+      expect(preferences.effectiveProbeAddress, 'https://a.example.com/204');
+    });
+
+    test('null and a blank one return it to the default', () async {
+      await repository.setProbeAddress('https://a.example.com/204');
+      await repository.setProbeAddress(null);
+      expect(
+        (await repository.read()).effectiveProbeAddress,
+        defaultProbeAddress,
+      );
+
+      await repository.setProbeAddress('https://a.example.com/204');
+      await repository.setProbeAddress('  ');
+      expect(
+        (await repository.read()).effectiveProbeAddress,
+        defaultProbeAddress,
+      );
+    });
+
+    test('an address the diagnostics refuse is refused', () async {
+      await repository.setProbeAddress('https://a.example.com/204');
+
+      expect(
+        () => repository.setProbeAddress('http://192.168.1.1/'),
+        throwsArgumentError,
+      );
+      expect(
+        () => repository.setProbeAddress('ftp://a.example.com/'),
+        throwsArgumentError,
+      );
+      expect(
+        (await repository.read()).probeAddress,
+        'https://a.example.com/204',
+      );
+    });
+
+    test('is kept apart from the diagnostics list', () async {
+      await repository.setProbeAddress('https://a.example.com/204');
+
+      expect((await repository.read()).checkAddresses, defaultCheckAddresses);
+    });
+  });
+
   group('the check addresses', () {
     test('are the defaults until chosen', () async {
       expect((await repository.read()).checkAddresses, defaultCheckAddresses);

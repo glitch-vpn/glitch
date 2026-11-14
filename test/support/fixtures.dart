@@ -242,6 +242,7 @@ AppPreferences preferences({
   bool backgroundWifiOnly = false,
   ServerSelection? selection,
   List<String> checkAddresses = defaultCheckAddresses,
+  String? probeAddress,
 }) => AppPreferences(
   themeMode: themeMode,
   lightPalette: lightPalette,
@@ -261,6 +262,7 @@ AppPreferences preferences({
   backgroundWifiOnly: backgroundWifiOnly,
   selection: selection,
   checkAddresses: checkAddresses,
+  probeAddress: probeAddress,
 );
 
 RoutingRule routingRule(

@@ -23,7 +23,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
 import '../../../data/sources/parse_failure.dart';
 import '../../../data/sources/routing_link_import.dart';
-import '../../../data/vpn/engine_support.dart' show EngineMode, engineFor;
+import '../../../data/vpn/engine_support.dart' show engineFor;
 import '../../../data/vpn/routing_plan.dart';
 import '../../../data/vpn/routing_rules_service.dart';
 import '../../../data/vpn/session_geo.dart';
@@ -512,10 +512,9 @@ class HomeController extends _$HomeController {
     final group = groups.where((g) => g.provider.id == providerId).firstOrNull;
     if (group == null || group.servers.isEmpty) return const Ok(null);
 
-    final EngineMode engineMode;
+    final AppPreferences preferences;
     try {
-      engineMode =
-          (await ref.read(settingsRepositoryProvider).read()).engineMode;
+      preferences = await ref.read(settingsRepositoryProvider).read();
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
@@ -526,7 +525,8 @@ class HomeController extends _$HomeController {
           .read(vpnServiceProvider)
           .measurePings(
             group.servers.map((s) => s.rawLink).toList(),
-            engine: engineFor(engineMode),
+            engine: engineFor(preferences.engineMode),
+            probeUrl: preferences.effectiveProbeAddress,
           );
       // A refused run measured nothing, so the badges keep what they showed.
       final List<PingResult> results;

@@ -243,6 +243,11 @@ class AppSettings extends Table {
   /// is no checks.
   TextColumn get checkAddresses => text().nullable()();
 
+  /// The address the core's liveness probe, a balancer's health check and every
+  /// ping request through a server (`check_addresses.dart`); null is the first
+  /// of the default check addresses.
+  TextColumn get probeAddress => text().nullable()();
+
   /// Whether a download nobody asked for waits for a network with no limit.
   BoolColumn get backgroundWifiOnly =>
       boolean().withDefault(const Constant(false))();

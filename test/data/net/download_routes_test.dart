@@ -197,6 +197,14 @@ void main() {
       },
     );
 
+    test('ranks through the user’s probe address', () async {
+      await settings.setProbeAddress('https://probe.example.com/204');
+
+      await tried(ProviderOwner(alphaId));
+
+      expect(vpn.pingedProbeUrls, ['https://probe.example.com/204']);
+    });
+
     test('goes through three servers at the most', () async {
       final attempts = await tried(ProviderOwner(alphaId));
 

@@ -14,6 +14,7 @@ import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../core/result.dart';
+import '../net/check_addresses.dart' show defaultProbeAddress;
 import '../repositories/config_repository.dart' show ProviderWithServers;
 import '../repositories/rule_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -557,6 +558,7 @@ class VpnService {
           notification: notification,
           balancerStrategy: effectiveStrategy,
           fingerprint: acceptedFingerprint,
+          probeUrl: defaultProbeAddress,
         );
       } else {
         final plan = planRouting(
@@ -617,6 +619,7 @@ class VpnService {
           splitTunnelingType: assembled.splitTunnelingType,
           splitTunnelingApps: assembled.splitTunnelingApps,
           geoAssetsDir: geoAssetsDir,
+          probeUrl: preferences.effectiveProbeAddress,
         );
       }
     } on PlatformException catch (error) {
@@ -641,13 +644,12 @@ class VpnService {
 
   /// A run the core refuses as a whole is [PingRunFailed]; a single link that
   /// fails arrives as a result of its own. With a pinned [engine] a link it
-  /// cannot carry arrives not alive, never measured on another engine. With
-  /// [probeUrl] the latency is the time of that address through the server; null
-  /// keeps the engine's default.
+  /// cannot carry arrives not alive, never measured on another engine. The
+  /// latency is the time of [probeUrl] through the server.
   Future<Result<List<PingResult>, PingRunFailed>> measurePings(
     List<String> links, {
+    required String probeUrl,
     VpnEngine? engine,
-    String? probeUrl,
   }) async {
     try {
       return Ok(

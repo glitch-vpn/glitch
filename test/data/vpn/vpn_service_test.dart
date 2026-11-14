@@ -9,6 +9,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/net/check_addresses.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart'
+    show AppPreferences;
 import 'package:glitch_vpn/data/repositories/config_repository.dart'
     show ProviderWithServers;
 import 'package:glitch_vpn/data/repositories/route_target.dart';
@@ -85,6 +88,7 @@ void main() {
         notification: any(named: 'notification'),
         balancerStrategy: any(named: 'balancerStrategy'),
         fingerprint: any(named: 'fingerprint'),
+        probeUrl: any(named: 'probeUrl'),
       ),
     ).thenAnswer((_) async {
       if (error != null) throw error;
@@ -102,6 +106,7 @@ void main() {
         splitTunnelingType: any(named: 'splitTunnelingType'),
         splitTunnelingApps: any(named: 'splitTunnelingApps'),
         geoAssetsDir: any(named: 'geoAssetsDir'),
+        probeUrl: any(named: 'probeUrl'),
       ),
     ).thenAnswer((_) async {
       if (error != null) throw error;
@@ -139,6 +144,7 @@ void main() {
         notification: any(named: 'notification'),
         balancerStrategy: any(named: 'balancerStrategy'),
         fingerprint: any(named: 'fingerprint'),
+        probeUrl: any(named: 'probeUrl'),
       ),
     ).thenAnswer((_) async => order.add('connect'));
     final service = VpnService(
@@ -173,6 +179,7 @@ void main() {
         engine: any(named: 'engine'),
         config: any(named: 'config'),
         notification: any(named: 'notification'),
+        probeUrl: any(named: 'probeUrl'),
       ),
     );
   });
@@ -239,6 +246,7 @@ void main() {
             config: captureAny(named: 'config'),
             notification: any(named: 'notification'),
             balancerStrategy: captureAny(named: 'balancerStrategy'),
+            probeUrl: any(named: 'probeUrl'),
           ),
         ).captured;
 
@@ -274,6 +282,7 @@ void main() {
               splitTunnelingType: any(named: 'splitTunnelingType'),
               splitTunnelingApps: any(named: 'splitTunnelingApps'),
               geoAssetsDir: any(named: 'geoAssetsDir'),
+              probeUrl: any(named: 'probeUrl'),
             ),
           ).captured.single
           as String?;
@@ -303,9 +312,9 @@ void main() {
       GlitchVpnCore.debugMeasurePingsJsonProvider =
           (_) async => '{"error":"no engine"}';
 
-      final run = await VpnService(
-        core: core,
-      ).measurePings(['vless://uuid@h.example.com:443']);
+      final run = await VpnService(core: core).measurePings([
+        'vless://uuid@h.example.com:443',
+      ], probeUrl: 'https://probe.example.com/generate_204');
 
       expect(failureOf(run), isA<PingRunFailed>());
     });
@@ -317,9 +326,11 @@ void main() {
         return '[]';
       };
 
-      await VpnService(core: core).measurePings([
-        'vless://uuid@h.example.com:443',
-      ], engine: VpnEngine.xray);
+      await VpnService(core: core).measurePings(
+        ['vless://uuid@h.example.com:443'],
+        probeUrl: 'https://probe.example.com/generate_204',
+        engine: VpnEngine.xray,
+      );
 
       expect(jsonDecode(request!)['engine'], 'xray');
     });
@@ -346,11 +357,70 @@ void main() {
           (_) async =>
               '[{"index":0,"engine":"xray","alive":true,"delayMs":42}]';
 
-      final run = await VpnService(
-        core: core,
-      ).measurePings(['vless://uuid@h.example.com:443']);
+      final run = await VpnService(core: core).measurePings([
+        'vless://uuid@h.example.com:443',
+      ], probeUrl: 'https://probe.example.com/generate_204');
 
       expect(valueOf(run).single.delayMs, 42);
+    });
+  });
+
+  group('a connect names the address the core probes through', () {
+    Future<String> probedOn({AppPreferences? preferences}) async {
+      final service = _Build(const {VpnEngine.xray}, core: core);
+      await service.connect(
+        notification: testNotificationTexts,
+        servers: [_server(ServerProtocol.vless)],
+        preferences: preferences,
+      );
+      final Object? probeUrl =
+          preferences == null
+              ? verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  notification: any(named: 'notification'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: any(named: 'fingerprint'),
+                  probeUrl: captureAny(named: 'probeUrl'),
+                ),
+              ).captured.single
+              : verify(
+                () => core.connect(
+                  engine: any(named: 'engine'),
+                  config: any(named: 'config'),
+                  notification: any(named: 'notification'),
+                  balancerStrategy: any(named: 'balancerStrategy'),
+                  fingerprint: any(named: 'fingerprint'),
+                  routing: any(named: 'routing'),
+                  dns: any(named: 'dns'),
+                  domainStrategy: any(named: 'domainStrategy'),
+                  splitTunnelingType: any(named: 'splitTunnelingType'),
+                  splitTunnelingApps: any(named: 'splitTunnelingApps'),
+                  geoAssetsDir: any(named: 'geoAssetsDir'),
+                  probeUrl: captureAny(named: 'probeUrl'),
+                ),
+              ).captured.single;
+      return probeUrl! as String;
+    }
+
+    test('the user’s own address', () async {
+      expect(
+        await probedOn(
+          preferences: preferences(
+            probeAddress: 'https://probe.example.com/generate_204',
+          ),
+        ),
+        'https://probe.example.com/generate_204',
+      );
+    });
+
+    test('the default when the user set none', () async {
+      expect(await probedOn(preferences: preferences()), defaultProbeAddress);
+    });
+
+    test('the default when no preferences are passed', () async {
+      expect(await probedOn(), defaultProbeAddress);
     });
   });
 
@@ -372,6 +442,7 @@ void main() {
             config: any(named: 'config'),
             notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
+            probeUrl: any(named: 'probeUrl'),
           ),
         ).captured.single,
         VpnEngine.xray,
@@ -405,6 +476,7 @@ void main() {
             config: any(named: 'config'),
             notification: any(named: 'notification'),
             balancerStrategy: any(named: 'balancerStrategy'),
+            probeUrl: any(named: 'probeUrl'),
           ),
         ).captured.single,
         VpnEngine.mihomo,
@@ -833,6 +905,7 @@ void main() {
                   splitTunnelingType: any(named: 'splitTunnelingType'),
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
+                  probeUrl: any(named: 'probeUrl'),
                 ),
               ).captured
               : verify(
@@ -842,6 +915,7 @@ void main() {
                   notification: any(named: 'notification'),
                   balancerStrategy: any(named: 'balancerStrategy'),
                   fingerprint: captureAny(named: 'fingerprint'),
+                  probeUrl: any(named: 'probeUrl'),
                 ),
               ).captured;
       return captured.single as String?;
@@ -909,6 +983,7 @@ void main() {
               splitTunnelingType: any(named: 'splitTunnelingType'),
               splitTunnelingApps: any(named: 'splitTunnelingApps'),
               geoAssetsDir: any(named: 'geoAssetsDir'),
+              probeUrl: any(named: 'probeUrl'),
             ),
           ).captured.single
           as String?;
@@ -974,6 +1049,7 @@ void main() {
         splitTunnelingType: any(named: 'splitTunnelingType'),
         splitTunnelingApps: any(named: 'splitTunnelingApps'),
         geoAssetsDir: any(named: 'geoAssetsDir'),
+        probeUrl: any(named: 'probeUrl'),
       ),
     ).thenAnswer((_) async {});
 
@@ -1024,6 +1100,7 @@ void main() {
             splitTunnelingType: captureAny(named: 'splitTunnelingType'),
             splitTunnelingApps: captureAny(named: 'splitTunnelingApps'),
             geoAssetsDir: captureAny(named: 'geoAssetsDir'),
+            probeUrl: any(named: 'probeUrl'),
           ),
         ).captured;
 
@@ -1072,6 +1149,7 @@ void main() {
             splitTunnelingType: captureAny(named: 'splitTunnelingType'),
             splitTunnelingApps: captureAny(named: 'splitTunnelingApps'),
             geoAssetsDir: any(named: 'geoAssetsDir'),
+            probeUrl: any(named: 'probeUrl'),
           ),
         ).captured;
 
@@ -1135,6 +1213,7 @@ void main() {
             splitTunnelingType: any(named: 'splitTunnelingType'),
             splitTunnelingApps: any(named: 'splitTunnelingApps'),
             geoAssetsDir: any(named: 'geoAssetsDir'),
+            probeUrl: any(named: 'probeUrl'),
           ),
         );
       },
@@ -1201,6 +1280,7 @@ void main() {
           splitTunnelingType: any(named: 'splitTunnelingType'),
           splitTunnelingApps: any(named: 'splitTunnelingApps'),
           geoAssetsDir: any(named: 'geoAssetsDir'),
+          probeUrl: any(named: 'probeUrl'),
         ),
       ).thenAnswer((_) async {});
       await _Build(const {VpnEngine.mihomo}, core: core).connect(
@@ -1226,6 +1306,7 @@ void main() {
                   splitTunnelingType: any(named: 'splitTunnelingType'),
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
+                  probeUrl: any(named: 'probeUrl'),
                 ),
               ).captured.single
               as VpnRouting;
@@ -1377,6 +1458,7 @@ void main() {
         splitTunnelingType: any(named: 'splitTunnelingType'),
         splitTunnelingApps: any(named: 'splitTunnelingApps'),
         geoAssetsDir: any(named: 'geoAssetsDir'),
+        probeUrl: any(named: 'probeUrl'),
       ),
     );
 
@@ -1397,6 +1479,7 @@ void main() {
                   splitTunnelingType: any(named: 'splitTunnelingType'),
                   splitTunnelingApps: any(named: 'splitTunnelingApps'),
                   geoAssetsDir: any(named: 'geoAssetsDir'),
+                  probeUrl: any(named: 'probeUrl'),
                 ),
               ).captured.single
               as VpnRouting;

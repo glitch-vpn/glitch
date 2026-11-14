@@ -18,6 +18,10 @@ const defaultCheckAddresses = [
   'https://api6.ipify.org',
 ];
 
+/// The address the core's liveness probe, a balancer's health check and every
+/// ping request through a server while the user has set none of their own.
+String get defaultProbeAddress => defaultCheckAddresses.first;
+
 /// Each address is a request through every server of the provider under test.
 const maxCheckAddresses = 10;
 
@@ -52,6 +56,14 @@ List<String> decodeCheckAddresses(String? stored) {
     return defaultCheckAddresses;
   }
   return defaultCheckAddresses;
+}
+
+/// The address as stored. Null, a blank one and one that no longer validates
+/// are the default, which is null here.
+String? decodeProbeAddress(String? stored) {
+  final address = stored?.trim();
+  if (address == null || !isValidCheckAddress(address)) return null;
+  return address;
 }
 
 /// Trims each address and keeps its first occurrence only.

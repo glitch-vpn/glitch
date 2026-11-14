@@ -61,6 +61,31 @@ void main() {
     });
   });
 
+  group('the stored probe address', () {
+    test('is named once, as the first default', () {
+      expect(defaultProbeAddress, defaultCheckAddresses.first);
+    });
+
+    test('null, blank and one that no longer validates read as none', () {
+      for (final stored in const [
+        null,
+        '',
+        '  ',
+        'not a url',
+        'http://10.0.0.1/',
+      ]) {
+        expect(decodeProbeAddress(stored), isNull);
+      }
+    });
+
+    test('a valid one is kept trimmed', () {
+      expect(
+        decodeProbeAddress(' https://a.example.com/204 '),
+        'https://a.example.com/204',
+      );
+    });
+  });
+
   group('the stored list', () {
     test('null reads as the defaults', () {
       expect(decodeCheckAddresses(null), defaultCheckAddresses);
