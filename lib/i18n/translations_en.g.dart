@@ -855,7 +855,7 @@ class Translations$settings$en {
 	late final Translations$settings$disableIpv6$en disableIpv6 = Translations$settings$disableIpv6$en.internal(_root);
 	late final Translations$settings$disableUdp$en disableUdp = Translations$settings$disableUdp$en.internal(_root);
 	late final Translations$settings$tlsFingerprint$en tlsFingerprint = Translations$settings$tlsFingerprint$en.internal(_root);
-	late final Translations$settings$checkAddress$en checkAddress = Translations$settings$checkAddress$en.internal(_root);
+	late final Translations$settings$pingAddress$en pingAddress = Translations$settings$pingAddress$en.internal(_root);
 
 	/// en: 'Not available yet'
 	String get comingSoon => 'Not available yet';
@@ -1808,19 +1808,25 @@ class Translations$settings$tlsFingerprint$en {
 	String get fromServer => 'From the server';
 }
 
-// Path: settings.checkAddress
-class Translations$settings$checkAddress$en {
-	Translations$settings$checkAddress$en.internal(this._root);
+// Path: settings.pingAddress
+class Translations$settings$pingAddress$en {
+	Translations$settings$pingAddress$en.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// en: 'Check address'
-	String get title => 'Check address';
+	/// en: 'Ping address'
+	String get title => 'Ping address';
 
-	/// en: 'Used by pings and health checks'
-	String get description => 'Used by pings and health checks';
+	/// en: 'Also used to check the connection'
+	String get description => 'Also used to check the connection';
+
+	/// en: 'Default'
+	String get kDefault => 'Default';
+
+	/// en: 'Custom'
+	String get custom => 'Custom';
 }
 
 // Path: settings.tab
@@ -3354,8 +3360,10 @@ extension on Translations {
 			'settings.tlsFingerprint.title' => 'TLS fingerprint',
 			'settings.tlsFingerprint.description' => 'Overrides the server fingerprint',
 			'settings.tlsFingerprint.fromServer' => 'From the server',
-			'settings.checkAddress.title' => 'Check address',
-			'settings.checkAddress.description' => 'Used by pings and health checks',
+			'settings.pingAddress.title' => 'Ping address',
+			'settings.pingAddress.description' => 'Also used to check the connection',
+			'settings.pingAddress.kDefault' => 'Default',
+			'settings.pingAddress.custom' => 'Custom',
 			'settings.comingSoon' => 'Not available yet',
 			'settings.tab.general' => 'General',
 			'settings.tab.connection' => 'Connection',
@@ -3437,10 +3445,10 @@ extension on Translations {
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',
 			'accessibility.copy' => 'Copy',
-			'accessibility.share' => 'Share',
-			'accessibility.showAddress' => 'Show address',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.share' => 'Share',
+			'accessibility.showAddress' => 'Show address',
 			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
 			'accessibility.removeServer' => 'Remove server',

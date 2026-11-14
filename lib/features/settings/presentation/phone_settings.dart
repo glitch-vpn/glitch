@@ -288,7 +288,7 @@ class _Home extends ConsumerWidget {
                     ),
                     GlitchSettingsRow(
                       icon: icons.measurePing,
-                      label: labels.checkAddress.title,
+                      label: labels.pingAddress.title,
                       child: CheckAddressField(
                         stored: preferences.probeAddress,
                       ),

@@ -607,9 +607,11 @@
       "description": "Sunucunun parmak izini değiştirir",
       "fromServer": "Sunucudan"
     },
-    "checkAddress": {
-      "title": "Kontrol adresi",
-      "description": "Ping ve sağlık kontrollerinde kullanılır"
+    "pingAddress": {
+      "title": "Ping adresi",
+      "description": "Bağlantıyı kontrol etmek için de kullanılır",
+      "default": "Varsayılan",
+      "custom": "Özel"
     },
     "comingSoon": "Henüz kullanılamıyor",
     "tab": {

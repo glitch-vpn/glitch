@@ -613,9 +613,11 @@
       "description": "Ersetzt den Fingerabdruck des Servers",
       "fromServer": "Vom Server"
     },
-    "checkAddress": {
-      "title": "Prüfadresse",
-      "description": "Für Pings und Verfügbarkeitsprüfungen"
+    "pingAddress": {
+      "title": "Ping-Adresse",
+      "description": "Auch für die Verbindungsprüfung",
+      "default": "Standard",
+      "custom": "Benutzerdefiniert"
     },
     "comingSoon": "Noch nicht verfügbar",
     "tab": {

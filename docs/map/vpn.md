@@ -207,10 +207,10 @@ always reach the engine*).
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
 
-### The core's probes go to the user's check address
+### The core's probes go to the user's ping address
 
 The core's liveness probe through the tunnel, a balancer's health check (xray's observatory, mihomo's
-`url-test` group) and every ping (`measurePings`) request one address: the user's «Check address»
+`url-test` group) and every ping (`measurePings`) request one address: the user's «Ping address»
 (`AppPreferences.probeAddress`, Settings › Connection, Advanced), by default Google's
 `https://www.google.com/generate_204`, the first of the diagnostics' check addresses
 (`defaultProbeAddress`). `VpnService.connect` passes `probeUrl` on every connect, so the core's own

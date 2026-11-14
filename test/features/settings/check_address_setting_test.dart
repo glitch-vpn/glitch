@@ -56,7 +56,7 @@ void main() {
       await pumpFrames(tester);
     } else if (advanced) {
       await tester.ensureVisible(
-        find.text(_labels.settings.checkAddress.title),
+        find.text(_labels.settings.pingAddress.title),
       );
       await pumpFrames(tester);
     }
@@ -81,10 +81,10 @@ void main() {
       ) async {
         await pumpSettings(tester, shell);
 
-        expect(find.text(_labels.settings.checkAddress.title), findsOneWidget);
+        expect(find.text(_labels.settings.pingAddress.title), findsOneWidget);
         expect(find.text(defaultProbeAddress), findsOneWidget);
         expect(
-          find.text(_labels.settings.checkAddress.description),
+          find.text(_labels.settings.pingAddress.description),
           findsOneWidget,
         );
         expect(dismiss(), findsNothing);
@@ -131,7 +131,7 @@ void main() {
 
         expect(find.text(_labels.url.schemeUnsupported), findsOneWidget);
         expect(
-          find.text(_labels.settings.checkAddress.description),
+          find.text(_labels.settings.pingAddress.description),
           findsNothing,
         );
         expect(await stored(), isNull);
@@ -162,6 +162,6 @@ void main() {
   testWidgets('the simple desktop draws no row', (tester) async {
     await pumpSettings(tester, ShellMode.desktopSimple, advanced: false);
 
-    expect(find.text(_labels.settings.checkAddress.title), findsNothing);
+    expect(find.text(_labels.settings.pingAddress.title), findsNothing);
   });
 }

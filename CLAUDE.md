@@ -86,7 +86,7 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
   dependency that adds one does not go in, and every new dependency's licence is checked first: a
   GPL-incompatible one is refused. The only traffic the app starts on its own: the subscription
   addresses the user gave, the core's probes (liveness, a balancer's health check, ping) to the user's
-  check address, by default Google's generate_204, the routing profile at an address a subscription
+  ping address, by default Google's generate_204, the routing profile at an address a subscription
   named in its own answer (`autorouting`, held to that subscription's transport), geo databases from
   addresses the user can change or an enabled provider's routing profile named (held to the same
   origin rules as `autorouting`), and, inside the tunnel while connected, one echo per session naming

@@ -85,7 +85,7 @@ class _CheckAddressFieldState extends ConsumerState<CheckAddressField> {
             message:
                 _invalid
                     ? labels.url.schemeUnsupported
-                    : labels.settings.checkAddress.description,
+                    : labels.settings.pingAddress.description,
             onChanged: (_) {
               if (_invalid) setState(() => _invalid = false);
             },

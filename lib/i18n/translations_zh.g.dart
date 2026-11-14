@@ -501,7 +501,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$zh disableIpv6 = _Translations$settings$disableIpv6$zh._(_root);
 	@override late final _Translations$settings$disableUdp$zh disableUdp = _Translations$settings$disableUdp$zh._(_root);
 	@override late final _Translations$settings$tlsFingerprint$zh tlsFingerprint = _Translations$settings$tlsFingerprint$zh._(_root);
-	@override late final _Translations$settings$checkAddress$zh checkAddress = _Translations$settings$checkAddress$zh._(_root);
+	@override late final _Translations$settings$pingAddress$zh pingAddress = _Translations$settings$pingAddress$zh._(_root);
 	@override String get comingSoon => '尚不可用';
 	@override late final _Translations$settings$tab$zh tab = _Translations$settings$tab$zh._(_root);
 	@override String get aboutSection => '关于';
@@ -1086,15 +1086,17 @@ class _Translations$settings$tlsFingerprint$zh extends Translations$settings$tls
 	@override String get fromServer => '来自服务器';
 }
 
-// Path: settings.checkAddress
-class _Translations$settings$checkAddress$zh extends Translations$settings$checkAddress$en {
-	_Translations$settings$checkAddress$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+// Path: settings.pingAddress
+class _Translations$settings$pingAddress$zh extends Translations$settings$pingAddress$en {
+	_Translations$settings$pingAddress$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '检测地址';
-	@override String get description => '用于 ping 和健康检查';
+	@override String get title => 'Ping 地址';
+	@override String get description => '同时用于检测连接';
+	@override String get kDefault => '默认';
+	@override String get custom => '自定义';
 }
 
 // Path: settings.tab
@@ -2195,8 +2197,10 @@ extension on TranslationsZh {
 			'settings.tlsFingerprint.title' => 'TLS 指纹',
 			'settings.tlsFingerprint.description' => '替换服务器的指纹',
 			'settings.tlsFingerprint.fromServer' => '来自服务器',
-			'settings.checkAddress.title' => '检测地址',
-			'settings.checkAddress.description' => '用于 ping 和健康检查',
+			'settings.pingAddress.title' => 'Ping 地址',
+			'settings.pingAddress.description' => '同时用于检测连接',
+			'settings.pingAddress.kDefault' => '默认',
+			'settings.pingAddress.custom' => '自定义',
 			'settings.comingSoon' => '尚不可用',
 			'settings.tab.general' => '常规',
 			'settings.tab.connection' => '连接',
@@ -2278,10 +2282,10 @@ extension on TranslationsZh {
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',
 			'accessibility.copy' => '复制',
-			'accessibility.share' => '分享',
-			'accessibility.showAddress' => '显示地址',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.share' => '分享',
+			'accessibility.showAddress' => '显示地址',
 			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
 			'accessibility.removeServer' => '移除服务器',

@@ -264,7 +264,7 @@ class _ConnectionTab extends StatelessWidget {
           control: TlsFingerprintSelect(preferences: preferences),
         ),
         SettingsFieldRow(
-          label: labels.checkAddress.title,
+          label: labels.pingAddress.title,
           child: CheckAddressField(stored: preferences.probeAddress),
         ),
         DesktopDescribedRow(

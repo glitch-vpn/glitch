@@ -613,9 +613,11 @@
       "description": "Sustituye la huella del servidor",
       "fromServer": "Del servidor"
     },
-    "checkAddress": {
-      "title": "Dirección de prueba",
-      "description": "Se usa en pings y comprobaciones de estado"
+    "pingAddress": {
+      "title": "Dirección de ping",
+      "description": "También comprueba la conexión",
+      "default": "Predeterminada",
+      "custom": "Personalizada"
     },
     "comingSoon": "Aún no disponible",
     "tab": {

@@ -613,9 +613,11 @@
       "description": "Overrides the server fingerprint",
       "fromServer": "From the server"
     },
-    "checkAddress": {
-      "title": "Check address",
-      "description": "Used by pings and health checks"
+    "pingAddress": {
+      "title": "Ping address",
+      "description": "Also used to check the connection",
+      "default": "Default",
+      "custom": "Custom"
     },
     "comingSoon": "Not available yet",
     "tab": {

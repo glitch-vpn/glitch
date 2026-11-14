@@ -503,7 +503,7 @@ class _Translations$settings$de extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$de disableIpv6 = _Translations$settings$disableIpv6$de._(_root);
 	@override late final _Translations$settings$disableUdp$de disableUdp = _Translations$settings$disableUdp$de._(_root);
 	@override late final _Translations$settings$tlsFingerprint$de tlsFingerprint = _Translations$settings$tlsFingerprint$de._(_root);
-	@override late final _Translations$settings$checkAddress$de checkAddress = _Translations$settings$checkAddress$de._(_root);
+	@override late final _Translations$settings$pingAddress$de pingAddress = _Translations$settings$pingAddress$de._(_root);
 	@override String get comingSoon => 'Noch nicht verfügbar';
 	@override late final _Translations$settings$tab$de tab = _Translations$settings$tab$de._(_root);
 	@override String get aboutSection => 'Über';
@@ -1095,15 +1095,17 @@ class _Translations$settings$tlsFingerprint$de extends Translations$settings$tls
 	@override String get fromServer => 'Vom Server';
 }
 
-// Path: settings.checkAddress
-class _Translations$settings$checkAddress$de extends Translations$settings$checkAddress$en {
-	_Translations$settings$checkAddress$de._(TranslationsDe root) : this._root = root, super.internal(root);
+// Path: settings.pingAddress
+class _Translations$settings$pingAddress$de extends Translations$settings$pingAddress$en {
+	_Translations$settings$pingAddress$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Prüfadresse';
-	@override String get description => 'Für Pings und Verfügbarkeitsprüfungen';
+	@override String get title => 'Ping-Adresse';
+	@override String get description => 'Auch für die Verbindungsprüfung';
+	@override String get kDefault => 'Standard';
+	@override String get custom => 'Benutzerdefiniert';
 }
 
 // Path: settings.tab
@@ -2206,8 +2208,10 @@ extension on TranslationsDe {
 			'settings.tlsFingerprint.title' => 'TLS-Fingerabdruck',
 			'settings.tlsFingerprint.description' => 'Ersetzt den Fingerabdruck des Servers',
 			'settings.tlsFingerprint.fromServer' => 'Vom Server',
-			'settings.checkAddress.title' => 'Prüfadresse',
-			'settings.checkAddress.description' => 'Für Pings und Verfügbarkeitsprüfungen',
+			'settings.pingAddress.title' => 'Ping-Adresse',
+			'settings.pingAddress.description' => 'Auch für die Verbindungsprüfung',
+			'settings.pingAddress.kDefault' => 'Standard',
+			'settings.pingAddress.custom' => 'Benutzerdefiniert',
 			'settings.comingSoon' => 'Noch nicht verfügbar',
 			'settings.tab.general' => 'Allgemein',
 			'settings.tab.connection' => 'Verbindung',
@@ -2289,10 +2293,10 @@ extension on TranslationsDe {
 			'accessibility.paste' => 'Einfügen',
 			'accessibility.update' => 'Aktualisieren',
 			'accessibility.copy' => 'Kopieren',
-			'accessibility.share' => 'Teilen',
-			'accessibility.showAddress' => 'Adresse anzeigen',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.share' => 'Teilen',
+			'accessibility.showAddress' => 'Adresse anzeigen',
 			'accessibility.hideAddress' => 'Adresse ausblenden',
 			'accessibility.moreOptions' => 'Weitere Optionen',
 			'accessibility.removeServer' => 'Server entfernen',

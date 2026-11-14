@@ -509,7 +509,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$ru disableIpv6 = _Translations$settings$disableIpv6$ru._(_root);
 	@override late final _Translations$settings$disableUdp$ru disableUdp = _Translations$settings$disableUdp$ru._(_root);
 	@override late final _Translations$settings$tlsFingerprint$ru tlsFingerprint = _Translations$settings$tlsFingerprint$ru._(_root);
-	@override late final _Translations$settings$checkAddress$ru checkAddress = _Translations$settings$checkAddress$ru._(_root);
+	@override late final _Translations$settings$pingAddress$ru pingAddress = _Translations$settings$pingAddress$ru._(_root);
 	@override String get comingSoon => 'Пока недоступно';
 	@override late final _Translations$settings$tab$ru tab = _Translations$settings$tab$ru._(_root);
 	@override String get aboutSection => 'О приложении';
@@ -1122,15 +1122,17 @@ class _Translations$settings$tlsFingerprint$ru extends Translations$settings$tls
 	@override String get fromServer => 'От сервера';
 }
 
-// Path: settings.checkAddress
-class _Translations$settings$checkAddress$ru extends Translations$settings$checkAddress$en {
-	_Translations$settings$checkAddress$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+// Path: settings.pingAddress
+class _Translations$settings$pingAddress$ru extends Translations$settings$pingAddress$en {
+	_Translations$settings$pingAddress$ru._(TranslationsRu root) : this._root = root, super.internal(root);
 
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Адрес проверки';
-	@override String get description => 'Для пингов и проверки работоспособности';
+	@override String get title => 'Адрес для пинга';
+	@override String get description => 'Также проверяет соединение';
+	@override String get kDefault => 'По умолчанию';
+	@override String get custom => 'Свой';
 }
 
 // Path: settings.tab
@@ -2239,8 +2241,10 @@ extension on TranslationsRu {
 			'settings.tlsFingerprint.title' => 'TLS-отпечаток',
 			'settings.tlsFingerprint.description' => 'Заменяет отпечаток сервера',
 			'settings.tlsFingerprint.fromServer' => 'От сервера',
-			'settings.checkAddress.title' => 'Адрес проверки',
-			'settings.checkAddress.description' => 'Для пингов и проверки работоспособности',
+			'settings.pingAddress.title' => 'Адрес для пинга',
+			'settings.pingAddress.description' => 'Также проверяет соединение',
+			'settings.pingAddress.kDefault' => 'По умолчанию',
+			'settings.pingAddress.custom' => 'Свой',
 			'settings.comingSoon' => 'Пока недоступно',
 			'settings.tab.general' => 'Общие',
 			'settings.tab.connection' => 'Подключение',
@@ -2322,10 +2326,10 @@ extension on TranslationsRu {
 			'accessibility.paste' => 'Вставить',
 			'accessibility.update' => 'Обновить',
 			'accessibility.copy' => 'Копировать',
-			'accessibility.share' => 'Поделиться',
-			'accessibility.showAddress' => 'Показать адрес',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.share' => 'Поделиться',
+			'accessibility.showAddress' => 'Показать адрес',
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
 			'accessibility.removeServer' => 'Удалить сервер',

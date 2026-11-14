@@ -501,7 +501,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override late final _Translations$settings$disableIpv6$tr disableIpv6 = _Translations$settings$disableIpv6$tr._(_root);
 	@override late final _Translations$settings$disableUdp$tr disableUdp = _Translations$settings$disableUdp$tr._(_root);
 	@override late final _Translations$settings$tlsFingerprint$tr tlsFingerprint = _Translations$settings$tlsFingerprint$tr._(_root);
-	@override late final _Translations$settings$checkAddress$tr checkAddress = _Translations$settings$checkAddress$tr._(_root);
+	@override late final _Translations$settings$pingAddress$tr pingAddress = _Translations$settings$pingAddress$tr._(_root);
 	@override String get comingSoon => 'Henüz kullanılamıyor';
 	@override late final _Translations$settings$tab$tr tab = _Translations$settings$tab$tr._(_root);
 	@override String get aboutSection => 'Hakkında';
@@ -1086,15 +1086,17 @@ class _Translations$settings$tlsFingerprint$tr extends Translations$settings$tls
 	@override String get fromServer => 'Sunucudan';
 }
 
-// Path: settings.checkAddress
-class _Translations$settings$checkAddress$tr extends Translations$settings$checkAddress$en {
-	_Translations$settings$checkAddress$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+// Path: settings.pingAddress
+class _Translations$settings$pingAddress$tr extends Translations$settings$pingAddress$en {
+	_Translations$settings$pingAddress$tr._(TranslationsTr root) : this._root = root, super.internal(root);
 
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Kontrol adresi';
-	@override String get description => 'Ping ve sağlık kontrollerinde kullanılır';
+	@override String get title => 'Ping adresi';
+	@override String get description => 'Bağlantıyı kontrol etmek için de kullanılır';
+	@override String get kDefault => 'Varsayılan';
+	@override String get custom => 'Özel';
 }
 
 // Path: settings.tab
@@ -2195,8 +2197,10 @@ extension on TranslationsTr {
 			'settings.tlsFingerprint.title' => 'TLS parmak izi',
 			'settings.tlsFingerprint.description' => 'Sunucunun parmak izini değiştirir',
 			'settings.tlsFingerprint.fromServer' => 'Sunucudan',
-			'settings.checkAddress.title' => 'Kontrol adresi',
-			'settings.checkAddress.description' => 'Ping ve sağlık kontrollerinde kullanılır',
+			'settings.pingAddress.title' => 'Ping adresi',
+			'settings.pingAddress.description' => 'Bağlantıyı kontrol etmek için de kullanılır',
+			'settings.pingAddress.kDefault' => 'Varsayılan',
+			'settings.pingAddress.custom' => 'Özel',
 			'settings.comingSoon' => 'Henüz kullanılamıyor',
 			'settings.tab.general' => 'Genel',
 			'settings.tab.connection' => 'Bağlantı',
@@ -2278,10 +2282,10 @@ extension on TranslationsTr {
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',
 			'accessibility.copy' => 'Kopyala',
-			'accessibility.share' => 'Paylaş',
-			'accessibility.showAddress' => 'Adresi göster',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.share' => 'Paylaş',
+			'accessibility.showAddress' => 'Adresi göster',
 			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
 			'accessibility.removeServer' => 'Sunucuyu kaldır',
