@@ -22,6 +22,7 @@ final _labels = AppLocale.en.buildSync();
 // alpha build's for Mihomo.
 const _xrayVersion = 'v1.260327.1-0.20261021115930-1b1647cd9ddf';
 const _mihomoVersion = 'v1.19.34-0.20261105120044-7e1c4f9a2b3d';
+const _coreVersion = 'v0.2.18';
 
 List<Override> _overrides(
   ThemeVariant variant,
@@ -93,7 +94,11 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
+          const CoreVersions(
+            core: _coreVersion,
+            xrayCore: _xrayVersion,
+            mihomo: _mihomoVersion,
+          ),
         );
 
         await expectLater(
@@ -108,7 +113,7 @@ void main() {
           tester,
           shell.value,
           variant.value,
-          const CoreVersions(xrayCore: _xrayVersion),
+          const CoreVersions(core: _coreVersion, xrayCore: _xrayVersion),
         );
 
         await expectLater(

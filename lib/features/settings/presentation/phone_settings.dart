@@ -307,14 +307,11 @@ class _Home extends ConsumerWidget {
             title: labels.aboutSection,
             children: [
               AboutVersions(
-                versions: [
-                  (
-                    name: AboutTab.appName,
-                    version: ref.watch(appVersionProvider),
-                  ),
-                  (name: AboutTab.xrayName, version: versions?.xrayCore),
-                  (name: AboutTab.mihomoName, version: versions?.mihomo),
-                ],
+                versions: aboutVersionEntries(
+                  appVersion: ref.watch(appVersionProvider),
+                  coreName: labels.about.core,
+                  versions: versions,
+                ),
               ),
             ],
           ),

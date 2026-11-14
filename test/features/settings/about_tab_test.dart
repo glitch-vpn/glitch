@@ -27,6 +27,7 @@ final _labels = AppLocale.en.buildSync();
 // alpha build's for Mihomo.
 const _xrayVersion = 'v1.260327.1-0.20261021115930-1b1647cd9ddf';
 const _mihomoVersion = 'v1.19.34-0.20261105120044-7e1c4f9a2b3d';
+const _coreVersion = 'v0.2.18';
 
 List<Override> _overrides(CoreVersions versions) => [
   coreVersionsProvider.overrideWith((ref) async => versions),
@@ -57,6 +58,45 @@ void main() {
     expect(find.text('1.0.1'), findsOneWidget);
     expect(find.text(_xrayVersion), findsOneWidget);
     expect(find.text(_mihomoVersion), findsOneWidget);
+  });
+
+  testWidgets('the core row is first among the engines, after the app', (
+    tester,
+  ) async {
+    await pumpAbout(
+      tester,
+      const CoreVersions(
+        core: _coreVersion,
+        xrayCore: _xrayVersion,
+        mihomo: _mihomoVersion,
+      ),
+    );
+
+    final order =
+        [
+          '1.0.1',
+          _coreVersion,
+          _xrayVersion,
+          _mihomoVersion,
+        ].map((shown) => tester.getTopLeft(find.text(shown)).dy).toList();
+    expect(order, orderedEquals([...order]..sort()));
+    expect(find.text(_labels.settings.about.core), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(_labels.settings.about.core)).dy,
+      lessThan(tester.getTopLeft(find.text(AboutTab.xrayName)).dy),
+    );
+  });
+
+  testWidgets('an older core reports no tag: no Core row, no dash', (
+    tester,
+  ) async {
+    await pumpAbout(
+      tester,
+      const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
+    );
+
+    expect(find.text(_labels.settings.about.core), findsNothing);
+    expect(find.text('—'), findsNothing);
   });
 
   testWidgets('a missing version reads as a dash and offers no copy', (
@@ -111,6 +151,37 @@ void main() {
     await pumpFrames(tester);
 
     expect(copied, _mihomoVersion);
+  });
+
+  testWidgets('copy on the Core row puts its tag on the clipboard', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpAbout(
+      tester,
+      const CoreVersions(core: _coreVersion, xrayCore: _xrayVersion),
+    );
+
+    // The app's row copies first, the core's second.
+    await tester.tap(find.bySemanticsLabel(_labels.accessibility.copy).at(1));
+    await pumpFrames(tester);
+
+    expect(copied, _coreVersion);
   });
 
   testWidgets('Support is not drawn until diagnostics can open', (
@@ -170,7 +241,11 @@ void main() {
       const SettingsScreen(),
       overrides: [
         ..._overrides(
-          const CoreVersions(xrayCore: _xrayVersion, mihomo: _mihomoVersion),
+          const CoreVersions(
+            core: _coreVersion,
+            xrayCore: _xrayVersion,
+            mihomo: _mihomoVersion,
+          ),
         ),
         // A drift stream outlives the tree; the section it feeds is not under
         // test.
@@ -195,6 +270,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('1.0.1'), findsOneWidget);
+    expect(find.text(_coreVersion), findsOneWidget);
     expect(find.text(_xrayVersion), findsOneWidget);
     expect(find.text(_mihomoVersion), findsOneWidget);
     expect(find.text(_labels.settings.about.support), findsNothing);

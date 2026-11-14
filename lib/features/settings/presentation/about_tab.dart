@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -42,11 +43,11 @@ class AboutTab extends ConsumerWidget {
           spacing: metrics.spacingLg,
           children: [
             AboutVersions(
-              versions: [
-                (name: appName, version: ref.watch(appVersionProvider)),
-                (name: xrayName, version: versions?.xrayCore),
-                (name: mihomoName, version: versions?.mihomo),
-              ],
+              versions: aboutVersionEntries(
+                appVersion: ref.watch(appVersionProvider),
+                coreName: context.t.settings.about.core,
+                versions: versions,
+              ),
             ),
             if (onCollectDiagnostics case final collect?)
               SupportRow(
@@ -58,6 +59,20 @@ class AboutTab extends ConsumerWidget {
     );
   }
 }
+
+/// The rows of the versions' list: the app, then the core's own release tag,
+/// then each engine. An older core reports no tag of its own, and its row is
+/// left out rather than drawn with a dash.
+List<({String name, String? version})> aboutVersionEntries({
+  required String? appVersion,
+  required String coreName,
+  required CoreVersions? versions,
+}) => [
+  (name: AboutTab.appName, version: appVersion),
+  if (versions?.core case final core?) (name: coreName, version: core),
+  (name: AboutTab.xrayName, version: versions?.xrayCore),
+  (name: AboutTab.mihomoName, version: versions?.mihomo),
+];
 
 /// The versions as one F19 block of value rows. A version that is null reads
 /// «—» and has nothing to copy.
