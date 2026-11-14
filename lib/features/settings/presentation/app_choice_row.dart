@@ -16,7 +16,8 @@ import '../../../i18n/translations.g.dart';
 
 /// K18's app row: a list row (56 on the phone, 48 on the desktop) with a 32
 /// disc for the app's icon, the name over its package or executable, and the
-/// checkbox in a 32 slot. [movesFrom] names the opposite list that already
+/// checkbox in a 32 slot, left out when [checked] is null (a picker that takes
+/// one app on a tap). [movesFrom] names the opposite list that already
 /// holds the app: the row grows by one line saying ticking it moves it.
 class AppChoiceRow extends StatelessWidget {
   const AppChoiceRow({
@@ -29,7 +30,7 @@ class AppChoiceRow extends StatelessWidget {
   });
 
   final PickableApp app;
-  final bool checked;
+  final bool? checked;
   final RuleOutcome? movesFrom;
 
   /// The app's artwork once it has arrived; the disc stays plain until then.
@@ -106,10 +107,11 @@ class AppChoiceRow extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox.square(
-                        dimension: 32 * metrics.scale,
-                        child: Center(child: GlitchCheckbox(value: checked)),
-                      ),
+                      if (checked case final checked?)
+                        SizedBox.square(
+                          dimension: 32 * metrics.scale,
+                          child: Center(child: GlitchCheckbox(value: checked)),
+                        ),
                     ],
                   ),
                 ),

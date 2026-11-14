@@ -12,12 +12,12 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/vpn/installed_apps_source.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
+import 'app_choice_row.dart';
 
 /// Opens the routing app/process picker and calls [onSelected] with the chosen
 /// entry: a sheet on the phone, a drawer on the desktop. Single-select: a tap
@@ -51,25 +51,14 @@ Future<void> showAppPickerBody(
 class AppPickerBody extends ConsumerWidget {
   const AppPickerBody({required this.onSelected, super.key});
 
-  /// The height a picker row lays out to: `spacing-xs` of padding above and
-  /// below a `label` line of 20, `spacing-2xs`, a `bodyS` line of 16, and the
-  /// 1 bottom divider. The list area is pinned to [visibleRows] of these so a
-  /// search that narrows the results never resizes the container.
-  static const rowHeight = 57.0;
   static const visibleRows = 5.5;
-
-  static const rowIconSize = 24.0;
-
-  /// The design sets 10 between a row's icon and its text, between `spacing-xs`
-  /// and `spacing-sm`, with no token.
-  static const rowGap = 10.0;
 
   final ValueChanged<PickableApp> onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
+    final metrics = tokens.metrics;
     final labels = context.t.settings.routing;
     final state = ref.watch(appPickerControllerProvider);
 
@@ -83,11 +72,11 @@ class AppPickerBody extends ConsumerWidget {
               (query) =>
                   ref.read(appPickerControllerProvider.notifier).search(query),
         ),
-        SizedBox(height: tokens.metrics.spacingSm),
+        SizedBox(height: metrics.spacingSm),
         // A fixed list area — not one that grows with the result count — so
         // narrowing the search does not resize the container.
         SizedBox(
-          height: rowHeight * visibleRows * scale,
+          height: metrics.listRowTall * visibleRows,
           child: _Body(state: state, onSelected: onSelected),
         ),
       ],
@@ -175,134 +164,22 @@ class _AppList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
+    final metrics = context.tokens.metrics;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: colors.border, width: scale)),
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Flush rows: the design puts no gap between apps, only each row's
-            // bottom divider against the container's left rail.
-            for (final app in apps)
-              _AppRow(
-                app: app,
-                icon: icons[app.iconKey],
-                onTap: () => onSelected(app),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AppRow extends StatelessWidget {
-  const _AppRow({required this.app, required this.icon, required this.onTap});
-
-  final PickableApp app;
-  final Uint8List? icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final scale = tokens.metrics.scale;
-
-    return GlitchSurface(
-      calm: colors.surface,
-      onTap: onTap,
-      decoration:
-          (fill, _) => BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.horizontal(
-              right: Radius.circular(tokens.metrics.roundCard),
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: metrics.listGap,
+        children: [
+          for (final app in apps)
+            AppChoiceRow(
+              app: app,
+              checked: null,
+              icon: icons[app.iconKey],
+              onTap: () => onSelected(app),
             ),
-            border: Border(
-              bottom: BorderSide(color: colors.border, width: scale),
-            ),
-          ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: tokens.metrics.spacingSm,
-          vertical: tokens.metrics.spacingXs,
-        ),
-        child: Row(
-          children: [
-            _AppIcon(bytes: icon),
-            SizedBox(width: AppPickerBody.rowGap * scale),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    app.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.rowTitle.copyWith(
-                      color: colors.fg,
-                    ),
-                  ),
-                  if (app.subtitle case final subtitle?) ...[
-                    SizedBox(height: tokens.metrics.spacing2xs),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: colors.mutedFg,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// The 24 circle before an app's name: its artwork when the icon bytes are in,
-/// a neutral placeholder circle until then. Runtime bytes, not a font glyph, so
-/// it is sized as drawn with no em correction.
-class _AppIcon extends StatelessWidget {
-  const _AppIcon({required this.bytes});
-
-  final Uint8List? bytes;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final size = AppPickerBody.rowIconSize * tokens.metrics.scale;
-
-    if (bytes case final bytes?) {
-      return ClipOval(
-        child: Image.memory(
-          bytes,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-        ),
-      );
-    }
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: tokens.colors.surface3,
-        shape: BoxShape.circle,
+        ],
       ),
     );
   }

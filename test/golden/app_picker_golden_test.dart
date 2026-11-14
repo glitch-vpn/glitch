@@ -92,8 +92,8 @@ void main() {
   }
 
   testWidgets('app picker few mobile dark', (tester) async {
-    // One result: the list area stays its fixed ~5.5-row height with the left
-    // rail spanning it, rather than collapsing to a single row.
+    // One result: the list area keeps its fixed ~5.5-row height rather than
+    // collapsing to a single row.
     await _pump(
       tester,
       state: AppPickerReady(apps: [_apps.first], icons: const {}),
