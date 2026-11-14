@@ -15,3 +15,9 @@ a hovered one, so with the pointer over the table the user cannot tell which ser
 
 Selected and hovered read apart, as K12 draws them (read the frame; if the pages draw them alike, the design
 decides a selected look that survives hover).
+
+## Done
+
+Built as K12 draws it since d0882675: hover `surface`, pressed `surface2`, selected `surface3` unchanged under
+the pointer (a test holds it, 4e69830f). In the dark theme `surface` (#1C1C1C) and `surface3` (#2D2D2D) sit close
+on black — a stronger selected look is the design's decision, asked of the person.

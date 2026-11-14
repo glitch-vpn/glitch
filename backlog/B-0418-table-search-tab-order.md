@@ -15,3 +15,8 @@ after the last row; Shift+Tab from the last row lands on the search field betwee
 ## What should happen
 
 The search field is the table's first stop, before Auto, in both directions.
+
+## Done
+
+The rebased b6f410fa: the table's group was ordered by position, so rows scrolled above the search field sorted
+before it; the search block is now the group's first stop and the body its second.
