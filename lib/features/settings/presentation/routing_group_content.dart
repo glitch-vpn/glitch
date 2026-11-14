@@ -284,6 +284,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
                             ? GlitchRowTrail.expanded
                             : GlitchRowTrail.collapsed,
                     onTap: () => setState(() => _appliesOpen = !_appliesOpen),
+                    childBleeds: true,
                     child: _appliesOpen ? appliesChoice : null,
                   ),
                 GlitchSettingsRow(

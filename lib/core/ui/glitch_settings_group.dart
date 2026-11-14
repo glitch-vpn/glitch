@@ -123,6 +123,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.danger = false,
     this.enabled = true,
     this.child,
+    this.childBleeds = false,
     super.key,
   });
 
@@ -149,6 +150,10 @@ class GlitchSettingsRow extends StatelessWidget {
   final bool danger;
   final bool enabled;
   final Widget? child;
+
+  /// The [child] spans the block's whole width instead of standing inside the
+  /// row's padding, for a child whose own rows carry that padding.
+  final bool childBleeds;
 
   /// Half of what a described row has over its two lines, so the row's own
   /// height is the padding plus the text: 8 on the phone and 4 on the desktop.
@@ -225,19 +230,27 @@ class GlitchSettingsRow extends StatelessWidget {
     final content =
         tall
             ? Padding(
-              padding: EdgeInsets.all(inset),
+              padding: EdgeInsets.symmetric(vertical: inset),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: tallLabelHeight * scale,
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: inset),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: tallLabelHeight * scale,
+                      ),
+                      child: line,
                     ),
-                    child: line,
                   ),
                   SizedBox(height: inset),
-                  child!,
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: childBleeds ? 0 : inset,
+                    ),
+                    child: child!,
+                  ),
                 ],
               ),
             )
