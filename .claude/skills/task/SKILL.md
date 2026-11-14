@@ -158,6 +158,11 @@ names, and only those. Skip `qa` when the agent that built the change walked tho
 the merge fast-forwards to, from a build that held it; say so in the close. Give the person the user
 checklists the card names, as a short list to tick, in their language.
 
+A card whose screens no flow section covers is walked all the same: the brief names its screens and
+their main actions, on the phone and on Windows. Walks are not saved up for a milestone's end: what
+merged since the last walk is walked before the next card is taken, so a defect a merge brought in is
+found while it is still that merge's (the person, 2026-11-14).
+
 ## 10. Design
 
 If the interface moved, it goes back to the design (`docs/map/design.md`). The coordinator does it.
