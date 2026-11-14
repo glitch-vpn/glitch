@@ -24,3 +24,9 @@ the NM frames of the phone's Advanced settings), then the code.
 ## How to see it
 
 Phone, Settings in Advanced mode.
+
+## Done
+
+The Engine row and sheet in the phone's Advanced CONNECTION group, through the desktop's `setEngineMode`;
+the strategy rows follow it; `engineName` is the one source of the engines' names (About's copies removed).
+The phone settings goldens redrawn.
