@@ -11,9 +11,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0418](backlog/B-0418-table-search-tab-order.md) `app-ui` The servers table's search field sits between the groups in the Tab order
   - [B-0419](backlog/B-0419-selected-row-looks-hovered.md) `app-ui` `design` A selected server row looks the same as a hovered one
   - [B-0420](backlog/B-0420-check-address-field-short.md) `app-ui` The empty Check address field ends 8 px short of the controls beside it
-  - [B-0414](backlog/B-0414-inspector-share-numbers-drift.md) `app-ui` The Inspector's share preview numbers drift when an entry wraps
-  - [B-0416](backlog/B-0416-keyboard-covers-rule-text-actions.md) `app-ui` The keyboard covers Cancel and Save under the rules' text editor on the phone
-  - [B-0417](backlog/B-0417-formats-dim-after-unfold.md) `app-ui` «Supported formats» stays dimmed after a fold is opened — not confirmed
 
 ## Next
 
@@ -100,6 +97,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0417](backlog/B-0417-formats-dim-after-unfold.md) `app-ui` «Supported formats» stays dimmed after a fold is opened — not confirmed
+- [B-0416](backlog/B-0416-keyboard-covers-rule-text-actions.md) `app-ui` The keyboard covers Cancel and Save under the rules' text editor on the phone
+- [B-0414](backlog/B-0414-inspector-share-numbers-drift.md) `app-ui` The Inspector's share preview numbers drift when an entry wraps
 - [B-0415](backlog/B-0415-pasted-config-called-a-link.md) `copy` `app-ui` A pasted config that does not parse is called a link
 - [B-0413](backlog/B-0413-engine-kept-in-standard.md) `app-ui` `design` Leaving Advanced resets the engine to Auto
 - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome

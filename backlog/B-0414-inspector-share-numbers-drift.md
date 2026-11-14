@@ -20,3 +20,9 @@ One number per entry, at its first line; a wrapped line gets no number (F2's rul
 ## How to see it
 
 Connect, make traffic, Info → Routing Inspector → Share.
+
+## Done
+
+The rebased 4d3a58a2: the shared gutter measured the text 1 px narrower than the editable lays it out (the
+caret keeps `1 + cursorWidth`), so an entry whose last word just fit wrapped once more in the field than in
+the gutter; the Inspector's long hyphenated hosts hit that edge most.

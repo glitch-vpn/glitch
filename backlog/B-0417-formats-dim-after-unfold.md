@@ -19,3 +19,8 @@ The link's look does not depend on folding.
 ## Notes
 
 Reproduce first; the field's focus change on unfold is the suspect.
+
+## Done
+
+Not reproduced in a widget test (fold and unfold, focused and not: the row's colour and opacity unchanged);
+the test stays as a guard (59da0482). The final phone walk looks again.

@@ -16,3 +16,7 @@ the top edge of Save shows.
 
 The editor's actions stay above the keyboard (the page scrolls them into view, or the editor shrinks), as a field
 and its actions do elsewhere.
+
+## Done
+
+The rebased 13e2257c: while the editor has focus, a keyboard change scrolls Cancel and Save into view.
