@@ -477,6 +477,7 @@ class _ProviderGroupState extends ConsumerState<_ProviderGroup> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StandardRow(
+            endsAtBlockInset: true,
             onTap: () => setState(() => _open = !_open),
             lead: GlyphSlot(
               icon: _open ? tokens.icons.chevronDown : tokens.icons.expand,

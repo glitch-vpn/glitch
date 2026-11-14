@@ -45,6 +45,8 @@ class StandardSection extends StatelessWidget {
 /// taller with a second line, no fill at rest, `surface2` under the pointer and
 /// `surface3` pressed. A 24 lead column, the content, the trailing control.
 /// [grouped] is a row of an F19 block: square, with the block's own padding.
+/// [endsAtBlockInset] gives a rounded row on a surface of its own the end
+/// padding of a grouped one, so its control ends where the column's others do.
 class StandardRow extends StatelessWidget {
   const StandardRow({
     required this.content,
@@ -52,6 +54,7 @@ class StandardRow extends StatelessWidget {
     this.trailing,
     this.tall = false,
     this.grouped = false,
+    this.endsAtBlockInset = false,
     this.onTap,
     super.key,
   });
@@ -61,6 +64,7 @@ class StandardRow extends StatelessWidget {
   final Widget? trailing;
   final bool tall;
   final bool grouped;
+  final bool endsAtBlockInset;
   final VoidCallback? onTap;
 
   @override
@@ -85,7 +89,10 @@ class StandardRow extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.only(
             start: metrics.spacingSm,
-            end: grouped ? metrics.spacingSm : metrics.spacingXs,
+            end:
+                grouped || endsAtBlockInset
+                    ? metrics.spacingSm
+                    : metrics.spacingXs,
           ),
           child: Row(
             spacing: metrics.spacingSm,
