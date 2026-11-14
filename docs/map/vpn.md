@@ -207,6 +207,18 @@ the engine*).
 The engine the user pins is stored without validation: what the binary links is a runtime answer,
 so a choice that is unavailable now is shown as such rather than refused. `auto` is always offered.
 
+### The core's probes go to the user's check address
+
+The core's liveness probe through the tunnel, a balancer's health check (xray's observatory, mihomo's
+`url-test` group) and every ping (`measurePings`) request one address: the user's «Check address»
+(`AppPreferences.probeAddress`, Settings › Connection, Advanced), by default Google's
+`https://www.google.com/generate_204`, the first of the diagnostics' check addresses
+(`defaultProbeAddress`). `VpnService.connect` passes `probeUrl` on every connect, so the core's own
+`gstatic.com` default is never used; every `measurePings` caller passes it too, and the diagnostics run
+keeps measuring through its own list's first address. The core takes it in `internal/core/xray.go`,
+`engine_mihomo.go` (liveness and balancer) and `internal/pinger/pinger.go`; it ignores an address that is
+not http or https, and the app validates with `isValidCheckAddress` first. AmneziaWG has no probe.
+
 ### An echo request inside the tunnel is not answered
 
 An ICMP echo request that enters the tunnel is dropped without a reply, on both engines and both TUN

@@ -547,6 +547,9 @@ refresh added afterwards is not in the tunnel.
   each server (`lib/data/net/check_addresses.dart`). Null is the six defaults and `[]` is no checks. At most 10
   addresses (`maxCheckAddresses`): the eleventh is refused on write. An address that fails `isValidCheckAddress`
   (fetchable, ASCII, public host, no credentials) is refused on write and dropped on read.
+- Schema 33 adds `app_settings.probe_address`, the one address the core's probes and every ping request
+  (`lib/data/net/check_addresses.dart`, `decodeProbeAddress`). Null is `defaultProbeAddress`, the first of the
+  diagnostics' defaults; it shares `isValidCheckAddress` with the list and is kept apart from it.
 - Key material never lands in a plain column: secure storage or an encrypted column.
 - **The database key is a literal in `PRAGMA key`, and that is not a bug to fix.** SQLite binds no
   parameter for a pragma, so the key is inlined — and a `SqliteException` on that statement
