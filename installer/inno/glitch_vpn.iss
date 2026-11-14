@@ -7,6 +7,7 @@
 
 ; --- Preprocessor defines (override via /D on ISCC command line) ------------
 #define MyAppName      "Glitch VPN"
+; MyAppExeName is also in lib/data/vpn/routing_rules_service.dart (ownExecutableNames).
 #define MyAppExeName   "glitch.exe"
 #define MyAppPublisher "Glitch VPN"
 #define MyAppURL       "https://app.glitch.zone"

@@ -16,6 +16,7 @@
       <ComponentRef Id="CoreServiceComponent" />
       <ComponentRef Id="GlitchVpnProtocolHandler" />
     </Feature>
+    <!-- glitch_vpn.exe is also in lib/data/vpn/routing_rules_service.dart (ownExecutableNames). -->
     <Component Id="ApplicationShortcut" Guid="*" Directory="ProgramMenuDir">
       <Shortcut Id="GlitchVpnShortcut" Name="{{PRODUCT_NAME}}" Target="[INSTALLFOLDER]glitch_vpn.exe" WorkingDirectory="INSTALLFOLDER" />
       <RemoveFolder Id="RemoveProgramMenuDir" Directory="ProgramMenuDir" On="uninstall" />

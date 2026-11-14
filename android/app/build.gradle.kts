@@ -33,6 +33,8 @@ android {
 
     defaultConfig {
 
+        // Also in lib/data/vpn/routing_rules_service.dart (`ownPackageIds`), with
+        // the debug build's suffix below.
         applicationId = "app.glitch.vpn"
 
 
