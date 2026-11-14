@@ -79,6 +79,14 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 - A listing is long: filter it (`Select-String 'Type: (Text|Glitch)'`), and do not pipe it into
   `Select-Object -First` unless a non-zero exit code does not matter.
 
+## Overflows
+
+`get-logs` does not carry a `RenderFlex` overflow: only the `flutter run` output does, so a walk that
+hunts one keeps that output in a file and greps it after each step. Flutter prints an error in full only
+for the first of a session and one line («Another exception was thrown») after that, and a Marionette tap
+on a missing element counts as that first error: `hot-reload` resets the count, and the step repeated
+then prints the widget and its constraints.
+
 ## What still needs adb and screenshots
 
 Marionette sees the Flutter view only. The VPN consent dialog, the installer's confirmation, the
