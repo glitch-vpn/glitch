@@ -434,6 +434,9 @@ class Translations$addConfig$en {
 	/// en: 'crypt links are not supported'
 	String get cryptUnsupported => 'crypt links are not supported';
 
+	/// en: 'unsupported format'
+	String get unsupportedFormat => 'unsupported format';
+
 	/// en: '$entry: $reason'
 	String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 
@@ -3026,6 +3029,7 @@ extension on Translations {
 			'addConfig.rejected' => ({required Object count}) => '${count} could not be read',
 			'addConfig.unstored' => ({required Object count}) => '${count} could not be saved',
 			'addConfig.cryptUnsupported' => 'crypt links are not supported',
+			'addConfig.unsupportedFormat' => 'unsupported format',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
@@ -3435,9 +3439,9 @@ extension on Translations {
 			'accessibility.copy' => 'Copy',
 			'accessibility.share' => 'Share',
 			'accessibility.showAddress' => 'Show address',
-			'accessibility.hideAddress' => 'Hide address',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
 			'accessibility.removeServer' => 'Remove server',
 			'notification.title' => 'Glitch VPN',

@@ -140,6 +140,7 @@
     "rejected": "Не удалось разобрать: $count",
     "unstored": "Не удалось сохранить: $count",
     "cryptUnsupported": "crypt-ссылки не поддерживаются",
+    "unsupportedFormat": "формат не поддерживается",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Подписка добавлена",
     "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",

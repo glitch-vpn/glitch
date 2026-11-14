@@ -268,6 +268,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String rejected({required Object count}) => '${count} okunamadı';
 	@override String unstored({required Object count}) => '${count} kaydedilemedi';
 	@override String get cryptUnsupported => 'crypt bağlantıları desteklenmiyor';
+	@override String get unsupportedFormat => 'desteklenmeyen biçim';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abonelik eklendi';
 	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
@@ -1869,6 +1870,7 @@ extension on TranslationsTr {
 			'addConfig.rejected' => ({required Object count}) => '${count} okunamadı',
 			'addConfig.unstored' => ({required Object count}) => '${count} kaydedilemedi',
 			'addConfig.cryptUnsupported' => 'crypt bağlantıları desteklenmiyor',
+			'addConfig.unsupportedFormat' => 'desteklenmeyen biçim',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abonelik eklendi',
 			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
@@ -2278,9 +2280,9 @@ extension on TranslationsTr {
 			'accessibility.copy' => 'Kopyala',
 			'accessibility.share' => 'Paylaş',
 			'accessibility.showAddress' => 'Adresi göster',
-			'accessibility.hideAddress' => 'Adresi gizle',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
 			'accessibility.removeServer' => 'Sunucuyu kaldır',
 			'notification.title' => 'Glitch VPN',

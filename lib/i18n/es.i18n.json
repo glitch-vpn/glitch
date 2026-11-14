@@ -140,6 +140,7 @@
     "rejected": "$count no se pudieron leer",
     "unstored": "$count no se pudieron guardar",
     "cryptUnsupported": "Los enlaces crypt no son compatibles",
+    "unsupportedFormat": "Formato no compatible",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Suscripción añadida",
     "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",

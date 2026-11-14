@@ -303,7 +303,10 @@ void main() {
 
     expect(run.flow.step, AddConfigStep.empty);
     expect(_field(tester).tone, GlitchFieldTone.error);
-    expect(find.text(_translations.configImport.malformedLink), findsOneWidget);
+    expect(
+      find.text(_translations.addConfig.unsupportedFormat),
+      findsOneWidget,
+    );
     expect(_addEnabled(tester), isFalse);
 
     await _enter(tester, '');

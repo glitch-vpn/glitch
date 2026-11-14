@@ -140,6 +140,7 @@
     "rejected": "$count konnten nicht gelesen werden",
     "unstored": "$count konnten nicht gespeichert werden",
     "cryptUnsupported": "crypt-Links werden nicht unterstützt",
+    "unsupportedFormat": "Format wird nicht unterstützt",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abo hinzugefügt",
     "fieldPlaceholder": "Konfiguration oder Abo-Link einfügen",

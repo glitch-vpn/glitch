@@ -268,6 +268,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String rejected({required Object count}) => '${count} 个无法解析';
 	@override String unstored({required Object count}) => '${count} 个无法保存';
 	@override String get cryptUnsupported => '不支持 crypt 链接';
+	@override String get unsupportedFormat => '不支持的格式';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
 	@override String get addedTitle => '订阅已添加';
 	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
@@ -1869,6 +1870,7 @@ extension on TranslationsZh {
 			'addConfig.rejected' => ({required Object count}) => '${count} 个无法解析',
 			'addConfig.unstored' => ({required Object count}) => '${count} 个无法保存',
 			'addConfig.cryptUnsupported' => '不支持 crypt 链接',
+			'addConfig.unsupportedFormat' => '不支持的格式',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
 			'addConfig.addedTitle' => '订阅已添加',
 			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
@@ -2278,9 +2280,9 @@ extension on TranslationsZh {
 			'accessibility.copy' => '复制',
 			'accessibility.share' => '分享',
 			'accessibility.showAddress' => '显示地址',
-			'accessibility.hideAddress' => '隐藏地址',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
 			'accessibility.removeServer' => '移除服务器',
 			'notification.title' => 'Glitch VPN',

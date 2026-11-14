@@ -140,6 +140,7 @@
     "rejected": "$count okunamadı",
     "unstored": "$count kaydedilemedi",
     "cryptUnsupported": "crypt bağlantıları desteklenmiyor",
+    "unsupportedFormat": "desteklenmeyen biçim",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",

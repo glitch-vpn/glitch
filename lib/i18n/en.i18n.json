@@ -140,6 +140,7 @@
     "rejected": "$count could not be read",
     "unstored": "$count could not be saved",
     "cryptUnsupported": "crypt links are not supported",
+    "unsupportedFormat": "unsupported format",
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Subscription added",
     "fieldPlaceholder": "Paste config or subscription link",

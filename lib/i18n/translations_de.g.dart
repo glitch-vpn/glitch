@@ -268,6 +268,7 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String rejected({required Object count}) => '${count} konnten nicht gelesen werden';
 	@override String unstored({required Object count}) => '${count} konnten nicht gespeichert werden';
 	@override String get cryptUnsupported => 'crypt-Links werden nicht unterstützt';
+	@override String get unsupportedFormat => 'Format wird nicht unterstützt';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abo hinzugefügt';
 	@override String get fieldPlaceholder => 'Konfiguration oder Abo-Link einfügen';
@@ -1880,6 +1881,7 @@ extension on TranslationsDe {
 			'addConfig.rejected' => ({required Object count}) => '${count} konnten nicht gelesen werden',
 			'addConfig.unstored' => ({required Object count}) => '${count} konnten nicht gespeichert werden',
 			'addConfig.cryptUnsupported' => 'crypt-Links werden nicht unterstützt',
+			'addConfig.unsupportedFormat' => 'Format wird nicht unterstützt',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abo hinzugefügt',
 			'addConfig.fieldPlaceholder' => 'Konfiguration oder Abo-Link einfügen',
@@ -2289,9 +2291,9 @@ extension on TranslationsDe {
 			'accessibility.copy' => 'Kopieren',
 			'accessibility.share' => 'Teilen',
 			'accessibility.showAddress' => 'Adresse anzeigen',
-			'accessibility.hideAddress' => 'Adresse ausblenden',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.hideAddress' => 'Adresse ausblenden',
 			'accessibility.moreOptions' => 'Weitere Optionen',
 			'accessibility.removeServer' => 'Server entfernen',
 			'notification.title' => 'Glitch VPN',

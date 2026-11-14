@@ -268,6 +268,7 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String rejected({required Object count}) => 'Не удалось разобрать: ${count}';
 	@override String unstored({required Object count}) => 'Не удалось сохранить: ${count}';
 	@override String get cryptUnsupported => 'crypt-ссылки не поддерживаются';
+	@override String get unsupportedFormat => 'формат не поддерживается';
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Подписка добавлена';
 	@override String get fieldPlaceholder => 'Вставьте конфиг или ссылку подписки';
@@ -1913,6 +1914,7 @@ extension on TranslationsRu {
 			'addConfig.rejected' => ({required Object count}) => 'Не удалось разобрать: ${count}',
 			'addConfig.unstored' => ({required Object count}) => 'Не удалось сохранить: ${count}',
 			'addConfig.cryptUnsupported' => 'crypt-ссылки не поддерживаются',
+			'addConfig.unsupportedFormat' => 'формат не поддерживается',
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Подписка добавлена',
 			'addConfig.fieldPlaceholder' => 'Вставьте конфиг или ссылку подписки',
@@ -2322,9 +2324,9 @@ extension on TranslationsRu {
 			'accessibility.copy' => 'Копировать',
 			'accessibility.share' => 'Поделиться',
 			'accessibility.showAddress' => 'Показать адрес',
-			'accessibility.hideAddress' => 'Скрыть адрес',
 			_ => null,
 		} ?? switch (path) {
+			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
 			'accessibility.removeServer' => 'Удалить сервер',
 			'notification.title' => 'Glitch VPN',

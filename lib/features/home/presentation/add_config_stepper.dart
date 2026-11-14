@@ -221,7 +221,7 @@ class _PasteField extends StatelessWidget {
     final (tone, message) = switch ((step, flow.fieldError)) {
       (_, AddConfigFieldError.unreadable) => (
         GlitchFieldTone.error,
-        context.t.configImport.malformedLink,
+        translations.unsupportedFormat,
       ),
       (_, AddConfigFieldError.encrypted) => (
         GlitchFieldTone.error,
