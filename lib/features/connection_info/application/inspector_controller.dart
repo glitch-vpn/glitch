@@ -30,11 +30,30 @@ class InspectorRecord {
   final RouteOutcome outcome;
 }
 
+/// K24's outcome tabs. A connection falls under the tab of where it went:
+/// block and a rejected one under reject, direct under direct, and whatever
+/// leaves through a server (the pool, a named server, group or chain) under
+/// proxy. The core's own plumbing falls under none, so only All shows it.
+enum InspectorFilter {
+  all,
+  direct,
+  proxy,
+  reject;
+
+  bool admits(RouteOutcome outcome) => switch (this) {
+    all => true,
+    direct => outcome is DirectOutcome,
+    proxy => outcome is ProxyOutcome || outcome is NamedTargetOutcome,
+    reject => outcome is BlockOutcome,
+  };
+}
+
 class InspectorState {
   const InspectorState({
     this.records = const [],
     this.paused = false,
     this.query = '',
+    this.filter = InspectorFilter.all,
   });
 
   /// Oldest first, as the core reported them.
@@ -44,14 +63,16 @@ class InspectorState {
   /// resume.
   final bool paused;
   final String query;
+  final InspectorFilter filter;
 
-  /// The rows the search leaves.
+  /// The rows the tab and the search leave.
   List<InspectorRecord> get visible {
     final needle = query.trim().toLowerCase();
-    if (needle.isEmpty) return records;
     return [
       for (final record in records)
-        if (record.event.host.toLowerCase().contains(needle)) record,
+        if (filter.admits(record.outcome) &&
+            record.event.host.toLowerCase().contains(needle))
+          record,
     ];
   }
 
@@ -63,10 +84,12 @@ class InspectorState {
     List<InspectorRecord>? records,
     bool? paused,
     String? query,
+    InspectorFilter? filter,
   }) => InspectorState(
     records: records ?? this.records,
     paused: paused ?? this.paused,
     query: query ?? this.query,
+    filter: filter ?? this.filter,
   );
 }
 
@@ -131,6 +154,8 @@ class InspectorController extends _$InspectorController {
 
   void search(String query) => state = state.copyWith(query: query);
 
+  void filter(InspectorFilter filter) => state = state.copyWith(filter: filter);
+
   void togglePause() {
     final paused = !state.paused;
     state = state.copyWith(paused: paused, records: paused ? null : _held);
@@ -141,8 +166,8 @@ class InspectorController extends _$InspectorController {
     state = state.copyWith(records: const []);
   }
 
-  /// What Share would hand the system: the rows on the screen, through the
-  /// redactor.
+  /// What Share would hand the system: the rows the tab and the search show,
+  /// through the redactor.
   String textToShare({required bool hideAppNames}) {
     final redactor = ref.read(vpnServiceProvider).recordRedactor;
     return connectionsShareText([

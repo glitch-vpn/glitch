@@ -109,6 +109,96 @@ void main() {
       ]);
     });
 
+    test(
+      'each tab keeps only its outcome, named targets under proxy',
+      () async {
+        await _flush();
+        for (final event in connectionSamples) {
+          vpn.emitConnection(event);
+        }
+        await _flush();
+        final controller = container.read(inspectorControllerProvider.notifier);
+        List<String> hosts() =>
+            state().visible.map((record) => record.event.host).toList();
+
+        expect(hosts(), hasLength(connectionSamples.length));
+
+        controller.filter(InspectorFilter.direct);
+        expect(hosts(), ['192.168.1.1']);
+
+        controller.filter(InspectorFilter.reject);
+        expect(hosts(), ['2a00:1450:4001:82a::200e']);
+
+        controller.filter(InspectorFilter.proxy);
+        expect(hosts(), [
+          'api.telegram.org',
+          'netflix.com',
+          'www.twitch.tv',
+          'bank.example.com',
+          'mail.example.org',
+          'old.example.org',
+          'youtube.com',
+        ]);
+
+        controller.filter(InspectorFilter.all);
+        expect(hosts(), hasLength(connectionSamples.length));
+      },
+    );
+
+    test('a tab and the search apply together', () async {
+      await _flush();
+      for (final event in connectionSamples) {
+        vpn.emitConnection(event);
+      }
+      await _flush();
+      final controller = container.read(inspectorControllerProvider.notifier);
+
+      controller
+        ..filter(InspectorFilter.proxy)
+        ..search('example.org');
+      expect(state().visible.map((record) => record.event.host), [
+        'mail.example.org',
+        'old.example.org',
+      ]);
+
+      controller.filter(InspectorFilter.direct);
+      expect(state().visible, isEmpty);
+    });
+
+    test('Share hands over only what the tab and the search show', () async {
+      await _flush();
+      for (final event in connectionSamples) {
+        vpn.emitConnection(event);
+      }
+      await _flush();
+      final controller =
+          container.read(inspectorControllerProvider.notifier)
+            ..filter(InspectorFilter.proxy)
+            ..search('example.org');
+
+      final expected = connectionsShareText([
+        for (final record in state().visible)
+          vpn.recordRedactor.connection(record.event),
+      ]);
+      final text = controller.textToShare(hideAppNames: true);
+
+      expect(text, expected);
+      expect(text, contains('mail.example.org'));
+      expect(text, isNot(contains('netflix.com')));
+      expect(text, isNot(contains('192.168.1.1')));
+    });
+
+    test('the tab is back at All when the screen is opened again', () async {
+      container
+          .read(inspectorControllerProvider.notifier)
+          .filter(InspectorFilter.reject);
+      listening.close();
+      await _flush();
+      listening = container.listen(inspectorControllerProvider, (_, _) {});
+
+      expect(state().filter, InspectorFilter.all);
+    });
+
     test('keeps the newest connections up to its capacity', () async {
       await _flush();
       for (var index = 0; index < inspectorCapacity + 5; index++) {
@@ -171,6 +261,28 @@ void main() {
       settle: false,
       tickersEnabled: true,
     );
+
+    testWidgets('a tab with nothing under it keeps the head and says so', (
+      tester,
+    ) async {
+      await pumpHost(tester);
+      await pumpFrames(tester);
+      expect(find.text('No connections'), findsOneWidget);
+
+      vpn.emitConnection(connectionSamples[0]);
+      await pumpFrames(tester);
+      expect(find.text('No connections'), findsNothing);
+
+      await tester.tap(find.text('reject'));
+      await pumpFrames(tester);
+      expect(find.text('No connections'), findsOneWidget);
+      expect(find.text('HOST'), findsOneWidget);
+
+      await tester.tap(find.text('proxy'));
+      await pumpFrames(tester);
+      expect(find.text('No connections'), findsNothing);
+      expect(find.text('api.telegram.org:443'), findsOneWidget);
+    });
 
     testWidgets('is on while the tab is shown and off once it is left', (
       tester,

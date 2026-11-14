@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
+import 'package:glitch_vpn/features/connection_info/application/inspector_controller.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_view.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
@@ -16,7 +18,7 @@ import '../support/pump_screen.dart';
 /// an empty list, a row of each outcome (the proxy, direct, block, a named
 /// server, a group, a chain of two and of three, a server that is gone), the
 /// list on Xray-Core with no RULE column, a held stream, a search and an open
-/// connection. The simple shell has no Info screen.
+/// connection, the proxy tab (IP6, IM8) and a tab with nothing under it. The simple shell has no Info screen.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -112,6 +114,27 @@ void main() {
         await tester.enterText(find.byType(EditableText), 'example');
         await pumpFrames(tester);
         await expectGolden(tester, 'searching');
+      });
+
+      testWidgets('proxy tab $suffix', (tester) async {
+        await pump(tester, events: connectionSamples);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(GlitchSegmented<InspectorFilter>),
+            matching: find.text('proxy'),
+          ),
+        );
+        await pumpFrames(tester);
+        await precacheVisibleImages(tester, settle: false);
+        await pumpFrames(tester);
+        await expectGolden(tester, 'proxy_tab');
+      });
+
+      testWidgets('a tab with nothing under it $suffix', (tester) async {
+        await pump(tester, events: [connectionSamples[0]]);
+        await tester.tap(find.text('reject'));
+        await pumpFrames(tester);
+        await expectGolden(tester, 'tab_empty');
       });
 
       testWidgets('a connection open $suffix', (tester) async {

@@ -10,6 +10,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
+import '../../../core/ui/glitch_segmented.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/inspector_controller.dart';
 import 'inspector_rows.dart';
@@ -92,6 +93,78 @@ class _HostSearch extends ConsumerWidget {
   );
 }
 
+/// Every control of a toolbar line stands in a box this high, in design pixels.
+const _controlHeight = 32.0;
+
+/// K24's outcome tabs: K14's segmented control in the picked green, at the
+/// toolbar's control height. The outcome words are the engine's own and stay
+/// as it writes them; only All is the product's word.
+class _OutcomeTabs extends ConsumerWidget {
+  const _OutcomeTabs({required this.fill});
+
+  static const _itemWidth = 72.0;
+
+  /// The phone's tabs fill their line; the desktop's keep their width.
+  final bool fill;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      GlitchSegmented<InspectorFilter>(
+        options: [
+          GlitchSegment(
+            value: InspectorFilter.all,
+            label: context.t.settings.routing.filter.all,
+          ),
+          for (final outcome in const [
+            (InspectorFilter.direct, 'direct'),
+            (InspectorFilter.proxy, 'proxy'),
+            (InspectorFilter.reject, 'reject'),
+          ])
+            GlitchSegment(value: outcome.$1, label: outcome.$2),
+        ],
+        selected: ref.watch(
+          inspectorControllerProvider.select((state) => state.filter),
+        ),
+        onSelected: ref.read(inspectorControllerProvider.notifier).filter,
+        itemWidth: _itemWidth,
+        height: _controlHeight,
+        fill: fill,
+      );
+}
+
+/// What a list with nothing to show says: a tab no record falls under, a list
+/// just cleared, no connection yet.
+class _NoConnections extends StatelessWidget {
+  const _NoConnections({required this.height, required this.inset});
+
+  /// The line's height and its own side padding, in design pixels.
+  final double height;
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    return SizedBox(
+      height: height * scale,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: inset * scale),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            context.t.inspector.noConnections,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tokens.typography.body.copyWith(
+              color: tokens.colors.mutedFg,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// K24's table on the advanced Info tab (IP3): the toolbar, then the head and the
 /// connections lazily, scrolling under the head. The core's inspector runs while
 /// this is built. [onSelect] hears a tap on a row; [selected] is the one the
@@ -130,6 +203,7 @@ class InspectorView extends ConsumerWidget {
                 child: Row(
                   spacing: metrics.spacingSm,
                   children: const [
+                    _OutcomeTabs(fill: false),
                     Expanded(child: _HostSearch()),
                     _StreamActions(phone: false),
                   ],
@@ -157,22 +231,25 @@ class InspectorView extends ConsumerWidget {
                     spacing: metrics.spacingXs,
                     children: [
                       InspectorTableHead(columns: columns),
-                      Expanded(
-                        child: ListView.builder(
-                          itemCount: records.length,
-                          itemExtent: InspectorRow.height * metrics.scale,
-                          itemBuilder:
-                              (context, index) => InspectorRow(
-                                record: records[index],
-                                columns: columns,
-                                selected: identical(
-                                  records[index].event,
-                                  selected,
+                      if (records.isEmpty)
+                        const _NoConnections(height: 32, inset: 16)
+                      else
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: records.length,
+                            itemExtent: InspectorRow.height * metrics.scale,
+                            itemBuilder:
+                                (context, index) => InspectorRow(
+                                  record: records[index],
+                                  columns: columns,
+                                  selected: identical(
+                                    records[index].event,
+                                    selected,
+                                  ),
+                                  onTap: () => onSelect(records[index].event),
                                 ),
-                                onTap: () => onSelect(records[index].event),
-                              ),
+                          ),
                         ),
-                      ),
                     ],
                   );
                 },
@@ -186,7 +263,8 @@ class InspectorView extends ConsumerWidget {
 }
 
 /// IM4 and IM5: the phone's own Routing Inspector screen under the ← header,
-/// with the stream actions in the header and the search alone as the toolbar.
+/// with the stream actions in the header, and the outcome tabs and the search
+/// as the toolbar's two lines.
 class PhoneInspectorScreen extends ConsumerWidget {
   const PhoneInspectorScreen({
     required this.onBack,
@@ -228,29 +306,53 @@ class PhoneInspectorScreen extends ConsumerWidget {
                 horizontal: metrics.spacingMd,
                 vertical: metrics.spacingSm,
               ),
-              child: const _HostSearch(),
+              child: Column(
+                spacing: metrics.spacingSm,
+                children: [
+                  SizedBox(
+                    height: _controlHeight * metrics.scale,
+                    child: const _OutcomeTabs(fill: true),
+                  ),
+                  SizedBox(
+                    height: _controlHeight * metrics.scale,
+                    child: const _HostSearch(),
+                  ),
+                ],
+              ),
             ),
           ),
-          Expanded(
-            child: ListView.builder(
+          if (records.isEmpty)
+            Padding(
               padding: EdgeInsets.fromLTRB(
                 // A row's own 12 puts its text on the toolbar's 16.
                 metrics.spacing2xs,
                 metrics.spacingXs,
                 metrics.spacing2xs,
-                // The floating navigation's container.
-                120 * metrics.scale,
+                0,
               ),
-              itemCount: records.length,
-              itemExtent: PhoneInspectorRow.height * metrics.scale,
-              itemBuilder:
-                  (context, index) => PhoneInspectorRow(
-                    record: records[index],
-                    selected: identical(records[index].event, selected),
-                    onTap: () => onSelect(records[index].event),
-                  ),
+              child: const _NoConnections(height: 48, inset: 12),
+            )
+          else
+            Expanded(
+              child: ListView.builder(
+                padding: EdgeInsets.fromLTRB(
+                  // A row's own 12 puts its text on the toolbar's 16.
+                  metrics.spacing2xs,
+                  metrics.spacingXs,
+                  metrics.spacing2xs,
+                  // The floating navigation's container.
+                  120 * metrics.scale,
+                ),
+                itemCount: records.length,
+                itemExtent: PhoneInspectorRow.height * metrics.scale,
+                itemBuilder:
+                    (context, index) => PhoneInspectorRow(
+                      record: records[index],
+                      selected: identical(records[index].event, selected),
+                      onTap: () => onSelect(records[index].event),
+                    ),
+              ),
             ),
-          ),
         ],
       ),
     );
