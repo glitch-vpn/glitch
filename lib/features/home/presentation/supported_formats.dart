@@ -58,7 +58,6 @@ class SupportedFormats extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.bg,
             borderRadius: BorderRadius.circular(metrics.roundCard),
-            border: Border.all(color: colors.border, width: metrics.scale),
           ),
           child: Padding(
             padding: EdgeInsets.all(metrics.spacingSm),
