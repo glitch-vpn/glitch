@@ -31,21 +31,17 @@ import 'standard_routing_rows.dart';
 
 /// K14's Mode: Standard or Advanced, written by a pick in [showModePanel]. The
 /// desktop shell follows it; the phone's Routing, DNS and CONNECTION rows take
-/// their depth from it. Standard is always Auto, so leaving Advanced puts a
-/// pinned engine back to Auto.
+/// their depth from it. It writes the mode alone: what Advanced set, a pinned
+/// engine included, stays in force in Standard.
 Future<void> chooseMode(
   BuildContext context,
   WidgetRef ref,
   bool advanced,
 ) async {
   final report = repositoryFailureReporter(context);
-  final repository = ref.read(settingsRepositoryProvider);
-  final written = await repository.setDesktopAdvanced(advanced);
-  if (advanced || written is Err) {
-    report(written);
-    return;
-  }
-  report(await repository.setEngineMode(EngineMode.auto));
+  report(
+    await ref.read(settingsRepositoryProvider).setDesktopAdvanced(advanced),
+  );
 }
 
 String modeName(Translations translations, bool advanced) =>

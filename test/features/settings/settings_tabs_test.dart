@@ -130,7 +130,7 @@ void main() {
     expect((await stored()).engineMode, EngineMode.xray);
   });
 
-  testWidgets('Standard puts a pinned engine back to Auto', (tester) async {
+  testWidgets('leaving Advanced keeps a pinned engine', (tester) async {
     await SettingsRepository(db).setEngineMode(EngineMode.mihomo);
     await SettingsRepository(db).setDesktopAdvanced(true);
     await pumpSettings(
@@ -150,7 +150,7 @@ void main() {
 
     final row = await stored();
     expect(row.desktopAdvanced, isFalse);
-    expect(row.engineMode, EngineMode.auto);
+    expect(row.engineMode, EngineMode.mihomo);
   });
 
   testWidgets('Advanced keeps the engine as it is', (tester) async {

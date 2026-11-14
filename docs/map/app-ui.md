@@ -221,8 +221,8 @@ components and the containers, and this file does not repeat them.
   with the active mode as its value, as Language is; a tap opens `showModePanel` (NM34, NS9, NP24): the F6 sheet on the phone
   and the F12 drawer on the desktop, two `StandardChoiceRow`s each with a description (one text for both platforms, from
   `settings.mode.description.*`), and a pick writes
-  `desktopAdvanced`, which moves the desktop shell and sets the phone's depth; leaving Advanced also writes the engine
-  back to Auto, since Standard is always Auto and has no engine control. The engine control writes `engineMode`
+  `desktopAdvanced`, which moves the desktop shell and sets the phone's depth, and nothing else: a pinned engine
+  stays pinned in Standard, which has no engine control. The engine control writes `engineMode`
   unvalidated, in Advanced only: on the desktop a segmented row (`EngineControl`), on the phone an Engine row of the
   CONNECTION group, under Disable UDP, whose second line is the engine and which opens `showEnginePanel` (NM36), an
   F6 sheet of three `StandardChoiceRow`s. Both write through `setEngineMode`, and the strategy rows under them follow

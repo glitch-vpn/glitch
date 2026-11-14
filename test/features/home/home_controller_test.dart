@@ -684,6 +684,19 @@ void main() {
     expect(vpn.geoAssetsDir, '');
   });
 
+  test('a connect in Standard uses the engine Advanced pinned', () async {
+    await settings().setEngineMode(EngineMode.xray);
+    await settings().setDesktopAdvanced(false);
+    await controller().addConfigs('vless://uuid@a.example.com:443#A');
+    final server = (await db.select(db.servers).get()).single;
+
+    await controller().selectServer(server.id);
+    expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+
+    expect(vpn.preferences?.engineMode, EngineMode.xray);
+    expect(vpn.preferences?.desktopAdvanced, isFalse);
+  });
+
   test('a geo rule builds the assets directory and passes it on', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final server = (await db.select(db.servers).get()).single;
