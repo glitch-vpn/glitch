@@ -110,6 +110,14 @@ List<ConfigSyntaxSpan> highlightConfig(String text) {
   return spans;
 }
 
+/// The `[start, end)` of every line of [text] in UTF-16 units, a carriage
+/// return before a line feed left out; a trailing newline starts one more.
+List<(int, int)> configLineBounds(String text) {
+  final bounds = <(int, int)>[];
+  _forEachLine(text, (start, end) => bounds.add((start, end)));
+  return bounds;
+}
+
 void _forEachLine(String text, void Function(int start, int end) visit) {
   var from = 0;
   while (from <= text.length) {

@@ -347,6 +347,7 @@ areas:
       - test/core/ui/glitch_*_test.dart
       - test/core/ui/nested_keyboard_focus_test.dart
       - test/core/ui/config_editor_test.dart
+      - test/core/ui/config_folds_test.dart
       - test/core/ui/config_syntax_test.dart
       - test/support/focus_ring.dart
       - test/support/field_ring.dart
