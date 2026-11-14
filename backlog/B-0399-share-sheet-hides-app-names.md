@@ -35,3 +35,10 @@ Desktop and phone: Logs or Routing Inspector → Share; a record's details → S
 
 The design draws the sheet and the drawer first (F6, F12; the field B-0339 builds), then the copy. Open:
 whether a record's Copy JSON (K25) goes through the same sheet or stays a direct copy, masked as today.
+
+## Done
+
+1197dc8f (the redactor keeps app names when its caller asks; every other redaction acts either way), 9601f4cb
+and 3af5b17a (K31 over Logs and the Routing Inspector: the switch off at every opening, the preview in
+`GlitchConfigPreview`, Copy and Share of exactly the preview), 9650c51c (the editor's three-line floor
+named once). A record's Copy JSON (K25) is unchanged: whether it goes through the sheet is open.

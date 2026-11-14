@@ -8,7 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
-  - [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
   - [B-0404](backlog/B-0404-advanced-about-off-centre.md) `app-ui` The advanced window's About block sits left of centre
   - [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
   - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
@@ -107,6 +106,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
 - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
 - [B-0393](backlog/B-0393-outside-reconnect-drops-its-failure.md) `app-ui` A reconnect asked from outside the home drops its failure
 - [B-0400](backlog/B-0400-about-names-core-version.md) `app-ui` `copy` `design` About names the core's own version beside the engines'
