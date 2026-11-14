@@ -8,6 +8,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/advanced_routing_host.dart';
@@ -28,6 +29,7 @@ void main() {
     ThemeVariant variant, {
     Size? size,
     ServerSelection? selection,
+    RoutingState? state,
   }) async {
     await pumpScreen(
       tester,
@@ -37,6 +39,7 @@ void main() {
       size: size ?? (mode == ShellMode.mobile ? const Size(390, 1300) : null),
       overrides: advancedRoutingOverrides(
         repository: recordingRuleRepository(),
+        state: state,
         variant: variant,
         selection: selection,
       ),
@@ -162,6 +165,35 @@ void main() {
         await pump(tester, shell.value, variant.value);
         await tapText(tester, labels.group.kNew);
         await expectScreen(tester, 'routing_advanced_newgroup_$suffix');
+      });
+
+      testWidgets('routing advanced new group copy ${shell.key} '
+          '${variant.key}', (tester) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, labels.group.kNew);
+        await tapText(tester, labels.newGroup.fromGroup);
+        await expectScreen(tester, 'routing_advanced_newgroupcopy_$suffix');
+      });
+
+      testWidgets('routing advanced applies to ${shell.key} ${variant.key}', (
+        tester,
+      ) async {
+        await pump(tester, shell.value, variant.value);
+        await tapText(tester, 'Work');
+        await tapText(tester, labels.appliesTo);
+        await expectPage(tester, 'routing_advanced_appliesto_$suffix');
+      });
+
+      testWidgets('routing advanced applies to no servers ${shell.key} '
+          '${variant.key}', (tester) async {
+        await pump(
+          tester,
+          shell.value,
+          variant.value,
+          state: emptiedRoutingState(),
+        );
+        await tapText(tester, 'Streaming');
+        await expectPage(tester, 'routing_advanced_appliesnone_$suffix');
       });
 
       testWidgets('routing advanced delete ${shell.key} ${variant.key}', (

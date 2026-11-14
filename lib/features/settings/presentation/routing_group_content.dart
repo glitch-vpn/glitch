@@ -19,8 +19,11 @@ import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/profile_files.dart';
 import '../application/routing_notifier.dart';
+import '../application/server_group_choices.dart';
+import 'applies_to.dart';
 import 'geo_settings_section.dart';
 import 'group_dns_section.dart';
+import 'routing_changes.dart';
 import 'routing_rules_section.dart';
 import 'split_tunneling_panel.dart';
 import '../../../core/ui/glitch_focus_group.dart';
@@ -43,6 +46,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
   bool _renaming = false;
   bool _geoOpen = false;
   bool _dnsOpen = false;
+  bool _appliesOpen = false;
 
   RoutingGroupView get _group => widget.group;
 
@@ -53,6 +57,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       _renaming = false;
       _geoOpen = false;
       _dnsOpen = false;
+      _appliesOpen = false;
     }
   }
 
@@ -66,6 +71,20 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
           .read(routingControllerProvider.notifier)
           .renameGroup(_group.id, name, defaultGroupTitle: defaultTitle),
     );
+  }
+
+  Future<void> _applyToAllServers() async {
+    final result = await ref
+        .read(routingControllerProvider.notifier)
+        .setGroupAppliesToAllServers(_group.id);
+    if (mounted) reportRoutingWrite(context, ref, result);
+  }
+
+  Future<void> _applyToServerGroups(Set<int> providerIds) async {
+    final result = await ref
+        .read(routingControllerProvider.notifier)
+        .setGroupAppliesToServerGroups(_group.id, providerIds);
+    if (mounted) reportRoutingWrite(context, ref, result);
   }
 
   /// Writes the group out as the routing profile a provider serves.
@@ -156,7 +175,26 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
       ],
     );
 
+    final choices = ref.watch(serverGroupChoicesProvider);
+    final scopeValue = groupScopeLabel(
+      t,
+      providerName: group.providerName,
+      isProvider: group.isProvider,
+      serverGroupIds: group.serverGroupIds,
+      choices: choices,
+    );
+    final appliesChoice = AppliesToChoice(
+      group: group,
+      onAllServers: _applyToAllServers,
+      onServerGroups: _applyToServerGroups,
+    );
+
     final notes = <Widget>[
+      if (group.appliesNowhere)
+        Text(
+          labels.scope.appliesToNone,
+          style: tokens.typography.bodyS.copyWith(color: colors.accentYellow),
+        ),
       if (group.isProvider)
         Text(
           labels.group.providerReset,
@@ -181,6 +219,25 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
             ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (group.isProvider)
+                  _DisclosureRow(
+                    icon: tokens.icons.vpnLock,
+                    label: labels.appliesTo,
+                    control: LockedField(value: scopeValue),
+                  )
+                else
+                  _DisclosureRow(
+                    icon: tokens.icons.vpnLock,
+                    label: labels.appliesTo,
+                    value: _appliesOpen ? null : scopeValue,
+                    trail:
+                        _appliesOpen
+                            ? tokens.icons.chevronUp
+                            : tokens.icons.chevronDown,
+                    onTap: () => setState(() => _appliesOpen = !_appliesOpen),
+                  ),
+                if (_appliesOpen && !group.isProvider)
+                  _Indented(child: appliesChoice),
                 _DisclosureRow(
                   icon: tokens.icons.routing,
                   label: labels.splitTunneling,
@@ -211,6 +268,24 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
             )
             : GlitchSettingsGroup(
               children: [
+                if (group.isProvider)
+                  GlitchSettingsRow(
+                    icon: tokens.icons.vpnLock,
+                    label: labels.appliesTo,
+                    control: LockedField(value: scopeValue),
+                  )
+                else
+                  GlitchSettingsRow(
+                    icon: tokens.icons.vpnLock,
+                    label: labels.appliesTo,
+                    value: _appliesOpen ? null : scopeValue,
+                    trail:
+                        _appliesOpen
+                            ? GlitchRowTrail.expanded
+                            : GlitchRowTrail.collapsed,
+                    onTap: () => setState(() => _appliesOpen = !_appliesOpen),
+                    child: _appliesOpen ? appliesChoice : null,
+                  ),
                 GlitchSettingsRow(
                   icon: tokens.icons.routing,
                   label: labels.splitTunneling,
@@ -268,19 +343,28 @@ class _DisclosureRow extends StatelessWidget {
   const _DisclosureRow({
     required this.icon,
     required this.label,
-    required this.trail,
-    required this.onTap,
+    this.trail,
+    this.value,
+    this.control,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
-  final IconData trail;
-  final VoidCallback onTap;
+  final IconData? trail;
+
+  /// What the row holds, in body `muted-fg` before the glyph.
+  final String? value;
+
+  /// A control in the glyph's place, for a row that neither opens nor expands.
+  final Widget? control;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final valueWidth = 280 * tokens.metrics.scale;
 
     return GlitchSurface(
       calm: colors.bg,
@@ -306,7 +390,25 @@ class _DisclosureRow extends StatelessWidget {
                   style: tokens.typography.rowTitle.copyWith(color: colors.fg),
                 ),
               ),
-              GlyphSlot(icon: trail, size: 12, color: colors.mutedFg),
+              if (value case final text?)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: valueWidth),
+                  child: Text(
+                    text,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.body.copyWith(
+                      color: colors.mutedFg,
+                    ),
+                  ),
+                ),
+              if (control case final widget?)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: valueWidth),
+                  child: widget,
+                ),
+              if (trail case final glyph?)
+                GlyphSlot(icon: glyph, size: 12, color: colors.mutedFg),
             ],
           ),
         ),

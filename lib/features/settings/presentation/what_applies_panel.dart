@@ -24,6 +24,8 @@ import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/routing_plan.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
+import '../application/server_group_choices.dart';
+import 'applies_to.dart';
 import 'rule_labels.dart';
 import '../../../core/ui/route_target_line.dart';
 import 'server_pick_body.dart';
@@ -205,12 +207,17 @@ class _PreviewBody extends ConsumerWidget {
           plate: true,
           onPressed: onChange,
         ),
-        if (plan != null) ..._sections(context, plan),
+        if (plan != null)
+          ..._sections(context, plan, ref.watch(serverGroupChoicesProvider)),
       ],
     );
   }
 
-  List<Widget> _sections(BuildContext context, RoutingPlan plan) {
+  List<Widget> _sections(
+    BuildContext context,
+    RoutingPlan plan,
+    List<ServerGroupChoice> choices,
+  ) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final t = context.t;
@@ -294,9 +301,13 @@ class _PreviewBody extends ConsumerWidget {
                 ),
               ),
               Text(
-                group.group.providerId != null
-                    ? labels.scope.provider(provider: group.providerName ?? '')
-                    : labels.scope.all,
+                groupScopeLabel(
+                  context.t,
+                  providerName: group.providerName,
+                  isProvider: group.group.providerId != null,
+                  serverGroupIds: group.serverGroupIds,
+                  choices: choices,
+                ),
                 style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),
               ),
             ],

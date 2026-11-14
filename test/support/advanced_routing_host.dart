@@ -27,6 +27,7 @@ import 'package:glitch_vpn/data/sources/routing_link_import.dart';
 import 'package:glitch_vpn/features/settings/application/geo_settings_controller.dart';
 import 'package:glitch_vpn/features/settings/application/profile_files.dart';
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
+import 'package:glitch_vpn/features/settings/application/server_group_choices.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
 
 import 'fake_vpn_service.dart';
@@ -61,6 +62,12 @@ class RecordingRuleRepository extends RuleRepository {
   final deleted = <int>[];
   final exported = <int>[];
   final created = <(String, int)>[];
+  final copied = <(int, String)>[];
+  final scopedToAll = <int>[];
+
+  /// Each set is kept as its ids in order, comma separated, since a collection
+  /// compares by identity.
+  final scopedToServerGroups = <(int, String)>[];
   final replaced = <(int, RuleOutcome, List<(RuleKind, String)>)>[];
 
   @override
@@ -102,6 +109,36 @@ class RecordingRuleRepository extends RuleRepository {
   }) async {
     created.add((name, link.rules.length));
     return const Ok(9);
+  }
+
+  @override
+  Future<Result<int, RepositoryFailure>> createGroupCopyingRules({
+    required int sourceGroupId,
+    required String name,
+    required String defaultGroupTitle,
+  }) async {
+    copied.add((sourceGroupId, name));
+    return const Ok(9);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setGroupAppliesToAllServers(
+    int groupId,
+  ) async {
+    scopedToAll.add(groupId);
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> setGroupAppliesToServerGroups(
+    int groupId,
+    Set<int> providerIds,
+  ) async {
+    scopedToServerGroups.add((
+      groupId,
+      (providerIds.toList()..sort()).join(','),
+    ));
+    return const Ok(null);
   }
 
   @override
@@ -155,6 +192,7 @@ RoutingGroupView routingGroup({
   bool enabled = true,
   bool isDefault = false,
   int droppedEntries = 0,
+  Set<int>? serverGroupIds,
 }) {
   // A provider's group given no [providerName] is labelled by its provider; one
   // given it is labelled by its profile's name.
@@ -162,9 +200,10 @@ RoutingGroupView routingGroup({
   final isOwn = providerId == null && !isDefault;
   return RoutingGroupView(
     providerName: providerName ?? (providerId == null ? null : label),
+    serverGroupIds: serverGroupIds,
     group: RuleGroup(
       droppedEntryCount: droppedEntries,
-      scopedToServerGroups: false,
+      scopedToServerGroups: serverGroupIds != null,
       position: position,
       id: id,
       providerId: providerId,
@@ -177,8 +216,19 @@ RoutingGroupView routingGroup({
   );
 }
 
-/// The default group, one of the user's own, a provider's on its own servers
-/// with entries left out, and a switched-off provider's on every server.
+/// The server groups a group of the user's own can be applied to: the user's
+/// own servers, then the two providers.
+const ownServersId = 41;
+List<ServerGroupChoice> sampleServerGroupChoices() => const [
+  ServerGroupChoice(providerId: ownServersId, name: 'My configs', isOwn: true),
+  ServerGroupChoice(providerId: 42, name: 'Glitch VPN', isOwn: false),
+  ServerGroupChoice(providerId: 43, name: 'NotAVPN', isOwn: false),
+];
+
+/// The default group on every server, one of the user's own on the user's own
+/// servers and Glitch VPN's, a provider's on its own servers with entries left
+/// out, and a switched-off provider's.
+
 RoutingState sampleRoutingState() => RoutingState(
   groups: [
     routingGroup(
@@ -209,6 +259,7 @@ RoutingState sampleRoutingState() => RoutingState(
       id: 2,
       position: 1,
       label: 'Work',
+      serverGroupIds: {ownServersId, 42},
       rules: [
         ruleView(
           6,
@@ -249,6 +300,21 @@ RoutingState sampleRoutingState() => RoutingState(
       providerId: 43,
       label: 'NotAVPN',
       enabled: false,
+      rules: const [],
+    ),
+  ],
+);
+
+/// The sample groups and one of the user's own whose set of server groups is
+/// empty, so it applies nowhere.
+RoutingState emptiedRoutingState() => RoutingState(
+  groups: [
+    ...sampleRoutingState().groups,
+    routingGroup(
+      id: 5,
+      position: 4,
+      label: 'Streaming',
+      serverGroupIds: const {},
       rules: const [],
     ),
   ],
@@ -420,12 +486,13 @@ List<Override> advancedRoutingOverrides({
   routingControllerProvider.overrideWith(
     () => StaticRoutingController(state ?? sampleRoutingState()),
   ),
-  for (final id in [1, 2, 3, 4])
+  for (final id in [1, 2, 3, 4, 5])
     geoSettingsControllerProvider(
       groupId: id,
       geoipUrl: null,
       geositeUrl: null,
     ).overrideWith(() => StaticGeoSettingsController((_, _) => _geoState(id))),
+  serverGroupChoicesProvider.overrideWithValue(sampleServerGroupChoices()),
   configGroupsProvider.overrideWith(
     (ref) => Stream.value(providers ?? sampleProviders()),
   ),

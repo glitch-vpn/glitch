@@ -74,6 +74,9 @@ class AppIcons {
 
   IconData get vpnLock => GlitchIcons.vpnLock;
   IconData get shieldLock => GlitchIcons.shieldLock;
+
+  /// A value the user cannot change, at the end of a locked field.
+  IconData get lock => GlitchIcons.lock;
   IconData get globe => GlitchIcons.public;
   IconData get account => GlitchIcons.accountCircle;
   IconData get support => GlitchIcons.helpCenter;
@@ -163,6 +166,7 @@ class AppIcons {
     notifications,
     vpnLock,
     shieldLock,
+    lock,
     globe,
     account,
     support,

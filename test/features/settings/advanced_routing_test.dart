@@ -11,12 +11,15 @@ import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
+import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
+import 'package:glitch_vpn/core/ui/glitch_select.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart'
     show ConnectFailure, NothingSelected;
+import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
-import 'package:glitch_vpn/features/settings/presentation/routing_groups_list.dart';
+import 'package:glitch_vpn/features/settings/presentation/applies_to.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -35,6 +38,7 @@ void main() {
     ShellMode mode = ShellMode.desktopAdvanced,
     FakeVpnService? vpn,
     FakeProfileFiles? files,
+    RoutingState? state,
     Future<Result<void, ConnectFailure>> Function()? reconnect,
   }) async {
     repository = recordingRuleRepository();
@@ -46,6 +50,7 @@ void main() {
       overrides: [
         ...advancedRoutingOverrides(
           repository: repository,
+          state: state,
           vpn: vpn,
           files: files,
         ),
@@ -88,7 +93,13 @@ void main() {
     );
 
     expect(
-      groupScopeLabel(AppLocale.en.translations, group),
+      groupScopeLabel(
+        AppLocale.en.translations,
+        providerName: group.providerName,
+        isProvider: group.isProvider,
+        serverGroupIds: group.serverGroupIds,
+        choices: sampleServerGroupChoices(),
+      ),
       labels.scope.provider(provider: 'Glitch VPN'),
     );
     expect(group.source.label, 'glitch-ru-direct');
@@ -277,6 +288,164 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.created, [('Office', 1)]);
+  });
+
+  group('where a group applies', () {
+    final servers = AppLocale.en.translations.serverSelection.myOwnServers;
+    final glitchServers = labels.scope.provider(provider: 'Glitch VPN');
+    final notAVpnServers = labels.scope.provider(provider: 'NotAVPN');
+
+    Finder inChoice(Finder finder) =>
+        find.descendant(of: find.byType(AppliesToChoice), matching: finder);
+
+    Future<void> open(WidgetTester tester, String group) async {
+      await tester.tap(find.text(group).first);
+      await pumpFrames(tester);
+    }
+
+    Future<void> openAppliesTo(WidgetTester tester) async {
+      await tester.tap(find.text(labels.appliesTo));
+      await pumpFrames(tester);
+    }
+
+    testWidgets("the list names the server groups a user's group applies to", (
+      tester,
+    ) async {
+      await pumpPage(tester);
+
+      expect(find.text('$servers, $glitchServers'), findsOneWidget);
+    });
+
+    testWidgets("a provider's group shows its provider in a locked field", (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await open(tester, 'Glitch VPN');
+
+      final field = find.byType(LockedField);
+      expect(field, findsOneWidget);
+      expect(
+        find.descendant(of: field, matching: find.text(glitchServers)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: field, matching: find.byIcon(GlitchIcons.lock)),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(labels.appliesTo));
+      await pumpFrames(tester);
+      expect(find.byType(AppliesToChoice), findsNothing);
+    });
+
+    testWidgets("a user's group shows its value and opens to the choice", (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await open(tester, 'Work');
+
+      expect(find.byType(AppliesToChoice), findsNothing);
+      await openAppliesTo(tester);
+
+      expect(inChoice(find.text(labels.scope.all)), findsOneWidget);
+      expect(inChoice(find.text(labels.scope.selected)), findsOneWidget);
+      expect(inChoice(find.byType(GlitchCheckbox)), findsNWidgets(3));
+      expect(inChoice(find.text(servers)), findsOneWidget);
+      expect(inChoice(find.text(glitchServers)), findsOneWidget);
+      expect(inChoice(find.text(notAVpnServers)), findsOneWidget);
+    });
+
+    testWidgets('ticking a server group writes the set', (tester) async {
+      await pumpPage(tester);
+      await open(tester, 'Work');
+      await openAppliesTo(tester);
+
+      await tester.tap(inChoice(find.text(notAVpnServers)));
+      await pumpFrames(tester);
+
+      expect(repository.scopedToServerGroups, [(2, '41,42,43')]);
+    });
+
+    testWidgets('unticking takes a server group out of the set', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await open(tester, 'Work');
+      await openAppliesTo(tester);
+
+      await tester.tap(inChoice(find.text(glitchServers)));
+      await pumpFrames(tester);
+
+      expect(repository.scopedToServerGroups, [(2, '41')]);
+    });
+
+    testWidgets('All servers writes that', (tester) async {
+      await pumpPage(tester);
+      await open(tester, 'Work');
+      await openAppliesTo(tester);
+
+      await tester.tap(inChoice(find.text(labels.scope.all)));
+      await pumpFrames(tester);
+
+      expect(repository.scopedToAll, [2]);
+    });
+
+    testWidgets('Selected servers starts from every server group ticked', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await openAppliesTo(tester);
+
+      expect(inChoice(find.byType(GlitchCheckbox)), findsNothing);
+      await tester.tap(inChoice(find.text(labels.scope.selected)));
+      await pumpFrames(tester);
+
+      expect(repository.scopedToServerGroups, [(1, '41,42,43')]);
+    });
+
+    testWidgets('an empty set says it applies to no servers', (tester) async {
+      await pumpPage(tester, state: emptiedRoutingState());
+      await open(tester, 'Streaming');
+
+      expect(find.text(labels.scope.appliesToNone), findsOneWidget);
+      expect(find.text(labels.scope.none), findsAtLeastNWidgets(2));
+    });
+
+    testWidgets('a group on selected servers does not say it applies nowhere', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await open(tester, 'Work');
+
+      expect(find.text(labels.scope.appliesToNone), findsNothing);
+    });
+
+    testWidgets('the phone draws the same rows', (tester) async {
+      await pumpPage(tester, mode: ShellMode.mobile);
+      await open(tester, 'Work');
+      await openAppliesTo(tester);
+
+      expect(inChoice(find.byType(GlitchCheckbox)), findsNWidgets(3));
+      await tester.tap(inChoice(find.text(glitchServers)));
+      await pumpFrames(tester);
+      expect(repository.scopedToServerGroups, [(2, '41')]);
+    });
+  });
+
+  testWidgets('New group copies the rules of a group the user picks', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, 'Mine');
+    await tester.tap(find.text(labels.newGroup.fromGroup));
+    await pumpFrames(tester, frames: 12);
+    expect(find.byType(GlitchSelect<int>), findsOneWidget);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.newGroup.create));
+    await pumpFrames(tester, frames: 12);
+
+    expect(repository.copied, [(1, 'Mine')]);
   });
 
   testWidgets('What applies picks a server as the home does', (tester) async {

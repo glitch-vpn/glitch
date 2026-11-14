@@ -21,14 +21,10 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/routing_notifier.dart';
 import '../application/selected_routing_group.dart';
+import '../application/server_group_choices.dart';
+import 'applies_to.dart';
 import 'routing_changes.dart';
 import '../../../core/ui/glitch_focus_group.dart';
-
-/// Where a group applies, in the words of the list's second line.
-String groupScopeLabel(Translations t, RoutingGroupView group) =>
-    group.isProvider
-        ? t.settings.routing.scope.provider(provider: group.providerName ?? '')
-        : t.settings.routing.scope.all;
 
 /// K16's settings that belong to no group: Catch All and FakeIp. They sit at the
 /// top of the groups column, as rows of the column's own padding.
@@ -295,7 +291,13 @@ class _GroupRow extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      groupScopeLabel(t, group),
+                      groupScopeLabel(
+                        t,
+                        providerName: group.providerName,
+                        isProvider: group.isProvider,
+                        serverGroupIds: group.serverGroupIds,
+                        choices: ref.watch(serverGroupChoicesProvider),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tokens.typography.bodyS.copyWith(

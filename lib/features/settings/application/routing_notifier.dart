@@ -50,6 +50,7 @@ class RoutingGroupView {
     this.label,
     this.providerName,
     this.subscriptionOrigin,
+    this.serverGroupIds,
   });
 
   final RuleGroup group;
@@ -63,12 +64,17 @@ class RoutingGroupView {
   /// held to; null for a group of the user's own.
   final Uri? subscriptionOrigin;
 
+  /// The providers a group of the user's own applies to; null is every server
+  /// (`RuleGroupWithRules.serverGroupIds`).
+  final Set<int>? serverGroupIds;
+
   /// The group as the repository holds it, for the planner and the preview.
   RuleGroupWithRules get source => RuleGroupWithRules(
     group: group,
     rules: [for (final view in rules) view.rule],
     providerName: providerName,
     subscriptionOrigin: subscriptionOrigin,
+    serverGroupIds: serverGroupIds,
     targets: {
       for (final view in rules)
         if (view.target case final target?) view.rule.id: target,
@@ -84,6 +90,9 @@ class RoutingGroupView {
 
   /// A group of the user's own, which they may rename and delete.
   bool get isOwn => !isProvider && !isDefault;
+
+  /// A group of the user's own with no server group ticked.
+  bool get appliesNowhere => serverGroupIds?.isEmpty ?? false;
 
   int get leftOutEntries => group.droppedEntryCount;
 }
@@ -134,6 +143,7 @@ class RoutingController extends _$RoutingController {
           label: group.label,
           providerName: group.providerName,
           subscriptionOrigin: group.subscriptionOrigin,
+          serverGroupIds: group.serverGroupIds,
           rules: [
             for (final rule in group.rules)
               RoutingRuleView(
@@ -186,6 +196,17 @@ class RoutingController extends _$RoutingController {
     int groupId, {
     required bool enabled,
   }) => ref.read(ruleRepositoryProvider).setGroupEnabled(groupId, enabled);
+
+  Future<Result<void, RepositoryFailure>> setGroupAppliesToAllServers(
+    int groupId,
+  ) => ref.read(ruleRepositoryProvider).setGroupAppliesToAllServers(groupId);
+
+  Future<Result<void, RepositoryFailure>> setGroupAppliesToServerGroups(
+    int groupId,
+    Set<int> providerIds,
+  ) => ref
+      .read(ruleRepositoryProvider)
+      .setGroupAppliesToServerGroups(groupId, providerIds);
 
   Future<Result<void, RepositoryFailure>> renameGroup(
     int groupId,

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/country_flag.dart';
+import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_surface.dart';
@@ -242,7 +243,8 @@ String entryKindLabel(Translations t, StandardEntryKind kind) {
   };
 }
 
-/// One choice of a set (K16, `ChoiceRow`): the F3 radio, an optional 24 lead,
+/// One choice of a set (K16, `ChoiceRow`): the F3 radio (the F3 checkbox when
+/// [checkbox] says several are ticked together), an optional 24 lead,
 /// the label, an optional wrapping [description] under it, and a hint at the end. The radio alone says which is picked. A
 /// choice that cannot be taken drops to 0.4 and says why in [hint].
 class StandardChoiceRow extends StatelessWidget {
@@ -254,6 +256,7 @@ class StandardChoiceRow extends StatelessWidget {
     this.hint,
     this.description,
     this.enabled = true,
+    this.checkbox = false,
     super.key,
   });
 
@@ -261,6 +264,10 @@ class StandardChoiceRow extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final Widget? lead;
+
+  /// One of several choices ticked together: the checkbox leads instead of the
+  /// radio.
+  final bool checkbox;
   final String? hint;
 
   /// A body-s `muted-fg` second line under the label that wraps and is never
@@ -275,7 +282,7 @@ class StandardChoiceRow extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return Semantics(
-      inMutuallyExclusiveGroup: true,
+      inMutuallyExclusiveGroup: !checkbox,
       checked: selected,
       enabled: enabled,
       label: label,
@@ -304,7 +311,10 @@ class StandardChoiceRow extends StatelessWidget {
               child: Row(
                 spacing: metrics.spacingSm,
                 children: [
-                  GlitchRadio(value: selected, enabled: enabled),
+                  if (checkbox)
+                    GlitchCheckbox(value: selected, enabled: enabled)
+                  else
+                    GlitchRadio(value: selected, enabled: enabled),
                   if (lead != null)
                     Opacity(
                       opacity: enabled ? 1 : 0.4,

@@ -274,7 +274,7 @@ components and the containers, and this file does not repeat them.
 - Advanced Routing is `advanced_routing.dart`: one ordered list of groups (drag the handle; on the phone a long
   press), each saying where it applies, with Catch All and FakeIp over it and the selected group's content beside
   it (desktop: two columns that scroll apart) or under it (phone). `routing_settings_body.dart` is where the
-  depth is chosen. A group's content holds its «Applies to» (a provider's group), Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
+  depth is chosen. A group's content holds its «Applies to» (`applies_to.dart`: a provider's group shows its provider in a `LockedField`; a group of the user's own, the default one included, opens to «All servers» or «Selected servers» with a checkbox per server group from `serverGroupChoicesProvider`, and a set left empty says «Applies to no servers» in the head), Split tunneling, Geo files, its DNS (`group_dns_section.dart`; records in
   the default group only) and its Rules. Rules are a table with an input row on the desktop and a sheet
   (`rule_form_sheet.dart`) on the phone, whose rows select after a long press; a rule the engine does not carry
   is marked from `ruleSupportProvider`, which asks `RoutingRulesService.assemble`, never from the screen.
@@ -287,7 +287,7 @@ components and the containers, and this file does not repeat them.
   `lib/app/app_container.dart`, so settings never import the home feature. «See what applies to a server»
   (`what_applies_panel.dart`) reads `planRouting`, the plan a connection uses, and picks its server with the home's rows (`core/ui/choice_rows.dart`) and its Auto, providers and servers lists, on a `surface2` plate. A group's ⋮ has Export (the
   profile document through `profileFilesProvider`: a save dialog on the desktop, the share sheet on the phone,
-  `file_selector` and `share_plus`) and New group can read a file back in.
+  `file_selector` and `share_plus`) and New group can read a file back in or copy another group's rules once (`createGroupCopyingRules`).
 - Standard DNS is one list of choices — Automatic, Provider, four resolvers, Custom; custom records exist in
   Advanced only.
 - Where an engine's limits show, and who decides them: `docs/map/vpn.md`, *`app` rules and `process`

@@ -14,21 +14,38 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_radio.dart';
+import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../application/profile_files.dart';
+import '../application/routing_notifier.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/routing_link_import.dart';
 import '../../../i18n/translations.g.dart';
 
-enum _Source { empty, file, link }
+enum _Source { empty, group, file, link }
 
-/// K16's «New group»: a name and where its rules come from — empty, a file of
-/// the routing profile, or a routing link. A group made here is the user's own, placed last in the order.
+/// K16's «New group»: a name and where its rules come from — empty, a copy of
+/// another group's rules, a file of the routing profile, or a routing link. A
+/// group made here is the user's own, placed last in the order, and applies to
+/// every server until its «Applies to» is changed.
 Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   final draft = _NewGroupDraft();
+  final copyable = [
+    for (final group
+        in ref.read(routingControllerProvider).value?.groups ??
+            const <RoutingGroupView>[])
+      (
+        value: group.id,
+        label:
+            group.isDefault
+                ? context.t.settings.routing.userRules
+                : (group.label ?? ''),
+      ),
+  ];
+  draft.copyFrom = copyable.firstOrNull?.value;
   final labels = context.t.settings.routing;
   final report = repositoryFailureReporter(context);
   final toasts = GlitchToastMessenger.maybeOf(context);
@@ -48,6 +65,7 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
           bodyKey: 'new-group',
           body: _NewGroupBody(
             draft: draft,
+            copyable: copyable,
             onPickFile: () => _pickFile(draft, files, toasts, translations),
           ),
           footer: _DisposesWith(
@@ -65,6 +83,12 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
                         if (draft.source == _Source.empty) {
                           result = await rules.createEmptyGroup(
                             draft.name.text,
+                            defaultGroupTitle: defaultTitle,
+                          );
+                        } else if (draft.source == _Source.group) {
+                          result = await rules.createGroupCopyingRules(
+                            sourceGroupId: draft.copyFrom!,
+                            name: draft.name.text,
                             defaultGroupTitle: defaultTitle,
                           );
                         } else if (draft.source == _Source.file) {
@@ -208,6 +232,7 @@ class _NewGroupDraft extends ChangeNotifier {
   final link = TextEditingController();
   _Source source = _Source.empty;
   RoutingLinkImport? fileProfile;
+  int? copyFrom;
   bool creating = false;
   bool nameTaken = false;
   String _lastName = '';
@@ -217,6 +242,7 @@ class _NewGroupDraft extends ChangeNotifier {
       !creating &&
       switch (source) {
         _Source.empty => true,
+        _Source.group => copyFrom != null,
         _Source.file => fileProfile != null,
         _Source.link => link.text.trim().isNotEmpty,
       };
@@ -226,6 +252,11 @@ class _NewGroupDraft extends ChangeNotifier {
       _lastName = name.text;
       nameTaken = false;
     }
+    notifyListeners();
+  }
+
+  void pickCopySource(int groupId) {
+    copyFrom = groupId;
     notifyListeners();
   }
 
@@ -246,9 +277,16 @@ class _NewGroupDraft extends ChangeNotifier {
 }
 
 class _NewGroupBody extends StatelessWidget {
-  const _NewGroupBody({required this.draft, required this.onPickFile});
+  const _NewGroupBody({
+    required this.draft,
+    required this.copyable,
+    required this.onPickFile,
+  });
 
   final _NewGroupDraft draft;
+
+  /// The groups whose rules can be copied: every one, a provider's included.
+  final List<({int value, String label})> copyable;
   final VoidCallback onPickFile;
 
   @override
@@ -306,6 +344,16 @@ class _NewGroupBody extends StatelessWidget {
           style: tokens.typography.label.copyWith(color: tokens.colors.fg),
         ),
         choice(_Source.empty, labels.newGroup.empty),
+        choice(_Source.group, labels.newGroup.fromGroup),
+        if (draft.source == _Source.group && draft.copyFrom != null)
+          Padding(
+            padding: EdgeInsets.only(left: tokens.metrics.spacing2xl - 8),
+            child: GlitchSelect<int>(
+              value: draft.copyFrom!,
+              options: copyable,
+              onChanged: draft.pickCopySource,
+            ),
+          ),
         choice(_Source.file, labels.newGroup.fromFile),
         choice(_Source.link, labels.newGroup.fromLink),
         if (draft.source == _Source.link)
