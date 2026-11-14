@@ -53,6 +53,24 @@ void main() {
       expect(app.iconKey, 'org.telegram.messenger');
     });
 
+    test('leaves out every build of this app', () async {
+      answerAndroidListing(const [
+        AndroidAppInfo(packageName: 'app.glitch.vpn', appName: 'Glitch VPN'),
+        AndroidAppInfo(
+          packageName: 'app.glitch.vpn.debug',
+          appName: 'Glitch VPN',
+        ),
+        AndroidAppInfo(
+          packageName: 'org.telegram.messenger',
+          appName: 'Telegram',
+        ),
+      ]);
+
+      final apps = valueOf(await source().list());
+
+      expect(apps.map((app) => app.value), ['org.telegram.messenger']);
+    });
+
     test('lists every package when system apps are not hidden', () async {
       answerAndroidListing(const []);
 
@@ -218,6 +236,32 @@ void main() {
       expect(app.label, 'Google Chrome');
       expect(app.subtitle, r'C:\Program Files\Google\Chrome\chrome.exe');
       expect(app.iconKey, r'C:\Program Files\Google\Chrome\chrome.exe');
+    });
+
+    test('leaves out every build of this app, whatever the case', () async {
+      when(() => core.listInstalledApps()).thenAnswer(
+        (_) async => const [
+          InstalledApp(
+            name: 'Glitch VPN',
+            path: r'C:\Program Files\Glitch VPN\glitch_vpn.exe',
+            process: 'glitch_vpn.exe',
+          ),
+          InstalledApp(
+            name: 'Glitch VPN',
+            path: r'C:\Program Files\Glitch VPN\Glitch.exe',
+            process: 'Glitch.exe',
+          ),
+          InstalledApp(
+            name: 'Notepad',
+            path: r'C:\notepad.exe',
+            process: 'notepad.exe',
+          ),
+        ],
+      );
+
+      final apps = valueOf(await source().list());
+
+      expect(apps.map((app) => app.value), ['notepad.exe']);
     });
 
     test('filters the list by the query, name or path', () async {

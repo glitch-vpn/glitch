@@ -62,7 +62,7 @@ class ProcessPickerController extends _$ProcessPickerController {
     state = state.copyWith(source: source, running: () => null);
     final processes = await ref.read(runningProcessesSourceProvider).list();
     if (generation != _generation) return;
-    final apps = [
+    final apps = withoutOwnBuilds([
       for (final process in processes)
         PickableApp(
           value: process.exeName,
@@ -70,7 +70,7 @@ class ProcessPickerController extends _$ProcessPickerController {
           subtitle: process.path,
           iconKey: process.path,
         ),
-    ];
+    ]);
     state = state.copyWith(running: () => apps, runningIcons: const {});
     if (apps.isEmpty) return;
     final icons = await ref.read(installedAppsSourceProvider).icons([

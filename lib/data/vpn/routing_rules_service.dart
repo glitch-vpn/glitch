@@ -131,8 +131,15 @@ enum InstalledAppsNeed {
 
 /// This app's own package ids. A split tunnel never names them, from whatever
 /// rule: an allowed own process routes the engine's connection into the tunnel
-/// it carries.
-const _ownPackageIds = {'app.glitch.vpn', 'app.glitch.vpn.debug'};
+/// it carries. Also copied in `android/app/build.gradle.kts` (`applicationId`
+/// and the debug build's `.debug` suffix).
+const ownPackageIds = {'app.glitch.vpn', 'app.glitch.vpn.debug'};
+
+/// The executable names of this app on Windows, lowercase: the binary
+/// (`BINARY_NAME` in `windows/CMakeLists.txt`, `MyAppExeName` in
+/// `installer/inno/glitch_vpn.iss`) and the installer's `glitch_vpn.exe`
+/// (`installer/wix/Product.wxs.template`).
+const ownExecutableNames = {'glitch.exe', 'glitch_vpn.exe'};
 
 /// The geo files a session reads, one list per half, in the order the router
 /// reads the groups that name them, and for each group the place in that list
@@ -516,7 +523,7 @@ class RoutingRulesService {
           final value = rule.value.trim();
           if (rule.kind != RuleKind.app ||
               value.isEmpty ||
-              _ownPackageIds.contains(value)) {
+              ownPackageIds.contains(value)) {
             continue;
           }
           if (_isOnListRule(rule) &&

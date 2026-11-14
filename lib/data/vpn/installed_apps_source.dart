@@ -30,6 +30,17 @@ class PickableApp {
   final String iconKey;
 }
 
+/// [apps] without any build of this app, by the package id or executable name a
+/// rule would store. The picker's one gate: the Installed and Running lists on
+/// both platforms pass through it, since the plugin leaves out only the running
+/// build's own entry.
+List<PickableApp> withoutOwnBuilds(Iterable<PickableApp> apps) => [
+  for (final app in apps)
+    if (!ownPackageIds.contains(app.value) &&
+        !ownExecutableNames.contains(app.value.toLowerCase()))
+      app,
+];
+
 sealed class InstalledAppsFailure {
   const InstalledAppsFailure();
 }
@@ -156,13 +167,18 @@ class InstalledAppsSource {
       launchableOnly: hideSystemApps,
       limit: _pickerPageLimit,
     );
-    return [for (final info in page.items) _fromAndroid(info)];
+    return withoutOwnBuilds([
+      for (final info in page.items) _fromAndroid(info),
+    ]);
   }
 
   /// The desktop side returns the whole list, so the query is applied here.
   Future<List<PickableApp>> _listDesktop(String? query) async {
     final apps = await _core.listInstalledApps();
-    return _filter([for (final app in apps) _fromDesktop(app)], query);
+    return _filter(
+      withoutOwnBuilds([for (final app in apps) _fromDesktop(app)]),
+      query,
+    );
   }
 
   List<PickableApp> _filter(List<PickableApp> apps, String? query) {

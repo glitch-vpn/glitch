@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
 import 'package:glitch_vpn/data/vpn/running_processes.dart';
 import 'package:glitch_vpn/features/settings/application/process_picker_controller.dart';
 import 'package:glitch_vpn/features/settings/application/split_tunneling_controller.dart';
@@ -54,6 +55,27 @@ void main() {
       'Google Chrome',
       'syncthing.exe',
     ]);
+  });
+
+  test('a held rule for a build of this app still shows, off the listing', () {
+    final rows = splitTunnelingRows(
+      apps: withoutOwnBuilds(const [
+        PickableApp(
+          value: 'glitch.exe',
+          label: 'Glitch VPN',
+          subtitle: null,
+          iconKey: 'glitch.exe',
+        ),
+      ]),
+      rules: [
+        routingRule(1, RuleKind.process, 'glitch.exe', RuleOutcome.direct),
+      ],
+      kind: RuleKind.process,
+      outcome: RuleOutcome.direct,
+    );
+
+    expect(rows.single.app.value, 'glitch.exe');
+    expect(rows.single.placement, isA<AppPlacedHere>());
   });
 
   test('the names a group holds stand first on Windows, last on Android', () {
@@ -121,6 +143,35 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(host.running.reads, 2);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+
+    testWidgets(
+      'Running leaves out every build of this app',
+      (tester) async {
+        await openWindowsSplitTunneling(
+          tester,
+          processes: [
+            ...windowsRunningProcesses,
+            const RunningProcess(
+              exeName: 'glitch.exe',
+              path: r'C:\Program Files\Glitch VPN\glitch.exe',
+              description: 'Glitch VPN',
+            ),
+            const RunningProcess(
+              exeName: 'glitch_vpn.exe',
+              path: r'C:\Program Files\Glitch VPN\glitch_vpn.exe',
+            ),
+          ],
+        );
+
+        await tester.tap(find.text('Running'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Google Chrome'), findsOneWidget);
+        expect(find.text('Glitch VPN'), findsNothing);
+        expect(find.text('glitch_vpn.exe'), findsNothing);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
