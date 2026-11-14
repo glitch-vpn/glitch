@@ -33,3 +33,11 @@ K12 line («always by last use»).
 
 The person, 2026-11-13: the groups stand in the order they were added. The user's own group goes to the
 very top when the user adds a server to it, and a pick never moves anything.
+
+## Done
+
+Two commits after 68a0017d: the repository tests pin the store's order, and the table reads it. The store
+already ordered groups as added (`pinned`, `sortIndex`, `id`, none of them written by a pick); the jump came
+from K12's table reading `providersByLastUseProvider`, which only K10 keeps. The user's own group is the row
+seeded first (id 1, not deletable), so it stands at the top from its first server on, through a restart,
+with no column of its own.

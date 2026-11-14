@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
-  - [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
   - [B-0398](backlog/B-0398-routing-group-names-its-servers.md) `data` `vpn` `app-ui` `copy` `design` A routing group shows, and a user's group chooses, the servers it applies to
   - [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
   - [B-0400](backlog/B-0400-about-names-core-version.md) `app-ui` `copy` `design` About names the core's own version beside the engines'
@@ -110,6 +109,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
 - [B-0402](backlog/B-0402-mihomo-match-line-leaks-app-name.md) `vpn` A mihomo dial warning carries an app name past the redactor
 - [B-0397](backlog/B-0397-add-subscription-two-scrollbars.md) `app-ui` The add-subscription stepper's last step shows two scrollbars
 - [B-0396](backlog/B-0396-add-subscription-done-turns-red.md) `app-ui` Done on the add-subscription stepper's last step turns a brand-red fill
