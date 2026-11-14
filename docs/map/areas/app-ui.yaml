@@ -81,6 +81,7 @@ areas:
       - test/golden/advanced_home_golden_test.dart
       - test/golden/goldens/advanced_home_*
       - test/features/home/subscription_summary_test.dart
+      - test/features/home/every_provider_actions_test.dart
       - test/features/home/subscription_status_host_test.dart
       - test/golden/server_selection_golden_test.dart
       - test/golden/goldens/server_selection_*
