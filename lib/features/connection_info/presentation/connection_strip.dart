@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,14 +43,32 @@ class ConnectionStrip extends ConsumerWidget {
     final node = info.node;
     final label = tokens.typography.labelS.copyWith(color: colors.mutedFg);
 
-    Widget labelled(String text, AddressReading reading) => Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: metrics.spacingXs,
-      children: [
-        Text(text, maxLines: 1, style: label),
-        info.live ? AddressValue(reading: reading) : const NoValue(),
-      ],
-    );
+    // An address slot gives way in proportion to the text it holds, so when
+    // everything fits each keeps its own width and when it does not they
+    // shrink together.
+    Widget labelled(String text, AddressReading reading) {
+      final valueLength = switch (reading) {
+        _ when !info.live => 1,
+        AddressReported(:final value) => value.length,
+        AddressUnavailable(:final phrase) =>
+          addressPhrase(translations, phrase).length,
+      };
+
+      return Flexible(
+        flex: text.length + valueLength,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: metrics.spacingXs,
+          children: [
+            Text(text, maxLines: 1, style: label),
+            Flexible(
+              child:
+                  info.live ? AddressValue(reading: reading) : const NoValue(),
+            ),
+          ],
+        ),
+      );
+    }
 
     Widget figure(IconData icon, String? text) => Row(
       mainAxisSize: MainAxisSize.min,
@@ -75,37 +95,66 @@ class ConnectionStrip extends ConsumerWidget {
               spacing: metrics.spacingLg,
               children: [
                 Expanded(
-                  child: Row(
-                    spacing: metrics.spacingLg,
-                    children: [
-                      Expanded(child: _ServerSlot(node: node)),
-                      figure(
-                        tokens.icons.sessionTime,
-                        info.live && stats != null
-                            ? formatDuration(stats.durationMs)
-                            : null,
-                      ),
-                      labelled(translations.connectionInfo.ipv4, info.ipv4),
-                      labelled(translations.connectionInfo.ipv6, info.ipv6),
-                      if (node?.protocol case final protocol?)
-                        ProtocolLine(
-                          protocol: protocol,
-                          rawLink: node?.rawLink,
-                          transport: node?.transport,
+                  // The name takes what the other slots leave; they are held to
+                  // the strip's width, so a strip too narrow for them takes the
+                  // name's room first and then shrinks the addresses.
+                  child: LayoutBuilder(
+                    builder:
+                        (context, box) => Row(
+                          spacing: metrics.spacingLg,
+                          children: [
+                            Expanded(child: _ServerSlot(node: node)),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: math.max(
+                                  0,
+                                  box.maxWidth - metrics.spacingLg,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: metrics.spacingLg,
+                                children: [
+                                  figure(
+                                    tokens.icons.sessionTime,
+                                    info.live && stats != null
+                                        ? formatDuration(stats.durationMs)
+                                        : null,
+                                  ),
+                                  labelled(
+                                    translations.connectionInfo.ipv4,
+                                    info.ipv4,
+                                  ),
+                                  labelled(
+                                    translations.connectionInfo.ipv6,
+                                    info.ipv6,
+                                  ),
+                                  if (node?.protocol case final protocol?)
+                                    ProtocolLine(
+                                      protocol: protocol,
+                                      rawLink: node?.rawLink,
+                                      transport: node?.transport,
+                                    ),
+                                  figure(
+                                    tokens.icons.download,
+                                    stats == null
+                                        ? null
+                                        : formatBytes(
+                                          stats.downloadBytes,
+                                          units,
+                                        ),
+                                  ),
+                                  figure(
+                                    tokens.icons.upload,
+                                    stats == null
+                                        ? null
+                                        : formatBytes(stats.uploadBytes, units),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      figure(
-                        tokens.icons.download,
-                        stats == null
-                            ? null
-                            : formatBytes(stats.downloadBytes, units),
-                      ),
-                      figure(
-                        tokens.icons.upload,
-                        stats == null
-                            ? null
-                            : formatBytes(stats.uploadBytes, units),
-                      ),
-                    ],
                   ),
                 ),
                 Text(
@@ -156,25 +205,55 @@ class _ServerSlot extends StatelessWidget {
       );
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: tokens.metrics.spacingXs,
-      children: [
-        CountryFlag.row(countryCode: node.countryCode),
-        Flexible(
-          // The tooltip carries the whole name where the line ends in an
-          // ellipsis, and a selection copies the whole name.
-          child: Tooltip(
-            message: node.name ?? '',
-            child: SelectionArea(child: name(node.name ?? '', colors.fg)),
-          ),
-        ),
-        if (node.countryCode case final code?)
-          name(
-            countryName(code, translations.$meta.locale.flutterLocale),
-            colors.mutedFg,
-          ),
-      ],
+    final scale = tokens.metrics.scale;
+    final countryText =
+        node.countryCode == null
+            ? null
+            : countryName(
+              node.countryCode!,
+              translations.$meta.locale.flutterLocale,
+            );
+    final nodeName = node.name ?? '';
+
+    final gap = tokens.metrics.spacingXs;
+    final flagWidth = CountryFlag.rowWidth * scale;
+    final countryWidth =
+        countryText == null
+            ? 0.0
+            : (TextPainter(
+              text: TextSpan(text: countryText, style: bodyS),
+              maxLines: 1,
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout()).width;
+
+    // The name takes what the flag and the country leave, which keep their own
+    // width; a slot too narrow for the country drops it, and one narrower than
+    // its flag shows nothing.
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < flagWidth) return const SizedBox.shrink();
+        final showCountry =
+            countryText != null &&
+            box.maxWidth >= flagWidth + 2 * gap + countryWidth;
+
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: gap,
+          children: [
+            CountryFlag.row(countryCode: node.countryCode),
+            Flexible(
+              // The tooltip carries the whole name where the line ends in an
+              // ellipsis, and a selection copies the whole name.
+              child: Tooltip(
+                message: nodeName,
+                child: SelectionArea(child: name(nodeName, colors.fg)),
+              ),
+            ),
+            if (showCountry) name(countryText, colors.mutedFg),
+          ],
+        );
+      },
     );
   }
 }

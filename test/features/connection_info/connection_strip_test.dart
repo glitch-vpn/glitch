@@ -9,6 +9,7 @@ import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_strip.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import '../../support/pump_screen.dart';
@@ -89,5 +90,80 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('at the window minimum width', () {
+    // The advanced body, 1180 less the rail, is as narrow as the strip gets.
+    const narrowest = Size(1124, 40);
+    final worstStats = VpnStats.now(
+      9999999999999,
+      9999999999999,
+      99 * 3600000 + 59 * 60000 + 59000,
+    );
+
+    Future<void> pumpWorst(
+      WidgetTester tester,
+      AppLocale locale, {
+      required ConnectionPhase phase,
+      required AddressReading ipv4,
+      required AddressReading ipv6,
+    }) => pumpScreen(
+      tester,
+      const ConnectionStrip(),
+      mode: ShellMode.desktopAdvanced,
+      size: narrowest,
+      locale: locale,
+      overrides: [
+        connectionInfoProvider(ConnectionSelection.none).overrideWithValue(
+          ConnectionInfo(
+            phase: phase,
+            node: LiveNode(
+              name: longName,
+              countryCode: 'nl',
+              protocol: ServerProtocol.hysteria2,
+              rawLink: 'hysteria2://uuid@fasgot.example.com:443',
+              transport: 'splithttp',
+            ),
+            stats: worstStats,
+            ipv4: ipv4,
+            ipv6: ipv6,
+          ),
+        ),
+      ],
+    );
+
+    for (final locale in AppLocale.values) {
+      for (final phrase in AddressPhrase.values) {
+        testWidgets('${locale.languageTag} holds ${phrase.name} phrases', (
+          tester,
+        ) async {
+          await pumpWorst(
+            tester,
+            locale,
+            phase: ConnectionPhase.connected,
+            ipv4: AddressUnavailable(phrase),
+            ipv6: AddressUnavailable(phrase),
+          );
+
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('${locale.languageTag} holds a full IPv6 address', (
+        tester,
+      ) async {
+        await pumpWorst(
+          tester,
+          locale,
+          phase: ConnectionPhase.connected,
+          ipv4: const AddressReported('255.255.255.255'),
+          ipv6: const AddressReported(
+            '2001:0db8:85a3:0000:0000:8a2e:0370:7334',
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }
