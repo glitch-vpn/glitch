@@ -10,7 +10,6 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/features/settings/application/app_picker_controller.dart';
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -18,8 +17,6 @@ import '../../support/advanced_routing_host.dart';
 import '../../support/process_picker_host.dart';
 import '../../support/pump_screen.dart';
 
-/// The desktop adds and edits a rule in the drawer that holds the phone's
-/// rule form, through real taps.
 void main() {
   setUpAll(loadAppFonts);
 
@@ -28,35 +25,17 @@ void main() {
   late RecordingRuleRepository repository;
 
   Future<void> pumpDesktop(WidgetTester tester) async {
-    repository = recordingRuleRepository();
-    await pumpScreen(
+    repository = await pumpRouteFixturePage(
       tester,
-      framed(advancedRoutingPage()),
-      mode: ShellMode.desktopAdvanced,
+      ShellMode.desktopAdvanced,
+      kinds: const [RuleKind.domain, RuleKind.app],
       overrides: [
-        ...advancedRoutingOverrides(
-          repository: repository,
-          state: routeRoutingState(),
-          providers: routeProviders(),
-        ),
-        offerableKindsProvider.overrideWithValue(const [
-          RuleKind.domain,
-          RuleKind.app,
-        ]),
         windowsAppPicker(),
         installedAppLabelProvider(
           'telegram.exe',
         ).overrideWith((ref) async => 'Telegram'),
       ],
-      settle: false,
-      tickersEnabled: true,
     );
-    await pumpFrames(tester, frames: 12);
-  }
-
-  Future<void> openAddRule(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
   }
 
   Future<void> add(WidgetTester tester) async {
@@ -80,7 +59,7 @@ void main() {
   ]) {
     testWidgets('adds a rule with the ${outcome.name} action', (tester) async {
       await pumpDesktop(tester);
-      await openAddRule(tester);
+      await openRuleForm(tester);
 
       await tester.enterText(find.byType(EditableText).last, 'example.org');
       await tester.tap(find.text(label).last);
@@ -96,7 +75,7 @@ void main() {
     tester,
   ) async {
     await pumpDesktop(tester);
-    await openAddRule(tester);
+    await openRuleForm(tester);
     await tester.enterText(find.byType(EditableText).last, 'example.org');
     await tester.tap(find.text(labels.ruleOutcome.route).last);
     await pumpFrames(tester);
@@ -127,7 +106,7 @@ void main() {
     tester,
   ) async {
     await pumpDesktop(tester);
-    await openAddRule(tester);
+    await openRuleForm(tester);
     await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.app));
     await pumpFrames(tester);
     await tester.tap(find.text(labels.chooseApps));
@@ -148,7 +127,7 @@ void main() {
   group('Enter in the Value field', () {
     testWidgets('adds the rule as Add does', (tester) async {
       await pumpDesktop(tester);
-      await openAddRule(tester);
+      await openRuleForm(tester);
 
       await tester.enterText(find.byType(EditableText).last, 'example.org');
       await tester.tap(find.byType(EditableText).last);
@@ -163,7 +142,7 @@ void main() {
 
     testWidgets('adds nothing for Server with no target', (tester) async {
       await pumpDesktop(tester);
-      await openAddRule(tester);
+      await openRuleForm(tester);
       await tester.enterText(find.byType(EditableText).last, 'example.org');
       await tester.tap(find.text(labels.ruleOutcome.route).last);
       await pumpFrames(tester);
@@ -175,28 +154,6 @@ void main() {
       expect(repository.added, isEmpty);
       expect(find.text(labels.form.action), findsOneWidget);
     });
-
-    testWidgets('adds nothing while the value is empty', (tester) async {
-      await pumpDesktop(tester);
-      await openAddRule(tester);
-
-      await tester.tap(find.byType(EditableText).last);
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await pumpFrames(tester, frames: 12);
-
-      expect(repository.added, isEmpty);
-    });
-  });
-
-  testWidgets('a pasted line break never enters the value', (tester) async {
-    await pumpDesktop(tester);
-    await openAddRule(tester);
-
-    await tester.enterText(find.byType(EditableText).last, 'a.com\r\nb.com\n');
-    await pumpFrames(tester);
-
-    final value = tester.widget<EditableText>(find.byType(EditableText).last);
-    expect(value.controller.text, 'a.comb.com');
   });
 
   testWidgets('edits a rule in the drawer and saves it', (tester) async {

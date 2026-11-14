@@ -6,8 +6,11 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
@@ -35,6 +38,7 @@ import 'fake_vpn_service.dart';
 import 'fixtures.dart' hide preferences;
 import 'home_harness.dart';
 import 'geo_settings_host.dart';
+import 'pump_screen.dart';
 import 'routing_fixtures.dart';
 
 /// The files the user would save or pick, as a test hands them over.
@@ -565,3 +569,47 @@ Widget advancedRoutingPage() => Builder(
 
 RecordingRuleRepository recordingRuleRepository() =>
     RecordingRuleRepository(inMemoryStore());
+
+/// The Routing page on the groups that route to servers, in [mode], offering
+/// [kinds] of rule, with [overrides] after the page's own. Returns the
+/// repository it records into.
+Future<RecordingRuleRepository> pumpRouteFixturePage(
+  WidgetTester tester,
+  ShellMode mode, {
+  List<RuleKind> kinds = const [RuleKind.domain],
+  List<Override> overrides = const [],
+}) async {
+  final repository = recordingRuleRepository();
+  await pumpScreen(
+    tester,
+    framed(advancedRoutingPage()),
+    mode: mode,
+    size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
+    overrides: [
+      ...advancedRoutingOverrides(
+        repository: repository,
+        state: routeRoutingState(),
+        providers: routeProviders(),
+      ),
+      offerableKindsProvider.overrideWithValue(kinds),
+      ...overrides,
+    ],
+    // The routing page has indefinite animations, so pump bounded frames.
+    settle: false,
+    // Riverpod needs tickers to deliver the routing providers' rebuilds.
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester, frames: 12);
+  return repository;
+}
+
+/// Taps «Add rule» and waits for the form's drawer or sheet to open.
+Future<void> openRuleForm(WidgetTester tester) async {
+  await tester.tap(
+    find.widgetWithText(
+      GlitchButton,
+      AppLocale.en.translations.settings.routing.addRule,
+    ),
+  );
+  await pumpFrames(tester, frames: 12);
+}

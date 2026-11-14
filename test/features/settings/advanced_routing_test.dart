@@ -79,8 +79,7 @@ void main() {
   }
 
   Future<void> addDomainRule(WidgetTester tester, String domain) async {
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
+    await openRuleForm(tester);
     await tester.enterText(find.byType(EditableText).last, domain);
     await pumpFrames(tester);
     await tester.tap(find.widgetWithText(GlitchButton, common.add));

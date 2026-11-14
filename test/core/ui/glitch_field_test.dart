@@ -63,6 +63,7 @@ void main() {
     bool enabled = true,
     bool compact = false,
     bool messageLine = true,
+    bool singleValue = false,
     FocusNode? focusNode,
     ValueChanged<String>? onChanged,
     ValueChanged<String>? onSubmitted,
@@ -87,6 +88,7 @@ void main() {
             enabled: enabled,
             compact: compact,
             messageLine: messageLine,
+            singleValue: singleValue,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             onCancelled: onCancelled,
@@ -295,6 +297,55 @@ void main() {
       await tester.pump();
 
       expect(find.bySemanticsLabel('Clear'), findsOneWidget);
+    });
+  });
+
+  group('single value', () {
+    testWidgets('keeps typed and pasted line breaks out of the text', (
+      tester,
+    ) async {
+      final controller = await pump(
+        tester,
+        type: GlitchFieldType.config,
+        singleValue: true,
+      );
+
+      await tester.enterText(find.byType(EditableText), 'a.com\r\nb.com\n');
+
+      expect(controller.text, 'a.comb.com');
+    });
+
+    testWidgets('submits on Enter and starts no line', (tester) async {
+      String? submitted;
+      final controller = await pump(
+        tester,
+        type: GlitchFieldType.config,
+        text: 'a.com',
+        singleValue: true,
+        onSubmitted: (value) => submitted = value,
+      );
+
+      await tester.tap(find.byType(EditableText));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+      expect(submitted, 'a.com');
+      expect(controller.text, 'a.com');
+    });
+
+    testWidgets('does nothing on Enter without a submit callback', (
+      tester,
+    ) async {
+      final controller = await pump(
+        tester,
+        type: GlitchFieldType.config,
+        text: 'a.com',
+        singleValue: true,
+      );
+
+      await tester.tap(find.byType(EditableText));
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+
+      expect(controller.text, 'a.com');
     });
   });
 

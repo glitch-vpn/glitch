@@ -8,7 +8,6 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
-import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_settings_body.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -23,24 +22,7 @@ void main() {
   late RecordingRuleRepository repository;
 
   Future<void> pump(WidgetTester tester, ShellMode mode) async {
-    repository = recordingRuleRepository();
-    await pumpScreen(
-      tester,
-      framed(advancedRoutingPage()),
-      mode: mode,
-      size: mode == ShellMode.mobile ? const Size(390, 2600) : null,
-      overrides: [
-        ...advancedRoutingOverrides(
-          repository: repository,
-          state: routeRoutingState(),
-          providers: routeProviders(),
-        ),
-        offerableKindsProvider.overrideWithValue(const [RuleKind.domain]),
-      ],
-      settle: false,
-      tickersEnabled: true,
-    );
-    await pumpFrames(tester, frames: 12);
+    repository = await pumpRouteFixturePage(tester, mode);
   }
 
   for (final mode in [ShellMode.desktopAdvanced, ShellMode.mobile]) {
@@ -72,8 +54,7 @@ void main() {
     group('the rule form on ${mode.name}', () {
       Future<void> openForm(WidgetTester tester) async {
         await pump(tester, mode);
-        await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-        await pumpFrames(tester, frames: 12);
+        await openRuleForm(tester);
         await tester.enterText(find.byType(EditableText).last, 'example.org');
         await tester.tap(find.text(labels.ruleOutcome.route).last);
         await pumpFrames(tester);

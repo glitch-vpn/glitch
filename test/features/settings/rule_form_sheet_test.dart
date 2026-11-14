@@ -45,11 +45,9 @@ void main() {
   ) async {
     await pumpPhone(tester);
 
-    // No input row stands in the phone's table.
     expect(find.byType(TextField), findsNothing);
 
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
+    await openRuleForm(tester);
 
     expect(find.text(labels.form.type), findsOneWidget);
     expect(find.text(labels.form.value), findsOneWidget);
@@ -73,8 +71,7 @@ void main() {
     tester,
   ) async {
     await pumpPhone(tester);
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
+    await openRuleForm(tester);
     await tester.enterText(find.byType(EditableText).last, 'example.org');
     await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.regexp));
     await pumpFrames(tester);
@@ -111,27 +108,12 @@ void main() {
     );
   });
 
-  testWidgets('a pasted line break never enters the value on the phone', (
-    tester,
-  ) async {
-    await pumpPhone(tester);
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
-
-    await tester.enterText(find.byType(EditableText).last, 'a.com\nb.com');
-    await pumpFrames(tester);
-
-    final value = tester.widget<EditableText>(find.byType(EditableText).last);
-    expect(value.controller.text, 'a.comb.com');
-  });
-
   testWidgets('a value the core would refuse says why and cannot be added', (
     tester,
   ) async {
     await pumpPhone(tester);
 
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
+    await openRuleForm(tester);
     await tester.enterText(find.byType(EditableText).last, 'a,b');
     await pumpFrames(tester);
 
@@ -196,8 +178,7 @@ void main() {
     );
     await pumpFrames(tester);
 
-    await tester.tap(find.widgetWithText(GlitchButton, labels.addRule));
-    await pumpFrames(tester, frames: 12);
+    await openRuleForm(tester);
     await tester.tap(find.widgetWithText(GlitchButton, labels.ruleKind.app));
     await pumpFrames(tester);
     await tester.tap(find.text(labels.chooseApps));
