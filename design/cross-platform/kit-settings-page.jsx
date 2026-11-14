@@ -119,7 +119,7 @@ XP.specs.K13 = () => (
       <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
         <SettingsGroup>
           <SettingsGroupRow density="desktop" icon="person_alert" label="Share HWID with providers" description={HWID_DESCRIPTION} control={<Toggle on />} />
-          <SettingsGroupRow density="desktop" icon="phone_cancel" label="Disable UDP" description="Breaks QUIC, DoH and WebRTC" tone="var(--danger)" control={<Toggle />} />
+          <SettingsGroupRow density="desktop" icon="phone_cancel" label="Disable UDP" description="Breaks QUIC, DoH and WebRTC" tone="var(--danger-fg)" control={<Toggle />} />
         </SettingsGroup>
       </Stage>
     </Specimen>

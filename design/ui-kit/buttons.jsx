@@ -34,9 +34,9 @@ btnRows.forEach(([name, k, extra]) => {
   btnCells.push(rowc(name));
   btnStates.forEach((st) => {
     if (st === 'скопировано') {
-      if (name === 'secondary · compact' || name === 'secondary · compact · десктоп 24') { btnCells.push(cell(Object.assign({}, btnBase, btnDefs[k]('calm'), extra, { icon: 'check', ic: 'var(--accent-green)', op: 1, mh: '48px' }))); return; }
+      if (name === 'secondary · compact' || name === 'secondary · compact · десктоп 24') { btnCells.push(cell(Object.assign({}, btnBase, btnDefs[k]('calm'), extra, { icon: 'check', ic: 'var(--accent-green-fg)', op: 1, mh: '48px' }))); return; }
       if (!COPY_ROWS.includes(name)) { btnCells.push(cell({ mh: '48px' })); return; }
-      btnCells.push(cell(Object.assign({}, btnBase, btnDefs[k]('calm'), extra, { icon: 'check', col: 'var(--accent-green)', op: 1, mh: '48px' })));
+      btnCells.push(cell(Object.assign({}, btnBase, btnDefs[k]('calm'), extra, { icon: 'check', col: 'var(--accent-green-fg)', op: 1, mh: '48px' })));
       return;
     }
     const o = Object.assign({}, btnBase, btnDefs[k](st), extra);

@@ -42,7 +42,7 @@ UIKIT.cards.F13 = () => (
             </div>
             <div style={{ position: 'absolute', left: 0, right: 0, bottom: 16, display: 'flex', justifyContent: 'center' }}>
               <div style={{ height: 56, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: 12, padding: 8, alignItems: 'center' }}>
-                <div style={{ height: 40, borderRadius: 999, background: 'var(--accent-blue)', display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center' }}>
+                <div style={{ height: 40, borderRadius: 999, background: 'var(--accent-blue-fg)', display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center' }}>
                   <glitch-icon name="home" size="24" style={{ color: 'var(--bg)' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--bg)' }}>Главная</span>
                 </div>
@@ -72,10 +72,10 @@ UIKIT.cards.F13 = () => (
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2 }}>
+                  <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
                     <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Отмена</div>
                   </div>
-                  <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Удалить</div>
+                  <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Удалить</div>
                 </div>
               </div>
             </div>
@@ -136,13 +136,13 @@ UIKIT.cards.F13 = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
           <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Ограничения</span>
           <div style={{ display: 'grid', gridTemplateColumns: '80px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>when</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>when</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Деструктивное: необратимое действие или потеря сделанной работы — иконка accent-pink на accent-bg-pink, глагол — кнопка danger.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Нейтральное подтверждение: действие не разрушает, но его последствие пользователь принимает заранее — смена облика закрывает приложение (NM35). Иконка без цвета — fg на surface2, глагол — F1 primary. Остальное как у деструктивного.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всё остальное — sheet (F6) или drawer (F12).</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>title</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>title</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Вопрос с глаголом: «Выйти из аккаунта?», «Удалить устройство?», «Прервать добавление?».</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Тело называет последствие — никогда не «Вы уверены?».</span>
@@ -152,42 +152,42 @@ UIKIT.cards.F13 = () => (
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Диалог на десктопе, заголовок 352 = 400 − 2 × 24: до 36 символов в строке, до 2 строк — 72 на заголовок.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Локализованные заголовки подбираются под бюджет.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>exit</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>exit</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Закрытие sheet или drawer — ×, Esc, скрим, свайп — после полезной незавершённой работы (ссылка вставлена и проверена, серверы получены, «Add» не нажат) открывает «Прервать добавление?». Без такой работы закрытие мгновенное.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>EN: «Stop adding?» · «Nothing will be saved.» · Cancel · Stop (danger).</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>actions</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>actions</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Две кнопки равной ширины: «Отмена» слева, глагол справа — на всех ОС; глагол danger, у нейтрального — primary. Без третьей кнопки и без ×.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>dismiss</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>dismiss</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>«Отмена», Esc, системный back. Тап по скриму ничего не делает.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>focus</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>focus</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>На «Отмена»: Enter нажимает «Отмену». Tab и стрелки заперты в диалоге.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>size</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>size</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Попап и телефон: ширина колонки минус 16 с каждой стороны.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Десктоп: 400 при любой ширине окна. Top-bar окна — вне скрима: add и уведомления disabled 0.4, кнопки окна живые. Rail, тело, status bar и открытый drawer — под скримом.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Высота по контенту, без внутреннего скролла. Не помещается — значит, это не диалог.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>look</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>look</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Скрим — плоский overlay, без blur. У карточки нет тени: хватает кольца.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>stacking</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>stacking</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Диалог никогда не открывается поверх диалога. Поверх sheet или drawer — можно.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>after</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>after</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Фокус возвращается на элемент, который открыл диалог.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>motion</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>motion</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>См. F14.</span>
             </div>
@@ -333,10 +333,10 @@ UIKIT.cards.F13 = () => (
                       <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Stop adding?</span>
                       <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Nothing will be saved.</span>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                        <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2 }}>
+                        <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
                           <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                         </div>
-                        <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Stop</div>
+                        <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Stop</div>
                       </div>
                     </div>
                   </div>
@@ -383,10 +383,10 @@ UIKIT.cards.F13 = () => (
                 <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Stop adding?</span>
                 <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Nothing will be saved.</span>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2 }}>
+                  <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
                     <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                   </div>
-                  <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Stop</div>
+                  <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Stop</div>
                 </div>
               </div>
             </div>
@@ -408,7 +408,7 @@ UIKIT.cards.F13 = () => (
               <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Switch to Fast Weather?</span>
               <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>The app closes. The VPN stays on.</span>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
                   <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                 </div>
                 <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--bg)', boxShadow: '3px 3px 0 0 var(--accent-green),0 -3px 0 0 var(--accent-blue),-3px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Switch</div>
@@ -480,7 +480,7 @@ UIKIT.cards.F13 = () => (
                     <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                       <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                     </div>
-                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                       <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--accent-pink)', flexShrink: '0' }} />
                     </div>
                   </div>
@@ -526,7 +526,7 @@ UIKIT.cards.F13 = () => (
                     <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                       <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                     </div>
-                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                       <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--accent-pink)', flexShrink: '0' }} />
                     </div>
                   </div>
@@ -588,7 +588,7 @@ UIKIT.cards.F13 = () => (
                     <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                       <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                     </div>
-                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                    <div style={{ height: 24, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                       <div style={{ width: 28, height: 4, borderRadius: 999, background: 'var(--accent-pink)', flexShrink: '0' }} />
                     </div>
                   </div>

@@ -118,7 +118,7 @@ function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location
   const named = state === 'connecting' || connected || state === 'error';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
-      <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 8 }}>
+      <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 8 }}>
         <span>
           {STATUS_WORD[state]}
           {state === 'collecting' && <StatusDots />}
@@ -228,7 +228,7 @@ function RowRename({ value, touch = false }) {
 const META_TONE = {
   muted: 'var(--muted-fg)',
   warning: 'var(--warning-fg)',
-  danger: 'var(--danger)',
+  danger: 'var(--danger-fg)',
 };
 
 const DANGER_DAYS = 4;
@@ -462,9 +462,9 @@ const SUMMARY_TEXT = (color) => ({ ...T.bodyS, color, whiteSpace: 'nowrap' });
 const SUMMARY = {
   normal: { bar: { fill: '62.5%', color: 'var(--accent-green)', value: '12.5 GB / 20 GB', valueColor: 'var(--muted-fg)' }, refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
   unlimited: { refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
-  reached: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger)' }, status: { text: 'Limit (reached)', color: 'var(--danger)' }, refill: { text: 'Expired', color: 'var(--danger)' } },
-  refill: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger)' }, status: { text: 'Expired', color: 'var(--danger)' }, refill: { text: 'refill 12.08', color: 'var(--warning-fg)' } },
-  payment: { line: { text: 'Payment required. Contact the provider', color: 'var(--danger)' } },
+  reached: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger-fg)' }, status: { text: 'Limit (reached)', color: 'var(--danger-fg)' }, refill: { text: 'Expired', color: 'var(--danger-fg)' } },
+  refill: { bar: { fill: '100%', color: 'var(--danger)', value: '20 GB / 20 GB', valueColor: 'var(--danger-fg)' }, status: { text: 'Expired', color: 'var(--danger-fg)' }, refill: { text: 'refill 12.08', color: 'var(--warning-fg)' } },
+  payment: { line: { text: 'Payment required. Contact the provider', color: 'var(--danger-fg)' } },
   insecure: { warning: true, bar: { fill: '62.5%', color: 'var(--accent-green)', value: '12.5 GB / 20 GB', valueColor: 'var(--muted-fg)' }, refill: { text: 'Expires: 01.08.2026', color: 'var(--muted-fg)' } },
 };
 

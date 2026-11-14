@@ -14,15 +14,15 @@ ITEM_LOOK = {
     'calm': '',
     'hover': 'background:var(--surface3);',
     'pressed': 'background:var(--border);',
-    'focus': 'outline:2px solid var(--accent-blue);outline-offset:2px;',
+    'focus': 'outline:2px solid var(--accent-blue-fg);outline-offset:2px;',
 }
 
 
 def item(icon, label, state='calm', destructive=False, checked=False, height=48):
     """height: the phone's default; DESK_MENU_ITEM on the desktop."""
-    color = 'var(--danger)' if destructive else 'var(--fg)'
+    color = 'var(--danger-fg)' if destructive else 'var(--fg)'
     lead = glyph(icon, 16, color) if icon else ''
-    tail = glyph('check', 16, 'var(--accent-green)') if checked else ''
+    tail = glyph('check', 16, 'var(--accent-green-fg)') if checked else ''
     return (f'<div style="height:{height}px;box-sizing:border-box;padding:0 12px;border-radius:8px;{ITEM_LOOK[state]}'
             f'display:flex;align-items:center;gap:12px;color:{color};">{lead}'
             f'<span style="flex:1;min-width:0;font:500 14px/20px {TEK};color:{color};white-space:nowrap;">{label}</span>{tail}</div>')
@@ -48,7 +48,7 @@ def provider_row(name, meta, ping, open_=False, tone='var(--muted-fg)'):
             f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">'
             f'<span style="font:500 14px/20px {TEK};color:var(--fg);white-space:nowrap;">{name}</span>'
             f'<span style="font:400 12px/16px {FIRA};color:{tone};white-space:nowrap;">{meta}</span></div>'
-            f'<span style="font:400 12px/16px {MONO};color:var(--accent-green);">{ping}<span style="color:var(--muted-fg);">ms</span></span>'
+            f'<span style="font:400 12px/16px {MONO};color:var(--accent-green-fg);">{ping}<span style="color:var(--muted-fg);">ms</span></span>'
             f'<div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;">{glyph("arrow_forward_ios", 12)}</div></div>')
 
 

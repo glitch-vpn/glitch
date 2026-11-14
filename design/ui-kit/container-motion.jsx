@@ -21,7 +21,7 @@ UIKIT.cards.F14 = () => (
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 96, borderRadius: '16px 16px 0 0', background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border),inset 0 1px 0 0 var(--divider)', padding: '4px 12px 8px', display: 'flex', flexDirection: 'column', gap: 8, animation: 'ct-d-sheet 4s linear infinite' }}>
             <div style={{ width: 32, height: 4, borderRadius: 999, background: 'var(--divider)', opacity: '0.8', alignSelf: 'center', flexShrink: '0' }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
-              <glitch-icon name="timer_off" size="12" style={{ color: 'var(--accent-yellow)' }} />
+              <glitch-icon name="timer_off" size="12" style={{ color: 'var(--warning-mark)' }} />
               <div style={{ width: 72, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
               <div style={{ flex: '1' }} />
               <div style={{ width: 16, height: 16, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
@@ -56,7 +56,7 @@ UIKIT.cards.F14 = () => (
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 100, borderRadius: '16px 16px 0 0', background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border),inset 0 1px 0 0 var(--divider)', padding: '4px 12px 8px', display: 'flex', flexDirection: 'column', gap: 8, animation: 'ct-d-swipe 6s linear infinite' }}>
             <div style={{ width: 32, height: 4, borderRadius: 999, background: 'var(--divider)', opacity: '0.8', alignSelf: 'center', flexShrink: '0' }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
-              <glitch-icon name="timer_off" size="12" style={{ color: 'var(--accent-yellow)' }} />
+              <glitch-icon name="timer_off" size="12" style={{ color: 'var(--warning-mark)' }} />
               <div style={{ width: 72, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
               <div style={{ flex: '1' }} />
               <div style={{ width: 16, height: 16, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
@@ -75,7 +75,7 @@ UIKIT.cards.F14 = () => (
           </div>
           <div style={{ position: 'absolute', left: 0, right: 0, top: 80, borderTop: '1px dashed var(--accent-blue)' }} />
           <div style={{ position: 'absolute', right: 4, top: 50, height: 30, borderLeft: '1px dashed var(--accent-blue)' }} />
-          <span style={{ position: 'absolute', right: 8, top: 52, font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>30%</span>
+          <span style={{ position: 'absolute', right: 8, top: 52, font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>30%</span>
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -227,7 +227,7 @@ UIKIT.cards.F14 = () => (
                 <div style={{ height: 16, width: '100%', borderRadius: 4, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                   <div style={{ width: 20, height: 3, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                 </div>
-                <div style={{ height: 16, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                <div style={{ height: 16, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                   <div style={{ width: 20, height: 3, borderRadius: 999, background: 'var(--accent-pink)', flexShrink: '0' }} />
                 </div>
               </div>
@@ -260,7 +260,7 @@ UIKIT.cards.F14 = () => (
                 <div style={{ height: 16, width: '100%', borderRadius: 4, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                   <div style={{ width: 20, height: 3, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
                 </div>
-                <div style={{ height: 16, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
+                <div style={{ height: 16, width: '100%', borderRadius: 4, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>
                   <div style={{ width: 20, height: 3, borderRadius: 999, background: 'var(--accent-pink)', flexShrink: '0' }} />
                 </div>
               </div>
@@ -272,10 +272,10 @@ UIKIT.cards.F14 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>скрим · только opacity</span>
         <div style={{ position: 'relative', width: 240, height: 152, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: 16, top: 24, display: 'flex', gap: 24, alignItems: 'center' }}>
-            <glitch-icon name="public" size="32" style={{ color: 'var(--accent-blue)' }} />
-            <glitch-icon name="bolt" size="32" style={{ color: 'var(--accent-yellow)' }} />
+            <glitch-icon name="public" size="32" style={{ color: 'var(--accent-blue-fg)' }} />
+            <glitch-icon name="bolt" size="32" style={{ color: 'var(--warning-mark)' }} />
             <glitch-icon name="favorite" size="32" style={{ color: 'var(--accent-pink)' }} />
-            <glitch-icon name="check_circle" size="32" style={{ color: 'var(--accent-green)' }} />
+            <glitch-icon name="check_circle" size="32" style={{ color: 'var(--accent-green-fg)' }} />
           </div>
           <div style={{ position: 'absolute', left: 16, right: 16, top: 80, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Amsterdam, Netherlands</span>
@@ -302,7 +302,7 @@ UIKIT.cards.F14 = () => (
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 96, borderRadius: '16px 16px 0 0', background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border),inset 0 1px 0 0 var(--divider)', padding: '4px 12px 8px', display: 'flex', flexDirection: 'column', gap: 8, animation: 'ct-d-reduced 4s linear infinite' }}>
             <div style={{ width: 32, height: 4, borderRadius: 999, background: 'var(--divider)', opacity: '0.8', alignSelf: 'center', flexShrink: '0' }} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: '0' }}>
-              <glitch-icon name="timer_off" size="12" style={{ color: 'var(--accent-yellow)' }} />
+              <glitch-icon name="timer_off" size="12" style={{ color: 'var(--warning-mark)' }} />
               <div style={{ width: 72, height: 6, borderRadius: 999, background: 'var(--divider)', flexShrink: '0' }} />
               <div style={{ flex: '1' }} />
               <div style={{ width: 16, height: 16, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>

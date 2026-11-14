@@ -16,7 +16,7 @@ UIKIT.cards.F18 = () => (
                 <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Glitch VPN</span>
                 <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>17 of 20 GB</span>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green)' }}>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green-fg)' }}>
                 87
                 <span style={{ color: 'var(--muted-fg)' }}>ms</span>
               </span>
@@ -32,7 +32,7 @@ UIKIT.cards.F18 = () => (
                 <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>SecureNet VPN</span>
                 <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>2.3 of 30 GB</span>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green)' }}>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green-fg)' }}>
                 87
                 <span style={{ color: 'var(--muted-fg)' }}>ms</span>
               </span>
@@ -48,7 +48,7 @@ UIKIT.cards.F18 = () => (
                 <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>SpeedyVPN</span>
                 <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>100 servers</span>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green)' }}>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green-fg)' }}>
                 87
                 <span style={{ color: 'var(--muted-fg)' }}>ms</span>
               </span>
@@ -64,7 +64,7 @@ UIKIT.cards.F18 = () => (
                 <span style={{ font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>My own servers</span>
                 <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>30 servers</span>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green)' }}>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-green-fg)' }}>
                 87
                 <span style={{ color: 'var(--muted-fg)' }}>ms</span>
               </span>
@@ -86,9 +86,9 @@ UIKIT.cards.F18 = () => (
               <glitch-icon name="info" size="16" style={{ color: 'var(--fg)' }} />
               <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Details</span>
             </div>
-            <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger)' }}>
-              <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger)' }} />
-              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Delete</span>
+            <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
+              <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
+              <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
             </div>
           </div>
           <svg width="100%" height="100%" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
@@ -135,47 +135,47 @@ UIKIT.cards.F18 = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
           <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Ограничения</span>
           <div style={{ display: 'grid', gridTemplateColumns: '88px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>when</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>when</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Действия над строкой, к которой привязан ⋮: провайдер, свои конфиги и их серверы, устройство расширения.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>anchor</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>anchor</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Глиф more_vert 16 в боксе 32. Пока меню открыто, глиф muted-fg.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>place</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>place</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Под якорем, в 4 от него, левым краем по якорю.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Нет места снизу — вверх, в 4 над якорем. Пересекло бы правый край контейнера — правым краем по якорю.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>panel</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>panel</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>surface2, кольцо 1px border, радиус 12, padding 4. Без тени: тень только у нав-пилюли и тостов.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Ширина по содержимому, от 160 до 280.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>item</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>item</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>48 на телефоне, 32 на десктопе. padding 0 12, радиус 8. Иконка 16, gap 12, подпись label 14/20.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>hover — surface3, pressed — border, focus — кольцо F1 (2px accent-blue, offset 2).</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>destructive</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>destructive</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всегда последний. Иконка и подпись danger.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Открывает диалог F13: из самого меню ничего не удаляется.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>choice</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>choice</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Панель открытого селекта K14 (язык, отпечаток TLS): у текущего пункта справа check 16 accent-green.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>close</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>close</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Выбор пункта, клик снаружи, Esc.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>keys</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>keys</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Стрелки двигают фокус, Enter выбирает.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>motion</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>motion</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Появление: opacity и scale .96 → 1 от угла якоря, 150ms ease-out.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Скрытие: opacity, 100ms ease-in. Источник — новое.</span>
@@ -220,7 +220,7 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 176 }}>
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
-                  <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
                     <glitch-icon name="account_circle" size="16" style={{ color: 'var(--fg)' }} />
                     <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Account</span>
                   </div>
@@ -229,9 +229,9 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 176 }}>
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
-                  <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger)' }}>
-                    <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger)' }} />
-                    <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Delete</span>
+                  <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
+                    <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
+                    <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
                   </div>
                 </div>
                 <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>destructive · danger</span>
@@ -240,7 +240,7 @@ UIKIT.cards.F18 = () => (
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
                   <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
                     <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Least ping</span>
-                    <glitch-icon name="check" size="16" style={{ color: 'var(--accent-green)' }} />
+                    <glitch-icon name="check" size="16" style={{ color: 'var(--accent-green-fg)' }} />
                   </div>
                 </div>
                 <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>choice · текущая</span>
@@ -279,7 +279,7 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 176 }}>
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
-                  <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--accent-blue)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
                     <glitch-icon name="account_circle" size="16" style={{ color: 'var(--fg)' }} />
                     <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Account</span>
                   </div>
@@ -288,9 +288,9 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 176 }}>
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
-                  <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger)' }}>
-                    <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger)' }} />
-                    <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Delete</span>
+                  <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
+                    <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
+                    <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
                   </div>
                 </div>
                 <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>destructive · danger</span>
@@ -299,7 +299,7 @@ UIKIT.cards.F18 = () => (
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
                   <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
                     <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Least ping</span>
-                    <glitch-icon name="check" size="16" style={{ color: 'var(--accent-green)' }} />
+                    <glitch-icon name="check" size="16" style={{ color: 'var(--accent-green-fg)' }} />
                   </div>
                 </div>
                 <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>choice · текущая</span>
@@ -416,9 +416,9 @@ UIKIT.cards.F18 = () => (
                   <glitch-icon name="info" size="16" style={{ color: 'var(--fg)' }} />
                   <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Details</span>
                 </div>
-                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger)' }}>
-                  <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger)' }} />
-                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Delete</span>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
+                  <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
                 </div>
               </div>
             </div>
@@ -454,9 +454,9 @@ UIKIT.cards.F18 = () => (
                 </div>
               </div>
               <div style={{ width: 'max-content', minWidth: 160, maxWidth: 280, boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column', position: 'absolute', left: 16, top: 52 }}>
-                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger)' }}>
-                  <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger)' }} />
-                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Удалить</span>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
+                  <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Удалить</span>
                 </div>
               </div>
             </div>

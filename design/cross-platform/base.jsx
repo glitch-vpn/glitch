@@ -51,7 +51,7 @@ const T = {
 
 const SPEC_HEAD = { font: "500 10px/1 'JetBrains Mono', monospace", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' };
 const SPEC_ROW = { font: "500 11px/1.3 'JetBrains Mono', monospace", color: 'var(--fg)' };
-const SPEC_CAPTION = { font: "400 10px/1.3 'JetBrains Mono', monospace", color: 'var(--divider)' };
+const SPEC_CAPTION = { font: "400 10px/1.3 'JetBrains Mono', monospace", color: 'var(--muted-fg)' };
 
 function Spec({ children, width }) {
   return <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width, color: 'var(--fg)', fontFamily: FONT.tektur }}>{children}</div>;
@@ -108,7 +108,7 @@ function SpecRules({ rules, columns = rules.length }) {
 
 function Missing({ what }) {
   return (
-    <div style={{ padding: 16, font: "400 12px/1.4 'JetBrains Mono', monospace", color: 'var(--danger)' }}>
+    <div style={{ padding: 16, font: "400 12px/1.4 'JetBrains Mono', monospace", color: 'var(--danger-fg)' }}>
       {what} — ещё не собран
     </div>
   );

@@ -9,7 +9,7 @@ ROW_LOOK = {
     'calm': '',
     'hover': 'background:var(--surface2);',
     'pressed': 'background:var(--surface3);',
-    'focus': 'outline:2px solid var(--accent-blue);outline-offset:-2px;',
+    'focus': 'outline:2px solid var(--accent-blue-fg);outline-offset:-2px;',
     'disabled': 'opacity:0.4;',
 }
 THUMB_H = 148

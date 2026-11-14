@@ -229,7 +229,7 @@ const FIELD_TEXT = { text: T.body, code: T.code };
 
 // A message with no tone of its own — the rename counter — is divider. A warning's words are
 // warning-fg, the text shade of the accent-yellow ring.
-const FIELD_MESSAGE_COLOR = { warning: 'var(--warning-fg)', error: 'var(--danger)' };
+const FIELD_MESSAGE_COLOR = { warning: 'var(--warning-fg)', error: 'var(--danger-fg)' };
 
 const FIELD_PLACEHOLDER = {
   config: 'Paste config or subscription link',
@@ -717,7 +717,7 @@ function Field({ type = 'config', state = 'default', size = 'regular', value, me
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, width: '100%', ...sizing, ...style }}>
       {input}
-      <span style={{ ...T.bodyS, height: 16, flexShrink: 0, color: FIELD_MESSAGE_COLOR[state] || 'var(--divider)', whiteSpace: 'nowrap' }}>{note}</span>
+      <span style={{ ...T.bodyS, height: 16, flexShrink: 0, color: FIELD_MESSAGE_COLOR[state] || 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{note}</span>
     </div>
   );
 }
@@ -1014,10 +1014,10 @@ function BottomNav({ active = 'home' }) {
 const PING_LEVELS = [
   { upTo: 150, color: 'var(--accent-green-fg)' },
   { upTo: 500, color: 'var(--warning-fg)' },
-  { upTo: Infinity, color: 'var(--danger)' },
+  { upTo: Infinity, color: 'var(--danger-fg)' },
 ];
 
-const pingColor = (ms) => (ms == null ? 'var(--danger)' : PING_LEVELS.find((level) => ms <= level.upTo).color);
+const pingColor = (ms) => (ms == null ? 'var(--danger-fg)' : PING_LEVELS.find((level) => ms <= level.upTo).color);
 
 // K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the
 // advanced table's bare number. No measurement is «n/a» in danger.
@@ -1129,7 +1129,7 @@ const MENU_ITEM_HEIGHT = 'calc(2 * var(--control) - 32px)';
 // 14/20. state: calm | hover | pressed | focus. `danger` paints icon and label (always the last item,
 // and it opens an F13 dialog); `checked` is the current choice, a trailing check in accent-green.
 function MenuItem({ icon, label, danger = false, checked = false, state = 'calm' }) {
-  const tone = danger ? 'var(--danger)' : 'var(--fg)';
+  const tone = danger ? 'var(--danger-fg)' : 'var(--fg)';
   return (
     <div
       role="menuitem"
@@ -1262,7 +1262,7 @@ const GROUP_ROW_HEIGHT = { phone: { plain: 48, described: 56 }, popup: { plain: 
 const GROUP_ROW_PAD = { phone: 8, popup: 4, desktop: 4 };
 
 function SettingsGroupRow({ icon, label, description, tone, value, control, trail, state = 'calm', danger = false, density = 'phone', children, style }) {
-  const color = danger ? 'var(--danger)' : 'var(--fg)';
+  const color = danger ? 'var(--danger-fg)' : 'var(--fg)';
   const tall = Boolean(children);
   const line = (
     <div style={{ minHeight: tall ? 24 : undefined, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
@@ -1644,7 +1644,7 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
 // line, and the action under the text, 8 below it, an F1 secondary compact at the left; at least 48
 // (--control + 8), so a one-line toast with no action stays 48. Left out, it is the desktop's toast, one
 // line 40 tall that hugs its content from 328: padding 0 8 0 12, the title, then the action and the ×.
-const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger)' };
+const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
 // Six lines of label 14/20: 146 with no action, 186 with one — under a quarter of the phone's height.

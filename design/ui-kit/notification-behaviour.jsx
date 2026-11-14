@@ -7,14 +7,14 @@ UIKIT.cards.F10 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>push</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>/poll · since</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>новый push</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
-          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-yellow)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-yellow)', whiteSpace: 'nowrap' }}>тост · 5s</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
+          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--warning-mark)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>тост · 5s</span>
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>таймер / драг вверх → остаётся в панели непрочитанным</span>
-            <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-pink)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-pink)', whiteSpace: 'nowrap' }}>× → dismiss на сервере, пропадает везде</span>
+            <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-pink)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-pink-fg)', whiteSpace: 'nowrap' }}>× → dismiss на сервере, пропадает везде</span>
             <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>cta → cta_url в новой вкладке, попап закрывается</span>
           </div>
         </div>
@@ -23,11 +23,11 @@ UIKIT.cards.F10 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>клик по колокольчику</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
-          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-blue)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue)', whiteSpace: 'nowrap' }}>панель · точки пульсируют ×2</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
+          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-blue)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue-fg)', whiteSpace: 'nowrap' }}>панель · точки пульсируют ×2</span>
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>через 10s → mark-read на сервере</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>визуально непрочитаны до закрытия</span>
         </div>
       </div>
@@ -35,11 +35,11 @@ UIKIT.cards.F10 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>banner</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>открыли попап</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>/banners</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
-          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-blue)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue)', whiteSpace: 'nowrap' }}>модалка</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
+          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-blue)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue-fg)', whiteSpace: 'nowrap' }}>модалка</span>
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>×, Esc, скрим → dismiss</span>
             <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>cta → dismiss + открыть ссылку</span>
@@ -50,12 +50,12 @@ UIKIT.cards.F10 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>фон</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>попап закрыт</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>chrome.alarms · 5 мин</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
           <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>/poll</span>
-          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--divider)' }} />
-          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--accent-yellow)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-yellow)', whiteSpace: 'nowrap' }}>системное уведомление + бейдж</span>
+          <glitch-icon name="arrow_forward" size="16" style={{ color: 'var(--muted-fg)' }} />
+          <span style={{ padding: '4px 8px', borderRadius: 4, boxShadow: 'inset 0 0 0 1px var(--warning-mark)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--warning-fg)', whiteSpace: 'nowrap' }}>системное уведомление + бейдж</span>
         </div>
       </div>
     </div>

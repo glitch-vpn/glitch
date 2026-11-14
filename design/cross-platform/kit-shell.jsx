@@ -357,7 +357,7 @@ function DesktopStatusRow({ opened, connected }) {
         <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Glitch VPN</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <TrafficBar width={100} fill="100%" color="var(--danger)" />
-          <span style={{ ...T.bodyS, color: 'var(--danger)' }}>20 GB / 20 GB</span>
+          <span style={{ ...T.bodyS, color: 'var(--danger-fg)' }}>20 GB / 20 GB</span>
           <span style={{ ...T.bodyS, color: 'var(--warning-fg)' }}>resets on: 12.08.2026 22:30</span>
         </div>
       </div>
@@ -407,14 +407,14 @@ function StatusDetails() {
 // an expiry is muted more than a week out, warning-fg from a week to 4 days, danger under 4 days. The
 // bar of a nearly spent allowance is accent-yellow, its figures warning-fg.
 const MOBILE_STATUS = {
-  'mobile-refill': { fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
+  'mobile-refill': { fill: '100%', barColor: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
   type4: { fill: '36%', barColor: 'var(--accent-green)', traffic: '7.2 GB / 20 GB', trafficColor: 'var(--muted-fg)', note: 'expires on 24.08', noteColor: 'var(--muted-fg)' },
 };
 
 const SUBSCRIPTION_ROWS = [
   { name: 'Glitch VPN', fill: '80%', color: 'var(--accent-yellow)', traffic: '16 GB / 20 GB', trafficColor: 'var(--warning-fg)', note: 'refill 12.08', noteColor: 'var(--warning-fg)' },
   { name: 'Eazy VPN', fill: '25%', color: 'var(--accent-green)', traffic: '5 GB / 20 GB', trafficColor: 'var(--accent-green-fg)', note: 'refill 30.08', noteColor: 'var(--muted-fg)' },
-  { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger)', note: 'expires in 3 days', noteColor: 'var(--danger)' },
+  { name: 'Not A VPN', fill: '100%', color: 'var(--danger)', traffic: '20 GB / 20 GB', trafficColor: 'var(--danger-fg)', note: 'expires in 3 days', noteColor: 'var(--danger-fg)' },
 ];
 
 function SubscriptionsHeader({ count }) {

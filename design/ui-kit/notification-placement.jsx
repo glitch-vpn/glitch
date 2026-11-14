@@ -19,7 +19,7 @@ UIKIT.cards.F9 = () => (
           <div style={{ position: 'absolute', left: 8, right: 8, top: 27, height: 32, borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 4 }} />
           <div style={{ position: 'absolute', left: 7, top: 22, height: 5, borderLeft: '1px dashed var(--accent-blue)' }} />
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>top 64 · поля 16 · ширина 328</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>top 64 · поля 16 · ширина 328</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, width: 'min-content' }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>стек свёрнут</span>
@@ -37,7 +37,7 @@ UIKIT.cards.F9 = () => (
           <div style={{ position: 'absolute', left: 8, right: 8, top: 31, height: 32, borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 4, transform: 'scale(0.95)', opacity: '0.7' }} />
           <div style={{ position: 'absolute', left: 8, right: 8, top: 27, height: 32, borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 4 }} />
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>видно 2 · задний +8px, scale .95</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>видно 2 · задний +8px, scale .95</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, width: 'min-content' }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>стек раскрыт</span>
@@ -55,7 +55,7 @@ UIKIT.cards.F9 = () => (
           <div style={{ position: 'absolute', left: 8, right: 8, top: 27, height: 32, borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 4 }} />
           <div style={{ position: 'absolute', left: 8, right: 8, top: 66, height: 32, borderRadius: 4, background: 'var(--surface)', border: '1px solid var(--accent-yellow)', borderLeftWidth: 4 }} />
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>hover · колонка, gap 12</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>hover · колонка, gap 12</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, width: 'min-content' }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>панель</span>
@@ -77,7 +77,7 @@ UIKIT.cards.F9 = () => (
             <div style={{ position: 'absolute', left: 8, right: 8, top: 114, height: 36, borderRadius: 4, background: 'var(--surface2)' }} />
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>весь попап, над навигацией</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>весь попап, над навигацией</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, width: 'min-content' }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>баннер</span>
@@ -99,7 +99,7 @@ UIKIT.cards.F9 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>центр · max 312 · × в углу</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>центр · max 312 · × в углу</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, width: 'min-content' }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>колокольчик</span>
@@ -117,7 +117,7 @@ UIKIT.cards.F9 = () => (
           <div style={{ position: 'absolute', left: 8, right: 8, top: 150, height: 24, borderRadius: 4, background: 'var(--surface)' }} />
           <div style={{ position: 'absolute', left: 25, right: 25, bottom: 7, height: 24, borderRadius: 12, boxShadow: 'inset 0 0 0 1px var(--border)' }} />
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>top-bar справа, перед статусом</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>top-bar справа, перед статусом</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, width: 'min-content' }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>вне попапа</span>
@@ -130,7 +130,7 @@ UIKIT.cards.F9 = () => (
           </div>
           <div style={{ position: 'absolute', right: 8, top: 32, width: 152, height: 56, borderRadius: 8, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>бейдж на иконке · системное — место выбирает ОС</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>бейдж на иконке · системное — место выбирает ОС</span>
       </div>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '16px 24px', borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>

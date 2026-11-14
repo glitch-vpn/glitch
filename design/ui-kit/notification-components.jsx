@@ -18,7 +18,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>title + body + cta · таймер идёт</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>title + body + cta · таймер идёт</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>push-тост · hover</span>
@@ -34,7 +34,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>таймер и полоска на паузе</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>таймер и полоска на паузе</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>push-тост · только title</span>
@@ -49,7 +49,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>body и cta — nullable, блоки не рендерим</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>body и cta — nullable, блоки не рендерим</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-card · непрочитано</span>
@@ -74,7 +74,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>surface2 + обводка border · точка accent-pink, пульс</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>surface2 + обводка border · точка accent-pink, пульс</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-card · непрочитано, без cta</span>
@@ -98,7 +98,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>точка calm — после пульса</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>точка calm — после пульса</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-card · прочитано</span>
@@ -133,7 +133,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>surface + surface3 · слот точки пустой, без сдвига</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>surface + surface3 · слот точки пустой, без сдвига</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>колокольчик в top-bar</span>
@@ -148,7 +148,7 @@ UIKIT.cards.F8 = () => (
                   <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--accent-green)' }} />
                 </div>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>нет новых</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>нет новых</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ height: 48, borderRadius: 8, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: '0 12px' }}>
@@ -160,7 +160,7 @@ UIKIT.cards.F8 = () => (
                   <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--accent-green)' }} />
                 </div>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>есть новые</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>есть новые</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ height: 48, borderRadius: 8, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: '0 12px' }}>
@@ -171,22 +171,22 @@ UIKIT.cards.F8 = () => (
                   <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--accent-green)' }} />
                 </div>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>hover</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>hover</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ height: 48, borderRadius: 8, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: '0 12px' }}>
-                <div style={{ width: 32, height: 32, borderRadius: 999, background: 'transparent', outline: '2px solid var(--accent-blue)', outlineOffset: 2, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                <div style={{ width: 32, height: 32, borderRadius: 999, background: 'transparent', outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="notifications" size="24" style={{ color: 'var(--fg)' }} />
                 </div>
                 <div style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <span style={{ width: 8, height: 8, borderRadius: 999, background: 'var(--accent-green)' }} />
                 </div>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>focus</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>focus</span>
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>32×32 круглая, иконка 24 · точка 8 accent-pink · перед статус-точкой</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>32×32 круглая, иконка 24 · точка 8 accent-pink · перед статус-точкой</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>бейдж на иконке расширения</span>
@@ -197,22 +197,22 @@ UIKIT.cards.F8 = () => (
                 G
                 <span style={{ position: 'absolute', right: -4, bottom: -4, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: 'var(--accent-pink)', color: 'var(--bg)', font: "500 10px/12px 'Fira Sans',sans-serif", letterSpacing: '0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>2</span>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>unread 2</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>unread 2</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
               <div style={{ position: 'relative', width: 32, height: 32, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 14px 'Fira Mono',monospace", letterSpacing: '-0.05em' }}>
                 G
                 <span style={{ position: 'absolute', right: -4, bottom: -4, minWidth: 16, height: 16, padding: '0 4px', borderRadius: 999, background: 'var(--accent-pink)', color: 'var(--bg)', font: "500 10px/12px 'Fira Sans',sans-serif", letterSpacing: '0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>9+</span>
               </div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>unread 9+</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>unread 9+</span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
               <div style={{ position: 'relative', width: 32, height: 32, borderRadius: 8, background: 'var(--surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: "500 14px 'Fira Mono',monospace", letterSpacing: '-0.05em' }}>G</div>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>0 — пусто</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>0 — пусто</span>
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>{'chrome.action.setBadgeText · фон accent-pink · >9 → 9+'}</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>{'chrome.action.setBadgeText · фон accent-pink · >9 → 9+'}</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>системное уведомление</span>
@@ -229,7 +229,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>рендерит ОС · title, message, iconUrl, buttons[0] = cta_label</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>рендерит ОС · title, message, iconUrl, buttons[0] = cta_label</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>banner · с картинкой</span>
@@ -246,7 +246,7 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>модалка 312 · radius 16 · без тени · × icon-btn 32 · image_url 16:9</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>модалка 312 · radius 16 · без тени · × icon-btn 32 · image_url 16:9</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>banner · без картинки</span>
@@ -261,35 +261,35 @@ UIKIT.cards.F8 = () => (
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>без cta — закрывает ×, Esc или скрим · заголовок не заходит под ×</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>без cta — закрывает ×, Esc или скрим · заголовок не заходит под ×</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>что откуда в api</span>
         <div style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
             <div style={{ display: 'grid', gridTemplateColumns: '112px 1fr', gap: 12, padding: '8px 0', borderTop: 'none' }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-yellow)' }}>inbox</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--warning-fg)' }}>inbox</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>колокольчик + панель</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '112px 1fr', gap: 12, padding: '8px 0', borderTop: '1px solid var(--surface3)' }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-yellow)' }}>push</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--warning-fg)' }}>push</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>тост в попапе / системное, если попап закрыт</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '112px 1fr', gap: 12, padding: '8px 0', borderTop: '1px solid var(--surface3)' }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-yellow)' }}>banner</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--warning-fg)' }}>banner</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>модалка при открытии попапа</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '112px 1fr', gap: 12, padding: '8px 0', borderTop: '1px solid var(--surface3)' }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-yellow)' }}>telegram</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--warning-fg)' }}>telegram</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>не показываем — шлёт бот</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '112px 1fr', gap: 12, padding: '8px 0', borderTop: '1px solid var(--surface3)' }}>
-              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-yellow)' }}>in-app overlay/message</span>
+              <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--warning-fg)' }}>in-app overlay/message</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)' }}>в веб-апе не используется — пропускаем</span>
             </div>
           </div>
         </div>
-        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>Notification.presentations[] — одно уведомление может быть сразу в нескольких</span>
+        <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Notification.presentations[] — одно уведомление может быть сразу в нескольких</span>
       </div>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -306,12 +306,12 @@ UIKIT.cards.F8 = () => (
         <Toast title="Your provider's routing profile could not be applied: three of its rules name geo files this build does not have, two name processes that do not exist on Android, and one names a server that is no longer in the subscription. The rest of the profile is in force" tone="error" progress={50} width={358} />
         <ToastStack width={358} toasts={[{ title: 'Rule removed', action: 'Undo', tone: 'success', progress: 30 }, { title: 'Applies on next connection', action: 'Reconnect' }, { title: 'Could not connect', tone: 'error' }]} />
       </div>
-      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>телефон: длинный текст переносится · 6 строк — предел, шестая кончается «…» (186 с действием, 146 без) · стопка из трёх: сзади два, по 8 под краем переднего</span>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>телефон: длинный текст переносится · 6 строк — предел, шестая кончается «…» (186 с действием, 146 без) · стопка из трёх: сзади два, по 8 под краем переднего</span>
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
         <Toast title="Applies on next connection" action="Reconnect" />
         <Toast title="Rule removed" action="Undo" tone="success" progress={30} />
       </div>
-      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>успех accent-green · внимание accent-yellow · ошибка danger · с действием 5s, без — 3s</span>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>успех accent-green · внимание accent-yellow · ошибка danger · с действием 5s, без — 3s</span>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-карточка приложения · во всю колонку центра: телефон 358, дровер 504 (K30)</span>
@@ -319,7 +319,7 @@ UIKIT.cards.F8 = () => (
         <InboxCard title="Glitch VPN" unread time="2 h ago" width={358} body={['Servers in Frankfurt restart tonight from 02:00 to 03:00 UTC. Status: ', { link: 'glitchvpn.net/status', live: true }, '. Partner offer: ', { link: 'vpn-deals.example/glitch', live: false }]} />
         <InboxCard title="SecureNet VPN" time="3 days ago" width={358} body="New servers in Istanbul and Warsaw are in the list." />
       </div>
-      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--divider)' }}>непрочитано · прочитано · живая ссылка accent-blue с подчёркиванием, прочая — текст · без cta</span>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>непрочитано · прочитано · живая ссылка accent-blue с подчёркиванием, прочая — текст · без cta</span>
     </div>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '16px 24px', borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

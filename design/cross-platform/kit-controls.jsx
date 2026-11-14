@@ -218,7 +218,7 @@ function FetchFailure({ reason = 'Server unavailable (503)' }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', width: '100%' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)', padding: 'var(--spacing-xs) 0' }}>
         <span style={{ ...T.title, color: 'var(--fg)' }}>Couldn't fetch the subscription</span>
-        <span style={{ ...T.bodyS, color: 'var(--danger)' }}>{reason}</span>
+        <span style={{ ...T.bodyS, color: 'var(--danger-fg)' }}>{reason}</span>
         <span style={{ ...T.body, color: 'var(--muted-fg)' }}>Retried every hour if kept</span>
       </div>
       <div style={{ display: 'flex', gap: 'var(--spacing-sm)', width: '100%' }}>

@@ -163,7 +163,7 @@ function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe 
   return (
     <SettingsGroup style={fingerprint.state === 'open' ? { overflow: 'visible' } : undefined}>
       {Object.entries(CONNECTION_SETTINGS).map(([id, s]) => (
-        <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger)' : undefined} control={<Toggle on={values[id]} />} />
+        <SettingsGroupRow key={id} density="desktop" icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={values[id]} />} />
       ))}
       <FingerprintDesktopRow {...fingerprint} />
       <ProbeAddressDesktopRow stored={probe} />
@@ -176,7 +176,7 @@ function ConnectionRows({ values = CONNECTION_DEFAULTS, fingerprint = {}, probe 
 // the label — the description in muted-fg, or the danger note in danger.
 function ConnectionRow({ id, on = CONNECTION_DEFAULTS[id] }) {
   const s = CONNECTION_SETTINGS[id];
-  return <SettingsGroupRow icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger)' : undefined} control={<Toggle on={on} />} />;
+  return <SettingsGroupRow icon={s.icon} label={s.label} description={s.description || s.danger} tone={s.danger ? 'var(--danger-fg)' : undefined} control={<Toggle on={on} />} />;
 }
 
 // ── K15: how the phone downloads updates ──

@@ -118,7 +118,7 @@ def kinds():
     rows = ''.join(f'<div style="height:16px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;gap:4px;padding:0 4px;">'
                    f'{bar("8px", 6, "var(--surface3)")}{bar("40%", 3)}</div>' for _ in range(3))
     info = mini_window(mini_home(), panel=(
-        mini_header() + f'<div style="display:flex;align-items:center;gap:4px;">{glyph("check_circle", 12, "var(--accent-green)")}{bar("60%", 4)}</div>'
+        mini_header() + f'<div style="display:flex;align-items:center;gap:4px;">{glyph("check_circle", 12, "var(--accent-green-fg)")}{bar("60%", 4)}</div>'
         + bar('80%', 3) + rows + '<div style="flex:1;"></div>' + secondary(bar('24px', 3, 'var(--divider)'), height=16, radius=4)))
     replaced = mini_window(mini_home(), panel=(
         mini_header(back=True) + ''.join(f'<div style="height:16px;border-radius:4px;background:{SELECTED_ROW if i == 1 else "transparent"};'

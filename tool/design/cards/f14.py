@@ -28,7 +28,7 @@ def handle():
 
 
 def sheet_inner(button=True):
-    out = (handle() + f'<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">{glyph("timer_off", 12, "var(--accent-yellow)")}'
+    out = (handle() + f'<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">{glyph("timer_off", 12, "var(--warning-mark)")}'
            f'{bar("72px", 6, "var(--divider)")}<div style="flex:1;"></div>{icon_btn("close", 16, 12, 4)}</div>'
            f'<div style="display:flex;flex-direction:column;gap:4px;">{bar("100%", 4)}{bar("72%", 4)}</div>')
     if button:
@@ -51,7 +51,7 @@ def t_swipe():
               'background:var(--fg);opacity:0;animation:ct-d-finger 6s linear infinite;"></div>')
     threshold = (f'<div style="position:absolute;left:0;right:0;top:80px;border-top:1px dashed var(--accent-blue);"></div>'
                  f'<div style="position:absolute;right:4px;top:50px;height:30px;border-left:1px dashed var(--accent-blue);"></div>'
-                 f'<span style="position:absolute;right:8px;top:52px;font:400 12px/16px {MONO};color:var(--accent-blue);">30%</span>')
+                 f'<span style="position:absolute;right:8px;top:52px;font:400 12px/16px {MONO};color:var(--accent-blue-fg);">30%</span>')
     return (popup_bg() + f'<div style="position:absolute;inset:0;{SCRIM}animation:ct-d-swipe-scrim 6s linear infinite;"></div>'
             + sheet_box(100, 'ct-d-swipe 6s linear infinite') + sheet_inner() + finger + '</div>' + threshold)
 
@@ -134,7 +134,7 @@ def t_dialog():
 
 def t_scrim():
     scene = (f'<div style="position:absolute;left:16px;top:24px;display:flex;gap:24px;align-items:center;">'
-             f'{glyph("public", 32, "var(--accent-blue)")}{glyph("bolt", 32, "var(--accent-yellow)")}{glyph("favorite", 32, "var(--accent-pink)")}{glyph("check_circle", 32, "var(--accent-green)")}</div>'
+             f'{glyph("public", 32, "var(--accent-blue-fg)")}{glyph("bolt", 32, "var(--warning-mark)")}{glyph("favorite", 32, "var(--accent-pink)")}{glyph("check_circle", 32, "var(--accent-green-fg)")}</div>'
              f'<div style="position:absolute;left:16px;right:16px;top:80px;display:flex;flex-direction:column;gap:8px;">'
              f'<span style="font:400 16px/24px {TEK};color:var(--fg);">Amsterdam, Netherlands</span>{bar("70%", 5, "var(--strong-muted)")}{bar("50%", 5, "var(--strong-muted)")}</div>')
     return scene + f'<div style="position:absolute;inset:0;{SCRIM}animation:ct-d-scrim 3s linear infinite;"></div>'

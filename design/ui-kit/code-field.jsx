@@ -97,7 +97,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -132,7 +132,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -217,7 +217,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -252,7 +252,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -337,7 +337,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -372,7 +372,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -457,7 +457,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -492,7 +492,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -577,7 +577,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Неверный код</span>
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Неверный код</span>
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -612,7 +612,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }}>Неверный код</span>
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Неверный код</span>
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -697,7 +697,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -732,7 +732,7 @@ UIKIT.cards.F15 = () => (
                 </div>
               </div>
             </div>
-            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+            <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
           </div>
         </div>
         <div style={{ padding: '12px 12px 12px 0', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', minHeight: 56 }}>
@@ -788,42 +788,42 @@ UIKIT.cards.F15 = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
           <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Правила</span>
           <div style={{ display: 'grid', gridTemplateColumns: '88px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>type</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>type</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Свой тип поля, не F2: по ячейке на цифру. Код авторизации — 16 цифр (Extension New A3), код 2FA — 6 цифр (A4 — вход, D5 — отключение 2FA).</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Одна ячейка для обоих кодов: 6-значное поле — то же поле, только короче.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Код восстановления — не этот тип: одно поле F2 code («Использовать код восстановления» под 2FA).</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>input</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>input</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Только цифры.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Ввод переводит фокус в следующую ячейку; Backspace в пустой ячейке — шаг назад.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>paste</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>paste</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Вставка из буфера заполняет все ячейки; пробелы и дефисы отбрасываются.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>error</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>error</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>После отправки, не на каждый символ: все подчёркивания danger, под полем body-s danger «Неверный код». Пропадает при следующем вводе.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Строка под полем зарезервирована во всех состояниях — зазор 4 и одна строка body-s 16, как у F2, пустая вне ошибки: «Неверный код» ничего ниже не сдвигает. Одна строка, без переноса.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>submit</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>submit</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>6 цифр отправляются сами, как только введена последняя.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>16 цифр — кнопкой экрана.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>type role</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>type role</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Цифры — code-l, JetBrains Mono 500 20/28. Единственное исключение из шкалы S2: уникальный тип поля, цифре нужна своя крупная ячейка.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>container</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>container</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>На экране (A3, A4) — карточка: заливка surface без кольца (один признак на контейнер), радиус 12, padding 12, gap 12 (S2: карточка в попапе); над полем подсказка body muted-fg. В попапе карточке остаётся 304 — 16 цифр занимают 292, поле по центру.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>В шторке (D5) карточки нет: подсказка body muted-fg, под ней поле по центру, через gap 12 шторки.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>«Использовать код восстановления» — под карточкой или под полем, по центру: ссылка F1 (body-s accent-blue с подчёркиванием), без стрелки — действие в приложении.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>2FA</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>2FA</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Включение 2FA открывает вкладку настройки, выключение — шторку D5 с этим полем и предупреждением «Без 2FA аккаунт будет менее защищён.»</span>
             </div>
@@ -914,7 +914,7 @@ UIKIT.cards.F15 = () => (
                       </div>
                     </div>
                   </div>
-                  <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+                  <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
                 </div>
               </div>
             </div>
@@ -955,10 +955,10 @@ UIKIT.cards.F15 = () => (
                       </div>
                     </div>
                   </div>
-                  <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+                  <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
                 </div>
               </div>
-              <span style={{ alignSelf: 'center', height: 24, display: 'flex', alignItems: 'center', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Использовать код восстановления</span>
+              <span style={{ alignSelf: 'center', height: 24, display: 'flex', alignItems: 'center', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue-fg)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Использовать код восстановления</span>
             </div>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Extension New A4 · вход, 2FA · focus</span>
           </div>
@@ -997,10 +997,10 @@ UIKIT.cards.F15 = () => (
                       </div>
                     </div>
                   </div>
-                  <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger)', whiteSpace: 'nowrap' }} />
+                  <span style={{ height: 16, font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }} />
                 </div>
               </div>
-              <span style={{ alignSelf: 'center', height: 24, display: 'flex', alignItems: 'center', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Использовать код восстановления</span>
+              <span style={{ alignSelf: 'center', height: 24, display: 'flex', alignItems: 'center', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--accent-blue-fg)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>Использовать код восстановления</span>
             </div>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Extension New D5 · шторка «Отключить 2FA» · partial</span>
           </div>

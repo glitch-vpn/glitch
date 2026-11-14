@@ -5,12 +5,12 @@ const { cell, rowc, GridCard } = UIKIT.grid;
 // No hue: off is a muted-fg ring and knob on no fill, on an fg track with a bg knob; hover lifts the ring, or
 // the on track, one step to strong-muted.
 const tgInk = (on, st) => (st === 'hover' ? 'var(--strong-muted)' : on ? 'var(--fg)' : 'var(--muted-fg)');
-const tg = (on, st) => cell({ isToggle: true, track: on ? tgInk(on, st) : 'transparent', ring: on ? '' : tgInk(on, st), knob: on ? 'var(--bg)' : tgInk(on, st), j: on ? 'flex-end' : 'flex-start', ol: st === 'focus' ? '2px solid var(--accent-blue)' : 'none', op: st === 'disabled' ? 0.4 : 1, hasCap: true, cap: (on ? 'on · ' : 'off · ') + st, mh: '48px' });
-const ck = (on, st) => cell({ isCheck: true, bg: 'transparent', ring: on ? 'var(--accent-green)' : 'var(--fg)', icon: 'check', ic: on ? 'var(--accent-green)' : 'transparent', ol: st === 'focus' ? '2px solid var(--accent-blue)' : 'none', op: st === 'disabled' ? 0.4 : 1, hasCap: true, cap: (on ? 'on · ' : 'off · ') + st, mh: '40px' });
+const tg = (on, st) => cell({ isToggle: true, track: on ? tgInk(on, st) : 'transparent', ring: on ? '' : tgInk(on, st), knob: on ? 'var(--bg)' : tgInk(on, st), j: on ? 'flex-end' : 'flex-start', ol: st === 'focus' ? '2px solid var(--accent-blue-fg)' : 'none', op: st === 'disabled' ? 0.4 : 1, hasCap: true, cap: (on ? 'on · ' : 'off · ') + st, mh: '48px' });
+const ck = (on, st) => cell({ isCheck: true, bg: 'transparent', ring: on ? 'var(--accent-green-fg)' : 'var(--fg)', icon: 'check', ic: on ? 'var(--accent-green)' : 'transparent', ol: st === 'focus' ? '2px solid var(--accent-blue-fg)' : 'none', op: st === 'disabled' ? 0.4 : 1, hasCap: true, cap: (on ? 'on · ' : 'off · ') + st, mh: '40px' });
 // As Radio in cross-platform/system.jsx draws it: a 16 circle with no fill, off a 1px fg ring, on the ring
 // and a dot 8 in accent-green; hover changes nothing, as on the checkbox.
 const radioDot = (on, st) => (
-  <div style={{ width: 16, height: 16, boxSizing: 'border-box', borderRadius: '50%', boxShadow: `inset 0 0 0 1px ${on ? 'var(--accent-green)' : 'var(--fg)'}`, outline: st === 'focus' ? '2px solid var(--accent-blue)' : 'none', outlineOffset: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+  <div style={{ width: 16, height: 16, boxSizing: 'border-box', borderRadius: '50%', boxShadow: `inset 0 0 0 1px ${on ? 'var(--accent-green-fg)' : 'var(--fg)'}`, outline: st === 'focus' ? '2px solid var(--accent-blue)' : 'none', outlineOffset: 2, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
     {on && <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent-green)' }} />}
   </div>
 );

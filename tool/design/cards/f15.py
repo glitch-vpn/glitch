@@ -37,7 +37,7 @@ def field(length, state, value=None, typed=None):
     groups = ''.join(f'<div style="display:flex;">{"".join(cells[g:g + group])}</div>' for g in range(0, length, group))
     width = length * CELL_W + (length // group - 1) * GROUP_GAP
     opacity = 'opacity:0.4;' if state == 'disabled' else ''
-    help_line = (f'<span style="height:16px;font:400 12px/16px {FIRA};color:var(--danger);white-space:nowrap;">'
+    help_line = (f'<span style="height:16px;font:400 12px/16px {FIRA};color:var(--danger-fg);white-space:nowrap;">'
                  f'{"Неверный код" if state == "error" else ""}</span>')
     return (f'<div style="display:flex;flex-direction:column;gap:4px;align-items:center;{opacity}">'
             f'<div style="display:flex;gap:{GROUP_GAP}px;width:{width}px;">{groups}</div>{help_line}</div>')
@@ -91,7 +91,7 @@ def anatomy():
 
 
 HINT = f'font:400 14px/20px {FIRA};color:var(--muted-fg);'
-RECOVERY = (f'<span style="align-self:center;height:24px;display:flex;align-items:center;font:400 12px/16px {FIRA};color:var(--accent-blue);text-decoration:underline;'
+RECOVERY = (f'<span style="align-self:center;height:24px;display:flex;align-items:center;font:400 12px/16px {FIRA};color:var(--accent-blue-fg);text-decoration:underline;'
             f'text-underline-offset:3px;">Использовать код восстановления</span>')
 
 

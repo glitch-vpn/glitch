@@ -9,7 +9,7 @@
 const SET_LABEL = { ...T.rowTitle, color: 'var(--fg)' };
 const SET_DESCRIPTION = { ...T.bodyS, color: 'var(--muted-fg)' };
 const SET_WARNING = { ...T.bodyS, color: 'var(--warning-fg)' };
-const SET_DANGER = { ...T.bodyS, color: 'var(--danger)' };
+const SET_DANGER = { ...T.bodyS, color: 'var(--danger-fg)' };
 const SET_OVERLINE = { ...T.overline, color: 'var(--muted-fg)' };
 const SET_TITLE = { ...T.title, color: 'var(--fg)' };
 const ONE_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
@@ -196,7 +196,7 @@ const SELECTION_ACTIONS = [
   { label: 'Direct', tone: 'var(--accent-blue-fg)' },
   { label: 'Proxy', tone: 'var(--accent-green-fg)' },
   { label: 'Block', tone: 'var(--accent-pink-fg)' },
-  { label: 'Delete', tone: 'var(--danger)' },
+  { label: 'Delete', tone: 'var(--danger-fg)' },
 ];
 
 // The background-download switch, the phone's only, one for the whole app: off by default, so background

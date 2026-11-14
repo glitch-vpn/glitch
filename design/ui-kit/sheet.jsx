@@ -26,7 +26,7 @@ UIKIT.cards.F6 = () => (
             </div>
             <div style={{ position: 'absolute', left: 0, right: 0, bottom: 16, display: 'flex', justifyContent: 'center' }}>
               <div style={{ height: 56, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: 12, padding: 8, alignItems: 'center' }}>
-                <div style={{ height: 40, borderRadius: 999, background: 'var(--accent-blue)', display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center' }}>
+                <div style={{ height: 40, borderRadius: 999, background: 'var(--accent-blue-fg)', display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center' }}>
                   <glitch-icon name="home" size="24" style={{ color: 'var(--bg)' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--bg)' }}>Главная</span>
                 </div>
@@ -46,7 +46,7 @@ UIKIT.cards.F6 = () => (
               <div style={{ width: 48, height: 4, borderRadius: 999, background: 'var(--divider)', opacity: '0.8', alignSelf: 'center', flexShrink: '0' }} />
               <div style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 8, flexShrink: '0' }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
-                  <glitch-icon name="timer_off" size="16" style={{ color: 'var(--accent-yellow)' }} />
+                  <glitch-icon name="timer_off" size="16" style={{ color: 'var(--warning-mark)' }} />
                 </div>
                 <span style={{ flex: '1', minWidth: 0, font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Пробный период закончился</span>
                 <div style={{ width: 32, height: 32, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
@@ -163,46 +163,46 @@ UIKIT.cards.F6 = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
           <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Ограничения</span>
           <div style={{ display: 'grid', gridTemplateColumns: '88px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>when</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>when</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Всё, кроме подтверждений: чтение, форма, выбор, шаги. Деструктивное действие или подтверждение ухода из приложения → диалог (F13, нейтральный вариант).</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>height</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>height</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>По контенту. Максимум 80% экрана: попап 480 из 600, телефон 675 из 844.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>width</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>width</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Во всю ширину колонки приложения: 360 в попапе, 390 на телефоне. Панель не шире 500.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>title</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>title</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Переносится, до 2 строк, никогда не обрезается.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Попап 360, шапка с иконкой и ×, заголовок 248 = 360 − 2 × 16 − иконка 40 − × 40: до 24 символов в строке, до 2 строк — 48 на заголовок.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Телефон 390, шапка с иконкой без ×, заголовок 318 = 390 − 2 × 16 − иконка 40: до 32 символов в строке, до 2 строк — 64 на заголовок.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Локализованные заголовки подбираются под бюджет.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>close</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>close</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Тап по скриму, Esc, свайп вниз за ручку больше 30% высоты.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>× — по платформе: в браузере и на десктопе шторка всегда с ×, поэтому попап расширения его держит. На телефоне × нет — свайп, back или скрим. Мобильный UI, запущенный на десктопе, тоже получает ×.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>exit</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>exit</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Закрытие после полезной незавершённой работы — ссылка вставлена и проверена, серверы получены, «Add» не нажат — любым способом открывает F13 «Прервать добавление?». Без такой работы шторка закрывается сразу.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>stacking</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>stacking</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Одна шторка за раз; новая заменяет текущую.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Степпер меняет контент внутри той же шторки; высота анимируется.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Шаг вглубь (провайдер → его серверы, Cross-platform K11) тоже меняет контент той же шторки: перед заголовком встаёт ← — F1 icon-btn arrow_back, как в F12, на месте иконки, если она была; ← возвращает прежний контент.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Поверх шторки может открыться диалог (F13); шторка остаётся под его скримом.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>focus</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>focus</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>На первое поле, иначе на главную кнопку. Tab не выходит за шторку.</span>
             </div>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue)' }}>motion</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>motion</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>См. F14.</span>
             </div>
@@ -343,7 +343,7 @@ UIKIT.cards.F6 = () => (
                     <div style={{ width: 12, height: 12, borderRadius: 999, background: 'var(--main-dark-theme)', boxShadow: '0 0 0 1px var(--border)' }} />
                     <div style={{ width: '44%', height: 5, borderRadius: 999, background: 'var(--border)', flexShrink: '0' }} />
                     <div style={{ flex: '1' }} />
-                    <glitch-icon name="check_circle" size="12" style={{ color: 'var(--accent-green)' }} />
+                    <glitch-icon name="check_circle" size="12" style={{ color: 'var(--accent-green-fg)' }} />
                   </div>
                   <div style={{ height: 24, borderRadius: 8, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px' }}>
                     <div style={{ width: 12, height: 12, borderRadius: 999, background: 'var(--main-light-theme)', boxShadow: '0 0 0 1px var(--border)' }} />
@@ -391,15 +391,15 @@ UIKIT.cards.F6 = () => (
                     <glitch-icon name="close" size="12" style={{ color: 'var(--fg)' }} />
                   </div>
                 </div>
-                <div style={{ height: 24, borderRadius: 8, background: 'var(--accent-bg-yellow)', boxShadow: 'inset 0 0 0 1px var(--accent-yellow)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px' }}>
-                  <glitch-icon name="warning" size="12" style={{ color: 'var(--accent-yellow)' }} />
+                <div style={{ height: 24, borderRadius: 8, background: 'var(--accent-bg-yellow)', boxShadow: 'inset 0 0 0 1px var(--warning-mark)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px' }}>
+                  <glitch-icon name="warning" size="12" style={{ color: 'var(--warning-mark)' }} />
                   <div style={{ width: '70%', height: 5, borderRadius: 999, background: 'var(--accent-yellow)', flexShrink: '0', opacity: '0.5' }} />
                 </div>
                 <div style={{ width: '46%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                 <div style={{ display: 'flex', gap: 4 }}>
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
-                  <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--fg)', outline: '2px solid var(--accent-blue)', outlineOffset: 2 }} />
+                  <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--fg)', outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
@@ -485,11 +485,11 @@ UIKIT.cards.F6 = () => (
                   <div style={{ width: '70%', height: 5, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                 </div>
                 <div style={{ display: 'flex', gap: 4, justifyContent: 'center' }}>
-                  <glitch-icon name="star" size="16" style={{ color: 'var(--accent-yellow)' }} />
-                  <glitch-icon name="star" size="16" style={{ color: 'var(--accent-yellow)' }} />
-                  <glitch-icon name="star" size="16" style={{ color: 'var(--accent-yellow)' }} />
-                  <glitch-icon name="star" size="16" style={{ color: 'var(--accent-yellow)' }} />
-                  <glitch-icon name="star" size="16" style={{ color: 'var(--accent-yellow)' }} />
+                  <glitch-icon name="star" size="16" style={{ color: 'var(--warning-mark)' }} />
+                  <glitch-icon name="star" size="16" style={{ color: 'var(--warning-mark)' }} />
+                  <glitch-icon name="star" size="16" style={{ color: 'var(--warning-mark)' }} />
+                  <glitch-icon name="star" size="16" style={{ color: 'var(--warning-mark)' }} />
+                  <glitch-icon name="star" size="16" style={{ color: 'var(--warning-mark)' }} />
                 </div>
                 <div style={{ height: 24, borderRadius: 8, background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px' }}>
                   <div style={{ width: 12, height: 12, borderRadius: 4, background: 'var(--surface3)' }} />

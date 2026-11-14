@@ -43,10 +43,10 @@ colour token blocks.
 | `surface2` | `#212121` | `#ececec` | `#f0e4e3` | `#dfe8eb` | icon-btn, search, hover |
 | `surface3` | `#2d2d2d` | `#dedede` | `#e3d3d2` | `#cddade` | card rings, dividers |
 | `border` | `#3a3a3a` | `#cfcfcf` | `#d2bfbe` | `#b7c7cc` | rings, toggler off, dog outline |
-| `divider` | `#818181` | `#9a9a9a` | `#9c8686` | `#7c8e94` | tertiary text, handle |
+| `divider` | `#818181` | `#9a9a9a` | `#9c8686` | `#7c8e94` | handle, scroll thumb, timer bar — never text |
 | `fg` | `#fefef1` | `#1c1c1c` | `#1c1212` | `#0b171b` | main text, icons |
 | `strong-muted` | `#d5d5c9` | `#3d3d3d` | `#433535` | `#2e3c40` | location, secondary text, mascot label |
-| `muted-fg` | `#b4b2ab` | `#6b6b6b` | `#736160` | `#56686e` | captions, statuses, disabled text |
+| `muted-fg` | `#b4b2ab` | `#616161` | `#685857` | `#4f5f65` | captions, statuses, disabled text |
 | `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, focus, links, aberration |
 | `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
 | `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, scale; connecting; the words of a warning are `warning-fg` |
@@ -56,7 +56,8 @@ colour token blocks.
 | `accent-pink-fg` | `#fa5bb0` | `#b60354` | `#b60354` | `#b60354` | pink text (outcome reject, the danger button's label); same floor |
 | `warning-mark` | `#ffc43d` | `#97700d` | `#97700d` | `#97700d` | a warning's ring and lone glyph where `accent-yellow` falls under 3:1: the K8 mark, a field's warning ring, the content warning, a toast's warning edge; light: 3:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
 | `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
-| `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger hover, high ping, visor frame on error |
+| `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger fill, ring and bar, hover, visor frame on error; the words are `danger-fg` |
+| `danger-fg` | `#e27da5` | `#b81e5a` | `#b80050` | `#b80050` | danger text and glyphs: error message, high ping and n/a, log level error, urgent deadline, destructive menu item; 4.5:1 or more on `bg`, the surfaces and every `accent-bg-*` (`danger` itself is 3.5:1 on dark `surface` and under 4.5 on rose and cyan `surface3`) |
 | `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` | info fill, idle mascot |
 | `accent-bg-green` | `#2e352c` | `#dbf5db` | `#dbf5db` | `#dbf5db` | success and selected-card fill, connected lens |
 | `accent-bg-yellow` | `#32322d` | `#f8f3e8` | `#f8f3e8` | `#f8f3e8` | connecting mascot |
@@ -95,7 +96,7 @@ config editor's syntax colours have six (F2):
 | `--syntax-number` | `accent-yellow` | `#965a00` (`rgb(150,90,0)`) | F2 editor: numbers, `true`, `false`, `null` |
 | `--syntax-comment` | `muted-fg` | `muted-fg` | F2 editor: comments |
 
-**Accent text and glyphs.** A word, glyph or ring in a blue, green or pink accent is drawn in that accent's `-fg` shade (`accent-green-fg`…), never the accent itself, which is 2.7–3.0:1 on `bg` in the light themes; yellow words, including a colour code's (ping 151–500, wg and awg, the log level warn, Connecting, «4/6» checks), are `warning-fg`, and a warning's ring and lone glyph `warning-mark`. Fills, aberration, scales and the loader stay in the accent. In dark each shade is its accent's value. K4's subscription info has no opacity: it holds 4.5:1 at full strength.
+**Accent text and glyphs.** A word, glyph or ring in a blue, green or pink accent is drawn in that accent's `-fg` shade (`accent-green-fg`…), never the accent itself, which is 2.7–3.0:1 on `bg` in the light themes; yellow words, including a colour code's (ping 151–500, wg and awg, the log level warn, Connecting, «4/6» checks), are `warning-fg`, and a warning's ring and lone glyph `warning-mark`. Danger words and glyphs are `danger-fg`. `muted-fg` is held to 4.5:1 on every surface, so a caption on `surface3` reads; disabled controls (0.4) are exempt. Fills, aberration, scales and the loader stay in the accent. In dark each shade is its accent's value. K4's subscription info has no opacity: it holds 4.5:1 at full strength.
 
 In the light themes no accent reaches 4.5:1 on `bg` (Light Neutral: `accent-blue` 3.0, `accent-green` 2.7,
 `accent-yellow` 1.8), so the editor uses darker shades of the same hues, each above 5:1 on every light
@@ -148,7 +149,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`
   plus the `accent-blue` focus outline, filled — valid or not, every type — `strong-muted` (no green when
-  filled). A message with no tone (the rename counter, help) is `divider`. Search is a fill, never a
+  filled). A message with no tone (the rename counter, help) is `muted-fg`. Search is a fill, never a
   resting ring: `surface2`, `surface3` under the pointer, focused adds the `fg` ring. Search has no
   warning and no error. In the replica: `FIELD_RING`, `SEARCH_LOOK`, `FOCUS_OUTLINE`; the select's box
   (K14, `SELECT_RING`) is the F2 field box with the same rings: `strong-muted` at rest and disabled, `fg`

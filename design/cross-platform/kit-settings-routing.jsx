@@ -99,12 +99,12 @@ function TargetName({ hop }) {
     <span style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, height: 16 }}>
       {hop.missing ? (
         <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
-          <Icon name="warning" size={12} color="var(--danger)" />
+          <Icon name="warning" size={12} color="var(--danger-fg)" />
         </span>
       ) : (
         <Flag code={hop.flag} />
       )}
-      <span style={{ ...T.codeS, color: hop.missing ? 'var(--danger)' : 'var(--fg)', ...ONE_LINE }}>{hop.name}</span>
+      <span style={{ ...T.codeS, color: hop.missing ? 'var(--danger-fg)' : 'var(--fg)', ...ONE_LINE }}>{hop.name}</span>
     </span>
   );
 }
@@ -1395,7 +1395,7 @@ function RuleActions() {
   return (
     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', margin: '-4px 0' }}>
       <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="delete_forever" size={16} color="var(--danger)" />
+        <Icon name="delete_forever" size={16} color="var(--danger-fg)" />
       </span>
       <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="pencil" size={16} color="var(--fg)" />
@@ -1602,7 +1602,7 @@ function RulesTextEditor({ lines = TEXT_RULES, errors = TEXT_ERRORS, state = 'fo
           const error = errors[i];
           return (
             <div key={i} style={{ display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr)', columnGap: 8 }}>
-              <span style={{ ...T.code, letterSpacing: 0, textAlign: 'right', color: error ? 'var(--danger)' : 'var(--muted-fg)', boxShadow: error ? 'inset 2px 0 0 0 var(--danger)' : 'none', gridRow: error ? 'span 2' : 'auto' }}>{i + 1}</span>
+              <span style={{ ...T.code, letterSpacing: 0, textAlign: 'right', color: error ? 'var(--danger-fg)' : 'var(--muted-fg)', boxShadow: error ? 'inset 2px 0 0 0 var(--danger)' : 'none', gridRow: error ? 'span 2' : 'auto' }}>{i + 1}</span>
               <span style={{ ...T.code, color: 'var(--fg)', ...TOKEN_WRAP }}>
                 {breakAtTokens(line)}
                 {state === 'focused' && i === 4 && <Caret />}

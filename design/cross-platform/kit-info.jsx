@@ -35,7 +35,7 @@ const CONNECTION_STATE = {
   connecting: { word: 'Connecting', color: 'var(--warning-fg)' },
   disconnecting: { word: 'Disconnecting', color: 'var(--warning-fg)' },
   disconnected: { word: 'Disconnected', color: 'var(--muted-fg)' },
-  error: { word: 'Error', color: 'var(--danger)' },
+  error: { word: 'Error', color: 'var(--danger-fg)' },
 };
 
 // connectionInfo.address.*: what a family's slot says when the core reports no address for it.
@@ -289,7 +289,7 @@ const LOG_LEVELS = [
 ];
 
 const LEVEL_COLOR = {
-  error: 'var(--danger)',
+  error: 'var(--danger-fg)',
   warning: 'var(--warning-fg)',
   info: 'var(--accent-blue-fg)',
   debug: 'var(--strong-muted)',

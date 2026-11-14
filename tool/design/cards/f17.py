@@ -48,7 +48,7 @@ def indicator(box, copy, inverted):
 
     The offset animates left/top, not transform, so it runs on the main thread with the shape's own size.
     """
-    return (f'<div style="position:absolute;border-radius:999px;background:var(--accent-blue);overflow:hidden;{box}">'
+    return (f'<div style="position:absolute;border-radius:999px;background:var(--accent-blue-fg);overflow:hidden;{box}">'
             f'<div style="position:absolute;{ROW}{copy}">{inverted}</div></div>')
 
 
@@ -90,7 +90,7 @@ def t_reduced():
         shown = {other: f'opacity:{1 if other == tab else 0};' for other in NAV_TABS}
         static = {other: f'width:{num(layout[other])}px;' for other in NAV_TABS}
         pills += (f'<div style="position:absolute;left:{num(-bar_width(layout) / 2 + left)}px;top:-20px;width:{num(layout[tab])}px;'
-                  f'height:40px;border-radius:999px;background:var(--accent-blue);overflow:hidden;'
+                  f'height:40px;border-radius:999px;background:var(--accent-blue-fg);overflow:hidden;'
                   f'opacity:{1 if tab == "home" else 0};{anim(f"ct-n-c-pill-{tab}")}">'
                   f'<div style="position:absolute;left:0;top:0;{ROW}transform:translate({num(-left)}px,-8px);">'
                   f'{row("var(--bg)", static, shown)}</div></div>')

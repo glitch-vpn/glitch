@@ -9,7 +9,7 @@ function UiKitCard({ card, theme }) {
   const render = UIKIT.cards[card];
   return (
     <React.Fragment key={theme}>
-      {render ? render() : <div style={{ padding: 16, font: "400 12px/1.4 'JetBrains Mono', monospace", color: 'var(--danger)' }}>{card} — нет файла карточки</div>}
+      {render ? render() : <div style={{ padding: 16, font: "400 12px/1.4 'JetBrains Mono', monospace", color: 'var(--danger-fg)' }}>{card} — нет файла карточки</div>}
     </React.Fragment>
   );
 }

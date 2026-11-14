@@ -6,7 +6,7 @@ const { NL, cell, card, GridCard } = UIKIT.grid;
 
 // The bottom navigation's tabs with [active] lit; the page's tabs() draws the same bar for S3.
 function tabs(active) {
-  return [['home', 'home', 'Главная'], ['servers', 'hard_drive', 'Серверы'], ['settings', 'settings', 'Настройки'], ['profile', 'account_circle', 'Профиль']].map(([k, icon, label]) => ({ icon, label, active: k === active, bg: k === active ? 'var(--accent-blue)' : 'transparent', ic: k === active ? 'var(--bg)' : 'var(--fg)' }));
+  return [['home', 'home', 'Главная'], ['servers', 'hard_drive', 'Серверы'], ['settings', 'settings', 'Настройки'], ['profile', 'account_circle', 'Профиль']].map(([k, icon, label]) => ({ icon, label, active: k === active, bg: k === active ? 'var(--accent-blue-fg)' : 'transparent', ic: k === active ? 'var(--bg)' : 'var(--fg)' }));
 }
 // A message in the content: bg is its fill, col its ring and icon, tc its words.
 const msgc = (bg, col, tc, icon, text) => cell({ isMsg: true, bg, col, tc, icon, text, mh: '40px' });
@@ -15,7 +15,7 @@ const cards = { w: '760px', cols: '340px 340px', cells: [
   card({ hasFlag: true, flag: NL, text: 'Нидерланды', hasSub: true, sub: 'Amsterdam 2', fw: 400, hasTrail: true, trail: 'arrow_forward_ios', mh2: '56px', hasCap: true, cap: 'select-server-btn · телефон · радиус 12', mh: '72px' }),
   card({ hasFlag: true, flag: NL, text: 'Amsterdam 1', fw: 400, fs: '16px', lh: '24px', tg: '0px', ff: "'Tektur',sans-serif", hasSub: true, hasLead: true, sub: 'Glitch VPN', hasPing: true, ping: '1200', pc: 'var(--danger)', pr: '12px', hasBtn: true, btn: 'Change', r: '8px', mh2: '56px', hasCap: true, cap: 'select-server-btn · desktop · Auto · радиус 8, Change 32', mh: '72px' }),
   cell({ isNav: true, tabs: tabs('home'), hasCap: true, cap: 'top-bar 48 · статус-точка 24 · app-bar 56', mh: '140px' }),
-  card({ hasIcon: true, icon: 'public', text: 'Автоматически', bg: 'var(--surface3)', bd: 'transparent', hasTrail: true, trail: 'check', ts: '16', tc: 'var(--accent-green)', hasCap: true, cap: 'строка списка · selected — заливка surface3, без кольца', mh: '64px' }),
+  card({ hasIcon: true, icon: 'public', text: 'Автоматически', bg: 'var(--surface3)', bd: 'transparent', hasTrail: true, trail: 'check', ts: '16', tc: 'var(--accent-green-fg)', hasCap: true, cap: 'строка списка · selected — заливка surface3, без кольца', mh: '64px' }),
   card({ hasIcon: true, icon: 'bolt', text: 'Подключаться при запуске', hasToggle: true, bd: 'transparent', hasCap: true, cap: 'карточка — заливка surface, без кольца', mh: '64px' }),
   card({ hasFlag: true, flag: 'assets/images/flags/us.png', text: 'США', op2: 0.5, bg: 'transparent', bd: 'transparent', hasTrail: true, trail: 'lock', ts: '16', tc: 'var(--accent-yellow)', hasCap: true, cap: 'строка списка · premium', mh: '64px' }),
   card({ hasIcon: true, icon: 'devices', text: 'Мои устройства', bg: 'transparent', bd: 'transparent', hasTrail: true, trail: 'arrow_forward_ios', hasCap: true, cap: 'строка списка · без кольца и заливки', mh: '64px' }),

@@ -25,7 +25,7 @@ UIKIT.cards.F17 = () => (
                 <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                 <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
               </div>
-              <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 8, top: 8, width: 106.031, height: 40, animation: 'ct-n-a-ind 3.2s linear infinite' }}>
+              <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 8, top: 8, width: 106.031, height: 40, animation: 'ct-n-a-ind 3.2s linear infinite' }}>
                 <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -8, top: -8, animation: 'ct-n-a-copy 3.2s linear infinite' }}>
                   <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 106.031, animation: 'ct-n-a-w-home 3.2s linear infinite' }}>
                     <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -70,7 +70,7 @@ UIKIT.cards.F17 = () => (
                 <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                 <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
               </div>
-              <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 8, top: 8, width: 106.031, height: 40, animation: 'ct-n-b-ind 3.2s linear infinite' }}>
+              <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 8, top: 8, width: 106.031, height: 40, animation: 'ct-n-b-ind 3.2s linear infinite' }}>
                 <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -8, top: -8, animation: 'ct-n-b-copy 3.2s linear infinite' }}>
                   <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 106.031, animation: 'ct-n-b-w-home 3.2s linear infinite' }}>
                     <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -116,7 +116,7 @@ UIKIT.cards.F17 = () => (
                 <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
               </div>
             </div>
-            <div style={{ position: 'absolute', left: -143.016, top: -20, width: 106.031, height: 40, borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', opacity: '1', animation: 'ct-n-c-pill-home 3.2s linear infinite' }}>
+            <div style={{ position: 'absolute', left: -143.016, top: -20, width: 106.031, height: 40, borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', opacity: '1', animation: 'ct-n-c-pill-home 3.2s linear infinite' }}>
               <div style={{ position: 'absolute', left: 0, top: 0, height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', transform: 'translate(-8px,-8px)' }}>
                 <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 106.031 }}>
                   <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -136,7 +136,7 @@ UIKIT.cards.F17 = () => (
                 </div>
               </div>
             </div>
-            <div style={{ position: 'absolute', left: -84.586, top: -20, width: 109.172, height: 40, borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', opacity: '0', animation: 'ct-n-c-pill-servers 3.2s linear infinite' }}>
+            <div style={{ position: 'absolute', left: -84.586, top: -20, width: 109.172, height: 40, borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', opacity: '0', animation: 'ct-n-c-pill-servers 3.2s linear infinite' }}>
               <div style={{ position: 'absolute', left: 0, top: 0, height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', transform: 'translate(-68px,-8px)' }}>
                 <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 48 }}>
                   <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -183,7 +183,7 @@ UIKIT.cards.F17 = () => (
                   <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
                 </div>
-                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 8, top: 8, width: 106.031, height: 40 }}>
+                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 8, top: 8, width: 106.031, height: 40 }}>
                   <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -8, top: -8 }}>
                     <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 106.031 }}>
                       <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -230,7 +230,7 @@ UIKIT.cards.F17 = () => (
                   <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
                 </div>
-                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 11.674, top: 8, width: 45.387, height: 40 }}>
+                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 11.674, top: 8, width: 45.387, height: 40 }}>
                   <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -11.674, top: -8 }}>
                     <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 106.031 }}>
                       <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -277,7 +277,7 @@ UIKIT.cards.F17 = () => (
                   <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
                 </div>
-                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 11.982, top: 12, width: 179.014, height: 32 }}>
+                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 11.982, top: 12, width: 179.014, height: 32 }}>
                   <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -11.982, top: -12 }}>
                     <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 106.031 }}>
                       <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -324,7 +324,7 @@ UIKIT.cards.F17 = () => (
                   <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
                 </div>
-                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 182.005, top: 8.068, width: 41.132, height: 39.864 }}>
+                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 182.005, top: 8.068, width: 41.132, height: 39.864 }}>
                   <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -182.005, top: -8.068 }}>
                     <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 98.791 }}>
                       <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />
@@ -371,7 +371,7 @@ UIKIT.cards.F17 = () => (
                   <glitch-icon name="account_circle" size="24" style={{ color: 'var(--fg)', flexShrink: '0' }} />
                   <span style={{ font: "500 12px/16px 'Tektur',sans-serif", whiteSpace: 'nowrap', flexShrink: '0', color: 'var(--fg)', opacity: '0' }}>Профиль</span>
                 </div>
-                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue)', overflow: 'hidden', left: 127.84, top: 8, width: 129.602, height: 40 }}>
+                <div style={{ position: 'absolute', borderRadius: 999, background: 'var(--accent-blue-fg)', overflow: 'hidden', left: 127.84, top: 8, width: 129.602, height: 40 }}>
                   <div style={{ position: 'absolute', height: 56, display: 'flex', gap: 12, padding: 8, alignItems: 'center', width: 'max-content', left: -127.84, top: -8 }}>
                     <div style={{ height: 40, minWidth: 40, borderRadius: 999, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', overflow: 'hidden', flexShrink: '0', width: 48.219 }}>
                       <glitch-icon name="home" size="24" style={{ color: 'var(--bg)', flexShrink: '0' }} />

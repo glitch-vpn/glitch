@@ -68,7 +68,7 @@ def danger(label, width='100%', height=40, icon=None, radius=8):
     ic = glyph(icon, 16, 'var(--accent-pink)') if icon else ''
     return (f'<div style="height:{height}px;width:{width};border-radius:{radius}px;background:var(--surface);'
             f'box-shadow:0 0 0 1px var(--accent-pink);display:flex;gap:8px;align-items:center;justify-content:center;'
-            f'flex-shrink:0;color:var(--accent-pink);font:500 14px/20px {TEK};white-space:nowrap;">{ic}{label}</div>')
+            f'flex-shrink:0;color:var(--accent-pink-fg);font:500 14px/20px {TEK};white-space:nowrap;">{ic}{label}</div>')
 
 
 def flag(color='var(--surface3)'):
@@ -83,7 +83,7 @@ def ctable(rows, key_width=88):
     """rows: list of (key, [lines])."""
     cells = []
     for key, lines in rows:
-        cells.append(f'<span style="padding:8px 12px 8px 0;border-top:1px solid var(--border);font:400 12px/16px {MONO};color:var(--accent-blue);">{key}</span>')
+        cells.append(f'<span style="padding:8px 12px 8px 0;border-top:1px solid var(--border);font:400 12px/16px {MONO};color:var(--accent-blue-fg);">{key}</span>')
         body = ''.join(f'<span style="font:400 12px/16px {FIRA};color:var(--strong-muted);text-wrap:pretty;">{line}</span>' for line in lines)
         cells.append(f'<div style="padding:8px 0;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:4px;min-width:0;">{body}</div>')
     return (f'<div style="display:grid;grid-template-columns:{key_width}px minmax(0,1fr);border-bottom:1px solid var(--border);">'

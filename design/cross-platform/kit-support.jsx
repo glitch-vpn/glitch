@@ -160,7 +160,7 @@ function DiagnosticServerRow({ flag = 'nl', name, state = 'waiting', ping, conne
     const word = {
       waiting: <span style={{ ...SUPPORT_MUTED, ...SUPPORT_ONE_LINE }}>Waiting</span>,
       checking: <Loader />,
-      failed: <span style={{ ...T.bodyS, color: 'var(--danger)', ...SUPPORT_ONE_LINE }}>{failure}</span>,
+      failed: <span style={{ ...T.bodyS, color: 'var(--danger-fg)', ...SUPPORT_ONE_LINE }}>{failure}</span>,
     }[state];
     result = <span style={{ ...CELL, width: STATE_SPAN, minWidth: 0 }}>{word}</span>;
   }
@@ -277,7 +277,7 @@ function DiagnosticsSummary({ answering, checked, total, failures = [] }) {
           {failures.map((f) => (
             <span key={f.kind} style={{ display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
               <span style={{ ...T.labelS, color: 'var(--muted-fg)' }}>{f.kind}</span>
-              <span style={{ ...T.codeS, color: 'var(--danger)' }}>{f.count}</span>
+              <span style={{ ...T.codeS, color: 'var(--danger-fg)' }}>{f.count}</span>
             </span>
           ))}
         </div>

@@ -10,7 +10,7 @@ const cell = (o) => Object.assign({ mh: '40px', op: 1, isHead: false, isRow: fal
 const head = (t) => cell({ isHead: true, text: t, mh: '16px' });
 const rowc = (t) => cell({ isRow: true, text: t });
 const card = (o) => { const c = cell(Object.assign({ isCard: true, bg: 'var(--surface)', bd: 'transparent', r: '12px', mh2: '40px', w: '320px', op2: 1, hasFlag: false, hasIcon: false, ic: 'var(--fg)', ff: "'Fira Sans',sans-serif", hasSub: false, hasLead: false, hasPing: false, hasToggle: false, hasTrail: false, hasBtn: false, ts: '12', tc: 'var(--muted-fg)', fs: '14px', lh: '20px', tg: '4px', pr: '4px', mh: '40px' }, o)); c.fw = o.fw || 500; return c; };
-const fieldBase = { isField: true, h: '32px', r: '8px', bg: 'var(--bg)', ol: 'none', pr: '12px', ff: "'Fira Sans',sans-serif", fs: '14px', lh: '20px', ls: '0', tc: 'var(--muted-fg)', lead: false, caret: false, actions: false, trail: false, trailI: '', trailC: 'var(--muted-fg)', help: '', hc: 'var(--divider)', hd: 'block', fw: 'auto', cut: false };
+const fieldBase = { isField: true, h: '32px', r: '8px', bg: 'var(--bg)', ol: 'none', pr: '12px', ff: "'Fira Sans',sans-serif", fs: '14px', lh: '20px', ls: '0', tc: 'var(--muted-fg)', lead: false, caret: false, actions: false, trail: false, trailI: '', trailC: 'var(--muted-fg)', help: '', hc: 'var(--muted-fg)', hd: 'block', fw: 'auto', cut: false };
 
 const OVERLINE = { font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' };
 const CODE_S = "400 12px/16px 'JetBrains Mono',monospace";
@@ -58,7 +58,7 @@ function FieldSpecimen({ c }) {
               <glitch-icon name="close" size="12" style={{ color: 'var(--muted-fg)' }} />
             </div>
             <div style={{ width: 24, height: 24, borderRadius: 8, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <glitch-icon name="check" size="12" style={{ color: 'var(--accent-green)' }} />
+              <glitch-icon name="check" size="12" style={{ color: 'var(--accent-green-fg)' }} />
             </div>
           </div>
         )}
@@ -197,7 +197,7 @@ function GridCell({ c }) {
       )}
       {c.isNav && <NavSpecimen c={c} />}
       {c.isNode && c.node}
-      {c.hasCap && <span style={{ font: CODE_S, color: 'var(--divider)' }}>{c.cap}</span>}
+      {c.hasCap && <span style={{ font: CODE_S, color: 'var(--muted-fg)' }}>{c.cap}</span>}
     </div>
   );
 }
