@@ -183,15 +183,15 @@ def wraps():
     english = connection([
         row('Share HWID with providers', 'person_alert', 'Lets providers enforce device limits', control=toggle(True)),
         row('Disable UDP', 'phone_cancel', 'Breaks QUIC, DoH and WebRTC', tone='var(--danger)', control=toggle()),
-        row('Xray balancer strategy', 'vpn_lock', value='Least ping', trail='collapsed'),
-        row('Mihomo balancer strategy', 'vpn_lock', value='URL test', trail='collapsed'),
+        row('Xray balancer', 'vpn_lock', value='Least ping', trail='link'),
+        row('Mihomo balancer', 'vpn_lock', value='URL test', trail='link'),
         row('Background downloads on Wi-Fi only', 'mobiledata_arrows', control=toggle()),
     ])
     russian = connection([
         row('Передавать HWID провайдерам', 'person_alert', 'Позволяет провайдерам ограничивать число устройств', control=toggle(True)),
         row('Отключить UDP', 'phone_cancel', 'Нарушает работу QUIC, DoH и WebRTC', tone='var(--danger)', control=toggle()),
-        row('Стратегия балансировщика Xray', 'vpn_lock', value='Мин. задержка', trail='collapsed'),
-        row('Стратегия балансировщика Mihomo', 'vpn_lock', value='URL-тест', trail='collapsed'),
+        row('Балансировщик Xray', 'vpn_lock', value='Мин. задержка', trail='link'),
+        row('Балансировщик Mihomo', 'vpn_lock', value='URL-тест', trail='link'),
         row('Фоновые загрузки только по Wi-Fi', 'mobiledata_arrows', control=toggle()),
     ])
     long = connection([
