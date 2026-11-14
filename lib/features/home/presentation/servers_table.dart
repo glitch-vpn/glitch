@@ -18,6 +18,7 @@ import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_focus_group.dart';
+import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -176,106 +177,124 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                         onAction: () => showAddConfig(context, ref),
                       ),
                     )
-                    : ListView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: metrics.spacingSm,
-                      ),
-                      children: [
-                        if (!searching && serverCount > 1)
-                          Padding(
-                            padding: EdgeInsets.only(bottom: metrics.spacingXs),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: metrics.spacing2xs,
-                              children: [
-                                _AutoLine(
-                                  servers: serversByPing(allServers(loaded)),
-                                  strategy: autoStrategyText(
-                                    translations,
-                                    preferences,
-                                    autoPoolEngine(
-                                      allServers(loaded),
-                                      preferences?.engineMode ??
-                                          EngineMode.auto,
-                                      available: availableEngines,
-                                    ),
-                                  ),
-                                  selected: home.selectedAllProviders,
-                                  onTap:
-                                      () => _pick(
-                                        (controller) =>
-                                            controller.selectAllProviders(),
-                                      ),
+                    : GlitchRevealKeyboardFocus(
+                      child: SingleChildScrollView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: metrics.spacingSm,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (!searching && serverCount > 1)
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: metrics.spacingXs,
                                 ),
-                                if (home.selectedAllProviders)
-                                  LeftOutLine(
-                                    servers:
-                                        ref.watch(autoLeftOutProvider).servers,
-                                    placement: LeftOutPlacement.table,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        for (final group in loaded)
-                          if (searching
-                              ? group.servers.any(
-                                (server) => serverMatchesQuery(server, _query),
-                              )
-                              // The group of own configs has no header of its
-                              // own to draw until it holds one.
-                              : group.provider.kind != ProviderKind.manual ||
-                                  group.servers.isNotEmpty)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                bottom: metrics.spacingXs,
-                              ),
-                              child: _GroupTable(
-                                group: group,
-                                subscription: subscriptions[group.provider.id],
-                                servers: serversByPing([
-                                  for (final server in group.servers)
-                                    if (serverMatchesQuery(server, _query))
-                                      server,
-                                ]),
-                                folded: !searching && group.provider.folded,
-                                balancerSelected:
-                                    home.selectedBalancerProviderId ==
-                                    group.provider.id,
-                                selectedServerId: home.selectedServerId,
-                                renamingProvider:
-                                    _renamingProviderId == group.provider.id,
-                                renamingServerId: _renamingServerId,
-                                onToggle: () => _toggle(group.provider),
-                                onPickBalancer:
-                                    () => _pick(
-                                      (controller) => controller.selectBalancer(
-                                        group.provider.id,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  spacing: metrics.spacing2xs,
+                                  children: [
+                                    _AutoLine(
+                                      servers: serversByPing(
+                                        allServers(loaded),
                                       ),
+                                      strategy: autoStrategyText(
+                                        translations,
+                                        preferences,
+                                        autoPoolEngine(
+                                          allServers(loaded),
+                                          preferences?.engineMode ??
+                                              EngineMode.auto,
+                                          available: availableEngines,
+                                        ),
+                                      ),
+                                      selected: home.selectedAllProviders,
+                                      onTap:
+                                          () => _pick(
+                                            (controller) =>
+                                                controller.selectAllProviders(),
+                                          ),
                                     ),
-                                onPickServer:
-                                    (id) => _pick(
-                                      (controller) =>
-                                          controller.selectServer(id),
-                                    ),
-                                onStartRenameProvider:
-                                    () => setState(
-                                      () =>
-                                          _renamingProviderId =
-                                              group.provider.id,
-                                    ),
-                                onRenameProvider:
-                                    (name) => _renameProvider(
-                                      group.provider.id,
-                                      name,
-                                    ),
-                                onStartRenameServer:
-                                    (id) =>
-                                        setState(() => _renamingServerId = id),
-                                onRenameServer: _renameServer,
-                                onCancelRename: _stopRenaming,
+                                    if (home.selectedAllProviders)
+                                      LeftOutLine(
+                                        servers:
+                                            ref
+                                                .watch(autoLeftOutProvider)
+                                                .servers,
+                                        placement: LeftOutPlacement.table,
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                      ],
+                            for (final group in loaded)
+                              if (searching
+                                  ? group.servers.any(
+                                    (server) =>
+                                        serverMatchesQuery(server, _query),
+                                  )
+                                  // The group of own configs has no header of its
+                                  // own to draw until it holds one.
+                                  : group.provider.kind !=
+                                          ProviderKind.manual ||
+                                      group.servers.isNotEmpty)
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: metrics.spacingXs,
+                                  ),
+                                  child: _GroupTable(
+                                    group: group,
+                                    subscription:
+                                        subscriptions[group.provider.id],
+                                    servers: serversByPing([
+                                      for (final server in group.servers)
+                                        if (serverMatchesQuery(server, _query))
+                                          server,
+                                    ]),
+                                    folded: !searching && group.provider.folded,
+                                    balancerSelected:
+                                        home.selectedBalancerProviderId ==
+                                        group.provider.id,
+                                    selectedServerId: home.selectedServerId,
+                                    renamingProvider:
+                                        _renamingProviderId ==
+                                        group.provider.id,
+                                    renamingServerId: _renamingServerId,
+                                    onToggle: () => _toggle(group.provider),
+                                    onPickBalancer:
+                                        () => _pick(
+                                          (controller) =>
+                                              controller.selectBalancer(
+                                                group.provider.id,
+                                              ),
+                                        ),
+                                    onPickServer:
+                                        (id) => _pick(
+                                          (controller) =>
+                                              controller.selectServer(id),
+                                        ),
+                                    onStartRenameProvider:
+                                        () => setState(
+                                          () =>
+                                              _renamingProviderId =
+                                                  group.provider.id,
+                                        ),
+                                    onRenameProvider:
+                                        (name) => _renameProvider(
+                                          group.provider.id,
+                                          name,
+                                        ),
+                                    onStartRenameServer:
+                                        (id) => setState(
+                                          () => _renamingServerId = id,
+                                        ),
+                                    onRenameServer: _renameServer,
+                                    onCancelRename: _stopRenaming,
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
                     ),
           ),
         ],

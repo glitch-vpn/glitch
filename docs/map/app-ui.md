@@ -401,11 +401,13 @@ components and the containers, and this file does not repeat them.
   focusable (a row with a ⋮ in it) is read with `ownFocusOnly`, so the row rings only while it is the
   one in focus. `GlitchToggle` and `GlitchCheckbox` draw a value and no gesture: the row that owns the tap
   carries the ring and, for the toggle, publishes its hover, press and focus (`GlitchInteraction`) for them to read. The tests find a ring through `test/support/focus_ring.dart`.
-- Settings is one `SingleChildScrollView`, built whole: a lazy list leaves the controls past its cache
+- Settings, and the advanced home's servers table body, are one `SingleChildScrollView` each, built whole: a lazy list leaves the controls past its cache
   edge unbuilt, so Tab skips them or lands on stops that draw nothing. Flutter's traversal scrolls a
   stop only when it lies past the viewport's end, so `GlitchRevealKeyboardFocus` (`keyboard_focus.dart`) scrolls the stop Tab brings
   in from outside the list (or wraps to) into view. A long screen that must stay lazy scrolls to the
-  focused control the same way.
+  focused control the same way. Left lazy, Shift+Tab from the table's first stop wraps to
+  the last row built, not the last row. Built whole, 1,000 rows take about 2.5 s more to first build in
+  a debug test run, 5,000 about 7 s: past a few thousand rows the table needs a windowed list again.
 - Tab finishes a group before it leaves it. Flutter orders a screen's controls by position alone, so
   beside each other two columns interleave. Every card, section, table, list and row that holds
   controls is a `GlitchFocusGroup` (`glitch_focus_group.dart`); `GlitchSection`, `GlitchSettingsGroup`,

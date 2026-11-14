@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/side_rail.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -57,4 +59,55 @@ void main() {
         if (stop.elementOf<ServersTable>() != null) stop,
     ]);
   });
+  for (final backward in [false, true]) {
+    testWidgets(
+      '${backward ? 'Shift+Tab' : 'Tab'} reaches every row of a table of many groups',
+      (tester) async {
+        const groupCount = 30;
+        const count = groupCount * 2;
+        await pumpHome(
+          tester,
+          mode: ShellMode.desktopAdvanced,
+          overrides: homeOverrides(
+            db: inMemoryStore(),
+            vpn: FakeVpnService(),
+            groups: [
+              for (var group = 0; group < groupCount; group++)
+                ProviderWithServers(
+                  provider: subscriptionProvider(group + 2, 'P$group'),
+                  servers: [
+                    for (var index = 1; index <= 2; index++)
+                      savedServer(
+                        group * 2 + index,
+                        'S${group * 2 + index}',
+                        providerId: group + 2,
+                      ),
+                  ],
+                ),
+            ],
+          ),
+        );
+
+        final reached = <String>{};
+        for (var press = 0; press < groupCount * 12; press++) {
+          if (backward) await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          if (backward) await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+          await pumpFrames(tester, frames: 3);
+          final focused = FocusManager.instance.primaryFocus?.rect;
+          if (focused == null) continue;
+          for (final text
+              in find.textContaining(RegExp(r'^S\d+$')).evaluate()) {
+            final name = (text.widget as Text).data!;
+            if (focused.contains(tester.getCenter(find.text(name)))) {
+              reached.add(name);
+            }
+          }
+        }
+
+        expect(reached, containsAll(['S1', 'S$count']));
+        expect(reached, hasLength(count));
+      },
+    );
+  }
 }
