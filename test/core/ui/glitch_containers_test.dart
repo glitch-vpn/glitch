@@ -134,6 +134,40 @@ void _expectOneLazyScroll(WidgetTester tester) {
 /// The goldens see a container at rest. These pin what a picture cannot: each
 /// way of closing it, what a held close does to a swipe, its entrance and exit
 /// timing and the order Tab walks.
+/// Opens a container whose body is one field and checks the field's focus ring
+/// lies inside the body's clip on every side while the field itself stays on
+/// the container's 16 gutter.
+Future<void> _expectRingRoom(
+  WidgetTester tester, {
+  required Finder container,
+  required Future<void> Function(GlitchPanelBuilder builder) open,
+}) async {
+  final controller = TextEditingController();
+  addTearDown(controller.dispose);
+  await open(
+    (_) => GlitchPanelContent(
+      title: _title,
+      body: GlitchField(type: GlitchFieldType.appInput, controller: controller),
+    ),
+  );
+
+  final ring = tester.getRect(
+    find.descendant(of: container, matching: find.byType(GlitchFocusRing)),
+  );
+  final clip = tester.getRect(
+    find.descendant(of: container, matching: find.byType(CustomScrollView)),
+  );
+  expect(ring.left, greaterThanOrEqualTo(clip.left));
+  expect(ring.right, lessThanOrEqualTo(clip.right));
+  expect(ring.top, greaterThanOrEqualTo(clip.top));
+  expect(ring.bottom, lessThanOrEqualTo(clip.bottom));
+  final field = tester.getRect(find.byType(GlitchField));
+  expect(
+    field.left - tester.getRect(container).left,
+    tester.element(container).tokens.metrics.spacingMd,
+  );
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -174,35 +208,12 @@ void main() {
     testWidgets('keeps the ring of a focused field inside the body clip', (
       tester,
     ) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
       await _pumpHome(tester);
-      await _openSheet(
+      await _expectRingRoom(
         tester,
-        builder:
-            (_) => GlitchPanelContent(
-              title: _title,
-              body: GlitchField(
-                type: GlitchFieldType.appInput,
-                controller: controller,
-              ),
-            ),
+        container: find.byType(GlitchSheet),
+        open: (builder) => _openSheet(tester, builder: builder),
       );
-
-      final ring = tester.getRect(
-        find.descendant(
-          of: find.byType(GlitchSheet),
-          matching: find.byType(GlitchFocusRing),
-        ),
-      );
-      final clip = tester.getRect(
-        find.descendant(
-          of: find.byType(GlitchSheet),
-          matching: find.byType(CustomScrollView),
-        ),
-      );
-      expect(ring.left, greaterThanOrEqualTo(clip.left));
-      expect(ring.right, lessThanOrEqualTo(clip.right));
     });
 
     testWidgets('closes on the close button', (tester) async {
@@ -596,6 +607,17 @@ void main() {
   });
 
   group('drawer', () {
+    testWidgets('keeps the ring of a focused field inside the body clip', (
+      tester,
+    ) async {
+      await _pumpHome(tester, mode: ShellMode.desktopSimple);
+      await _expectRingRoom(
+        tester,
+        container: find.byType(GlitchDrawer),
+        open: (builder) => _openDrawer(tester, builder: builder),
+      );
+    });
+
     testWidgets('is 536 wide and runs the full height of its region', (
       tester,
     ) async {

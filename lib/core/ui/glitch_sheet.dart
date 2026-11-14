@@ -174,15 +174,16 @@ class GlitchSheet extends StatelessWidget {
                       onVerticalDragEnd: drag.onEnd,
                       child: grabZone,
                     ),
-                SizedBox(height: metrics.spacingSm),
+                SizedBox(height: metrics.spacingSm - ringReach),
                 Flexible(
                   child: FocusTraversalOrder(
                     order: GlitchContainerFocusOrder.body,
                     child: Padding(
                       // The scroll view clips to its box, so the box is
-                      // widened by the focus ring's reach on each side and
-                      // the slivers inset by the same, which leaves the
-                      // content where the 16 puts it.
+                      // larger by the focus ring's reach on every side, the
+                      // gaps around it smaller by the same and the slivers
+                      // inset by it, which leaves the content where the
+                      // design puts it.
                       padding: EdgeInsets.symmetric(
                         horizontal: metrics.spacingMd - ringReach,
                       ),
@@ -190,10 +191,16 @@ class GlitchSheet extends StatelessWidget {
                         builder:
                             (context, constraints) =>
                                 GlitchPanelBodyBudget.fromConstraints(
-                                  constraints: constraints,
+                                  // The ring room is not the body's to fill.
+                                  constraints: constraints.deflate(
+                                    EdgeInsets.symmetric(vertical: ringReach),
+                                  ),
                                   child: _FadingBody(
                                     bodyKey: bodyKey,
                                     slivers: [
+                                      SliverToBoxAdapter(
+                                        child: SizedBox(height: ringReach),
+                                      ),
                                       for (final sliver
                                           in slivers ??
                                               [SliverToBoxAdapter(child: body)])
@@ -203,6 +210,9 @@ class GlitchSheet extends StatelessWidget {
                                           ),
                                           sliver: sliver,
                                         ),
+                                      SliverToBoxAdapter(
+                                        child: SizedBox(height: ringReach),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -216,7 +226,7 @@ class GlitchSheet extends StatelessWidget {
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(
                         metrics.spacingMd,
-                        metrics.spacingSm,
+                        metrics.spacingSm - ringReach,
                         metrics.spacingMd,
                         0,
                       ),
@@ -224,8 +234,14 @@ class GlitchSheet extends StatelessWidget {
                     ),
                   ),
                 // The design's 16 below the content, and the system's own inset
-                // under that: the panel runs to the screen's edge.
-                SizedBox(height: metrics.spacingMd + media.padding.bottom),
+                // under that: the panel runs to the screen's edge. With no
+                // footer the body's ring room comes out of this gap.
+                SizedBox(
+                  height:
+                      metrics.spacingMd +
+                      media.padding.bottom -
+                      (footer == null ? ringReach : 0),
+                ),
               ],
             ),
           ),

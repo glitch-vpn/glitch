@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
 import 'glitch_panel_body_budget.dart';
+import 'keyboard_focus.dart';
 
 /// F12, the panel of a drawer: a header, a body that fills the rest and scrolls
 /// inside, and a footer for actions other than closing. The scrim, the width
@@ -67,6 +68,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final gutter = EdgeInsets.symmetric(horizontal: metrics.spacingMd);
+    final ringReach = GlitchFocusRing.reach(metrics.scale);
 
     return Semantics(
       scopesRoute: true,
@@ -116,35 +118,70 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                           ),
                           // The thumb runs in the panel's side padding, past the
                           // body's 504, so it never lies over a full-width row.
-                          child: Scrollbar(
-                            controller: _scroll,
-                            child: Padding(
-                              padding: gutter,
-                              // The desktop's scroll behaviour wraps every scroll
-                              // view in a bar of its own; this panel draws the one.
-                              child: ScrollConfiguration(
-                                behavior: ScrollConfiguration.of(
+                          //
+                          // The scroll view clips to its box, so the box is
+                          // larger by the focus ring's reach on every side and
+                          // the slivers inset by the same, which leaves the
+                          // content where the design puts it. Above and below
+                          // the box stands over the header's and footer's
+                          // own padding.
+                          child: LayoutBuilder(
+                            builder:
+                                (
                                   context,
-                                ).copyWith(scrollbars: false),
-                                child: LayoutBuilder(
-                                  builder:
-                                      (context, constraints) =>
-                                          GlitchPanelBodyBudget.fromConstraints(
-                                            constraints: constraints,
-                                            child: CustomScrollView(
-                                              controller: _scroll,
-                                              slivers:
-                                                  widget.slivers ??
-                                                  [
-                                                    SliverToBoxAdapter(
-                                                      child: widget.body,
-                                                    ),
-                                                  ],
-                                            ),
+                                  area,
+                                ) => GlitchPanelBodyBudget.fromConstraints(
+                                  constraints: area,
+                                  child: OverflowBox(
+                                    minHeight: area.maxHeight + 2 * ringReach,
+                                    maxHeight: area.maxHeight + 2 * ringReach,
+                                    child: Scrollbar(
+                                      controller: _scroll,
+                                      child: Padding(
+                                        padding: gutter.copyWith(
+                                          left: gutter.left - ringReach,
+                                          right: gutter.right - ringReach,
+                                        ),
+                                        // The desktop's scroll behaviour wraps
+                                        // every scroll view in a bar of its own;
+                                        // this panel draws the one.
+                                        child: ScrollConfiguration(
+                                          behavior: ScrollConfiguration.of(
+                                            context,
+                                          ).copyWith(scrollbars: false),
+                                          child: CustomScrollView(
+                                            controller: _scroll,
+                                            slivers: [
+                                              SliverToBoxAdapter(
+                                                child: SizedBox(
+                                                  height: ringReach,
+                                                ),
+                                              ),
+                                              for (final sliver
+                                                  in widget.slivers ??
+                                                      [
+                                                        SliverToBoxAdapter(
+                                                          child: widget.body,
+                                                        ),
+                                                      ])
+                                                SliverPadding(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: ringReach,
+                                                  ),
+                                                  sliver: sliver,
+                                                ),
+                                              SliverToBoxAdapter(
+                                                child: SizedBox(
+                                                  height: ringReach,
+                                                ),
+                                              ),
+                                            ],
                                           ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
                           ),
                         ),
                       ),
