@@ -265,6 +265,12 @@
       "one": "$n servidor",
       "other": "$n servidores"
     },
+    "pingAll": "Medir ping de todos",
+    "updateAll": "Actualizar todo",
+    "updateAllFailed": {
+      "one": "No se pudo actualizar $n suscripción",
+      "other": "No se pudieron actualizar $n suscripciones"
+    },
     "summary": {
       "limitReached": "Límite (alcanzado)",
       "checkPing": "Medir ping"
@@ -342,7 +348,7 @@
     "title": "Ajustes",
     "interfaceSection": "Interfaz",
     "connectionSection": "Conexión",
-    "notificationsSection": "Notificaciones",
+    "announcementsSection": "Anuncios",
     "language": {
       "title": "Idioma",
       "en": "English",

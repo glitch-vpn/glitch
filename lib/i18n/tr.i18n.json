@@ -262,6 +262,11 @@
     "serverCount": {
       "other": "$n sunucu"
     },
+    "pingAll": "Tüm ping'leri ölç",
+    "updateAll": "Tümünü güncelle",
+    "updateAllFailed": {
+      "other": "$n abonelik güncellenemedi"
+    },
     "summary": {
       "limitReached": "Sınır (doldu)",
       "checkPing": "Ping'i ölç"
@@ -339,7 +344,7 @@
     "title": "Ayarlar",
     "interfaceSection": "Arayüz",
     "connectionSection": "Bağlantı",
-    "notificationsSection": "Bildirimler",
+    "announcementsSection": "Duyurular",
     "language": {
       "title": "Dil",
       "en": "English",

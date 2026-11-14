@@ -81,7 +81,7 @@ void main() {
       });
 
       expect(
-        find.text(_labels.settings.notificationsSection.toUpperCase()),
+        find.text(_labels.settings.announcementsSection.toUpperCase()),
         findsOneWidget,
       );
       expect(find.text('Mug VPN'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
       await pumpSettings(tester, mode, const {});
 
       expect(
-        find.text(_labels.settings.notificationsSection.toUpperCase()),
+        find.text(_labels.settings.announcementsSection.toUpperCase()),
         findsNothing,
       );
     });

@@ -44,7 +44,7 @@ class DesktopAnnouncementSwitches extends ConsumerWidget {
     return Padding(
       padding: EdgeInsets.only(top: metrics.spacingLg),
       child: GlitchSection(
-        title: context.t.settings.notificationsSection,
+        title: context.t.settings.announcementsSection,
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -76,7 +76,7 @@ class PhoneAnnouncementSwitches extends ConsumerWidget {
     if (providers.isEmpty) return const SizedBox.shrink();
 
     return GlitchSection(
-      title: context.t.settings.notificationsSection,
+      title: context.t.settings.announcementsSection,
       children: [
         GlitchSettingsGroup(
           children: [

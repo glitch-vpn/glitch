@@ -378,6 +378,11 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	@override String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '${n} 个服务器',
 	);
+	@override String get pingAll => '全部测试延迟';
+	@override String get updateAll => '全部更新';
+	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 个订阅更新失败',
+	);
 	@override late final _Translations$serverSelection$summary$zh summary = _Translations$serverSelection$summary$zh._(_root);
 	@override String get account => '账户';
 	@override String get support => '支持';
@@ -492,7 +497,7 @@ class _Translations$settings$zh extends Translations$settings$en {
 	@override String get title => '设置';
 	@override String get interfaceSection => '界面';
 	@override String get connectionSection => '连接';
-	@override String get notificationsSection => '通知';
+	@override String get announcementsSection => '公告';
 	@override late final _Translations$settings$language$zh language = _Translations$settings$language$zh._(_root);
 	@override late final _Translations$settings$theme$zh theme = _Translations$settings$theme$zh._(_root);
 	@override late final _Translations$settings$scale$zh scale = _Translations$settings$scale$zh._(_root);
@@ -1961,6 +1966,9 @@ extension on TranslationsZh {
 			'serverSelection.meta.trafficEnded' => '流量已用尽',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个服务器', ), 
+			'serverSelection.pingAll' => '全部测试延迟',
+			'serverSelection.updateAll' => '全部更新',
+			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个订阅更新失败', ), 
 			'serverSelection.summary.limitReached' => '限额（已用尽）',
 			'serverSelection.summary.checkPing' => '测试延迟',
 			'serverSelection.account' => '账户',
@@ -2014,7 +2022,7 @@ extension on TranslationsZh {
 			'settings.title' => '设置',
 			'settings.interfaceSection' => '界面',
 			'settings.connectionSection' => '连接',
-			'settings.notificationsSection' => '通知',
+			'settings.announcementsSection' => '公告',
 			'settings.language.title' => '语言',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2280,11 +2288,11 @@ extension on TranslationsZh {
 			'accessibility.scanQr' => '扫描二维码',
 			'accessibility.notifications' => '通知',
 			'accessibility.back' => '返回',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.close' => '关闭',
 			'accessibility.paste' => '粘贴',
 			'accessibility.update' => '更新',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.copy' => '复制',
 			'accessibility.share' => '分享',
 			'accessibility.showAddress' => '显示地址',

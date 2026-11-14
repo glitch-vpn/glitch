@@ -378,6 +378,11 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	@override String serverCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} sunucu',
 	);
+	@override String get pingAll => 'Tüm ping\'leri ölç';
+	@override String get updateAll => 'Tümünü güncelle';
+	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} abonelik güncellenemedi',
+	);
 	@override late final _Translations$serverSelection$summary$tr summary = _Translations$serverSelection$summary$tr._(_root);
 	@override String get account => 'Hesap';
 	@override String get support => 'Destek';
@@ -492,7 +497,7 @@ class _Translations$settings$tr extends Translations$settings$en {
 	@override String get title => 'Ayarlar';
 	@override String get interfaceSection => 'Arayüz';
 	@override String get connectionSection => 'Bağlantı';
-	@override String get notificationsSection => 'Bildirimler';
+	@override String get announcementsSection => 'Duyurular';
 	@override late final _Translations$settings$language$tr language = _Translations$settings$language$tr._(_root);
 	@override late final _Translations$settings$theme$tr theme = _Translations$settings$theme$tr._(_root);
 	@override late final _Translations$settings$scale$tr scale = _Translations$settings$scale$tr._(_root);
@@ -1961,6 +1966,9 @@ extension on TranslationsTr {
 			'serverSelection.meta.trafficEnded' => 'trafik bitti',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu', ), 
+			'serverSelection.pingAll' => 'Tüm ping\'leri ölç',
+			'serverSelection.updateAll' => 'Tümünü güncelle',
+			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} abonelik güncellenemedi', ), 
 			'serverSelection.summary.limitReached' => 'Sınır (doldu)',
 			'serverSelection.summary.checkPing' => 'Ping\'i ölç',
 			'serverSelection.account' => 'Hesap',
@@ -2014,7 +2022,7 @@ extension on TranslationsTr {
 			'settings.title' => 'Ayarlar',
 			'settings.interfaceSection' => 'Arayüz',
 			'settings.connectionSection' => 'Bağlantı',
-			'settings.notificationsSection' => 'Bildirimler',
+			'settings.announcementsSection' => 'Duyurular',
 			'settings.language.title' => 'Dil',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2280,11 +2288,11 @@ extension on TranslationsTr {
 			'accessibility.scanQr' => 'QR kodunu tara',
 			'accessibility.notifications' => 'Bildirimler',
 			'accessibility.back' => 'Geri',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.close' => 'Kapat',
 			'accessibility.paste' => 'Yapıştır',
 			'accessibility.update' => 'Güncelle',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.copy' => 'Kopyala',
 			'accessibility.share' => 'Paylaş',
 			'accessibility.showAddress' => 'Adresi göster',

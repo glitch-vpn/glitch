@@ -262,6 +262,11 @@
     "serverCount": {
       "other": "$n 个服务器"
     },
+    "pingAll": "全部测试延迟",
+    "updateAll": "全部更新",
+    "updateAllFailed": {
+      "other": "$n 个订阅更新失败"
+    },
     "summary": {
       "limitReached": "限额（已用尽）",
       "checkPing": "测试延迟"
@@ -339,7 +344,7 @@
     "title": "设置",
     "interfaceSection": "界面",
     "connectionSection": "连接",
-    "notificationsSection": "通知",
+    "announcementsSection": "公告",
     "language": {
       "title": "语言",
       "en": "English",

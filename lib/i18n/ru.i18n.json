@@ -274,6 +274,15 @@
       "many": "$n серверов",
       "other": "$n сервера"
     },
+    "pingAll": "Пинг всех",
+    "updateAll": "Обновить все",
+    "updateAllFailed": {
+      "zero": "Не удалось обновить $n подписок",
+      "one": "Не удалось обновить $n подписку",
+      "few": "Не удалось обновить $n подписки",
+      "many": "Не удалось обновить $n подписок",
+      "other": "Не удалось обновить $n подписки"
+    },
     "summary": {
       "limitReached": "Лимит (исчерпан)",
       "checkPing": "Замерить пинг"
@@ -351,7 +360,7 @@
     "title": "Настройки",
     "interfaceSection": "Интерфейс",
     "connectionSection": "Подключение",
-    "notificationsSection": "Уведомления",
+    "announcementsSection": "Объявления",
     "language": {
       "title": "Язык",
       "en": "English",

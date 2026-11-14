@@ -380,6 +380,12 @@ class _Translations$serverSelection$es extends Translations$serverSelection$en {
 		one: '${n} servidor',
 		other: '${n} servidores',
 	);
+	@override String get pingAll => 'Medir ping de todos';
+	@override String get updateAll => 'Actualizar todo';
+	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'No se pudo actualizar ${n} suscripción',
+		other: 'No se pudieron actualizar ${n} suscripciones',
+	);
 	@override late final _Translations$serverSelection$summary$es summary = _Translations$serverSelection$summary$es._(_root);
 	@override String get account => 'Cuenta';
 	@override String get support => 'Soporte';
@@ -494,7 +500,7 @@ class _Translations$settings$es extends Translations$settings$en {
 	@override String get title => 'Ajustes';
 	@override String get interfaceSection => 'Interfaz';
 	@override String get connectionSection => 'Conexión';
-	@override String get notificationsSection => 'Notificaciones';
+	@override String get announcementsSection => 'Anuncios';
 	@override late final _Translations$settings$language$es language = _Translations$settings$language$es._(_root);
 	@override late final _Translations$settings$theme$es theme = _Translations$settings$theme$es._(_root);
 	@override late final _Translations$settings$scale$es scale = _Translations$settings$scale$es._(_root);
@@ -1972,6 +1978,9 @@ extension on TranslationsEs {
 			'serverSelection.meta.trafficEnded' => 'tráfico agotado',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} de ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} servidor', other: '${n} servidores', ), 
+			'serverSelection.pingAll' => 'Medir ping de todos',
+			'serverSelection.updateAll' => 'Actualizar todo',
+			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'No se pudo actualizar ${n} suscripción', other: 'No se pudieron actualizar ${n} suscripciones', ), 
 			'serverSelection.summary.limitReached' => 'Límite (alcanzado)',
 			'serverSelection.summary.checkPing' => 'Medir ping',
 			'serverSelection.account' => 'Cuenta',
@@ -2025,7 +2034,7 @@ extension on TranslationsEs {
 			'settings.title' => 'Ajustes',
 			'settings.interfaceSection' => 'Interfaz',
 			'settings.connectionSection' => 'Conexión',
-			'settings.notificationsSection' => 'Notificaciones',
+			'settings.announcementsSection' => 'Anuncios',
 			'settings.language.title' => 'Idioma',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2291,11 +2300,11 @@ extension on TranslationsEs {
 			'accessibility.scanQr' => 'Escanear código QR',
 			'accessibility.notifications' => 'Notificaciones',
 			'accessibility.back' => 'Atrás',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.close' => 'Cerrar',
 			'accessibility.paste' => 'Pegar',
 			'accessibility.update' => 'Actualizar',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.copy' => 'Copiar',
 			'accessibility.share' => 'Compartir',
 			'accessibility.showAddress' => 'Mostrar dirección',

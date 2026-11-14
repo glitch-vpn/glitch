@@ -265,6 +265,12 @@
       "one": "$n Server",
       "other": "$n Server"
     },
+    "pingAll": "Ping für alle messen",
+    "updateAll": "Alle aktualisieren",
+    "updateAllFailed": {
+      "one": "$n Abo konnte nicht aktualisiert werden",
+      "other": "$n Abos konnten nicht aktualisiert werden"
+    },
     "summary": {
       "limitReached": "Limit (erreicht)",
       "checkPing": "Ping messen"
@@ -342,7 +348,7 @@
     "title": "Einstellungen",
     "interfaceSection": "Oberfläche",
     "connectionSection": "Verbindung",
-    "notificationsSection": "Benachrichtigungen",
+    "announcementsSection": "Ankündigungen",
     "language": {
       "title": "Sprache",
       "en": "English",

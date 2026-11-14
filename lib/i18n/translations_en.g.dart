@@ -652,6 +652,18 @@ class Translations$serverSelection$en {
 		other: '${n} servers',
 	);
 
+	/// en: 'Ping all'
+	String get pingAll => 'Ping all';
+
+	/// en: 'Update all'
+	String get updateAll => 'Update all';
+
+	/// en: '(one) {$n subscription couldn't be updated} (other) {$n subscriptions couldn't be updated}'
+	String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} subscription couldn\'t be updated',
+		other: '${n} subscriptions couldn\'t be updated',
+	);
+
 	late final Translations$serverSelection$summary$en summary = Translations$serverSelection$summary$en.internal(_root);
 
 	/// en: 'Account'
@@ -846,8 +858,8 @@ class Translations$settings$en {
 	/// en: 'Connection'
 	String get connectionSection => 'Connection';
 
-	/// en: 'Notifications'
-	String get notificationsSection => 'Notifications';
+	/// en: 'Announcements'
+	String get announcementsSection => 'Announcements';
 
 	late final Translations$settings$language$en language = Translations$settings$language$en.internal(_root);
 	late final Translations$settings$theme$en theme = Translations$settings$theme$en.internal(_root);
@@ -3126,6 +3138,9 @@ extension on Translations {
 			'serverSelection.meta.trafficEnded' => 'traffic ended',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server', other: '${n} servers', ), 
+			'serverSelection.pingAll' => 'Ping all',
+			'serverSelection.updateAll' => 'Update all',
+			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} subscription couldn\'t be updated', other: '${n} subscriptions couldn\'t be updated', ), 
 			'serverSelection.summary.limitReached' => 'Limit (reached)',
 			'serverSelection.summary.checkPing' => 'Check ping',
 			'serverSelection.account' => 'Account',
@@ -3179,7 +3194,7 @@ extension on Translations {
 			'settings.title' => 'Settings',
 			'settings.interfaceSection' => 'Interface',
 			'settings.connectionSection' => 'Connection',
-			'settings.notificationsSection' => 'Notifications',
+			'settings.announcementsSection' => 'Announcements',
 			'settings.language.title' => 'Language',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -3445,11 +3460,11 @@ extension on Translations {
 			'accessibility.scanQr' => 'Scan QR code',
 			'accessibility.notifications' => 'Notifications',
 			'accessibility.back' => 'Back',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.close' => 'Close',
 			'accessibility.paste' => 'Paste',
 			'accessibility.update' => 'Update',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.copy' => 'Copy',
 			'accessibility.share' => 'Share',
 			'accessibility.showAddress' => 'Show address',

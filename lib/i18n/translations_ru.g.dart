@@ -386,6 +386,15 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 		many: '${n} серверов',
 		other: '${n} сервера',
 	);
+	@override String get pingAll => 'Пинг всех';
+	@override String get updateAll => 'Обновить все';
+	@override String updateAllFailed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Не удалось обновить ${n} подписок',
+		one: 'Не удалось обновить ${n} подписку',
+		few: 'Не удалось обновить ${n} подписки',
+		many: 'Не удалось обновить ${n} подписок',
+		other: 'Не удалось обновить ${n} подписки',
+	);
 	@override late final _Translations$serverSelection$summary$ru summary = _Translations$serverSelection$summary$ru._(_root);
 	@override String get account => 'Аккаунт';
 	@override String get support => 'Поддержка';
@@ -500,7 +509,7 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get title => 'Настройки';
 	@override String get interfaceSection => 'Интерфейс';
 	@override String get connectionSection => 'Подключение';
-	@override String get notificationsSection => 'Уведомления';
+	@override String get announcementsSection => 'Объявления';
 	@override late final _Translations$settings$language$ru language = _Translations$settings$language$ru._(_root);
 	@override late final _Translations$settings$theme$ru theme = _Translations$settings$theme$ru._(_root);
 	@override late final _Translations$settings$scale$ru scale = _Translations$settings$scale$ru._(_root);
@@ -2005,6 +2014,9 @@ extension on TranslationsRu {
 			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
 			'serverSelection.serverCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} серверов', one: '${n} сервер', few: '${n} сервера', many: '${n} серверов', other: '${n} сервера', ), 
+			'serverSelection.pingAll' => 'Пинг всех',
+			'serverSelection.updateAll' => 'Обновить все',
+			'serverSelection.updateAllFailed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Не удалось обновить ${n} подписок', one: 'Не удалось обновить ${n} подписку', few: 'Не удалось обновить ${n} подписки', many: 'Не удалось обновить ${n} подписок', other: 'Не удалось обновить ${n} подписки', ), 
 			'serverSelection.summary.limitReached' => 'Лимит (исчерпан)',
 			'serverSelection.summary.checkPing' => 'Замерить пинг',
 			'serverSelection.account' => 'Аккаунт',
@@ -2058,7 +2070,7 @@ extension on TranslationsRu {
 			'settings.title' => 'Настройки',
 			'settings.interfaceSection' => 'Интерфейс',
 			'settings.connectionSection' => 'Подключение',
-			'settings.notificationsSection' => 'Уведомления',
+			'settings.announcementsSection' => 'Объявления',
 			'settings.language.title' => 'Язык',
 			'settings.language.en' => 'English',
 			'settings.language.ru' => 'Русский',
@@ -2324,11 +2336,11 @@ extension on TranslationsRu {
 			'accessibility.scanQr' => 'Сканировать QR-код',
 			'accessibility.notifications' => 'Уведомления',
 			'accessibility.back' => 'Назад',
+			_ => null,
+		} ?? switch (path) {
 			'accessibility.close' => 'Закрыть',
 			'accessibility.paste' => 'Вставить',
 			'accessibility.update' => 'Обновить',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.copy' => 'Копировать',
 			'accessibility.share' => 'Поделиться',
 			'accessibility.showAddress' => 'Показать адрес',

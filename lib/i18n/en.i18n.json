@@ -265,6 +265,12 @@
       "one": "$n server",
       "other": "$n servers"
     },
+    "pingAll": "Ping all",
+    "updateAll": "Update all",
+    "updateAllFailed": {
+      "one": "$n subscription couldn't be updated",
+      "other": "$n subscriptions couldn't be updated"
+    },
     "summary": {
       "limitReached": "Limit (reached)",
       "checkPing": "Check ping"
@@ -342,7 +348,7 @@
     "title": "Settings",
     "interfaceSection": "Interface",
     "connectionSection": "Connection",
-    "notificationsSection": "Notifications",
+    "announcementsSection": "Announcements",
     "language": {
       "title": "Language",
       "en": "English",
