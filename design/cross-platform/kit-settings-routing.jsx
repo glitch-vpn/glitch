@@ -628,7 +628,7 @@ const OWN_SERVERS = 'Its servers only';
 function ProviderRuleGroup({ name, on, open = false, rules = [] }) {
   return (
     <div title={name} style={{ borderRadius: 'var(--round-card)', background: 'var(--surface)', display: 'flex', flexDirection: 'column', minWidth: 0, flexShrink: 0 }}>
-      <ListRow lead={<Icon name={open ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} color="var(--fg)" />} trailing={<Toggle on={on} />}>
+      <ListRow lead={<Icon name={open ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} color="var(--fg)" />} trailing={<Toggle on={on} />} style={{ paddingRight: 12 }}>
         <ValueLine value={name} tag={OWN_SERVERS} name />
       </ListRow>
       {open && rules.length > 0 && (
@@ -648,12 +648,14 @@ const PRIORITY_OPTIONS = [
 ];
 
 // «Priority»: the position of My rules in the group order, first or last. On the phone's F19 block the
-// segmented row is a plate with no ring.
+// segmented row is a plate with no ring. The label and the segments share a line while both fit whole;
+// when they do not, the segments drop under the label, at the left, and the row grows: neither is cut.
 function PriorityRow({ selected = 'mine' }) {
   return (
-    <ListRow grouped trailing={<Segmented options={PRIORITY_OPTIONS} selected={selected} itemWidth={96} plate style={{ alignSelf: 'center' }} />}>
+    <div style={{ boxSizing: 'border-box', minHeight: LIST_ROW, padding: 'calc((var(--control) + 8px - var(--segment)) / 2) 12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', minWidth: 0, flexShrink: 0 }}>
       <span style={{ ...SET_LABEL, ...ONE_LINE }}>Priority</span>
-    </ListRow>
+      <Segmented options={PRIORITY_OPTIONS} selected={selected} itemWidth={96} plate />
+    </div>
   );
 }
 
@@ -1687,6 +1689,13 @@ XP.specs.K16 = () => (
           />
         ))}
       </Specimen>
+      <Specimen caption="Priority · подпись и сегменты не помещаются в строку — сегменты уходят под подпись, влево">
+        {stageFor(260 + 32, (
+          <SettingsGroup>
+            <PriorityRow />
+          </SettingsGroup>
+        ))}
+      </Specimen>
       <Specimen caption="телефон · пустой список · пресет выключен · провайдер раскрыт / свёрнут · Priority">
         {stageFor(PHONE_COLUMN + 32, (
           <Sections>
@@ -1944,7 +1953,7 @@ XP.specs.K16 = () => (
           t: 'Standard',
           items: [
             'Тулбар: на desktop одна строка 32 — F1 secondary «Add rule» слева, Routing mode «All through VPN | Selected only» у правого края колонки (сегменты подняты до 32, высоты кнопки). На телефоне «Add rule» во всю ширину, под ним через 8 сегменты во всю ширину.',
-            'Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая — правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». В Standard группа провайдера применяется только к своим серверам, правила пользователя — ко всем; «Applies to» нет, и набор серверов, отмеченный своей группе в Advanced, здесь не действует.',
+            'Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая — правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». Тоглер строки провайдера кончается на отступе 12, как у остальных строк колонки. Подпись «Priority» и сегменты стоят в одной строке, пока помещаются целиком; когда не помещаются (длинный перевод, узкая колонка), сегменты уходят под подпись, влево, строка растёт — ни подпись, ни сегмент не обрезаются. В Standard группа провайдера применяется только к своим серверам, правила пользователя — ко всем; «Applies to» нет, и набор серверов, отмеченный своей группе в Advanced, здесь не действует.',
             'Последняя секция — DNS SERVER (K19, DnsStandard): Standard не показывает вкладку Connection, а своей вкладки и экрана DNS нет.',
             'Строка записи — строка списка: на desktop 40, со статусом 48, строки без зазора; padding 0 8 0 12, радиус 8; заливки и кольца в покое нет, hover surface2. Колонка 24 (public, иконка приложения 24, флаг или код на плашке 24×16, lan), значение code-s и тег body-s muted (Site, App, Country, IP address), статус «Downloading…» с полосой, «IP only», причина, по которой запись не применяется, в muted с самой строкой в 0.4 — «Geo file missing», «Not supported on Android» (черновики), «Overrides Glitch VPN rule», × 12 в слоте 32.',
             'Правило app — и в списке Standard, и в строках правил провайдера — несёт иконку приложения 24 в колонке 24; в таблице Advanced (RuleRow) иконка 16 стоит на первой строке значения, через 8 перед ним. Иконка приложения — его собственная, установленного, обрезанная по кругу; одна и та же во всех темах. Пока не пришла, у приложения без иконки или не установленного — заглушка: диск surface3 с кольцом border и grid_view (глиф типа App) muted-fg — 16 в 32, 12 в 24, без глифа в 16. Рисунки на страницах — выдуманные заглушки, не логотипы.',

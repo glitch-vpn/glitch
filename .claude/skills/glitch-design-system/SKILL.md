@@ -1185,8 +1185,10 @@ K16 exports, by the file's sections:
 - Standard: `RoutingToolbar`, `StandardRouting`, `ROUTING_MODES`, `LIST_TITLE`, `ListRow`,
   `BlockRows`, `EntryRow`, `EntryRows`, `MoreRulesLine`, `PresetRow`, `ProviderRuleGroup` (a provider's group
   of rules, a thing with its own content: a `surface` block, radius 12 on the phone and 8 on the desktop;
-  its head is a list row — chevron › or ⌄ in the lead column, name and count, the toggle; opened, its
-  rules follow read-only in the same block, 32 each, padding 0 8 8 12), `PriorityRow`,
+  its head is a list row — chevron › or ⌄ in the lead column, name and count, the toggle ending 12 from
+  the block's edge like every other toggle of the column; opened, its rules follow read-only in the same
+  block, 32 each, padding 0 8 8 12), `PriorityRow` (the label and the segments share a line while both fit
+  whole; otherwise the segments drop under the label, left-aligned, and the row grows: neither is cut),
   `STANDARD_ENTRIES`, `STANDARD_PROVIDERS`;
 - the Add rule wizard (F12 drawer on desktop, F6 sheet on the phone): `AddRuleWizard`,
   `StepSegments`, `WizardTypeStep`, `WizardTextStep`, `WizardCountryStep`, `WizardFooter`,
