@@ -195,30 +195,38 @@ const MOBILE_RULES = [
 // Two rules picked by a long press: every row shows its checkbox and the bar turns to the actions.
 const MOBILE_RULES_SELECTED = [{ ...MOBILE_RULES[0], checked: true }, MOBILE_RULES[1], MOBILE_RULES[2], { ...MOBILE_RULES[3], checked: true }];
 
+// The selected group's section on the phone: its header with ⋮ (`menu` opens it) — for a provider's group
+// the reset line and its profile's state (`profile`), for a group of the user's own with no server group
+// left the line that it applies nowhere — then one F19 block: Applies to, Split tunneling, Geo files and DNS
+// (opened, the choice of where it applies is a tall row of the block, and the DNS settings are its next
+// rows). `applies`, `geo`, `dns`: collapsed | expanded.
+function PhoneGroupSection({ group, menu = null, profile, applies = 'collapsed', geo = 'collapsed', dns = 'collapsed' }) {
+  return (
+    <section data-section={groupName(group)} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+      <RoutingGroupHeader group={group} menu={menu} profile={profile} />
+      <SettingsGroup>
+        <AppliesToRow group={group} applies={applies} phone />
+        <SplitTunnelingLink phone />
+        <GeoFilesRow kind={geo} phone />
+        {PhoneDnsRows({ group, kind: dns })}
+      </SettingsGroup>
+    </section>
+  );
+}
+
 // Advanced Routing on the phone's Routing screen, the desktop's columns stacked: the settings that belong
 // to no group (Catch All, FakeIp) as one F19 block; the groups in their order with New group, the order note
-// and the preview action; then the selected group's section — its header with ⋮ (`menu` opens it) and, for
-// a provider's group, the reset line and its profile's state (`profile`), a provider's Applies to, one F19 block of Split tunneling, Geo files
-// and DNS (opened, the DNS settings are the block's next rows), and its
-// rules under «RULES» with «Table | Text» on the overline's line. Table: «Add rule» and the filter chips, or
-// the selection bar, then the rows; adding and editing go through RuleSheet. Text: the editor. A long press
-// selects. `geo`, `dns`: collapsed | expanded.
-function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', geo = 'collapsed', dns = 'collapsed', groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile }) {
+// and the preview action; then the selected group's section (PhoneGroupSection), and its rules under
+// «RULES» with «Table | Text» on the overline's line. Table: «Add rule» and the filter chips, or the
+// selection bar, then the rows; adding and editing go through RuleSheet. Text: the editor. A long press
+// selects.
+function PhoneRoutingAdvanced({ view = 'table', rules = MOBILE_RULES, filter = 'all', applies, geo, dns, groups = ROUTING_GROUPS, selected = 'mine', menu = null, profile }) {
   const picked = rules.filter((r) => r.checked).length;
-  const group = groupById(selected);
   return (
     <Sections>
       <UngroupedSettings phone />
       <OrderedGroupsList groups={groups} selected={selected} phone />
-      <section data-section={groupName(group)} style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-        <RoutingGroupHeader group={group} menu={menu} profile={profile} />
-        {group.provider && <AppliesToRow group={group} phone />}
-        <SettingsGroup>
-          <SplitTunnelingLink phone />
-          <GeoFilesRow kind={geo} phone />
-          {PhoneDnsRows({ group, kind: dns })}
-        </SettingsGroup>
-      </section>
+      <PhoneGroupSection group={groupById(selected)} menu={menu} profile={profile} applies={applies} geo={geo} dns={dns} />
       <Section title="Rules" trailing={<ViewToggle view={view} />}>
         {view === 'text' ? (
           <RulesTextEditor />
@@ -260,11 +268,19 @@ XP.specs.K21 = () => (
       <Specimen caption="экран Routing · Advanced — My rules: настройки вне групп, группы, шапка группы, Table: Add rule, фильтры, строки">
         {phoneStage(<PhoneRoutingAdvanced />)}
       </Specimen>
-      <Specimen caption="группа провайдера glitch-vpn-rules — строка о сбросе при обновлении подписки, Applies to; DNS раскрыт — правится, записей нет; Text">
+      <Specimen caption="группа провайдера glitch-vpn-rules — строка о сбросе, Applies to заблокирован; DNS раскрыт — правится, записей нет; Text">
         {phoneStage(<PhoneRoutingAdvanced selected="glitch-vpn-rules" dns="expanded" view="text" />)}
       </Specimen>
       <Specimen caption="своя группа Work — ⋮ открыт; Table · долгое нажатие — выбраны две строки: счётчик и Cancel, действия, чекбоксы; Geo files раскрыта">
         {phoneStage(<PhoneRoutingAdvanced selected="work" menu={{}} rules={MOBILE_RULES_SELECTED} geo="expanded" />)}
+      </Specimen>
+      <Specimen caption="своя группа · Applies to раскрыт / набор пуст — «Applies to no servers»">
+        {phoneStage(
+          <Sections>
+            <PhoneGroupSection group={groupById('work')} applies="expanded" />
+            <PhoneGroupSection group={EMPTIED_GROUP} applies="expanded" />
+          </Sections>,
+        )}
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -322,7 +338,8 @@ XP.specs.K21 = () => (
           t: 'Advanced',
           items: [
             'Колонки desktop одна под другой: настройки вне групп — блок F19: Catch All 48, Enable FakeIp 56; все группы по порядку (ручка, номер, где применяется, тоглер; долгое нажатие перетаскивает), под ними F1 secondary «New group» во всю ширину (шторка F6), строка «The first group that applies wins» и через 24 пунктирное действие «See what applies to a server» (шторка F6 просмотра, K16) — все строки черновики.',
-            'Секция выбранной группы: шапка — имя в роли title и ⋮ (F18: своя группа — Rename, Export, Delete; по умолчанию и провайдера — Export), у группы провайдера под шапкой строка body-s muted «Changes are reset when the subscription updates» и через 8 состояние профиля (K16: «Routing profile not applied» и Apply, «3 entries left out»); у группы провайдера блок F19 «Applies to» — сегменты плашкой во всю ширину; затем один блок F19: Split tunneling › (шторка F6), Geo files ⌄, DNS ⌄ (K19: раскрытый — строки блока); затем секция RULES с «Table | Text» на строке overline.',
+            'Секция выбранной группы: шапка — имя в роли title и ⋮ (F18: своя группа — Rename, Export, Delete; по умолчанию и провайдера — Export), у группы провайдера под шапкой строка body-s muted «Changes are reset when the subscription updates» и через 8 состояние профиля (K16: «Routing profile not applied» и Apply, «3 entries left out»); у своей группы с опустевшим набором — «Applies to no servers» body-s accent-yellow; затем один блок F19: Applies to (vpn_lock), Split tunneling › (шторка F6), Geo files ⌄, DNS ⌄ (K19: раскрытый — строки блока); затем секция RULES с «Table | Text» на строке overline.',
+            'Applies to (K16, B-0398): у группы провайдера — строка 48 с заблокированным полем 32 справа («Glitch VPN servers» и lock 12). У своей группы — строка 56: подпись, второй строкой отмеченные группы серверов («All servers», через запятую или «No servers»), ⌄; раскрыта (⌃) — высокая строка блока, под подписью через 12 строки выбора K16 48 через 8 по всей ширине блока: «All servers», «Selected servers» и под подписью выбранного «Selected servers» группы серверов строками с чекбоксом F3 — My own servers, затем каждый провайдер. Строки — черновики.',
             'Table: под overline F1 secondary «Add rule» во всю ширину, под ним через 12 чипы фильтров (All, Errors, Unsupported со счётчиками); строки через 8; строки ввода нет. Долгое нажатие на любое правило включает выбор: это правило отмечено, у всех строк чекбоксы, вместо Add rule и фильтров — «2 selected» и F1 secondary compact «Cancel» одной строкой, под ней Direct, Proxy, Block, Delete с переносом по краю колонки; Cancel или снятая последняя отметка выходят из выбора, чекбоксы прячутся. Text — тот же редактор, что на desktop.',
             'Добавление и правка — шторка F6 без ×: «Add rule» открывает пустую «Add rule», нажатие на правило — «Edit rule» с его значениями. Форма через 24: Type — кнопки F1 40, primary для выбранного типа, secondary для остальных; перенос строк, промежутки 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process на Android не предлагается), Value — поле F2 в code со строкой сообщения (ошибка разбора — в danger), Action — выход 32 (reject, direct, proxy, server; у app — direct и proxy, у process — без server); с server через 8 под выходом цель 40 во всю колонку — коробка селекта с флагом и именем сервера, «Glitch VPN Auto» группы или серверами цепочки и ›; нажатие заменяет содержимое шторки выбором Route to с ← (K16), Add и Save неактивны, пока цели нет. Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save рядом; Delete удаляет с тостом Undo, без диалога. Строки — ЧЕРНОВИКИ.',
             'Группы остаются своими строками; Split tunneling, Geo files и DNS — строки блока F19; правила в RULES — редактор со своим выбором и ошибками, как таблица desktop, а не группа настроек. Delete — диалог F13, New group — шторка F6 без × (K16).',

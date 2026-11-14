@@ -118,7 +118,7 @@ const PROVIDER_RULES = [
 
 // The phone's Routing scrolled under the preview sheet: the cut falls between the order note and the
 // preview action, so the action the sheet came from shows under the scrim.
-const PREVIEW_CUT = 20;
+const PREVIEW_CUT = 76;
 
 // The same provider rules on the phone, where Android has no equivalent of the `process:` rule: it is left out.
 const PHONE_PROVIDER_RULES = PROVIDER_RULES.map((r) => (r.type === 'process' ? { ...r, unsupported: RULE_LEFT_OUT.android } : r));
@@ -385,7 +385,7 @@ Object.assign(XP.screens, {
     </SettingsWindow>
   ),
   NP11: () => (
-    <SettingsWindow advanced tab="routing" drawer={<NewGroup name="Work" nameState="filled" source="link" link="https://example.com/rules/work.json" />}>
+    <SettingsWindow advanced tab="routing" drawer={<NewGroup name="Glitch routes" nameState="filled" source="copy" from="glitch-vpn-rules" />}>
       <AdvancedRoutingTab />
     </SettingsWindow>
   ),

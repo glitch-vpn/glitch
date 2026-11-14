@@ -328,14 +328,18 @@ const DISCLOSURE_GLYPH = { link: 'arrow_forward_ios', collapsed: 'keyboard_arrow
 // padding 0 12, radius 8, no fill or ring at rest — hover surface2, pressed surface3; the lead icon 16
 // in a 24 slot, the label in row-title, the trailing glyph. The rows of one section stand with no gap.
 // kind: link | collapsed | expanded. The phone draws the same entry as an F19 group row.
-function DisclosureRow({ icon, title, kind = 'link', state = 'calm' }) {
+// `value`: what the row holds, in body muted-fg before the glyph (Applies to). `control`: a row that
+// neither opens nor expands carries its control in the glyph's place, `kind` null (a locked field).
+function DisclosureRow({ icon, title, kind = 'link', value, control, state = 'calm' }) {
   return (
     <div style={{ height: LIST_ROW, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexShrink: 0, background: ROW_TINT[state] || 'transparent' }}>
       <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name={icon} size={16} color="var(--fg)" />
       </span>
       <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{title}</span>
-      <Icon name={DISCLOSURE_GLYPH[kind]} size={12} color="var(--muted-fg)" />
+      {value && <span style={{ ...T.body, color: 'var(--muted-fg)', ...ONE_LINE, minWidth: 0 }}>{value}</span>}
+      {control}
+      {kind && <Icon name={DISCLOSURE_GLYPH[kind]} size={12} color="var(--muted-fg)" />}
     </div>
   );
 }
@@ -409,12 +413,14 @@ function Chip({ label, count, selected = false, tone }) {
 // green fill, ring or label, so a choice does not shout louder than the setting it belongs to. A choice
 // that cannot be taken is 0.4 and says why in body-s muted at its end.
 // `description`: a second line under the label, body-s muted-fg, which makes the row LIST_ROW_TALL and
-// wraps rather than cut.
-function ChoiceRow({ label, description, lead, selected = false, disabled = false, hint }) {
+// wraps rather than cut. `mark` 'checkbox' leads with the F3 checkbox instead: one of several choices that
+// are ticked together (where a group applies).
+function ChoiceRow({ label, description, lead, selected = false, disabled = false, hint, mark = 'radio' }) {
   const text = <span style={{ ...SET_LABEL, color: 'var(--fg)', opacity: disabled ? 0.4 : 1, flex: 1, ...ONE_LINE }}>{label}</span>;
+  const Mark = mark === 'checkbox' ? Checkbox : Radio;
   return (
     <div
-      role="radio"
+      role={mark}
       aria-checked={selected}
       aria-disabled={disabled || undefined}
       style={{
@@ -430,8 +436,8 @@ function ChoiceRow({ label, description, lead, selected = false, disabled = fals
         background: 'transparent',
       }}
     >
-      <Radio on={selected} state={disabled ? 'disabled' : 'calm'} />
-      {lead && <span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>{lead}</span>}
+      <Mark on={selected} state={disabled ? 'disabled' : 'calm'} />
+      {lead &&<span style={{ width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, opacity: disabled ? 0.4 : 1 }}>{lead}</span>}
       {description ? (
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {text}
@@ -866,29 +872,50 @@ const UndoToast = ({ title = 'Rule removed', width }) => <Toast tone="success" t
 
 // ── Routing · Advanced ──
 
+// The server groups as the servers table names them: the user's own servers, and each provider.
+const MY_OWN_SERVERS = 'My own servers';
+
 // The groups as one ordered list, the core's tier order. `own` 'default' is My rules, the default group:
 // it holds the DNS records and is neither renamed nor deleted. `own` true is a group the user made. Any
-// other is a provider's group: it applies on its provider's servers, or with `everywhere` on all of them,
-// as a group of the user's own does. `dns` is what the group sets; a group that sets none has no `dns`.
+// other is a provider's group, which applies on its provider's servers and nowhere else. A group of the
+// user's own applies on all servers, or with `servers` on the server groups the user ticked — MY_OWN_SERVERS
+// and providers' names; a provider deleted leaves the set, and a set left empty applies nowhere. `dns` is
+// what the group sets; a group that sets none has no `dns`.
 const ROUTING_GROUPS = [
   { id: 'mine', name: 'My rules', own: 'default', on: true, dns: { servers: 'https://cloudflare-dns.com/dns-query\n1.1.1.1', direct: '1.1.1.1' } },
   { id: 'glitch-vpn-rules', provider: 'Glitch VPN', on: true, dns: { servers: '10.8.0.1', direct: '77.88.8.8' } },
-  { id: 'not-a-vpn-rules', provider: 'NotAVPN', everywhere: true, on: true, dns: { servers: '9.9.9.9', direct: '77.88.8.8' } },
-  { id: 'work', name: 'Work', own: true, on: true },
+  { id: 'not-a-vpn-rules', provider: 'NotAVPN', on: true, dns: { servers: '9.9.9.9', direct: '77.88.8.8' } },
+  { id: 'work', name: 'Work', own: true, on: true, servers: [MY_OWN_SERVERS, 'Glitch VPN'] },
   { id: 'anonch-vpn-rules', provider: 'Anonch VPN', on: false },
   { id: 'surfshark-rules', provider: 'Surfshark', on: false },
 ];
 
+// A group of the user's own whose only provider was deleted: its set is empty, so it applies nowhere.
+const EMPTIED_GROUP = { id: 'streaming', name: 'Streaming', own: true, on: true, servers: [] };
+
 const groupById = (id) => ROUTING_GROUPS.find((g) => g.id === id);
 const groupName = (group) => group.name || group.id;
-const appliesEverywhere = (group) => Boolean(group.own || group.everywhere);
-const groupApplies = (group, server) => appliesEverywhere(group) || (!server.auto && group.provider === server.provider);
+const appliesEverywhere = (group) => Boolean(group.own) && !group.servers;
+const groupApplies = (group, server) => {
+  if (appliesEverywhere(group)) return true;
+  if (server.auto) return false;
+  return group.provider ? group.provider === server.provider : group.servers.includes(server.provider);
+};
+
+// What a group of the user's own can be pointed at: the user's own servers first, then each provider.
+const SERVER_GROUPS = [MY_OWN_SERVERS, ...ROUTING_GROUPS.filter((g) => g.provider).map((g) => g.provider)];
 
 const ALL_SERVERS = 'All servers';
+const NO_SERVERS = 'No servers';
 const providerServers = (provider) => `${provider} servers`;
+const serverGroupLabel = (name) => (name === MY_OWN_SERVERS ? name : providerServers(name));
 
 // A group's second line: where it applies.
-const groupScope = (group) => (appliesEverywhere(group) ? ALL_SERVERS : providerServers(group.provider));
+function groupScope(group) {
+  if (group.provider) return providerServers(group.provider);
+  if (!group.servers) return ALL_SERVERS;
+  return group.servers.length ? group.servers.map(serverGroupLabel).join(', ') : NO_SERVERS;
+}
 
 // The groups column: 256 of list between the page's 24 paddings, a border line at its right; the content
 // column takes the rest with the same 24.
@@ -1028,10 +1055,14 @@ function ProviderProfileState({ pending = false, omitted = 0 }) {
   );
 }
 
+// A group of the user's own whose set of server groups is empty is in force nowhere (a draft string).
+const APPLIES_NOWHERE = 'Applies to no servers';
+
 // The selected group's header: its name in the title role and its ⋮ (F18) at the column's edge, the menu
 // right-aligned under it; a provider's group carries the reset line under it in body-s muted, and 8 under
-// that its profile's state (`profile`: { pending, omitted }). `menu` opens the ⋮, with an item's state
-// ({ Delete: 'hover' }).
+// that its profile's state (`profile`: { pending, omitted }). A group of the user's own left with no server
+// group says, 4 under its name in body-s accent-yellow, that it applies nowhere. `menu` opens the ⋮, with
+// an item's state ({ Delete: 'hover' }).
 function RoutingGroupHeader({ group, menu = null, profile = {} }) {
   const items = groupMenu(group).map((item) => ({ ...item, state: (menu && menu[item.label]) || 'calm' }));
   return (
@@ -1040,6 +1071,7 @@ function RoutingGroupHeader({ group, menu = null, profile = {} }) {
         <span style={{ ...SET_TITLE, flex: 1, ...ONE_LINE }}>{groupName(group)}</span>
         <Menu items={items} open={Boolean(menu)} anchor={{ end: true }} />
       </div>
+      {group.servers && !group.servers.length && <span style={SET_WARNING}>{APPLIES_NOWHERE}</span>}
       {group.provider && <span style={SET_DESCRIPTION}>{PROVIDER_RESET}</span>}
       {group.provider && (
         <div style={{ paddingTop: 4, minWidth: 0 }}>
@@ -1050,30 +1082,79 @@ function RoutingGroupHeader({ group, menu = null, profile = {} }) {
   );
 }
 
-const APPLIES_TO = 'Applies to';
+const APPLIES_TO = { icon: 'vpn_lock', title: 'Applies to' };
+const SELECTED_SERVERS = 'Selected servers';
 
-// A provider's group says where it applies: its provider's servers (the default) or all servers, where it
-// acts as a group of the user's own. Desktop: a 40 row, the label and the segments (28) at the column's
-// edge. Phone: an F19 block of one tall row, the segments a surface2 plate across it.
-function AppliesToRow({ group, phone = false }) {
-  const options = [
-    { id: 'provider', label: providerServers(group.provider) },
-    { id: 'all', label: ALL_SERVERS },
-  ];
-  const selected = group.everywhere ? 'all' : 'provider';
+// A value the group cannot change, drawn as a locked field: the F2 field's box (bg, radius 8, 32 on both
+// platforms, padding 0 12), its ring a step quieter than an editable field's (border), the value in body
+// strong-muted and lock 12 muted-fg at its end. Nothing opens it: no hover, no focus.
+function LockedField({ value }) {
+  return (
+    <div aria-readonly="true" style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, background: 'var(--bg)', boxShadow: ring('var(--border)'), display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flexShrink: 0 }}>
+      <span style={{ ...T.body, color: 'var(--strong-muted)', ...ONE_LINE }}>{value}</span>
+      <Icon name="lock" size={12} color="var(--muted-fg)" />
+    </div>
+  );
+}
+
+// The radio 16 and its gap 12: a checkbox row this far in, by its own padding, puts its mark under the
+// label of the choice it belongs to.
+const UNDER_CHOICE_LABEL = 28;
+
+// Where a group of the user's own applies, open under its row: «All servers» (the default), or «Selected
+// servers» and, under its label, the server groups as checkbox rows — the user's own servers, then each
+// provider. Any set may be ticked; a set left empty applies nowhere, never on all servers. Rows 8 apart on
+// the phone, 0 on the desktop (draft strings).
+function AppliesToChoice({ group }) {
+  const all = !group.servers;
+  return (
+    <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+      <ChoiceRow label={ALL_SERVERS} selected={all} />
+      <ChoiceRow label={SELECTED_SERVERS} selected={!all} />
+      {!all && (
+        <div role="group" style={{ paddingLeft: UNDER_CHOICE_LABEL, display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+          {SERVER_GROUPS.map((name) => (
+            <ChoiceRow key={name} mark="checkbox" label={serverGroupLabel(name)} selected={group.servers.includes(name)} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Every group says where it applies, as the first row of its head. A provider's group applies on its
+// provider's servers alone: they stand in a locked field. A group of the user's own carries the server
+// groups it applies to as the row's value, and ⌄ opens the choice in place (`applies`: collapsed |
+// expanded). Desktop: a DisclosureRow, the choice under it with its marks under the label (44), as Geo
+// files opens. Phone: a row of the group's F19 block — the locked field as its control, or the value as its
+// second line; opened, a tall row with the choice across the block.
+function AppliesToRow({ group, phone = false, applies = 'collapsed' }) {
+  const open = applies === 'expanded';
+  if (group.provider) {
+    const field = <LockedField value={providerServers(group.provider)} />;
+    if (phone) return <SettingsGroupRow icon={APPLIES_TO.icon} label={APPLIES_TO.title} control={field} />;
+    return <DisclosureRow icon={APPLIES_TO.icon} title={APPLIES_TO.title} kind={null} control={field} />;
+  }
+  const value = open ? undefined : groupScope(group);
   if (phone) {
     return (
-      <SettingsGroup>
-        <SettingsGroupRow label={APPLIES_TO}>
-          <Segmented options={options} selected={selected} fill plate itemWidth={0} />
-        </SettingsGroupRow>
-      </SettingsGroup>
+      <SettingsGroupRow icon={APPLIES_TO.icon} label={APPLIES_TO.title} value={value} trail={applies}>
+        {open ? (
+          <div style={{ margin: '0 -12px', minWidth: 0 }}>
+            <AppliesToChoice group={group} />
+          </div>
+        ) : null}
+      </SettingsGroupRow>
     );
   }
   return (
-    <div style={{ height: LIST_ROW, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-      <span style={{ ...SET_LABEL, flex: 1, ...ONE_LINE }}>{APPLIES_TO}</span>
-      <Segmented options={options} selected={selected} itemWidth={144} style={{ alignSelf: 'center' }} />
+    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <DisclosureRow icon={APPLIES_TO.icon} title={APPLIES_TO.title} kind={applies} value={value} />
+      {open && (
+        <div style={{ padding: '0 0 8px 32px', minWidth: 0 }}>
+          <AppliesToChoice group={group} />
+        </div>
+      )}
     </div>
   );
 }
@@ -1084,18 +1165,27 @@ function DeleteGroupDialog({ group = groupById('work'), desktop = false }) {
   return <Dialog icon="delete_forever" title={`Delete "${groupName(group)}"?`} body="Its rules are deleted with it." verb="Delete" desktop={desktop} />;
 }
 
-// What a new group starts from: nothing, or rules imported from a file or a link.
+// What a new group starts from: nothing, a copy of another group's rules, or rules imported from a file
+// or a link.
 const NEW_GROUP_SOURCES = [
   { id: 'empty', label: 'Empty' },
+  { id: 'copy', label: 'Copy rules from another group' },
   { id: 'file', label: 'Import from file' },
   { id: 'link', label: 'Import from link' },
 ];
 
 // The New group form, the F12 drawer's body on the desktop and the F6 sheet's on the phone: «Name» over the
-// F2 app-input, then the source as choice rows; Import from link opens the app-input for the address 4
-// under its row, Import from file picks the file on Create. Footer: the F1 secondary «Create» across the
-// width, disabled until the group has a name (draft strings).
-function NewGroupForm({ name = '', source = 'empty', link = '', nameState = 'focused' }) {
+// F2 app-input, then the source as choice rows. Copy rules from another group opens, 4 under its row, the
+// K14 select of the group to copy (`from`, any group, a provider's included): its rules are copied once, on
+// Create, and the new group is the user's — it does not follow the provider's later updates. Import from
+// link opens the app-input for the address 4 under its row, Import from file picks the file on Create. A new
+// group applies to all servers until its Applies to is changed. Footer: the F1 secondary «Create» across
+// the width, disabled until the group has a name (draft strings).
+function NewGroupForm({ name = '', source = 'empty', link = '', from = 'glitch-vpn-rules', nameState = 'focused' }) {
+  const held = {
+    copy: <SettingsSelect value={groupName(groupById(from))} />,
+    link: <Field type="app-input" state={link ? 'filled' : 'default'} value={link} placeholder="https://" />,
+  };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
@@ -1103,12 +1193,14 @@ function NewGroupForm({ name = '', source = 'empty', link = '', nameState = 'foc
         <Field type="app-input" state={nameState} value={name} placeholder="Group name" />
       </div>
       <Section title="Rules">
-        <ChoiceList options={NEW_GROUP_SOURCES} selected={source} />
-        {source === 'link' && (
-          <div style={{ paddingTop: 4, minWidth: 0 }}>
-            <Field type="app-input" state={link ? 'filled' : 'default'} value={link} placeholder="https://" />
-          </div>
-        )}
+        <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP, minWidth: 0 }}>
+          {NEW_GROUP_SOURCES.map((o) => (
+            <div key={o.id} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <ChoiceRow label={o.label} selected={o.id === source} />
+              {o.id === source && held[o.id]}
+            </div>
+          ))}
+        </div>
       </Section>
     </div>
   );
@@ -1155,7 +1247,6 @@ const dnsSource = (server, groups = ROUTING_GROUPS) => groups.find((g) => g.on &
 const APPLIED_RULES = [
   { type: 'process', value: 'steam.exe', outcome: 'reject', group: 'mine' },
   { type: 'geosite', value: 'category-ads-all', outcome: 'reject', group: 'glitch-vpn-rules' },
-  { type: 'keyword', value: 'tracker', outcome: 'reject', group: 'not-a-vpn-rules' },
   { type: 'geosite', value: 'category-ru', outcome: 'direct', group: 'mine' },
   { type: 'ip/cidr', value: '192.168.0.0/16', outcome: 'direct', group: 'mine' },
   { type: 'domain', value: 'sberbank.ru', outcome: 'direct', group: 'glitch-vpn-rules' },
@@ -1167,7 +1258,6 @@ const APPLIED_RULES = [
   { type: 'geosite', value: 'twitch', outcome: 'route', target: ROUTE_TARGETS.group, group: 'work' },
   { type: 'domain', value: 'youtube.com', outcome: 'proxy', group: 'mine' },
   { type: 'process', value: 'telegram.exe', outcome: 'proxy', group: 'glitch-vpn-rules' },
-  { type: 'domain', value: 'openai.com', outcome: 'proxy', group: 'not-a-vpn-rules' },
 ];
 
 // In the order the core applies them: block, then direct, then the routes to a server, group or chain, then
@@ -1569,16 +1659,16 @@ function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0, input = 
   );
 }
 
-// The selected group's head over its rules: its header with ⋮, a provider's Applies to, then Split
-// tunneling, Geo files and DNS as rows of one list with no gap between them. Geo files and DNS open in place
-// under their rows, with no card (`geo`, `dns`: collapsed | expanded).
+// The selected group's head over its rules: its header with ⋮, then Applies to, Split tunneling, Geo files
+// and DNS as rows of one list with no gap between them. Applies to, Geo files and DNS open in place under
+// their rows, with no card (`applies`, `geo`, `dns`: collapsed | expanded).
 // `menu`: the ⋮ menu open, `profile` a provider's profile state (RoutingGroupHeader).
-function AdvancedGroupHead({ group = groupById('mine'), geo = 'collapsed', dns = 'collapsed', menu = null, profile }) {
+function AdvancedGroupHead({ group = groupById('mine'), applies = 'collapsed', geo = 'collapsed', dns = 'collapsed', menu = null, profile }) {
   return (
     <>
       <RoutingGroupHeader group={group} menu={menu} profile={profile} />
       <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-        {group.provider && <AppliesToRow group={group} />}
+        <AppliesToRow group={group} applies={applies} />
         <SplitTunnelingLink />
         <GeoFilesRow kind={geo} />
         <DnsSectionRow group={group} kind={dns} />
@@ -1688,7 +1778,7 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Advanced · шапка выбранной группы провайдера 752 — имя и ⋮, строка о сбросе при обновлении подписки, Applies to, строки Split tunneling, Geo files и DNS">
+      <Specimen caption="Advanced · шапка выбранной группы провайдера 752 — имя и ⋮, строка о сбросе при обновлении подписки, Applies to — заблокированное поле «Glitch VPN servers», строки Split tunneling, Geo files и DNS">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <AdvancedGroupHead group={groupById('glitch-vpn-rules')} />
@@ -1703,7 +1793,7 @@ XP.specs.K16 = () => (
           </div>
         ), 24)}
       </Specimen>
-      <Specimen caption="своя группа пользователя — ⋮ открыт: Rename, Export, Delete; у группы по умолчанию и у группы провайдера — только Export">
+      <Specimen caption="своя группа пользователя — ⋮ открыт: Rename, Export, Delete; у группы по умолчанию и у группы провайдера — только Export; Applies to свёрнут — значением отмеченные группы серверов">
         {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 72 }}>
             <AdvancedGroupHead group={groupById('work')} menu={{ Delete: 'hover' }} />
@@ -1712,10 +1802,30 @@ XP.specs.K16 = () => (
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="New group · тело дровера 504 — имя, источник: пусто / по ссылке; Create неактивна без имени">
+      <Specimen caption="своя группа · Applies to раскрыт — Selected servers, отмечены My own servers и Glitch VPN servers / My rules — All servers / провайдер группы удалён, набор пуст — в шапке «Applies to no servers», значение «No servers»">
+        {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <AdvancedGroupHead group={groupById('work')} applies="expanded" />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <RoutingGroupHeader group={groupById('mine')} />
+              <AppliesToRow group={groupById('mine')} applies="expanded" />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <RoutingGroupHeader group={EMPTIED_GROUP} />
+              <AppliesToRow group={EMPTIED_GROUP} />
+            </div>
+          </div>
+        ), 24)}
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="New group · тело дровера 504 — имя, источник: пусто / копия правил группы провайдера / по ссылке; Create неактивна без имени">
         {desktopStageFor(SET_DRAWER_BODY + 24, (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             <NewGroupForm />
+            <NewGroupForm name="Glitch routes" source="copy" from="glitch-vpn-rules" nameState="filled" />
             <NewGroupForm name="Work" source="link" link="https://example.com/rules/work.json" nameState="filled" />
             <NewGroupFooter valid />
           </div>
@@ -1819,7 +1929,7 @@ XP.specs.K16 = () => (
           t: 'Модель и раскладка',
           items: [
             'Оба режима правят одни данные: упорядоченный список групп правил (My rules — группа по умолчанию, свои группы пользователя и группа каждого провайдера), у каждой группы — её правила, Split tunneling, Geo files и DNS (K19); вне групп — Catch All и FakeIp. Standard — проекция: то, что он не может показать (keyword, regexp, full, process провайдера), не удаляется и считается одной ссылкой F1 «3 more rules in Advanced mode».',
-            'Где применяется группа: группы пользователя — на всех серверах; группа провайдера — на серверах своего провайдера («Applies to: <Provider> servers», по умолчанию) или на всех («All servers» — тогда она как своя группа пользователя). Пример: 1 My rules, 2 Glitch VPN на своих, 3 NotAVPN на всех — на своём сервере пользователя в силе 1 и 3, на сервере NotAVPN 1 и 3, на сервере Glitch VPN 1, 2 и 3. При Auto across providers — только группы для всех серверов. Тоглер у каждой группы — вкл/выкл. Первая по порядку применяющаяся группа выигрывает (и для правил process тоже); DNS — первой применяющейся группы, которая его задаёт. Список групп не зависит от сервера: что в силе для сервера, показывает просмотр «See what applies to a server».',
+            'Где применяется группа (B-0398): группа провайдера — только на серверах своего провайдера, это не меняется; своя группа пользователя (и My rules) — на всех серверах («All servers», по умолчанию) или на любом наборе групп серверов, отмеченных чекбоксами: свои серверы пользователя (My own servers) и любые провайдеры. Удалён провайдер из набора — он уходит из набора; набор опустел — группа не применяется нигде и говорит об этом в шапке, на все серверы она не расширяется. Пример: 1 My rules на всех, 2 Glitch VPN, 3 NotAVPN, 4 Work на My own servers и Glitch VPN servers — на своём сервере пользователя в силе 1 и 4, на сервере NotAVPN 1 и 3, на сервере Glitch VPN 1, 2 и 4. При Auto across providers — только группы для всех серверов. Тоглер у каждой группы — вкл/выкл. Первая по порядку применяющаяся группа выигрывает (и для правил process тоже); DNS — первой применяющейся группы, которая его задаёт. Список групп не зависит от сервера: что в силе для сервера, показывает просмотр «See what applies to a server».',
             'Страница — секции, а не карточки: overline и строки. Между секциями 24, от заголовка до строк 12, между строками 8 на телефоне и 0 на desktop (строки 40, со второй строкой 48); основные секции не сворачиваются, сворачивается только список правил провайдера. В строке все контролы одной высоты и на одной оси.',
             'Селектор выхода: сегменты бок о бок, 24 (32 рядом с полем 32), padding 0 8, label 14/20, ряд скруглён 8; невыбранный — подложка accent-bg своего выхода, текст fg; выбранный — заливка его accent, текст bg. Фокус клавиатуры — кольцо F1 2px accent-blue с отступом 2 снаружи сегмента, поверх соседей, зазор 2 между кольцом и сегментом закрашен bg — поэтому кольцо видно и на выбранном direct, залитом тем же accent-blue, и на сегменте рядом с ним. Стрелки переносят выбор с сегмента на сегмент, фокус идёт с ним.',
             'Правки применяются при следующем подключении: при подключении тост F8 «Applies on next connection» (внимание, accent-yellow) с «Reconnect»; × у записи — тост «Rule removed» (успех, accent-green) с «Undo», без диалога.',
@@ -1829,7 +1939,7 @@ XP.specs.K16 = () => (
           t: 'Standard',
           items: [
             'Тулбар: на desktop одна строка 32 — F1 secondary «Add rule» слева, Routing mode «All through VPN | Selected only» у правого края колонки (сегменты подняты до 32, высоты кнопки). На телефоне «Add rule» во всю ширину, под ним через 8 сегменты во всю ширину.',
-            'Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая — правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». В Standard группа провайдера всегда применяется только к своим серверам, правила пользователя — ко всем; «Applies to» нет, сохранённое «All servers» здесь не действует.',
+            'Список режима — overline BYPASS VPN или THROUGH VPN; пустой — одна строка «No rules». BLOCK: первой строкой пресет «Ads and trackers» с тоглером, дальше записи. PROVIDER RULES: группа провайдера — блок surface без кольца (радиус 8 на desktop, 12 на телефоне) со строкой-шапкой (шеврон, имя, тег «Its servers only» — черновик, тоглер; раскрытая — правила только для чтения в том же блоке), затем строка «Priority: My rules | Provider rules». В Standard группа провайдера применяется только к своим серверам, правила пользователя — ко всем; «Applies to» нет, и набор серверов, отмеченный своей группе в Advanced, здесь не действует.',
             'Последняя секция — DNS SERVER (K19, DnsStandard): Standard не показывает вкладку Connection, а своей вкладки и экрана DNS нет.',
             'Строка записи — строка списка: на desktop 40, со статусом 48, строки без зазора; padding 0 8 0 12, радиус 8; заливки и кольца в покое нет, hover surface2. Колонка 24 (public, иконка приложения 24, флаг или код на плашке 24×16, lan), значение code-s и тег body-s muted (Site, App, Country, IP address), статус «Downloading…» с полосой, «IP only», причина, по которой запись не применяется, в muted с самой строкой в 0.4 — «Geo file missing», «Not supported on Android» (черновики), «Overrides Glitch VPN rule», × 12 в слоте 32.',
             'Правило app — и в списке Standard, и в строках правил провайдера — несёт иконку приложения 24 в колонке 24; в таблице Advanced (RuleRow) иконка 16 стоит на первой строке значения, через 8 перед ним. Иконка приложения — его собственная, установленного, обрезанная по кругу; одна и та же во всех темах. Пока не пришла, у приложения без иконки или не установленного — заглушка: диск surface3 с кольцом border и grid_view (глиф типа App) muted-fg — 16 в 32, 12 в 24, без глифа в 16. Рисунки на страницах — выдуманные заглушки, не логотипы.',
@@ -1848,10 +1958,11 @@ XP.specs.K16 = () => (
           t: 'Advanced',
           items: [
             'Колонка групп 256 между отступами 24, справа линия border. Сверху — настройки вне групп, строками колонки с padding 0 12 (контролы кончаются там же, где тоглеры групп): Catch All 40 с direct | proxy, Enable FakeIp — подпись, под ней описание (переносится, не режется), чекбокс. Через 12 разделитель border 1px, через 12 группы.',
-            'Все группы одним упорядоченным списком: ручка, номер, имя, второй строкой — где группа применяется («All servers» или «Glitch VPN servers»; счёта правил нет), тоглер. Под списком через 8 F1 secondary «New group» (+), через 8 строка body-s muted «The first group that applies wins». Через 24, внизу колонки — «See what applies to a server»: не настройка и не кнопка списка, поэтому свой вид — во всю ширину колонки, высота контрола, радиус 8, пунктир 1px strong-muted без заливки (hover surface), иконка visibility 16 и label-s по центру. Строки — черновики.',
+            'Все группы одним упорядоченным списком: ручка, номер, имя, второй строкой — где группа применяется («All servers», «Glitch VPN servers», отмеченные группы серверов через запятую или «No servers»; счёта правил нет), тоглер. Под списком через 8 F1 secondary «New group» (+), через 8 строка body-s muted «The first group that applies wins». Через 24, внизу колонки — «See what applies to a server»: не настройка и не кнопка списка, поэтому свой вид — во всю ширину колонки, высота контрола, радиус 8, пунктир 1px strong-muted без заливки (hover surface), иконка visibility 16 и label-s по центру. Строки — черновики.',
             'Колонка содержимого с отступом 24 прокручивается целиком и в кадре показана с начала: шапка группы — имя в роли title и ⋮ (F18, меню у правого края): у своей группы пользователя Rename, Export, Delete (danger, открывает F13), у группы по умолчанию и у группы провайдера — только Export. У группы провайдера под шапкой через 4 строка body-s muted «Changes are reset when the subscription updates» (черновик): её правила и DNS правятся, обновление подписки их возвращает; свои DNS-записи — только в группе по умолчанию. Через 8 под ней — состояние профиля провайдера: профиль, пришедший по подписке http, не применён до нажатия — строка body-s accent-yellow «Routing profile not applied» (тон предупреждения http, только текст, без кольца у колонки) и через 8 F1 secondary «Apply»; после Apply обе исчезают. Записи, которые профиль провайдера оставил за бортом, — одна строка body-s muted «3 entries left out»: одна, если ничего не ждёт, или через 8 под Apply. Строки — черновики. Импорта в группу нет: импорт — это New group из файла или по ссылке.',
-            'У группы провайдера первой строкой 40 «Applies to» — сегменты «Glitch VPN servers | All servers» (28) у края. Затем строки 40 без зазора Split tunneling ›, Geo files ⌄ и DNS ⌄ (иконка 16, row-title, глиф 12 muted-fg; hover surface2), затем секция Rules. Geo files и DNS раскрываются под своей строкой без карточки (K17, K19).',
-            'New group: дровер F12 на desktop, шторка F6 без × на телефоне, «New group»: «Name» и app-input, секция RULES — строки выбора Empty, Import from file, Import from link (по ссылке под строкой через 4 app-input адреса), внизу F1 secondary «Create» во всю ширину, неактивна без имени. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel и Delete. Все строки — черновики.',
+            'Под шапкой строки 40 без зазора: Applies to, Split tunneling ›, Geo files ⌄ и DNS ⌄ (иконка 16, row-title, глиф 12 muted-fg; hover surface2), затем секция Rules. Applies to, Geo files и DNS раскрываются под своей строкой без карточки (K17, K19).',
+            'Applies to (vpn_lock) — у каждой группы, только в Advanced. Группа провайдера: у края заблокированное поле — коробка поля F2 32, кольцо border (на ступень тише, чем у правимого поля), «Glitch VPN servers» body strong-muted и lock 12 muted-fg в конце; без глифа, hover и фокуса — не открывается. Своя группа пользователя: значение body muted-fg у края — «All servers» или отмеченные группы серверов через запятую, «No servers» у пустого набора — и ⌄; раскрыта (⌃) — под строкой, отметками под подписью (44), строки выбора K16 «All servers» и «Selected servers», под подписью выбранного «Selected servers» — группы серверов строками с чекбоксом F3: My own servers, затем каждый провайдер («Glitch VPN servers»). Отметить можно любой набор; пустой набор не значит «все серверы». Набор опустел — в шапке группы через 4 под именем строка body-s accent-yellow «Applies to no servers». Строки — черновики.',
+            'New group: дровер F12 на desktop, шторка F6 без × на телефоне, «New group»: «Name» и app-input, секция RULES — строки выбора Empty, Copy rules from another group, Import from file, Import from link. Copy rules from another group открывает под строкой селект K14 с группой, чьи правила копируются, — любой, и группы провайдера тоже: копия одноразовая, при Create; новая группа — своя, обновлений провайдера она не получает и куда применяется, выбирает её Applies to (по умолчанию All servers). По ссылке — под строкой app-input адреса. Внизу F1 secondary «Create» во всю ширину, неактивна без имени. Delete: F13 «Delete "Work"?», «Its rules are deleted with it.», Cancel и Delete. Все строки — черновики.',
             'Просмотр «What applies» (дровер F12 на desktop, шторка F6 на телефоне), только чтение: сверху сервер — select-server-btn, как на главной (заливка surface2 на surface; Change на desktop, › на телефоне), выбирается как на главной — провайдер, затем сервер, Auto across providers среди вариантов; по умолчанию — сервер с главной. Ниже секции через 24: GROUPS — группы в силе по порядку (номер, имя, где применяется); DNS — серверы и Domain Strategy в силе, на строке overline «From My rules»; BLOCK, DIRECT, ROUTE TO, PROXY — в порядке, в котором их применяет ядро (block > direct > маршруты на сервер, группу или цепочку > proxy), со счётом на строке overline, правило — чип типа в колонке 96, значение code-s (переносится), группа body-s muted в конце; в ROUTE TO через 4 под значением, по колонкам значения и группы, — arrow_forward 12 muted и цель, как её пишет таблица правил: сервер флагом и именем, группа vpn_lock 12 и «<Провайдер> Auto», цепочка серверами по одному в строке 16 с номерами; правило провайдера proxy:<имя> — сервер; правило, которое решает более ранняя группа, не показано; последней строкой «Everything else → Proxy» — исход Catch All в цвете выхода. Строки — черновики.',
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
             'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
@@ -1944,6 +2055,7 @@ Object.assign(window, {
   RoutingGroupHeader,
   ProviderProfileState,
   AppliesToRow,
+  EMPTIED_GROUP,
   DeleteGroupDialog,
   NewGroupForm,
   NewGroupFooter,
