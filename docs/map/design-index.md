@@ -51,7 +51,7 @@ and run `apply.py`, never the card's file.
 - **K12** `design/cross-platform/kit-servers.jsx:1075` — Таблица серверов advanced — строки, группы, чип Automatic
 - **K13** `design/cross-platform/kit-settings-page.jsx:144` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:472` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
-- **K15** `design/cross-platform/kit-settings-connection.jsx:295` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Check address на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
+- **K15** `design/cross-platform/kit-settings-connection.jsx:293` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Check address на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
 - **K16** `design/cross-platform/kit-settings-routing.jsx:1680` — Маршрутизация — Standard: тулбар, секции списка, Block и Provider rules, DNS server, мастер Add rule, тост; Advanced: Catch All и FakeIp над группами, группы одним списком с тем, где применяются, шапка группы с ⋮, Applies to, New group, Delete, просмотр What applies, Rules, строка ввода, текст; исход — сервер, группа, цепочка, выбор Route to
 - **K17** `design/cross-platform/kit-settings-geo.jsx:104` — Geo files — geodat: не скачан, загружен, скачивается, не скачался, встроенный адрес; раскрытая строка Geo files
 - **K18** `design/cross-platform/kit-settings-split-tunneling.jsx:175` — Раздельное туннелирование — тип правила, строка приложения, на Windows запущенные процессы, набранное имя и файл, дровер и шторка
@@ -416,7 +416,7 @@ and run `apply.py`, never the card's file.
 - `UpdatesDrawer` :233 — The setting's F12 drawer on the desktop; `picker` as the sheet's. — used by NP15, NP16, NP17
 - `KillSwitchRow` :257 — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM17, NM18 and 10 more (2 cards, 20 frames)
 - `WifiOnlyRow` :262 — The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM17, NM18 and 10 more (2 cards, 20 frames)
-- `ConnectionGroup` :272 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM17, NM18 and 10 more (2 cards, 20 frames)
+- `ConnectionGroup` :273 — The phone's CONNECTION section: one F19 group, its rows depending on the mode. — used by K15, K21, NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM28, NM17, NM18 and 10 more (2 cards, 20 frames)
 
 ### `design/cross-platform/kit-settings-dns.jsx`
 

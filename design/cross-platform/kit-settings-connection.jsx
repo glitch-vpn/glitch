@@ -268,24 +268,22 @@ function WifiOnlyRow({ on = false }) {
 // TLS fingerprint, whose names follow the engine. What Advanced set stays in force in Standard: the rows are
 // hidden, their values are not reset. `engine`: the Engine row's choice; `updates`: the route of the Advanced
 // row of how updates download; `killSwitch`: the state the kill switch row reads (KillSwitchRow); `probe`:
-// the check address's value and error (ProbeAddressRow).
+// the check address's value and error (ProbeAddressRow). The Advanced rows are a list, not a fragment:
+// SettingsGroup flattens lists and draws its dividers between the rows it gets, and a fragment is one row.
 function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiOnly = false, engine = 'auto', updates = 'direct', fingerprint = FROM_SERVER, killSwitch = false, probe = {} }) {
+  const advancedRows = advanced
+    ? [
+        Object.keys(CONNECTION_SETTINGS).map((id) => <ConnectionRow key={id} id={id} on={values[id]} />),
+        <EngineRow key="engine" selected={engine} />,
+        balancerEngines(engine).map((id) => <BalancerStrategyRow key={id} engine={id} />),
+        <FingerprintRow key="fingerprint" value={fingerprint} />,
+        <ProbeAddressRow key="probe" {...probe} />,
+      ]
+    : [];
   return (
     <SettingsGroup>
       <KillSwitchRow on={killSwitch} />
-      {advanced && (
-        <>
-          {Object.keys(CONNECTION_SETTINGS).map((id) => (
-            <ConnectionRow key={id} id={id} on={values[id]} />
-          ))}
-          <EngineRow selected={engine} />
-          {balancerEngines(engine).map((id) => (
-            <BalancerStrategyRow key={id} engine={id} />
-          ))}
-          <FingerprintRow value={fingerprint} />
-          <ProbeAddressRow {...probe} />
-        </>
-      )}
+      {advancedRows}
       <WifiOnlyRow on={wifiOnly} />
       {advanced && <UpdatesRouteRow route={updates} />}
     </SettingsGroup>
