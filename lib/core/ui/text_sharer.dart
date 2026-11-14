@@ -12,8 +12,7 @@ part 'text_sharer.g.dart';
 typedef TextSharer = Future<void> Function(String text);
 
 @riverpod
-TextSharer textSharer(Ref ref) =>
-    (text) async {
-      if (text.isEmpty) return;
-      await SharePlus.instance.share(ShareParams(text: text));
-    };
+TextSharer textSharer(Ref ref) => (text) async {
+  if (text.isEmpty) return;
+  await SharePlus.instance.share(ShareParams(text: text));
+};

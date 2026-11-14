@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/disposes_with.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
@@ -37,8 +38,8 @@ Future<void> showPingAddressPanel(
         title: labels.title,
         icon: panel.tokens.icons.measurePing,
         body: _PingAddressChoices(draft: draft),
-        footer: _DisposesWith(
-          draft: draft,
+        footer: DisposesWith(
+          notifier: draft,
           child: ListenableBuilder(
             listenable: draft,
             builder:
@@ -98,30 +99,6 @@ class _PingAddressDraft extends ChangeNotifier {
     controller.dispose();
     super.dispose();
   }
-}
-
-/// Disposes the draft with the footer, which leaves the tree after the
-/// container has finished closing: the body still reads the draft while it
-/// fades out.
-class _DisposesWith extends StatefulWidget {
-  const _DisposesWith({required this.draft, required this.child});
-
-  final _PingAddressDraft draft;
-  final Widget child;
-
-  @override
-  State<_DisposesWith> createState() => _DisposesWithState();
-}
-
-class _DisposesWithState extends State<_DisposesWith> {
-  @override
-  void dispose() {
-    widget.draft.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 /// Default, which carries the default address at its end, and Custom, which
@@ -186,14 +163,7 @@ class _PingAddressChoicesState extends State<_PingAddressChoices> {
             ),
             if (draft.custom)
               Padding(
-                // Indented to the label: the row's padding, the radio and the gap.
-                padding: EdgeInsets.only(
-                  left:
-                      metrics.spacingSm +
-                      16 * metrics.scale +
-                      metrics.spacingSm,
-                  right: metrics.spacingSm,
-                ),
+                padding: StandardChoiceRow.underLabel(metrics),
                 child: GlitchField(
                   type: GlitchFieldType.config,
                   controller: draft.controller,

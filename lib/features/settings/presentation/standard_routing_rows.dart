@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/app_icon.dart';
 import '../../../core/ui/country_flag.dart';
@@ -259,6 +260,16 @@ class StandardChoiceRow extends StatelessWidget {
     this.checkbox = false,
     super.key,
   });
+
+  /// The padding of what stands under the row's label: the row's padding, the
+  /// radio and the gap, so it lines up with the label.
+  static EdgeInsets underLabel(GlitchMetrics metrics) => EdgeInsets.only(
+    left:
+        metrics.spacingSm +
+        GlitchRadio.size * metrics.scale +
+        metrics.spacingSm,
+    right: metrics.spacingSm,
+  );
 
   final String label;
   final bool selected;

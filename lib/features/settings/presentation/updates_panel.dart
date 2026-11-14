@@ -258,14 +258,8 @@ class _UpdatesChoicesState extends ConsumerState<UpdatesChoices> {
 
     final route = widget.picked ?? stored;
 
-    // Indented to the label: the row's padding, the radio and the gap.
-    Widget under(Widget child) => Padding(
-      padding: EdgeInsets.only(
-        left: metrics.spacingSm + 16 * metrics.scale + metrics.spacingSm,
-        right: metrics.spacingSm,
-      ),
-      child: child,
-    );
+    Widget under(Widget child) =>
+        Padding(padding: StandardChoiceRow.underLabel(metrics), child: child);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

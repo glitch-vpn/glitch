@@ -132,7 +132,8 @@ class _ShareActions extends ConsumerWidget {
             label: context.t.serverSelection.share,
             icon: tokens.icons.share,
             block: true,
-            onPressed: hasText ? () => ref.read(textSharerProvider)(text) : null,
+            onPressed:
+                hasText ? () => ref.read(textSharerProvider)(text) : null,
           ),
         ),
       ],

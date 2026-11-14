@@ -322,6 +322,7 @@ areas:
     what: The shared kit — surface, glyph slot, buttons, toggles, selects, menus, settings groups, segmented controls, cards, toasts, badges — shared ground
     paths:
       - lib/core/ui/glitch_*.dart
+      - lib/core/ui/disposes_with.dart
       - lib/core/ui/glyph_slot.dart
       - lib/core/ui/selectable_button_semantics.dart
       - lib/core/ui/keyboard_focus.dart

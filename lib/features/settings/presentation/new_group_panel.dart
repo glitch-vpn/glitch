@@ -10,6 +10,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
+import '../../../core/ui/disposes_with.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_field.dart';
@@ -68,8 +69,8 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
             copyable: copyable,
             onPickFile: () => _pickFile(draft, files, toasts, translations),
           ),
-          footer: _DisposesWith(
-            draft: draft,
+          footer: DisposesWith(
+            notifier: draft,
             child: GlitchButton.secondary(
               label: labels.newGroup.create,
               block: true,
@@ -135,30 +136,6 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
           ),
         ),
   );
-}
-
-/// Disposes the draft with the footer, which leaves the tree after the
-/// container has finished closing: the body still reads the draft's fields
-/// while it fades out.
-class _DisposesWith extends StatefulWidget {
-  const _DisposesWith({required this.draft, required this.child});
-
-  final _NewGroupDraft draft;
-  final Widget child;
-
-  @override
-  State<_DisposesWith> createState() => _DisposesWithState();
-}
-
-class _DisposesWithState extends State<_DisposesWith> {
-  @override
-  void dispose() {
-    widget.draft.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 Future<RoutingLinkImport?> _readLink(
