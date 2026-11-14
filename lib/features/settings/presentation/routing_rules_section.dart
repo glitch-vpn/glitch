@@ -1031,7 +1031,6 @@ class _RuleInputRowState extends ConsumerState<_RuleInputRow> {
   }
 }
 
-
 /// The rules as text (K16): one editor for the group, a line per rule in list
 /// order, saved with Save and put back by Cancel.
 class _RulesText extends ConsumerStatefulWidget {
@@ -1043,8 +1042,11 @@ class _RulesText extends ConsumerStatefulWidget {
   ConsumerState<_RulesText> createState() => _RulesTextState();
 }
 
-class _RulesTextState extends ConsumerState<_RulesText> {
+class _RulesTextState extends ConsumerState<_RulesText>
+    with WidgetsBindingObserver {
   late final TextEditingController _controller;
+  final _focus = FocusNode();
+  final _actionsKey = GlobalKey();
   late String _seed;
 
   List<RoutingRule> get _rules => [
@@ -1056,6 +1058,20 @@ class _RulesTextState extends ConsumerState<_RulesText> {
     super.initState();
     _seed = rulesToText(_rules);
     _controller = TextEditingController(text: _seed)..addListener(_onEdited);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// The keyboard shrinks the page's viewport and the field scrolls only its
+  /// caret into view, which leaves Cancel and Save under the keyboard; each
+  /// step of its climb brings the actions up too.
+  @override
+  void didChangeMetrics() {
+    if (!_focus.hasFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final actions = _actionsKey.currentContext;
+      if (!mounted || actions == null) return;
+      Scrollable.ensureVisible(actions);
+    });
   }
 
   @override
@@ -1088,6 +1104,8 @@ class _RulesTextState extends ConsumerState<_RulesText> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _focus.dispose();
     _controller
       ..removeListener(_onEdited)
       ..dispose();
@@ -1099,9 +1117,8 @@ class _RulesTextState extends ConsumerState<_RulesText> {
     final tokens = context.tokens;
     final t = context.t;
     final invalid = parseRulesText(_controller.text).invalid;
-    final named = _rules
-        .where((rule) => rule.outcome == RuleOutcome.route)
-        .length;
+    final named =
+        _rules.where((rule) => rule.outcome == RuleOutcome.route).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1109,6 +1126,7 @@ class _RulesTextState extends ConsumerState<_RulesText> {
       children: [
         GlitchField.configEditor(
           controller: _controller,
+          focusNode: _focus,
           tone: invalid.isEmpty ? GlitchFieldTone.none : GlitchFieldTone.error,
           message: invalid.isEmpty ? null : invalid.first.localized(t),
         ),
@@ -1120,6 +1138,7 @@ class _RulesTextState extends ConsumerState<_RulesText> {
             ),
           ),
         Row(
+          key: _actionsKey,
           mainAxisAlignment: MainAxisAlignment.end,
           spacing: tokens.metrics.spacingSm,
           children: [

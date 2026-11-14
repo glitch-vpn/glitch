@@ -633,4 +633,56 @@ void main() {
     expect(top(labels.catchAll.title), lessThan(top('Work')));
     expect(top('Work'), lessThan(top(labels.rulesLabel.toUpperCase())));
   });
+
+  testWidgets('the phone keeps the rules editor’s actions above the keyboard', (
+    tester,
+  ) async {
+    const keyboard = 300.0;
+    const screen = Size(390, 800);
+    await pumpScreen(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: advancedRoutingPage(),
+        ),
+      ),
+      mode: ShellMode.mobile,
+      size: screen,
+      overrides: advancedRoutingOverrides(
+        repository: recordingRuleRepository(),
+      ),
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester, frames: 12);
+    Future<void> reveal(Finder finder) async {
+      await tester.ensureVisible(finder.first);
+      await pumpFrames(tester, frames: 12);
+    }
+
+    await reveal(find.text('Glitch VPN'));
+    await tester.tap(find.text('Glitch VPN').first);
+    await pumpFrames(tester, frames: 12);
+    await reveal(find.text(labels.viewMode.text));
+    await tester.tap(find.text(labels.viewMode.text).first);
+    await pumpFrames(tester, frames: 12);
+
+    await reveal(find.byType(EditableText));
+    await tester.tap(find.byType(EditableText));
+    tester.view.viewInsets = const FakeViewPadding(bottom: keyboard);
+    addTearDown(tester.view.resetViewInsets);
+    await pumpFrames(tester, frames: 12);
+
+    final common = AppLocale.en.translations.common;
+    const edge = 800 - keyboard;
+    expect(
+      tester.getBottomLeft(find.text(common.save)).dy,
+      lessThanOrEqualTo(edge),
+    );
+    expect(
+      tester.getBottomLeft(find.text(common.cancel)).dy,
+      lessThanOrEqualTo(edge),
+    );
+  });
 }
