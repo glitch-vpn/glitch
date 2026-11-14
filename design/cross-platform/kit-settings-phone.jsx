@@ -141,9 +141,9 @@ function RuleFormField({ label, children }) {
   );
 }
 
-// The rule's form, the F6 sheet's body: Type (wrapping F1 buttons, 40), Value (the F2 field in code with its message
-// line, never cut) and Action (the rule-out-selector at 32; an app rule has no Block and no server), 24
-// apart. With «server» picked (`outcome` route) the rule's target (RouteTarget, 40) stands 8 under the
+// The rule's form, the F6 sheet's body: Type (RuleTypeChoices: wrapping F1 secondaries 40, the chosen one
+// green), Value (the F2 field in code with its message line, never cut) and Action (the rule-out-selector
+// at 32; an app rule has no Block and no server), 24 apart. With «server» picked (`outcome` route) the rule's target (RouteTarget, 40) stands 8 under the
 // selector across the column, `target` its choice: a tap replaces the sheet's content with the picker.
 function RuleForm({ type = 'domain', value = '', outcome = 'proxy', target = null, valueState, message }) {
   return (
@@ -296,7 +296,7 @@ XP.specs.K21 = () => (
           </div>,
         )}
       </Specimen>
-      <Specimen caption="шторка Add rule — пусто / заполнено; Edit rule — Delete и Save">
+      <Specimen caption="шторка Add rule — пусто / заполнено; Edit rule — Delete и Save; выбранный Type — зелёный выбранного контрола, первым в строке и не срезан">
         <div style={{ display: 'flex', gap: 16 }}>
           {[<RuleSheet />, <RuleSheet type="geosite" value="category-ru" outcome="direct" />, <RuleSheet edit type="domain" value="youtube.com" outcome="proxy" />].map((sheet, i) => (
             <Stage key={i} width={390} padding={0} style={{ position: 'relative', height: 560, overflow: 'hidden' }}>{sheet}</Stage>
@@ -341,7 +341,7 @@ XP.specs.K21 = () => (
             'Секция выбранной группы: шапка — имя в роли title и ⋮ (F18: своя группа — Rename, Export, Delete; по умолчанию и провайдера — Export), у группы провайдера под шапкой строка body-s muted «Changes are reset when the subscription updates» и через 8 состояние профиля (K16: «Routing profile not applied» и Apply, «3 entries left out»); у своей группы с опустевшим набором — «Applies to no servers» body-s warning-fg; затем один блок F19: Applies to (vpn_lock), Split tunneling › (шторка F6), Geo files ⌄, DNS ⌄ (K19: раскрытый — строки блока); затем секция RULES с «Table | Text» на строке overline.',
             'Applies to (K16, B-0398): у группы провайдера — строка 48 с заблокированным полем 32 справа («Glitch VPN servers» и lock 12). У своей группы — строка 56: подпись, второй строкой отмеченные группы серверов («All servers», через запятую или «No servers»), ⌄; раскрыта (⌃) — высокая строка блока, под подписью через 12 строки выбора K16 48 через 8 по всей ширине блока: «All servers», «Selected servers» и под подписью выбранного «Selected servers» группы серверов строками с чекбоксом F3 — My own servers, затем каждый провайдер. Строки — черновики.',
             'Table: под overline F1 secondary «Add rule» во всю ширину, под ним через 12 чипы фильтров (All, Errors, Unsupported со счётчиками); строки через 8; строки ввода нет. Долгое нажатие на любое правило включает выбор: это правило отмечено, у всех строк чекбоксы, вместо Add rule и фильтров — «2 selected» и F1 secondary compact «Cancel» одной строкой, под ней Direct, Proxy, Block, Delete с переносом по краю колонки; Cancel или снятая последняя отметка выходят из выбора, чекбоксы прячутся. Text — тот же редактор, что на desktop.',
-            'Добавление и правка — шторка F6 без ×: «Add rule» открывает пустую «Add rule», нажатие на правило — «Edit rule» с его значениями. Форма через 24: Type — кнопки F1 40, primary для выбранного типа, secondary для остальных; перенос строк, промежутки 8 (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process на Android не предлагается), Value — поле F2 в code со строкой сообщения (ошибка разбора — в danger), Action — выход 32 (reject, direct, proxy, server; у app — direct и proxy, у process — без server); с server через 8 под выходом цель 40 во всю колонку — коробка селекта с флагом и именем сервера, «Glitch VPN Auto» группы или серверами цепочки и ›; нажатие заменяет содержимое шторки выбором Route to с ← (K16), Add и Save неактивны, пока цели нет. Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save рядом; Delete удаляет с тостом Undo, без диалога. Строки — ЧЕРНОВИКИ.',
+            'Добавление и правка — шторка F6 без ×: «Add rule» открывает пустую «Add rule», нажатие на правило — «Edit rule» с его значениями. Форма через 24: Type — кнопки F1 secondary 40 с одним выбором, перенос строк, промежутки 8; выбранный тип — зелёный выбранного контрола, как у выбранного чипа фильтра (PICKED: заливка accent-bg-green, кольцо 1px и подпись accent-green; кольцо внутреннее — край шторки ничего не срезает), остальные — F1 secondary как есть (domain, full, keyword, regexp, geosite, geoip, ip/cidr, app; process на Android не предлагается), Value — поле F2 в code со строкой сообщения (ошибка разбора — в danger), Action — выход 32 (reject, direct, proxy, server; у app — direct и proxy, у process — без server); с server через 8 под выходом цель 40 во всю колонку — коробка селекта с флагом и именем сервера, «Glitch VPN Auto» группы или серверами цепочки и ›; нажатие заменяет содержимое шторки выбором Route to с ← (K16), Add и Save неактивны, пока цели нет. Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save рядом; Delete удаляет с тостом Undo, без диалога. Строки — ЧЕРНОВИКИ.',
             'Группы остаются своими строками; Split tunneling, Geo files и DNS — строки блока F19; правила в RULES — редактор со своим выбором и ошибками, как таблица desktop, а не группа настроек. Delete — диалог F13, New group — шторка F6 без × (K16).',
             'Geo files раскрыта — высокая строка с ⌃, в ней две geodat K17 через 24 без своих карточек. Карточек в карточках нет.',
           ],

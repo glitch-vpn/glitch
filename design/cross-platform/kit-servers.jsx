@@ -2,8 +2,9 @@
 // provider and server lists of simple and mobile, and the advanced servers table. Ping, Menu, Field
 // and the buttons are the system.jsx replicas; the rows here are what the screens are built from.
 
-// The picked green of a control — a segment, a filter chip, the Automatic chip: accent-bg-green, its ring
-// and its label in accent-green. A selected row is not a control and is never green (SELECTED_ROW).
+// The picked green of a control — a segment, a filter chip, the Automatic chip, the chosen rule type:
+// accent-bg-green, its ring and its label in accent-green. A selected row is not a control and is never
+// green (SELECTED_ROW).
 const PICKED = { fill: 'var(--accent-bg-green)', ring: 'var(--accent-green)', text: 'var(--accent-green)' };
 
 // A selected row or list item: a neutral fill above its container's hover, with no ring and no hue, kept

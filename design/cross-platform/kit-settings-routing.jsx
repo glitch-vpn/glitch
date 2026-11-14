@@ -1506,14 +1506,18 @@ const KEY_HINTS = [
   ['Enter', 'Add'],
 ];
 
-// K16 and K21: F1 primary for the selected type, secondary for the others, wrapping with an 8 gap.
+// The chosen rule type: the F1 secondary's box in the picked green of a control, as a selected filter chip
+// (Chip) — accent-bg-green, its ring and its label in accent-green. The ring is inset, so nothing of the
+// chosen type stands outside its box for a container's edge to cut.
+const PICKED_TYPE = { background: PICKED.fill, boxShadow: ring(PICKED.ring), color: PICKED.text };
+
+// K16 and K21: single-select wrapping F1 secondaries, 8 apart; the chosen one in the picked green (PICKED_TYPE).
 function RuleTypeChoices({ selected = 'domain', types = ['domain', 'full', 'keyword', 'regexp', 'geosite', 'geoip', 'ip/cidr', 'process'] }) {
   return (
     <div role="group" aria-label="Type" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0 }}>
-      {types.map(type => {
-        const Button = type === selected ? BtnPrimary : BtnSecondary;
-        return <Button key={type} label={type} />;
-      })}
+      {types.map((type) => (
+        <BtnSecondary key={type} label={type} style={type === selected ? PICKED_TYPE : undefined} />
+      ))}
     </div>
   );
 }
@@ -1842,6 +1846,15 @@ XP.specs.K16 = () => (
         <RulesCard rows={[SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, INVALID_RULE, { type: 'geoip', value: 'cn', outcome: 'direct', unsupported: RULE_LEFT_OUT.geoFile }, LONG_RULE]} input={{ value: 'domain:ok.ru', outcome: 'direct' }} />
       ), 24)}
     </Specimen>
+    <Specimen caption="Type · выбранный тип — зелёный выбранного контрола (PICKED, как выбранный чип фильтра): domain в начале строки, geosite в середине, process в конце; остальные — F1 secondary">
+      {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <RuleTypeChoices selected="domain" />
+          <RuleTypeChoices selected="geosite" />
+          <RuleTypeChoices selected="process" />
+        </div>
+      ), 24)}
+    </Specimen>
     <Specimen caption="выбрано 3 — панель действий вместо фильтров; правка правила на месте той же строкой; строка ввода с ошибкой; Text">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -1967,7 +1980,7 @@ XP.specs.K16 = () => (
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
             'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
             'Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет по ширине строки, не обрезается.',
-            'Строка ввода всегда открыта без своей рамки: сначала Type — кнопки F1 с одним выбором и переносом по краю колонки, затем поле Value F2 в code со строкой сообщения, затем выход 32 (с «server» — и цель); Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add — под строкой. Правка правила — та же форма на его месте, × и ✓ в конце строки выхода.',
+            'Строка ввода всегда открыта без своей рамки: сначала Type — кнопки F1 secondary 32 с одним выбором, через 8, с переносом по краю колонки; выбранный тип — зелёный выбранного контрола, как у выбранного чипа фильтра (PICKED: заливка accent-bg-green, кольцо 1px и подпись accent-green; кольцо внутреннее — край колонки ничего не срезает), остальные — F1 secondary как есть; затем поле Value F2 в code со строкой сообщения, затем выход 32 (с «server» — и цель); Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add — под строкой. Правка правила — та же форма на его месте, × и ✓ в конце строки выхода.',
             'Text — редактор с номерами строк, строка переносится на границе токена, ошибка с меткой и сообщением на всю ширину колонки текста, не обрезается; Save неактивна рядом с Cancel.',
           ],
         },
