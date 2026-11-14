@@ -18,3 +18,9 @@ The person, 2026-11-14: the strategy is chosen the way Mode, the phone's Engine 
 row shows the strategy in force and opens an F6 sheet on the phone, an F12 drawer on the desktop, with the
 strategies as choice rows (each with its one-line description if the pages give one). The pages draw it first
 (K14's strategy rows and the frames that show them), then the code.
+
+## Done
+
+ba2a1dae: each engine's strategy row opens a drawer or sheet with the strategies as choice rows, a pick applying at
+once; the dropdown and the phone's open-in-place row are gone. cf4fc391 (the F18/F19 generators), d717a6ea (flow N:
+one pair of Mode descriptions), 29641388 (the digest), 631ad9e4 (a stale doc).
