@@ -72,7 +72,7 @@ class InstalledAppsSource {
       _platform == RoutingPlatform.android ||
       defaultTargetPlatform == TargetPlatform.windows;
 
-  /// The picker's rows. On Android [hideSystemApps] lists only the apps a
+  /// On Android [hideSystemApps] lists only the apps a
   /// person can launch; off, every package. Windows has no such split.
   Future<Result<List<PickableApp>, InstalledAppsFailure>> list({
     String? query,

@@ -9,6 +9,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_checkbox.dart';
 import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_surface.dart';
+import '../../../core/ui/glitch_tap_target.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/app_picker_controller.dart';
 
@@ -47,34 +48,25 @@ class AppSearchLine extends ConsumerWidget {
             checked: hidden,
             label: label,
             child: ExcludeSemantics(
-              child: GlitchSurface(
-                calm: Colors.transparent,
-                hovered: colors.surface2,
-                pressed: colors.surface3,
+              child: GlitchTapTarget(
+                focus: GlitchSurfaceFocus.inside,
+                radius: metrics.roundControl,
                 onTap:
                     () =>
                         ref.read(hideSystemAppsProvider.notifier).set(!hidden),
-                decoration:
-                    (fill, _) => BoxDecoration(
-                      color: fill,
-                      borderRadius: BorderRadius.circular(metrics.roundControl),
-                    ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: metrics.spacingSm,
-                    children: [
-                      GlitchCheckbox(value: hidden),
-                      Text(
-                        label,
-                        maxLines: 1,
-                        style: tokens.typography.rowTitle.copyWith(
-                          color: colors.fg,
-                        ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: metrics.spacingXs,
+                  children: [
+                    GlitchCheckbox(value: hidden),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: tokens.typography.rowTitle.copyWith(
+                        color: colors.fg,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
