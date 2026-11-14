@@ -49,8 +49,8 @@ colour token blocks.
 | `muted-fg` | `#b4b2ab` | `#6b6b6b` | `#736160` | `#56686e` | captions, statuses, disabled text |
 | `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, focus, links, aberration |
 | `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
-| `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, bar; connecting |
-| `warning-fg` | `#ffc43d` | `#77580b` | `#77580b` | `#825400` | warning text: a field's message, the unencrypted word, urgent subscription meta, the content warning's words |
+| `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, scale; connecting; the words of a warning are `warning-fg` |
+| `warning-fg` | `#ffc43d` | `#77580b` | `#77580b` | `#825400` | warning text: a field's message, the unencrypted word, urgent subscription meta, the content warning's words; in dark `accent-yellow`'s value, in the light themes a darker shade of the same hue, 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
 | `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
 | `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger hover, high ping, visor frame on error |
 | `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` | info fill, idle mascot |
@@ -99,12 +99,14 @@ values.
 **Warning text** is `warning-fg`, a token of its own, never `accent-yellow`: words that warn (a field's
 warning message, the unencrypted mark's word, the K10 meta and the K4 and K11 refill or expiry in the
 warning tone, a nearly spent allowance's figures, a setting's warning line, the content warning's words).
-In dark it is `accent-yellow`'s own value (8.1:1 or more on every dark surface); in the light themes a
-darker shade of the theme's `accent-yellow` hue, at least 4.5:1 on `bg`, `surface`, `surface2`,
-`surface3` and `accent-bg-yellow` (Light Neutral 6.6 / 6.2 / 5.6 / 4.9 / 6.0, Light Rose 6.4 / 5.9 / 5.3 /
-4.6 / 6.0, Light Cyan 6.3 / 5.9 / 5.3 / 4.6 / 5.9). `accent-yellow` stays on the warning's ring, icon,
-toast edge and bar, and where yellow is one hue of a colour code — ping, protocol, log level, connection
-state, checks passed.
+In dark it is `accent-yellow`'s own value; in the light themes a darker shade of the same hue, at least
+4.5:1 on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` (S1; the pages give no ratios
+beyond that floor). `accent-yellow` stays on the warning's ring, icon, toast edge and scale, and where
+yellow is one hue of a colour code — ping, protocol, log level, connection state, checks passed. K4's
+rules: the refill date is `warning-fg` at 70–100 % of the traffic used and `muted-fg` below; the expiry is
+`muted-fg` from two weeks to a week out, `warning-fg` from a week to 4 days, `danger` under 4 days; the
+scale of a nearly spent allowance is `accent-yellow` and its figures `warning-fg`: the fill stays an
+accent, the text takes the warning's text shade.
 
 The S1 `use` column still says «selected card» for `accent-green` and `accent-bg-green` («подложка успеха и
 выбранной карточки»); a selected row is neutral now (Colour semantics) — a page contradiction.
@@ -1150,11 +1152,11 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip`, `SettingsTab`, `SETTINGS_TABS`, `SIMPLE_TABS`, `SettingRow`, `DESCRIBED_LABEL_COLUMN`, `DescribedRow`, `FieldRow`, `SettingCard`, `SectionOverline` |
-| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `SettingsSelect`, `LANGUAGES`, `OpensValue`, `LanguageDesktopRow`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeDesktopRow`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `MimicDialog`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `BalancerStrategySelect`, `BalancerStrategyRow` |
-| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Check address on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the balancer strategies and background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `ProbeAddressField`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `WifiOnlyRow`, `KillSwitchRow`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
+| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented`, `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `OpensValue`, `LanguageDesktopRow`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeDesktopRow`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `MimicDialog`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategySelect`, `BalancerStrategyRow` |
+| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Check address on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `ProbeAddressField`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `WifiOnlyRow`, `KillSwitchRow`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, input row, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the expanded Geo files row | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow` |
-| K18 | Split tunneling — rule type, app row, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `SplitTunnelingBody`, `SplitTunnelingFooter`, `WINDOWS_APPS`, `ANDROID_APPS` |
+| K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
 | K19 | DNS — a routing group's section: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DomainStrategyRow`, `DnsServerRow`, `DnsHostsRow`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `PhoneDnsHostsRow`, `DnsSectionRow`, `PhoneDnsRows`, `SAMPLE_RECORDS` |
 | K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings-about.jsx` | `VersionsList`, `VersionRow`, `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `AboutTab` |
 | K21 | The phone's Routing screen — screen header, the link row, Advanced, a rule, the outcome — a server | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneGroupSection`, `PhoneRuleRow`, `PhoneRulesBar`, `RuleForm`, `RuleSheet`, `MOBILE_RULES_SELECTED` |
@@ -1252,7 +1254,7 @@ UI-kit component goes into its card and its replica together.
 |---|---|---|---|---|
 | A | Add Config («Добавление конфига») | AS0–AS20 | AP0–AP3, AP5–AP15 | AM0–AM23 |
 | S | Server selection («Выбор сервера») | SS1–SS6 | SP1–SP4 | SM1–SM11 |
-| N | Settings («Настройки») | NS1–NS9 | NP1–NP24 | NM1–NM35 |
+| N | Settings («Настройки») | NS1–NS9 | NP1–NP26 | NM1–NM36 |
 | U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP5 | IM1–IM7 |
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
@@ -1343,7 +1345,7 @@ replace the providers, ← goes back; on the phone one F6 sheet without ×, by c
 The home stays under the flat `overlay` scrim, no blur. In advanced there is no separate choice: the
 K12 table stands on the home. A selected row is neutral — a `surface3` fill, no ring and no colour;
 green stays only on controls, here the Automatic chip. The app has no user location anywhere: K9 names the server, and without a
-connection its line is empty. The balancer strategies are set in Settings, one per engine (NP1, NM2);
+connection its line is empty. The balancer strategies are set in Settings, one per engine (NP1, NM33);
 Auto rows have no menu, and their caption names the strategy of the engine that runs the pool (Least
 ping at xray, URL test at mihomo).
 
@@ -1958,8 +1960,8 @@ for the copywriter.
 | platform | frames |
 |---|---|
 | desktop simple (rail of two, tabs General, Routing, About, the status bar below; a 640 column centred under the tabs; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About |
-| desktop advanced (four tabs, no status bar; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP19 TLS fingerprint, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules with the DNS row opened, NP8 Routing table Geo files, NP4 Routing text, NP5 Routing Split tunneling, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP7 About |
-| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM28 TLS fingerprint, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules with the DNS row opened, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
+| desktop advanced (four tabs, no status bar; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP19 TLS fingerprint, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules with the DNS row opened, NP8 Routing table Geo files, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP7 About |
+| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM28 TLS fingerprint, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules with the DNS row opened, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
 
@@ -1985,7 +1987,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   value stands as a second line under the label, not at the right (F19, wrap); `SettingCard` (`surface`, no
   ring, radius 12 on the phone and 8 on the desktop, padding 12, a 32 header) is only for a thing with
   its own content and state: the K22 connection card.
-- **K14 balancer strategy:** one per engine, for the pools that engine runs — across all providers and
+- **K14 engine and balancer strategy:** one per engine, for the pools that engine runs — across all providers and
   inside one. Auto rows (K10–K12) have no strategy menu; their caption names the strategy of the engine
   the pool runs on («Least ping across all providers»). Desktop advanced: under Engine one row per
   engine, «Xray balancer» and «Mihomo balancer» (`vpn_lock`), each a select
@@ -1993,14 +1995,24 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   engine. Under Engine Auto both rows
   stand, one under the other; with an engine pinned, only its
   row. Simple has no rows of its own, as
-  it has no Engine: the ones chosen in advanced apply. Phone: there is no engine control, so both rows
-  (`BalancerStrategyRow`) are in the CONNECTION group, only in Advanced (B-0368), Xray then Mihomo, under
-  TLS fingerprint and followed by Background downloads on Wi-Fi only and Download updates (K15) — the value
-  at the right and ⌄, opening in place with F18 items; in Standard there are no rows, and the strategies
-  chosen in Advanced stay in force. Xray: Default, Least ping, Random,
+  it has no Engine: the ones chosen in advanced apply. Phone: the rows (`BalancerStrategyRow`) follow the
+  Engine row (below) in the CONNECTION group, only in Advanced (B-0368), and follow it as the desktop's do —
+  under Auto two, Xray balancer then Mihomo balancer, with an engine pinned only its row; after them
+  stands TLS fingerprint (K15). The current strategy is the second line and ⌄, opening in place with F18
+  items; in Standard there are no rows, and the strategies chosen in Advanced stay in force. Xray: Default, Least ping, Random,
   Round robin, default «Least ping». Mihomo: URL test, Fallback, Load balance, Load balance (hash),
   default «URL test», the engine's own strategy. The current one has `check` `accent-green`. The row
   labels are proposed on the page; the person approves the text.
+- **K14 Engine on the phone** (B-0411, `EngineRow`, `EngineSheet`; NM36): Advanced only, a row of the
+  CONNECTION group under Disable UDP (K15), drawn as Mode is: icon `build`, the label Engine, the current
+  engine as the second line (Auto, Xray-Core, Mihomo — body-s `muted-fg`) and › 12. A tap raises the F6
+  sheet without × «Engine» (icon `build`): three K16 choice rows, 48, 8 apart — the radio and the engine's
+  name; the current one marked by the radio, no fill; no footer, no descriptions. An engine the build does
+  not link is a row at 0.4 with «Not in this build» (body-s `muted-fg`) at its end: a phone has no hover
+  for the desktop's hint. A pick applies the engine at once and closes the sheet; a pick of the current
+  one only closes it; swipe down, Back or the scrim close it with no change. In Standard there is no row
+  and the engine is Auto: leaving Advanced returns Auto, on the phone and on the desktop. The engines'
+  names are their own, as in About; the row's «Auto» is a draft (the desktop segment's is «AUTO»).
 - **K14 controls:** the UI-kit has no segments or select — K14 defines them. **Segmented:** a row 32 on
   the phone and 28 on the desktop in a 1px `surface3` ring, radius 8; on a filled container (an F19
   group: Priority on the phone) a `surface2` plate with no ring, a segment under the pointer
@@ -2086,16 +2098,20 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   **Phone:** the CONNECTION section is one F19 block whose rows depend on the mode. Standard — two rows:
   Kill switch and Background downloads on Wi-Fi only. Advanced — Kill switch, then Share HWID with
   providers, Disable IPv6, Disable UDP (rows 56 with an icon, a label, a description line and a toggler;
-  UDP's line in `danger`), «TLS fingerprint» (`shield_lock`), a 48 row with the value and › 12, which raises
-  the F6 sheet without × «TLS fingerprint» as Language does — «From the server» and the names as F18
-  items 48, the current one with `check` `accent-green`, a choice applies and closes it; no engine to pick
-  on the phone, so the list is the one for Engine Auto. Then Xray balancer and Mihomo balancer (K14), 48
-  rows with the value and ⌄; then Check address (icon `pulse`), a tall F19 row: the label on a 24 line, 12
+  UDP's line in `danger`), then Engine (K14, B-0411; NM36) — the engine as the second line and ›, which
+  raises the F6 sheet of engines — and right after it its balancer strategies (K14), rows 56 with the
+  value as the second line and ⌄: under Auto Xray balancer and Mihomo balancer, with an engine pinned its
+  row alone; then «TLS fingerprint» (`shield_lock`), a 56 row with the value as the second line and › 12,
+  which raises the F6 sheet without × «TLS fingerprint» as Language does — «From the server» and the
+  names as F18 items 48, the current one with `check` `accent-green`, a choice applies and closes it; the
+  names follow the Engine row as on the desktop: under Auto those both engines list, with an engine pinned
+  its list. Then Check address (icon `pulse`), a tall F19 row: the label on a 24 line, 12
   under it the address field across the row, 334 (294 beside the ×), the same field as on the desktop with
   the same message line; then 48 «Background downloads on Wi-Fi only», and last Download updates.
-  HWID, IPv6, UDP, the fingerprint, Check address and the balancer strategies are Advanced settings (B-0368, NM33), on
-  the phone and on the desktop: what Advanced set stays in force in Standard — the rows are hidden, their
-  values are not reset, and the strategy chosen in Advanced decides how Auto picks in Standard too;
+  HWID, IPv6, UDP, the engine, the fingerprint, Check address and the balancer strategies are Advanced
+  settings (B-0368, NM33), on the phone and on the desktop; the engine in Standard is Auto (K14). What
+  Advanced set stays in force in Standard — the rows are hidden, their values are not reset, and the
+  strategy chosen in Advanced decides how Auto picks in Standard too;
   Standard writes nothing about a hidden setting that is on, no row and no mark, as simple on the desktop
   writes nothing about the Connection tab.
   **Kill switch** (B-0379, DRAFT), the first row of CONNECTION in both depths: icon `block`, the label «Kill
@@ -2352,7 +2368,11 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
 - **K18 split tunneling:** the drawer title «Split tunneling» (F12 on desktop, body 504; F6 sheet on the
   phone, no footer). The rule type is direct / proxy (K16 segments, direct `accent-blue`); reject is not
   offered, VpnService cannot express it. The list caption is «Choose processes» on Windows and «Choose
-  apps» on Android; the search is the F2 search «Search»; the desktop footer is the F1 link «Browse…». A
+  apps» on Android; the search is the F2 search «Search»; the desktop footer is the F1 link «Browse…»,
+  centred. In the Add rule wizard's App step (Standard) only the search and the rows stand: the list is
+  picked by the wizard's action; on Windows the same «Installed | Running» and «Use …» row stand there,
+  and «Browse…» stands as the first row of the wizard's footer, 12 above its segments (the K16
+  replica's `WizardFooter` draws none — a page contradiction). A
   row is 56 on the phone, 8 apart, and 48 in the drawer with no gap; padding 0 12, radius 8; no fill or
   ring at rest, hover `surface2`, pressed `surface3`; the app's icon 32 (`AppIcon`: its own icon in a circle, a
   `grid_view` stand-in without one), the name in row-title,
@@ -2360,6 +2380,26 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   list: an app of the opposite list grows its row by one body-s `warning-fg` line «In Through VPN,
   moves here» (or «In Bypass VPN, moves here»), and ticking it moves it; in the Site step the same
   warning stands in the field's message line.
+- **K18 Windows: not only installed** (NP5, NP25, NP26; flow N steps 11, 54, 55). A process is picked
+  three ways — from the list, by a typed name, or by a file. On the search's line stand the K14 segments
+  «Installed | Running» (draft), raised to the line's 32 as «Table | Text» is on the rules toolbar; the
+  search takes the rest of the width, at least 200. Installed is the installed apps (name and exe).
+  Running is what runs now: each executable once, by name; a process whose path Windows does not give
+  the app is not shown; the list is read again each time the tab is opened. A running process's row is
+  the same app row: the exe's icon if Windows gives one, else the `AppIcon` stand-in; the name is the file
+  description Windows gives, or with none the exe's name; the whole path as the second line in code-s
+  `muted-fg`, one line, a long one cut at its start with «…» so the exe and its folder stay in view, the
+  full path in the tooltip. The rule takes the exe's name (`process:curl.exe`), never the path. A typed
+  name: the search offers what was typed as a process when the open list has no row for it — with no
+  matches any file name («curl» is offered as curl.exe), beside matches only a name ending in .exe that no
+  row has. The row «Use curl.exe» (draft) is the last in the list: a one-line list row (40 on the
+  desktop), `add` 16 in the 32 icon column, the label in row-title, no checkbox; hover `surface2`,
+  pressed `surface3`. A tap clears the search and the name stands first, checked (NP5). «Browse…» opens the system's
+  open-file dialog filtered to programs (.exe); the chosen exe's name joins the list the same way — first,
+  checked. The path is not stored; the dialog is the system's and is not drawn. A name the group holds
+  that the open list has no row for stands first, checked, on both tabs: the stand-in and the name alone,
+  a one-line row; unchecking removes the rule. The phone is unchanged: Android gives installed apps only,
+  a package name is not typed and not picked from a file — no segments, no «Use …», no «Browse…».
 - **K19 Standard:** there is no DNS tab or screen: in Standard the DNS server choice is the last section of
   Routing, «DNS SERVER» (overline and rows), under PROVIDER RULES and the link «N more rules in Advanced
   mode» — in the 640 column on desktop, on the Routing screen on the phone. Standard has no Connection
