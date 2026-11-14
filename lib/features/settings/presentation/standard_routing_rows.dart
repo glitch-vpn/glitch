@@ -259,6 +259,7 @@ class StandardChoiceRow extends StatelessWidget {
     this.address = false,
     this.enabled = true,
     this.checkbox = false,
+    this.grouped = false,
     super.key,
   });
 
@@ -291,6 +292,9 @@ class StandardChoiceRow extends StatelessWidget {
   final bool address;
   final bool enabled;
 
+  /// A row of an F19 block: square, the block draws the fill and the lines.
+  final bool grouped;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -312,7 +316,9 @@ class StandardChoiceRow extends StatelessWidget {
           decoration:
               (fill, _) => BoxDecoration(
                 color: fill,
-                borderRadius: BorderRadius.circular(metrics.roundCard),
+                borderRadius: BorderRadius.circular(
+                  grouped ? 0 : metrics.roundCard,
+                ),
               ),
           child: ConstrainedBox(
             constraints: BoxConstraints(

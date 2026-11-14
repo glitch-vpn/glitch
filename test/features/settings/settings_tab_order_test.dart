@@ -122,11 +122,12 @@ List<Object> _blockOwners(List<TabStop> stops) => [
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<void> pump(WidgetTester tester, ShellMode shell) async {
+  Future<void> pump(WidgetTester tester, ShellMode shell, {Size? size}) async {
     await pumpScreen(
       tester,
       const SettingsScreen(),
       mode: shell,
+      size: size,
       overrides: [
         routingControllerProvider.overrideWith(
           () => StaticRoutingController(_routing),
@@ -191,7 +192,14 @@ void main() {
     testWidgets('Tab finishes each block of Routing on ${shell.name}', (
       tester,
     ) async {
-      await pump(tester, shell);
+      // A page longer than its frame scrolls as Tab walks it, so its rows are
+      // read at two offsets and one stop's box seems to hold another's: the
+      // phone's Routing is drawn on a frame that holds all of it.
+      await pump(
+        tester,
+        shell,
+        size: shell == ShellMode.mobile ? const Size(390, 1200) : null,
+      );
 
       final labels = tester.element(find.byType(SettingsScreen)).t.settings;
       await tester.tap(find.text(labels.routing.title));

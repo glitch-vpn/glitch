@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_field.dart';
+import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../i18n/translations.g.dart';
@@ -71,7 +72,6 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final t = context.t.settings.routing;
     final selected = ref.watch(
       preferencesProvider.select((value) => value.value?.standardDns),
@@ -87,40 +87,44 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
 
     return StandardSection(
       title: t.dnsServer.title,
-      spacing: tokens.metrics.listGap,
       children: [
-        StandardChoiceRow(
-          label: t.dnsServer.automatic,
-          selected: selected == StandardDns.automatic,
-          onTap: () => choose(StandardDns.automatic),
-        ),
-        StandardChoiceRow(
-          label: t.dnsServer.provider,
-          selected: selected == StandardDns.provider,
-          enabled: providerSet,
-          hint: providerSet ? null : t.dnsServer.notSetByProvider,
-          onTap: () => choose(StandardDns.provider),
-        ),
-        for (final (choice, name, address) in _presets)
-          StandardChoiceRow(
-            label: name,
-            hint: address,
-            selected: selected == choice,
-            onTap: () => choose(choice),
-          ),
-        StandardChoiceRow(
-          label: t.dnsServer.custom,
-          selected: selected == StandardDns.custom,
-          onTap: () => choose(StandardDns.custom),
+        GlitchSettingsGroup(
+          children: [
+            StandardChoiceRow(
+              grouped: true,
+              label: t.dnsServer.automatic,
+              selected: selected == StandardDns.automatic,
+              onTap: () => choose(StandardDns.automatic),
+            ),
+            StandardChoiceRow(
+              grouped: true,
+              label: t.dnsServer.provider,
+              selected: selected == StandardDns.provider,
+              enabled: providerSet,
+              hint: providerSet ? null : t.dnsServer.notSetByProvider,
+              onTap: () => choose(StandardDns.provider),
+            ),
+            for (final (choice, name, address) in _presets)
+              StandardChoiceRow(
+                grouped: true,
+                label: name,
+                hint: address,
+                selected: selected == choice,
+                onTap: () => choose(choice),
+              ),
+            StandardChoiceRow(
+              grouped: true,
+              label: t.dnsServer.custom,
+              selected: selected == StandardDns.custom,
+              onTap: () => choose(StandardDns.custom),
+            ),
+          ],
         ),
         if (selected == StandardDns.custom)
-          Padding(
-            padding: EdgeInsets.only(top: tokens.metrics.spacing2xs),
-            child: _ServerField(
-              controller: _controller,
-              focusNode: _focus,
-              invalid: _invalid,
-            ),
+          _ServerField(
+            controller: _controller,
+            focusNode: _focus,
+            invalid: _invalid,
           ),
       ],
     );
