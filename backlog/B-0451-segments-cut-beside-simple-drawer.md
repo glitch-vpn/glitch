@@ -49,3 +49,7 @@ Copy: none
 Flows: the simple shell on Windows: a drawer on the home page (slides) and on Settings (lies over), walked after the merge.
 Done when: a widget test: the home body narrows with the drawer and a settings body keeps its width with a drawer open; the B-0442 test still passes; `settings_overflow_test.dart`'s drawer case reflects the full width; analyzer clean; goldens redrawn only where a non-home simple frame with a drawer moved.
 Base: oss at the brief
+
+## Done
+
+036b6b04: in the simple shell the drawer strip narrows only the home; every other page stays whole under the drawer. Walked at ec1a318b on the phone and Windows, 2026-11-15.

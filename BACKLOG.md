@@ -6,9 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` A drawer narrows every simple-shell screen, not only the home
 - [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
-- [B-0452](backlog/B-0452-chain-says-what-it-does.md) `copy` `app-ui` `design` A chain in a rule's outcome says what it does
 
 ## Next
 
@@ -100,6 +98,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` A drawer narrows every simple-shell screen, not only the home
+- [B-0452](backlog/B-0452-chain-says-what-it-does.md) `copy` `app-ui` `design` A chain in a rule's outcome says what it does
 - [B-0454](backlog/B-0454-chain-cap-reason.md) `data` `app-ui` `copy` A chain left out by a cap is said to be unsupported by the engine
 - [B-0401](backlog/B-0401-m9-interface-finished.md) `app-ui` `copy` `design` `vpn` `data` M9: The interface is finished, the way the pages draw it
 - [B-0448](backlog/B-0448-settings-overflow-and-cut-labels.md) `app-ui` A settings row overflows in German, a provider toggle sits off its column, «Приоритет» is cut
