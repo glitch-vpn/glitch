@@ -24,3 +24,11 @@ Advanced → Connection (K15; the design draws the row first) holds it, by defau
 probe, a balancer's health check and every ping use it. CLAUDE.md's hard rule and `docs/map/vpn.md` name
 the setting and its default. The core and the plugin take the address where they now hard-code gstatic
 (`internal/liveness/liveness.go`, `internal/pinger/pinger.go`, `xrayconfig.go`, `mihomoconfig.go`).
+
+## Done
+
+03b423b9, 37db33ec, 43189bda: `app_settings.probe_address` (schema 33), passed on every `connect` and
+`measurePings`; the core's liveness probe and a balancer's health check take it through `connect(probeUrl:)`
+(libglitchcore `engine.go:113`, `xray.go:173,243,330`, `engine_mihomo.go:372,406`), a ping through
+`measurePings(probeUrl:)` (`pinger.go:34,160`); the gstatic defaults no longer run. K15's row on the desktop
+and the phone, Advanced only. CLAUDE.md's hard rule names the probes.

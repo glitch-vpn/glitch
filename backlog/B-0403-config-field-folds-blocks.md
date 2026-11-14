@@ -27,3 +27,9 @@ Add a configuration and paste a long xray JSON or mihomo YAML.
 
 An editable `TextField` cannot hide lines: folding needs a view of its own over the text (the hidden ranges,
 the `…`, the chevrons in the gutter) — `docs/map/app-ui.md` says where the field stops today.
+
+## Done
+
+b4cf7bfb, 969a47b3, 142a3cef: fold ranges ported from the replica; a folded value is drawn by a read-only
+projection while the field is unfocused, and focus or an edit drops every fold, so nothing typed is ever
+hidden or altered; the preview folds the same way.

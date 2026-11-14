@@ -22,3 +22,9 @@ top bar, the rail, the page, and on the page each card, section, table and list 
 controls in order and only then moves to the next group, in the order the screen reads. Shift+Tab walks
 back the same way. Arrows are not part of this. The ring rule of B-0287 holds; walk each shell with
 real Tab presses and record the order.
+
+## Done
+
+f7c89696, f6e408b0, 9466420a: `GlitchFocusGroup` and the shell's ordered policy (top bar, rail, page, status
+bar; the phone's bar after the page); sections, settings groups and cards are groups; the advanced home's
+table and details, the routing columns and the Info columns traverse group by group.
