@@ -288,11 +288,11 @@ function RouteTargetBody({ tab = 'server', provider = null, picked = null, hops,
 // a group is taken on the tap that picks it, and the container goes back to the rule.
 const chainFooter = (hops = ROUTE_TARGETS.chain.hops) => <BtnSecondary label="Done" block state={hops.filter(Boolean).length >= 2 ? 'calm' : 'disabled'} />;
 
-// The F12 drawer on the desktop, opened from the rule's target (the input row, or a rule in its edit); a
+// The rule drawer's Route to step on the desktop, opened from the form's target: ← back to the form; a
 // provider's servers replace the providers under ← and the provider's name.
 function RouteTargetDrawer({ tab = 'server', provider = null, picked = null, hops }) {
   return (
-    <RightDrawer title={provider || ROUTE_TO} back={Boolean(provider)} footer={tab === 'chain' ? chainFooter(hops) : null}>
+    <RightDrawer title={provider || ROUTE_TO} back footer={tab === 'chain' ? chainFooter(hops) : null}>
       <RouteTargetBody tab={tab} provider={provider} picked={picked} hops={hops} />
     </RightDrawer>
   );
@@ -1488,24 +1488,6 @@ function KindChip({ kind, onSelected = false }) {
   return <span style={{ alignSelf: 'center', justifySelf: 'start', height: 24, boxSizing: 'border-box', padding: '0 8px', borderRadius: 8, background: onSelected ? 'var(--border)' : 'var(--surface3)', display: 'inline-flex', alignItems: 'center', ...T.codeS, color: 'var(--fg)', whiteSpace: 'nowrap' }}>{kind}</span>;
 }
 
-// A keycap: 20, padding 0 6, radius 4, the border ring, code-s; its word follows in body-s muted.
-function KeyHint({ keyName, word }) {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-      <span style={{ minWidth: 20, height: 20, boxSizing: 'border-box', padding: '0 6px', borderRadius: 4, boxShadow: ring('var(--border)'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', ...T.codeS, color: 'var(--fg)' }}>{keyName}</span>
-      <span style={{ ...SET_DESCRIPTION, whiteSpace: 'nowrap' }}>{word}</span>
-    </span>
-  );
-}
-
-const KEY_HINTS = [
-  ['1', 'Direct'],
-  ['2', 'Proxy'],
-  ['3', 'Block'],
-  ['4', 'Server'],
-  ['Enter', 'Add'],
-];
-
 // The chosen rule type: the F1 secondary's box in the picked green of a control, as a selected filter chip
 // (Chip) — accent-bg-green, its ring and its label in accent-green. The ring is inset, so nothing of the
 // chosen type stands outside its box for a container's edge to cut.
@@ -1522,30 +1504,25 @@ function RuleTypeChoices({ selected = 'domain', types = ['domain', 'full', 'keyw
   );
 }
 
-// The always-open desktop input: Type choices, the F2 code field and its message, then Action.
-// Prefixes still select the type; choosing a type keeps the value. Enter adds; edit ends with actions.
-function RuleInputRow({ value = '', outcome = 'proxy', target = null, state = 'focused', message, edit = false }) {
-  const kind = value ? parsedKind(value) : 'domain';
+// «Add rule» and a rule's pencil on the desktop open the F12 drawer holding the phone's form (RuleForm, K21):
+// Type, Value and Action, the footer's Add, or Delete and Save for an edit. Route to replaces the drawer's
+// content with ← (RouteTargetDrawer), never a second drawer. Closes after Add, Save and Delete.
+const DESKTOP_RULE_TYPES = ['domain', 'full', 'keyword', 'regexp', 'geosite', 'geoip', 'ip/cidr', 'app', 'process'];
+
+function RuleDrawer({ edit = false, ...rule }) {
+  const valid = Boolean(rule.value) && !rule.message && (rule.outcome !== 'route' || Boolean(rule.target));
+  const footer = edit ? (
+    <>
+      <BtnDanger label="Delete" style={{ flex: 1 }} />
+      <BtnSecondary label="Save" state={valid ? 'calm' : 'disabled'} style={{ flex: 1 }} />
+    </>
+  ) : (
+    <BtnSecondary label="Add" state={valid ? 'calm' : 'disabled'} block />
+  );
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-        <span style={SET_LABEL}>Type</span>
-        <RuleTypeChoices selected={kind} />
-        <Field type="config" state={state} value={value} message={message} placeholder="Add rule" />
-        <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <OutboundSelector options={outcomesFor(kind)} selected={outcome} height={32} />
-          {outcome === 'route' ? <RouteTarget target={target} style={{ flex: 1 }} /> : <span style={{ flex: 1 }} />}
-          {edit && <RenameActions />}
-        </div>
-      </div>
-      {!edit && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-          {KEY_HINTS.map(([k, w]) => (
-            <KeyHint key={k} keyName={k} word={w} />
-          ))}
-        </div>
-      )}
-    </div>
+    <RightDrawer title={edit ? 'Edit rule' : 'Add rule'} footer={footer}>
+      <RuleForm types={DESKTOP_RULE_TYPES} {...rule} />
+    </RightDrawer>
   );
 }
 
@@ -1568,8 +1545,8 @@ function ToolbarSearch() {
 }
 
 // The Rules section's head: one 32 line — the overline «Rules», the search, «Table | Text», every control
-// 32 (--control) on the line's centre; a primary section, so no chevron. In the table, 8 under it, the
-// filter chips or with a selection «3 selected» and the four actions (each in its outbound's accent,
+// 32 (--control) on the line's centre; a primary section, so no chevron. In the table, 8 under it, the F1
+// secondary «Add rule» across the column, 8 under it the filter chips or with a selection (no Add rule) «3 selected» and the four actions (each in its outbound's accent,
 // Delete in danger), compact at 24, wrapping at the column's edge.
 function RulesToolbar({ view = 'table', filter = 'all', selected = 0 }) {
   return (
@@ -1579,6 +1556,7 @@ function RulesToolbar({ view = 'table', filter = 'all', selected = 0 }) {
         {view === 'table' && <ToolbarSearch />}
         <ViewToggle view={view} height="var(--control)" />
       </div>
+      {view === 'table' && selected === 0 && <BtnSecondary label="Add rule" icon="add" block />}
       {view === 'table' && (
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, minWidth: 0 }}>
           {selected > 0 ? (
@@ -1646,18 +1624,15 @@ const NP3_RULES = [
 ];
 
 // The «Rules» section of Advanced, not a card: the rows lie on the page, as every list of the tab does.
-// The head line, then 12 under it the table and the input row at its bottom, or the text editor.
-function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0, input = {} }) {
+// The head line, then 12 under it the table, or the text editor.
+function RulesCard({ view = 'table', rows = SAMPLE_RULES, selected = 0 }) {
   return (
     <section data-section="Rules" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <RulesToolbar view={view} selected={selected} />
       {view === 'text' ? (
         <RulesTextEditor />
       ) : (
-        <>
-          <RulesTable rows={rows} />
-          <RuleInputRow {...input} />
-        </>
+        <RulesTable rows={rows} />
       )}
     </section>
   );
@@ -1841,9 +1816,9 @@ XP.specs.K16 = () => (
         </div>
       </Specimen>
     </div>
-    <Specimen caption="Advanced · секция Rules, таблица — фильтры, строка под курсором, ошибка, правило не применяется (нет geo-файла), строка ввода без рамки">
+    <Specimen caption="Advanced · секция Rules, таблица — фильтры, строка под курсором, ошибка, правило не применяется (нет geo-файла), кнопка Add rule">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
-        <RulesCard rows={[SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, INVALID_RULE, { type: 'geoip', value: 'cn', outcome: 'direct', unsupported: RULE_LEFT_OUT.geoFile }, LONG_RULE]} input={{ value: 'domain:ok.ru', outcome: 'direct' }} />
+        <RulesCard rows={[SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, INVALID_RULE, { type: 'geoip', value: 'cn', outcome: 'direct', unsupported: RULE_LEFT_OUT.geoFile }, LONG_RULE]} />
       ), 24)}
     </Specimen>
     <Specimen caption="Type · выбранный тип — зелёный выбранного контрола (PICKED, как выбранный чип фильтра): domain в начале строки, geosite в середине, process в конце; остальные — F1 secondary">
@@ -1855,15 +1830,13 @@ XP.specs.K16 = () => (
         </div>
       ), 24)}
     </Specimen>
-    <Specimen caption="выбрано 3 — панель действий вместо фильтров; правка правила на месте той же строкой; строка ввода с ошибкой; Text">
+    <Specimen caption="выбрано 3 — панель действий вместо Add rule и фильтров; Text">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <RulesToolbar selected={3} />
             <RulesTable rows={NP3_RULES.slice(0, 2)} />
-            <RuleInputRow edit value="process:steam.exe" outcome="reject" />
           </div>
-          <RuleInputRow value="geosite:category-tr" outcome="proxy" state="error" message={INVALID_RULE.message} />
           <RulesCard view="text" />
         </div>
       ), 24)}
@@ -1905,15 +1878,22 @@ XP.specs.K16 = () => (
         />
       ), 24)}
     </Specimen>
-    <Specimen caption="строка ввода · server — цель не выбрана (Enter не добавляет) / группа / цепочка; правка правила с сервером; Text — правила с сервером в Text не попадают">
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="форма дровера Add rule · пусто / server, цель не выбрана — Add неактивна / группа / цепочка / process без server (тело дровера 504; рамка дровера — NP31, NP32)">
+        {desktopStageFor(SET_DRAWER_BODY + 24, (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+            <RuleForm types={DESKTOP_RULE_TYPES} />
+            <RuleForm types={DESKTOP_RULE_TYPES} value="twitch.tv" outcome="route" />
+            <RuleForm types={DESKTOP_RULE_TYPES} type="geosite" value="openai" outcome="route" target={ROUTE_TARGETS.group} />
+            <RuleForm types={DESKTOP_RULE_TYPES} value="bank.example.com" outcome="route" target={ROUTE_TARGETS.chain} />
+            <RuleForm types={DESKTOP_RULE_TYPES} type="process" value="steam.exe" outcome="reject" />
+          </div>
+        ), 12)}
+      </Specimen>
+    </div>
+    <Specimen caption="Text — правила с сервером в Text не попадают">
       {desktopStageFor(ROUTING_RIGHT_ADVANCED + 48, (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <RuleInputRow value="domain:twitch.tv" outcome="route" state="filled" />
-          <RuleInputRow value="geosite:openai" outcome="route" target={ROUTE_TARGETS.group} state="filled" />
-          <RuleInputRow value="domain:bank.example.com" outcome="route" target={ROUTE_TARGETS.chain} state="filled" />
-          <RuleInputRow edit value="netflix.com" outcome="route" target={ROUTE_TARGETS.server} state="filled" />
-          <RulesTextEditor lines={TEXT_RULES.filter((line) => !line.startsWith('prxy'))} errors={{}} state="calm" named={3} />
-        </div>
+        <RulesTextEditor lines={TEXT_RULES.filter((line) => !line.startsWith('prxy'))} errors={{}} state="calm" named={3} />
       ), 24)}
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -1980,7 +1960,7 @@ XP.specs.K16 = () => (
             'Rules — секция, не карточка: строка 32 — overline RULES, поиск F2 compact фиксированной ширины 240, «Table | Text» поднят до 32; все контролы 32 по центру строки; шеврона нет — основная секция не сворачивается. Под ней через 8 чипы фильтров или «3 selected» с Direct, Proxy, Block, Delete — compact 24, с переносом по краю колонки: поиск им ширину не отдаёт.',
             'Строки правил лежат на странице: заливки в покое нет, hover surface2, отмеченная — заливка surface3 без кольца, под курсором не меняется, чекбокс F3 как есть; радиус 8, строки через 4, чтобы две отмеченные не сливались в одну заливку. Чип типа — заливка surface3, без кольца.',
             'Значение правила не режется (F2, «Ширина и перенос»): оно переносится на границе токена (/ . : ,), строка растёт строками по 16, чекбокс, тип, выход и действия остаются на первой строке. Ошибка под строкой — от колонки типа, бюджет по ширине строки, не обрезается.',
-            'Строка ввода всегда открыта без своей рамки: сначала Type — кнопки F1 secondary 32 с одним выбором, через 8, с переносом по краю колонки; выбранный тип — зелёный выбранного контрола, как у выбранного чипа фильтра (PICKED: заливка accent-bg-green, кольцо 1px и подпись accent-green; кольцо внутреннее — край колонки ничего не срезает), остальные — F1 secondary как есть; затем поле Value F2 в code со строкой сообщения, затем выход 32 (с «server» — и цель); Enter добавляет. Клавиши 1 Direct, 2 Proxy, 3 Block, 4 Server, Enter Add — под строкой. Правка правила — та же форма на его месте, × и ✓ в конце строки выхода.',
+            'Добавление и правка на desktop — дровер F12 с формой телефона (K21, NM24–NM26): F1 secondary «Add rule» с + во всю ширину под строкой заголовка Rules (в выборе его нет) открывает пустую «Add rule», карандаш в строке правила — «Edit rule» с его значениями. Type — F1 secondary 40 с одним выбором, перенос строк, выбранный — зелёный выбранного контрола (PICKED); типы — domain, full, keyword, regexp, geosite, geoip, ip/cidr, app, process; Value — поле F2 в code со строкой сообщения; Action — выход 32, с server через 8 под ним цель 40 во всю колонку. Футер: Add — F1 secondary во всю ширину, неактивна без значения; в Edit rule — Delete (F1 danger) и Save рядом. Нажатие на цель заменяет содержимое дровера выбором Route to с ←, Add и Save неактивны, пока цели нет. Дровер закрывается после Add, Save и Delete.',
             'Text — редактор с номерами строк, строка переносится на границе токена, ошибка с меткой и сообщением на всю ширину колонки текста, не обрезается; Save неактивна рядом с Cancel.',
           ],
         },
@@ -1988,10 +1968,10 @@ XP.specs.K16 = () => (
           t: 'Исход — сервер, группа, цепочка (B-0182)',
           items: [
             'Кроме reject, direct и proxy правило может назвать, куда идёт его трафик: сервер (провайдера или свой), группу — балансировщик провайдера, его Auto, — или цепочку из 2–3 серверов, где последний выпускает трафик (B-0177). Auto across providers, группы в цепочке и сервер дважды — нельзя. Правила app: и process: такого исхода не берут: у app — direct | proxy, у process — reject | direct | proxy. Только в Advanced: Standard такие правила не показывает и считает в «N more rules in Advanced mode».',
-            'Выход: четвёртый сегмент «server» (ЧЕРНОВИК) в цветах proxy — трафик всё равно идёт через VPN. Выбран — справа в той же строке 32 цель: коробка селекта K14 (bg, кольцо strong-muted, fg под курсором) во всю оставшуюся ширину: флаг 16×12 и имя body, у группы vpn_lock 16 и «Glitch VPN Auto», у цепочки серверы через arrow_forward 12 muted; имена режутся многоточием (F7); в конце arrow_forward_ios 12 muted. Пустая — «Choose a server» в muted, Enter не добавляет. Клавиша 4 выбирает server и открывает выбор.',
+            'Выход: четвёртый сегмент «server» (ЧЕРНОВИК) в цветах proxy — трафик всё равно идёт через VPN. Выбран — через 8 под выходом цель: коробка селекта K14 (bg, кольцо strong-muted, fg под курсором) во всю ширину колонки: флаг 16×12 и имя body, у группы vpn_lock 16 и «Glitch VPN Auto», у цепочки серверы через arrow_forward 12 muted; имена режутся многоточием (F7); в конце arrow_forward_ios 12 muted. Пустая — «Choose a server» в muted, Add неактивна.',
             'В таблице исход в колонке RULE — имя цели в fg со знаком, как везде, где цель названа (K24, What applies); цвет proxy остаётся только у сегмента «server» селектора: сервер — флаг и имя code-s; группа — vpn_lock 12 и «<Провайдер> Auto»; цепочка — серверы по одному в строке 16, перед каждым номер code-s muted, строка правила растёт на строку за каждый следующий сервер. Правило провайдера proxy:<имя> — сервер этого провайдера с таким именем (несколько с одним именем — группа), пишется как сервер.',
             'Цели нет — сервер удалён, провайдер его убрал, у цепочки пропал сервер, у сервера сменились ключ или адрес: правило блокирует то, что совпало, — не proxy и не direct, цепочка не укорачивается. Строка — кольцо danger, на месте флага пропавшего сервера warning 12, имя в danger, под строкой причина body-s danger: «Server not found, traffic blocked», «Chain server not found, traffic blocked» (черновики); считается в Errors. Движок сессии не может собрать цель (Xray-Core сцепляет только vless, vmess, ss, trojan) — так же. При закреплённом AmneziaWG правила не применяются: строка 0.4 и «Not supported by AmneziaWG».',
-            'Route to (ЧЕРНОВИК): нажатие на цель открывает выбор — дровер F12 на desktop поверх Routing, на телефоне содержимое шторки правила с ← (шаг глубже, F6). Сверху сегменты K14 «Server | Chain» во всю ширину. Server — выбор с главной (K10) без Auto across providers: провайдер ведёт к своим серверам (K11, ← и имя провайдера, без сводки подписки), его Auto — группа; выбор строки сразу возвращает к правилу.',
+            'Route to (ЧЕРНОВИК): нажатие на цель открывает выбор — содержимое дровера F12 на desktop и шторки F6 на телефоне с ← (шаг глубже, второго контейнера нет). Сверху сегменты K14 «Server | Chain» во всю ширину. Server — выбор с главной (K10) без Auto across providers: провайдер ведёт к своим серверам (K11, ← и имя провайдера, без сводки подписки), его Auto — группа; выбор строки сразу возвращает к правилу.',
             'Chain: серверы по порядку через 8 — номер code-s muted в колонке 12, сервер кнопкой главной select-server-btn на плашке surface2 (Change на desktop, › на телефоне; выбирается как на главной, только серверы, уже взятый — 0.4), × — ghost icon-btn, недоступна, пока серверов два; пустой — та же плашка с «Choose a server». Под ними, пока серверов меньше трёх, F1 link «Add server» (add), строка body-s muted «Traffic leaves through the last server». Футер — F1 secondary «Done» во всю ширину, неактивна, пока не выбраны два сервера. Строки — черновики.',
             'Text не показывает правил с сервером и Save их не трогает: под редактором строка body-s muted «3 rules that route to a server are in Table» (черновик).',
           ],
@@ -2077,7 +2057,7 @@ Object.assign(window, {
   RuleRow,
   RulesTable,
   KindChip,
-  RuleInputRow,
+  RuleDrawer,
   RuleTypeChoices,
   RulesToolbar,
   ViewToggle,

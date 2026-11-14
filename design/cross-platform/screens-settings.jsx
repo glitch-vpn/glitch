@@ -96,12 +96,12 @@ const TABLE_RULES = [SAMPLE_RULES[0], { ...SAMPLE_RULES[1], state: 'hover' }, IN
 // Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected`
 // chosen), the selected group's head and rows, and 24 under them its Rules section. `geo` and `dns` are
 // their rows' states, `menu` the group's ⋮, `profile` a provider's profile state.
-function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, input, geo, dns, selected = 'mine', menu = null, profile, scrolled = null }) {
+function AdvancedRoutingTab({ view = 'table', rows = TABLE_RULES, picked = 0, geo, dns, selected = 'mine', menu = null, profile, scrolled = null }) {
   return (
     <GroupsTab groups={<OrderedGroupsList selected={selected} />} scrolled={scrolled}>
       <AdvancedGroupHead group={groupById(selected)} geo={geo} dns={dns} menu={menu} profile={profile} />
       <div style={{ marginTop: 'var(--spacing-sm)' }}>
-        <RulesCard view={view} rows={rows} selected={picked} input={input} />
+        <RulesCard view={view} rows={rows} selected={picked} />
       </div>
     </GroupsTab>
   );
@@ -134,7 +134,6 @@ const WORK_RULES = [
   { type: 'process', value: 'slack.exe', outcome: 'direct' },
 ];
 
-const NAMED_INPUT = { value: 'domain:twitch.tv', outcome: 'route', target: ROUTE_TARGETS.server, state: 'filled' };
 const PHONE_NAMED_RULES = NAMED_RULES.filter((r) => r.type !== 'process').slice(0, 5);
 
 // Split tunneling on Windows: the rule type is direct, and Telegram sits in Through VPN, the opposite list.
@@ -393,7 +392,7 @@ Object.assign(XP.screens, {
   ),
   NP8: () => (
     <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab rows={NP3_RULES} picked={3} input={{ value: 'geoip:cn', outcome: 'direct' }} geo="expanded" />
+      <AdvancedRoutingTab rows={NP3_RULES} picked={3} geo="expanded" />
     </SettingsWindow>
   ),
   NP4: () => (
@@ -453,22 +452,32 @@ Object.assign(XP.screens, {
   ),
   NP20: () => (
     <SettingsWindow advanced tab="routing">
-      <AdvancedRoutingTab rows={NAMED_RULES} input={NAMED_INPUT} scrolled={0} />
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
     </SettingsWindow>
   ),
   NP21: () => (
     <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer picked="Glitch VPN" />}>
-      <AdvancedRoutingTab rows={NAMED_RULES} input={NAMED_INPUT} scrolled={0} />
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
     </SettingsWindow>
   ),
   NP22: () => (
     <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer provider="Glitch VPN" picked="Amsterdam 1 Amsterdam 2" />}>
-      <AdvancedRoutingTab rows={NAMED_RULES} input={NAMED_INPUT} scrolled={0} />
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
     </SettingsWindow>
   ),
   NP23: () => (
     <SettingsWindow advanced tab="routing" drawer={<RouteTargetDrawer tab="chain" />}>
-      <AdvancedRoutingTab rows={NAMED_RULES} input={{ ...NAMED_INPUT, target: ROUTE_TARGETS.chain }} scrolled={0} />
+      <AdvancedRoutingTab rows={NAMED_RULES} scrolled={0} />
+    </SettingsWindow>
+  ),
+  NP31: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RuleDrawer />}>
+      <AdvancedRoutingTab />
+    </SettingsWindow>
+  ),
+  NP32: () => (
+    <SettingsWindow advanced tab="routing" drawer={<RuleDrawer edit type="domain" value="youtube.com" outcome="proxy" />}>
+      <AdvancedRoutingTab />
     </SettingsWindow>
   ),
   NP7: () => (

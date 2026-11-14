@@ -129,7 +129,7 @@ function PhoneRulesBar({ filter = 'all', selected = 0 }) {
 // The types a rule takes on the phone: the desktop's prefixes without `process`, which Android does not
 // offer (`app` covers it), with `ip/cidr` and `app`.
 const PHONE_RULE_TYPES = ['domain', 'full', 'keyword', 'regexp', 'geosite', 'geoip', 'ip/cidr', 'app'];
-const RULE_VALUE_PLACEHOLDER = { domain: 'example.com', full: 'www.example.com', keyword: 'example', regexp: '^ads\\.', geosite: 'category-ads-all', geoip: 'cn', 'ip/cidr': '10.0.0.0/8', app: 'org.telegram.messenger' };
+const RULE_VALUE_PLACEHOLDER = { domain: 'example.com', full: 'www.example.com', keyword: 'example', regexp: '^ads\\.', geosite: 'category-ads-all', geoip: 'cn', 'ip/cidr': '10.0.0.0/8', app: 'org.telegram.messenger', process: 'steam.exe' };
 
 // One labelled field of the rule's form: the label in row-title, 8 under it the control.
 function RuleFormField({ label, children }) {
@@ -144,12 +144,13 @@ function RuleFormField({ label, children }) {
 // The rule's form, the F6 sheet's body: Type (RuleTypeChoices: wrapping F1 secondaries 40, the chosen one
 // green), Value (the F2 field in code with its message line, never cut) and Action (the rule-out-selector
 // at 32; an app rule has no Block and no server), 24 apart. With «server» picked (`outcome` route) the rule's target (RouteTarget, 40) stands 8 under the
-// selector across the column, `target` its choice: a tap replaces the sheet's content with the picker.
-function RuleForm({ type = 'domain', value = '', outcome = 'proxy', target = null, valueState, message }) {
+// selector across the column, `target` its choice: a tap replaces the sheet's content with the picker. `types` the
+// offered Types: the phone's, or the desktop's (RuleDrawer).
+function RuleForm({ type = 'domain', types = PHONE_RULE_TYPES, value = '', outcome = 'proxy', target = null, valueState, message }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
       <RuleFormField label="Type">
-        <RuleTypeChoices selected={type} types={PHONE_RULE_TYPES} />
+        <RuleTypeChoices selected={type} types={types} />
       </RuleFormField>
       <RuleFormField label="Value">
         <Field type="config" state={valueState || (message ? 'error' : value ? 'filled' : 'focused')} value={value} message={message} placeholder={RULE_VALUE_PLACEHOLDER[type]} />
