@@ -256,6 +256,7 @@ class StandardChoiceRow extends StatelessWidget {
     this.lead,
     this.hint,
     this.description,
+    this.address = false,
     this.enabled = true,
     this.checkbox = false,
     super.key,
@@ -284,6 +285,10 @@ class StandardChoiceRow extends StatelessWidget {
   /// A body-s `muted-fg` second line under the label that wraps and is never
   /// cut; it makes the row the tall one, 56 on the phone and 48 on the desktop.
   final String? description;
+
+  /// The [description] is an address: `code-s`, wrapping at its tokens' reach
+  /// and never cut.
+  final bool address;
   final bool enabled;
 
   @override
@@ -355,9 +360,10 @@ class StandardChoiceRow extends StatelessWidget {
                           if (description case final note?)
                             Text(
                               note,
-                              style: tokens.typography.bodyS.copyWith(
-                                color: colors.mutedFg,
-                              ),
+                              style: (address
+                                      ? tokens.typography.codeS
+                                      : tokens.typography.bodyS)
+                                  .copyWith(color: colors.mutedFg),
                             ),
                         ],
                       ),

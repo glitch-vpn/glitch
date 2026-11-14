@@ -2151,8 +2151,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   F12 drawer on the desktop (×, Esc, scrim; NP27–NP29), the F6 sheet without × on the phone (swipe, Back,
   scrim; icon `pulse`; NM37–NM39), titled «Ping address». The panel has no description: it is on the row.
   The body is K16 choice rows (radio and label; 40 with no gap in the drawer, 48 8 apart in the sheet), as
-  the choices of Download updates: «Default» — at the end of its row the default address in body-s
-  `muted-fg`, as the address of a DNS preset (K19); «Custom» — under it, inset to the label (40), the F2
+  the choices of Download updates: «Default» — the default address as its row's second line in code-s
+  `muted-fg`, wrapping at its tokens and never cut, nothing at the row's end; «Custom» — under it, inset to the label (40), the F2
   address field in code: it wraps at its tokens, grows by lines of 20 and is never cut. The field's
   message line is reserved and empty; an address that does not read puts a `danger` ring on the field and
   the diagnostics' message «Only http and https addresses are supported» (`url.schemeUnsupported`) in

@@ -152,7 +152,8 @@ class _PingAddressChoicesState extends State<_PingAddressChoices> {
           children: [
             StandardChoiceRow(
               label: labels.kDefault,
-              hint: defaultProbeAddress,
+              description: defaultProbeAddress,
+              address: true,
               selected: !draft.custom,
               onTap: () => draft.custom = false,
             ),
