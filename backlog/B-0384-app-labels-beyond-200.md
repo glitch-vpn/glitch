@@ -18,3 +18,9 @@ instead of its label, and gets no icon.
 
 Every app a rule names is labelled and drawn with its icon, looked up by package, whatever the picker's
 listing holds.
+
+## Done
+
+The rebased ff269e21 and 73049e59: a rule's app is labelled by its own package (`installedAppLabelProvider`,
+one cached lookup each, through the plugin's background executor); an uninstalled package keeps its name.
+Icons were already looked up per package. The plugin labels every app before filtering: B-0408.
