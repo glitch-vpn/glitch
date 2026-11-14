@@ -19,8 +19,12 @@ import '../../support/pump_screen.dart';
 
 const _bodyKey = Key('shell-body');
 
-Widget _shell({required List<String> log, VoidCallback? onAdd}) => GlitchShell(
-  selected: ShellDestination.home,
+Widget _shell({
+  required List<String> log,
+  VoidCallback? onAdd,
+  ShellDestination selected = ShellDestination.home,
+}) => GlitchShell(
+  selected: selected,
   onSelected: (destination) => log.add('select ${destination.name}'),
   onToggleTheme: () {},
   onAdd: onAdd ?? () => log.add('add'),
@@ -142,6 +146,22 @@ void main() {
 
       expect(shortlyAfter, settled);
     });
+  });
+
+  testWidgets('the simple desktop keeps a settings body whole under a drawer', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      _shell(log: [], selected: ShellDestination.settings),
+      mode: ShellMode.desktopSimple,
+    );
+    final whole = tester.getRect(find.byKey(_bodyKey));
+    unawaited(showGlitchDrawer<void>(_bodyContext(tester), builder: _content));
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.byKey(_bodyKey)), whole);
+    expect(find.byType(GlitchDrawer), findsOneWidget);
   });
 
   for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {

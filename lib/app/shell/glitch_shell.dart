@@ -157,7 +157,8 @@ class GlitchShell extends StatelessWidget {
                                         order: GlitchShellFocusOrder.page,
                                         child: _DrawerStrip(
                                           narrowsUnderDrawer:
-                                              mode == ShellMode.desktopSimple,
+                                              mode == ShellMode.desktopSimple &&
+                                              selected == ShellDestination.home,
                                           child: SafeArea(
                                             top: false,
                                             child: body,
@@ -243,9 +244,9 @@ class _PushedScreenHostState extends State<_PushedScreenHost> {
   );
 }
 
-/// The page body, which the simple desktop lays out in the strip an open drawer
-/// leaves, as the design draws it; the advanced desktop keeps its tables whole
-/// under the drawer's scrim.
+/// The home body, which the simple desktop lays out in the strip an open drawer
+/// leaves, as the design draws it; every other page, and the advanced
+/// desktop's tables, stay whole under the drawer.
 class _DrawerStrip extends StatelessWidget {
   const _DrawerStrip({required this.narrowsUnderDrawer, required this.child});
 

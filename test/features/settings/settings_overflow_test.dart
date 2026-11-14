@@ -3,13 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show EdgeInsets, Padding, Text;
+import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
 import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -155,16 +154,13 @@ void main() {
       expect(_overflows, isEmpty);
     });
 
-    testWidgets('the simple desktop body fits beside an open drawer in '
+    testWidgets('the simple desktop body fits whole under an open drawer in '
         '${locale.name}', (tester) async {
       final frame = ShellMode.desktopSimple.frame;
       await collectingOverflows(() async {
         await pumpScreen(
           tester,
-          Padding(
-            padding: const EdgeInsets.only(right: GlitchDrawer.width),
-            child: const SettingsScreen(),
-          ),
+          const SettingsScreen(),
           mode: ShellMode.desktopSimple,
           locale: locale,
           size: Size(frame.width, 2000),

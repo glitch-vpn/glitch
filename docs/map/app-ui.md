@@ -185,7 +185,8 @@ components and the containers, and this file does not repeat them.
   covers the whole window. A bar the shell adds later, such as the bottom status bar, goes into its
   region's insets. While a dialog is open the top bar holds its actions, because it stays live under
   the scrim. `ContainerOpenBuilder` says whether a dialog or a drawer is up, for the top bar and the
-  body alike. With a drawer up, the simple desktop's body is laid out in the strip the drawer leaves
+  body alike. With a drawer up, the simple desktop's home body (only the home: every other page stays whole,
+  the drawer lying over it) is laid out in the strip the drawer leaves
   (the window less the rail and the drawer's 536), narrowing along the drawer's own progress
   (`drawerProgress`, which the route reports) so the body slides with the panel and, under reduced
   motion, takes its strip as the panel fades; its empty state hides the button, keeping its
