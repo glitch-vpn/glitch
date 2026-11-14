@@ -390,7 +390,8 @@ void main() {
       final head = _labels.serverSelection.table;
       final framed = await storeWithGroups(names: ['Alpha']);
       await pumpAdvancedHome(tester, db: framed.db, groups: framed.groups);
-      final updatedEdgeAtFrame = tester.getTopRight(find.text(head.updated)).dx;
+      final updatedEdgeAtFrame =
+          tester.getTopRight(find.text(head.updated.toUpperCase())).dx;
 
       final store = await storeWithGroups(names: ['Alpha']);
       await pumpAdvancedHome(
@@ -406,17 +407,17 @@ void main() {
         (head.updated, find.text(updated).first),
       ]) {
         expect(
-          tester.getTopRight(find.text(caption)).dx,
+          tester.getTopRight(find.text(caption.toUpperCase())).dx,
           tester.getTopRight(line).dx,
           reason: caption,
         );
       }
       expect(
-        tester.getTopLeft(find.text(head.server)).dx,
+        tester.getTopLeft(find.text(head.server.toUpperCase())).dx,
         tester.getTopLeft(find.byType(CountryFlag).first).dx,
       );
       expect(
-        tester.getTopRight(find.text(head.updated)).dx,
+        tester.getTopRight(find.text(head.updated.toUpperCase())).dx,
         updatedEdgeAtFrame + wideAdvancedExtraWidth,
       );
     });
@@ -441,7 +442,7 @@ void main() {
         expect(tester.takeException(), isNull);
         final head = _labels.serverSelection.table;
         expect(
-          tester.getTopRight(find.text(head.updated)).dx,
+          tester.getTopRight(find.text(head.updated.toUpperCase())).dx,
           lessThanOrEqualTo(
             tester.getTopLeft(find.byType(Scrollable).first).dx +
                 tester.getSize(find.byType(Scrollable).first).width,

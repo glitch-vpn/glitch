@@ -13,6 +13,7 @@ import '../../../core/layout/shell_mode.dart';
 import '../../../core/result.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
@@ -295,16 +296,9 @@ class ServersTableHead extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final translations = context.t;
-    final style = tokens.typography.overline.copyWith(
-      color: tokens.colors.mutedFg,
-    );
-
-    Text label(String text, {bool right = false}) => Text(
+    Widget label(String text, {bool right = false}) => GlitchTableHeadLabel(
       text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       textAlign: right ? TextAlign.right : TextAlign.left,
-      style: style,
     );
 
     Widget caption(String text, double width, {bool right = false}) =>

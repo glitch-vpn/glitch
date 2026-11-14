@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -70,18 +71,13 @@ class DiagnosticsListHead extends StatelessWidget {
     final metrics = tokens.metrics;
     final scale = metrics.scale;
     final t = context.t;
-    final style = tokens.typography.overline.copyWith(
-      color: tokens.colors.mutedFg,
-    );
-
     Widget column(String label, double width) => SizedBox(
       width: width * scale,
-      child: Text(
-        label.toUpperCase(),
-        maxLines: 1,
+      child: GlitchTableHeadLabel(
+        label,
         softWrap: false,
         textAlign: TextAlign.right,
-        style: style,
+        overflow: TextOverflow.clip,
       ),
     );
 
@@ -97,12 +93,9 @@ class DiagnosticsListHead extends StatelessWidget {
         spacing: metrics.spacingSm,
         children: [
           Expanded(
-            child: Text(
-              t.serverSelection.table.server.toUpperCase(),
-              maxLines: 1,
+            child: GlitchTableHeadLabel(
+              t.serverSelection.table.server,
               softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: style,
             ),
           ),
           column(t.serverSelection.table.ping, DiagnosticsRunLayout.pingWidth),

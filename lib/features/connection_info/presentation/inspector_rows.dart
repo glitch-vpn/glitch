@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/route_target_line.dart';
 import '../../../core/utils/timestamp_format.dart';
@@ -176,16 +177,7 @@ class InspectorTableHead extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final style = tokens.typography.overline.copyWith(
-      color: tokens.colors.mutedFg,
-    );
-
-    Widget caption(String text) => Text(
-      text.toUpperCase(),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
+    Widget caption(String text) => GlitchTableHeadLabel(text);
 
     return SizedBox(
       height: height * metrics.scale,

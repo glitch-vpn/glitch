@@ -9,6 +9,7 @@ import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_tokens.dart';
+import '../../../core/ui/glitch_table_head_label.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_pushed_screen.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -286,16 +287,8 @@ class _LogsTable extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final head = tokens.typography.overline.copyWith(
-      color: tokens.colors.mutedFg,
-    );
-
-    Widget heading(String text) => Text(
-      text.toUpperCase(),
-      maxLines: 1,
-      overflow: TextOverflow.clip,
-      style: head,
-    );
+    Widget heading(String text) =>
+        GlitchTableHeadLabel(text, overflow: TextOverflow.clip);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
