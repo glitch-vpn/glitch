@@ -11,7 +11,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0399](backlog/B-0399-share-sheet-hides-app-names.md) `app-ui` `vpn` `copy` `design` Share opens a sheet where the user chooses to hide app names
   - [B-0404](backlog/B-0404-advanced-about-off-centre.md) `app-ui` The advanced window's About block sits left of centre
   - [B-0391](backlog/B-0391-probes-go-to-gstatic.md) `vpn` Every session's liveness probe, balancer check and ping dial www.gstatic.com
-  - [B-0393](backlog/B-0393-outside-reconnect-drops-its-failure.md) `app-ui` A reconnect asked from outside the home drops its failure
   - [B-0385](backlog/B-0385-summary-buttons-secondary-not-ghost.md) `app-ui` The subscription summary's buttons are secondary where K11 draws ghost icon buttons
   - [B-0386](backlog/B-0386-routing-screen-goldens-show-home.md) `app-ui` The phone's routing screen goldens draw the settings home
   - [B-0384](backlog/B-0384-app-labels-beyond-200.md) `app-ui` `vpn` A rule for a system app or one past the first 200 shows its package name
@@ -23,7 +22,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0345](backlog/B-0345-process-rule-needs-installed-app.md) `app-ui` A process rule can be picked only from installed apps
   - [B-0344](backlog/B-0344-text-view-regroups-rules.md) `app-ui` Editing rules through the text view regroups them by outcome
   - [B-0302](backlog/B-0302-keyboard-focus-groups.md) `app-ui` Tab jumps across the screen to an unrelated control instead of finishing its group — after M6
-  - [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
   - [B-0241](backlog/B-0241-keyboard-under-floating-bar.md) `app-ui` With the keyboard open, the phone's floating bar covers the rule value field
   - [B-0238](backlog/B-0238-settings-overline-not-capitals.md) `app-ui` Settings section titles are drawn in the overline style without its capitals
 
@@ -109,6 +107,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0240](backlog/B-0240-connect-nothing-selected-silent.md) `app-ui` Connect with nothing selected does nothing and says nothing
+- [B-0393](backlog/B-0393-outside-reconnect-drops-its-failure.md) `app-ui` A reconnect asked from outside the home drops its failure
 - [B-0400](backlog/B-0400-about-names-core-version.md) `app-ui` `copy` `design` About names the core's own version beside the engines'
 - [B-0395](backlog/B-0395-advanced-table-reorders-on-pick.md) `app-ui` `design` The advanced servers table jumps a provider to the top when one of its servers is picked
 - [B-0402](backlog/B-0402-mihomo-match-line-leaks-app-name.md) `vpn` A mihomo dial warning carries an app name past the redactor

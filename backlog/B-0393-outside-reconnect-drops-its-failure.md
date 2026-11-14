@@ -34,3 +34,8 @@ result unused; `HomeController._startTunnel` returns the `Err` and records nothi
 
 The home's connect button shows the failure from the `Result` it gets back; nothing does that for the two
 outside callers.
+
+## Done
+
+The rebased 78e5c5df: the routing reconnect returns its result, and a failure shows the home's own error
+toast with `failure_text.dart`'s words wherever the user is.

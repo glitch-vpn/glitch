@@ -28,3 +28,8 @@ The person's answer to the question above: a press on Connect with servers prese
 opens the server selection (the sheet on the phone, the drawer on the simple desktop) instead of
 showing a message. It holds for the phone in Standard and in Advanced and for the simple desktop. The
 advanced desktop keeps its table on screen and is not named. The test above changes with it.
+
+## Done
+
+The rebased 6977a496: Connect with servers saved and none chosen opens the server selection (sheet on the
+phone, drawer on the desktop); with no servers it opens the add flow as before.
