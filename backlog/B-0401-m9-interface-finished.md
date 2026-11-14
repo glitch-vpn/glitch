@@ -25,6 +25,7 @@ interface are on the pages first.
 - B-0398 A routing group shows, and a user's group chooses, the servers it applies to (K16)
 - B-0399 Share opens a sheet where the user chooses to hide app names (K23–K25)
 - B-0400 About names the core's own version beside the engines' (K20)
+- B-0402 A mihomo dial warning carries an app name past the redactor
 - B-0391 The probe address is the user's setting (K15; the core and the plugin take it)
 - B-0393 A reconnect asked from outside the home drops its failure
 - B-0385 The subscription summary's buttons are secondary where K11 draws ghost icon buttons

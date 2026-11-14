@@ -9,7 +9,7 @@ Milestone: B-0401 (M9)
 
 ## What happens
 
-About (K20, desktop and phone) shows the app's version and the engines' (xray, mihomo, AmneziaWG). Since
+About (K20, desktop and phone) shows the app's version and the engines' (Xray-Core, mihomo). Since
 libglitchcore v0.2.17 the core reports its own release tag (`CoreVersions.core`, plugin v0.2.18), which
 the diagnostics report writes; About does not show it.
 
