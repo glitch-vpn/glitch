@@ -21,11 +21,12 @@ void announceRoutingChange(BuildContext context, WidgetRef ref) {
 
   final labels = context.t.settings.routing;
   final reconnect = ref.read(routingReconnectProvider);
+  final report = connectFailureReporter(context);
   GlitchToastMessenger.maybeOf(context)?.show(
     type: GlitchToastType.warning,
     message: labels.appliesOnNextConnection,
     actionLabel: labels.reconnect,
-    onAction: reconnect,
+    onAction: () async => report(await reconnect()),
   );
 }
 

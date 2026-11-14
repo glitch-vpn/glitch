@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -12,6 +13,8 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart'
+    show ConnectFailure, NothingSelected;
 import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
 import 'package:glitch_vpn/features/settings/presentation/routing_groups_list.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -32,6 +35,7 @@ void main() {
     ShellMode mode = ShellMode.desktopAdvanced,
     FakeVpnService? vpn,
     FakeProfileFiles? files,
+    Future<Result<void, ConnectFailure>> Function()? reconnect,
   }) async {
     repository = recordingRuleRepository();
     await pumpScreen(
@@ -45,7 +49,9 @@ void main() {
           vpn: vpn,
           files: files,
         ),
-        routingReconnectProvider.overrideWithValue(() async {}),
+        routingReconnectProvider.overrideWithValue(
+          reconnect ?? () async => const Ok(null),
+        ),
       ],
       settle: false,
       tickersEnabled: true,
@@ -165,6 +171,26 @@ void main() {
     expect(find.text(labels.appliesOnNextConnection), findsOneWidget);
     expect(find.text(labels.reconnect), findsOneWidget);
     expect(find.byType(GlitchToast), findsOneWidget);
+  });
+
+  testWidgets('a reconnect that fails says why in the connect failure words', (
+    tester,
+  ) async {
+    final vpn = FakeVpnService()..emit(VpnStatus.connected);
+    await pumpPage(
+      tester,
+      vpn: vpn,
+      reconnect: () async => const Err(NothingSelected()),
+    );
+
+    await tester.enterText(find.byType(EditableText).last, 'example.org');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await pumpFrames(tester);
+    await tester.tap(find.text(labels.reconnect));
+    await pumpFrames(tester);
+
+    final failure = AppLocale.en.translations.connectFailure.nothingSelected;
+    expect(find.text(failure), findsOneWidget);
   });
 
   testWidgets('says nothing about the next connection while none is up', (

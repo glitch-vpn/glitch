@@ -5,7 +5,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../core/result.dart';
 import '../data/data_providers.dart';
+import '../data/vpn/vpn_service.dart' show ConnectFailure;
 import '../features/home/application/home_notifier.dart';
 import '../features/settings/application/routing_reconnect.dart';
 
@@ -24,9 +26,8 @@ Future<ProviderContainer> appContainer() async {
 
 /// What a feature that cannot import the home calls to put the connection back
 /// on the current selection.
-Future<void> Function() _reconnectHome(Ref ref) => () async {
-  await ref.read(homeControllerProvider.notifier).reconnect();
-};
+Future<Result<void, ConnectFailure>> Function() _reconnectHome(Ref ref) =>
+    () => ref.read(homeControllerProvider.notifier).reconnect();
 
 ProviderContainer? _uiContainer;
 

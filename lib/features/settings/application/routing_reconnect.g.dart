@@ -11,7 +11,7 @@ part of 'routing_reconnect.dart';
 /// Starts the connection again on the current selection, so a routing change
 /// takes hold now. Settings never imports the home feature: the shell wires
 /// this to the home's own reconnect (`lib/app/app_container.dart`), and where
-/// nothing is wired it does nothing.
+/// nothing is wired it does nothing. The result is what the caller reports.
 
 @ProviderFor(routingReconnect)
 final routingReconnectProvider = RoutingReconnectProvider._();
@@ -19,20 +19,20 @@ final routingReconnectProvider = RoutingReconnectProvider._();
 /// Starts the connection again on the current selection, so a routing change
 /// takes hold now. Settings never imports the home feature: the shell wires
 /// this to the home's own reconnect (`lib/app/app_container.dart`), and where
-/// nothing is wired it does nothing.
+/// nothing is wired it does nothing. The result is what the caller reports.
 
 final class RoutingReconnectProvider
     extends
         $FunctionalProvider<
-          Future<void> Function(),
-          Future<void> Function(),
-          Future<void> Function()
+          Future<Result<void, ConnectFailure>> Function(),
+          Future<Result<void, ConnectFailure>> Function(),
+          Future<Result<void, ConnectFailure>> Function()
         >
-    with $Provider<Future<void> Function()> {
+    with $Provider<Future<Result<void, ConnectFailure>> Function()> {
   /// Starts the connection again on the current selection, so a routing change
   /// takes hold now. Settings never imports the home feature: the shell wires
   /// this to the home's own reconnect (`lib/app/app_container.dart`), and where
-  /// nothing is wired it does nothing.
+  /// nothing is wired it does nothing. The result is what the caller reports.
   RoutingReconnectProvider._()
     : super(
         from: null,
@@ -49,22 +49,26 @@ final class RoutingReconnectProvider
 
   @$internal
   @override
-  $ProviderElement<Future<void> Function()> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<Future<Result<void, ConnectFailure>> Function()>
+  $createElement($ProviderPointer pointer) => $ProviderElement(pointer);
 
   @override
-  Future<void> Function() create(Ref ref) {
+  Future<Result<void, ConnectFailure>> Function() create(Ref ref) {
     return routingReconnect(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Future<void> Function() value) {
+  Override overrideWithValue(
+    Future<Result<void, ConnectFailure>> Function() value,
+  ) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<Future<void> Function()>(value),
+      providerOverride:
+          $SyncValueProvider<Future<Result<void, ConnectFailure>> Function()>(
+            value,
+          ),
     );
   }
 }
 
-String _$routingReconnectHash() => r'6da96a6951320b58d965fc17ed82869276e93d3f';
+String _$routingReconnectHash() => r'c51dd9be2097276901a22ba7aaba2b65cfa0b691';
