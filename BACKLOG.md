@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0453](backlog/B-0453-simple-window-narrower.md) `app-ui` `design` The simple window could be narrower now that settings stand in one left column
 
 ## Next
 
@@ -98,6 +97,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0453](backlog/B-0453-simple-window-narrower.md) `app-ui` `design` The simple window could be narrower now that settings stand in one left column
 - [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
 - [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` A drawer narrows every simple-shell screen, not only the home
 - [B-0452](backlog/B-0452-chain-says-what-it-does.md) `copy` `app-ui` `design` A chain in a rule's outcome says what it does

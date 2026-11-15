@@ -45,3 +45,7 @@ to hold in less: a narrower drawer, or a different home layout beside it. Waitin
 The person, 2026-11-15: on the simple home the content slides left with the drawer but does not shrink —
 the drawer simply lies over it. The home then no longer binds the window's width, so the simple frame
 narrows to what the other screens need (settings' 640 column whole).
+
+## Done
+
+a457d780..55fcb352: the simple home slides under the servers drawer without shrinking; the simple window is 744 (the person's choice), guarded by `simple_window_width_test.dart` in six locales; the simple frames of Advanced routing, a page the simple window never shows, are no longer drawn. Walked at 55fcb352 on Windows: 744 x 730 at launch and after a mode round-trip, its minimum holding, every simple screen whole in English and German, no overflow.
