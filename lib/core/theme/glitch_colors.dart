@@ -142,7 +142,7 @@ class GlitchColors {
     accentBgPink: Color(0xFF352C34),
     accentBgYellow: Color(0xFF32322D),
     danger: Color(0xFFD12E6F),
-    dangerFg: Color(0xFFE27DA5),
+    dangerFg: Color(0xFFFF5699),
     onDanger: Color(0xFFFEFEF1),
     qrPaper: Color(0xFFFEFEF1),
     qrInk: Color(0xFF000000),
