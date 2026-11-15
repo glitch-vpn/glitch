@@ -243,7 +243,8 @@ more than one geo pair per connection; a live update of routing (a change applie
 
 ### DNS, by engine
 
-- **Fake-ip filter.** The app sends no `fakeIpFilter`. The core refuses a whole start over an entry
+- **Fake-ip filter.** The app sends no `fakeIpFilter`, and an empty filter is empty: no name is left
+  out of fake-ip by the engine's own defaults. The core refuses a whole start over an entry
   with a partial wildcard (`a*b`, `*foo.com`), a `+` that is not a leading `+.`, a trailing dot or an
   empty label, so an editor for it refuses those entries first.
 - **Resolvers.** `servers` resolve proxied names, `directServers` direct-routed names, and `hosts` are
@@ -278,7 +279,10 @@ more than one geo pair per connection; a live update of routing (a change applie
   the control.
 - **fake-ip is the user's toggle, on by default.** Off, the Routing Inspector shows addresses rather
   than names, since fake-ip is what recovers the name. mihomo is already AsIs-equivalent
-  (`no-resolve` on every IP rule), so this bites xray alone.
+  (`no-resolve` on every IP rule), so this bites xray alone. Off or on, a name's query travels with its
+  flow: a proxied name is asked through the proxy, a direct one of the direct resolvers, and the
+  resolvers the user set answer the apps' queries on both engines. A WireGuard or AmneziaWG outbound on
+  mihomo resolves names inside its own tunnel.
 
 ### `app` rules and `process` rules take different paths
 
@@ -533,8 +537,12 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
   shell is warned. `buildAssets` fails instead when the user's own `block` or `proxy` rule names a tag from it,
   since a user's rule never resolves against another file, and the connect is refused as above; a
   user's `direct` rule is left out with the rest of its file's.
-- **On Windows the service reads the folder as LocalSystem.** Keep the files under
-  `getApplicationCacheDirectory()`, which is LocalAppData and stays on the machine.
+- **On Windows the service reads the folder as LocalSystem, and only reads it.** It copies
+  `geoip.dat` and `geosite.dat` into a folder of each start's own under `%ProgramData%\GlitchVpnCore`
+  and refuses a folder that lacks either file, sits off a local drive, or is reached through a junction
+  or a symlink anywhere on its path — so a profile relocated through a junction gets every geo connect
+  refused under the service. Keep the files under `getApplicationCacheDirectory()`, which is
+  LocalAppData and stays on the machine.
   `getApplicationSupportDirectory()` is RoamingAppData and can be redirected to a share the service
   cannot reach. A machine-wide folder every user can write is not the fix: the service builds routes
   from these files, so any local account could steer another user's traffic.

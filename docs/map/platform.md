@@ -77,8 +77,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
   is about to exit. Code that carries on unelevated is the bug.
-- The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and takes commands on
-  a pipe without authenticating them; what that means for the geo folder is in `docs/map/vpn.md`.
+- The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and admits only
+  LocalSystem, the Administrators and the user at the console to pipes it publishes under fresh names
+  in `HKLM\SOFTWARE\glitch_vpn_core`. A plugin and a service from either side of plugin v0.2.20 refuse
+  each other, so the installer ships the service of the same release as the plugin the app pins. The
+  service runs the engines out of `%ProgramData%\GlitchVpnCore`, which the installer creates for
+  LocalSystem and the Administrators alone; what that means for the geo folder is in `docs/map/vpn.md`.
 - The window can be resized, with its shell's frame as both its default size and its minimum. What a
   free resize between and beyond the two desktop frames does is undecided: ask before wiring any
   resize behaviour (B-0033).
