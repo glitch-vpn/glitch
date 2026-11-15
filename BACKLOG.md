@@ -22,6 +22,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
+- [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
   - [B-0014](backlog/B-0014-release-workflow-proprietary-layout.md) `release` The release workflow still builds the proprietary app's layout
