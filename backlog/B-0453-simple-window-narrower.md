@@ -1,7 +1,7 @@
 # B-0453: The simple window could be narrower now that settings stand in one left column
 
 Domain: app-ui, design
-Kind: decision
+Kind: idea
 Weight: cosmetic
 Found: 2026-11-14, the person, after B-0434
 Related: B-0434, B-0442, B-0451
@@ -39,3 +39,9 @@ The window's size is the shell's frame (`desktop_window.dart` reads it); the gol
 button's title is cut in German below it, in five locales below 870). Settings hold at 700. The frame stays
 900; `test/app/simple_window_width_test.dart` guards it. A narrower window needs the home under the drawer
 to hold in less: a narrower drawer, or a different home layout beside it. Waiting on the person.
+
+## Decision
+
+The person, 2026-11-15: on the simple home the content slides left with the drawer but does not shrink —
+the drawer simply lies over it. The home then no longer binds the window's width, so the simple frame
+narrows to what the other screens need (settings' 640 column whole).

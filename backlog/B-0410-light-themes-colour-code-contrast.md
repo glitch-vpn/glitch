@@ -28,3 +28,5 @@ B-0355's `contrast.py` (session scratch) reproduces the ratios; `tokens_test.dar
 4.5:1 and can hold the others.
 
 The person, 2026-11-14: do it.
+
+The person, 2026-11-15: dark `danger-fg` is #FF5699 (the same hue as `danger`, lighter, 4.5:1 on every dark surface).
