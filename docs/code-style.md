@@ -577,7 +577,7 @@ the enum:
 // Good — the shell carries its frame.
 enum ShellMode {
   mobile(Size(390, 844)),
-  desktopSimple(Size(900, 730)),
+  desktopSimple(Size(744, 730)),
   desktopAdvanced(Size(1180, 730));
 
   const ShellMode(this.frame);

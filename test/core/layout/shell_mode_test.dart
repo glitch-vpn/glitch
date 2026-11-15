@@ -9,7 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 void main() {
   test('each shell carries the frame the design draws it at', () {
     expect(ShellMode.mobile.frame, const Size(390, 844));
-    expect(ShellMode.desktopSimple.frame, const Size(900, 730));
+    expect(ShellMode.desktopSimple.frame, const Size(744, 730));
     expect(ShellMode.desktopAdvanced.frame, const Size(1180, 730));
   });
 

@@ -79,7 +79,7 @@ holds no `RenderFlex overflowed` and no exception.
 
 1. Screenshot the window; read its client size (`windows-host`, *Running the app*).
 
-**Passed when** the client area is the simple frame, 900×730, or the advanced, 1180×730, matching the
+**Passed when** the client area is the simple frame, 744×730, or the advanced, 1180×730, matching the
 stored setting, and the screenshot holds as Setup says.
 
 ### AF-01/shells — Simple and advanced

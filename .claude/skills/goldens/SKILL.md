@@ -12,7 +12,7 @@ goldens is not delivered.
 
 ## The matrix
 
-Each screen is drawn in every shell — the phone at 390×844, the simple desktop at 900×730, the advanced
+Each screen is drawn in every shell — the phone at 390×844, the simple desktop at 744×730, the advanced
 desktop at 1180×730 — in two themes, DarkTheme and Light Neutral. Light Rose and Light Cyan share Light
 Neutral's structure, and `test/core/theme/tokens_test.dart` asserts every token resolves in all four,
 which covers them without more images.

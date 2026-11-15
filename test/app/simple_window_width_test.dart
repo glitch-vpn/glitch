@@ -53,8 +53,10 @@ import '../support/subscription_details_fixture.dart';
 /// Every screen of the simple window holds at its frame's width, in every
 /// locale: nothing overflows and no label is cut. A width a screen needs more
 /// than the frame gives fails here. Run with `--dart-define=SIMPLE_WIDTH=<logical
-/// pixels>` to find the narrowest width instead: the home under the servers
-/// drawer, in German, binds it.
+/// pixels>` to find the narrowest width instead: the home itself, in Russian and
+/// Spanish, binds it near 600, since the drawer lies over a home that slides
+/// rather than narrows. The frame is wider than that, at settings' 640 column
+/// whole between the rail and 24 either side.
 const _candidate = int.fromEnvironment('SIMPLE_WIDTH');
 
 final _window = Size(
