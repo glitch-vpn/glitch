@@ -657,9 +657,9 @@ void main() {
 
       final rect = tester.getRect(find.byType(GlitchDrawer));
       expect(rect.width, GlitchDrawer.width);
-      expect(rect.right, 900);
+      expect(rect.right, ShellMode.desktopSimple.frame.width);
       expect(rect.top, 0);
-      expect(rect.bottom, 730);
+      expect(rect.bottom, ShellMode.desktopSimple.frame.height);
     });
 
     testWidgets('focuses the first field of the body, not the close button', (
