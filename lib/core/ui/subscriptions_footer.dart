@@ -2,12 +2,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'chevron_text_button.dart';
 import 'glitch_section.dart';
+import 'measure_line_width.dart';
 import 'subscription_status_bar.dart';
 
 /// K4's advanced footer under the details column: the subscriptions' traffic
@@ -28,6 +31,28 @@ class SubscriptionsFooter extends StatelessWidget {
   final List<SubscriptionStatus> statuses;
   final VoidCallback onManageAll;
 
+  /// The deadline column every row shares: the design's width, or the widest
+  /// deadline when that is wider, so a deadline is never cut.
+  static double _noteColumnWidth(
+    BuildContext context,
+    List<SubscriptionStatus> shown,
+  ) {
+    final bodyS = context.tokens.typography.bodyS;
+    var widest =
+        SubscriptionInfo.minimumRowNoteWidth * context.tokens.metrics.scale;
+    for (final status in shown) {
+      final label = SubscriptionInfo.deadlineLabel(
+        context,
+        status,
+        SubscriptionInfoForm.row,
+      );
+      if (label != null && status.stateLine == null) {
+        widest = math.max(widest, measureLineWidth(context, label, bodyS));
+      }
+    }
+    return widest;
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -39,6 +64,7 @@ class SubscriptionsFooter extends StatelessWidget {
       ...statuses.where((status) => !status.runningLow),
     ];
     final shown = ordered.take(maxRows).toList();
+    final noteWidth = _noteColumnWidth(context, shown);
     final hidden = ordered.skip(maxRows).toList();
     final nothingRunningLow =
         statuses.isNotEmpty && !statuses.any((status) => status.runningLow);
@@ -76,7 +102,10 @@ class SubscriptionsFooter extends StatelessWidget {
               ),
               if (shown.isNotEmpty)
                 Column(
-                  children: [for (final status in shown) _Row(status: status)],
+                  children: [
+                    for (final status in shown)
+                      _Row(status: status, noteWidth: noteWidth),
+                  ],
                 ),
               if (hidden.isNotEmpty || nothingRunningLow)
                 Padding(
@@ -144,11 +173,13 @@ class _Heading extends StatelessWidget {
 }
 
 /// One subscription: its name, then the bar with its figures and the dated
-/// fact, or the danger line that replaces them.
+/// fact, or the danger line that replaces them. The name takes what the rest of
+/// the row leaves, to at most [SubscriptionsFooter.nameWidth].
 class _Row extends StatelessWidget {
-  const _Row({required this.status});
+  const _Row({required this.status, required this.noteWidth});
 
   final SubscriptionStatus status;
+  final double noteWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -156,28 +187,49 @@ class _Row extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final bodyS = tokens.typography.bodyS;
+    final figures = SubscriptionInfo.figuresLabel(
+      status,
+      context.t.notification.units,
+    );
+    final figuresWidth =
+        figures == null ? 0.0 : measureLineWidth(context, figures, bodyS);
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: metrics.spacingXs),
-      child: Row(
-        spacing: metrics.spacingSm,
-        children: [
-          SizedBox(
-            width: SubscriptionsFooter.nameWidth * metrics.scale,
-            child: Text(
-              status.providerName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: bodyS.copyWith(color: colors.strongMuted),
-            ),
-          ),
-          Expanded(
-            child: SubscriptionInfo(
-              status: status,
-              form: SubscriptionInfoForm.row,
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final keptByInfo =
+              noteWidth +
+              figuresWidth +
+              SubscriptionInfo.minimumRowBarWidth * metrics.scale +
+              2 * metrics.spacingSm +
+              metrics.spacingXs;
+          final nameSlot = (constraints.maxWidth - keptByInfo).clamp(
+            0.0,
+            SubscriptionsFooter.nameWidth * metrics.scale,
+          );
+          return Row(
+            spacing: metrics.spacingSm,
+            children: [
+              SizedBox(
+                width: nameSlot,
+                child: Text(
+                  status.providerName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: bodyS.copyWith(color: colors.strongMuted),
+                ),
+              ),
+              Expanded(
+                child: SubscriptionInfo(
+                  status: status,
+                  form: SubscriptionInfoForm.row,
+                  rowNoteWidth: noteWidth,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

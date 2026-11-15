@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../data/sources/parsed_server.dart';
@@ -15,6 +17,7 @@ import '../theme/glitch_tokens.dart';
 import 'badges/protocol_line.dart';
 import 'chevron_text_button.dart';
 import 'glitch_button.dart';
+import 'measure_line_width.dart';
 import 'subscription_tones.dart';
 import 'traffic_bar.dart';
 
@@ -128,20 +131,22 @@ class _DesktopBar extends StatelessWidget {
                             color: colors.accentGreenFg,
                           ),
                         ),
-                      Text(
-                        status.providerName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: tokens.typography.body.copyWith(
-                          color: colors.strongMuted,
+                      // The name gives way to the facts, which keep their
+                      // whole width.
+                      Flexible(
+                        child: Text(
+                          status.providerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tokens.typography.body.copyWith(
+                            color: colors.strongMuted,
+                          ),
                         ),
                       ),
-                      Flexible(
-                        child: SubscriptionInfo(
-                          status: status,
-                          form: SubscriptionInfoForm.bar,
-                          calmFiguresColor: colors.mutedFg,
-                        ),
+                      SubscriptionInfo(
+                        status: status,
+                        form: SubscriptionInfoForm.bar,
+                        calmFiguresColor: colors.mutedFg,
                       ),
                     ],
                   ),
@@ -213,7 +218,8 @@ enum SubscriptionInfoForm {
   line,
 
   /// A row of the advanced footer: the bar takes the rest and the deadline
-  /// stands in a fixed column at the right edge.
+  /// stands in a column at the right edge, as wide as the widest deadline of
+  /// the rows it is aligned with.
   row,
 }
 
@@ -225,15 +231,42 @@ class SubscriptionInfo extends StatelessWidget {
     required this.status,
     required this.form,
     this.calmFiguresColor,
+    this.rowNoteWidth = minimumRowNoteWidth,
     super.key,
   });
 
-  /// The deadline column of [SubscriptionInfoForm.row].
-  static const rowNoteWidth = 96.0;
+  /// The narrowest deadline column of [SubscriptionInfoForm.row].
+  static const minimumRowNoteWidth = 96.0;
+
+  /// The least a [SubscriptionInfoForm.row]'s bar keeps.
+  static const minimumRowBarWidth = 24.0;
 
   final SubscriptionStatus status;
   final SubscriptionInfoForm form;
   final Color? calmFiguresColor;
+
+  /// The deadline column of [SubscriptionInfoForm.row], already scaled.
+  final double rowNoteWidth;
+
+  /// The traffic figures as drawn, or null for a subscription with no limit.
+  static String? figuresLabel(
+    SubscriptionStatus status,
+    Translations$notification$units$en units,
+  ) =>
+      status.usage.metered
+          ? '${formatBytes(status.usage.used, units)} / '
+              '${formatBytes(status.usage.total!, units)}'
+          : null;
+
+  /// The deadline as drawn in [form], or null when there is none.
+  static String? deadlineLabel(
+    BuildContext context,
+    SubscriptionStatus status,
+    SubscriptionInfoForm form,
+  ) => status.deadline?.localized(
+    context.t.subscription,
+    form == SubscriptionInfoForm.bar ? DeadlineSlot.bar : DeadlineSlot.note,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -272,8 +305,7 @@ class SubscriptionInfo extends StatelessWidget {
           _ => Expanded(child: bar),
         },
         Text(
-          '${formatBytes(usage.used, units)} / '
-          '${formatBytes(usage.total!, units)}',
+          figuresLabel(status, units)!,
           maxLines: 1,
           style: bodyS.copyWith(color: figuresColor),
         ),
@@ -285,12 +317,7 @@ class SubscriptionInfo extends StatelessWidget {
         deadline == null
             ? null
             : Text(
-              deadline.localized(
-                context.t.subscription,
-                form == SubscriptionInfoForm.bar
-                    ? DeadlineSlot.bar
-                    : DeadlineSlot.note,
-              ),
+              deadlineLabel(context, status, form)!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
@@ -308,13 +335,33 @@ class SubscriptionInfo extends StatelessWidget {
           if (deadlineText != null) Flexible(child: deadlineText),
         ],
       ),
-      SubscriptionInfoForm.line => Row(
-        spacing: metrics.spacingLg,
-        children: [
-          if (traffic.isNotEmpty)
-            Expanded(child: Row(spacing: metrics.spacingXs, children: traffic)),
-          if (deadlineText != null) Flexible(child: deadlineText),
-        ],
+      SubscriptionInfoForm.line => LayoutBuilder(
+        builder: (context, constraints) {
+          // The deadline keeps its whole width and the bar gives way: a
+          // flexible deadline beside the bar would split the room evenly.
+          final deadlineWidth =
+              deadlineText == null
+                  ? 0.0
+                  : math.min(
+                    measureLineWidth(
+                      context,
+                      deadlineLabel(context, status, form)!,
+                      bodyS,
+                    ),
+                    math.max(0.0, constraints.maxWidth - metrics.spacingLg),
+                  );
+          return Row(
+            spacing: metrics.spacingLg,
+            children: [
+              if (traffic.isNotEmpty)
+                Expanded(
+                  child: Row(spacing: metrics.spacingXs, children: traffic),
+                ),
+              if (deadlineText != null)
+                SizedBox(width: deadlineWidth, child: deadlineText),
+            ],
+          );
+        },
       ),
       SubscriptionInfoForm.row => Row(
         spacing: metrics.spacingSm,
@@ -325,7 +372,7 @@ class SubscriptionInfo extends StatelessWidget {
                     ? const SizedBox.shrink()
                     : Row(spacing: metrics.spacingXs, children: traffic),
           ),
-          SizedBox(width: rowNoteWidth * metrics.scale, child: deadlineText),
+          SizedBox(width: rowNoteWidth, child: deadlineText),
         ],
       ),
     };
