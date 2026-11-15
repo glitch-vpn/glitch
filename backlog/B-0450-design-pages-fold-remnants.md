@@ -29,3 +29,5 @@ The page text agent's report, 2026-11-14.
 ## Notes
 
 Text only; no frame draws differently.
+
+2026-11-15, the B-0453 agent: `design/cross-platform/kit-settings-page.jsx:23`, the `iconsOnly` comment, still says the settings tab strip drops its labels under a drawer on the simple desktop; settings stay whole under the drawer since B-0451.
