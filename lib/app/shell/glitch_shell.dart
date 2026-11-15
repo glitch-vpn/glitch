@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/layout/container_regions.dart';
@@ -10,6 +12,7 @@ import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/glitch_drawer.dart';
 import '../../core/ui/glitch_focus_group.dart';
 import '../../core/ui/pushed_screen_presence.dart';
+import '../../core/ui/select_server_button.dart';
 import 'bottom_bar.dart';
 import 'glitch_top_bar.dart';
 import 'shell_destination.dart';
@@ -156,7 +159,7 @@ class GlitchShell extends StatelessWidget {
                                       child: GlitchFocusGroup(
                                         order: GlitchShellFocusOrder.page,
                                         child: _DrawerStrip(
-                                          narrowsUnderDrawer:
+                                          slidesUnderDrawer:
                                               mode == ShellMode.desktopSimple &&
                                               selected == ShellDestination.home,
                                           child: SafeArea(
@@ -244,33 +247,46 @@ class _PushedScreenHostState extends State<_PushedScreenHost> {
   );
 }
 
-/// The home body, which the simple desktop lays out in the strip an open drawer
-/// leaves, as the design draws it; every other page, and the advanced
-/// desktop's tables, stay whole under the drawer.
+/// The home body, which the simple desktop slides left with an open drawer, as
+/// the design draws it: whole and unnarrowed, by what centres its content in
+/// the strip the drawer leaves, and no further than the content's own width
+/// allows. What does not fit lies under the drawer. Every other page, and the
+/// advanced desktop's tables, stay where they are under the drawer.
 class _DrawerStrip extends StatelessWidget {
-  const _DrawerStrip({required this.narrowsUnderDrawer, required this.child});
+  const _DrawerStrip({required this.slidesUnderDrawer, required this.child});
 
-  final bool narrowsUnderDrawer;
+  final bool slidesUnderDrawer;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (!narrowsUnderDrawer) return child;
+    if (!slidesUnderDrawer) return child;
 
-    final drawerWidth = GlitchDrawer.width * context.tokens.metrics.scale;
+    final metrics = context.tokens.metrics;
+    final drawerWidth = GlitchDrawer.width * metrics.scale;
+    final contentWidth = SelectServerButton.maxWidth * metrics.scale;
     final progress =
         ContainerRegions.maybeOf(context)?.drawerProgress ??
         const AlwaysStoppedAnimation(0.0);
 
     // The same element chain whether or not a drawer is open, so the page keeps
-    // its state, its tab and its context while the drawer narrows it.
-    return ValueListenableBuilder<double>(
-      valueListenable: progress,
-      builder:
-          (context, value, _) => Padding(
-            padding: EdgeInsets.only(right: drawerWidth * value),
-            child: child,
-          ),
+    // its state, its tab and its context while the drawer slides it.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final roomToTheEdge =
+            (constraints.maxWidth - contentWidth) / 2 - metrics.spacingMd;
+        final slide = math.min(drawerWidth / 2, math.max(0.0, roomToTheEdge));
+
+        return ValueListenableBuilder<double>(
+          valueListenable: progress,
+          builder:
+              (context, value, child) => Transform.translate(
+                offset: Offset(-slide * value, 0),
+                child: child,
+              ),
+          child: child,
+        );
+      },
     );
   }
 }

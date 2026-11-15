@@ -4,16 +4,12 @@
 
 import 'package:flutter/material.dart';
 
-import '../layout/container_regions.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 
 /// K3, «Nothing to connect»: a title, one line of what to do and the one way
 /// to add a subscription. The shell mode is handed in; this widget never reads it.
-/// Under an open drawer the simple desktop hides the button and keeps its room,
-/// so the home does not shift; an open drawer is a fact of the containers'
-/// host, not of the shell mode.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     required this.title,
@@ -66,45 +62,15 @@ class EmptyState extends StatelessWidget {
               ),
             ],
           ),
-          _HiddenUnderDrawer(
-            hidesUnderDrawer: mode == ShellMode.desktopSimple,
-            child: Center(
-              child: GlitchButton.primary(
-                label: actionLabel,
-                block: mobile,
-                onPressed: onAction,
-              ),
+          Center(
+            child: GlitchButton.primary(
+              label: actionLabel,
+              block: mobile,
+              onPressed: onAction,
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _HiddenUnderDrawer extends StatelessWidget {
-  const _HiddenUnderDrawer({
-    required this.hidesUnderDrawer,
-    required this.child,
-  });
-
-  final bool hidesUnderDrawer;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!hidesUnderDrawer) return child;
-
-    return ContainerOpenBuilder(
-      kind: ContainerKind.drawer,
-      builder:
-          (context, open) => Visibility(
-            visible: !open,
-            maintainState: true,
-            maintainAnimation: true,
-            maintainSize: true,
-            child: child,
-          ),
     );
   }
 }

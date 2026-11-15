@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/core/ui/glitch_drawer.dart';
+import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 
 import '../../support/pump_screen.dart';
@@ -92,8 +94,8 @@ void main() {
     expect(tester.state(find.byType(_Counter)), same(state));
   });
 
-  group('the simple desktop body narrowing under a drawer', () {
-    Future<(double, double)> widthsAround(
+  group('the simple desktop body sliding under a drawer', () {
+    Future<(Rect, Rect, Rect)> rectsAround(
       WidgetTester tester, {
       required bool reducedMotion,
     }) async {
@@ -109,42 +111,63 @@ void main() {
         tickersEnabled: true,
         settle: false,
       );
-      final whole = tester.getSize(find.byKey(_bodyKey)).width;
+      final whole = tester.getRect(find.byKey(_bodyKey));
 
       unawaited(
         showGlitchDrawer<void>(_bodyContext(tester), builder: _content),
       );
       // The route reports it is open after its first frame; the body starts
-      // narrowing on the frame that follows.
+      // sliding on the frame that follows.
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
-      final shortlyAfter = tester.getSize(find.byKey(_bodyKey)).width;
+      final shortlyAfter = tester.getRect(find.byKey(_bodyKey));
       await tester.pump(const Duration(milliseconds: 500));
-      final settled = tester.getSize(find.byKey(_bodyKey)).width;
+      final settled = tester.getRect(find.byKey(_bodyKey));
 
-      expect(settled, lessThan(whole));
-      return (shortlyAfter, settled);
+      expect(settled.width, whole.width, reason: 'the body is never narrowed');
+      expect(shortlyAfter.width, whole.width);
+      return (whole, shortlyAfter, settled);
     }
 
-    testWidgets('slides to the strip with the drawer\'s motion', (
+    testWidgets('slides left with the drawer\'s motion, keeping its width', (
       tester,
     ) async {
-      final (shortlyAfter, settled) = await widthsAround(
+      final (whole, shortlyAfter, settled) = await rectsAround(
         tester,
         reducedMotion: false,
       );
 
-      expect(shortlyAfter, greaterThan(settled));
+      expect(settled.left, lessThan(whole.left));
+      expect(shortlyAfter.left, lessThan(whole.left));
+      expect(shortlyAfter.left, greaterThan(settled.left));
+    });
+
+    testWidgets('slides by what centres its content in the strip', (
+      tester,
+    ) async {
+      final (whole, _, settled) = await rectsAround(
+        tester,
+        reducedMotion: false,
+      );
+
+      // The content centres in the strip the drawer leaves, and stops short of
+      // the body's edge by the page padding.
+      final spacing =
+          tester.element(find.byKey(_bodyKey)).tokens.metrics.spacingMd;
+      final room = (whole.width - SelectServerButton.maxWidth) / 2 - spacing;
+      final centring = GlitchDrawer.width / 2;
+      expect(settled.left, closeTo(whole.left - min(centring, room), 0.01));
     });
 
     testWidgets('moves without easing under reduced motion', (tester) async {
-      final (shortlyAfter, settled) = await widthsAround(
+      final (whole, shortlyAfter, settled) = await rectsAround(
         tester,
         reducedMotion: true,
       );
 
       expect(shortlyAfter, settled);
+      expect(settled.left, lessThan(whole.left));
     });
   });
 
@@ -184,7 +207,7 @@ void main() {
 
       testWidgets(
         mode == ShellMode.desktopSimple
-            ? 'lays the body out in the strip it leaves'
+            ? 'slides the body clear of the drawer, whole'
             : 'leaves the body whole under the scrim',
         (tester) async {
           await pumpScreen(tester, _shell(log: []), mode: mode);
@@ -197,8 +220,9 @@ void main() {
           final body = tester.getRect(find.byKey(_bodyKey));
           final drawer = tester.getRect(find.byType(GlitchDrawer));
           if (mode == ShellMode.desktopSimple) {
-            expect(body.left, whole.left);
-            expect(body.right, drawer.left);
+            expect(body.width, whole.width);
+            expect(body.left, lessThan(whole.left));
+            expect(drawer.left, lessThan(body.right));
           } else {
             expect(body, whole);
           }
