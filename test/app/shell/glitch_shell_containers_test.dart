@@ -300,7 +300,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tapAt(const Offset(300, 300));
+        // Midway between the rail and the panel, whatever the window's width.
+        final scrimEdge = tester.getRect(find.byType(GlitchDrawer)).left;
+        await tester.tapAt(Offset((56 + scrimEdge) / 2, 300));
         await tester.pumpAndSettle();
 
         expect(find.byType(GlitchDrawer), findsNothing);
