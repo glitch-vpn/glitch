@@ -45,3 +45,5 @@ MetaCubeX/mihomo (`atomic.Pointer` for the globals `ApplyConfig` writes).
 ## Done
 
 2026-11-15: nothing left in the core. `log.level` is a plain package variable in mihomo v1.19.33: `executor.ApplyConfig` writes it under its own mutex on every start and stop, and mihomo's goroutines read it unlocked (`log.go:58,79,83`, `executor.go:87`); no lock the core owns can cover mihomo's readers, and setting it earlier changes nothing. The core skips the live-mihomo tests under `-race` since v0.2.6 (`internal/core/race_test.go`, `skipWhereMihomoRaces`); with the skip removed the race comes back intermittently, in mihomo. The remainder is upstream (an atomic `log.level` in MetaCubeX/mihomo); an upstream report is the person's call.
+
+The person, 2026-11-15: no upstream issue in MetaCubeX/mihomo.

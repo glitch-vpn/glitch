@@ -24,3 +24,7 @@ read the link as down rather than leave the session «connected».
 probes; short sessions probed at +4 s and +18 s failed 4 of 16 (curl rc 35 SSL connect, rc 28 timeout),
 both probes of one session failing. Tunnel, server or probe — not told apart; no engine line reaches
 logcat (the core's log goes through its event stream: catch it in the app's log view).
+
+## Soak, 2026-11-15
+
+Not reproduced on core v0.2.18: five cold-start sessions on the awg server (Engine Auto → mihomo), ~70 min, 976 probe rounds every 2-5 s — TCP never stopped while the app said connected; status, notification and the awg UDP socket stayed up. What did show, in three of the five sessions and on the session found running: single TCP connections through the awg tunnel failing on their own, 0-10% of HTTPS fetches — curl timeouts at 8 s, and resets at exactly 5.01 s (SSL error) or 5.005 s (empty reply, the card's symptom); slow successes at 3.1-3.4 s and 6.6 s. The same fetches over the same Wi-Fi without the tunnel: 0 of 141. No log line at Debug. The exact 5 s fits mihomo giving up its outbound dial and resetting the app's connection. Logs and the soak script: the session scratchpad's `B-0290-qa/`. Note for a soak: a TCP connect probe proves nothing on mihomo (its TUN accepts locally); the notification's counters include Marionette's traffic during a walk.
