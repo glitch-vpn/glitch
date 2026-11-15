@@ -33,3 +33,10 @@ refresh — each name's lookup path today.
 Needs: a name for the setting (copy), where the resolution runs (app or core; the core already resolves
 server hosts for xray's `preResolveIPv4`), what «once» means across reconnects and roaming, and the design
 of the setting and its sheet.
+
+## Evidence
+
+2026-11-16, the phone walk of core v0.2.19: on mihomo, a session with the server addressed by name
+resolves the name plain to `1.1.1.1:53` over Wi-Fi from the app's uid. This happens in a burst at connect
+and once a minute after that, and the log says `[DNS] resolve <server host> … from udp://1.1.1.1:53`. The
+direct resolver the user set is not used.

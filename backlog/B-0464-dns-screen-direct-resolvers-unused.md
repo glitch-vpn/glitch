@@ -4,7 +4,7 @@ Domain: vpn, app-ui, copy
 Kind: defect
 Weight: cosmetic
 Found: 2026-11-15, core v0.2.19 (B-0459's fix), `internal/xrayconfig/dns.go`
-Related: B-0310, B-0314, B-0330
+Related: B-0310, B-0314, B-0330, B-0465
 
 ## What happens
 

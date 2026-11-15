@@ -69,6 +69,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0465](backlog/B-0465-xray-direct-resolver-unused-asis.md) `vpn` On xray with fake-ip, a direct-tier name is not asked of the user's direct resolver
 - [B-0464](backlog/B-0464-dns-screen-direct-resolvers-unused.md) `vpn` `app-ui` `copy` The DNS screen does not say when xray leaves the direct resolvers unused
 - [B-0463](backlog/B-0463-inspector-shows-refused-direct-flows.md) `vpn` `app-ui` The Routing Inspector shows a direct app's flow the core refused
 - [B-0461](backlog/B-0461-engine-change-drops-auto-selection.md) `vpn` `app-ui` Changing the engine back to Auto connects to a single server, not Auto
