@@ -39,3 +39,5 @@ B-0099.
 - B-0162 Remnawave's subscription page knows Glitch
 
 From M2 (2026-11-15): the installer creates `%ProgramData%\GlitchVpnCore` elevated with a SYSTEM/Administrators-only descriptor (taking ownership of a pre-existing one), so a standard user cannot plant it before the service's first run; the plugin ref and the installer's service move together (the reviewed pipe change makes old and new DLL/service refuse each other); the uninstaller deletes `HKLM\SOFTWARE\glitch_vpn_core`.
+From M2 (2026-11-16): B-0197 (private), the work on the history, is done once v1.0.0 works end to end
+and before the repository is public.

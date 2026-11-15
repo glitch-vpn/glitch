@@ -56,3 +56,6 @@ server's upstream), which mihomo's 5 s dial cap turns into resets. It does not p
 shown at the packet level. What would settle it: the same config from a second awg client at a bad
 moment, or a capture on the server. Both need the person. Patching mihomo's cap is not recommended.
 Probe scripts and outputs: the session scratchpad's `B-0290-inv/`.
+
+Waiting on the person, 2026-11-16: close it as loss on that server's path, with mihomo's 5 s dial cap
+noted, or run the same config from a second awg client at a bad moment.

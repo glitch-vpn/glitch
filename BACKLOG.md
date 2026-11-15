@@ -6,20 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
-  - B-0065 private
-  - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
-  - B-0197 private
-  - B-0343 private
-  - B-0346 private
-  - B-0066 private
-  - B-0306 private
-  - B-0456 private
-  - B-0457 private
-  - B-0458 private
-  - B-0459 private
-  - B-0462 private
-
 ## Next
 
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
@@ -35,6 +21,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0037](backlog/B-0037-shortcut-with-a-home-path.md) `platform` `repo` A tracked Windows shortcut names a developer's home directory
   - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — waiting on the person's choice
   - [B-0039](backlog/B-0039-untracked-clutter.md) `repo` Untracked folders in the checkout that nothing ignores
+  - B-0197 private
   - [B-0160](backlog/B-0160-cut-v1-0-0.md) `release` Cut v1.0.0
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
@@ -58,6 +45,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0166](backlog/B-0166-install-update-remove-tray-autostart-windows.md) `platform` `release` Install, update, remove, tray and autostart on Windows
   - [B-0167](backlog/B-0167-every-locale-fits-phone-works-under.md) `copy` `app-ui` Every locale fits, and the phone works under a finger
   - [B-0168](backlog/B-0168-whole-v1-security-review-against-threat.md) `vpn` `data` A whole-v1 security review against the threat model
+  - B-0065 private
+  - B-0066 private
+  - B-0306 private
+  - B-0458 private
+  - B-0462 private
   - [B-0169](backlog/B-0169-app-holds-up-at-scale.md) `data` `app-ui` The app holds up at scale
   - [B-0170](backlog/B-0170-release-cut-fork-no-secrets.md) `release` A release cut on a fork with no secrets
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
@@ -69,6 +61,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected — waiting on the person: close as path loss, or a second awg client
 - [B-0465](backlog/B-0465-xray-direct-resolver-unused-asis.md) `vpn` On xray with fake-ip, a direct-tier name is not asked of the user's direct resolver
 - [B-0464](backlog/B-0464-dns-screen-direct-resolvers-unused.md) `vpn` `app-ui` `copy` The DNS screen does not say when xray leaves the direct resolvers unused
 - [B-0463](backlog/B-0463-inspector-shows-refused-direct-flows.md) `vpn` `app-ui` The Routing Inspector shows a direct app's flow the core refused
@@ -105,6 +98,12 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
+  - B-0343 private
+  - B-0346 private
+  - B-0456 private
+  - B-0457 private
+  - B-0459 private
 - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
 - [B-0455](backlog/B-0455-advanced-subscription-expiry-cut.md) `app-ui` The advanced subscription panel cuts a short expiry line
 - [B-0453](backlog/B-0453-simple-window-narrower.md) `app-ui` `design` The simple window could be narrower now that settings stand in one left column

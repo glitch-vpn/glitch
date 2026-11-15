@@ -34,3 +34,7 @@ Everything above.
 - B-0169 The app holds up at scale
 - B-0170 A release cut on a fork with no secrets
 - B-0188 The Windows kill switch is walked on a VM
+
+From M2 (2026-11-16): the Windows walks of B-0065, B-0066, B-0306, B-0458 and B-0462 (private cards)
+need an elevated session with a connected tunnel, and a service of the same release as the plugin the
+app pins.

@@ -110,3 +110,30 @@ Read against core `f72ffc6` and plugin `5db996b`. Lanes run in git worktrees of 
 ## Resumed, 2026-11-15
 
 The person: take M2, security first, agents on Fable. B-0065, B-0343 and B-0346 were fixed in the core (v0.2.6, v0.2.12) and walked on the phone; a regression walk on the current build (core v0.2.17, plugin v0.2.19) and an audit of both repositories for the same classes run now. B-0065's Windows walk needs a connected, elevated session (the person, with M12).
+
+## Done, 2026-11-16
+
+Core v0.2.18 and v0.2.19, plugin v0.2.20 and v0.2.21, app pins 29648054 and 4d865584. The security pass
+came first: a regression walk of the cards already fixed, an audit of the core and the plugin for the same
+classes, and fixes for what it found. Each fix was reviewed by a separate agent before its push, and the
+core's commit messages say what is true now. Names resolve through the tunnel on both engines and in
+both DNS modes. The Windows tunnel carries IPv6 and keeps private ranges inside. The Windows service
+admits only its user and owns its home. A desktop app sent direct keeps its address blocks on mihomo.
+The phone walks passed on both engines.
+
+Carried on: the Windows walks of B-0065, B-0066, B-0306, B-0458 and B-0462 need an elevated, connected
+session, so they go to M12 (B-0077). B-0197 is done on the history once v1.0.0 works, so it goes to M10
+(B-0076). B-0290 waits in Later on the person's decision. B-0274 closed as upstream's race. Filed along
+the way: B-0460, B-0461, B-0463, B-0464, B-0465.
+
+## Cost
+
+This window's last rounds, from the notifications:
+- domain-dev (Sonnet) on B-0462's findings: 130k tokens, 10 tool calls, 8 min.
+- The core reviewer (Opus), two rounds: 137k tokens, 53 calls, 12 min; then 207k tokens, 27 calls,
+  10 min. Blocking findings: 0 in the last round.
+- B-0290 investigation (Sonnet): 219k tokens, 139 calls, 97 min.
+- qa (Opus, medium), phone walk of v0.2.19: 202k tokens, 131 calls, 46 min.
+
+The earlier rounds of this pass, on Fable and then Opus, are not itemised here. They spent the Fable
+allowance twice, which is why the person moved the agents back to their own models.
