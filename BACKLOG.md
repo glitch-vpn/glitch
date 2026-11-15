@@ -7,10 +7,10 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0453](backlog/B-0453-simple-window-narrower.md) `app-ui` `design` The simple window could be narrower now that settings stand in one left column
-- [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
 
 ## Next
 
+- [B-0455](backlog/B-0455-advanced-subscription-expiry-cut.md) `app-ui` The advanced subscription panel cuts a short expiry line
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
   - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
@@ -98,6 +98,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
 - [B-0451](backlog/B-0451-segments-cut-beside-simple-drawer.md) `app-ui` A drawer narrows every simple-shell screen, not only the home
 - [B-0452](backlog/B-0452-chain-says-what-it-does.md) `copy` `app-ui` `design` A chain in a rule's outcome says what it does
 - [B-0454](backlog/B-0454-chain-cap-reason.md) `data` `app-ui` `copy` A chain left out by a cap is said to be unsupported by the engine

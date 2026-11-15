@@ -60,6 +60,8 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
 
 - `marionette` is found from PowerShell, not from Git Bash.
 - Set `[Console]::OutputEncoding=[Text.Encoding]::UTF8` before a listing or an argument with Cyrillic.
+- A `.ps1` script holding Cyrillic is saved as UTF-8 with a BOM: without it PowerShell 5.1 reads it in the
+  system code page and fails to parse it.
 - An empty quoted argument is dropped: clear a field with `--input=`.
 - PowerShell 5.1 strips the double quotes inside a native argument: a JSON sent with `--input` loses all
   of them unless each is escaped as `\"`.
