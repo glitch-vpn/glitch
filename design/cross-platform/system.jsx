@@ -1498,7 +1498,7 @@ function DrawerBody({ children }) {
 
 // UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. It fills the box it is placed in
 // (the window body right of the rail, its full height): the flat overlay scrim takes what
-// the 536 panel leaves — 308 in the 900 window (SIMPLE_SCRIM), the servers table's side in the 1180 one. The panel
+// the 536 panel leaves — 152 in the 744 window (SIMPLE_WINDOW), the servers table's side in the 1180 one. The panel
 // is 504 of body + 2 × 16 padding; its 1 px left border is an inset ring that takes no width: header 48 (← when `back`, the title in
 // up to two lines, ×, both ghost icon-btns), a body that fills the rest and scrolls, and an optional footer. It is the
 // desktop scope of the page's tokens; K30 constrains its width to the phone viewport.

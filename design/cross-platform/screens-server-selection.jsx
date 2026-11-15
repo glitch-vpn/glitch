@@ -28,10 +28,9 @@ const SEARCH_ALL = 'Search by name, protocol or country';
 const MASCOT_TOP = 82;
 const SELECT_BUTTON_WIDTH = 361;
 
-// drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body narrows to the 308 the scrim
-// leaves (SIMPLE_SCRIM: 900 − rail 56 − panel 536), as SimpleHome does, and drops the select button,
-// which that column cannot hold; the stack hangs from the top, so nothing above it moves. unread: the
-// header's bell carries its dot (K1, K30).
+// drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body keeps its width and slides left
+// by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
+// scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30).
 function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
   return (
     <div style={FILL}>
@@ -40,9 +39,9 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
         <Rail active="home" mode="simple" />
         <div
           style={{
-            marginLeft: drawer ? 0 : 8,
-            width: drawer ? SIMPLE_SCRIM : undefined,
-            flex: drawer ? 'none' : 1,
+            marginLeft: 8,
+            transform: drawer ? `translateX(-${SIMPLE_SLIDE}px)` : undefined,
+            flex: 1,
             minWidth: 0,
             boxSizing: 'border-box',
             padding: `${MASCOT_TOP}px var(--spacing-md) 0`,
@@ -54,7 +53,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
         >
           <ConnectBtn state={state} />
           <ConnectionStatus state={state} location={SELECTION[state].title} />
-          {!drawer && <SelectServerBtn variant="desktop" {...SELECTION[state]} style={{ width: SELECT_BUTTON_WIDTH }} />}
+          <SelectServerBtn variant="desktop" {...SELECTION[state]} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>

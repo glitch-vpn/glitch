@@ -39,12 +39,12 @@ def status_bar():
 BODY_LEFT = RAIL + 8  # the body stands 8 off the rail
 
 
-def home_simple(narrow):
-    """narrow: under the drawer the body takes the scrim's width."""
-    width = 900 - RAIL - DRAWER if narrow else 900 - BODY_LEFT
-    return (f'<div style="position:absolute;left:{BODY_LEFT}px;top:0;bottom:0;width:{width}px;display:flex;flex-direction:column;align-items:center;padding-top:80px;gap:24px;">'
+def home_simple(slid):
+    """slid: under the drawer the body keeps its width and slides left, its content centred in the scrim's strip."""
+    shift = f'transform:translateX(-{SIMPLE_SLIDE:g}px);' if slid else ''
+    return (f'<div style="position:absolute;left:{BODY_LEFT}px;top:0;bottom:0;width:{SIMPLE_WINDOW - BODY_LEFT}px;{shift}display:flex;flex-direction:column;align-items:center;padding-top:80px;gap:24px;">'
             f'<div style="width:180px;height:180px;border-radius:999px;background:var(--accent-bg-blue);box-shadow:0 0 0 1px var(--border);"></div>'
-            f'{bar("120px", 10)}{bar("200px", 12)}{bar("152px", 8)}</div>')
+            f'{bar("120px", 10)}{bar(f"{SELECT_BUTTON}px", 12)}{bar("152px", 8)}</div>')
 
 
 # A value that reads keeps the neutral strong-muted ring. The add stepper's field reserves no message line, and this one has no message.
@@ -117,10 +117,10 @@ def dialog_layer(dialog):
 
 
 def simple_window(drawer=True, dialog=None, subscription=False):
-    body = rail() + home_simple(narrow=drawer)
+    body = rail() + home_simple(slid=drawer)
     if drawer:
         body += drawer_box(drawer_panel('Add configuration', add_config_body(subscription=subscription)))
-    html = window(900, win_header(blocked=bool(dialog)), body, status_bar())
+    html = window(SIMPLE_WINDOW, win_header(blocked=bool(dialog)), body, status_bar())
     if dialog:
         html = html[:-len('</div>')] + dialog_layer(dialog) + '</div>'
     return html

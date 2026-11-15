@@ -638,8 +638,13 @@ const FILL = { position: 'relative', width: '100%', height: '100%', display: 'fl
 // the window's bottom edge. The drawer's own scrim covers the body left of the panel.
 const DRAWER_BOX = { position: 'absolute', left: 'var(--rail)', top: 0, right: 0, bottom: 0, display: 'flex' };
 
-// The scrim the drawer leaves in the simple window: 900 − rail 56 − panel 536.
-const SIMPLE_SCRIM = 308;
+// The simple window is 744 wide: settings' 640 column whole between the rail's 56 and 24 either side.
+const SIMPLE_WINDOW = 744;
+// The drawer leaves the simple window a 152 scrim (744 − rail 56 − panel 536), and the home body is not
+// narrowed to it: it keeps its width and slides left, by what centres its content (the select button's
+// 361, the widest) in that strip — half the panel — as far as the body's 16 padding lets the content go.
+// What does not fit lies under the panel.
+const SIMPLE_SLIDE = Math.min(536 / 2, (SIMPLE_WINDOW - 56 - 361) / 2 - 16);
 
 // A desktop dialog covers the window under the top bar, which stays outside its scrim.
 const DESKTOP_DIALOG_BOX = { position: 'absolute', left: 0, right: 0, top: 'var(--win-header)', bottom: 0, display: 'flex' };
@@ -671,10 +676,9 @@ function ScrolledToEnd({ short = 0, children }) {
 
 // No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and
 // centres the mascot and the empty state in it.
-// drawer: the F12 drawer at DRAWER_BOX. With it the body narrows to the 308 the scrim leaves and
-// hides the empty-state button, so the home stays whole in the visible part (70:15501 narrows it
-// too, to 348, which the flat scrim would show clipped). dialog: an F13 dialog over everything
-// under the top bar.
+// drawer: the F12 drawer at DRAWER_BOX. With it the body keeps its width and slides left by
+// SIMPLE_SLIDE, the empty state whole, its button too; what the strip does not hold lies under the
+// panel. dialog: an F13 dialog over everything under the top bar.
 function SimpleHome({ drawer, dialog }) {
   return (
     <div style={FILL}>
@@ -683,9 +687,9 @@ function SimpleHome({ drawer, dialog }) {
         <Rail active="home" mode="simple" />
         <div
           style={{
-            marginLeft: drawer ? 0 : 8,
-            width: drawer ? SIMPLE_SCRIM : undefined,
-            flex: drawer ? 'none' : 1,
+            marginLeft: 8,
+            transform: drawer ? `translateX(-${SIMPLE_SLIDE}px)` : undefined,
+            flex: 1,
             minWidth: 0,
             padding: '0 var(--spacing-md)',
             display: 'flex',
@@ -696,7 +700,7 @@ function SimpleHome({ drawer, dialog }) {
           }}
         >
           <ConnectBtn dimmed />
-          <EmptyState layout="desktop" actions={!drawer} />
+          <EmptyState layout="desktop" />
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
       </div>
@@ -765,17 +769,17 @@ function Stage({ width, height, padding = 0, platform, children, style }) {
 
 XP.specs.K1 = () => (
   <Spec>
-    <Specimen caption="win-header · simple — окно 900, 40">
-      <Stage width={900}><WinHeader /></Stage>
+    <Specimen caption="win-header · simple — окно 744, 40">
+      <Stage width={SIMPLE_WINDOW}><WinHeader /></Stage>
     </Specimen>
     <Specimen caption="win-header · advanced — окно 1180, та же шапка">
       <Stage width={1180}><WinHeader /></Stage>
     </Specimen>
     <Specimen caption="win-header · blocked — под открытым диалогом F13">
-      <Stage width={900}><WinHeader blocked /></Stage>
+      <Stage width={SIMPLE_WINDOW}><WinHeader blocked /></Stage>
     </Specimen>
     <Specimen caption="win-header · непрочитанное объявление — точка на колокольчике (K30)">
-      <Stage width={900}><WinHeader unread /></Stage>
+      <Stage width={SIMPLE_WINDOW}><WinHeader unread /></Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="top-bar-with-platform-header · mobile — 390 × 100">
@@ -820,7 +824,7 @@ XP.specs.K1 = () => (
           t: 'Режим и Logo Text',
           items: [
             'Переключателя режима в шапке нет: он живёт в Настройках — строка Mode, «Standard» и «Advanced» (K14).',
-            'Режим выбирает пользователь, а не ширина окна: simple — окно 900 × 730, advanced — 1180 × 730.',
+            'Режим выбирает пользователь, а не ширина окна: simple — окно 744 × 730, advanced — 1180 × 730.',
             'Логотип — glitch-art с пресетом logo (logo_static.svg, цвет fg), тот же, что на Extension New: высота 16.4 — по надписи GLITCH в Figma, бокс 40. По умолчанию на паузе; анимацию включает переключатель «Glitch: пауза / live».',
           ],
         },
@@ -923,7 +927,7 @@ XP.specs.K3 = () => (
           items: [
             'Над текстом — connect-btn F4 (UI-kit) в disconnected с прозрачностью 0.6: подключаться не к чему.',
             'Кнопка как в UI-kit, без переопределений заливки. В старых макетах Figma экраны заливали её surface2; канон — значение системы.',
-            'Пока на simple открыт дровер, тело сужается до 308 — ровно до видимой части под скримом, с полями 16, так что пояснение переносится в колонке 276, — и кнопка скрыта, но её место остаётся: маскот не сдвигается по вертикали.',
+            'Пока на simple открыт дровер, тело не сужается: оно сдвигается влево вместе с ним на SIMPLE_SLIDE — столько, чтобы содержимое встало по центру видимой части под скримом, но не ближе 16 к краю тела. Что не уместилось, лежит под панелью; ничто в теле не перекладывается.',
           ],
         },
       ]}
@@ -934,10 +938,10 @@ XP.specs.K3 = () => (
 XP.specs.K4 = () => (
   <Spec>
     <Specimen caption="desktop-collapsed — во всю ширину окна">
-      <Stage width={900}><StatusBar variant="desktop-collapsed" /></Stage>
+      <Stage width={SIMPLE_WINDOW}><StatusBar variant="desktop-collapsed" /></Stage>
     </Specimen>
     <Specimen caption="desktop-opened — status-details/desktop всплывает над баром">
-      <Stage width={900} style={{ paddingTop: 128 }}><StatusBar variant="desktop-opened" /></Stage>
+      <Stage width={SIMPLE_WINDOW} style={{ paddingTop: 128 }}><StatusBar variant="desktop-opened" /></Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
@@ -1077,7 +1081,8 @@ Object.assign(window, {
   ScrolledToEnd,
   SERVERS_TABLE,
   TABLE_RULE,
-  SIMPLE_SCRIM,
+  SIMPLE_WINDOW,
+  SIMPLE_SLIDE,
   SimpleHome,
   AdvancedHome,
   MobileHome,

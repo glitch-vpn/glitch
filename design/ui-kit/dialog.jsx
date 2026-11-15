@@ -205,7 +205,7 @@ UIKIT.cards.F13 = () => (
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>мобильное 390×844</span>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>358 = 390 − 2 × 16</span>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>экрана</span>
-            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>десктоп 900 / 1180</span>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>десктоп 744 / 1180</span>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>400</span>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>области под top-bar</span>
           </div>
@@ -215,11 +215,11 @@ UIKIT.cards.F13 = () => (
     <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
       <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Десктоп · Cross-platform AS7, окно simple 900 × 730, масштаб 0.5</span>
-          <div style={{ position: 'relative', width: 720, height: 416, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', flexShrink: '0' }}>
-            <div style={{ position: 'absolute', left: 24, top: 24, width: 450, height: 365 }}>
-              <div style={{ width: 900, height: 730, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
-                <div style={{ position: 'relative', width: 900, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
+          <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Десктоп · Cross-platform AS7, окно simple 744 × 730, масштаб 0.5</span>
+          <div style={{ position: 'relative', width: 642, height: 416, borderRadius: 8, background: 'var(--bg)', overflow: 'hidden', flexShrink: '0' }}>
+            <div style={{ position: 'absolute', left: 24, top: 24, width: 372, height: 365 }}>
+              <div style={{ width: 744, height: 730, transform: 'scale(0.5)', transformOrigin: '0 0' }}>
+                <div style={{ position: 'relative', width: 744, height: 730, borderRadius: 16, overflow: 'hidden', background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column' }}>
                   <div style={{ height: 40, flexShrink: '0', background: 'var(--surface)', boxShadow: 'inset 0 -1px 0 0 var(--border)', display: 'flex', alignItems: 'center', gap: 48 }}>
                     <div style={{ flex: '1', minWidth: 0, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <div style={{ width: 72, height: 12, borderRadius: 999, background: 'var(--strong-muted)', flexShrink: '0' }} />
@@ -253,10 +253,10 @@ UIKIT.cards.F13 = () => (
                         <glitch-icon name="settings" size="24" style={{ color: 'var(--fg)' }} />
                       </div>
                     </div>
-                    <div style={{ position: 'absolute', left: 64, top: 0, bottom: 0, width: 308, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 80, gap: 24 }}>
+                    <div style={{ position: 'absolute', left: 64, top: 0, bottom: 0, width: 680, transform: 'translateX(-147.5px)', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 80, gap: 24 }}>
                       <div style={{ width: 180, height: 180, borderRadius: 999, background: 'var(--accent-bg-blue)', boxShadow: '0 0 0 1px var(--border)' }} />
                       <div style={{ width: 120, height: 10, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
-                      <div style={{ width: 200, height: 12, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
+                      <div style={{ width: 361, height: 12, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                       <div style={{ width: 152, height: 8, borderRadius: 999, background: 'var(--surface3)', flexShrink: '0' }} />
                     </div>
                     <div style={{ position: 'absolute', left: 56, top: 0, right: 0, bottom: 0, display: 'flex' }}>
@@ -344,28 +344,28 @@ UIKIT.cards.F13 = () => (
               </div>
             </div>
             <svg width="100%" height="100%" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
-              <line x1="380" y1="34" x2="498" y2="36" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-              <circle cx="380" cy="34" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-              <line x1="440" y1="120" x2="498" y2="112" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-              <circle cx="440" cy="120" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-              <line x1="349" y1="214" x2="498" y2="176" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
-              <circle cx="349" cy="214" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
-              <line x1="48" y1="300" x2="498" y2="260" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+              <line x1="340" y1="34" x2="420" y2="36" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+              <circle cx="340" cy="34" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+              <line x1="370" y1="120" x2="420" y2="112" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+              <circle cx="370" cy="120" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+              <line x1="310" y1="214" x2="420" y2="176" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
+              <circle cx="310" cy="214" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
+              <line x1="48" y1="300" x2="420" y2="260" style={{ stroke: 'var(--muted-fg)', strokeWidth: '1' }} />
               <circle cx="48" cy="300" r="2.5" style={{ fill: 'var(--muted-fg)' }} />
             </svg>
-            <div style={{ position: 'absolute', left: 506, top: 28, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ position: 'absolute', left: 428, top: 28, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>top-bar вне скрима</span>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>add и уведомления заблокированы — 0.4 · кнопки окна живые</span>
             </div>
-            <div style={{ position: 'absolute', left: 506, top: 104, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ position: 'absolute', left: 428, top: 104, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>drawer под скримом</span>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>F12 после полезной работы · остаётся открытым</span>
             </div>
-            <div style={{ position: 'absolute', left: 506, top: 168, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ position: 'absolute', left: 428, top: 168, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>dialog 400</span>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>по центру области под top-bar · при любой ширине окна</span>
             </div>
-            <div style={{ position: 'absolute', left: 506, top: 252, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ position: 'absolute', left: 428, top: 252, width: 200, display: 'flex', flexDirection: 'column', gap: 4 }}>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--fg)' }}>скрим</span>
               <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>overlay, плоский · rail, тело, status bar и drawer — под ним</span>
             </div>

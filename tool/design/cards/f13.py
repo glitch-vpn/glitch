@@ -47,16 +47,16 @@ def anatomy():
 
 def desktop():
     dialog = dialog_card(*EXIT, width='400px', button_height=DESK_CONTROL)
-    window = scaled(simple_window(dialog=dialog, subscription=True), 900, 730, 0.5, 24, 24)
+    window = scaled(simple_window(dialog=dialog, subscription=True), SIMPLE_WINDOW, 730, 0.5, 24, 24)
     marks = callouts([
-        (380, 34, 36, 'top-bar вне скрима', 'add и уведомления заблокированы — 0.4 · кнопки окна живые'),
-        (440, 120, 104, 'drawer под скримом', 'F12 после полезной работы · остаётся открытым'),
-        (349, 214, 176, 'dialog 400', 'по центру области под top-bar · при любой ширине окна'),
+        (340, 34, 36, 'top-bar вне скрима', 'add и уведомления заблокированы — 0.4 · кнопки окна живые'),
+        (370, 120, 104, 'drawer под скримом', 'F12 после полезной работы · остаётся открытым'),
+        (310, 214, 176, 'dialog 400', 'по центру области под top-bar · при любой ширине окна'),
         (48, 300, 260, 'скрим', 'overlay, плоский · rail, тело, status bar и drawer — под ним'),
-    ], 506, 200, 416)
-    stage = (f'<div style="position:relative;width:720px;height:416px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
+    ], 428, 200, 416)
+    stage = (f'<div style="position:relative;width:642px;height:416px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{window}{marks}</div>')
-    return section('Десктоп · Cross-platform AS7, окно simple 900 × 730, масштаб 0.5', stage)
+    return section('Десктоп · Cross-platform AS7, окно simple 744 × 730, масштаб 0.5', stage)
 
 
 def exit_specimen():
@@ -105,7 +105,7 @@ def constraints():
     platforms = ptable(['где', 'ширина', 'по центру'], [
         ['попап 360×600', '328 = 360 − 2 × 16', 'попапа'],
         ['мобильное 390×844', '358 = 390 − 2 × 16', 'экрана'],
-        ['десктоп 900 / 1180', '400', 'области под top-bar'],
+        ['десктоп 744 / 1180', '400', 'области под top-bar'],
     ], '152px minmax(0,1fr) 136px')
     return (f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;">'
             f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')

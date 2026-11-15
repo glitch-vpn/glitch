@@ -37,11 +37,11 @@ and run `apply.py`, never the card's file.
 
 ## Cards
 
-- **K1** `design/cross-platform/kit-shell.jsx:766` — Окно и шапка — win-header simple / advanced / под диалогом, шапка мобильного
-- **K2** `design/cross-platform/kit-shell.jsx:832` — Rail — 56 в advanced и simple, quick-theme-toggler
-- **K3** `design/cross-platform/kit-shell.jsx:888` — Пустое состояние — No servers
-- **K4** `design/cross-platform/kit-shell.jsx:934` — bottom-status-bar — статус подписки и футер advanced
-- **K5** `design/cross-platform/kit-shell.jsx:1000` — Advanced — шапка таблицы серверов и детали подключения
+- **K1** `design/cross-platform/kit-shell.jsx:770` — Окно и шапка — win-header simple / advanced / под диалогом, шапка мобильного
+- **K2** `design/cross-platform/kit-shell.jsx:836` — Rail — 56 в advanced и simple, quick-theme-toggler
+- **K3** `design/cross-platform/kit-shell.jsx:892` — Пустое состояние — No servers
+- **K4** `design/cross-platform/kit-shell.jsx:938` — bottom-status-bar — статус подписки и футер advanced
+- **K5** `design/cross-platform/kit-shell.jsx:1004` — Advanced — шапка таблицы серверов и детали подключения
 - **K6** `design/cross-platform/kit-controls.jsx:320` — Supported formats — список форматов
 - **K7** `design/cross-platform/kit-controls.jsx:386` — add-config-stepper — 7 шагов добавления
 - **K8** `design/cross-platform/kit-servers.jsx:756` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера
@@ -71,7 +71,7 @@ and run `apply.py`, never the card's file.
 
 ## Frames
 
-- **AS0** `design/cross-platform/kit-shell.jsx:1047` — A Добавление конфига · Desktop · simple · Нет серверов
+- **AS0** `design/cross-platform/kit-shell.jsx:1051` — A Добавление конфига · Desktop · simple · Нет серверов
 - **AS1** `design/cross-platform/screens-add-config.jsx:45` — A Добавление конфига · Desktop · simple · Шаг 1 · пустое поле
 - **AS2** `design/cross-platform/screens-add-config.jsx:46` — A Добавление конфига · Desktop · simple · Шаг 2.1 · вставлен конфиг
 - **AS3** `design/cross-platform/screens-add-config.jsx:47` — A Добавление конфига · Desktop · simple · Шаг 2.2 · вставлена подписка
@@ -81,14 +81,14 @@ and run `apply.py`, never the card's file.
 - **AS16** `design/cross-platform/screens-add-config.jsx:53` — A Добавление конфига · Desktop · simple · Шаг 3.1 → закрыть · диалог
 - **AS6** `design/cross-platform/screens-add-config.jsx:50` — A Добавление конфига · Desktop · simple · Шаг 4 · подписка добавлена
 - **AS7** `design/cross-platform/screens-add-config.jsx:51` — A Добавление конфига · Desktop · simple · Шаг 2.2 → закрыть · диалог
-- **AP0** `design/cross-platform/kit-shell.jsx:1048` — A Добавление конфига · Desktop · advanced · Нет серверов
+- **AP0** `design/cross-platform/kit-shell.jsx:1052` — A Добавление конфига · Desktop · advanced · Нет серверов
 - **AP1** `design/cross-platform/screens-add-config.jsx:55` — A Добавление конфига · Desktop · advanced · Шаг 1 · пустое поле
 - **AP2** `design/cross-platform/screens-add-config.jsx:56` — A Добавление конфига · Desktop · advanced · Шаг 2.1 · вставлен конфиг
 - **AP3** `design/cross-platform/screens-add-config.jsx:57` — A Добавление конфига · Desktop · advanced · Шаг 2.2 · вставлена подписка
 - **AP5** `design/cross-platform/screens-add-config.jsx:58` — A Добавление конфига · Desktop · advanced · Шаг 3 · загрузка
 - **AP11** `design/cross-platform/screens-add-config.jsx:60` — A Добавление конфига · Desktop · advanced · Шаг 3.1 · загрузка не удалась
 - **AP6** `design/cross-platform/screens-add-config.jsx:59` — A Добавление конфига · Desktop · advanced · Шаг 4 · подписка добавлена
-- **AM0** `design/cross-platform/kit-shell.jsx:1049` — A Добавление конфига · Mobile · Нет серверов
+- **AM0** `design/cross-platform/kit-shell.jsx:1053` — A Добавление конфига · Mobile · Нет серверов
 - **AM1** `design/cross-platform/screens-add-config.jsx:62` — A Добавление конфига · Mobile · Шаг 1 · пустое поле
 - **AM2** `design/cross-platform/screens-add-config.jsx:63` — A Добавление конфига · Mobile · Шаг 2.1 · вставлен конфиг
 - **AM3** `design/cross-platform/screens-add-config.jsx:64` — A Добавление конфига · Mobile · Шаг 2.2 · вставлена подписка
@@ -131,27 +131,27 @@ and run `apply.py`, never the card's file.
 - **AM21** `design/cross-platform/screens-add-config-more.jsx:533` — A Добавление конфига · Mobile — QR, ссылки и детали · Перенос подписки · подтверждение
 - **AM22** `design/cross-platform/screens-add-config-more.jsx:534` — A Добавление конфига · Mobile — QR, ссылки и детали · Перенос подписки · локальный адрес, отказ
 - **AM23** `design/cross-platform/screens-add-config-more.jsx:535` — A Добавление конфига · Mobile — QR, ссылки и детали · Перенос подписки · пришёл по http
-- **SS1** `design/cross-platform/screens-server-selection.jsx:209` — S Выбор сервера · Desktop · simple · Главная, не подключено
-- **SS2** `design/cross-platform/screens-server-selection.jsx:210` — S Выбор сервера · Desktop · simple · Главная, подключено
-- **SS3** `design/cross-platform/screens-server-selection.jsx:211` — S Выбор сервера · Desktop · simple · Выбор провайдера
-- **SS4** `design/cross-platform/screens-server-selection.jsx:212` — S Выбор сервера · Desktop · simple · Выбор сервера
-- **SS5** `design/cross-platform/screens-server-selection.jsx:213` — S Выбор сервера · Desktop · simple · Share своего сервера
-- **SS6** `design/cross-platform/screens-server-selection.jsx:215` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
-- **SP1** `design/cross-platform/screens-server-selection.jsx:217` — S Выбор сервера · Desktop · advanced · Главная, не подключено
-- **SP2** `design/cross-platform/screens-server-selection.jsx:218` — S Выбор сервера · Desktop · advanced · Главная, подключено
-- **SP3** `design/cross-platform/screens-server-selection.jsx:219` — S Выбор сервера · Desktop · advanced · Share своего сервера
-- **SP4** `design/cross-platform/screens-server-selection.jsx:221` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
-- **SM9** `design/cross-platform/screens-server-selection.jsx:231` — S Выбор сервера · Mobile · Главная, запуск
-- **SM1** `design/cross-platform/screens-server-selection.jsx:223` — S Выбор сервера · Mobile · Главная, не подключено
-- **SM2** `design/cross-platform/screens-server-selection.jsx:224` — S Выбор сервера · Mobile · Главная, подключено
-- **SM6** `design/cross-platform/screens-server-selection.jsx:228` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
-- **SM7** `design/cross-platform/screens-server-selection.jsx:229` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
-- **SM3** `design/cross-platform/screens-server-selection.jsx:225` — S Выбор сервера · Mobile · Выбор провайдера
-- **SM4** `design/cross-platform/screens-server-selection.jsx:226` — S Выбор сервера · Mobile · Выбор сервера
-- **SM10** `design/cross-platform/screens-server-selection.jsx:232` — S Выбор сервера · Mobile · Свои серверы, замер пинга
-- **SM11** `design/cross-platform/screens-server-selection.jsx:233` — S Выбор сервера · Mobile · Свой сервер, переименование
-- **SM5** `design/cross-platform/screens-server-selection.jsx:227` — S Выбор сервера · Mobile · Share своего сервера
-- **SM8** `design/cross-platform/screens-server-selection.jsx:230` — S Выбор сервера · Mobile · Auto, исключённые серверы
+- **SS1** `design/cross-platform/screens-server-selection.jsx:208` — S Выбор сервера · Desktop · simple · Главная, не подключено
+- **SS2** `design/cross-platform/screens-server-selection.jsx:209` — S Выбор сервера · Desktop · simple · Главная, подключено
+- **SS3** `design/cross-platform/screens-server-selection.jsx:210` — S Выбор сервера · Desktop · simple · Выбор провайдера
+- **SS4** `design/cross-platform/screens-server-selection.jsx:211` — S Выбор сервера · Desktop · simple · Выбор сервера
+- **SS5** `design/cross-platform/screens-server-selection.jsx:212` — S Выбор сервера · Desktop · simple · Share своего сервера
+- **SS6** `design/cross-platform/screens-server-selection.jsx:214` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
+- **SP1** `design/cross-platform/screens-server-selection.jsx:216` — S Выбор сервера · Desktop · advanced · Главная, не подключено
+- **SP2** `design/cross-platform/screens-server-selection.jsx:217` — S Выбор сервера · Desktop · advanced · Главная, подключено
+- **SP3** `design/cross-platform/screens-server-selection.jsx:218` — S Выбор сервера · Desktop · advanced · Share своего сервера
+- **SP4** `design/cross-platform/screens-server-selection.jsx:220` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
+- **SM9** `design/cross-platform/screens-server-selection.jsx:230` — S Выбор сервера · Mobile · Главная, запуск
+- **SM1** `design/cross-platform/screens-server-selection.jsx:222` — S Выбор сервера · Mobile · Главная, не подключено
+- **SM2** `design/cross-platform/screens-server-selection.jsx:223` — S Выбор сервера · Mobile · Главная, подключено
+- **SM6** `design/cross-platform/screens-server-selection.jsx:227` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
+- **SM7** `design/cross-platform/screens-server-selection.jsx:228` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
+- **SM3** `design/cross-platform/screens-server-selection.jsx:224` — S Выбор сервера · Mobile · Выбор провайдера
+- **SM4** `design/cross-platform/screens-server-selection.jsx:225` — S Выбор сервера · Mobile · Выбор сервера
+- **SM10** `design/cross-platform/screens-server-selection.jsx:231` — S Выбор сервера · Mobile · Свои серверы, замер пинга
+- **SM11** `design/cross-platform/screens-server-selection.jsx:232` — S Выбор сервера · Mobile · Свой сервер, переименование
+- **SM5** `design/cross-platform/screens-server-selection.jsx:226` — S Выбор сервера · Mobile · Share своего сервера
+- **SM8** `design/cross-platform/screens-server-selection.jsx:229` — S Выбор сервера · Mobile · Auto, исключённые серверы
 - **NS1** `design/cross-platform/screens-settings.jsx:277` — N Настройки · Desktop · simple · General
 - **NS8** `design/cross-platform/screens-settings.jsx:249` — N Настройки · Desktop · simple · Language
 - **NS9** `design/cross-platform/screens-settings.jsx:260` — N Настройки · Desktop · simple · Mode
@@ -673,11 +673,11 @@ and run `apply.py`, never the card's file.
 - `ColumnHandle` :537 — used by K5, K12, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8 and 10 more (2 cards, 20 frames)
 - `ServersTableHead` :558 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8 and 10 more (2 cards, 20 frames)
 - `AdvancedDetails` :603 — connected (29:10305): a green dot and the server's place, values in fg and the protocol in its K8 colour. — used by K5, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 9 more (1 cards, 20 frames)
-- `ScrolledToEnd` :657 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (0 cards, 14 frames)
-- `SimpleHome` :678 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
-- `AdvancedHome` :710 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
-- `MobileHome` :739 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 7 more (0 cards, 19 frames)
-- `Stage` :758 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 17 more (29 cards, 0 frames)
+- `ScrolledToEnd` :662 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (0 cards, 14 frames)
+- `SimpleHome` :682 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
+- `AdvancedHome` :714 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
+- `MobileHome` :743 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 7 more (0 cards, 19 frames)
+- `Stage` :762 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 17 more (29 cards, 0 frames)
 
 ### `design/cross-platform/kit-support.jsx`
 
@@ -753,19 +753,19 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/screens-server-selection.jsx`
 
-- `SimpleServerHome` :35 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, SS1, SS2, SS3, SS4, SS5, SS6, US1 and 1 more (0 cards, 13 frames)
-- `ProviderDrawer` :66 — used by SS3
-- `LeftOutDrawer` :74 — SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry; the Auto row's line under it lists them (opened here). — used by SS6
-- `ServerDrawer` :80 — used by SS4
-- `AdvancedServerHome` :94 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, UP1
-- `MobileServerHome` :138 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM13, AM14, AM21, AM22, AM23, SM9, SM1, SM2, SM6, SM7, SM3, SM4 and 7 more (0 cards, 19 frames)
-- `ProviderSheet` :162 — used by SM3
-- `LeftOutSheet` :168 — used by SM8
-- `ServerSheet` :174 — used by SM4
-- `OwnServersSheet` :181 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10
-- `RenameSheet` :188 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
-- `ShareDrawer` :196 — used by SS5, SP3
-- `ShareSheet` :202 — used by SM5
+- `SimpleServerHome` :34 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, SS1, SS2, SS3, SS4, SS5, SS6, US1 and 1 more (0 cards, 13 frames)
+- `ProviderDrawer` :65 — used by SS3
+- `LeftOutDrawer` :73 — SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry; the Auto row's line under it lists them (opened here). — used by SS6
+- `ServerDrawer` :79 — used by SS4
+- `AdvancedServerHome` :93 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, UP1
+- `MobileServerHome` :137 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM13, AM14, AM21, AM22, AM23, SM9, SM1, SM2, SM6, SM7, SM3, SM4 and 7 more (0 cards, 19 frames)
+- `ProviderSheet` :161 — used by SM3
+- `LeftOutSheet` :167 — used by SM8
+- `ServerSheet` :173 — used by SM4
+- `OwnServersSheet` :180 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10
+- `RenameSheet` :187 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
+- `ShareDrawer` :195 — used by SS5, SP3
+- `ShareSheet` :201 — used by SM5
 
 ### `design/cross-platform/screens-settings.jsx`
 

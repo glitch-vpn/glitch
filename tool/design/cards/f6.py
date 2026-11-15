@@ -96,7 +96,7 @@ def constraints():
     platforms = ptable(['где', 'ширина', 'максимум', '×'], [
         ['попап 360×600', '360', '480 (80%)', 'есть'],
         ['мобильное 390×844', '390', '675 (80%)', 'нет'],
-        ['десктоп 900 / 1180', 'шторки нет → drawer (F12)', '—', '—'],
+        ['десктоп 744 / 1180', 'шторки нет → drawer (F12)', '—', '—'],
     ], '152px minmax(0,1fr) 96px 56px')
     return (f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;">'
             f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')

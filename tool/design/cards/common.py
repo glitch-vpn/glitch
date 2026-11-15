@@ -19,6 +19,11 @@ DESK_SEGMENT = 28
 DESK_ROUND_CARD = 8
 WIN_HEADER = 40
 RAIL = 56
+# The simple window, and what its home slides by under the F12 drawer: the select button's 361 centres in the
+# strip the drawer leaves, as far as the body's 16 padding allows (SIMPLE_SLIDE in kit-shell.jsx).
+SIMPLE_WINDOW = 744
+SELECT_BUTTON = 361
+SIMPLE_SLIDE = min(DRAWER / 2, (SIMPLE_WINDOW - RAIL - SELECT_BUTTON) / 2 - 16)
 RAIL_ITEM = 40
 # A specimen's stage: the app's bg, where a surface fill with no ring shows.
 STAGE = 'padding:16px;border-radius:8px;background:var(--bg);'

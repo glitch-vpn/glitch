@@ -285,7 +285,7 @@ mark, 16 × 12 in rows. A server without a country holds the slot with the neutr
 
 - Fixed widths are multiples of 4: popup 360, phone 390 (device), sheet panel at most 500, desktop
   dialog 400, drawer 536.
-- Frames: desktop simple 900×730, desktop advanced 1180×730 (mode chosen in Settings, «Standard /
+- Frames: desktop simple 744×730, desktop advanced 1180×730 (mode chosen in Settings, «Standard /
   Advanced»), mobile 390×844, extension popup 360×600. Desktop window header 40, rail 56.
 - Stroke: 1px for every ring, frame and divider. Focus: 2px `accent-blue` ring, offset 2. Type sizes
   are not set from these scales — they are in Typography.
@@ -919,7 +919,7 @@ in every theme. Motion in F14.
 
 **Which container**
 
-| content | popup 360×600 | mobile 390×844 | desktop simple 900×730 | desktop advanced 1180×730 |
+| content | popup 360×600 | mobile 390×844 | desktop simple 744×730 | desktop advanced 1180×730 |
 |---|---|---|---|---|
 | reading, form, steps | sheet | sheet | drawer | drawer |
 | choice and menu | sheet | sheet | by content: dropdown or drawer | by content: dropdown or drawer |
@@ -992,8 +992,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **body** fills the rest and scrolls inside; header and footer stay; thin scrollbar, visible on hover
   and while scrolling. **footer** only for actions other than closing; in a stepper — a full-width
   secondary at the body's bottom.
-- **scrim** `overlay`, flat: 308 = 900 − 56 − 536 in the simple window (`SIMPLE_SCRIM`), the home
-  visible under it. It covers the whole body right of the rail, the drawer's own scrim taking the side;
+- **scrim** `overlay`, flat: 152 = 744 − 56 − 536 in the simple window (`SIMPLE_WINDOW`); the home body
+  keeps its width and slides left under it by `SIMPLE_SLIDE`, content centred in that strip, the rest under the panel. It covers the whole body right of the rail, the drawer's own scrim taking the side;
   the box has no overlay borders (`DRAWER_BOX`: left `--rail`, top 0, right 0, bottom 0).
 - **advanced:** the same drawer, no separate kind: it slides over the body right of the rail; box
   `DRAWER_BOX`, full height as above; the scrim lies over the servers table and a click on
@@ -1267,7 +1267,7 @@ UI-kit component goes into its card and its replica together.
 
 **Flows** (`XP.flows.<id>` in `design/cross-platform/flow-<id>.js`, read by the page's `renderVals()`):
 
-| prefix | flow | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
+| prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
 | A | Add Config («Добавление конфига») | AS0–AS20 | AP0–AP3, AP5–AP15 | AM0–AM23 |
 | S | Server selection («Выбор сервера») | SS1–SS6 | SP1–SP4 | SM1–SM11 |
@@ -2670,7 +2670,7 @@ drawer with × on every shell. A card is the F8 inbox card with the provider's a
 no messages of its own; an announcement gives no OS notification, toast or banner. The providers' switches
 are in Settings: on desktop the General tab (NS1, NP1), on the phone the settings home (UM3).
 
-| prefix | desktop simple 900×730 | desktop advanced 1180×730 | mobile 390×844 |
+| prefix | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|
 | U | US1 announcements (the home with a selected server SS1 under the «Notifications» drawer, 536, the scrim over the body, the header outside it, the bell with a dot), US2 the longest announcement | UP1 the same drawer over the servers table (SP1); the limit and the empty centre as in simple | UM1 announcements (the home SM1 under the «Notifications» right drawer with ×, 390×844, body 358 with side padding 16, scrolling as one body), UM2 the longest announcement, UM4 empty, UM3 the settings home started at the NOTIFICATIONS section |
 

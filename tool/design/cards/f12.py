@@ -11,21 +11,21 @@ TITLE_WIDTH_WITH_BACK = TITLE_WIDTH - (DESK_ICON_BTN + HEADER_GAP)
 
 
 def anatomy_simple():
-    window = scaled(simple_window(), 900, 730, 0.5, 24, 24)
-    zones = zone(214, 50, 252, 24) + zone(214, 74, 252, 289)
+    window = scaled(simple_window(), SIMPLE_WINDOW, 730, 0.5, 24, 24)
+    zones = zone(136, 50, 252, 24) + zone(136, 74, 252, 289)
     marks = callouts([
-        (440, 34, 28, 'хром окна', 'top-bar 40 и rail 56 — вне скрима · drawer во всю высоту: от top-bar до status bar'),
-        (472, 100, 80, 'panel', '536, фиксированная · surface · слева 1 border · без радиуса и тени · padding 12 16'),
-        (458, 62, 146, 'close', 'F1 ghost icon-btn 28 · close'),
-        (466, 74, 186, 'header', 'от 48 · title 16/24 слева, до 2 строк · ← arrow_back в заменённом контенте'),
-        (466, 220, 236, 'body', 'заполняет остаток, скролл внутри · скроллбар тонкий: на hover и при скролле'),
-        (134, 290, 284, 'scrim', 'overlay, плоский, без blur · 308 = 900 − 56 − 536 · главная под ним видна'),
-        (466, 349, 344, 'footer', 'только при действиях кроме закрытия; в степпере — secondary во всю ширину внизу тела'),
-        (469, 379, 410, 'status bar', 'bottom-status-bar — вне скрима'),
-    ], 506, 256, 552)
-    stage = (f'<div style="position:relative;width:776px;height:552px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
+        (362, 34, 28, 'хром окна', 'top-bar 40 и rail 56 — вне скрима · drawer во всю высоту: от top-bar до status bar'),
+        (390, 100, 80, 'panel', '536, фиксированная · surface · слева 1 border · без радиуса и тени · padding 12 16'),
+        (380, 62, 146, 'close', 'F1 ghost icon-btn 28 · close'),
+        (388, 74, 186, 'header', 'от 48 · title 16/24 слева, до 2 строк · ← arrow_back в заменённом контенте'),
+        (388, 220, 236, 'body', 'заполняет остаток, скролл внутри · скроллбар тонкий: на hover и при скролле'),
+        (90, 290, 284, 'scrim', 'overlay, плоский, без blur · 152 = 744 − 56 − 536 · главная под ним, сдвинута влево'),
+        (388, 349, 344, 'footer', 'только при действиях кроме закрытия; в степпере — secondary во всю ширину внизу тела'),
+        (391, 379, 410, 'status bar', 'bottom-status-bar — вне скрима'),
+    ], 428, 256, 552)
+    stage = (f'<div style="position:relative;width:698px;height:552px;border-radius:8px;background:var(--bg);overflow:hidden;flex-shrink:0;">'
              f'{window}{zones}{marks}</div>')
-    return section('Анатомия · Cross-platform AS2, окно simple 900 × 730, масштаб 0.5', stage)
+    return section('Анатомия · Cross-platform AS2, окно simple 744 × 730, масштаб 0.5', stage)
 
 
 def anatomy_advanced():
@@ -45,7 +45,7 @@ def anatomy_advanced():
 def constraints():
     return section('Ограничения', ctable([
         ('when', ['Всё, что на телефоне делает шторка (F6): чтение, форма, выбор, шаги. Деструктивное → диалог (F13).']),
-        ('width', ['536, максимум по ширине доступной области — с окном не растёт. В окне simple 900 скриму остаётся 308. Центр уведомлений K30 использует этот дровер и на телефоне: ширина min(536, ширина области), в кадре 390 — во всю ширину.']),
+        ('width', ['536, максимум по ширине доступной области — с окном не растёт. В окне simple 744 скриму остаётся 152; главная не сужается — сдвигается влево вместе с дровером, что не уместилось, лежит под панелью. Центр уведомлений K30 использует этот дровер и на телефоне: ширина min(536, ширина области), в кадре 390 — во всю ширину.']),
         ('title', ['Переносится, до 2 строк, никогда не обрезается; шапка от 48 — две строки по 24.',
                    f'Заголовок {TITLE_WIDTH} = {DRAWER} − 2 × 16 − (× {DESK_ICON_BTN} + зазор {HEADER_GAP}): {budget_text(TITLE_WIDTH)}.',
                    f'С ← в заменённом контенте {TITLE_WIDTH_WITH_BACK} = {TITLE_WIDTH} − (← {DESK_ICON_BTN} + зазор {HEADER_GAP}): {budget_text(TITLE_WIDTH_WITH_BACK)}.',
@@ -65,7 +65,7 @@ def constraints():
 
 def platforms():
     return section('Платформы', ptable(
-        ['', 'попап расширения 360×600', 'мобильное 390×844', 'десктоп simple 900×730', 'десктоп advanced 1180×730'],
+        ['', 'попап расширения 360×600', 'мобильное 390×844', 'десктоп simple 744×730', 'десктоп advanced 1180×730'],
         [
             ['чтение, форма, шаги', 'sheet (F6)', 'sheet (F6)', 'drawer (F12)', 'drawer (F12)'],
             ['выбор и меню', 'sheet (F6)', 'sheet (F6)', 'по контенту: dropdown или drawer', 'по контенту: dropdown или drawer'],
