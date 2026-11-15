@@ -8,7 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0065 private
-  - [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
   - [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
   - B-0197 private
   - B-0343 private
@@ -102,6 +101,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0274](backlog/B-0274-mihomo-log-level-race.md) `vpn` mihomo's log level races its own logging under the race detector
 - [B-0455](backlog/B-0455-advanced-subscription-expiry-cut.md) `app-ui` The advanced subscription panel cuts a short expiry line
 - [B-0453](backlog/B-0453-simple-window-narrower.md) `app-ui` `design` The simple window could be narrower now that settings stand in one left column
 - [B-0410](backlog/B-0410-light-themes-colour-code-contrast.md) `design` `app-ui` Colour-coded text and warning glyphs fall short of contrast in the light themes
