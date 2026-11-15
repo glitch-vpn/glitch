@@ -264,9 +264,9 @@ more than one geo pair per connection; a live update of routing (a change applie
   encrypted resolver for a plaintext one.
   The drop is silent: no refused entry is shown.
 - **`domainStrategy` is the user's**, default AsIs, xray's alone. Under fake-ip, `ipifnonmatch` and
-  `ipondemand` resolve the xray router's domains out of the direct outbound in the clear — a DNS
-  leak, and effectively always, because the assembler sets `localNetworksDirect`, so a direct
-  outbound always exists. The cost of AsIs is that xray matches a `geoip:` rule only against an
+  `ipondemand` make the xray router look names up. Each lookup travels with its flow, as the fake-ip
+  rule below says, and is routed ahead of the tiers; a resolver on the local networks is the one
+  reached directly. The cost of AsIs is that xray matches a `geoip:` rule only against an
   address, so a profile whose direct list is `["geoip:ru"]` never matches a request that arrives as a
   name — which is why a provider asks for another strategy, and why it gets one only from a group the
   user left in force (`docs/map/data.md`, *What a provider may set*). Under `ipifnonmatch` a name is resolved only
@@ -363,9 +363,11 @@ rather than implying it took effect.
 - **`process:` ignores tiers.** Where the desktop tun2socks dialer owns the per-process split — xray on
   a desktop, mihomo on Windows — it takes one flat map, so a process name resolves by `block >
   direct > proxy` whatever tier it sat in. Never promise a caller's precedence for `process:`.
-- **A process-direct flow still enters the engine** and meets every tier's `block`, by name and, once the
-  direct outbound resolves the name, by address. Such an app's own DNS queries are not intercepted: it
-  keeps its own resolver, so a name block meets it through sniffing and the system resolver's fake IPs.
+- **A process-direct flow still enters the engine** and meets every tier's `block`, by name and by
+  address. On mihomo the core resolves the name through the direct resolvers, refuses the flow when any
+  address is blocked or the name gets no answer, and dials only the addresses it checked. Such an app's
+  own DNS queries are not intercepted: it keeps its own resolver, so a name block meets it through
+  sniffing and the system resolver's fake IPs.
   Across groups the process rules resolve flat, `block > direct > proxy` (B-0342 will change that).
 - **`disableIPv6` and `disableUDP` sit above every tier**, and no tier overrides them.
 - Geo tags are validated per matcher: `geosite:` takes `@` (`geosite:cn@ads`) and `!` inside a segment
