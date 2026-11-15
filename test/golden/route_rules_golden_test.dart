@@ -79,7 +79,11 @@ void main() {
     matchesGoldenFile('goldens/$name.png'),
   );
 
-  for (final shell in goldenShells.entries) {
+  // Advanced routing is the advanced window's page: the simple window's Routing
+  // tab is the Standard one, so no frame of it is drawn.
+  for (final shell in goldenShells.entries.where(
+    (shell) => shell.value != ShellMode.desktopSimple,
+  )) {
     for (final variant in goldenVariants.entries) {
       final suffix = '${shell.key}_${variant.key}';
 
