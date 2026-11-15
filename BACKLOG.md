@@ -13,6 +13,11 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0197 private
   - B-0343 private
   - B-0346 private
+  - B-0066 private
+  - B-0306 private
+  - B-0456 private
+  - B-0457 private
+  - B-0458 private
 
 ## Next
 
@@ -56,8 +61,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0188](backlog/B-0188-windows-kill-switch-vm-test-plan.md) `platform` `vpn` The Windows kill switch is walked on a VM
   - [B-0380](backlog/B-0380-updates-through-a-server-walked-with-tunnel-windows.md) `vpn` `platform` `data` A download through a server is walked on Windows with a tunnel up
   - [B-0179](backlog/B-0179-core-blocks-traffic-outside-tunnel-windows.md) `vpn` `platform` The core blocks traffic outside the tunnel on Windows
-  - B-0066 private
-  - B-0306 private
   - B-0279 private
   - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
   - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
