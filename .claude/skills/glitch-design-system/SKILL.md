@@ -57,7 +57,7 @@ colour token blocks.
 | `warning-mark` | `#ffc43d` | `#97700d` | `#97700d` | `#97700d` | a warning's ring and lone glyph where `accent-yellow` falls under 3:1: the K8 mark, a field's warning ring, the content warning, a toast's warning edge; light: 3:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
 | `accent-pink` | `#f941a4` | `#c81e6f` | `#cf0360` | `#cf0360` | error, sign-out, aberration |
 | `danger` | `#d12e6f` | `#b81e5a` | `#bd0052` | `#bd0052` | danger fill, ring and bar, hover, visor frame on error; the words are `danger-fg` |
-| `danger-fg` | `#e27da5` | `#b81e5a` | `#b80050` | `#b80050` | danger text and glyphs: error message, high ping and n/a, log level error, urgent deadline, destructive menu item; 4.5:1 or more on `bg`, the surfaces and every `accent-bg-*` (`danger` itself is 3.5:1 on dark `surface` and under 4.5 on rose and cyan `surface3`) |
+| `danger-fg` | `#ff5699` | `#b81e5a` | `#b80050` | `#b80050` | danger text and glyphs: error message, high ping and n/a, log level error, urgent deadline, destructive menu item; 4.5:1 or more on `bg`, the surfaces and every `accent-bg-*` (`danger` itself is 3.5:1 on dark `surface` and under 4.5 on rose and cyan `surface3`) |
 | `accent-bg-blue` | `#2c3035` | `#d1f3ff` | `#d1f3ff` | `#d1f3ff` | info fill, idle mascot |
 | `accent-bg-green` | `#2e352c` | `#dbf5db` | `#dbf5db` | `#dbf5db` | success and selected-card fill, connected lens |
 | `accent-bg-yellow` | `#32322d` | `#f8f3e8` | `#f8f3e8` | `#f8f3e8` | connecting mascot |
