@@ -66,6 +66,8 @@ class HomeScreen extends ConsumerWidget {
     };
 
     if (context.shellMode.isDesktop) {
+      // The simple shell's `_DrawerStrip` reads this padding as the room the
+      // content keeps from the body's edge when it slides.
       return SingleChildScrollView(
         padding: EdgeInsets.all(tokens.metrics.spacingMd),
         child: Column(

@@ -247,11 +247,8 @@ class _PushedScreenHostState extends State<_PushedScreenHost> {
   );
 }
 
-/// The home body, which the simple desktop slides left with an open drawer, as
-/// the design draws it: whole and unnarrowed, by what centres its content in
-/// the strip the drawer leaves, and no further than the content's own width
-/// allows. What does not fit lies under the drawer. Every other page, and the
-/// advanced desktop's tables, stay where they are under the drawer.
+/// The home slides left with an open drawer on the simple desktop; every other
+/// page stays put.
 class _DrawerStrip extends StatelessWidget {
   const _DrawerStrip({required this.slidesUnderDrawer, required this.child});
 
@@ -273,6 +270,8 @@ class _DrawerStrip extends StatelessWidget {
     // its state, its tab and its context while the drawer slides it.
     return LayoutBuilder(
       builder: (context, constraints) {
+        // The home's own page padding (`HomeScreen`), which the content keeps
+        // clear of the body's edge.
         final roomToTheEdge =
             (constraints.maxWidth - contentWidth) / 2 - metrics.spacingMd;
         final slide = math.min(drawerWidth / 2, math.max(0.0, roomToTheEdge));

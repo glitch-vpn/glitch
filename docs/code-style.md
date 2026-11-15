@@ -1354,6 +1354,8 @@ Where it lives: `test/app/shell/glitch_shell_test.dart`, `test/app/shell/side_ra
 Screen goldens iterate `goldenShells` × `goldenVariants` and name the file
 `goldens/<subject>_<shell>_<variant>.png`. A component golden that needs a tighter frame
 than a shell's says so with a named size, and still iterates `goldenVariants`.
+A suite that leaves a shell out of the matrix does it with `goldenShells.entries.where(...)` and the
+reason in a comment beside it.
 
 ```dart
 // Good

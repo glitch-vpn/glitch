@@ -20,6 +20,7 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import '../../support/pump_screen.dart';
 
 const _bodyKey = Key('shell-body');
+const _railWidth = 56.0;
 
 Widget _shell({
   required List<String> log,
@@ -266,13 +267,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // The scrim belongs to what the rail, 56 wide, leaves.
-        const edge = 56.0;
-        await tester.tapAt(const Offset(edge - 1, 600));
+        await tester.tapAt(const Offset(_railWidth - 1, 600));
         await tester.pumpAndSettle();
         expect(find.byType(GlitchDrawer), findsOneWidget);
 
-        await tester.tapAt(const Offset(edge + 1, 600));
+        await tester.tapAt(const Offset(_railWidth + 1, 600));
         await tester.pumpAndSettle();
         expect(find.byType(GlitchDrawer), findsNothing);
       });
@@ -302,7 +301,7 @@ void main() {
 
         // Midway between the rail and the panel, whatever the window's width.
         final scrimEdge = tester.getRect(find.byType(GlitchDrawer)).left;
-        await tester.tapAt(Offset((56 + scrimEdge) / 2, 300));
+        await tester.tapAt(Offset((_railWidth + scrimEdge) / 2, 300));
         await tester.pumpAndSettle();
 
         expect(find.byType(GlitchDrawer), findsNothing);
