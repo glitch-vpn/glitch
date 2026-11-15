@@ -37,3 +37,5 @@ B-0099.
 - B-0160 Cut v1.0.0
 - B-0161 A core change reaches users on a known path
 - B-0162 Remnawave's subscription page knows Glitch
+
+From M2 (2026-11-15): the installer creates `%ProgramData%\GlitchVpnCore` elevated with a SYSTEM/Administrators-only descriptor (taking ownership of a pre-existing one), so a standard user cannot plant it before the service's first run; the plugin ref and the installer's service move together (the reviewed pipe change makes old and new DLL/service refuse each other); the uninstaller deletes `HKLM\SOFTWARE\glitch_vpn_core`.
