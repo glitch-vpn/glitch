@@ -17,3 +17,5 @@ routed xray config runs before it, so state leaks between tests. The new tests w
 
 Each core test passes in any order (`go test -shuffle=on`), and the shared state that leaks is found and
 reset or removed.
+
+2026-11-15, the B-0459 agent: xray-core keeps one process-global system dialer (`transport/internet` DNS client and outbound manager), so a dial left retrying its lookup after an instance closes resolves through the next test's instance (a spurious `proxy:0.0.0.0` UDP associate seen in `TestXraySniffing_LocalNetworksStayDirect`); and smoke `TestSmoke_XrayStopDuringStartEndsTheSession` failed once at 0.00s on a full run and passed alone and on the rerun.
