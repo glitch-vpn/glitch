@@ -455,12 +455,12 @@ function StatusBar({ variant = 'desktop-collapsed', connected = true }) {
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {SUBSCRIPTION_ROWS.map((r) => (
             <div key={r.name} style={{ padding: 'var(--spacing-xs) 0', display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)', whiteSpace: 'nowrap' }}>
-              <span style={{ ...T.bodyS, color: 'var(--strong-muted)', width: 80, flexShrink: 0 }}>{r.name}</span>
+              <span style={{ ...T.bodyS, color: 'var(--strong-muted)', maxWidth: 80, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.name}</span>
               <div style={{ flex: '1 0 0', minWidth: 0, display: 'flex', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
                 <TrafficBar grow fill={r.fill} color={r.color} />
                 <span style={{ ...T.bodyS, color: r.trafficColor }}>{r.traffic}</span>
               </div>
-              <span style={{ ...T.bodyS, color: r.noteColor, width: 96, flexShrink: 0, textAlign: 'right' }}>{r.note}</span>
+              <span style={{ ...T.bodyS, color: r.noteColor, minWidth: 96, flexShrink: 0, textAlign: 'right' }}>{r.note}</span>
             </div>
           ))}
         </div>
@@ -993,7 +993,7 @@ XP.specs.K4 = () => (
           t: 'Advanced',
           items: [
             'Футер колонки деталей 64: граница сверху, padding 16, заголовок Subscriptions (overline) и счётчик label-s; без подписок — «none yet».',
-            'С подписками — строки во всю ширину колонки 392, весь текст body-s: имя 80, шкала берёт остаток, за ней объём, примечание 96 у правого края. Сверху справа «Manage all» с шевроном 12, внизу «4 more» и «nothing running low».',
+            'С подписками — строки во всю ширину колонки 392, весь текст body-s: имя до 80 и уступает первым (обрезается многоточием), шкала берёт остаток, за ней объём, примечание от 96 у правого края — не уже своего слова, слово не режется. Сверху справа «Manage all» с шевроном 12, внизу «4 more» и «nothing running low».',
           ],
         },
       ]}
