@@ -106,3 +106,7 @@ Read against core `f72ffc6` and plugin `5db996b`. Lanes run in git worktrees of 
   first. The plugin has no release workflow and no tags; its CI's bindings check reads the released
   core header named in `pubspec.yaml`, so the core release exists before the plugin's pin bump is pushed.
 - What only the person can do: B-0179 and B-0066 are tested elevated.
+
+## Resumed, 2026-11-15
+
+The person: take M2, security first, agents on Fable. B-0065, B-0343 and B-0346 were fixed in the core (v0.2.6, v0.2.12) and walked on the phone; a regression walk on the current build (core v0.2.17, plugin v0.2.19) and an audit of both repositories for the same classes run now. B-0065's Windows walk needs a connected, elevated session (the person, with M12).
