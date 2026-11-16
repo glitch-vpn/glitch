@@ -31,5 +31,5 @@ build is installed and started over adb, and Marionette drives it by widget, not
 ## Decided, 2026-11-16
 
 The person: TV is a target, without doubt. In their own VPN service about ten of sixty users asked for
-Android TV support. Left to decide: where it sits against v1, then the shell and the focus model with the
-design.
+Android TV support. It is in v1, as the milestone right after M10, ahead of B-0460 and M11 (the person). Left to decide
+with the design: the shell and the focus model.

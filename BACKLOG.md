@@ -23,6 +23,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
+- [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
@@ -60,7 +61,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — waiting on the person: before or after v1
 - B-0467 private
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
 - [B-0465](backlog/B-0465-xray-direct-resolver-unused-asis.md) `vpn` On xray with fake-ip, a direct-tier name is not asked of the user's direct resolver
