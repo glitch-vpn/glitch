@@ -216,3 +216,9 @@ The button's error state reading RETRY on the pages but ERROR in the app is B-04
 - in the list, the shelf folds into a strip of tile names, and Back or ↑ unfolds it. The Back chain is
   written on K32.
 The tablet keeps its pill in the band, beside Add, QR and the bell (K36).
+
+The person's review, 2026-11-16, server choice on TV, queued for a fresh designer after the pill round:
+1. Auto across the whole provider is gone. The list offers Auto only within the chosen country.
+   Provider-wide Auto comes back, beside the per-country one if that stays.
+2. While focus is on the servers, the countries column collapses to its flags, giving the server rows
+   the width.
