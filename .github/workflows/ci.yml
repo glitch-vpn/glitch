@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [oss, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: '3.44.6'
+
+jobs:
+  checks:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Generate
+        run: |
+          dart run build_runner build --delete-conflicting-outputs
+          dart run slang
+
+      - name: Generators leave the tree unchanged
+        run: git diff --exit-code
+
+      - run: flutter analyze
+
+      - run: dart run tool/areas.dart --check
+
+      # Every directory under test/ that holds tests is run by exactly one job:
+      # test/golden here is skipped and runs in the goldens job, because the
+      # images are drawn on Windows. Add a new top-level test directory to one
+      # of the two lists. test/fixtures and test/support hold no tests.
+      - name: Test
+        run: flutter test --concurrency=4 test/app test/conformance test/core test/data test/features test/i18n test/tool
+
+  goldens:
+    name: Goldens
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Test goldens
+        run: flutter test --concurrency=4 test/golden

@@ -50,12 +50,23 @@ flutter build windows --release
 The Inno script compiles with `ISCC.exe` (`CLAUDE.local.md` says where it is); from Git Bash its
 `/D…` and `/O…` options need `MSYS2_ARG_CONV_EXCL='*'` (`windows-host`).
 
+### What CI runs
+
+`ci.yml` runs two jobs. On Linux: `flutter pub get`, `build_runner` and `slang`, then
+`git diff --exit-code` (a generated file left stale fails it), `flutter analyze`,
+`dart run tool/areas.dart --check`, and `flutter test` over every `test/` directory except
+`test/golden`. On Windows: `flutter test test/golden`, since the images are drawn there. A new
+top-level directory under `test/` that holds tests goes into one of the two lists in the workflow.
+Flutter is pinned to 3.44.6. No secrets, no upload; forks run it as it is.
+
 ## Map
 
 Areas: `docs/map/areas/release.yaml`.
 
 ### Where it is
 
+- `.github/workflows/ci.yml` — the checks on every push to `oss` and `main`, every pull request and by
+  hand; it needs no secrets. See *What CI runs*.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
 - `installer/inno/glitch_vpn.iss`, `installer/wix/` (a template beside it).
 - `playstore/` — the store listing in each language, its icons, screenshots and notes.
