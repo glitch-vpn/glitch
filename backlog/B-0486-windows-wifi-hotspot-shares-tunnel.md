@@ -36,3 +36,12 @@ in VPN mode, starting and stopping with the connection, and the switch is unavai
 Windows Mobile Hotspot cannot disconnect a device, so blocking one is ours: its traffic is dropped, it
 stays listed as blocked, and the block list is kept. At most eight devices, a WPA2 password of at least
 eight characters, and a band of Auto, 2.4 GHz or 5 GHz where the adapter has it.
+
+## Design, 2026-11-16
+
+Drawn by a designer (Opus) in dce1c789 and 1c44f1c7, with the glyph in d213966f: K37 (the hotspot card,
+with its rules and the rejected options in Russian), flow H (HS1–HS5, HP1), NS14, NS15 and NP36, the
+rail's hotspot item in K2 and the switch row in K15; NS12 and NP35 show the switch locked in the proxy
+modes. The switch is the last row of the connection mode block; the rail item shows while it is on in VPN
+mode; the screen is a settings page with the state row, name, password and band, then the devices with
+«Block» and «Unblock». Strings are drafts. The person reviews the frames.
