@@ -105,3 +105,7 @@ Filed: B-0467 (private).
 - security-reviewer (Opus), two rounds: 141k, 48, 17 min, with 1 critical and 4 warnings; then 187k,
   19, 6 min, with 0 blocking.
 - fullstack (Sonnet), the bundle strip: 87k, 20, 7 min.
+
+2026-11-16, at the person's word: the secrets and the variable the workflow no longer reads are deleted
+from the repository (Play service account, S3/AWS, `GH_PAT`, Telegram, VirusTotal, `ENCRYPTION_*`,
+`ENABLE_GOOGLE_PLAY`). The `KEYSTORE_*` four remain until B-0155.

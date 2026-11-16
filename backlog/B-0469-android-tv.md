@@ -100,3 +100,7 @@ the timer and the traffic.
 2026-11-16, checked on the stick: Android TV 10 there resolves no `android.settings.VPN_SETTINGS`
 activity, so the Kill switch row cannot open the system's always-on setting. By the K35 rule, the row
 is left out on TV.
+
+Decided, 2026-11-16 (the person): «Receive from phone» (K34 C2) ships in v1. The TV milestone takes it
+with its security review. It is a two-minute LAN listener with a one-time key in a QR, and a «Send to TV»
+action on the phone. The TV density waits until the person has seen the pages.
