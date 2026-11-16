@@ -345,3 +345,9 @@ Nits:
   the first time will not see where they are. The likely cause is in the drawing: in the idle state the
   visor frame is `brand-blue` and the focus ring is `accent-blue-fg`, blue on blue, while the connected
   state's green frame sets the same ring off. Goes to a designer round on K32's mascot focus, every state.
+
+Decided with the person, 2026-11-16: the focus ring takes `fg` everywhere, not `accent-blue-fg`, on every
+platform: one rule that sets the ring off from every accent fill and from all four visor states, as
+Windows draws its own focus in black and white. On TV the mascot's focus also takes the hover's
+behaviour (the frame's colour cycle, the label's glitch), since a remote has no hover. The design system
+carries the change (a `focus` token in the kit), then `tokens-sync`, then the code in slice 2's ring run.
