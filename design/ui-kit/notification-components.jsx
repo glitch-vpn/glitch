@@ -175,7 +175,7 @@ UIKIT.cards.F8 = () => (
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div style={{ height: 48, borderRadius: 8, background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, padding: '0 12px' }}>
-                <div style={{ width: 32, height: 32, borderRadius: 999, background: 'transparent', outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                <div style={{ width: 32, height: 32, borderRadius: 999, background: 'transparent', outline: '2px solid var(--focus)', outlineOffset: 2, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="notifications" size="24" style={{ color: 'var(--fg)' }} />
                 </div>
                 <div style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -346,7 +346,7 @@ UIKIT.cards.F8 = () => (
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Колокольчик и бейдж</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Иконка notifications 24, кнопка 32 круглая. Hover — surface2, focus — accent-blue 2px.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Иконка notifications 24, кнопка 32 круглая. Hover — surface2, focus — кольцо F1 2px focus (fg).</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Есть непрочитанные — точка accent-pink с обводкой цвета top-bar и покачивание.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Бейдж на иконке в тулбаре браузера = unread_count, только когда попап закрыт.</span>
       </div>

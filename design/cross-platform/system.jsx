@@ -38,8 +38,9 @@ function Loader({ bars = 4 }) {
 const aberration = (n) =>
   `${n}px ${n}px 0 0 var(--accent-green), 0 ${-n}px 0 0 var(--accent-blue), ${-n}px 0 0 0 var(--accent-pink)`;
 
-// The ring's width is --focus-width, 2px on every shell; the TV's stage widens it to 3px (K32).
-const FOCUS_OUTLINE = { outline: 'var(--focus-width, 2px) solid var(--accent-blue-fg)', outlineOffset: 2 };
+// The keyboard and D-pad ring, in the kit's `focus` token (fg in every theme), so it stands off every accent fill
+// and every visor state alike. Its width is --focus-width, 2px on every shell; the TV's stage widens it to 3px (K32).
+const FOCUS_OUTLINE = { outline: 'var(--focus-width, 2px) solid var(--focus)', outlineOffset: 2 };
 const MUTED_LABEL = { color: 'var(--muted-fg)' };
 const DISABLED = { opacity: 0.4, ...MUTED_LABEL };
 
@@ -203,7 +204,7 @@ function IconBtn({ icon, state = 'calm', copied = false, tonal = false, dense = 
 
 // A field's ring carries a hue only for a warning or an error: a coloured ring for focus or a valid
 // value is loud and does not read for a colour-blind eye. Focus is told by the fg ring and the
-// accent-blue focus outline beside it; a filled field, valid or not, rests strong-muted.
+// focus outline 2 outside it; a filled field, valid or not, rests strong-muted.
 const FIELD_RING = {
   default: ring('var(--strong-muted)'),
   hover: ring('var(--fg)'),
@@ -887,7 +888,9 @@ const VISOR_LABEL_SIZE = 24 / 217 / VISOR_SCALE_PER_D;
 // the dog. It stands `gap` clear of the hairline, which is 1 outside the frame, and is `width` thick —
 // 2 and 2 as F1's ring, 2 and --focus-width on the TV (K32). `scale` is the visor's own scale on the dog,
 // so the ring keeps its size at every D. An SVG filter dilates the visor's silhouette (frame and lens)
-// twice and keeps the band between: a chain of drop-shadows would add their offsets up unevenly.
+// twice and keeps the band between: a chain of drop-shadows would add their offsets up unevenly. The silhouette
+// is painted in the focus token and dilated with its colour, since a filter primitive's flood-color set inline
+// is not applied and the band would be black.
 function VisorFocusRing({ scale, gap = 2, width = 2 }) {
   const inner = (1 + gap) / scale;
   const outer = (1 + gap + width) / scale;
@@ -896,16 +899,14 @@ function VisorFocusRing({ scale, gap = 2, width = 2 }) {
     <>
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
         <filter id={id} x="-20%" y="-30%" width="140%" height="160%">
-          <feMorphology in="SourceAlpha" operator="dilate" radius={outer} result="outer" />
+          <feMorphology in="SourceGraphic" operator="dilate" radius={outer} result="outer" />
           <feMorphology in="SourceAlpha" operator="dilate" radius={inner} result="inner" />
-          <feComposite in="outer" in2="inner" operator="out" result="band" />
-          <feFlood style={{ floodColor: 'var(--accent-blue-fg)' }} />
-          <feComposite in2="band" operator="in" />
+          <feComposite in="outer" in2="inner" operator="out" />
         </filter>
       </svg>
       <span aria-hidden="true" style={{ position: 'absolute', inset: 0, filter: `url(#${id})` }}>
-        <span style={{ position: 'absolute', inset: 0, background: '#000', ...maskOf('vr_headset_outline.svg', 'cover') }} />
-        <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: '#000', ...maskOf('vr_headset_inner.svg', 'cover') }} />
+        <span style={{ position: 'absolute', inset: 0, background: 'var(--focus)', ...maskOf('vr_headset_outline.svg', 'cover') }} />
+        <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: 'var(--focus)', ...maskOf('vr_headset_inner.svg', 'cover') }} />
       </span>
     </>
   );
@@ -1266,7 +1267,7 @@ const GROUP_ROW_LOOK = {
   calm: {},
   hover: { background: 'var(--surface2)' },
   pressed: { background: 'var(--surface3)' },
-  focus: { outline: 'var(--focus-width, 2px) solid var(--accent-blue-fg)', outlineOffset: -2 },
+  focus: { outline: 'var(--focus-width, 2px) solid var(--focus)', outlineOffset: -2 },
   disabled: { opacity: 0.4 },
 };
 

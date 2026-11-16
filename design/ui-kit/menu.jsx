@@ -156,7 +156,7 @@ UIKIT.cards.F18 = () => (
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>item</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>48 на телефоне, 32 на десктопе. padding 0 12, радиус 8. Иконка 16, gap 12, подпись label 14/20.</span>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>hover — surface3, pressed — border, focus — кольцо F1 (2px accent-blue, offset 2).</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>hover — surface3, pressed — border, focus — кольцо F1 (2px focus = fg, offset 2).</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>destructive</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -220,7 +220,7 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 176 }}>
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
-                  <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
                     <glitch-icon name="account_circle" size="16" style={{ color: 'var(--fg)' }} />
                     <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Account</span>
                   </div>
@@ -279,7 +279,7 @@ UIKIT.cards.F18 = () => (
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 176 }}>
                 <div style={{ boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)' }}>
-                  <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <div style={{ height: 32, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
                     <glitch-icon name="account_circle" size="16" style={{ color: 'var(--fg)' }} />
                     <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Account</span>
                   </div>

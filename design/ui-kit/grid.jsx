@@ -75,7 +75,8 @@ function FieldSpecimen({ c }) {
 
 // The mascot's focus: F1's ring, 2 thick and 2 clear of the hairline (which is 1 outside the frame), in the
 // visor's own shape. An SVG filter dilates the visor's silhouette twice and keeps the band between; the
-// radii are in the visor's own units, so they are divided by its scale.
+// radii are in the visor's own units, so they are divided by its scale. The silhouette is painted in the focus
+// token and dilated with its colour: a filter primitive's own flood-color does not take a CSS variable.
 function VisorFocus({ scale, gap = 2, width = 2 }) {
   const inner = (1 + gap) / scale;
   const outer = (1 + gap + width) / scale;
@@ -84,16 +85,14 @@ function VisorFocus({ scale, gap = 2, width = 2 }) {
     <>
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
         <filter id={id} x="-20%" y="-30%" width="140%" height="160%">
-          <feMorphology in="SourceAlpha" operator="dilate" radius={outer} result="outer" />
+          <feMorphology in="SourceGraphic" operator="dilate" radius={outer} result="outer" />
           <feMorphology in="SourceAlpha" operator="dilate" radius={inner} result="inner" />
-          <feComposite in="outer" in2="inner" operator="out" result="band" />
-          <feFlood style={{ floodColor: 'var(--accent-blue-fg)' }} />
-          <feComposite in2="band" operator="in" />
+          <feComposite in="outer" in2="inner" operator="out" />
         </filter>
       </svg>
       <div style={{ position: 'absolute', inset: 0, zIndex: -2, pointerEvents: 'none', filter: `url(#${id})` }}>
-        <div style={{ position: 'absolute', inset: 0, background: '#000', WebkitMask: VISOR, mask: VISOR }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', background: '#000', WebkitMask: LENS, mask: LENS }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'var(--focus)', WebkitMask: VISOR, mask: VISOR }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', background: 'var(--focus)', WebkitMask: LENS, mask: LENS }} />
       </div>
     </>
   );
@@ -195,7 +194,7 @@ function NavSpecimen({ c }) {
       </div>}
       <div style={{ height: size.height, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: size.gap, padding: size.padding, alignItems: 'center', alignSelf: 'center' }}>
         {c.tabs.map((t) => (
-          <div key={t.icon} style={{ height: size.item, minWidth: size.item, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--accent-blue-fg)' : 'none', outlineOffset: 2 }}>
+          <div key={t.icon} style={{ height: size.item, minWidth: size.item, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--focus)' : 'none', outlineOffset: 2 }}>
             <glitch-icon name={t.icon} size={String(size.icon)} style={{ color: t.ic }} />
             {t.named && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: t.active ? 'var(--bg)' : 'var(--fg)' }}>{t.label}</span>}
           </div>

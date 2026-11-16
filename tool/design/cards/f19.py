@@ -9,7 +9,7 @@ ROW_LOOK = {
     'calm': '',
     'hover': 'background:var(--surface2);',
     'pressed': 'background:var(--surface3);',
-    'focus': 'outline:2px solid var(--accent-blue-fg);outline-offset:-2px;',
+    'focus': 'outline:2px solid var(--focus);outline-offset:-2px;',
     'disabled': 'opacity:0.4;',
 }
 THUMB_H = 148
@@ -162,7 +162,7 @@ def constraints():
         ('line', ['1px border между строками, от левого края на 12 — padding строки, до правого края.']),
         ('tall', ['Крупный контрол — темы, масштаб, Mimic, раскрытый список языков — высокая строка того же блока: padding 12, строка подписи 24, контрол через 12 под ней во всю ширину строки.']),
         ('states', ['hover — surface2, pressed — surface3, только у строки, что ведёт или действует (переход, тоглер — по всей строке).',
-                    'focus — кольцо F1 2px accent-blue внутрь строки (offset −2). disabled — 0.4, без hover.']),
+                    'focus — кольцо F1 2px focus (fg) внутрь строки (offset −2). disabled — 0.4, без hover.']),
         ('destructive', ['Иконка и подпись danger («Выйти»). Последняя строка блока; открывает диалог F13.']),
         ('card', ['Отдельная карточка — только у вещи со своим содержимым и состоянием, никогда у одной настройки.']),
         ('desktop', ['В дровере desktop — детали подписки, подтверждение ссылки, Share — те же блоки, что на телефоне: одно содержимое, меняется только контейнер (Cross-platform AS10, AS12, AP10, AM12, AM14, AS14, SS5).']),

@@ -178,7 +178,7 @@ def dialog_card(icon_name, title, text, cancel, verb, verb_kind='danger', width=
                       f'<span style="font:400 12px/16px {FIRA};color:var(--muted-fg);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;">{s_meta}</span></div></div>')
     cancel_btn = secondary(cancel, height=button_height)
     if focus:
-        cancel_btn = f'<div style="border-radius:8px;outline:2px solid var(--accent-blue-fg);outline-offset:2px;">{cancel_btn}</div>'
+        cancel_btn = f'<div style="border-radius:8px;outline:2px solid var(--focus);outline-offset:2px;">{cancel_btn}</div>'
     verb_btn = danger(verb, height=button_height) if verb_kind == 'danger' else primary(verb, height=button_height)
     plate, ink = DIALOG_ICON[tone]
     return (f'<div style="width:{width};border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);padding:24px;'

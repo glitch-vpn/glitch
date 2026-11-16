@@ -72,7 +72,7 @@ UIKIT.cards.F13 = () => (
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
+                  <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
                     <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Отмена</div>
                   </div>
                   <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Удалить</div>
@@ -336,7 +336,7 @@ UIKIT.cards.F13 = () => (
                       <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Stop adding?</span>
                       <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Nothing will be saved.</span>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                        <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
+                        <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
                           <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                         </div>
                         <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Stop</div>
@@ -386,7 +386,7 @@ UIKIT.cards.F13 = () => (
                 <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Stop adding?</span>
                 <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>Nothing will be saved.</span>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
+                  <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
                     <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                   </div>
                   <div style={{ height: 32, width: '100%', borderRadius: 8, background: 'var(--surface)', boxShadow: '0 0 0 1px var(--accent-pink)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--accent-pink-fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Stop</div>
@@ -411,7 +411,7 @@ UIKIT.cards.F13 = () => (
               <span style={{ font: "400 16px/24px 'Tektur',sans-serif", color: 'var(--fg)' }}>Switch to Fast Weather?</span>
               <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--muted-fg)' }}>The app closes. The VPN stays on.</span>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div style={{ borderRadius: 8, outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }}>
+                <div style={{ borderRadius: 8, outline: '2px solid var(--focus)', outlineOffset: 2 }}>
                   <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Cancel</div>
                 </div>
                 <div style={{ height: 40, width: '100%', borderRadius: 8, background: 'var(--bg)', boxShadow: '3px 3px 0 0 var(--accent-green),0 -3px 0 0 var(--accent-blue),-3px 0 0 0 var(--accent-pink)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0', color: 'var(--fg)', font: "500 14px/20px 'Tektur',sans-serif", whiteSpace: 'nowrap' }}>Switch</div>

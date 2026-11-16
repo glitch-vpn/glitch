@@ -63,7 +63,7 @@ function TvStage({ children, overlay }) {
 
 // ── K32: focus ──
 
-// The ring is F1's — `FOCUS_OUTLINE`, accent-blue-fg, 2 clear of the element — at the TV's width, and it always
+// The ring is F1's — `FOCUS_OUTLINE`, the focus token (fg), 2 clear of the element — at the TV's width, and it always
 // stands outside what it rings, so a row's or a tile's own padding (12) lies between the ring and the content:
 // ring, 2 clear, the element's edge, 12, the text. A focused row or tile also lifts its fill one step
 // (surface2), so the focus reads twice from the couch. Lists keep 8 between rows, and every scroller is inset by

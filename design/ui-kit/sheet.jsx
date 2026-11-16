@@ -407,7 +407,7 @@ UIKIT.cards.F6 = () => (
                 <div style={{ display: 'flex', gap: 4 }}>
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
-                  <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--fg)', outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 }} />
+                  <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--fg)', outline: '2px solid var(--focus)', outlineOffset: 2 }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
                   <div style={{ width: 24, height: 28, borderRadius: 4, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)' }} />
