@@ -556,9 +556,12 @@ components and the containers, and this file does not repeat them.
   shells). Without artwork it is a `surface3` disc with a `border` ring and the grid glyph, none at 16.
 - **The select-server button** (`core/ui/select_server_button.dart`, F5) is the home's way into that
   panel. On a live balanced tunnel it names the node the core reports, with `vpn_lock` before the
-  provider; before a session a balancer is named «Auto» with its provider's best ping, and no selection
-  says so and draws no ping. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row. The desktop ends in F1 «Change» and the card is still; the phone's whole
-  card is the target and ends in the `expand` chevron.
+  provider; before a session a balancer is named «Auto» with its provider's best ping. There is no
+  selection only while no server exists, and the button then says so and draws no ping: once any server
+  exists `HomeController` selects Auto across every provider, and again when the chosen server or
+  provider goes. A balancer has no flag: `vpn_lock` stands in the flag's slot, sized as K10's Auto row.
+  The desktop ends in F1 «Change» and the card is still; the phone's whole card is the target and ends
+  in the `expand` chevron.
 - **The status bar** (`core/ui/subscription_status_bar.dart`, K4) speaks for one subscription, the one of the
   selection's provider (`statusBarSubscription`): a server's, or the provider whose Auto is selected; under
   Auto across every provider, the provider of the live node while a session runs, and none before the core

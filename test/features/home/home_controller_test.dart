@@ -376,6 +376,58 @@ void main() {
     expect(outcome.rejected, hasLength(1));
   });
 
+  group('the default selection', () {
+    test('the first server added selects Auto across every provider', () async {
+      expect(container.read(homeControllerProvider).selection, isNull);
+
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+      await pumpEventQueue();
+
+      expect(
+        container.read(homeControllerProvider).selection,
+        const SelectedAllProviders(),
+      );
+    });
+
+    test('Connect works on the default with no pick made', () async {
+      await controller().addConfigs('vless://uuid@a.example.com:443#A');
+
+      expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
+    });
+
+    test('deleting the selected server falls back to Auto while another '
+        'remains', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\n'
+        'vless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers.first.id);
+
+      await controller().deleteServer(servers.first.id);
+
+      expect(
+        container.read(homeControllerProvider).selection,
+        const SelectedAllProviders(),
+      );
+    });
+
+    test('a server picked after adding is kept', () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\n'
+        'vless://uuid@b.example.com:443#B',
+      );
+      final servers = await db.select(db.servers).get();
+      await controller().selectServer(servers.last.id);
+      await pumpEventQueue();
+
+      expect(
+        container.read(homeControllerProvider).selection,
+        SelectedServer(servers.last.id),
+      );
+    });
+  });
+
   test('deleting the selected server clears the selection', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final server = (await db.select(db.servers).get()).single;

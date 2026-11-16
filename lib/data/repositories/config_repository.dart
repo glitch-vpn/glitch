@@ -62,12 +62,13 @@ class ConfigRepository {
   final AppDatabase _db;
   final ActiveConnection _active;
 
-  final _selectionMoves = StreamController<void>.broadcast();
-  var _selectionMoved = false;
+  final _selectionInputChanges = StreamController<void>.broadcast();
+  var _selectionInputChanged = false;
 
-  /// Fires after a write that moved the stored selection on its own, so the
-  /// screen's state can follow the store.
-  Stream<void> get selectionMoves => _selectionMoves.stream;
+  /// Fires after a write that may change which server is chosen: a server
+  /// added, or a selection the store moved on its own, so the screen's state
+  /// can follow the store and settle the default.
+  Stream<void> get selectionInputChanges => _selectionInputChanges.stream;
 
   final _updateRouteResets = StreamController<UpdateRouteReset>.broadcast();
   UpdateRouteReset? _updateRouteReset;
@@ -148,9 +149,9 @@ class ConfigRepository {
       );
     }
 
-    try {
+    final stored = await _announcingMoves(() async {
       final target = providerId ?? await _manualProviderId();
-      return await _db.transaction(() async {
+      final result = await _db.transaction(() async {
         final existing =
             await (_db.select(_db.servers)
               ..where((s) => s.providerId.equals(target))).get();
@@ -196,18 +197,27 @@ class ConfigRepository {
           rejected: parsed.failures,
         );
       });
-    } on Object catch (error, stackTrace) {
-      final failure = reportWriteFailure(error, stackTrace);
-      return AddConfigsResult(
+      if (result.added.isNotEmpty) _selectionInputChanged = true;
+      return Ok(result);
+    });
+    return switch (stored) {
+      Ok(:final value) => value,
+      Err(:final failure) => AddConfigsResult(
         added: const [],
         duplicates: 0,
         rejected: parsed.failures,
         unstored: [
           for (final server in parsed.servers)
-            UnstoredServer(name: server.name, failure: failure),
+            UnstoredServer(
+              name: server.name,
+              failure: switch (failure) {
+                StoreUnavailable(:final failure) => failure,
+                _ => const StoreUnwritable(),
+              },
+            ),
         ],
-      );
-    }
+      ),
+    };
   }
 
   /// A subscription refresh diffs its response against the group by `rawLink`,
@@ -311,6 +321,7 @@ class ConfigRepository {
     for (final server in servers) {
       if (!known.add(server.rawLink)) continue;
       nextIndex++;
+      _selectionInputChanged = true;
       await _db
           .into(_db.servers)
           .insert(
@@ -366,15 +377,15 @@ class ConfigRepository {
   Future<Result<T, RepositoryFailure>> _announcingMoves<T>(
     Future<Result<T, RepositoryFailure>> Function() write,
   ) async {
-    _selectionMoved = false;
+    _selectionInputChanged = false;
     _updateRouteReset = null;
     final result = await guardedWrite(write);
-    final moved = _selectionMoved;
+    final moved = _selectionInputChanged;
     final reset = _updateRouteReset;
-    _selectionMoved = false;
+    _selectionInputChanged = false;
     _updateRouteReset = null;
     if (result is Ok) {
-      if (moved) _selectionMoves.add(null);
+      if (moved) _selectionInputChanges.add(null);
       if (reset != null) _updateRouteResets.add(reset);
     }
     return result;
@@ -398,7 +409,7 @@ class ConfigRepository {
         selectedBalancerProviderId: Value(row.providerId),
       ),
     );
-    if (moved > 0) _selectionMoved = true;
+    if (moved > 0) _selectionInputChanged = true;
   }
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
@@ -448,7 +459,7 @@ class ConfigRepository {
   /// link re-added between them would reach the caller as a constraint error
   /// rather than as one of these failures.
   Future<Result<void, RepositoryFailure>> restoreServer(SavedServer server) =>
-      guardedWrite(
+      _announcingMoves(
         () => _db.transaction<Result<void, RepositoryFailure>>(() async {
           final provider = await _findProvider(server.providerId);
           if (provider == null) return Err(ServerGroupMissing(server.name));
@@ -457,6 +468,7 @@ class ConfigRepository {
           }
 
           await _db.into(_db.servers).insert(server.toCompanion(false));
+          _selectionInputChanged = true;
           return const Ok(null);
         }),
       );

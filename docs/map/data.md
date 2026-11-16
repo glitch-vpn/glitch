@@ -540,9 +540,9 @@ connects under the one of the engine it starts, and a pinned server under none. 
 mihomo's; the first column keeps its SQL name. The schema-15 step collapsed the former
 per-provider column and `all_providers_balancer_strategy` into it, taking the all-providers value when
 set, else the one most providers carried, and dropped both. A selection that points at nothing left is dropped, which for Auto is the last server
-going. A selected server that a refresh removes (`_replaceServers`, and the sweep of a row the tunnel
+going; the home state then holds Auto again, stored, as soon as any server exists. A selected server that a refresh removes (`_replaceServers`, and the sweep of a row the tunnel
 carried, `dropPendingRemovals`) becomes its own provider's balancer instead, inside the same
-transaction, and the home state follows (`ConfigRepository.selectionMoves`, a stream the write fires once it commits); a
+transaction, and the home state follows (`ConfigRepository.selectionInputChanges`, a stream the write fires once it commits, which also fires after a server is added); a
 deleted group, and a deleted server, still drop it. «Through a server» for downloads keeps a selection of
 its own in four `update_*` columns, shaped the same and held to the same check, and moved by the writer
 that takes the server away, in its transaction.

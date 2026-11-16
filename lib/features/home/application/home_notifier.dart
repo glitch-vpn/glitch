@@ -247,6 +247,10 @@ class HomeState {
 /// through a connect.
 @Riverpod(keepAlive: true)
 class HomeController extends _$HomeController {
+  /// Whether the stored selection has been read into state, which a default
+  /// must wait for so it never replaces a choice still on its way in.
+  bool _restored = false;
+
   @override
   HomeState build() {
     final statuses = ref
@@ -256,9 +260,10 @@ class HomeController extends _$HomeController {
     ref.onDispose(statuses.cancel);
     final moves = ref
         .watch(configRepositoryProvider)
-        .selectionMoves
+        .selectionInputChanges
         .listen((_) => unawaited(_followStoredSelection()));
     ref.onDispose(moves.cancel);
+    _restored = false;
     unawaited(_restoreSelection());
     return const HomeState();
   }
@@ -633,6 +638,7 @@ class HomeController extends _$HomeController {
   }
 
   Future<Result<void, ConnectFailure>> connect() async {
+    await _settleDefault();
     final selection = state.selection;
     if (selection == null) return const Err(NothingSelected());
 
@@ -800,15 +806,37 @@ class HomeController extends _$HomeController {
       return;
     }
     if (!ref.mounted) return;
-    if (!_isConnectable(selection, groups)) await _select(null);
+    if (!_isConnectable(selection, groups)) {
+      await _select(null);
+      await _settleDefault();
+    }
   }
 
-  /// A refresh, from the screen or the scheduler, that removed the selected
-  /// server moved the stored pick to its group's Auto; the state follows what
-  /// the store holds. A tap sets the state ahead of the store, so a pinned
-  /// server is let go only once no group holds it.
+  /// With no choice standing, the selection is Auto across every provider as
+  /// soon as any server exists, so Home and Connect never meet «no server»
+  /// while one does.
+  Future<void> _settleDefault() async {
+    if (!_restored || state.selection != null) return;
+
+    final List<ProviderWithServers> groups;
+    try {
+      groups = await ref.read(configRepositoryProvider).loadProviders();
+    } on StoreFailure {
+      return;
+    }
+    if (!ref.mounted || state.selection != null || !anyServers(groups)) return;
+    await _select(const SelectedAllProviders());
+  }
+
+  /// Follows the store after a write that may have moved it. With no choice
+  /// standing it settles the default. A refresh, from the screen or the
+  /// scheduler, that removed the selected server moved the stored pick to its
+  /// group's Auto, and the state follows what the store holds. A tap sets the
+  /// state ahead of the store, so a pinned server is let go only once no group
+  /// holds it.
   Future<void> _followStoredSelection() async {
     final pinned = state.selection;
+    if (pinned == null) return _settleDefault();
     if (pinned is! SelectedServer) return;
 
     final ServerSelection? stored;
@@ -849,18 +877,26 @@ class HomeController extends _$HomeController {
   Future<void> _restoreSelection() async {
     try {
       final stored = await ref.read(settingsRepositoryProvider).readSelection();
-      if (stored == null || !ref.mounted || state.selection != null) return;
-
-      final groups = await ref.read(configRepositoryProvider).loadProviders();
-      if (!ref.mounted || state.selection != null) return;
-
-      if (_isConnectable(stored, groups)) {
-        state = state.withSelection(stored);
-      } else {
-        await ref.read(settingsRepositoryProvider).setSelection(null);
-      }
+      if (!ref.mounted) return;
+      if (stored != null && state.selection == null) await _adopt(stored);
+      if (!ref.mounted) return;
+      _restored = true;
+      await _settleDefault();
     } on StoreFailure {
       return;
+    }
+  }
+
+  /// Takes the stored selection into state if something still backs it, and
+  /// clears it from the store if not.
+  Future<void> _adopt(ServerSelection stored) async {
+    final groups = await ref.read(configRepositoryProvider).loadProviders();
+    if (!ref.mounted || state.selection != null) return;
+
+    if (_isConnectable(stored, groups)) {
+      state = state.withSelection(stored);
+    } else {
+      await ref.read(settingsRepositoryProvider).setSelection(null);
     }
   }
 
