@@ -83,3 +83,12 @@ read back.
 2026-11-16, walked on the phone (qa, Opus): the new debug build installs as `io.github.glitchvpn.debug`
 beside the old one. It connects (exit NL, the same as `curl` from the shell) and disconnects. The VPN
 leaves out its uid alone (`ownPackageIds` holds). The TV stick dropped off adb before its walk.
+
+## Done, 2026-11-16
+
+The repository side is done:
+- the package id `io.github.glitchvpn` (e57938e7, walked on the phone);
+- the release key in the GitHub secrets, with the person's backup;
+- a final tag signs with it, and a pre-release tag with a throwaway key.
+Google Play itself moves after v1 with B-0156, as the person decided: the new developer account, the
+app created with our key uploaded through PEPK, and the AAB's upload from CI.

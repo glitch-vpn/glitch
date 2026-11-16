@@ -20,3 +20,9 @@ for the VPN service, the special-use foreground service and `QUERY_ALL_PACKAGES`
 
 2026-11-16: the old Play developer account is lost (B-0155), so the listing is a new app on a new account,
 under a new package id.
+
+2026-11-16, the person: Google Play moves to the milestone after v1 (B-0078). It holds:
+- the new developer account;
+- the app created under `io.github.glitchvpn` with our signing key uploaded (B-0155's two options);
+- the listing;
+- the AAB's upload from CI on a final tag.

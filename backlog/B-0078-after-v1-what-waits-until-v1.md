@@ -22,6 +22,8 @@ v1 (B-0077).
 
 - B-0030 Proxy mode is not a feature
 - B-0031 An MCP server in the app, after v1
+- B-0156 Google Play: the new account, the app, the listing and the upload from CI (moved from M10, 2026-11-16)
+- B-0485 The Windows installer with its service revised on a real install (the person, 2026-11-16)
 - B-0048 (private)
 - B-0172 The Routing Inspector shows the matched rule on xray
 - B-0178 xray-JSON subscriptions, and mihomo's groups and rules — not planned

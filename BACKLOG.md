@@ -7,8 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
-  - [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play
-  - [B-0156](backlog/B-0156-play-listing.md) `release` `copy` The Play listing
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0158](backlog/B-0158-app-shows-open-source-licences.md) `release` `app-ui` The app shows its open-source licences
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
@@ -101,6 +99,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0277](backlog/B-0277-servers-table-test-hangs-after-failure.md) `app-ui` A failing servers table test leaves a timer that hangs the next one — not reproduced
 - [B-0171](backlog/B-0171-sign-windows-build-once-there-first.md) `release` Sign the Windows build once there are first customers
 - [B-0078](backlog/B-0078-after-v1-what-waits-until-v1.md) `vpn` `data` `app-ui` `platform` After v1: what waits until v1 ships
+  - [B-0156](backlog/B-0156-play-listing.md) `release` `copy` The Play listing
+  - [B-0485](backlog/B-0485-windows-installer-service-revision.md) `release` `platform` The Windows installer with its service is revised on a real install
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy mode is not a feature — waiting on the person's word
   - [B-0031](backlog/B-0031-mcp-server.md) `app-ui` `vpn` An MCP server in the app, after v1
   - B-0048 private
@@ -112,6 +112,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play
 - [B-0480](backlog/B-0480-first-launch-store-key-timeout.md) `data` On a slow device the first launch leaves the store unavailable until a restart
 - [B-0468](backlog/B-0468-android-32-bit-arm.md) `vpn` `release` The app runs on 32-bit ARM phones
 - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
