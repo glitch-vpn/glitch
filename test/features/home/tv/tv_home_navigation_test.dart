@@ -348,6 +348,28 @@ void main() {
     });
   });
 
+  testWidgets(
+    'with one provider of one server and no choice, down lands on it',
+    (tester) async {
+      await pumpTvHome(
+        tester,
+        selection: null,
+        groups: [
+          ProviderWithServers(
+            provider: tvGroups().last.provider,
+            servers: [tvGroups().last.servers.first],
+          ),
+        ],
+        subscriptions: const {},
+      );
+      expect(_spot(), _at(TvZone.mascot));
+
+      await pressKeys(tester, [_down]);
+
+      expect(_spot(), _at(TvZone.server, 31));
+    },
+  );
+
   testWidgets('the dimmed mascot of an empty Home is not a stop', (
     tester,
   ) async {

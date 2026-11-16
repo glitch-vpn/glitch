@@ -152,7 +152,13 @@ class _ConnectButtonState extends State<ConnectButton> {
             builder:
                 (context, keyboardFocused) => InkWell(
                   focusNode: widget.remoteFocus,
-                  onTap: _busy ? null : widget.onPressed,
+                  // A remote keeps the mascot focused while the tunnel is
+                  // coming up or down (K32: OK is blocked, Back cancels): a
+                  // control with no handler would drop the focus.
+                  onTap:
+                      _busy
+                          ? (widget.remoteFocus == null ? null : () {})
+                          : widget.onPressed,
                   mouseCursor: glitchClickCursor,
                   overlayColor: const WidgetStatePropertyAll(
                     Colors.transparent,

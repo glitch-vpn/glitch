@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
@@ -139,6 +140,35 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await pumpFrames(tester);
     expect(find.text(_labels.home.exit.title), findsNothing);
+  });
+
+  testWidgets('the mascot keeps the focus while the tunnel comes up', (
+    tester,
+  ) async {
+    final vpn = FakeVpnService();
+    await pumpHome(
+      tester,
+      mode: ShellMode.television,
+      overrides: homeOverrides(
+        db: inMemoryStore(),
+        vpn: vpn,
+        groups: [
+          ProviderWithServers(
+            provider: manualProvider,
+            servers: [savedServer(1, 'A')],
+          ),
+        ],
+      ),
+    );
+    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+
+    vpn.emit(VpnStatus.connecting);
+    await pumpFrames(tester);
+    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+
+    vpn.emit(VpnStatus.connected);
+    await pumpFrames(tester);
+    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
   });
 
   testWidgets('with nothing to connect to the one button holds the focus', (
