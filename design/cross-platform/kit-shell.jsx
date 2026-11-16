@@ -237,20 +237,25 @@ const RAIL_SIMPLE = RAIL_DESTINATIONS.filter((d) => d.id !== 'info');
 // Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a
 // surface2 fill with its icon in accent-green. mode: advanced — home, info, settings; simple — home and
 // settings. The rail is the desktop's only, so it opens the desktop scope of the page's tokens.
-function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light' }) {
+// TV (K32): `toggler` false drops the quick-theme-toggler, `labels` widens the rail to RAIL_LABELLED with each
+// destination's name after its icon (a remote has no tooltip), `focus` names the destination the D-pad is on
+// and `focusRing` is the style that marks it.
+const RAIL_LABELLED = 168;
+
+function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light', toggler = true, labels = false, focus = null, focusRing = null }) {
   const destinations = mode === 'simple' ? RAIL_SIMPLE : RAIL_DESTINATIONS;
   return (
     <div
       data-platform="desktop"
       style={{
         position: 'relative',
-        width: 'var(--rail)',
+        width: labels ? RAIL_LABELLED : 'var(--rail)',
         height: '100%',
         boxSizing: 'border-box',
         padding: 'var(--spacing-xs)',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
+        alignItems: labels ? 'stretch' : 'center',
         gap: 'var(--spacing-xs)',
         background: 'var(--surface)',
         borderRight: '1px solid var(--border)',
@@ -264,23 +269,27 @@ function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light' }) {
             key={d.id}
             aria-label={d.label}
             style={{
-              width: 'var(--rail-item)',
+              width: labels ? undefined : 'var(--rail-item)',
               height: 'var(--rail-item)',
               flexShrink: 0,
               borderRadius: 'var(--round-control)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              justifyContent: labels ? 'flex-start' : 'center',
+              gap: 12,
+              padding: labels ? '0 8px' : 0,
               background: on ? 'var(--surface2)' : 'transparent',
               color: on ? 'var(--accent-green-fg)' : 'var(--fg)',
+              ...(focus === d.id ? focusRing : null),
             }}
           >
             <Icon name={d.icon} size={24} />
+            {labels && <span style={{ ...T.label, color: on ? 'var(--accent-green-fg)' : 'var(--fg)' }}>{d.label}</span>}
           </div>
         );
       })}
       <div style={{ flex: 1, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-        <QuickThemeToggler target={themeTarget} />
+        {toggler && <QuickThemeToggler target={themeTarget} />}
       </div>
     </div>
   );
@@ -314,7 +323,8 @@ function MobileNav({ active = 'home', floating = false }) {
 // ── Empty state "No servers" ──
 // layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button).
 // actions=false hides the button under an open drawer but keeps its room, so the home does not shift.
-function EmptyState({ layout = 'desktop', actions = true }) {
+// TV (K32): `focus` draws the button as the one the D-pad holds.
+function EmptyState({ layout = 'desktop', actions = true, focus = false }) {
   const mobile = layout === 'mobile';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: layout === 'advanced' ? 'var(--spacing-md)' : 'var(--spacing-lg)', width: mobile ? 300 : undefined, maxWidth: '100%' }}>
@@ -323,7 +333,7 @@ function EmptyState({ layout = 'desktop', actions = true }) {
         <span style={{ ...T.body, textWrap: 'balance' }}>Add your VPN subscription or your own config</span>
       </div>
       <div style={{ display: 'flex', width: mobile ? '100%' : undefined, visibility: actions ? 'visible' : 'hidden' }}>
-        <BtnPrimary label="Add configuration" block={mobile} />
+        <BtnPrimary label="Add configuration" block={mobile} state={focus ? 'focus' : 'calm'} />
       </div>
     </div>
   );
@@ -1061,6 +1071,7 @@ Object.assign(window, {
   MobileHeader,
   QuickThemeToggler,
   Rail,
+  RAIL_LABELLED,
   MobileNav,
   MOBILE_NAV_AREA,
   EmptyState,

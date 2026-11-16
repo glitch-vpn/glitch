@@ -21,22 +21,23 @@ const WITHOUT_CORE = VERSIONS.filter((v) => v.name !== 'Core');
 // breakAtTokens) over as many 16 lines as it needs, never cut or shortened. A copied row's icon turns into
 // check in accent-green. With no version the value reads «—» in muted-fg and there is no button:
 // nothing to copy.
-function VersionRow({ name, version, copied = false }) {
-  const known = version != null;
+// TV (K35): `copyable` false leaves out the copy button — a remote has nothing to paste the version into.
+function VersionRow({ name, version, copied = false, copyable = true }) {
+  const showsCopy = version != null && copyable;
   return (
-    <SettingsGroupValueRow label={name} actions={known ? <IconBtn icon="copy" copied={copied} /> : undefined}>
-      <span style={{ ...T.codeS, color: known ? 'var(--strong-muted)' : 'var(--muted-fg)', ...TOKEN_WRAP }}>{known ? breakAtTokens(version) : '—'}</span>
+    <SettingsGroupValueRow label={name} actions={showsCopy ? <IconBtn icon="copy" copied={copied} /> : undefined}>
+      <span style={{ ...T.codeS, color: version != null ? 'var(--strong-muted)' : 'var(--muted-fg)', ...TOKEN_WRAP }}>{version != null ? breakAtTokens(version) : '—'}</span>
     </SettingsGroupValueRow>
   );
 }
 
 // The versions as one list: one F19 block (surface, no ring, radius 8 on the desktop, 12 on the phone) of
 // the rows, divided by its lines, across the page's column on the desktop and the phone's. `copied` names the row just copied.
-function VersionsList({ versions = VERSIONS, copied = null }) {
+function VersionsList({ versions = VERSIONS, copied = null, copyable = true }) {
   return (
     <SettingsGroup>
       {versions.map((v) => (
-        <VersionRow key={v.name} {...v} copied={v.name === copied} />
+        <VersionRow key={v.name} {...v} copied={v.name === copied} copyable={copyable} />
       ))}
     </SettingsGroup>
   );

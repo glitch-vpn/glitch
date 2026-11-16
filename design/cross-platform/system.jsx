@@ -38,7 +38,8 @@ function Loader({ bars = 4 }) {
 const aberration = (n) =>
   `${n}px ${n}px 0 0 var(--accent-green), 0 ${-n}px 0 0 var(--accent-blue), ${-n}px 0 0 0 var(--accent-pink)`;
 
-const FOCUS_OUTLINE = { outline: '2px solid var(--accent-blue-fg)', outlineOffset: 2 };
+// The ring's width is --focus-width, 2px on every shell; the TV's stage widens it to 3px (K32).
+const FOCUS_OUTLINE = { outline: 'var(--focus-width, 2px) solid var(--accent-blue-fg)', outlineOffset: 2 };
 const MUTED_LABEL = { color: 'var(--muted-fg)' };
 const DISABLED = { opacity: 0.4, ...MUTED_LABEL };
 
@@ -1217,7 +1218,7 @@ const GROUP_ROW_LOOK = {
   calm: {},
   hover: { background: 'var(--surface2)' },
   pressed: { background: 'var(--surface3)' },
-  focus: { outline: '2px solid var(--accent-blue-fg)', outlineOffset: -2 },
+  focus: { outline: 'var(--focus-width, 2px) solid var(--accent-blue-fg)', outlineOffset: -2 },
   disabled: { opacity: 0.4 },
 };
 
@@ -1584,7 +1585,8 @@ const DIALOG_TONE = {
   neutral: { plate: 'var(--surface2)', ink: 'var(--fg)', Verb: BtnPrimary },
 };
 
-function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', desktop = false }) {
+// `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32).
+function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'destructive', desktop = false, focus = null }) {
   const look = DIALOG_TONE[tone];
   return (
     <div
@@ -1625,8 +1627,8 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
         {body && <span style={DIALOG_BODY}>{body}</span>}
         {scope && <DialogScope scope={scope} />}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          <BtnSecondary label={cancel} block />
-          <look.Verb label={verb} block />
+          <BtnSecondary label={cancel} block state={focus === 'cancel' ? 'focus' : 'calm'} />
+          <look.Verb label={verb} block state={focus === 'verb' ? 'focus' : 'calm'} />
         </div>
       </div>
     </div>

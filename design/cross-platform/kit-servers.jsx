@@ -340,7 +340,9 @@ function LeftOut({ servers = LEFT_OUT, expanded = false, variant = 'list', state
 // chevron, and no picked fill — the radio alone marks the choice.
 // On the phone (`touch`) a rename takes the whole row: the ⋮, the ping and the chevron step aside for the
 // field and its two 48 targets, which leave the field 238 of the sheet's 334.
-function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, ...meta }) {
+// TV (K33): `options` false leaves out the ⋮ — a remote opens a row's options by a long press — so the name
+// takes the row from its edge.
+function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, options = true, ...meta }) {
   if (choice) {
     return (
       <ListRow state={state}>
@@ -358,7 +360,7 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
   }
   return (
     <ListRow state={state} selected={selected}>
-      <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} />
+      {options && <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} />}
       {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={<MetaLine {...meta} />} />}
       <Ping ms={ping} />
       <TrailingSlot>
@@ -476,7 +478,8 @@ const SUMMARY_ACTION_GAP = 16;
 // at the left and «Updated at …» at the right. The icon-btns at the right are reset (refresh now; the
 // loader while the fetch runs) and pulse (measure ping). state: normal | unlimited | reached | refill |
 // payment | insecure.
-function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false }) {
+// TV (K33): `actions` false leaves out the icon-btn row; a remote gets labelled buttons beside the title.
+function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, actions = true }) {
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
@@ -494,16 +497,18 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
         </div>
       )}
       {s.line && <span style={SUMMARY_TEXT(s.line.color)}>{s.line.text}</span>}
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: SUMMARY_ACTION_GAP }}>
-        <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
-          <IconBtn icon="account_circle" />
-          <IconBtn icon="help_center" />
+      {actions && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: SUMMARY_ACTION_GAP }}>
+          <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
+            <IconBtn icon="account_circle" />
+            <IconBtn icon="help_center" />
+          </div>
+          <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
+            <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+            <IconBtn icon="pulse" />
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
-          <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
-          <IconBtn icon="pulse" />
-        </div>
-      </div>
+      )}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
         <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
         <span style={SUMMARY_TEXT('var(--muted-fg)')}>{updated}</span>
@@ -1211,6 +1216,8 @@ Object.assign(window, {
   ListHeadActions,
   SubscriptionSummary,
   ServerRow,
+  ServerListRow: ListRow,
+  ServerTwoLines: TwoLines,
   ServerList,
   TableAutoRow,
   TableGroup,
