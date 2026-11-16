@@ -278,3 +278,30 @@ Done when:
 - `flutter analyze` is clean and the tests `tool/areas.dart` names pass;
 - a walk on the stick through scrcpy.
 Base: oss at the commit the agent starts from.
+
+## Slice 2 built, 2026-11-16
+
+A domain-dev built it in six commits: the television shell mode at ×1.25, remote focus on the kit's
+controls with the visor ring on the mascot, the TV Home with the navigation pill, the shelf, the head,
+the list and the countries column, one-server ping, and the mascot holding focus while the tunnel comes
+up or down. Goldens of TV1, TV4, TV8, TV9, TV12 and TV35 in four themes; widget tests of the focus order
+and the Back chain. Walked on the stick by D-pad (`adb shell input keyevent`) and looked at through
+Marionette's screenshots, which show the focus rings: the shell, adding a server by an import link, the
+moves, ★ on and off, one-server ping, connect, disconnect, and Back to the exit dialog. Not walked on the
+stick: the countries column, Update, Ping all and many providers. In review before the merge.
+
+What the next slices need, found on the stick:
+- Arrow keys move focus only on the TV Home: Flutter's Android shortcuts have no arrow traversal, so the
+  add-config drawer, Settings and Info move by Tab alone. The TV shell needs one `Shortcuts` layer that
+  maps the arrows to `DirectionalFocusIntent` for every screen under it, before the Settings, Info and
+  add-config slices.
+- Info, Settings and add-config show their desktop bodies on TV until their slices land.
+- Text typed through `adb shell input text` loses the field's input connection after the first newline,
+  so a multi-line config cannot be typed on the stick; the add-config slice takes configs by an import
+  link, the clipboard or the device link (B-0473).
+
+## Cost
+
+- Slice 2, domain-dev (Sonnet, its usual effort): about 699k tokens of context at its close, 413 tool
+  calls, 71 minutes; one run for the shell, Home, server choice, goldens and the walk, which the task
+  skill now splits by screen.
