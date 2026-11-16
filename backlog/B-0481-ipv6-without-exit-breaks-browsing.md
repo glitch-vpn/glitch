@@ -1,0 +1,28 @@
+# B-0481: Through a server with no IPv6 exit, browsers fail on most sites
+
+Domain: vpn
+Kind: defect
+Weight: blocks a release
+Found: 2026-11-16, the TV stick walk of B-0468 (qa), the awg server, mihomo, core v0.2.20; the same on an x86_64 emulator
+Related: B-0229, B-0101, B-0482
+
+## What happens
+
+The tunnel takes IPv6 (`fdfe:dcba:9876::2/128` on tun0), but the awg server has no IPv6 exit. An IPv6 flow
+is accepted and then closed: the core logs `dial tcp [2607:…]:443: network is unreachable`. A browser sees
+`ERR_CONNECTION_CLOSED` rather than a refusal, so it does not fall back to IPv4.
+- TV Bro failed on youtube.com, example.com, wikipedia, google and cloudflare.
+- From the shell, `nc -6` got 0 bytes every time, and `nc -4` about 95 KB.
+- Info shows IPv6 «Не удалось определить». The tunnel down, the same sites load.
+
+## What should happen
+
+When the exit has no IPv6, an IPv6 flow is refused before it is accepted (a reset or an ICMP unreachable,
+so Happy Eyeballs falls back at once), or the session stops offering IPv6 in the tunnel. The session's
+own IPv6 echo already tells the core whether the exit has IPv6. «Disable IPv6» stays the user's switch
+on top.
+
+## Notes
+
+This is the walk B-0229 left undone: IPv6 through a server with no IPv6 egress. It lands in libglitchcore
+and needs a walk on the phone and the stick after the fix.

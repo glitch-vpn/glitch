@@ -7,7 +7,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
-  - [B-0468](backlog/B-0468-android-32-bit-arm.md) `vpn` `release` The app runs on 32-bit ARM phones
   - [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play
   - [B-0156](backlog/B-0156-play-listing.md) `release` `copy` The Play listing
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
@@ -27,6 +26,9 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
+  - [B-0480](backlog/B-0480-first-launch-store-key-timeout.md) `data` On a slow device the first launch leaves the store unavailable until a restart
+  - [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` Through a server with no IPv6 exit, browsers fail on most sites
+  - [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit-address echo for IPv6 retries several times a second
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
   - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
@@ -68,6 +70,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` After the first server is added, Home says no server is selected
 - [B-0479](backlog/B-0479-connect-error-retry.md) `copy` `app-ui` The connect button reads RETRY after an error, as the pages draw it
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
 - B-0470 private
@@ -109,6 +112,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0468](backlog/B-0468-android-32-bit-arm.md) `vpn` `release` The app runs on 32-bit ARM phones
 - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
 - [B-0014](backlog/B-0014-release-workflow-proprietary-layout.md) `release` The release workflow still builds the proprietary app's layout
 - [B-0015](backlog/B-0015-installer-service-path.md) `release` `platform` The installer takes the service binary from a folder that no longer exists

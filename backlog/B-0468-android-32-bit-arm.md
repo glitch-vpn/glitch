@@ -58,3 +58,24 @@ the tag are deleted. The CI-built `armeabi-v7a` APK installs and draws on the st
 
 Left: a real round trip through a server on the stick, with the exit IP and memory under traffic. The
 phone, which holds the configs, was off adb.
+
+## Done, 2026-11-16
+
+Walked on the stick (qa, Opus), with the debug build of the pinned v0.2.22 core for `android-arm`:
+- A real round trip passed: awg on mihomo, exit NL, read by TV Bro on ipinfo through the tunnel and by
+  `nc` from the shell.
+- The session lasted about 30 minutes, three of them under steady traffic, with no lmkd kill and no
+  crash.
+- Memory: PSS 233–320 MB, peak RSS 327 MB. Swap filled to 241 MB under traffic, MemAvailable never below
+  123 MB, and the core reported rss 239 MB, goMem 24 MB.
+- The Wi-Fi dropped once for two seconds, outside the failures.
+
+Found on the way, not 32-bit and not this card's: B-0480 (first-launch store), B-0481 (IPv6 with no exit
+breaks browsing), B-0482 (the IPv6 echo retries), B-0483 (first server not selected).
+
+## Cost
+
+- domain-dev (Sonnet), the core: 96k tokens, 36 calls, 78 min, of which the Docker wait took much.
+- domain-reviewer (Opus, low): 38k, 3 calls, under a minute.
+- qa (Opus, medium): the local-core walk 183k, 105 calls, 22 min; the first real walk was blocked when
+  the stick dropped off adb; the real walk 233k, 169 calls, 45 min.
