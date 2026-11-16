@@ -81,10 +81,10 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
       - name: Build APK
-        run: flutter build apk --release
+        run: flutter build apk --release --target-platform android-arm64,android-x64
 
       - name: Build AAB
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --target-platform android-arm64,android-x64
 
       - name: Name the artefacts
         run: |

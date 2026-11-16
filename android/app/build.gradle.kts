@@ -73,6 +73,11 @@ android {
             // Flutter refuses a bundle whose libflutter.so or libapp.so kept symbols, so only the
             // core, a prebuilt Go library, skips AGP's strip.
             keepDebugSymbols.add("**/libglitchcore.so")
+
+            // The core ships for arm64-v8a and x86_64 only: a plugin's 32-bit library left in would
+            // let a 32-bit phone install a build that cannot load the core. Flutter's own
+            // libraries follow `--target-platform` (docs/map/release.md).
+            excludes += listOf("lib/armeabi-v7a/**", "lib/armeabi/**", "lib/x86/**")
         }
         resources {
 

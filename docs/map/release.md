@@ -57,10 +57,13 @@ A change to the `.iss` is checked by installing it, which needs the person or an
 ### Commands
 
 ```sh
-flutter build apk --release
-flutter build appbundle --release
+flutter build apk --release --target-platform android-arm64,android-x64
+flutter build appbundle --release --target-platform android-arm64,android-x64
 flutter build windows --release
 ```
+
+The Android builds name the two ABIs the core ships for: a 32-bit build would install on a 32-bit
+phone and fail to load the core.
 
 The Inno script compiles with `ISCC.exe` (`CLAUDE.local.md` says where it is); from Git Bash its
 `/D…` and `/O…` options need `MSYS2_ARG_CONV_EXCL='*'` (`windows-host`).
