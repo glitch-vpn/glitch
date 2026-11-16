@@ -32,7 +32,7 @@ const TV_GUTTER = 24;
 const TV_MAIN = TV_BOX.width - TV_LEAD - TV_GUTTER;
 const TV_BAND = 56;
 const TV_BAND_GAP = 16;
-// The lead's head: the logo's 40 line, 8, the pill's 56, then 16 to what the page puts under it. The logo and the
+// The lead's head: the logo's 40 line, 8, the compact pill's 40, then 16 to what the page puts under it. The logo and the
 // pill read as one head; the mascot under them keeps more air than the 8 between them.
 const TV_LEAD_LOGO_GAP = 8;
 const TV_LEAD_HEAD_GAP = 16;
@@ -79,12 +79,13 @@ const ROW_TEXT = { ...T.rowTitle, color: 'var(--fg)', whiteSpace: 'nowrap', over
 // never scrolls away, so the main column keeps the whole height of the safe area. In the lead it names one item at a
 // time (F5's `labelFollowsFocus`): the active one at rest, the one the D-pad holds while the D-pad is in the pill,
 // with the ring (F5's `focus`); the active one then keeps its blue fill and its glyph. ↑ from the shelf or from the
-// first row of a page's main column reaches the pill on its active item.
+// first row of a page's main column reaches the pill on its active item. The pill is F5's compact size, 40: under
+// the visor's height, so the navigation never outweighs the mascot, the screen's one main action.
 function TvLeadHead({ active = 'home', focus = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: TV_LEAD_LOGO_GAP, flexShrink: 0 }}>
       <LogoText />
-      <BottomNav active={active} focus={focus} labelFollowsFocus />
+      <BottomNav active={active} focus={focus} labelFollowsFocus size="compact" />
     </div>
   );
 }
@@ -148,14 +149,14 @@ function TvScreenBand({ back, backFocus = false, title, actions }) {
 
 // ── K33: the hero ──
 
-// Home's lead column: the logo and the navigation (TvLeadHead), the mascot at D 128 with its focus in the visor's
+// Home's lead column: the logo and the navigation (TvLeadHead), the mascot at D 140 with its focus in the visor's
 // shape, and under it what the mascot will connect or has connected — the status (K9's words, the timer in green while connected), the
 // server's name in the headline role, its provider (vpn_lock 12 before it when Auto chose the server, as the
 // select-server-btn writes it) and the traffic. Nothing here is a button but the mascot: the choice is made in
 // the main column.
-// D 128 is what the lead's height leaves the mascot under the logo and the pill, with the four lines of its status
-// and about 22 of air over its ears.
-const TV_MASCOT = 128;
+// D 140 is what the lead's height leaves the mascot under the logo and the compact pill, with the four lines of its
+// status and air over its ears.
+const TV_MASCOT = 140;
 
 // ── K32 and K36: density ──
 
@@ -728,7 +729,7 @@ function TvCanvasDiagram() {
     <div style={{ position: 'relative', width: TV_CANVAS.width * half, height: TV_CANVAS.height * half, background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)', borderRadius: 4 }}>
       <div style={{ position: 'absolute', left: TV_SAFE.x * half, top: TV_SAFE.y * half, right: TV_SAFE.x * half, bottom: TV_SAFE.y * half, border: '1px dashed var(--accent-blue-fg)', display: 'flex' }}>
         <div style={{ width: (TV_LEAD * TV_SCALE) * half, borderRight: '1px dashed var(--border)', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ height: (40 + TV_LEAD_LOGO_GAP + TV_BAND) * TV_SCALE * half, borderBottom: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ height: (40 + TV_LEAD_LOGO_GAP + NAV_SIZE.compact.height) * TV_SCALE * half, borderBottom: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>логотип{'\n'}навигация F5</span>
           </div>
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -756,7 +757,7 @@ XP.specs.K32 = () => (
         labelWidth={150}
         rows={[
           { label: 'маскот · focus', cells: [<TvZoom><div style={{ display: 'flex', gap: 16 }}><ConnectBtn width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} /><ConnectBtn state="connected" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} /></div></TvZoom>] },
-          { label: 'навигация в lead · покой, focus, Settings', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: TV_LEAD }}><BottomNav active="home" labelFollowsFocus /><BottomNav active="home" focus="settings" labelFollowsFocus /><BottomNav active="settings" labelFollowsFocus /></div></TvZoom>] },
+          { label: 'навигация в lead · покой, focus, Settings', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: TV_LEAD }}><BottomNav active="home" labelFollowsFocus size="compact" /><BottomNav active="home" focus="settings" labelFollowsFocus size="compact" /><BottomNav active="settings" labelFollowsFocus size="compact" /></div></TvZoom>] },
           tvCell('плитка · rest, focus, open', <div style={{ display: 'flex', gap: 12 }}><TvTile tile={TV_TILES[3]} /><TvTile tile={TV_TILES[2]} look="focused" selected /><TvTile tile={TV_TILES[2]} look="open" selected /></div>, 480),
           tvCell('строка · rest', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite />),
           tvCell('строка · focus', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="row" />),
@@ -791,7 +792,8 @@ XP.specs.K32 = () => (
           t: 'Навигация',
           items: [
             'Выбрано: таблетка F5 в колонке lead, по центру под логотипом и над маскотом — логотип, навигация и маскот стоят на одной оси. Main не отдаёт навигации ничего: полка начинается с верха, и на Home в покое (TV1, TV4, TV8) под головой видны Auto и два сервера целиком — было Auto и один, второй срезался. Навигация не уезжает со списком: она в другой колонке.',
-            'В lead таблетка называет один пункт (F5 labelFollowsFocus): в покое — активный; пока D-pad в таблетке — тот, на котором фокус, с кольцом, а активный держит синюю заливку и значок. Так таблетка не шире одной подписи: 176 + подпись, самая длинная — «Настройки», 242; поэтому lead 244 (было 200), main около 423. Две подписи сразу («Главная» и «Настройки») дали бы 308. Маскот — D 128 (было 140): столько оставляет высота lead под логотипом и таблеткой при четырёх строках статуса, с воздухом около 22 над ушами.',
+            'В lead таблетка называет один пункт (F5 labelFollowsFocus): в покое — активный; пока D-pad в таблетке — тот, на котором фокус, с кольцом, а активный держит синюю заливку и значок. Так таблетка не шире одной подписи: 164 + подпись, самая длинная — «Настройки», около 230; lead 244 (было 200), main около 423. Две подписи сразу («Главная» и «Настройки») дали бы около 280.',
+            'Таблетка ниже визора: F5 compact — 40 (50 dp), поле 4, пункт 32, значок 20, подпись label-s (15 dp); визор маскота D 140 — 59 (74 dp). Навигация не должна перевешивать главное действие, а таблетка 56 была выше визора. Высота, что она отдала, вернулась маскоту: D 140 (было 128). Отвергнуто: таблетка 44 с полем 6 — кольцо пункта всё равно ложится на её край, а она выше; пункт 28 со значком 16 — с трёх метров мелко.',
             'D-pad: с маскота ↑ — на таблетку (активный пункт), ↓ с таблетки — на маскота; ←→ по пунктам; → с последнего пункта — на полку (открытая плитка); ↑ с полки — на таблетку, как раньше ↑ с полки вело на навигацию над ней; ← с первой плитки — на маскота. На Settings и Info ↑ с первого раздела или строки lead и с первой строки main — на таблетку. OK или ↓ — на страницу.',
             'Отвергнуто: (a) таблетка меньше на прежнем месте над main — пункт 40 и поле 8 часть F5, самая тесная таблетка 40 освобождает 16, а строке сервера нужно 56 (48 и 8 между строками): лишняя строка не встаёт, а логотип так и стоит не на оси маскота; таблетка над main, как было, — 72 высоты у списка; рейка, что раскрывается в подписи, — лишняя панель и скрим ради трёх пунктов; боковое меню Leanback — то же; три кнопки без подписей — с трёх метров значок без слова не читается.',
           ],
@@ -849,7 +851,7 @@ XP.specs.K33 = () => (
         {
           t: 'Home — одна страница',
           items: [
-            'Слева hero: логотип и навигация (K32), маскот D 128 и под ним то, что он подключит или подключил: статус (слова K9, таймер зелёным при подключении), имя сервера в headline с флагом, провайдер (vpn_lock 12 перед ним, если сервер выбрал Auto, как пишет select-server-btn), трафик. В hero нажимается только маскот. Кнопки «Change» нет: выбор делается справа, на той же странице.',
+            'Слева hero: логотип и навигация (K32), маскот D 140 и под ним то, что он подключит или подключил: статус (слова K9, таймер зелёным при подключении), имя сервера в headline с флагом, провайдер (vpn_lock 12 перед ним, если сервер выбрал Auto, как пишет select-server-btn), трафик. В hero нажимается только маскот. Кнопки «Change» нет: выбор делается справа, на той же странице.',
             'Справа с верха безопасной зоны полка плиток и под ней открытая плитка: голова и её серверы — в покое Auto и два сервера целиком. Пустой половины нет: справа всегда список. Фокус при открытии — на маскоте; ↓ с маскота — на сервер в силе (выбранная строка открытой плитки), → — на полку.',
             'Отвергнуто: отдельный экран выбора — лишний клик и Back; бенто из плиток разного размера — у провайдеров нет картинок, и большая плитка ничего не добавляет к имени и пингу; плитки для серверов — ★ и пинг в плитке D-pad достаёт хуже, чем в строке, а 300 серверов плитками — это прокрутка в два измерения.',
           ],

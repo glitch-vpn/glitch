@@ -998,24 +998,32 @@ const NAV_ITEMS = [
 ];
 
 // UI-kit F5 — bottom navigation pill: 56 tall, fully round, padding 8, gap 12; items 40 tall with
-// a 24 icon, the active one a pill in accent-blue with its label (label-s), gap 8.
+// a 24 icon, the active one a pill in accent-blue with its label (label-s), gap 8. `size` compact is
+// the TV's (K32): 40 tall, padding 4, gap 8, items 32 with a 20 icon, so the navigation stays under
+// the height of the mascot's visor it stands over. The kit's F5 card holds the same numbers in NAV_PILL.
 // `focus` is the item the keyboard or the D-pad holds: the F1 ring round it, and its label shown, so a
 // destination is named before it is chosen; an item that is not the active one takes a surface2 fill.
 // `labelFollowsFocus` names one item at a time — the focused one while there is focus, else the active
 // one, which keeps its fill and glyph — so the pill stays as wide as one label: the TV's navigation
 // stands in its lead column, under the logo (K32).
-function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false }) {
+const NAV_SIZE = {
+  regular: { height: 56, padding: 8, gap: 12, item: 40, icon: 24 },
+  compact: { height: 40, padding: 4, gap: 8, item: 32, icon: 20 },
+};
+
+function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false, size = 'regular' }) {
+  const geometry = NAV_SIZE[size];
   return (
     <div
       style={{
-        height: 56,
+        height: geometry.height,
         boxSizing: 'border-box',
         borderRadius: 999,
         background: 'var(--bg)',
         boxShadow: `${ring('var(--border)')}, 0 10px 14px 0 var(--overlay-inv)`,
         display: 'flex',
-        gap: 12,
-        padding: 8,
+        gap: geometry.gap,
+        padding: geometry.padding,
         alignItems: 'center',
         flexShrink: 0,
       }}
@@ -1027,8 +1035,8 @@ function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false })
           <div
             key={item.id}
             style={{
-              height: 40,
-              minWidth: 40,
+              height: geometry.item,
+              minWidth: geometry.item,
               boxSizing: 'border-box',
               borderRadius: 999,
               background: on ? 'var(--accent-blue-fg)' : focused ? 'var(--surface2)' : 'transparent',
@@ -1041,7 +1049,7 @@ function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false })
               ...(focused ? FOCUS_OUTLINE : null),
             }}
           >
-            <Icon name={item.icon} size={24} />
+            <Icon name={item.icon} size={geometry.icon} />
             {(labelFollowsFocus && focus ? focused : on || focused) && <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{item.label}</span>}
           </div>
         );
@@ -1859,6 +1867,7 @@ Object.assign(window, {
   Caret,
   ConnectBtn,
   BottomNav,
+  NAV_SIZE,
   Ping,
   pingColor,
   SelectServerBtn,

@@ -176,7 +176,15 @@ function CardSpecimen({ c }) {
   );
 }
 
+// The pill's two sizes: regular is the phone's and the desktop's, compact the TV's, under the mascot's visor (K32).
+// The Cross-platform replica holds the same numbers in NAV_SIZE (design/cross-platform/system.jsx).
+const NAV_PILL = {
+  regular: { height: 56, padding: 8, gap: 12, item: 40, icon: 24 },
+  compact: { height: 40, padding: 4, gap: 8, item: 32, icon: 20 },
+};
+
 function NavSpecimen({ c }) {
+  const size = c.compact ? NAV_PILL.compact : NAV_PILL.regular;
   return (
     <div style={{ width: c.bare ? 'max-content' : 328, borderRadius: 12, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 12, padding: c.bare ? 12 : '0 0 12px' }}>
       {!c.bare && <div style={{ height: 48, background: 'var(--surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
@@ -185,10 +193,10 @@ function NavSpecimen({ c }) {
           <span style={{ width: 8, height: 8, borderRadius: 8, background: 'var(--accent-green)' }} />
         </div>
       </div>}
-      <div style={{ height: 56, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: 12, padding: 8, alignItems: 'center', alignSelf: 'center' }}>
+      <div style={{ height: size.height, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: size.gap, padding: size.padding, alignItems: 'center', alignSelf: 'center' }}>
         {c.tabs.map((t) => (
-          <div key={t.icon} style={{ height: 40, minWidth: 40, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--accent-blue-fg)' : 'none', outlineOffset: 2 }}>
-            <glitch-icon name={t.icon} size="24" style={{ color: t.ic }} />
+          <div key={t.icon} style={{ height: size.item, minWidth: size.item, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--accent-blue-fg)' : 'none', outlineOffset: 2 }}>
+            <glitch-icon name={t.icon} size={String(size.icon)} style={{ color: t.ic }} />
             {t.named && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: t.active ? 'var(--bg)' : 'var(--fg)' }}>{t.label}</span>}
           </div>
         ))}
