@@ -100,7 +100,7 @@ class _Item extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final ink = active ? colors.bg : colors.fg;
+    final itemContent = active ? colors.bg : colors.fg;
 
     return SelectableButtonSemantics(
       label: destination.label(context.t),
@@ -138,13 +138,13 @@ class _Item extends StatelessWidget {
               GlyphSlot(
                 icon: destination.icon(tokens.icons),
                 size: TvLayout.pillIcon,
-                color: ink,
+                color: itemContent,
               ),
               if (named)
                 Text(
                   destination.label(context.t),
                   maxLines: 1,
-                  style: tokens.typography.labelS.copyWith(color: ink),
+                  style: tokens.typography.labelS.copyWith(color: itemContent),
                 ),
             ],
           ),

@@ -15,6 +15,7 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
 
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/home_harness.dart';
@@ -41,10 +42,15 @@ void main() {
         destinations: ShellDestination.of(ShellMode.television),
         selected: ShellDestination.home,
         onSelected: (_) {},
-        onAddConfig: () {},
+        home: TvHome(
+          destinations: ShellDestination.of(ShellMode.television),
+          selected: ShellDestination.home,
+          onSelected: (_) {},
+          onAddConfig: () {},
+          animateMascot: false,
+          mascotSeed: 11,
+        ),
         body: const SizedBox.shrink(),
-        animateMascot: false,
-        mascotSeed: 11,
       ),
       mode: ShellMode.television,
       overrides: [

@@ -21,6 +21,7 @@ import '../features/home/presentation/add_config_panel.dart';
 import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/subscription_status_host.dart';
+import '../features/home/presentation/tv/tv_home.dart';
 import '../features/notifications/application/announcements.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -85,7 +86,12 @@ class HomeShell extends ConsumerWidget {
           destinations: ShellDestination.of(context.shellMode),
           selected: destination,
           onSelected: controller.select,
-          onAddConfig: () => showAddConfig(context, ref),
+          home: TvHome(
+            destinations: ShellDestination.of(context.shellMode),
+            selected: destination,
+            onSelected: controller.select,
+            onAddConfig: () => showAddConfig(context, ref),
+          ),
           body: _body(context, ref, destination, disguise),
         ),
       );

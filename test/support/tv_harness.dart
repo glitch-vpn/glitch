@@ -20,6 +20,7 @@ import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -176,10 +177,15 @@ Future<FakeVpnService> pumpTvHome(
       destinations: ShellDestination.of(ShellMode.television),
       selected: ShellDestination.home,
       onSelected: (_) {},
-      onAddConfig: () {},
+      home: TvHome(
+        destinations: ShellDestination.of(ShellMode.television),
+        selected: ShellDestination.home,
+        onSelected: (_) {},
+        onAddConfig: () {},
+        animateMascot: false,
+        mascotSeed: 11,
+      ),
       body: const SizedBox.shrink(),
-      animateMascot: false,
-      mascotSeed: 11,
     ),
     mode: ShellMode.television,
     variant: variant,

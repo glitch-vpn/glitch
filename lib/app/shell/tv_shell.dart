@@ -7,13 +7,12 @@ import 'package:flutter/material.dart';
 import '../../core/layout/tv_layout.dart';
 import '../../core/theme/glitch_tokens.dart';
 import '../../core/ui/tv_focus.dart';
-import '../../features/home/presentation/tv/tv_home.dart';
 import 'shell_destination.dart';
 import 'tv_lead_head.dart';
 import 'tv_navigation_pill.dart';
 
 /// K32's stage: the page inside the title-safe area, 48 at the sides and 27
-/// above and below, on the one grid every page stands on. Home draws its own
+/// above and below, on the one grid every page stands on. [home] draws its own
 /// lead column; any other page gets the head (the logo and the navigation)
 /// and its body in the main column.
 class TvShell extends StatelessWidget {
@@ -21,21 +20,17 @@ class TvShell extends StatelessWidget {
     required this.destinations,
     required this.selected,
     required this.onSelected,
-    required this.onAddConfig,
+    required this.home,
     required this.body,
-    this.animateMascot = true,
-    this.mascotSeed,
     super.key,
   });
-
-  /// A golden holds the live mascot still at a seed's frame.
-  final bool animateMascot;
-  final int? mascotSeed;
 
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
-  final VoidCallback onAddConfig;
+
+  /// The Home page, which stands on the grid by itself.
+  final Widget home;
 
   /// The page's body for every destination but Home.
   final Widget body;
@@ -51,14 +46,7 @@ class TvShell extends StatelessWidget {
         ),
         child:
             selected == ShellDestination.home
-                ? TvHome(
-                  destinations: destinations,
-                  selected: selected,
-                  onSelected: onSelected,
-                  onAddConfig: onAddConfig,
-                  animateMascot: animateMascot,
-                  mascotSeed: mascotSeed,
-                )
+                ? home
                 : _TvPage(
                   destinations: destinations,
                   selected: selected,
