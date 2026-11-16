@@ -21,3 +21,10 @@ connected. It needs administrator rights, as the tunnel does.
 
 The plugin has an unmerged branch, `origin/claude/windows-hotspot-vpn-tunnel-langmq` (named in B-0078), with
 an earlier attempt: read it first and take what still holds. The person, 2026-11-16: in v1, in M11.
+
+## Design direction, 2026-11-16 (the person)
+
+A switch in the settings turns the hotspot on. With it on, a Wi-Fi screen appears, where the user sets
+the network's name and password and manages the connected clients. The designer draws it after the
+proxy modes' redraw (B-0030), since both touch Settings › Connection, and says where the screen is
+reached: the navigation, or a row that appears once the switch is on.
