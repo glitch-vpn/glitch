@@ -251,7 +251,7 @@ class _Tile extends StatelessWidget {
         node: hub.node(spot),
         ringed: focused,
         radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: (_, event) {
+        onKeyEvent: (event) {
           if (isTvSelect(event)) {
             onSelect(spot);
             return KeyEventResult.handled;
@@ -358,7 +358,7 @@ class _AddTile extends StatelessWidget {
         node: hub.node(_spot),
         ringed: focused,
         radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: (_, event) {
+        onKeyEvent: (event) {
           if (isTvSelect(event)) {
             onSelect(_spot);
             return KeyEventResult.handled;

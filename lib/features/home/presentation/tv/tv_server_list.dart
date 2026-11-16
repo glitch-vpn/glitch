@@ -433,7 +433,7 @@ class TvAutoRow extends StatelessWidget {
       node: hub.node(spot),
       ringed: focused,
       radius: TvLayout.rowRadius * metrics.scale,
-      onKeyEvent: (_, event) {
+      onKeyEvent: (event) {
         if (isTvSelect(event)) {
           onPick();
           return KeyEventResult.handled;
@@ -617,7 +617,7 @@ class _CountryItem extends StatelessWidget {
       node: hub.node(spot),
       ringed: focused,
       radius: metrics.roundControl,
-      onKeyEvent: (_, event) {
+      onKeyEvent: (event) {
         if (isTvSelect(event)) {
           onEnter(country.code);
           return KeyEventResult.handled;

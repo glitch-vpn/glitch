@@ -44,7 +44,7 @@ class LeftOutLine extends StatefulWidget {
   /// Where a remote's focus stands on the line: OK expands it, and any other
   /// key goes to [onKeyEvent]. Left out, the line answers a tap alone.
   final FocusNode? focusNode;
-  final FocusOnKeyEventCallback? onKeyEvent;
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   /// Whether the remote's focus is on the line, which lifts its fill and rings it.
   final bool ringed;
@@ -127,13 +127,12 @@ class _LeftOutLineState extends State<LeftOutLine> {
         node: node,
         ringed: widget.ringed,
         radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: (focus, event) {
+        onKeyEvent: (event) {
           if (isTvSelect(event)) {
             setState(() => _expanded = !_expanded);
             return KeyEventResult.handled;
           }
-          return widget.onKeyEvent?.call(focus, event) ??
-              KeyEventResult.ignored;
+          return widget.onKeyEvent?.call(event) ?? KeyEventResult.ignored;
         },
         child: line,
       );

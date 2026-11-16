@@ -1269,8 +1269,7 @@ class _ListArea extends ConsumerWidget {
           focusNode: hub.node(const TvSpot(TvZone.leftOut)),
           ringed: hub.isCurrent(const TvSpot(TvZone.leftOut)),
           onKeyEvent:
-              (_, event) =>
-                  state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
+              (event) => state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
         ),
       ),
       _ => TvServerList(

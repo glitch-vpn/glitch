@@ -66,7 +66,7 @@ class TvNavigationPill extends StatelessWidget {
                       ? destination == selected
                       : destination == focused,
               node: nodeOf(destination),
-              onKeyEvent: (_, event) => onKeyEvent(destination, event),
+              onKeyEvent: (event) => onKeyEvent(destination, event),
               onSelected: () => onSelected(destination),
             ),
         ],
@@ -91,7 +91,7 @@ class _Item extends StatelessWidget {
   final bool focused;
   final bool named;
   final FocusNode node;
-  final FocusOnKeyEventCallback onKeyEvent;
+  final KeyEventResult Function(KeyEvent event) onKeyEvent;
   final VoidCallback onSelected;
 
   @override
@@ -109,12 +109,12 @@ class _Item extends StatelessWidget {
         node: node,
         ringed: focused,
         radius: TvLayout.pillItem / 2 * scale,
-        onKeyEvent: (node, event) {
+        onKeyEvent: (event) {
           if (isTvSelect(event)) {
             onSelected();
             return KeyEventResult.handled;
           }
-          return onKeyEvent(node, event);
+          return onKeyEvent(event);
         },
         child: Container(
           height: TvLayout.pillItem * scale,

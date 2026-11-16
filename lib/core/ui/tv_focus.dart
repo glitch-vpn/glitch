@@ -82,18 +82,22 @@ class TvFocusFrame extends StatelessWidget {
   /// The element's own corner radius, scaled.
   final double radius;
 
-  final FocusOnKeyEventCallback? onKeyEvent;
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   @override
-  Widget build(BuildContext context) => Focus(
-    focusNode: node,
-    onKeyEvent: onKeyEvent,
-    child: GlitchFocusRing.around(
-      visible: ringed,
-      radius: radius,
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final handler = onKeyEvent;
+
+    return Focus(
+      focusNode: node,
+      onKeyEvent: handler == null ? null : (_, event) => handler(event),
+      child: GlitchFocusRing.around(
+        visible: ringed,
+        radius: radius,
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Room for the ring of what stands at the edge of a scrolling block: the child
