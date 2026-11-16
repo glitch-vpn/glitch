@@ -40,7 +40,9 @@ other, with a separate upload key. Open: the package id, and where the person ke
 - A new release key was generated: PKCS12, RSA 4096, valid 30 years, alias `glitchvpn`, certificate
   SHA-256 `25:A3:EA:B2:A4:4E:A1:38:E4:5D:8B:39:85:D6:ED:33:CB:BF:D3:5A:B4:0F:F5:69:A6:97:08:E0:A4:57:6A:20`.
   It replaced the `KEYSTORE_*` secrets.
-- The person keeps the only backup, outside the repository. Once they confirm, the local copy is deleted.
+- The person keeps the backup as a secure note in their password manager: the key in base64 with its
+  password and fingerprint, checked to restore byte for byte. The local copy was deleted after they
+  confirmed it (2026-11-16).
 - When the new Play app is created, this key is uploaded as its app-signing key, so the GitHub APKs and
   Play update each other.
 
