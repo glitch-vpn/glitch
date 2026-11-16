@@ -28,3 +28,11 @@ A switch in the settings turns the hotspot on. With it on, a Wi-Fi screen appear
 the network's name and password and manages the connected clients. The designer draws it after the
 proxy modes' redraw (B-0030), since both touch Settings › Connection. The screen is a navigation item
 beside Home, Info and Settings, shown while the hotspot is on (the person, 2026-11-16).
+
+## What the drawing assumes, 2026-11-16 (the coordinator, for the person's review)
+
+Hotspot clients never get traffic outside the tunnel: the hotspot runs only while the VPN is connected
+in VPN mode, starting and stopping with the connection, and the switch is unavailable in the proxy modes.
+Windows Mobile Hotspot cannot disconnect a device, so blocking one is ours: its traffic is dropped, it
+stays listed as blocked, and the block list is kept. At most eight devices, a WPA2 password of at least
+eight characters, and a band of Auto, 2.4 GHz or 5 GHz where the adapter has it.
