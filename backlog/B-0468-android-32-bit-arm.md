@@ -31,3 +31,14 @@ their own, and the core's code is checked for unaligned `atomic.AddInt64` on str
 2026-11-16: the person's Xiaomi Mi TV Stick (Android TV 10, Amlogic S805Y) runs a 32-bit userspace
 only (`armeabi-v7a,armeabi`) on a 64-bit CPU, with 1 GB of RAM and about 100 MB free at idle. It is
 the test device: the walk watches the engine's memory as well as the tunnel.
+
+## Walked on the stick, 2026-11-16
+
+qa (Opus), a debug build with the locally built armv7 core (cd87733, unstripped, 71 MB):
+- The library loads, and both engines start. Each opens a TUN that Android reports connected, and each
+  dials. There was no `dlopen` error, `SIGBUS` or panic.
+- The debug app's memory with a tunnel up: about 257–287 MB PSS, peak RSS 286 MB. Our process was never
+  killed, and MemAvailable stayed above 200 MB.
+- With the phone off adb, the only server was a documentation address, so no real round trip, exit IP or
+  load figure has been taken yet. Those wait for the release build with a real server.
+- Android TV's VPN consent dialog opens with nothing focused: DPAD_DOWN, DPAD_RIGHT, CENTER accepts.

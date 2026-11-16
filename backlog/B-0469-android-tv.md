@@ -36,3 +36,43 @@ with the design: the shell and the focus model.
 
 2026-11-16, the test device: a Xiaomi Mi TV Stick, Android TV 10, `leanback_only`, no touchscreen,
 1280x720 at 213 dpi, 32-bit only, 1 GB of RAM.
+
+## Card (design)
+Goal: The Cross-platform pages draw the app on Android TV, built for a remote: every v1 screen a TV
+user reaches, with the focus visible and moving predictably, and server and provider selection made
+easy with a D-pad. The person reviews it on the pages before any code.
+Out of scope: code; the manifest; anything the TV cannot do (split tunnelling by process, the Windows
+service, the tray). Out too: a TV-only feature the phone lacks, unless a remote needs it.
+Domains: design — `design/Cross-platform app.dc.html` and `design/cross-platform/`: a TV flow
+(`flow-T.js`), TV frames (`screens-tv-*.jsx`), and new K cards for what is TV's own (the shell and
+focus, server and provider selection, settings, adding a config without a keyboard). Kit components
+are reused (`docs/map/design-index.md`); a variant the kit lacks goes into its kit card.
+Contract: none.
+Design:
+- Frames at 960×540 dp, the Android TV logical size: 1920×1080 at xhdpi, and the person's stick at
+  1280×720 / 213 dpi.
+- A title-safe inset of 48 dp at the sides and 27 dp at top and bottom.
+- Text and targets read from three metres.
+- Each focusable element has a focused and an unfocused state; focus never disappears. D-pad order is
+  written on each frame. Back always goes one level up, and from home it asks or leaves.
+- Server and provider selection get the most attention. The design covers:
+  - two panes, providers and their servers, with left and right between them;
+  - Auto first;
+  - long lists, a subscription of hundreds of servers, kept navigable without typing (grouping by
+    country, a jump list, favourites or recent: the designer proposes);
+  - ping, and pinging all;
+  - refreshing a subscription;
+  - the selected server and the connected one, told apart.
+- Adding a config on a box with no keyboard: the designer proposes a way that keeps to CLAUDE.md's
+  hard rules (no first-party endpoint, nothing phoning home). The options and their costs are written on
+  the frame, since a LAN listener on the TV would be a security decision.
+- The pages win where they disagree with this card; the `glitch-design-system` skill's «Review rules»
+  apply.
+Copy: Russian annotations on the pages. Product strings are English, drafted on the frames; the
+copywriter writes the six locales when the code is built.
+Flows: none yet. The person reviews the pages.
+Done when:
+- `python -I tool/design/design_index.py` is rerun and committed;
+- each new frame renders from disk with the `tool/design/` screenshot tool and has been looked at;
+- the `design-system-sync` agent's digest is not touched yet; it runs once the person approves.
+Base: oss at the commit the design agent starts from.
