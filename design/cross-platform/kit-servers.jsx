@@ -112,17 +112,26 @@ function StatusDots() {
 // Disconnected has no name: the line keeps its 28, empty. Mobile adds the session timer to the status
 // line and keeps the traffic line's 16 in every state. `collecting` is the start, before the core's first
 // status: «Collecting information» and its dots, the name and traffic lines empty.
-function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB' }) {
+// `mode` proxy or system (K15): the status line leads with the mode's word in strong-muted, and while connected the
+// address apps reach in code-s fg takes the state word's place («Proxy 127.0.0.1:10808»); the other states keep
+// their word after the mode's. Two slots 8 apart, told apart by colour and face, no separator glyph.
+function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808' }) {
   const connected = state === 'connected';
   const mobile = layout === 'mobile';
   const named = state === 'connecting' || connected || state === 'error';
+  const proxy = mode !== 'vpn';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
       <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span>
-          {STATUS_WORD[state]}
-          {state === 'collecting' && <StatusDots />}
-        </span>
+        {proxy && <span style={{ color: 'var(--strong-muted)' }}>{connectionModeWord(mode)}</span>}
+        {proxy && connected ? (
+          <span style={{ ...T.codeS, color: 'var(--fg)' }}>{address}</span>
+        ) : (
+          <span>
+            {STATUS_WORD[state]}
+            {state === 'collecting' && <StatusDots />}
+          </span>
+        )}
         {mobile && connected && <span style={{ ...T.codeS, color: 'var(--accent-green-fg)' }}>{duration}</span>}
       </span>
       <span style={{ ...T.headline, minHeight: 28, color: 'var(--fg)' }}>{named ? location : null}</span>
@@ -859,6 +868,8 @@ XP.specs.K9 = () => (
         { label: 'desktop simple', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus state={s} /></Stage>) },
         { label: 'mobile', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus layout="mobile" state={s} /></Stage>) },
         { label: 'Auto, узел не назван', cells: K9_STATES.map((s) => (s === 'connecting' || s === 'connected' ? <Stage padding="16px 24px"><ConnectionStatus state={s} location={BALANCING} /></Stage> : null)) },
+        { label: 'mobile, Proxy', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus layout="mobile" state={s} mode="proxy" /></Stage>) },
+        { label: 'desktop, System proxy', cells: K9_STATES.map((s) => <Stage padding="16px 24px"><ConnectionStatus state={s} mode="system" /></Stage>) },
       ]}
     />
     <SpecRules
@@ -870,6 +881,14 @@ XP.specs.K9 = () => (
             'Под маскотом по центру: статус body-s muted-fg, через 8 — имя сервера headline 20/28 fg.',
             'Статус — home.status: Not connected · Connecting · Connected · Error. Ошибка — статус в danger.',
             'Длительность сессии на desktop живёт в bottom-status-bar (K4), под маскотом её нет.',
+          ],
+        },
+        {
+          t: 'Режим прокси (K15, B-0030, ЧЕРНОВИК)',
+          items: [
+            'Переключателя режима на главной нет: режим — настройка Connection (K15). Когда режим не VPN, строка статуса начинается со слова режима — «Proxy» или «System proxy» в strong-muted; подключено — на месте «Connected» адрес, который дают приложениям, code-s fg: «Proxy 127.0.0.1:10808». У System proxy адрес тот же — порт, записанный в системный прокси Windows. Остальные состояния — своё слово после слова режима: «Proxy Not connected», «Proxy Connecting», ошибка — в danger. Два слота через 8, различаются цветом и начертанием, без разделителя (S2).',
+            'Телефон: после адреса — таймер сессии accent-green, ниже имя сервера и трафик, как в VPN. Режим VPN ничего не добавляет.',
+            'Маскот (F4) оставляет свои CONNECT / DISCONNECT: надпись визора — действие, одно в любом режиме, и её бюджет в визоре — 10 знаков своего начертания на шести языках; режим — состояние, его держит строка статуса. Отвергнуто: «START PROXY» / «STOP PROXY» на визоре — не влезает в немецком и дублирует строку статуса.',
           ],
         },
         {

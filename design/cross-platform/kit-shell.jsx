@@ -497,6 +497,47 @@ function SubscriptionsFooter() {
   );
 }
 
+// The advanced window's mode line (B-0030): the last line of the details column, under the subscriptions'
+// footer and a border line — 40 (the desktop's 32 grid), padding 0 16 — holding the chip of the connection mode
+// (K15) and, in a proxy mode, the address apps reach in code-s muted-fg 8 after it. The chip is K12's chip — 24,
+// radius 8, padding 0 8, label-s, bg with a strong-muted ring and text, surface under the pointer — led by the
+// mode row's lan 12 and ending in ⌄ 12, 4 apart; while its menu is open the ring is fg and ⌄ turns ⌃. The menu is
+// the F18 panel 4 above it, left-aligned on it (the line is the window's bottom): the modes, the one in force with
+// check; a pick applies at once, and while connected reconnects in the new mode.
+const MODE_CHIP_LOOK = {
+  default: { background: 'var(--bg)', boxShadow: ring('var(--strong-muted)') },
+  hover: { background: 'var(--surface)', boxShadow: ring('var(--strong-muted)') },
+  open: { background: 'var(--bg)', boxShadow: ring('var(--fg)') },
+};
+const MODE_LINE = 40;
+
+function ModeChip({ mode = 'vpn', state = 'default' }) {
+  const open = state === 'open';
+  return (
+    <div style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+      <span style={{ height: 24, boxSizing: 'border-box', padding: '0 8px', borderRadius: 8, display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--strong-muted)', ...T.labelS, whiteSpace: 'nowrap', ...MODE_CHIP_LOOK[state] }}>
+        <Icon name={CONNECTION_MODE.icon} size={12} />
+        {connectionModeWord(mode)}
+        <Icon name={open ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} size={12} />
+      </span>
+      {open && (
+        <MenuPanel style={{ position: 'absolute', zIndex: 10, bottom: 24 + 4, left: 0, transformOrigin: 'bottom left' }}>
+          {connectionModes('windows').map((m) => <MenuItem key={m.id} label={m.label} checked={m.id === mode} />)}
+        </MenuPanel>
+      )}
+    </div>
+  );
+}
+
+function ModeLine({ mode = 'vpn', state = 'default', address = '127.0.0.1:10808' }) {
+  return (
+    <div style={{ height: MODE_LINE, flexShrink: 0, boxSizing: 'border-box', padding: '0 var(--spacing-md)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8 }}>
+      <ModeChip mode={mode} state={state} />
+      {mode !== 'vpn' && <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{address}</span>}
+    </div>
+  );
+}
+
 // ── Advanced: servers-table head and details ──
 // Advanced 1180: rail 56 + gap 8 + servers table 672 + the details column, which takes the rest (444;
 // its content stays 392 at padding 16).
@@ -734,6 +775,7 @@ function AdvancedHome({ drawer }) {
               <AdvancedDetails />
             </div>
             <SubscriptionsFooter />
+            <ModeLine />
           </div>
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
@@ -964,6 +1006,17 @@ XP.specs.K4 = () => (
           { label: 'футер без подписок', cells: [<Stage width={424}><SubscriptionsFooter /></Stage>] },
         ]}
       />
+      <SpecGrid
+        columns={['строка режима']}
+        labelWidth={128}
+        align="start"
+        rows={[
+          { label: 'VPN', cells: [<Stage platform="desktop" width={424}><ModeLine /></Stage>] },
+          { label: 'под курсором', cells: [<Stage platform="desktop" width={424}><ModeLine state="hover" /></Stage>] },
+          { label: 'Proxy', cells: [<Stage platform="desktop" width={424}><ModeLine mode="proxy" /></Stage>] },
+          { label: 'меню открыто', cells: [<Stage platform="desktop" width={424} style={{ paddingTop: 128 }}><ModeLine mode="proxy" state="open" /></Stage>] },
+        ]}
+      />
     </div>
     <SpecRules
       columns={4}
@@ -997,6 +1050,15 @@ XP.specs.K4 = () => (
           items: [
             'Футер колонки деталей 64: граница сверху, padding 16, заголовок Subscriptions (overline) и счётчик label-s; без подписок — «none yet».',
             'С подписками — строки во всю ширину колонки 392, весь текст body-s: имя до 80 и уступает первым (обрезается многоточием), шкала берёт остаток, за ней объём, примечание от 96 у правого края — не уже своего слова, слово не режется. Сверху справа «Manage all» с шевроном 12, внизу «4 more» и «nothing running low».',
+          ],
+        },
+        {
+          t: 'Advanced: чип режима (B-0030, ЧЕРНОВИК)',
+          items: [
+            'Последняя строка колонки деталей, под футером подписок через линию border: 40, padding 0 16 — чип режима подключения (K15) и в режиме прокси через 8 адрес для приложений code-s muted-fg («127.0.0.1:10808»). Строка есть всегда, с подписками и без: режим — состояние окна, а не подписки.',
+            'Чип — чип K12: 24, радиус 8, padding 0 8, label-s, фон bg, кольцо и текст strong-muted, под курсором surface; впереди lan 12 — глиф строки режима в Connection, — в конце ⌄ 12, через 4. Открыт — кольцо fg, ⌄ становится ⌃.',
+            'Меню — панель F18 в 4 над чипом, левым краем по чипу (строка — низ окна): VPN, Proxy, System proxy, текущий с check accent-green. Выбор применяется сразу; при подключении — переподключение в новом режиме, без диалога: смена режима ничего не теряет. Логин, пароль и порт — в Connection, у чипа их нет.',
+            'Только advanced desktop: в simple, на телефоне, планшете и TV режим — только в настройках. Отвергнуто: чип в шапке деталей рядом с «● Amsterdam 1» — там состояние сервера, а режим относится ко всему окну; переключатель на маскоте — на главной переключателя нет по решению; сегменты вместо чипа — три подписи занимают 280 из 392 ради настройки, которую меняют редко.',
           ],
         },
       ]}
@@ -1072,6 +1134,8 @@ Object.assign(window, {
   StatusBar,
   SubscriptionsFooter,
   TrafficBar,
+  ModeChip,
+  ModeLine,
   TABLE_COLUMNS,
   TABLE_COLUMN_MINIMUMS,
   ServersTableHead,

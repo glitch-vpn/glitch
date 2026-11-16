@@ -31,7 +31,7 @@ const SELECT_BUTTON_WIDTH = 361;
 // drawer: the F12 drawer at DRAWER_BOX, above the status bar. The body keeps its width and slides left
 // by SIMPLE_SLIDE, as SimpleHome does: the stack stays whole, the select button too, and what the 152
 // scrim does not hold lies under the panel. unread: the header's bell carries its dot (K1, K30).
-function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
+function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode = 'vpn' }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -52,7 +52,7 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false }) {
           }}
         >
           <ConnectBtn state={state} />
-          <ConnectionStatus state={state} location={SELECTION[state].title} />
+          <ConnectionStatus state={state} location={SELECTION[state].title} mode={mode} />
           <SelectServerBtn variant="desktop" {...SELECTION[state]} style={{ width: SELECT_BUTTON_WIDTH }} />
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
@@ -90,7 +90,7 @@ const hovering =(group, rowName) => ({ ...group, rows: group.rows.map((r) => (r.
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
-function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false }) {
+function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -112,6 +112,7 @@ function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, l
             <div style={{ flexShrink: 0, padding: 'var(--spacing-md)', borderTop: '1px solid var(--border)' }}>
               <StatusBar variant="advanced-mode" />
             </div>
+            <ModeLine mode={mode} state={modeMenu ? 'open' : 'default'} />
           </div>
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
@@ -134,7 +135,7 @@ const MOBILE_COLUMN = { width: 370 };
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
 // and not pressable, K9 «Collecting information».
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false }) {
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn' }) {
   const selection = subscription ? SELECTION[state] : { ...SELECTION[state], ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
@@ -143,7 +144,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
       <div style={{ flex: 1, minHeight: 0, boxSizing: 'border-box', paddingBottom: MOBILE_COLUMN_BOTTOM, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-lg)' }}>
           <ConnectBtn state={collecting ? 'disconnected' : state} dimmed={collecting} />
-          <ConnectionStatus layout="mobile" state={state} location={selection.title} />
+          <ConnectionStatus layout="mobile" state={state} location={selection.title} mode={mode} />
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
@@ -212,12 +213,15 @@ Object.assign(XP.screens, {
   SS5: () => <SimpleServerHome drawer={<ShareDrawer back />} />,
 
   SS6: () => <SimpleServerHome drawer={<LeftOutDrawer />} />,
+  SS7: () => <SimpleServerHome state="connected" mode="proxy" />,
 
   SP1: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel'))} />,
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
   SP3: () => <AdvancedServerHome groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} drawer={<ShareDrawer />} />,
 
   SP4: () => <AdvancedServerHome autoSelected leftOut="open" />,
+  SP5: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" />,
+  SP6: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" modeMenu />,
 
   SM1: () => <MobileServerHome />,
   SM2: () => <MobileServerHome state="connected" />,
@@ -230,6 +234,7 @@ Object.assign(XP.screens, {
   SM9: () => <MobileServerHome state="collecting" />,
   SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet />} />,
   SM11: () => <MobileServerHome subscription={false} sheet={<RenameSheet />} />,
+  SM12: () => <MobileServerHome state="connected" mode="proxy" />,
 });
 
 Object.assign(window, {
