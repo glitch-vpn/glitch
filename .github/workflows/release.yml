@@ -24,6 +24,13 @@ jobs:
         run: |
           [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
 
+      # The core's two Android ABIs are about 80 MB each, and the APK and the AAB build them
+      # twice; the runner's preinstalled toolchains this build never uses leave too little disk.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
