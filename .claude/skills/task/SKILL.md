@@ -186,4 +186,6 @@ If the interface moved, it goes back to the design (`docs/map/design.md`). The c
   progress message is a question lost. Each says: the context (what the code or the product does today,
   and where), what is proposed and the alternatives, the use case it serves (who meets it, doing what),
   the recommendation, and the design frames it touches by id (`K20`, `DS1`), or that none exists yet
-  (the person, 2026-11-14, after asking more than once).
+  (the person, 2026-11-14, after asking more than once). A message never points at a question instead
+  of holding it — no "the questions in my last message": each is written out whole wherever it is
+  mentioned (the person, 2026-11-16).
