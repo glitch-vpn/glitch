@@ -7,6 +7,7 @@ const tvSteps = [
   { n: '2', name: 'Home и подключение', rule: 'TV1, TV12–TV16. Маскот слева, статус и кнопка выбора сервера справа. Фокус стартует на маскоте; OK подключает; состояния — как у K9 и F4. Серверов нет — единственная кнопка «Add configuration».' },
   { n: '3', name: 'Выбор провайдера и сервера', rule: 'K33, TV3–TV11. Экран без рейки: слева Auto, Favourites и провайдеры, справа то, что держит строка под фокусом. Сотни серверов — по странам и по jump rail, без набора текста. Ping all и Update с подписанными кнопками, ошибка обновления — строка в панели, пустой провайдер — пустое состояние, меню строки — долгое OK.' },
   { n: '4', name: 'Добавить конфиг без клавиатуры', rule: 'K34, TV17–TV20. Способы: Import from file (SAF, без сети), Type a link (клавиатура системы, без сети), Receive from phone (предложение: узкий слушатель в LAN на 2 минуты, QR с адресом и одноразовым ключом 256 бит, телефон шлёт зашифрованное — решение по безопасности за человеком). Отвергнуты: страница по http на TV (ключ открытым по сети), облачная очередь и любой код на чужой странице (эндпойнт первой стороны), голос (речь уходит в Google). Подробности и цена — в K34.' },
+  { n: '5', name: 'Settings и Info', rule: 'K35, TV21–TV27. Две панели в оболочке: разделы слева, F19-блоки справа, выбор заменяет правую панель. Остаются Interface (язык, тема), Connection (Kill switch), Routing в Standard (режим, Ads and trackers, Split tunneling, DNS server), Notifications, About; Info — одна карточка K22. Отвергнуто на TV: правила, Geo files, Ping address, Download updates, Diagnostics, логи и Inspector, Mode Advanced, масштаб, Mimic.' },
 ];
 
 const tvLabels = {
@@ -25,6 +26,13 @@ const tvLabels = {
   18: 'Receive from phone — D-pad: единственная кнопка Cancel; Back = Cancel; телефон прислал — сам к шагу 2.2; через 2 мин дверь закрывается',
   19: 'Type a link — D-pad: поле в фокусе, клавиатура системы; Back закрывает клавиатуру, ↓ Add (OK добавляет), второй Back — на способы',
   20: 'Шаг 2.2 K7 — D-pad: ↑↓ Supported formats, Add (в фокусе, OK добавляет); Back — диалог «Stop adding?» (F13); дальше шаги 3–4 как на телефоне',
+  21: 'Settings, Interface — D-pad: ↑↓ Language / App theme; ← разделы; OK на Language открывает выбор; на теме ←→ по образцам; Back — разделы',
+  22: 'Выбор языка — D-pad: ↑↓ шесть языков (текущий отмечен); OK применяет и возвращает на строку Language; Back — на строку без изменений',
+  23: 'Settings, Connection — D-pad: Kill switch единственная строка; OK открывает системные настройки VPN (↗); ← разделы',
+  24: 'Settings, Routing — D-pad: ↑↓ Routing mode, Ads and trackers (OK переключает), Split tunneling ›, DNS server ›; ←→ на сегментах режима',
+  25: 'Settings, About — D-pad: фокус на разделе, ↑↓ по разделам, → в версии (копировать некуда, строки без действий)',
+  26: 'Info — D-pad: нечего нажать, фокус на пункте Info рейки; ↑↓ по рейке, → ничего; Back — на Home',
+  27: 'Settings, Notifications — D-pad: ↑↓ провайдеры, OK переключает; ← разделы',
   12: 'Home, подключение — D-pad: фокус на маскоте, OK заблокирован, Back отменяет подключение',
   13: 'Home, подключено — D-pad: маскот (OK — отключить) ↓ кнопка сервера (OK — выбор, переподключит) ← рейка',
   14: 'Home, ошибка — D-pad: маскот RETRY (OK — повтор) ↓ кнопка сервера ← рейка',
@@ -44,5 +52,6 @@ XP.flows.T = {
     { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32.', w: '960px', h: '540px', r: '0px', frames: [1, 2, 12, 13, 14, 15, 16].map(tvFrame) },
     { name: 'Android TV · выбор провайдера и сервера', size: '960 × 540', note: 'K33.', w: '960px', h: '540px', r: '0px', frames: [3, 4, 5, 6, 7, 8, 9, 10, 11].map(tvFrame) },
     { name: 'Android TV · добавить конфиг', size: '960 × 540', note: 'K34.', w: '960px', h: '540px', r: '0px', frames: [17, 18, 19, 20].map(tvFrame) },
+    { name: 'Android TV · Settings и Info', size: '960 × 540', note: 'K35.', w: '960px', h: '540px', r: '0px', frames: [21, 22, 23, 24, 27, 25, 26].map(tvFrame) },
   ],
 };

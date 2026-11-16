@@ -94,7 +94,9 @@ digest, rather than the pages.
   `kit-servers.jsx`, `kit-info.jsx`, `kit-support.jsx` and one file per settings card —
   `kit-settings-page.jsx` (K13), `-interface` (K14), `-connection` (K15), `-routing` (K16), `-geo`
   (K17), `-split-tunneling` (K18), `-dns` (K19), `-about` (K20), `-phone` (K21), on
-  `kit-settings-shared.jsx`; the frames in `screens-*.jsx`; each flow's text in `flow-<id>.js`.
+  `kit-settings-shared.jsx`; the frames in `screens-*.jsx`; each flow's text in `flow-<id>.js`. Android TV (flow T,
+  frames `TV*`, K32–K35) is `kit-tv.jsx` and `screens-tv-*.jsx`: a TV stage is the desktop scope of the tokens at
+  1.25 on a 960 × 540 dp canvas, so the other cards' components stand on it as they are.
 - `design/Extension New.dc.html` — the extension's screens.
 - `design/glitch-icons.js`, `design/glitch-art.js` — the icon font and the mascot on the pages.
 - `docs/map/design-index.md` — where each card, frame, component and flow step is drawn, written by

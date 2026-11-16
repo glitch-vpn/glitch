@@ -291,8 +291,8 @@ function UpdatesDrawer({ route = 'direct', server, picker = false }) {
 // Android 9 and earlier the state cannot be read, and the row shows no value (`on` null). Strings are drafts.
 const KILL_SWITCH = { icon: 'block', label: 'Kill switch', description: 'Set in Android VPN settings' };
 
-function KillSwitchRow({ on = false, state }) {
-  return <SettingsGroupRow icon={KILL_SWITCH.icon} label={KILL_SWITCH.label} description={KILL_SWITCH.description} value={on == null ? null : on ? 'On' : 'Off'} trail="external" state={state} />;
+function KillSwitchRow({ on = false, state, density }) {
+  return <SettingsGroupRow icon={KILL_SWITCH.icon} label={KILL_SWITCH.label} description={KILL_SWITCH.description} value={on == null ? null : on ? 'On' : 'Off'} trail="external" state={state} density={density} />;
 }
 
 // The background-download switch as a row of the phone's CONNECTION group: icon, label, toggle, 48.

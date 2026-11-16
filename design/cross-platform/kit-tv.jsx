@@ -674,6 +674,166 @@ XP.specs.K34 = () => (
 );
 
 
+// ── K35: Settings and Info for a remote ──
+
+// Settings are two panes inside the shell: the sections at the left, the one under the D-pad at the right as the
+// F19 blocks every other shell draws. ↑↓ walk the sections and the right pane follows; → goes into it, ← comes
+// back, Back from the right pane returns to the sections and from the sections to the rail. A row that opens
+// a choice replaces the right pane with the choice's list, and Back returns to the row.
+const TV_SECTIONS = [
+  { id: 'interface', icon: 'palette', label: 'Interface' },
+  { id: 'connection', icon: 'lan', label: 'Connection' },
+  { id: 'routing', icon: 'route', label: 'Routing' },
+  { id: 'notifications', icon: 'notifications', label: 'Notifications' },
+  { id: 'about', icon: 'info', label: 'About' },
+];
+
+const TV_SECTION_WIDTH = 200;
+
+function TvSectionList({ active, focus = null }) {
+  return (
+    <div style={{ width: TV_SECTION_WIDTH, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {TV_SECTIONS.map((s) => (
+        <Focus key={s.id} on={focus === s.id} radius="var(--round-card)">
+          <SettingsGroupRow
+            density="desktop"
+            icon={s.icon}
+            label={s.label}
+            state={focus === s.id || active === s.id ? 'hover' : 'calm'}
+            style={{ borderRadius: 'var(--round-card)', background: active === s.id && focus !== s.id ? SELECTED_ROW : undefined }}
+          />
+        </Focus>
+      ))}
+    </div>
+  );
+}
+
+// `rail`: the rail's ring (Info has nothing to act on, so the focus stays on its rail item), `focus` the
+// section under the D-pad, `active` the section shown.
+function TvSettingsPage({ active = 'interface', focus = null, rail = null, children }) {
+  return (
+    <TvStage>
+      <TvShell active="settings" focus={rail}>
+        <div style={{ height: '100%', display: 'flex', gap: 12 }}>
+          <TvSectionList active={active} focus={focus} />
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden', padding: 4, margin: -4 }}>{children}</div>
+        </div>
+      </TvShell>
+    </TvStage>
+  );
+}
+
+// A block of rows with one under the D-pad: the row keeps its F19 look with the hover fill under the ring.
+const tvRow = (focus, id, node) => <Focus on={focus === id}>{React.cloneElement(node, { state: focus === id ? 'hover' : 'calm' })}</Focus>;
+
+function TvInterfaceBody({ focus = null }) {
+  return (
+    <SettingsGroup>
+      {tvRow(focus, 'language', <LanguageRow density="desktop" value="English" />)}
+      {tvRow(focus, 'theme', <SettingsGroupRow density="desktop" icon="dark_mode" label="App theme" control={<ThemePicker selected="dark" />} />)}
+    </SettingsGroup>
+  );
+}
+
+function TvConnectionBody({ focus = null }) {
+  return (
+    <SettingsGroup>
+      {tvRow(focus, 'kill', <KillSwitchRow density="desktop" on={false} />)}
+    </SettingsGroup>
+  );
+}
+
+function TvRoutingBody({ focus = null }) {
+  return (
+    <>
+      <SettingsGroup>
+        {tvRow(focus, 'mode', <SettingsGroupRow density="desktop" icon="route" label="Routing mode" control={<Segmented options={ROUTING_MODES} selected="proxy" itemWidth={112} height="var(--control)" />} />)}
+      </SettingsGroup>
+      <Section title="Block">
+        <Focus on={focus === 'ads'}>
+          <div style={{ background: focus === 'ads' ? 'var(--surface2)' : undefined, borderRadius: 'var(--round-card)' }}>
+            <SettingsGroup><PresetRow on /></SettingsGroup>
+          </div>
+        </Focus>
+      </Section>
+      <SettingsGroup>
+        {tvRow(focus, 'split', <SettingsGroupRow density="desktop" icon="category_search" label="Split tunneling" value="3 apps" trail="link" />)}
+        {tvRow(focus, 'dns', <SettingsGroupRow density="desktop" icon="dns" label="DNS server" value="Automatic" trail="link" />)}
+      </SettingsGroup>
+    </>
+  );
+}
+
+// One row per provider with a subscription, as K30 draws them; `focus` is a provider's name.
+function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }) {
+  return (
+    <SettingsGroup>
+      {providers.map((p) => tvRow(focus, p.name, <SettingsGroupRow key={p.name} density="desktop" label={p.name} control={<Toggle on={p.on} />} />))}
+    </SettingsGroup>
+  );
+}
+
+// The language choice replaces the right pane: the six names as F18 items, the current one marked, the one
+// under the D-pad ringed; a pick applies and returns to the row.
+function TvLanguageChoices({ focus = 'English' }) {
+  return (
+    <div style={{ background: 'var(--surface)', borderRadius: 'var(--round-card)', padding: 4, display: 'flex', flexDirection: 'column' }}>
+      {LANGUAGES.map((label) => (
+        <Focus key={label} on={focus === label} radius={8}>
+          <MenuItem label={label} checked={label === 'English'} state={focus === label ? 'hover' : 'calm'} />
+        </Focus>
+      ))}
+    </div>
+  );
+}
+
+const tvSettingsCell = (label, node, width = 420) => ({ label, cells: [<TvZoom width={width}><div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>{node}</div></TvZoom>] });
+
+XP.specs.K35 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <SpecGrid
+        columns={['разделы и строки · TV']}
+        labelWidth={150}
+        align="start"
+        rows={[
+          tvSettingsCell('sections', <TvSectionList active="routing" focus="interface" />, 210),
+          tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
+          tvSettingsCell('connection · focus kill switch', <TvConnectionBody focus="kill" />),
+          tvSettingsCell('routing · focus ads', <TvRoutingBody focus="ads" />),
+          tvSettingsCell('language choice', <TvLanguageChoices focus="Deutsch" />, 260),
+        ]}
+      />
+    </div>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Что остаётся на TV',
+          items: [
+            'Interface: Language и App theme. Масштаб, Mimic и Mode не нужны: масштаб TV задан (K32), маскировка — приложение для телефона, а режим всегда Standard — глубина Advanced нужна тем, кто набирает правила, а на TV их не набрать. Connection: Kill switch — одна строка, что ведёт в настройки VPN системы; на TV такого экрана может не быть, тогда строки нет (по `ACTION_VPN_SETTINGS`); «Background downloads on Wi-Fi only» не показывается: у TV сеть без счётчика, настройка остаётся выключенной.',
+            'Routing — Standard: Routing mode (сегменты, фокус на сегменте, ←→ переключают), Ads and trackers, Split tunneling (список приложений с флажками K18: OK ставит и снимает, поиск не нужен — Hide system apps включён) и DNS server (выбор из готовых, как K19; поле Custom — только на телефоне и desktop: его надо набирать). Notifications — переключатели провайдеров K30, About — версии K20 без кнопок копирования: копировать некуда. Отвергнуто на TV: Add rule и правила (набор), Geo files (адреса), Ping address (адрес), Download updates (прокси), Diagnostics (Save и Share некуда).',
+          ],
+        },
+        {
+          t: 'Две панели, как в выборе сервера',
+          items: [
+            'Разделы слева, выбранный раздел справа — те же F19-блоки, что на телефоне и desktop, строки десктопной плотности ×1.25. ↑↓ по разделам меняют правую панель сразу, → входит в неё; в правой панели ↑↓ строки, на переключателе OK переключает, на строке с ›, что открывает выбор, OK заменяет правую панель списком выбора (язык, DNS, приложения) с фокусом на текущем; выбор применяется и возвращает на строку. Back — на уровень вверх: список выбора → строка → раздел → рейка.',
+            'Отвергнуто: отдельные экраны для каждой строки (теряется контекст и растёт число Back), и меню-шторка поверх (на TV боковой дровер перекрывает то, что человек правит).',
+          ],
+        },
+        {
+          t: 'Info',
+          items: [
+            'Info на TV — карточка соединения K22 одна: статус, провайдер, сервер, протокол, адреса, трафик, длительность. Логи и Routing Inspector остаются телефону и desktop: читать журнал на 3 метрах и искать в нём нечем, а Share некуда. На странице нечего нажать, поэтому фокус остаётся на пункте рейки: он виден, и ↑↓ уходят по рейке; Back — на Home.',
+            'Данные карточки живые, как у телефона; без подключения значения «-». Если карточка станет выше экрана, ↑↓ прокручивают её, а кольцо встаёт на карточку.',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
 Object.assign(window, {
   TV_SCALE,
   TV_CANVAS,
@@ -707,4 +867,11 @@ Object.assign(window, {
   TvSystemKeyboard,
   TV_TYPED,
   TV_ADD_COLUMN,
+  TvSettingsPage,
+  TvSectionList,
+  TvInterfaceBody,
+  TvConnectionBody,
+  TvRoutingBody,
+  TvLanguageChoices,
+  TvNotificationsBody,
 });
