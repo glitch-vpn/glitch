@@ -72,7 +72,7 @@ XP.screens.TV9 = () => (
     headerProps={{ focus: 'update' }}
     right={
       <TvServerList
-        summary={<ContentWarning text="Subscription not updated. Server unavailable (503)" style={{ marginBottom: 4 }} />}
+        summary={<ContentWarning text="Not updated. Server unavailable (503)" style={{ marginBottom: 4 }} />}
         countries={NL_ONLY}
         selected="auto"
         connected="Amsterdam 1"

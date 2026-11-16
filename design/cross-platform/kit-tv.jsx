@@ -129,7 +129,7 @@ function TvHomeBody({ state = 'disconnected', focus = 'connect', empty = false }
         <ConnectBtn state={state} />
       </Focus>
       <div style={{ width: 340, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <ConnectionStatus layout="mobile" state={state} location={selection.title} />
+        <ConnectionStatus layout="mobile" state={state} location={null} />
         <Focus on={focus === 'server'} radius="var(--round-card)">
           <SelectServerBtn variant="desktop" {...selection} style={{ width: '100%' }} />
         </Focus>
@@ -269,7 +269,7 @@ XP.specs.K32 = () => (
 // providers (Auto across all of them first, then Favourites, then each provider by last use); at the right
 // what the row the D-pad is on holds. Moving down the left pane changes the right one at once, so →
 // lands in a list that is already there. Back returns to Home.
-const TV_LEFT = 248;
+const TV_LEFT = 292;
 const TV_HEADER = 32;
 
 function TvPaneCard({ children, style }) {
@@ -595,7 +595,7 @@ function TvReceive({ left = '1:42' }) {
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <span style={T.headline}>Scan with your phone</span>
         <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Open Glitch VPN on your phone and choose Send to TV</span>
-        <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Both devices must be on the same Wi-Fi network</span>
+        <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Both devices must be on the same <span style={{ whiteSpace: 'nowrap' }}>Wi-Fi</span> network</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 4 }}>
           <BtnSecondary label="Cancel" state="focus" />
           <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{left}</span>

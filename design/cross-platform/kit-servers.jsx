@@ -341,8 +341,8 @@ function LeftOut({ servers = LEFT_OUT, expanded = false, variant = 'list', state
 // chevron, and no picked fill — the radio alone marks the choice.
 // On the phone (`touch`) a rename takes the whole row: the ⋮, the ping and the chevron step aside for the
 // field and its two 48 targets, which leave the field 238 of the sheet's 334.
-// TV (K33): `options` false leaves out the ⋮ — a remote opens a row's options by a long press — so the name
-// takes the row from its edge.
+// TV (K33): `options` false leaves out the ⋮ — a remote opens a row's options by a long press — but keeps its
+// 32 slot empty, so the names stand on the line of Auto's and Favourites'.
 function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, options = true, ...meta }) {
   if (choice) {
     return (
@@ -361,7 +361,7 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
   }
   return (
     <ListRow state={state} selected={selected}>
-      {options && <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} />}
+      {options ? <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} /> : <span style={{ width: 32, flexShrink: 0 }} />}
       {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={<MetaLine {...meta} />} />}
       <Ping ms={ping} />
       <TrailingSlot>
