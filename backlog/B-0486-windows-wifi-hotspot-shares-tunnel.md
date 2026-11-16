@@ -26,5 +26,5 @@ an earlier attempt: read it first and take what still holds. The person, 2026-11
 
 A switch in the settings turns the hotspot on. With it on, a Wi-Fi screen appears, where the user sets
 the network's name and password and manages the connected clients. The designer draws it after the
-proxy modes' redraw (B-0030), since both touch Settings › Connection, and says where the screen is
-reached: the navigation, or a row that appears once the switch is on.
+proxy modes' redraw (B-0030), since both touch Settings › Connection. The screen is a navigation item
+beside Home, Info and Settings, shown while the hotspot is on (the person, 2026-11-16).
