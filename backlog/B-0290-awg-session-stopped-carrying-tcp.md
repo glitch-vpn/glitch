@@ -59,3 +59,27 @@ Probe scripts and outputs: the session scratchpad's `B-0290-inv/`.
 
 Waiting on the person, 2026-11-16: close it as loss on that server's path, with mihomo's 5 s dial cap
 noted, or run the same config from a second awg client at a bad moment.
+
+## Done, 2026-11-16
+
+Not a core defect: the loss is on this server's path. The person asked for a second client. AmneziaWG
+3.1.20260814 (kernel TCP) and Glitch (mihomo) ran the same awg config on d3c7fce1, back to back, for
+50 minutes each, with the same probes:
+
+| | AmneziaWG | Glitch |
+|---|---|---|
+| Fetches slow (≥0.9 s) or failed | 18.7% | 18.1% |
+| NTP round trips lost | 16.3% | 20.7% |
+| PC ping to the server lost | 0/2997 | 0/2998 |
+
+Under both clients the slow fetches sit on the same SYN-retransmit steps (1 s, 3 s, 6–7 s). Only
+under Glitch does a streak become a failure (1.2% of fetches), because mihomo's fixed 5 s dial cap
+resets the connection where a kernel stack keeps retrying. The loss comes and goes over hours: earlier
+sessions had clean stretches, while this time it held for both runs. The config's MTU is 1280 and its
+keepalive 25 s. Whether the drops happen phone→server or server→phone needs the server operator's
+view. The probes and per-window tables are in the session scratchpad's `B-0290-inv/`.
+
+## Cost
+
+Investigation (Sonnet): 219k tokens, 139 calls, 97 min; the second-client round 302k tokens, 124 calls,
+118 min. No review: no code changed.

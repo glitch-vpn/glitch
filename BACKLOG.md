@@ -64,7 +64,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - B-0467 private
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
-- [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected — waiting on the person: close as path loss, or a second awg client
 - [B-0465](backlog/B-0465-xray-direct-resolver-unused-asis.md) `vpn` On xray with fake-ip, a direct-tier name is not asked of the user's direct resolver
 - [B-0464](backlog/B-0464-dns-screen-direct-resolvers-unused.md) `vpn` `app-ui` `copy` The DNS screen does not say when xray leaves the direct resolvers unused
 - [B-0463](backlog/B-0463-inspector-shows-refused-direct-flows.md) `vpn` `app-ui` The Routing Inspector shows a direct app's flow the core refused
@@ -101,6 +100,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0290](backlog/B-0290-awg-session-stopped-carrying-tcp.md) `vpn` An awg session once stopped carrying TCP while the app showed it connected
 - [B-0068](backlog/B-0068-m2-core-reports-accepts-everything-v1.md) `vpn` M2: The core reports and accepts everything the v1 screens draw
   - B-0343 private
   - B-0346 private
