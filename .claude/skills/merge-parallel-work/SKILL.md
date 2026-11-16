@@ -51,3 +51,7 @@ Otherwise `git worktree remove` fails, or leaves the folder, while a process hol
 Gradle daemon. On Windows find the holder (`Get-Process` and the paths of their modules), stop it, and
 remove the worktree again. A folder gone from disk while git still lists it is cleared with
 `git worktree prune`. Worktrees under `.claude/worktrees/` are gitignored.
+
+An Android release build leaves Gradle paths past Windows' 260 characters, and `git worktree remove`
+then stops at "Filename too long", unregistering the worktree but leaving the folder. In PowerShell,
+`Remove-Item -LiteralPath '\\?\<absolute folder>' -Recurse -Force` removes it.
