@@ -21,9 +21,12 @@ abstract final class TvLayout {
   /// never cut.
   static const focusRoom = 6.0;
 
-  /// The logo's line, then the gap to the navigation.
+  /// The logo's line, then the gap to the navigation, then the gap from that
+  /// head to what the page puts under it in the lead column (K32's
+  /// `TV_LEAD_LOGO_GAP` and `TV_LEAD_HEAD_GAP`).
   static const logoLine = 40.0;
   static const leadLogoGap = 8.0;
+  static const leadHeadGap = 16.0;
 
   /// The gap between the blocks of the main column (K33's `TV_BAND_GAP`).
   static const bandGap = 16.0;

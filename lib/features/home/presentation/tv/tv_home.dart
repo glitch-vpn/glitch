@@ -913,6 +913,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
           SizedBox(
             width: TvLayout.leadWidth * scale,
             child: Column(
+              spacing: TvLayout.leadHeadGap * scale,
               children: [
                 TvLeadHead(
                   navigation: TvNavigationPill(
