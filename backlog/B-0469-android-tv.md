@@ -170,3 +170,12 @@ removed. What each review point became:
 - Send to TV in the add-config flow and Receive from TV: on the phone the F20 camera reads the TV's code; on the
   desktop two fields, the address and the code. A received report opens in K28's Save and Share, received logs
   in K31's preview (B-0473).
+
+## The person's second review, 2026-11-16
+
+The redesign is approved: «в остальном — супер круто вышло». Two points went to the designer:
+1. TV32 (Logs): it is not clear how to leave the screen. Every sub-screen needs a visible way out that a
+   remote reaches.
+2. Home with five or more subscriptions: draw how the tile shelf looks and behaves.
+Still open: the density (×1.25 drawn), an outline star for a server that is not a favourite, and the
+drafted strings.
