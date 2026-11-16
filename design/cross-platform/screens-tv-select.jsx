@@ -1,114 +1,131 @@
-// Cross-platform app — Android TV frames, server and provider choice (TV3–TV11). Built from kit-tv.jsx (K33).
-// The choice in force is Glitch VPN's Auto and the tunnel runs through its node «Amsterdam 1», as on Home (TV13).
+// Cross-platform app — Android TV frames, choosing a provider and a server on Home (TV8–TV17). Built from
+// kit-tv.jsx (K33). The choice in force is Glitch VPN's Auto and the tunnel runs through its node Amsterdam 1, as
+// on TV4.
 
-const NL_ONLY = [TV_COUNTRIES[0]];
-const DE_FIRST = [TV_COUNTRIES[1], TV_COUNTRIES[2]];
+const TV_GERMANY_ON = TV_COUNTRIES.slice(1);
 
-// TV3 Auto across all providers has the D-pad: the right pane says what the pool is and what it leaves out.
-XP.screens.TV3 = () => (
-  <TvSelect
-    paneName="Auto"
-    headerProps={{ updateLabel: 'Update all' }}
-    left={<TvProviderColumn focus="auto" />}
-    right={
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, padding: 4 }}>
-        <span style={T.headline}>Across all providers</span>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{autoAcross('all providers')}</span>
+const GLITCH_HEAD = (props = {}) => <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts updating={props.busy === 'update'} />} {...props} />;
+
+// TV8 the D-pad on the Glitch VPN tile: its servers are already under the shelf.
+XP.screens.TV8 = () => (
+  <TvHome state="connected" tileFocus="Glitch VPN">
+    {GLITCH_HEAD()}
+    <TvListArea>
+      <TvServerList selected="auto" connected="Amsterdam 1" />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV9 the D-pad down in the list, on Amsterdam 2: the navigation and the shelf have scrolled away.
+XP.screens.TV9 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD()}
+    <TvListArea>
+      <TvServerList selected="auto" connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV10 → on Amsterdam 3: the favourite button; OK stars it at once.
+XP.screens.TV10 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD()}
+    <TvListArea>
+      <TvServerList selected="auto" connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'star' }} />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV11 → again, on ping: Amsterdam 3 is being measured on its own.
+XP.screens.TV11 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD()}
+    <TvListArea>
+      <TvServerList selected="auto" connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'ping' }} pinging="Amsterdam 3" />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV12 the D-pad in the countries column, on Germany: the list has followed it.
+XP.screens.TV12 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD()}
+    <TvListArea countryFocus="Germany" inView="Germany">
+      <TvServerList countries={TV_GERMANY_ON} selected="auto" connected="Amsterdam 1" auto={false} />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV13 the Auto tile: its one row, the pool across every provider, and what that pool leaves out.
+XP.screens.TV13 = () => (
+  <TvHome state="connected" tileFocus="auto">
+    <TvPaneHead
+      name="Auto"
+      update="Update all"
+      facts={
+        <>
           <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Balancing across 142 servers</span>
-        </div>
+        </>
+      }
+    />
+    <TvListArea columns={false}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <TvAutoRow caption={autoAcross('all providers')} />
         <LeftOut expanded />
       </div>
-    }
-  />
+    </TvListArea>
+  </TvHome>
 );
 
-// TV4 a provider has the D-pad: its list is already on the right, the selection and the live node in it.
-XP.screens.TV4 = () => (
-  <TvSelect
-    left={<TvProviderColumn focus="Glitch VPN" />}
-    right={<TvServerList summary={TV_SUMMARY} countries={NL_ONLY} selected="auto" connected="Amsterdam 1" />}
-  />
-);
+const TV_FAVOURITES = [
+  { flag: 'nl', name: 'Amsterdam 2', provider: 'Glitch VPN', ping: 94, favourite: true },
+  { flag: 'de', name: 'Frankfurt 1', provider: 'Glitch VPN', ping: 112, favourite: true },
+  { flag: 'gb', name: 'Kestrel London', provider: 'SecureNet VPN', ping: 131, favourite: true },
+  { flag: null, name: 'Home router', provider: 'My own servers', ping: 61, favourite: true },
+];
 
-// TV5 the D-pad is in the list, on Frankfurt 2: the summary has scrolled away, Germany is at the top.
-XP.screens.TV5 = () => (
-  <TvSelect
-    left={<TvProviderColumn previewed="Glitch VPN" />}
-    right={<TvServerList countries={DE_FIRST} auto={false} focus="Frankfurt 2" jump="DE" />}
-  />
-);
-
-// TV6 the D-pad is on the jump rail, on DE: the list follows it to Germany.
-XP.screens.TV6 = () => (
-  <TvSelect
-    left={<TvProviderColumn previewed="Glitch VPN" />}
-    right={<TvServerList countries={DE_FIRST} auto={false} jump="DE" jumpFocus="DE" />}
-  />
-);
-
-// TV7 Ping all is running: the button keeps its ring and a loader, the servers not yet measured show one too.
-XP.screens.TV7 = () => (
-  <TvSelect
-    left={<TvProviderColumn previewed="Glitch VPN" />}
-    headerProps={{ focus: 'ping', pinging: true }}
-    right={<TvServerList countries={NL_ONLY} selected="auto" connected="Amsterdam 1" pending={['Amsterdam 3', 'Rotterdam 1', 'Rotterdam 2']} />}
-  />
-);
-
-// TV8 Update is running: the list stays as it was, the summary says so.
-XP.screens.TV8 = () => (
-  <TvSelect
-    left={<TvProviderColumn previewed="Glitch VPN" />}
-    headerProps={{ focus: 'update', refreshing: true }}
-    right={<TvServerList summary={<SubscriptionSummary state="normal" actions={false} count="312 servers" updated="Updating…" />} countries={NL_ONLY} selected="auto" connected="Amsterdam 1" />}
-  />
-);
-
-// TV9 the update failed: a line in the pane that stays, and Update still holds the ring.
-XP.screens.TV9 = () => (
-  <TvSelect
-    left={<TvProviderColumn previewed="Glitch VPN" />}
-    headerProps={{ focus: 'update' }}
-    right={
-      <TvServerList
-        summary={<ContentWarning text="Not updated. Server unavailable (503)" style={{ marginBottom: 4 }} />}
-        countries={NL_ONLY}
-        selected="auto"
-        connected="Amsterdam 1"
-      />
-    }
-  />
-);
-
-// TV10 a provider with no servers: the empty state in the pane, its button holds the ring.
-XP.screens.TV10 = () => (
-  <TvSelect
-    paneName="SecureNet VPN"
-    left={<TvProviderColumn previewed="SecureNet VPN" selected="Glitch VPN" />}
-    headerProps={{ disabled: 'ping' }}
-    right={
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <EmptyState layout="desktop" title="No servers" body="This subscription has no servers" label="Update" focus />
+// TV14 Favourites, the D-pad on its second server: every starred server, its provider as the second line.
+XP.screens.TV14 = () => (
+  <TvHome state="connected" scrolled open="favourites">
+    <TvPaneHead name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} />
+    <TvListArea columns={false}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {TV_FAVOURITES.map((s) => (
+          <TvServerRow key={s.name} {...s} focus={s.name === 'Frankfurt 1' ? 'row' : null} />
+        ))}
       </div>
-    }
-  />
+    </TvListArea>
+  </TvHome>
 );
 
-// TV11 long OK on Amsterdam 2: the F18 menu, its first item in focus; the row keeps its fill.
-XP.screens.TV11 = () => (
-  <TvSelect
-    left={<TvProviderColumn previewed="Glitch VPN" />}
-    right={
-      <>
-        <TvServerList countries={NL_ONLY} selected="auto" connected="Amsterdam 1" held="Amsterdam 2" />
-        <div style={{ position: 'absolute', left: 150, top: 122, zIndex: 6 }}>
-          <MenuPanel>
-            <MenuItem icon="star" label="Add to favourites" state="focus" />
-            <MenuItem icon="pulse" label="Ping" />
-          </MenuPanel>
-        </div>
-      </>
-    }
-  />
+// TV15 Ping all is running: the button keeps the ring with the loader, the servers not measured yet show one too.
+XP.screens.TV15 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD({ focus: 'ping', busy: 'ping' })}
+    <TvListArea>
+      <TvServerList selected="auto" connected="Amsterdam 1" pending={['Amsterdam 3', 'Rotterdam 1', 'Rotterdam 2', 'Frankfurt 1']} />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV16 the update failed: a warning that stays under the head, and Update keeps the ring for another try.
+XP.screens.TV16 = () => (
+  <TvHome state="connected" scrolled>
+    {GLITCH_HEAD({ focus: 'update' })}
+    <ContentWarning text="Not updated. Server unavailable (503)" />
+    <TvListArea>
+      <TvServerList selected="auto" connected="Amsterdam 1" />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV17 a provider with no servers: the shelf has scrolled to its tile, the empty state stands in the list's place
+// with no button of its own, and the head's Update holds the ring.
+XP.screens.TV17 = () => (
+  <TvHome state="connected" open="SecureNet VPN" shelfStart={1}>
+    <TvPaneHead name="SecureNet VPN" facts={<SubscriptionFacts used={2.3} limit={30} expires="14.09.2026" />} focus="update" disabled={['ping']} />
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <EmptyState layout="advanced" title="No servers" body="This subscription has no servers" actions={false} />
+    </div>
+  </TvHome>
 );

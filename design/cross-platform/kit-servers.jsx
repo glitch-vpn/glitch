@@ -261,9 +261,8 @@ function TrailingSlot({ children }) {
 
 // K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the
 // servers' flags), «Auto» over the app's strategy and its pool, the ping, the empty trailing slot where
-// the list has one (`trailing`). TV (K33): `mark` — a check or nothing — takes a 16 slot after the ping in
-// place of the trailing slot, so Auto's ping stands where the servers' do.
-function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false, mark }) {
+// the list has one (`trailing`).
+function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false }) {
   return (
     <ListRow state={state} selected={selected}>
       <span style={{ width: lead, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
@@ -271,7 +270,7 @@ function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine
       </span>
       <TwoLines title="Auto" sub={<span style={ROW_META}>{caption}</span>} />
       <Ping ms={ping} />
-      {mark !== undefined ? <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{mark}</span> : trailing && <TrailingSlot />}
+      {trailing && <TrailingSlot />}
     </ListRow>
   );
 }
@@ -341,9 +340,7 @@ function LeftOut({ servers = LEFT_OUT, expanded = false, variant = 'list', state
 // chevron, and no picked fill — the radio alone marks the choice.
 // On the phone (`touch`) a rename takes the whole row: the ⋮, the ping and the chevron step aside for the
 // field and its two 48 targets, which leave the field 238 of the sheet's 334.
-// TV (K33): `options` false leaves out the ⋮ — a remote opens a row's options by a long press — but keeps its
-// 32 slot empty, so the names stand on the line of Auto's and Favourites'.
-function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, options = true, ...meta }) {
+function ProviderRow({ name, ping, mine = false, choice = false, state, selected = false, rename = false, touch = false, menuOpen = false, ...meta }) {
   if (choice) {
     return (
       <ListRow state={state}>
@@ -361,7 +358,7 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
   }
   return (
     <ListRow state={state} selected={selected}>
-      {options ? <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} /> : <span style={{ width: 32, flexShrink: 0 }} />}
+      <Menu items={mine ? MENUS.myConfig : MENUS.provider} open={menuOpen} />
       {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={<MetaLine {...meta} />} />}
       <Ping ms={ping} />
       <TrailingSlot>
@@ -479,8 +476,7 @@ const SUMMARY_ACTION_GAP = 16;
 // at the left and «Updated at …» at the right. The icon-btns at the right are reset (refresh now; the
 // loader while the fetch runs) and pulse (measure ping). state: normal | unlimited | reached | refill |
 // payment | insecure.
-// TV (K33): `actions` false leaves out the icon-btn row; a remote gets labelled buttons beside the title.
-function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false, actions = true }) {
+function SubscriptionSummary({ state = 'refill', count = '30 servers', updated = 'Updated at 13:04 26.08', refreshing = false }) {
   const s = SUMMARY[state];
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0, flexShrink: 0 }}>
@@ -498,18 +494,16 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
         </div>
       )}
       {s.line && <span style={SUMMARY_TEXT(s.line.color)}>{s.line.text}</span>}
-      {actions && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: SUMMARY_ACTION_GAP }}>
-          <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
-            <IconBtn icon="account_circle" />
-            <IconBtn icon="help_center" />
-          </div>
-          <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
-            <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
-            <IconBtn icon="pulse" />
-          </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: SUMMARY_ACTION_GAP }}>
+        <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
+          <IconBtn icon="account_circle" />
+          <IconBtn icon="help_center" />
         </div>
-      )}
+        <div style={{ display: 'flex', gap: SUMMARY_ACTION_GAP }}>
+          <IconBtn icon="reset" state={refreshing ? 'loading' : 'calm'} />
+          <IconBtn icon="pulse" />
+        </div>
+      </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
         <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
         <span style={SUMMARY_TEXT('var(--muted-fg)')}>{updated}</span>
@@ -1218,9 +1212,8 @@ Object.assign(window, {
   SubscriptionSummary,
   ServerRow,
   ROW_META,
+  MetaLine,
   autoAcross,
-  ServerListRow: ListRow,
-  ServerTwoLines: TwoLines,
   ServerList,
   TableAutoRow,
   TableGroup,
