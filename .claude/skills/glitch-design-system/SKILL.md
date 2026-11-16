@@ -3167,6 +3167,13 @@ and every frame.
 - **Nesting:** at most one container level inside a page. A section is an overline title plus
   rows. A card groups only what forms one object.
 - **Collapsing:** primary sections never collapse. Only secondary detail may.
+- **A setting's own controls:** a settings row holds inline only a switch, or a segmented control whose
+  choice needs nothing more, while both fit the row. A setting that needs a field, a list or several
+  values opens from its row into a sheet on the phone or a drawer on the desktop, as Geo files does
+  (K17); its row shows the value in force. No field stands inline in a settings list (the person,
+  2026-11-16, after asking more than once).
+- **Advanced words:** advanced mode does not explain what an advanced user knows. A label names the
+  thing in the field's own term, and a description is left out where the term says it.
 - **Rows:** every control in one row has the same height, and everything in the row sits on one
   centre line. Phone and popup: 40 (buttons, search, selects), 32 (segmented controls, icon buttons,
   compact buttons) or 24 (chips). Desktop, on its 32 grid: 32 (buttons, search, selects, and a segmented
