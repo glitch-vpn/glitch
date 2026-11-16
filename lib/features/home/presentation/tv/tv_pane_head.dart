@@ -60,6 +60,8 @@ class TvPaneHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
+    final titleStyle = tokens.typography.title;
+    final factLine = _lineOf(tokens.typography.bodyS);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -75,17 +77,13 @@ class TvPaneHead extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top:
-                        (metrics.control - TvLayout.titleLine * metrics.scale) /
-                        2,
+                    top: (metrics.control - _lineOf(titleStyle)) / 2,
                   ),
                   child: Text(
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.title.copyWith(
-                      color: tokens.colors.fg,
-                    ),
+                    style: titleStyle.copyWith(color: tokens.colors.fg),
                   ),
                 ),
               ),
@@ -118,10 +116,10 @@ class TvPaneHead extends StatelessWidget {
         // left out is the end of the line, as K4's bar shortens.
         ClipRect(
           child: SizedBox(
-            height: TvLayout.factLine * metrics.scale,
+            height: factLine,
             child: Wrap(
               spacing: metrics.spacingLg,
-              runSpacing: TvLayout.factLine * metrics.scale,
+              runSpacing: factLine,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: facts,
             ),
@@ -203,3 +201,6 @@ Widget plainFact(BuildContext context, String text) {
     style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
   );
 }
+
+/// A text style's line, in pixels.
+double _lineOf(TextStyle style) => style.fontSize! * style.height!;

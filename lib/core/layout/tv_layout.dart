@@ -75,10 +75,7 @@ abstract final class TvLayout {
   /// A country's quiet head inside the list.
   static const countryHead = 24.0;
 
-  /// The pane head's title line and its facts' line, and the bar that shows a
-  /// subscription's usage.
-  static const titleLine = 24.0;
-  static const factLine = 16.0;
+  /// The bar that shows a subscription's usage.
   static const usageBarWidth = 64.0;
 
   /// The dot before a connected row's sub-line, and the least width a row
