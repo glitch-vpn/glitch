@@ -389,6 +389,50 @@ function ShelfThumb({ offset, total, width = TV_MAIN, floating = false }) {
   );
 }
 
+// The shelf folded: once the D-pad goes down into the list the shelf does not vanish, it folds into a strip of its
+// tiles' names over the head, so the user deep in a long list still sees which tile is open among the others and
+// that the way up leads there. A strip tab is a tile's name alone — 32, padding 0 12, radius 8, the tile's glyph for
+// Auto and Favourites, the name in row-title on one line, at most a tile's width with an ellipsis — on the tile's
+// surface; the open one is surface3 with its name in fg, the others strong-muted. The strip takes no focus of its own:
+// ↑ from the head reaches it and it unfolds back into the shelf with the ring on the open tile (TV8), and Back from
+// anywhere in the list does the same. It keeps the shelf's row: the tabs run to the screen's edge and fade there.
+const STRIP = { height: 32, gap: 8 };
+
+function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', density }) {
+  const d = useDensity(density);
+  return (
+    <div style={{ position: 'relative', flexShrink: 0, marginRight: -d.bleed, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', gap: STRIP.gap }}>
+        {tiles.map((t) => {
+          const here = open === t.id;
+          return (
+            <span
+              key={t.id}
+              style={{
+                height: STRIP.height,
+                maxWidth: TILE.width,
+                boxSizing: 'border-box',
+                padding: '0 12px',
+                borderRadius: 8,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                flexShrink: 0,
+                background: here ? SELECTED_ROW : 'var(--surface)',
+                color: here ? 'var(--fg)' : 'var(--strong-muted)',
+              }}
+            >
+              {t.icon && <Icon name={t.icon} size={16} />}
+              <span style={{ ...ROW_TEXT, color: 'inherit' }}>{t.name}</span>
+            </span>
+          );
+        })}
+      </div>
+      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: SHELF_FADE, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
+    </div>
+  );
+}
+
 // ── K33: the open tile's head ──
 
 // What the open tile is, on two lines over its servers. The first: the name in the title role and, at the right,
@@ -656,8 +700,9 @@ function TvListArea({ columns = true, countries, more, countryFocus = null, inVi
 
 // Home is one page: the hero at the left under the logo and the navigation, at the right the shelf of tiles from
 // the top of the safe area, and the open tile's head and servers under it — at rest Auto and two servers.
-// `scrolled` is the page with the D-pad gone down into the list: the shelf has scrolled away, the head stands at
-// the top and the list takes the height. The hero stays: ← from the countries or the list reaches the mascot.
+// `scrolled` is the page with the D-pad gone down into the list: the shelf has folded into its strip (TvShelfStrip),
+// the head stands under it and the list takes the rest. The hero stays: ← from the countries or the list reaches the
+// mascot.
 function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, overlay, children }) {
   return (
     <TvStage overlay={overlay}>
@@ -665,6 +710,7 @@ function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles =
         <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} empty={empty} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
           {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} />}
+          {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>
       </div>
@@ -761,7 +807,7 @@ XP.specs.K32 = () => (
         {
           t: 'Back и пульт',
           items: [
-            'Back — на один уровень вверх, всегда: со списка на полку, с полки и навигации — на маскота; с экрана — туда, откуда открыли, с фокусом на том, что открыло; кнопка назад в полосе экрана делает то же. С маскота на Home Back открывает F13 «Exit Glitch VPN?»: Cancel (фокус по умолчанию) и Exit; тело «The VPN stays on.», когда туннель поднят. Второй Back подряд — это Cancel.',
+            'Back — на один уровень вверх, всегда. На Home цепочка одна: из списка, столбца стран и головы — на полку (полоса разворачивается, фокус на открытой плитке, список снова с начала, TV8); с полки — на маскота; с маскота — диалог выхода. Навигация в эту цепочку не входит: она выбирает страницу, а не уровень Home; Back с неё — на маскота. На Settings и Info: из main — на раздел или строку в lead, оттуда — на навигацию, с неё — Home на маскота; с экрана — туда, откуда открыли, с фокусом на том, что открыло; кнопка назад в полосе экрана делает то же. С маскота на Home Back открывает F13 «Exit Glitch VPN?»: Cancel (фокус по умолчанию) и Exit; тело «The VPN stays on.», когда туннель поднят. Второй Back подряд — это Cancel.',
             'OK — основное действие. Play/Pause — Ping all открытой плитки; CH+ и CH− (⏩ ⏪) — следующая и предыдущая страна. Долгого OK и меню ⋮ нет: всё, что делается со строкой, стоит в ней кнопками. D-pad-порядок написан над каждым кадром.',
           ],
         },
@@ -788,6 +834,7 @@ XP.specs.K33 = () => (
           tvMainCell('полка · 10 подписок, у начала', <TvShelf tiles={TV_MANY_TILES} />),
           tvMainCell('полка · 10 подписок, focus в середине', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
           tvMainCell('полка · 10 подписок, focus в конце', <TvShelf tiles={TV_MANY_TILES} focus="Northern Lights Secure Network" open="Northern Lights Secure Network" />),
+          tvMainCell('полка · свёрнута в полосу (D-pad в списке)', <TvShelfStrip open="Glitch VPN" />),
           tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
           tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
           tvMainCell('голова · Ping all идёт', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} focus="ping" busy="ping" />),
@@ -837,6 +884,8 @@ XP.specs.K33 = () => (
           items: [
             'Подписка из сотен серверов разбита по странам; страны и серверы — по лучшему пингу. Слева от серверов столбец стран: флаг и имя — читается с дивана (коды ISO — нет). ↑↓ по столбцу сразу листают список к стране, → входит в неё на первом сервере, ← из списка — на страну в виде. Страна в виде — surface3, её имя fg; остальные strong-muted. В самом списке у страны тихая голова (overline и число), не фокусируется. CH± — следующая страна. Провайдер в одной стране — без столбца.',
             'Ping all (и Play/Pause) меряет все серверы плитки: лоадер в кнопке, у ещё не измеренных — лоадер в слоте пинга. Список не пересортировывается ни во время, ни после: строка под фокусом не уезжает. Update — лоадер в кнопке, «Updating…» ввторой строке головы; ошибка — постоянное предупреждение F5 под головой (тост на TV пропадает раньше, чем до него дойти), фокус остаётся на Update. Пустой провайдер — пустое состояние K3 без своей кнопки: Update уже в голове и держит фокус.',
+            'Где я в длинном списке. Выбрано: полка не исчезает, а сворачивается в полосу имён (TvShelfStrip): 32, вкладка — имя плитки (у Auto и Favourites их значок), открытая — surface3 и fg, остальные — surface и strong-muted; полоса уходит к краю экрана в затухание, как полка. Глубоко в списке видно, какая плитка открыта и среди каких, и что вверху есть куда вернуться. Своего фокуса у полосы нет: ↑ с головы на неё попадает, и она разворачивается в полку с кольцом на открытой плитке (TV8); Back из любого места списка делает то же. Цена — одна строка в глубине списка: под полосой Auto и три сервера вместо четырёх; в покое (полка развёрнута) ничего не меняется (TV9, TV12, TV14, TV15, TV16).',
+            'Отвергнуто: компактная липкая голова с «‹ Glitch VPN», на которую встаёт фокус, — голова и так стоит над списком и пишет имя целиком, а кнопка «к полке» — лишняя остановка D-pad между списком и полкой и говорит только «вверх», не «среди чего»; полка, что уезжает целиком (как было), — человек в глубине списка не видит, откуда пришёл, и читает состояние Home как отдельный экран без выхода; полка во весь рост всегда — ещё 52 высоты, то есть строка, и в глубине списка; подпись «↑ Providers» внизу — не фокусируется и говорит о кнопке пульта.',
             'Три знака: кольцо — фокус; surface3 — выбор, который запустится (как выбранная строка везде; check — только на плитке его провайдера); зелёная точка и «Connected» на месте второй строки — узел, через который идёт туннель (его протокол — в Info). Под Auto выбран Auto, подключён Amsterdam 1 — видны оба.',
           ],
         },
@@ -1251,6 +1300,7 @@ Object.assign(window, {
   TvHome,
   TvHero,
   TvShelf,
+  TvShelfStrip,
   TvPaneHead,
   SubscriptionFacts,
   TvServerRow,

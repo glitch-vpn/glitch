@@ -68,10 +68,10 @@ and run `apply.py`, never the card's file.
 - **K29** `design/cross-platform/kit-servers.jsx:1338` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
 - **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
 - **K31** `design/cross-platform/kit-info.jsx:1135` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка
-- **K32** `design/cross-platform/kit-tv.jsx:702` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back
-- **K33** `design/cross-platform/kit-tv.jsx:778` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
-- **K34** `design/cross-platform/kit-tv.jsx:956` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить
-- **K35** `design/cross-platform/kit-tv.jsx:1195` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
+- **K32** `design/cross-platform/kit-tv.jsx:748` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back
+- **K33** `design/cross-platform/kit-tv.jsx:824` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
+- **K34** `design/cross-platform/kit-tv.jsx:1005` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить
+- **K35** `design/cross-platform/kit-tv.jsx:1244` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
 - **K36** `design/cross-platform/kit-tablet.jsx:349` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 
 ## Frames
@@ -284,18 +284,18 @@ and run `apply.py`, never the card's file.
 - **TV5** `design/cross-platform/screens-tv-shell.jsx:45` — T Android TV · Android TV · оболочка и Home · Home, ошибка — D-pad: маскот RETRY (OK — повтор); → полка
 - **TV6** `design/cross-platform/screens-tv-shell.jsx:52` — T Android TV · Android TV · оболочка и Home · Home, серверов нет — D-pad: единственная кнопка «Add configuration» (маскот не фокусируется); ↑ или ← — навигация в lead; Back — диалог выхода
 - **TV7** `design/cross-platform/screens-tv-shell.jsx:61` — T Android TV · Android TV · оболочка и Home · Back на Home — D-pad: ←→ Cancel / Exit, фокус на Cancel; Back = Cancel
-- **TV8** `design/cross-platform/screens-tv-select.jsx:10` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Glitch VPN — D-pad: ←→ по полке, серверы под ней меняются сразу; за ключевой линией ряд едет под фокусом (Auto срезан слева); ↓ или OK — в список на строку в силе; ↑ навигация в lead; ← с первой плитки — маскот
-- **TV9** `design/cross-platform/screens-tv-select.jsx:20` — T Android TV · Android TV · провайдер и сервер на Home · Список, строка Amsterdam 2 — D-pad: ↑↓ по серверам (головы стран пропускаются); → ★, затем пинг; ← столбец стран; OK выбирает и переподключает; ↑ с верха — голова, затем полка
-- **TV10** `design/cross-platform/screens-tv-select.jsx:30` — T Android TV · Android TV · провайдер и сервер на Home · Кнопка ★ у Amsterdam 3 (контур: не в избранном) — D-pad: OK — в избранное (залитая ★) и обратно; → пинг; ← строка; ↑↓ та же кнопка соседних строк
-- **TV11** `design/cross-platform/screens-tv-select.jsx:40` — T Android TV · Android TV · провайдер и сервер на Home · Пинг одного сервера — D-pad: лоадер в кнопке, фокус остаётся; число встанет в слот пинга; ← ★
-- **TV12** `design/cross-platform/screens-tv-select.jsx:50` — T Android TV · Android TV · провайдер и сервер на Home · Столбец стран, Germany — D-pad: ↑↓ страна, список следует сразу; → первый сервер страны; ← маскот; CH± — то же из списка
-- **TV13** `design/cross-platform/screens-tv-select.jsx:60` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Auto — D-pad: ↓ строка Auto (OK — выбрать Auto по всем провайдерам); ↓ строка «left out», OK раскрывает; ↑ голова: Update all, Ping all
-- **TV14** `design/cross-platform/screens-tv-select.jsx:88` — T Android TV · Android TV · провайдер и сервер на Home · Favourites, строка Frankfurt 1 — D-pad: ↑↓ избранное всех провайдеров; → ★ (снять) и пинг; OK выбирает; без столбца стран
-- **TV15** `design/cross-platform/screens-tv-select.jsx:102` — T Android TV · Android TV · провайдер и сервер на Home · Ping all идёт — D-pad: фокус на кнопке, ↓ в список; порядок строк не меняется; Back не прерывает замер
-- **TV16** `design/cross-platform/screens-tv-select.jsx:112` — T Android TV · Android TV · провайдер и сервер на Home · Обновление не удалось — D-pad: фокус на Update, OK повторяет; предупреждение не фокусируется; ↓ в список
-- **TV17** `design/cross-platform/screens-tv-select.jsx:124` — T Android TV · Android TV · провайдер и сервер на Home · Пустой провайдер — D-pad: фокус на Update в голове (своей кнопки у пустого состояния нет); Ping all недоступна, её пропускает; ↑ полка, она стоит там, где её оставил фокус
-- **TV34** `design/cross-platform/screens-tv-select.jsx:138` — T Android TV · Android TV · провайдер и сервер на Home · Десять подписок, полка у начала — D-pad: фокус на маскоте; → полка с Auto; плитка за краем экрана и бегунок под полкой говорят, что есть ещё; Glitch VPN (выбор в силе) — третья
-- **TV35** `design/cross-platform/screens-tv-select.jsx:164` — T Android TV · Android TV · провайдер и сервер на Home · Фокус на десятой плитке — D-pad: ряд доехал до конца и стоит, фокус дошёл до своей плитки; → «+»; ← ряд едет обратно под фокусом (удержание — автоповтор, список ждёт 300 мс покоя); длинное имя срезано на плитке и целиком в голове; ↓ в список Finland
+- **TV8** `design/cross-platform/screens-tv-select.jsx:10` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Glitch VPN — D-pad: ←→ по полке, серверы под ней меняются сразу; за ключевой линией ряд едет под фокусом (Auto срезан слева); ↓ или OK — в список на строку в силе; ↑ навигация в lead; ← с первой плитки — маскот. Вход: с маскота по → или Back из любого места списка; выход: Back — маскот.
+- **TV9** `design/cross-platform/screens-tv-select.jsx:20` — T Android TV · Android TV · провайдер и сервер на Home · Список, строка Amsterdam 2 — D-pad: ↑↓ по серверам (головы стран пропускаются); → ★, затем пинг; ← столбец стран; OK выбирает и переподключает; ↑ с верха — голова, затем полка. Вход: с TV8 по ↓ или OK — фокус на строке в силе, полка свернулась в полосу над головой; выход: ↑ с верхней строки — голова, ещё ↑ — полоса разворачивается в полку (TV8); Back — сразу полка, на открытой плитке.
+- **TV10** `design/cross-platform/screens-tv-select.jsx:30` — T Android TV · Android TV · провайдер и сервер на Home · Кнопка ★ у Amsterdam 3 (контур: не в избранном) — D-pad: OK — в избранное (залитая ★) и обратно; → пинг; ← строка; ↑↓ та же кнопка соседних строк. Вход: с TV9 по → со строки; выход: ← — строка (TV9); Back — полка (TV8), как из любого места списка.
+- **TV11** `design/cross-platform/screens-tv-select.jsx:40` — T Android TV · Android TV · провайдер и сервер на Home · Пинг одного сервера — D-pad: лоадер в кнопке, фокус остаётся; число встанет в слот пинга; ← ★. Вход: с TV10 по → и OK на пинге; выход: ← — ★ (TV10); Back — полка (TV8), замер доходит до конца.
+- **TV12** `design/cross-platform/screens-tv-select.jsx:50` — T Android TV · Android TV · провайдер и сервер на Home · Столбец стран, Germany — D-pad: ↑↓ страна, список следует сразу; → первый сервер страны; ← маскот; CH± — то же из списка. Вход: со строки списка по ← (на страну в виде), затем ↓ до Germany; выход: → — первый сервер страны; ↑ с первой страны — голова, затем полка; Back — полка (TV8).
+- **TV13** `design/cross-platform/screens-tv-select.jsx:60` — T Android TV · Android TV · провайдер и сервер на Home · Плитка Auto — D-pad: ↓ строка Auto (OK — выбрать Auto по всем провайдерам); ↓ строка «left out», OK раскрывает; ↑ голова: Update all, Ping all. Вход: с полки (TV8) по ← до первой плитки; выход: → — Favourites; ↓ — строка Auto; ← — маскот; ↑ — навигация; Back — маскот.
+- **TV14** `design/cross-platform/screens-tv-select.jsx:88` — T Android TV · Android TV · провайдер и сервер на Home · Favourites, строка Frankfurt 1 — D-pad: ↑↓ избранное всех провайдеров; → ★ (снять) и пинг; OK выбирает; без столбца стран. Вход: на полке плитка Favourites, затем ↓ — полка свернулась в полосу; выход: ↑ с первой строки — Ping all в голове, ещё ↑ — полка на Favourites; Back — сразу туда же.
+- **TV15** `design/cross-platform/screens-tv-select.jsx:102` — T Android TV · Android TV · провайдер и сервер на Home · Ping all идёт — D-pad: фокус на кнопке, ↓ в список; порядок строк не меняется; Back не прерывает замер. Вход: ↑ из списка на голову и → на Ping all, OK (или Play/Pause где угодно на Home); выход: ↓ — список; ↑ — полка; Back — полка (TV8), замер идёт дальше.
+- **TV16** `design/cross-platform/screens-tv-select.jsx:112` — T Android TV · Android TV · провайдер и сервер на Home · Обновление не удалось — D-pad: фокус на Update, OK повторяет; предупреждение не фокусируется; ↓ в список. Вход: OK на Update в голове (↑ из списка) или обновление по расписанию не прошло; выход: ↓ — список; → — Ping all; ↑ — полка; Back — полка (TV8).
+- **TV17** `design/cross-platform/screens-tv-select.jsx:124` — T Android TV · Android TV · провайдер и сервер на Home · Пустой провайдер — D-pad: фокус на Update в голове (своей кнопки у пустого состояния нет); Ping all недоступна, её пропускает; ↑ полка, она стоит там, где её оставил фокус. Вход: с полки → до SecureNet VPN и ↓ — в пустом списке нечего взять, фокус встаёт на Update; выход: ↑ или Back — полка на SecureNet VPN; ← — маскот.
+- **TV34** `design/cross-platform/screens-tv-select.jsx:138` — T Android TV · Android TV · провайдер и сервер на Home · Десять подписок, полка у начала — D-pad: фокус на маскоте; → полка с Auto; плитка за краем экрана и бегунок под полкой говорят, что есть ещё; Glitch VPN (выбор в силе) — третья. Вход: Home открывается с фокусом на маскоте; выход: → — полка на Auto; ↑ — навигация; Back — диалог выхода (TV7).
+- **TV35** `design/cross-platform/screens-tv-select.jsx:164` — T Android TV · Android TV · провайдер и сервер на Home · Фокус на десятой плитке — D-pad: ряд доехал до конца и стоит, фокус дошёл до своей плитки; → «+»; ← ряд едет обратно под фокусом (удержание — автоповтор, список ждёт 300 мс покоя); длинное имя срезано на плитке и целиком в голове; ↓ в список Finland. Вход: с TV34 → на полку и → до десятой плитки (или удержание →); выход: ← — ряд едет обратно; ↓ — список Finland; ↑ — навигация; Back — маскот.
 - **TV18** `design/cross-platform/screens-tv-add.jsx:6` — T Android TV · Android TV · связь с устройством и добавить конфиг · Добавить конфиг (плитка «+» или пустой Home) — D-pad: ↑↓ Receive from phone or computer / Import from file / Type a link; OK открывает; ↑ с первой строки — «Home» в полосе; Back — Home, фокус на «+»
 - **TV19** `design/cross-platform/screens-tv-add.jsx:16` — T Android TV · Android TV · связь с устройством и добавить конфиг · Receive from phone or computer — D-pad: на экране выбирать нечего, фокус на «Add configuration» в полосе (OK = Back, связь закрывается); пришёл конфиг — сам к шагу 2.2 K7 (TV21)
 - **TV20** `design/cross-platform/screens-tv-add.jsx:24` — T Android TV · Android TV · связь с устройством и добавить конфиг · Type a link — D-pad: поле в фокусе, клавиатура системы; Back закрывает клавиатуру, второй Back — способы; ↑ с поля — «Add configuration» в полосе
@@ -804,39 +804,40 @@ and run `apply.py`, never the card's file.
 - `shelfOffset` :339 — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11 and 20 more (1 cards, 31 frames)
 - `TvShelf` :352 — The shelf: `focus` the tile the D-pad is on ('add' for Add), `open` the tile whose servers are below, `selected` the provider of the choice in force; `start`… — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11 and 20 more (1 cards, 31 frames)
 - `ShelfThumb` :383 — The track is surface2 across the main column, so the thumb reads as a place along the shelf and not as an underline of the tiles over it. — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11 and 20 more (1 cards, 31 frames)
-- `TvPaneHead` :403 — What the open tile is, on two lines over its servers. — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11 and 19 more (2 cards, 29 frames)
-- `SubscriptionFacts` :429 — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11 and 15 more (2 cards, 25 frames)
-- `TvServerRow` :458 — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10 and 17 more (3 cards, 26 frames)
-- `TvAutoRow` :509 — Auto of the open provider: the first row of its list, as K11's — vpn_lock in the flag's slot, «Auto» over the strategy (the pool is the open tile, so it is n… — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 15 more (1 cards, 26 frames)
-- `TvCountryHead` :529 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 13 more (1 cards, 24 frames)
-- `TvCountryColumn` :577 — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11 and 18 more (2 cards, 28 frames)
-- `TvServerList` :613 — The open provider's servers: Auto first, then each country under its head. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 13 more (1 cards, 24 frames)
-- `MoreBelow` :640 — The list's end: a fade into the page where the list goes on. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 24 more (1 cards, 35 frames)
-- `TvListArea` :645 — The area under the head: the countries column beside the servers, or the servers alone. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 17 more (1 cards, 28 frames)
-- `TvHome` :661 — Home is one page: the hero at the left under the logo and the navigation, at the right the shelf of tiles from the top of the safe area, and the open tile's… — used by TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11, TV12 and 7 more (0 cards, 19 frames)
-- `tvCell` :677 — used by K32
-- `TvCanvasDiagram` :679 — used by K32
-- `tvMainCell` :776 — The main column's specimens stand on the page's bg, as on the TV, so the shelf's fades meet their own colour. — used by K33
-- `TvLinkCode` :858 — The code: K29's QR at 200 (250 dp on the TV, read across a room), and under it, for a computer, the address and the code in code 14/20, each after its label-… — used by K34, TV19, TV29, TV33
-- `TvLinkClosed` :879 — The code once it has closed — the time ran out, or three wrong codes were tried: no QR, the glyph and the reason in its place, and one button for a new code,… — used by K34, TV22
-- `TvLinkText` :893 — The left of a link screen: what goes where, in a few lines, then what the user can still change (the Hide app names row for logs). — used by TV19, TV22, TV29, TV33
-- `TvPayload` :908 — What leaves the TV, as a card: an icon, the name in label and its size and facts in body-s muted-fg. — used by K34, TV29, TV33
-- `TvAddWays` :930 — used by K34, TV18
-- `TvSystemKeyboard` :944 — «Type a link»: the F2 config field with the system keyboard over the lower half. — used by TV20
-- `tvLinkCell` :954 — used by K34
-- `TvSectionList` :1026 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV23, TV25, TV26, TV27, TB11, TB12, TB13
-- `TvSettingsPage` :1057 — used by TV23, TV25, TV26, TV27
-- `TvGroup` :1068 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV18, TV33, TV23, TV39, TV25, TV26, TV31
-- `TvFocusRow` :1072 — used by K34, K35, TV18, TV33, TV23, TV25, TV26, TV31
-- `TvChoiceGroup` :1078 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by TV39
-- `TvSegmentFocus` :1092 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
-- `TvInterfaceBody` :1101 — used by K35, TV23
-- `TvRoutingBody` :1114 — used by TV25
-- `TvNotificationsBody` :1139 — used by TV26
-- `TvLanguageChoices` :1153 — The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick applies and returns to the row. — used by TV24
-- `TvAboutBody` :1166 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics». — used by K35, TV27
-- `TvInfoLinks` :1180 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
-- `tvSettingsCell` :1193 — used by K35
+- `TvShelfStrip` :401 — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11 and 8 more (1 cards, 19 frames)
+- `TvPaneHead` :447 — What the open tile is, on two lines over its servers. — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11 and 19 more (2 cards, 29 frames)
+- `SubscriptionFacts` :473 — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11 and 15 more (2 cards, 25 frames)
+- `TvServerRow` :502 — used by K32, K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10 and 17 more (3 cards, 26 frames)
+- `TvAutoRow` :553 — Auto of the open provider: the first row of its list, as K11's — vpn_lock in the flag's slot, «Auto» over the strategy (the pool is the open tile, so it is n… — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 15 more (1 cards, 26 frames)
+- `TvCountryHead` :573 — A country's head inside the list: the name in the overline role and the count, a quiet divider. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 13 more (1 cards, 24 frames)
+- `TvCountryColumn` :621 — used by K33, K36, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11 and 18 more (2 cards, 28 frames)
+- `TvServerList` :657 — The open provider's servers: Auto first, then each country under its head. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 13 more (1 cards, 24 frames)
+- `MoreBelow` :684 — The list's end: a fade into the page where the list goes on. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 24 more (1 cards, 35 frames)
+- `TvListArea` :689 — The area under the head: the countries column beside the servers, or the servers alone. — used by K33, TV1, TV2, TV3, TV4, TV5, TV7, TV8, TV9, TV10, TV11, TV12 and 17 more (1 cards, 28 frames)
+- `TvHome` :706 — Home is one page: the hero at the left under the logo and the navigation, at the right the shelf of tiles from the top of the safe area, and the open tile's… — used by TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11, TV12 and 7 more (0 cards, 19 frames)
+- `tvCell` :723 — used by K32
+- `TvCanvasDiagram` :725 — used by K32
+- `tvMainCell` :822 — The main column's specimens stand on the page's bg, as on the TV, so the shelf's fades meet their own colour. — used by K33
+- `TvLinkCode` :907 — The code: K29's QR at 200 (250 dp on the TV, read across a room), and under it, for a computer, the address and the code in code 14/20, each after its label-… — used by K34, TV19, TV29, TV33
+- `TvLinkClosed` :928 — The code once it has closed — the time ran out, or three wrong codes were tried: no QR, the glyph and the reason in its place, and one button for a new code,… — used by K34, TV22
+- `TvLinkText` :942 — The left of a link screen: what goes where, in a few lines, then what the user can still change (the Hide app names row for logs). — used by TV19, TV22, TV29, TV33
+- `TvPayload` :957 — What leaves the TV, as a card: an icon, the name in label and its size and facts in body-s muted-fg. — used by K34, TV29, TV33
+- `TvAddWays` :979 — used by K34, TV18
+- `TvSystemKeyboard` :993 — «Type a link»: the F2 config field with the system keyboard over the lower half. — used by TV20
+- `tvLinkCell` :1003 — used by K34
+- `TvSectionList` :1075 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV23, TV25, TV26, TV27, TB11, TB12, TB13
+- `TvSettingsPage` :1106 — used by TV23, TV25, TV26, TV27
+- `TvGroup` :1117 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV18, TV33, TV23, TV39, TV25, TV26, TV31
+- `TvFocusRow` :1121 — used by K34, K35, TV18, TV33, TV23, TV25, TV26, TV31
+- `TvChoiceGroup` :1127 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by TV39
+- `TvSegmentFocus` :1141 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
+- `TvInterfaceBody` :1150 — used by K35, TV23
+- `TvRoutingBody` :1163 — used by TV25
+- `TvNotificationsBody` :1188 — used by TV26
+- `TvLanguageChoices` :1202 — The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick applies and returns to the row. — used by TV24
+- `TvAboutBody` :1215 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics». — used by K35, TV27
+- `TvInfoLinks` :1229 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
+- `tvSettingsCell` :1242 — used by K35
 
 ### `design/cross-platform/screens-add-config-more.jsx`
 
