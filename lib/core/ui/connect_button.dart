@@ -14,6 +14,8 @@ import 'glitch/glitch_effect_state.dart';
 import 'glitch_interaction.dart';
 import 'glitch_loader.dart';
 import 'keyboard_focus.dart';
+import 'tv_focus.dart';
+import 'visor_focus_ring.dart';
 
 /// The idle mascot is a flat silhouette; the connected one is the glitch
 /// animator over slightly larger artwork, which is why the two states have
@@ -27,6 +29,7 @@ class ConnectButton extends StatefulWidget {
     this.animate = true,
     this.dimmed = false,
     this.mascotWidth = defaultMascotWidth,
+    this.remoteFocus,
     super.key,
   });
 
@@ -71,6 +74,10 @@ class ConnectButton extends StatefulWidget {
   /// F4's D, the dog's width in the slot the button stands in; the visor and
   /// its label scale from it.
   final double mascotWidth;
+
+  /// A remote's focus (K32): the node the D-pad holds, and with it the visor's
+  /// ring drawn whenever the node has focus, key or not.
+  final FocusNode? remoteFocus;
 
   @override
   State<ConnectButton> createState() => _ConnectButtonState();
@@ -143,7 +150,8 @@ class _ConnectButtonState extends State<ConnectButton> {
           heightFactor: 1,
           child: GlitchKeyboardFocus(
             builder:
-                (context, focused) => InkWell(
+                (context, keyboardFocused) => InkWell(
+                  focusNode: widget.remoteFocus,
                   onTap: _busy ? null : widget.onPressed,
                   mouseCursor: glitchClickCursor,
                   overlayColor: const WidgetStatePropertyAll(
@@ -173,10 +181,9 @@ class _ConnectButtonState extends State<ConnectButton> {
                             height:
                                 mascot.height *
                                 ConnectButton.headsetHeightRatio,
-                            child: GlitchFocusRing.around(
-                              visible: focused && !_busy,
-                              radius: tokens.metrics.roundControl,
-                              scale: scale,
+                            child: _headsetRing(
+                              tokens,
+                              keyboardFocused: keyboardFocused,
                               child: _Headset(
                                 palette: palette,
                                 label: widget.label,
@@ -197,6 +204,50 @@ class _ConnectButtonState extends State<ConnectButton> {
           ),
         ),
       ),
+    );
+  }
+
+  /// F1's ring round the visor for a keyboard, F4's visor-shaped ring for a
+  /// remote.
+  Widget _headsetRing(
+    GlitchTokens tokens, {
+    required bool keyboardFocused,
+    required Widget child,
+  }) {
+    final remote = widget.remoteFocus;
+    if (remote == null) {
+      return GlitchFocusRing.around(
+        visible: keyboardFocused && !_busy,
+        radius: tokens.metrics.roundControl,
+        scale: tokens.metrics.scale,
+        child: child,
+      );
+    }
+    return ListenableBuilder(
+      listenable: remote,
+      builder:
+          (context, _) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(child: child),
+              if (remote.hasPrimaryFocus)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: VisorFocusRing(
+                      frameAsset: ConnectButton.headsetOutlineAsset,
+                      lensAsset: ConnectButton.headsetCoverAsset,
+                      color: tokens.colors.accentBlueFg,
+                      // The hairline stands one outside the frame, then the
+                      // ring's own clear of 2.
+                      clear:
+                          (ConnectButton.outlineWidth + TvFocusFrame.clear) *
+                          tokens.metrics.scale,
+                      thickness: tokens.metrics.focusWidth,
+                    ),
+                  ),
+                ),
+            ],
+          ),
     );
   }
 

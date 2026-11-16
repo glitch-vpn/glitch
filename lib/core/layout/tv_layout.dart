@@ -1,0 +1,77 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+/// The grid of K32 and K33, in the pages' own pixels: every number is
+/// multiplied by the stage's scale (`ShellMode.televisionScale`) where it is
+/// drawn, as the tokens are. Nothing here is a design token; these are the
+/// layout of the television's one page.
+abstract final class TvLayout {
+  /// The title-safe inset in screen dp: 48 at the sides, 27 above and below.
+  static const safeHorizontal = 48.0;
+  static const safeVertical = 27.0;
+
+  /// The lead column holds the logo, the navigation and the mascot; main is
+  /// what the grid leaves.
+  static const leadWidth = 244.0;
+  static const gutter = 24.0;
+
+  /// Every scrolling block is inset by this, so a ring 2 clear and 3 thick is
+  /// never cut.
+  static const focusRoom = 6.0;
+
+  /// The logo's line, then the gap to the navigation, then the gap to what the
+  /// page puts under it.
+  static const logoLine = 40.0;
+  static const leadLogoGap = 8.0;
+  static const leadHeadGap = 16.0;
+
+  /// F4's D on the television's Home.
+  static const mascotWidth = 140.0;
+
+  /// F5 `compact`: the pill's height and padding, its gap, an item and its
+  /// icon.
+  static const pillHeight = 40.0;
+  static const pillPadding = 4.0;
+  static const pillGap = 8.0;
+  static const pillItem = 32.0;
+  static const pillIcon = 20.0;
+
+  /// A provider's tile on the shelf, and the add tile beside the last one.
+  static const tileWidth = 140.0;
+  static const tileHeight = 72.0;
+  static const tileGap = 12.0;
+
+  /// The row of tile names the shelf folds into.
+  static const stripHeight = 32.0;
+  static const stripGap = 8.0;
+
+  /// The fade where the shelf runs on, and the thumb under it.
+  static const shelfFade = 36.0;
+  static const thumbHeight = 4.0;
+
+  /// Where the focus stands still on a long shelf: a tile and a half from the
+  /// left edge.
+  static const shelfKeyline = 1.5 * (tileWidth + tileGap);
+
+  /// The countries column, unfolded and folded to its flags, and its rows.
+  static const countryWidth = 148.0;
+  static const countryFolded = 40.0;
+  static const countryRow = 32.0;
+  static const countryGap = 4.0;
+
+  /// The gap between the countries column and the servers, and between rows.
+  static const columnGap = 16.0;
+  static const rowGap = 8.0;
+
+  /// A country's quiet head inside the list.
+  static const countryHead = 24.0;
+
+  /// Where the servers wait after the shelf's focus moves, so a tile passed
+  /// over loads nothing.
+  static const shelfSettle = Duration(milliseconds: 300);
+
+  /// The countries column's fold: its width, and its names' opacity.
+  static const foldDuration = Duration(milliseconds: 200);
+  static const foldFade = Duration(milliseconds: 100);
+}

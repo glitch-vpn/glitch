@@ -42,6 +42,8 @@ class GlitchButton extends StatefulWidget {
     this.glyphSize = iconSize,
     this.dismisses = false,
     this.forcedState,
+    this.focusNode,
+    this.autofocus = false,
     super.key,
   });
 
@@ -53,6 +55,8 @@ class GlitchButton extends StatefulWidget {
     bool block = false,
     bool loading = false,
     GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
     Key? key,
   }) : this._(
          type: GlitchButtonType.primary,
@@ -63,6 +67,8 @@ class GlitchButton extends StatefulWidget {
          block: block,
          loading: loading,
          forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
          key: key,
        );
 
@@ -79,6 +85,8 @@ class GlitchButton extends StatefulWidget {
     bool confirmsCopy = false,
     bool picked = false,
     GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
     Key? key,
   }) : this._(
          type: GlitchButtonType.secondary,
@@ -91,6 +99,8 @@ class GlitchButton extends StatefulWidget {
          confirmsCopy: confirmsCopy,
          picked: picked,
          forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
          key: key,
        );
 
@@ -101,6 +111,8 @@ class GlitchButton extends StatefulWidget {
     bool loading = false,
     bool confirmsCopy = false,
     GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
     Key? key,
   }) : this._(
          type: GlitchButtonType.secondaryIcon,
@@ -110,6 +122,8 @@ class GlitchButton extends StatefulWidget {
          loading: loading,
          confirmsCopy: confirmsCopy,
          forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
          key: key,
        );
 
@@ -121,6 +135,8 @@ class GlitchButton extends StatefulWidget {
     bool block = false,
     bool loading = false,
     GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
     Key? key,
   }) : this._(
          type: GlitchButtonType.danger,
@@ -131,6 +147,8 @@ class GlitchButton extends StatefulWidget {
          block: block,
          loading: loading,
          forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
          key: key,
        );
 
@@ -149,6 +167,8 @@ class GlitchButton extends StatefulWidget {
     bool loading = false,
     bool confirmsCopy = false,
     GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
     Key? key,
   }) : this._(
          type: GlitchButtonType.iconButton,
@@ -162,6 +182,8 @@ class GlitchButton extends StatefulWidget {
          loading: loading,
          confirmsCopy: confirmsCopy,
          forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
          key: key,
        );
 
@@ -193,6 +215,8 @@ class GlitchButton extends StatefulWidget {
     bool external = false,
     bool loading = false,
     GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
     Key? key,
   }) : this._(
          type: GlitchButtonType.link,
@@ -202,6 +226,8 @@ class GlitchButton extends StatefulWidget {
          external: external,
          loading: loading,
          forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
          key: key,
        );
 
@@ -247,6 +273,11 @@ class GlitchButton extends StatefulWidget {
   /// gallery and for the goldens, which cannot hold a pointer on ten buttons at
   /// once.
   final GlitchButtonState? forcedState;
+
+  /// The node a remote's D-pad moves the focus to, and whether the button takes
+  /// the focus when it first appears.
+  final FocusNode? focusNode;
+  final bool autofocus;
 
   @override
   State<GlitchButton> createState() => _GlitchButtonState();
@@ -300,6 +331,8 @@ class _GlitchButtonState extends State<GlitchButton> {
     final target = Material(
       type: MaterialType.transparency,
       child: InkWell(
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
         onTap: widget.onPressed == null ? null : _tap,
         customBorder: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),

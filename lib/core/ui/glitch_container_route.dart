@@ -157,6 +157,7 @@ Future<bool> showGlitchDialog(
         scope: scope,
         tone: tone,
         desktop: mode.isDesktop,
+        cancelHoldsFocus: mode.isTelevision,
       ),
       desktop: mode.isDesktop,
       regions: ContainerRegions.maybeOf(context),

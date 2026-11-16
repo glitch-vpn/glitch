@@ -43,6 +43,7 @@ class GlitchDialog extends StatelessWidget {
     this.scope,
     this.tone = GlitchDialogTone.destructive,
     this.desktop = false,
+    this.cancelHoldsFocus = false,
     super.key,
   });
 
@@ -67,6 +68,10 @@ class GlitchDialog extends StatelessWidget {
   final GlitchDialogScope? scope;
   final GlitchDialogTone tone;
   final bool desktop;
+
+  /// Cancel takes the focus when the card opens, for a remote that has no
+  /// pointer to reach it with (the television's exit, K32).
+  final bool cancelHoldsFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -136,6 +141,7 @@ class GlitchDialog extends StatelessWidget {
                       child: GlitchButton.secondary(
                         label: cancel,
                         block: true,
+                        autofocus: cancelHoldsFocus,
                         onPressed: () => Navigator.of(context).pop(false),
                       ),
                     ),

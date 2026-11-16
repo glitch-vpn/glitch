@@ -137,6 +137,14 @@ class AppIcons {
   /// The exit dialog of an add flow: what was checked and is not added.
   IconData get discardPending => GlitchIcons.playlistRemove;
 
+  /// A server the user marked (K33): the filled star, and the outline of one
+  /// that is not marked. The glyph is the state; colour does not carry it.
+  IconData get favourite => GlitchIcons.star;
+  IconData get favouriteOutline => GlitchIcons.starOutline;
+
+  /// F13's exit dialog.
+  IconData get exitApp => GlitchIcons.logout;
+
   List<IconData> get all => [
     home,
     info,
@@ -202,5 +210,8 @@ class AppIcons {
     disableIpv6,
     disableUdp,
     discardPending,
+    favourite,
+    favouriteOutline,
+    exitApp,
   ];
 }

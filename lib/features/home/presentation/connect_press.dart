@@ -28,6 +28,10 @@ Future<void> pressConnect(
   BuildContext context,
   WidgetRef ref, {
   required VoidCallback onAddConfig,
+
+  /// Where a press with nothing selected leads; the picker where there is one.
+  /// The television chooses on the page itself, so its Home passes its own.
+  VoidCallback? onChooseServer,
 }) async {
   final phase = ref.read(connectionPhaseProvider);
   final home = ref.read(homeControllerProvider);
@@ -42,7 +46,11 @@ Future<void> pressConnect(
   }
   if (home.selection == null) {
     if (hasServers) {
-      await showServerSelection(context);
+      if (onChooseServer != null) {
+        onChooseServer();
+      } else {
+        await showServerSelection(context);
+      }
     } else {
       onAddConfig();
     }

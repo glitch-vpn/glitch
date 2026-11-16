@@ -39,6 +39,10 @@ class GlitchFocusVisibility extends ChangeNotifier {
 
   bool get visible => _visible;
 
+  /// A remote has no pointer to turn the ring off, so the television's focus
+  /// is drawn from the start, before its first key.
+  void showAlways() => _set(true);
+
   bool onKey(KeyEvent event) {
     if (event is! KeyUpEvent && _navigationKeys.contains(event.logicalKey)) {
       _set(true);
@@ -347,30 +351,34 @@ class GlitchFocusRing extends StatelessWidget {
     ];
   }
 
-  /// Draws [child] with the ring around it while [visible].
+  /// Draws [child] with the ring around it while [visible]. The ring is as
+  /// thick as the stage's `--focus-width`, which the television widens.
   static Widget around({
     required Widget child,
     required bool visible,
     required double radius,
     required double scale,
-  }) {
-    final overflow = reach(scale);
+  }) => Builder(
+    builder: (context) {
+      final metrics = context.tokens.metrics;
+      final overflow = offset * scale + metrics.focusWidth;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        child,
-        if (visible)
-          Positioned(
-            left: -overflow,
-            top: -overflow,
-            right: -overflow,
-            bottom: -overflow,
-            child: IgnorePointer(child: GlitchFocusRing(radius: radius)),
-          ),
-      ],
-    );
-  }
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          child,
+          if (visible)
+            Positioned(
+              left: -overflow,
+              top: -overflow,
+              right: -overflow,
+              bottom: -overflow,
+              child: IgnorePointer(child: GlitchFocusRing(radius: radius)),
+            ),
+        ],
+      );
+    },
+  );
 
   /// Draws [child] with the ring in the overlay, over every neighbour: for a
   /// control of [size] whose neighbours are painted after it, such as the next
@@ -418,16 +426,15 @@ class GlitchFocusRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
+    final metrics = tokens.metrics;
+    final reach = offset * metrics.scale + metrics.focusWidth;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(
-          radius == 0 ? 0 : radius + reach(scale),
-        ),
+        borderRadius: BorderRadius.circular(radius == 0 ? 0 : radius + reach),
         border: Border.all(
           color: tokens.colors.accentBlueFg,
-          width: width * scale,
+          width: metrics.focusWidth,
         ),
       ),
     );
