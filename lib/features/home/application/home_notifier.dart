@@ -194,12 +194,16 @@ class HomeState {
     this.selection,
     this.refreshing = const {},
     this.pinging = const {},
+    this.pingingServers = const {},
     this.pingingEveryProvider = false,
   });
 
   final ServerSelection? selection;
   final Set<int> refreshing;
   final Set<int> pinging;
+
+  /// Servers whose own ping is running, the one button of a television row.
+  final Set<int> pingingServers;
 
   /// A run over every provider is open; it measures them one after another,
   /// so [pinging] alone would blink off between two of them.
@@ -226,11 +230,13 @@ class HomeState {
   HomeState copyWith({
     Set<int>? refreshing,
     Set<int>? pinging,
+    Set<int>? pingingServers,
     bool? pingingEveryProvider,
   }) => HomeState(
     selection: selection,
     refreshing: refreshing ?? this.refreshing,
     pinging: pinging ?? this.pinging,
+    pingingServers: pingingServers ?? this.pingingServers,
     pingingEveryProvider: pingingEveryProvider ?? this.pingingEveryProvider,
   );
 
@@ -238,6 +244,7 @@ class HomeState {
     selection: selection,
     refreshing: refreshing,
     pinging: pinging,
+    pingingServers: pingingServers,
     pingingEveryProvider: pingingEveryProvider,
   );
 }
@@ -607,6 +614,55 @@ class HomeController extends _$HomeController {
       ]);
     } finally {
       state = state.copyWith(pinging: {...state.pinging}..remove(providerId));
+    }
+  }
+
+  /// One server's own latency, through its link, as a provider's run measures
+  /// it, and stored the same way. A run on this server already open is not
+  /// started again.
+  Future<Result<void, RepositoryFailure>> measureServerPing(
+    SavedServer server,
+  ) async {
+    if (state.pingingServers.contains(server.id)) return const Ok(null);
+
+    final AppPreferences preferences;
+    try {
+      preferences = await ref.read(settingsRepositoryProvider).read();
+    } on StoreFailure catch (failure) {
+      return Err(StoreUnavailable(failure));
+    }
+
+    state = state.copyWith(
+      pingingServers: {...state.pingingServers, server.id},
+    );
+    try {
+      final run = await ref
+          .read(vpnServiceProvider)
+          .measurePings(
+            [server.rawLink],
+            engine: engineFor(preferences.engineMode),
+            probeUrl: preferences.effectiveProbeAddress,
+          );
+      final List<PingResult> results;
+      switch (run) {
+        case Ok(:final value):
+          results = value;
+        case Err():
+          return const Ok(null);
+      }
+
+      return await ref.read(configRepositoryProvider).savePings([
+        for (final result in results)
+          ServerPing(
+            serverId: server.id,
+            alive: result.alive,
+            delayMs: result.delayMs,
+          ),
+      ]);
+    } finally {
+      state = state.copyWith(
+        pingingServers: {...state.pingingServers}..remove(server.id),
+      );
     }
   }
 

@@ -304,6 +304,38 @@ void main() {
     expect(vpn.pingedEngines, [null]);
   });
 
+  test('one server is measured on its own and its badge is stored', () async {
+    await controller().addConfigs(
+      'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+    );
+    await pumpEventQueue();
+    final servers =
+        (await container.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers;
+    final second = servers.last;
+    vpn.pingedLinks.clear();
+    vpn.pingDelays = {second.rawLink: 77};
+    final gate = vpn.pingGate = Completer<void>();
+
+    final measuring = controller().measureServerPing(second);
+    await pumpEventQueue();
+    expect(container.read(homeControllerProvider).pingingServers, {second.id});
+    gate.complete();
+    await measuring;
+
+    expect(vpn.pingedLinks, [
+      [second.rawLink],
+    ]);
+    expect(container.read(homeControllerProvider).pingingServers, isEmpty);
+    final stored =
+        (await container.read(configRepositoryProvider).loadProviders())
+            .single
+            .servers;
+    expect(stored.firstWhere((s) => s.id == second.id).lastPingMs, 77);
+    expect(stored.firstWhere((s) => s.id != second.id).lastPingMs, isNull);
+  });
+
   test('a duplicate is not measured again', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     await pumpEventQueue();
