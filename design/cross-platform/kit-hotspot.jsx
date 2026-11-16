@@ -1,8 +1,9 @@
 // Cross-platform app — K37, the Wi-Fi hotspot (B-0486, Windows only): Windows Mobile Hotspot started from the VPN
 // adapter's connection, so whatever joins it goes through the tunnel and the user's routing. Its switch is the last
 // row of the connection mode's block in Settings › Connection (K15, HotspotSwitchRow); while the switch is on, the
-// rail carries the hotspot's screen (K2), drawn here: the hotspot's state, its network — name, password, band — and
-// the devices on it. The strings are drafts until the copywriter.
+// rail carries the hotspot's screen (K2), drawn here: the hotspot's state with its one action, its network — name,
+// password, band — as rows that open the network's panel, the Share Wi-Fi panel with the code that joins the network,
+// and the devices on it. The strings are drafts until the copywriter.
 
 const HOTSPOT = {
   name: 'Network name',
@@ -10,6 +11,9 @@ const HOTSPOT = {
   band: 'Band',
   devices: 'Devices',
   retry: 'Retry',
+  share: 'Share Wi-Fi',
+  network: 'Wi-Fi network',
+  save: 'Save',
   block: 'Block',
   unblock: 'Unblock',
   blocked: 'Blocked',
@@ -41,12 +45,20 @@ const HOTSPOT_ERRORS = {
 
 // The network as first started: the name is «Glitch» and four characters, so two computers differ; the password
 // is 12 lower-case letters and digits without look-alikes (0 o, 1 l), so it is typed on a TV's on-screen keyboard.
-const HOTSPOT_NETWORK = { name: 'Glitch 7F3A', password: 'k7rm2xqp9vtd', mask: '********', longName: 'Glitch hotspot, living room TV 2' };
+const HOTSPOT_NETWORK = { name: 'Glitch 7F3A', password: 'k7rm2xqp9vtd', mask: '********', longName: 'Glitch hotspot, living room TV 2', edited: 'Glitch living room' };
 const HOTSPOT_BANDS = [
   { id: 'auto', label: 'Auto' },
   { id: '2.4', label: '2.4 GHz' },
   { id: '5', label: '5 GHz' },
 ];
+const bandLabel = (band) => HOTSPOT_BANDS.find((b) => b.id === band).label;
+
+// The text the Share Wi-Fi code carries: the standard a phone's camera reads (WPA, the name, the password), with
+// \ ; , : " in the name or the password escaped by a backslash.
+const wifiQrText = (name, password) => {
+  const escape = (text) => text.replace(/([\\;,:"])/g, '\\$1');
+  return `WIFI:T:WPA;S:${escape(name)};P:${escape(password)};;`;
+};
 
 // The devices: the host name and the address from the lease, the MAC Windows reports. A blocked device stays listed
 // after the others, whether it is on the network or not: the block list is kept.
@@ -58,57 +70,127 @@ const HOTSPOT_DEVICES = [
 ];
 const HOTSPOT_BLOCKED = HOTSPOT_DEVICES.filter((d) => d.blocked);
 
-// The state row: wifi_tethering and «Wi-Fi hotspot», the state as its second line in the state's colour; a failed
-// start reads «Couldn't start» and its reason, and Retry, the F1 secondary compact, stands at the row's end.
-function HotspotStateRow({ state = 'running', error = 'wifiOff', retry = 'calm' }) {
+// The state's one action, at the state row's end, one height (the desktop's --control, 32) in every state: running —
+// «Share Wi-Fi», the F1 primary with qr_code, the screen's main action; starting — the same, disabled, so the row
+// does not change when the network comes up; waiting — none, the network is not on the air; a failed start —
+// «Retry», the F1 secondary.
+function HotspotStateAction({ state, action = 'calm' }) {
+  if (state === 'running') return <BtnPrimary label={HOTSPOT.share} icon="qr_code" state={action} />;
+  if (state === 'starting') return <BtnPrimary label={HOTSPOT.share} icon="qr_code" state="disabled" />;
+  if (state === 'error') return <BtnSecondary label={HOTSPOT.retry} state={action} />;
+  return null;
+}
+
+// The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the
+// row's end; a failed start reads «Couldn't start» and its reason. No lead glyph: the block's rows start on one
+// edge, and the rail's item already carries wifi_tethering.
+function HotspotStateRow({ state = 'running', error = 'wifiOff', action = 'calm' }) {
   const look = HOTSPOT_STATES[state];
   const words = state === 'error' ? `${look.label}: ${HOTSPOT_ERRORS[error]}` : look.label;
   return (
     <SettingsGroupRow
       density="desktop"
-      icon={HOTSPOT_SWITCH.icon}
       label={HOTSPOT_SWITCH.label}
       description={words}
       tone={look.color}
-      control={state === 'error' ? <BtnSecondary label={HOTSPOT.retry} size="compact" state={retry} /> : undefined}
+      control={<HotspotStateAction state={state} action={action} />}
     />
   );
 }
 
-// The network's rows, each the F19 value row the proxy's panel uses (ProxyValueRow, K15): the label on its line,
-// the field 8 under it across the row with its message line. Name is an F2 app-input; Password an F2 field in code,
-// masked until shown, with show, regenerate and copy at the label line's end. Band is the K14 segments at the row's
-// end, only the bands the adapter has: with one band there is no row.
-function HotspotNetworkRows({ name = HOTSPOT_NETWORK.name, nameMessage = '', shown = false, password = HOTSPOT_NETWORK.password, passwordMessage = '', copied = false, band = 'auto', bands = HOTSPOT_BANDS }) {
+// The network's rows on the screen, as the Proxy row shows its own (K15): the label, the value in force as the
+// second line, › 12; the whole row opens the network's panel on this screen, its own field in focus. Network name
+// in body-s, the password masked in code-s (it is read whole in Share Wi-Fi or in the panel), the band's word.
+// Band only where the adapter has more than one band. `hovered`: 'name', 'password' or 'band'.
+function HotspotNetworkRows({ name = HOTSPOT_NETWORK.name, band = 'auto', bands = HOTSPOT_BANDS, hovered = null }) {
+  const row = (key) => (hovered === key ? 'hover' : 'calm');
   return [
-    <SettingsGroupValueRow key="name" label={HOTSPOT.name} control>
-      <Field type="app-input" state={nameMessage ? 'warning' : 'filled'} value={name} message={nameMessage} />
-    </SettingsGroupValueRow>,
-    <SettingsGroupValueRow
-      key="password"
-      label={HOTSPOT.password}
-      control
-      actions={
-        <>
-          <IconBtn icon={shown ? 'visibility_off' : 'visibility'} />
-          <IconBtn icon="reset" />
-          <IconBtn icon="copy" copied={copied} />
-        </>
-      }
-    >
-      <Field type="config" singleLine state={passwordMessage ? 'error' : 'filled'} value={shown || passwordMessage ? password : HOTSPOT_NETWORK.mask} message={passwordMessage} />
-    </SettingsGroupValueRow>,
-    bands.length > 1 && <SettingsGroupRow key="band" density="desktop" label={HOTSPOT.band} control={<Segmented options={bands} selected={band} plate />} />,
+    <SettingsGroupRow key="name" density="desktop" label={HOTSPOT.name} value={name} trail="link" state={row('name')} />,
+    <SettingsGroupRow key="password" density="desktop" label={HOTSPOT.password} value={<span style={T.codeS}>{HOTSPOT_NETWORK.mask}</span>} trail="link" state={row('password')} />,
+    bands.length > 1 && <SettingsGroupRow key="band" density="desktop" label={HOTSPOT.band} value={bandLabel(band)} trail="link" state={row('band')} />,
   ];
 }
 
 // The hotspot's block: the state, then the network. The first block of the screen, with no overline.
-function HotspotBlock({ state = 'running', error, retry, ...network }) {
+function HotspotBlock({ state = 'running', error, action, ...network }) {
   return (
     <SettingsGroup>
-      <HotspotStateRow state={state} error={error} retry={retry} />
+      <HotspotStateRow state={state} error={error} action={action} />
       {HotspotNetworkRows(network)}
     </SettingsGroup>
+  );
+}
+
+// The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. Network name — the F1
+// value row with the F2 app-input across it and its message line (a byte counter from 80 % of 32); Password — the
+// value row with the F2 field in code on one line, masked until shown, show, regenerate and copy at the label line's
+// end; Band — the K14 segments at the row's end, only the bands the adapter has. `focus`: the field of the row that
+// opened the panel. The footer is Save (hotspotSave).
+function HotspotNetworkSettings({ focus = null, name = HOTSPOT_NETWORK.name, nameMessage = '', shown = false, password = HOTSPOT_NETWORK.password, passwordMessage = '', copied = false, band = 'auto', bands = HOTSPOT_BANDS }) {
+  const nameState = nameMessage ? 'warning' : focus === 'name' ? 'focused' : 'filled';
+  const passwordState = passwordMessage ? 'error' : focus === 'password' ? 'focused' : 'filled';
+  return (
+    <SettingsGroup>
+      <SettingsGroupValueRow label={HOTSPOT.name} control>
+        <Field type="app-input" state={nameState} value={name} message={nameMessage} />
+      </SettingsGroupValueRow>
+      <SettingsGroupValueRow
+        label={HOTSPOT.password}
+        control
+        actions={
+          <>
+            <IconBtn icon={shown ? 'visibility_off' : 'visibility'} />
+            <IconBtn icon="reset" />
+            <IconBtn icon="copy" copied={copied} />
+          </>
+        }
+      >
+        <Field type="config" singleLine state={passwordState} value={shown || passwordMessage ? password : HOTSPOT_NETWORK.mask} message={passwordMessage} />
+      </SettingsGroupValueRow>
+      {bands.length > 1 && <SettingsGroupRow density="desktop" label={HOTSPOT.band} control={<Segmented options={bands} selected={band} plate />} />}
+    </SettingsGroup>
+  );
+}
+
+// Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value
+// has an error.
+const hotspotSave = (state = 'calm') => <BtnSecondary label={HOTSPOT.save} state={state} block />;
+
+// The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen.
+function HotspotNetworkDrawer({ save = 'calm', ...settings }) {
+  return (
+    <RightDrawer title={HOTSPOT.network} footer={hotspotSave(save)}>
+      <HotspotNetworkSettings {...settings} />
+    </RightDrawer>
+  );
+}
+
+// Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block —
+// Network name in body fg and Password in code fg, shown whole and wrapping, each with copy at its label line's end
+// (F1 «copied», no toast). The password is set in code 14/20, a step above the rows' code-s: it is read off the
+// screen and typed with a remote.
+function HotspotShare({ name = HOTSPOT_NETWORK.name, password = HOTSPOT_NETWORK.password, copied = null }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-lg)', minWidth: 0 }}>
+      <QrCode seed={37} />
+      <SettingsGroup style={{ alignSelf: 'stretch' }}>
+        <SettingsGroupValueRow label={HOTSPOT.name} actions={<IconBtn icon="copy" copied={copied === 'name'} />}>
+          <span style={{ ...T.body, color: 'var(--fg)', overflowWrap: 'anywhere' }}>{name}</span>
+        </SettingsGroupValueRow>
+        <SettingsGroupValueRow label={HOTSPOT.password} actions={<IconBtn icon="copy" copied={copied === 'password'} />}>
+          <span style={{ ...T.code, color: 'var(--fg)', ...TOKEN_WRAP }}>{password}</span>
+        </SettingsGroupValueRow>
+      </SettingsGroup>
+    </div>
+  );
+}
+
+// Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it.
+function HotspotShareDrawer(props) {
+  return (
+    <RightDrawer title={HOTSPOT.share}>
+      <HotspotShare {...props} />
+    </RightDrawer>
   );
 }
 
@@ -161,15 +243,18 @@ function HotspotDevices({ devices = HOTSPOT_DEVICES, running = true, hovered = n
   );
 }
 
-// The screen's content, in the page's 640 column: the hotspot's block, 24, the devices.
-function HotspotPage({ state = 'running', devices = HOTSPOT_DEVICES, hovered, ...block }) {
+// The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. `hovered`: the device whose
+// Block is under the pointer; `row`: the network row under the pointer.
+function HotspotPage({ state = 'running', devices = HOTSPOT_DEVICES, hovered, row, ...block }) {
   return (
     <Sections>
-      <HotspotBlock state={state} {...block} />
+      <HotspotBlock state={state} hovered={row} {...block} />
       <HotspotDevices devices={devices} running={state === 'running'} hovered={hovered} />
     </Sections>
   );
 }
+
+const PANEL_STAGE = { width: SET_DRAWER_BODY, display: 'flex', flexDirection: 'column', gap: 12 };
 
 XP.specs.K37 = () => (
   <Spec>
@@ -184,23 +269,43 @@ XP.specs.K37 = () => (
         </div>
       </Stage>
     </Specimen>
-    <Specimen caption="Строка состояния — работает / запускается / ждёт VPN / не запустилась, с причиной и Retry">
-      <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
-        <SettingsGroup>
-          <HotspotStateRow state="running" />
-          <HotspotStateRow state="starting" />
-          <HotspotStateRow state="waiting" />
-          <HotspotStateRow state="error" />
-        </SettingsGroup>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Строка состояния и её действие — работает: Share Wi-Fi / работает, Share Wi-Fi под курсором / запускается: Share Wi-Fi 0.4 / ждёт VPN: действия нет / не запустилась: причина и Retry">
+        <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
+          <SettingsGroup>
+            <HotspotStateRow state="running" />
+            <HotspotStateRow state="running" action="hover" />
+            <HotspotStateRow state="starting" />
+            <HotspotStateRow state="waiting" />
+            <HotspotStateRow state="error" />
+          </SettingsGroup>
+        </Stage>
+      </Specimen>
+      <Specimen caption="Блок точки доступа на экране — строки сети со значениями: по умолчанию / 5 GHz, строка Password под курсором / адаптер с одним диапазоном — строки Band нет">
+        <Stage platform="desktop" width={SETTINGS_COLUMN * 3 + 80} padding={16}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock band="5" hovered="password" /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock bands={HOTSPOT_BANDS.slice(1, 2)} /></div>
+          </div>
+        </Stage>
+      </Specimen>
+    </div>
+    <Specimen caption={`Панель «Wi-Fi network» · тело дровера ${SET_DRAWER_BODY} и Save — открыта строкой Network name, имя изменено / имя у предела 32 байт, пароль короче 8: Save 0.4 / пароль показан и скопирован`}>
+      <Stage platform="desktop" width={SET_DRAWER_BODY * 3 + 80} padding={16} style={SET_SURFACE}>
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+          <div style={PANEL_STAGE}><HotspotNetworkSettings focus="name" name={HOTSPOT_NETWORK.edited} />{hotspotSave()}</div>
+          <div style={PANEL_STAGE}><HotspotNetworkSettings name={HOTSPOT_NETWORK.longName} nameMessage={`${HOTSPOT.nameLimit}/${HOTSPOT.nameLimit}`} password="k7rm2x" passwordMessage={HOTSPOT.passwordShort} />{hotspotSave('disabled')}</div>
+          <div style={PANEL_STAGE}><HotspotNetworkSettings shown copied />{hotspotSave('disabled')}</div>
+        </div>
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Сеть — пароль показан и скопирован / имя у предела 32 байт, пароль короче 8 / адаптер с одним диапазоном — строки Band нет">
-        <Stage platform="desktop" width={SETTINGS_COLUMN * 3 + 80} padding={16}>
+      <Specimen caption={`Share Wi-Fi · тело дровера ${SET_DRAWER_BODY} — в коде ${wifiQrText(HOTSPOT_NETWORK.name, HOTSPOT_NETWORK.password)} для камеры телефона, под ним имя и пароль / пароль скопирован`}>
+        <Stage platform="desktop" width={SET_DRAWER_BODY * 2 + 56} padding={16} style={SET_SURFACE}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock shown copied /></div>
-            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock name={HOTSPOT_NETWORK.longName} nameMessage={`${HOTSPOT.nameLimit}/${HOTSPOT.nameLimit}`} password="k7rm2x" passwordMessage={HOTSPOT.passwordShort} /></div>
-            <div style={{ width: SETTINGS_COLUMN }}><HotspotBlock bands={HOTSPOT_BANDS.slice(1, 2)} /></div>
+            <div style={{ width: SET_DRAWER_BODY }}><HotspotShare /></div>
+            <div style={{ width: SET_DRAWER_BODY }}><HotspotShare copied="password" /></div>
           </div>
         </Stage>
       </Specimen>
@@ -229,19 +334,37 @@ XP.specs.K37 = () => (
           ],
         },
         {
-          t: 'Экран (HS1–HS5, HP1)',
+          t: 'Экран (HS1–HS7, HP1, HP2)',
           items: [
             'Пока переключатель включён, в rail перед Settings — пункт wifi_tethering (K2), в simple и в advanced; он открывает экран. Раскладка — страница настроек: колонка 640 у левого края, отступ 24, блоки F19 через 24; в simple внизу статус-бар, как везде. Заголовка нет, как у Home и Info: место называет пункт rail.',
-            'Первый блок — сама точка доступа: строка состояния, затем Network name, Password и Band. Строка состояния — wifi_tethering и «Wi-Fi hotspot», состояние второй строкой в своём цвете, как статус K22: «Running» (accent-green-fg), «Starting…» (warning-fg), «Starts when the VPN connects» (muted-fg: переключатель включён, VPN не подключён), «Couldn’t start: Wi-Fi is off» (danger-fg) и F1 secondary compact «Retry» в конце строки. Отвергнуто: состояние подписью и значок в его цвете — у строки F19 значок всегда цвета подписи, новый вариант строки ради одного экрана не нужен. Причины — из статуса тетеринга Windows: «Wi-Fi is off», «Wi-Fi adapter is busy», «No Wi-Fi adapter», иначе сообщение, которое Windows даёт со статусом. Retry запускает снова; следующее подключение VPN тоже.',
-            'Второй блок — DEVICES (ниже). Переключателя на экране нет: выключить на экране значило бы убрать экран из-под курсора, и у одной настройки было бы два контрола. Отвергнуто: заголовок display «Wi-Fi hotspot» над блоком — повторяет пункт rail; карточка SettingCard со статусом в шапке — поля в карточке становятся вторым уровнем контейнеров; QR для входа в сеть (WIFI:…) — не просили, а телевизор и приставка его не прочтут.',
+            'Первый блок — сама точка доступа: строка состояния, затем строки Network name, Password и Band. Строка состояния — «Wi-Fi hotspot» без значка: строки блока начинаются от одного края, а wifi_tethering уже несёт пункт rail (отвергнуто: значок у каждой строки сети — у имени и диапазона нет своего глифа в шрифте, новый вектор ради выравнивания не нужен); состояние второй строкой в своём цвете, как статус K22: «Running» (accent-green-fg), «Starting…» (warning-fg), «Starts when the VPN connects» (muted-fg: переключатель включён, VPN не подключён), «Couldn’t start: Wi-Fi is off» (danger-fg). Причины — из статуса тетеринга Windows: «Wi-Fi is off», «Wi-Fi adapter is busy», «No Wi-Fi adapter», иначе сообщение, которое Windows даёт со статусом.',
+            'В конце строки состояния — одно действие состояния, всегда высотой 32 (--control): работает — F1 primary «Share Wi-Fi» с qr_code, главное действие экрана и его единственный primary; запускается — та же кнопка 0.4, чтобы строка не менялась, когда сеть поднимется (секунды, и после Save в панели сети); ждёт VPN — действия нет: сети в эфире нет, а то, что её поднимет, — подключение на Home; не запустилась — F1 secondary «Retry» (был compact 24, теперь 32 — у слота одна высота во всех состояниях), запускает снова, следующее подключение VPN тоже.',
+            'Почему там: состояние и то, что с ним делать, читаются одной строкой; кнопка стоит вверху справа в колонке, где в Параметрах Windows стоит действие страницы, и primary с аберрацией — единственный акцент экрана. Отвергнуто: primary во всю ширину под блоком — на странице настроек нет таких кнопок, 640 растянутого primary перетягивает экран, и кнопка отрывается от сети, которой делится; кнопка в шапке окна — там только ghost-кнопки окна, не действия экрана; QR прямо на экране — квадрат 240 и пароль всегда на виду, в том числе при показе экрана; icon-btn qr_code в строке Password — не читается главным действием; Share Wi-Fi во всех состояниях — код вёл бы в сеть, которой нет в эфире, iPhone ответит, что не может подключиться.',
+            'Строки сети — как строка Proxy (K15, NS13, NP35): подпись, значение в силе второй строкой, › 12; вся строка открывает панель «Wi-Fi network» на этом же экране, с фокусом в поле этой строки (HS6). Network name — имя body-s; Password — «********» в code-s: пароль целиком читают в Share Wi-Fi или в панели; Band — слово диапазона; с одним диапазоном строки Band нет. Полей на экране нет (правило «A setting’s own controls», 2026-11-16). Переключателя на экране тоже нет: выключить на экране значило бы убрать экран из-под курсора, и у одной настройки было бы два контрола.',
+            'Отвергнуто прежде и остаётся отвергнутым: заголовок display «Wi-Fi hotspot» над блоком — повторяет пункт rail; карточка SettingCard со статусом в шапке — второй уровень контейнеров; состояние подписью и значок в его цвете — у строки F19 значок всегда цвета подписи.',
           ],
         },
         {
-          t: 'Сеть и устройства',
+          t: 'Панель «Wi-Fi network» (HS6, HP2)',
           items: [
-            'Network name — поле F2 app-input во всю строку со строкой сообщения; до 32 байт UTF-8 (кириллица — 2 байта на букву), с 80 % — счётчик байт в строке сообщения, у предела — предупреждение F2 и ввод не принимается. Password — поле F2 в code одной строкой, скрыто «********», пока не нажат show; справа в строке подписи visibility, reset (сгенерировать заново) и copy, копию подтверждает сама кнопка. WPA2, обязателен, от 8 символов: короче — ошибка «At least 8 characters» после потери фокуса, открытой сети нет. Пароль генерируется при первом запуске: 12 строчных букв и цифр без похожих (0 o, 1 l) — его вводят пультом. Имя по умолчанию — «Glitch» и четыре знака, чтобы два компьютера различались.',
-            'Поле пишется при потере фокуса, как в панели Proxy (K15); пока точка работает, Windows перезапускает её с новыми именем или паролем: состояние «Starting…», устройства подключаются заново. Band — сегменты K14 на плашке surface2 в конце строки: Auto, 2.4 GHz, 5 GHz — только диапазоны, которые даёт адаптер; с одним диапазоном строки нет (отвергнуто: сегмент 5 GHz 0.4 — подсказка о причине видна только под курсором).',
-            'DEVICES — overline, в конце его строки «3 of 8» (body-s muted-fg): сколько в сети из 8, по счёту Windows — заблокированное устройство в сети тоже занимает место. Строка устройства — F19 48: devices 16, имя хоста из аренды в row-title («Unnamed device», если имени нет), второй строкой адрес и MAC в code-s двумя слотами через 8, без разделителя; в конце F1 secondary compact «Block». Строка сама ничего не делает и не подсвечивается. Отключить устройство Windows не умеет, поэтому блокировка своя: трафик устройства сбрасывается, оно остаётся в списке после остальных — значок block, второй строкой «Blocked» и MAC — и «Unblock» возвращает его. Список блокировок хранится: заблокированное устройство видно, даже когда его нет в сети, и снова сброшено, когда подключится.',
+            'Устроена как панель Proxy (ProxySettings, K15): дровер F12 справа над экраном точки доступа (×, Esc, скрим), один блок F19. Network name — строка-значение, под подписью поле F2 app-input во всю строку со строкой сообщения; до 32 байт UTF-8 (кириллица — 2 байта на букву), с 80 % — счётчик байт в строке сообщения, у предела — предупреждение F2, ввод не принимается. Password — строка-значение, поле F2 в code одной строкой, скрыто «********», пока не нажат show; справа в строке подписи visibility, reset (новый пароль в поле) и copy, копию подтверждает сама кнопка. WPA2, от 8 символов: короче — ошибка «At least 8 characters» после потери фокуса; открытой сети нет. Band — сегменты K14 на плашке в конце строки, только диапазоны адаптера.',
+            'Одна панель на три строки: какая строка открыла её, в том поле и фокус. Отвергнуто: панель на каждую строку — имя и пароль, сменённые вместе, были бы двумя панелями и двумя перезапусками; одна строка «Network» со всем во второй строке — пароль и диапазон в одну строку не встают, а человек просил строки.',
+            'Отличие от Proxy — футер: F1 secondary «Save» во всю ширину, 0.4, пока ничего не изменено и пока у значения ошибка. Работающую точку Windows перезапускает при каждой записи имени, пароля или диапазона, и все устройства отваливаются; Save пишет всё разом, один перезапуск: «Starting…» в строке состояния, устройства подключаются заново, а со сменой пароля — только те, кому дали новый (Share Wi-Fi). Отвергнуто: запись при потере фокуса, как у Proxy, — смена имени и затем пароля перезапустила бы точку дважды. Закрыть без Save (×, Esc, скрим) — правка не применяется, без диалога, как у панели Ping address. Пароль генерируется при первом запуске: 12 строчных букв и цифр без похожих (0 o, 1 l) — его вводят пультом. Имя по умолчанию — «Glitch» и четыре знака, чтобы два компьютера различались.',
+          ],
+        },
+        {
+          t: 'Share Wi-Fi (HS7)',
+          items: [
+            '«Share Wi-Fi» открывает дровер F12 «Share Wi-Fi» над экраном (×, Esc, скрим; футера нет). Сверху — код K29 (QrCode): 240 по центру, тёмные модули на светлой подложке в каждой теме, тихая зона 20. В коде — стандартная строка входа в сеть, которую читает камера телефона: WIFI:T:WPA;S:<имя>;P:<пароль>;; — символы \\ ; , : " в имени и пароле экранируются обратной косой.',
+            'Через 24 — один блок F19: строка-значение Network name — имя body fg; строка-значение Password — пароль целиком в code 14/20 fg (на шаг крупнее code-s: его читают с экрана и набирают пультом), с переносом, без обрезки. У каждой copy в конце строки подписи, копию подтверждает сама кнопка (F1 «copied»), без тоста. Подписи к коду нет: квадрат QR говорит сам за себя.',
+            'Код и пароль показываются только по нажатию и только пока дровер открыт; с экрана уходят камерой, копией или чужим глазом — как ссылка K29. Прежний раунд QR отверг («не просили, телевизор не прочтёт»); человек просит его: телефон гостя входит камерой, телевизор — по имени и паролю под кодом.',
+          ],
+        },
+        {
+          t: 'Устройства',
+          items: [
+            'DEVICES — overline, в конце его строки «3 of 8» (body-s muted-fg): сколько в сети из 8, по счёту Windows — заблокированное устройство в сети тоже занимает место. Строка устройства — F19 48: devices 16, имя хоста из аренды в row-title («Unnamed device», если имени нет), второй строкой адрес и MAC в code-s двумя слотами через 8, без разделителя; в конце F1 secondary compact «Block». Строка сама ничего не делает и не подсвечивается.',
+            'Отключить устройство Windows не умеет, поэтому блокировка своя: трафик устройства сбрасывается, оно остаётся в списке после остальных — значок block, второй строкой «Blocked» и MAC — и «Unblock» возвращает его. Список блокировок хранится: заблокированное устройство видно, даже когда его нет в сети, и снова сброшено, когда подключится.',
             'Никого нет — одна строка «No devices connected» body muted-fg, без блока (HS2). Точка не работает — устройств нет: стоят только заблокированные, без счёта (HS3), а нет и их — секции нет (HS4, HS5). Отвергнуто: ⋮ с одним пунктом Block — меню из одного пункта; иконка block без слова — у действия, которое отрезает устройство, должно быть имя.',
           ],
         },
@@ -258,9 +381,15 @@ Object.assign(window, {
   HOTSPOT_BANDS,
   HOTSPOT_DEVICES,
   HOTSPOT_BLOCKED,
+  wifiQrText,
+  HotspotStateAction,
   HotspotStateRow,
   HotspotNetworkRows,
   HotspotBlock,
+  HotspotNetworkSettings,
+  HotspotNetworkDrawer,
+  HotspotShare,
+  HotspotShareDrawer,
   DeviceFacts,
   DeviceRow,
   HotspotDevices,
