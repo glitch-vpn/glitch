@@ -88,6 +88,9 @@ class AppIcons {
   IconData get supportAgent => GlitchIcons.supportAgent;
   IconData get measurePing => GlitchIcons.pulse;
 
+  /// The open-source licences' row of About (K20) and its sheet's header.
+  IconData get description => GlitchIcons.description;
+
   /// A subscription's details: the provider menu's item.
   IconData get details => GlitchIcons.info;
 
@@ -175,6 +178,7 @@ class AppIcons {
     account,
     support,
     supportAgent,
+    description,
     measurePing,
     details,
     addressShown,
