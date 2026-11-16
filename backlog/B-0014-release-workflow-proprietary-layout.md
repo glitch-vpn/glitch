@@ -65,3 +65,43 @@ Done when:
 - the installer is reviewed as high-risk (a LocalSystem service). It is not installed on this machine,
   since that needs the person's elevation.
 Base: oss at 328b5dd0
+
+## Done, 2026-11-16
+
+The release workflow and the installer:
+- fd1d24a9 rewrites `release.yml`, with the `tools/release.dart` uploader gone;
+- 82238cf0 is the installer: the service from the build folder, and a home made fresh with its
+  descriptor on every install;
+- 1405751f drops the uploader's dependencies;
+- 72c058ee pins the actions.
+
+Three fixes found on GitHub:
+- 6b534c43 frees the runner's disk;
+- ba1e775a strips Flutter's libraries, so the bundle passes Flutter's check;
+- 1f09a65c builds for the core's two ABIs only.
+
+Test tags `v0.0.0-ci.1` to `ci.4` ran on the private repository. `ci.4` built the APK (79 MB), the
+installer (48 MB) and SHA256SUMS into a draft pre-release, and nothing reached Play. Every test release
+and tag is deleted.
+
+The security review (Opus) blocked the first installer. Taking over a folder a standard user had planted
+let that user keep control of the LocalSystem service's home. `icacls /T` followed junctions, the check
+could be raced, and the install folder was a choice. The second review passed it. What stays for the
+elevated walk (UC-04, M12) is the list in the review: a fresh install's descriptor, a planted folder
+with a held handle, planted links and a file, an upgrade while connected, the app in two sessions, and
+the uninstall.
+
+Waiting on the person:
+- the repository secrets the workflow no longer reads (Play, S3/AWS, `GH_PAT`, Telegram, VirusTotal,
+  `ENCRYPTION_*`, `ENABLE_GOOGLE_PLAY`);
+- whether a final tag signs with the proprietary key (B-0155).
+
+Filed: B-0467 (private).
+
+## Cost
+
+- fullstack (Sonnet), four rounds: 116k tokens, 32 calls, 7 min; 153k, 81, 14 min; 184k, 28, 4 min;
+  193k, 9, 2 min.
+- security-reviewer (Opus), two rounds: 141k, 48, 17 min, with 1 critical and 4 warnings; then 187k,
+  19, 6 min, with 0 blocking.
+- fullstack (Sonnet), the bundle strip: 87k, 20, 7 min.

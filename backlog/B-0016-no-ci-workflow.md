@@ -43,3 +43,23 @@ Done when:
 - goldens run on a Windows runner (the person's decision D-4); the rest may run on Linux;
 - the coordinator pushes `oss` and the run is green. A red run comes back to the builder with its log.
 Base: oss at 328b5dd0
+
+## Done, 2026-11-16
+
+`ci.yml` (d9b127a2, with the action pins in 72c058ee and the zone in 4d9b0bd5) runs green on GitHub on
+every push to `oss` and on PR #3. Slang no longer stamps a build time (e50b791d), so the generators'
+check holds. Making the tests hold on any host:
+- a Clash document nested past 4096 levels is refused on every host, not only where the stack overflows
+  (9224c41d);
+- the Windows picker stub keeps its rows on Linux (4565d7ac);
+- the goldens run in the zone they are drawn in (0fdd2f9a, 4d9b0bd5);
+- the geo cut's speed bound leaves room for a loaded runner (cfbf57b9).
+
+Filed: B-0466.
+
+## Cost
+
+- fullstack (Sonnet), the workflow: 76k tokens, 25 calls, 5 min.
+- fullstack (Sonnet), the host-bound tests: 105k tokens, 38 calls, 5 min. Its time-zone fix was wrong
+  and was reverted.
+- The coordinator: the zone pin and the geo bound. No separate review: the diff was read whole.
