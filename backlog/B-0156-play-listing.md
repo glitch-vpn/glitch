@@ -17,3 +17,6 @@ There is no listing.
 
 Six locales, screenshots from the goldens, data safety saying nothing is collected, and the declarations
 for the VPN service, the special-use foreground service and `QUERY_ALL_PACKAGES`.
+
+2026-11-16: the old Play developer account is lost (B-0155), so the listing is a new app on a new account,
+under a new package id.
