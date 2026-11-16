@@ -191,3 +191,17 @@ Decided, 2026-11-16 (the person):
 - an outline star goes into the icon font for a server that is not a favourite;
 - the person read the drafted strings and found them fine, and they are checked against the copy rules
   next.
+
+2026-11-16, the copywriter checked flows T and B against the copy rules. The fixes went to the designer:
+descriptions that restated their labels were cut, the instructions shortened, the TV placeholder no longer
+says Paste, «Code expired», the TV28 button reads «Send», the refresh failure uses `subscription.updateFailed`,
+and the section is «Announcements», as the person approved in M9. Terms the copywriter proposes for
+`docs/map/copy.md`, to settle when the strings are written:
+- Receive from phone or computer / Получить с телефона или компьютера
+- Send to phone or computer / Отправить на телефон или компьютер
+- Send to TV / Отправить на ТВ, and Receive from TV / Получить с ТВ
+- Code / Код, Address / Адрес, New code / Новый код
+- Closes in … / Закроется через …, Code expired / Код истёк, Sent to … / Отправлено на …
+- Favourites / Избранное, Add to favourites / Добавить в избранное, Remove from favourites / Убрать из избранного
+- the back label «Добавление»
+The button's error state reading RETRY on the pages but ERROR in the app is B-0479.
