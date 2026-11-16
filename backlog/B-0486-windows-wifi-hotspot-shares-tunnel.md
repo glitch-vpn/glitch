@@ -52,3 +52,14 @@ mode; the screen is a settings page with the state row, name, password and band,
   proxy's settings do: rows with their values, and a drawer that slides out to change them.
 - A QR code to join the network is missing. It slides out in a drawer from a button named like «Share
   Wi-Fi», with the network's name and password below it, each copyable there.
+
+## Redrawn after the review, 2026-11-16
+
+0611b6ec: the network as value rows with ›, one «Wi-Fi network» drawer with Save for all three, and «Share
+Wi-Fi» as the screen's primary at the end of the state row, opening a drawer with the QR code and the
+copyable name and password (HS1–HS7, HP1, HP2).
+
+## The person's second review, 2026-11-16
+
+- The primary «Share Wi-Fi» is too loud on this screen: a secondary is enough.
+- The network's settings read as one block, not three rows with three arrows that open the same drawer.
