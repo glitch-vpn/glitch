@@ -338,3 +338,10 @@ Nits:
 - the TV goldens render as Windows;
 - names: `sub`, `ink`, `g`, `c`, `_desktop`;
 - ⏩ and ⏪ are not mapped.
+
+## The person's review on the stick, 2026-11-16
+
+- The focus on the visor while the VPN is off does not read as focus; a user turning the TV app on for
+  the first time will not see where they are. The likely cause is in the drawing: in the idle state the
+  visor frame is `brand-blue` and the focus ring is `accent-blue-fg`, blue on blue, while the connected
+  state's green frame sets the same ring off. Goes to a designer round on K32's mascot focus, every state.
