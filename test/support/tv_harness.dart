@@ -3,12 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/app/shell/tv_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
@@ -152,6 +154,7 @@ Future<FakeVpnService> pumpTvHome(
   bool connected = false,
   int? liveServerId,
   FakeVpnService? vpn,
+  List<Override> extraOverrides = const [],
 }) async {
   final service = vpn ?? FakeVpnService();
   final shown = groups ?? tvGroups();
@@ -193,6 +196,7 @@ Future<FakeVpnService> pumpTvHome(
           () => SelectedHomeController(selection),
         ),
       if (live != null) liveConnectionProvider.overrideWithValue(live),
+      ...extraOverrides,
     ],
   );
   if (connected) {
@@ -217,3 +221,63 @@ Future<void> pressKeys(
 
 /// Lets the shelf's 300 ms settle and the list's scroll land.
 Future<void> settleTv(WidgetTester tester) => pumpFrames(tester, frames: 10);
+
+/// Sends [keys] [gap] apart, the way a thumb on a remote does, with the shelf's
+/// 300 ms never allowed to pass.
+Future<void> pressKeysQuickly(
+  WidgetTester tester,
+  List<LogicalKeyboardKey> keys, {
+  Duration gap = const Duration(milliseconds: 100),
+}) async {
+  for (final key in keys) {
+    await tester.sendKeyEvent(key);
+    await tester.pump(gap);
+  }
+}
+
+/// Expects the focused element to stand wholly in what its scroll view shows,
+/// below the [topInset] a pinned head takes.
+void expectFocusOnScreen({double topInset = 0}) {
+  final node = FocusManager.instance.primaryFocus!;
+  final box = node.context!.findRenderObject()! as RenderBox;
+  final rect = box.localToGlobal(Offset.zero) & box.size;
+  final scrollable = Scrollable.of(node.context!);
+  final viewportBox = scrollable.context.findRenderObject()! as RenderBox;
+  final viewport = viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+  final room = TvLayout.focusRoom * 1.25;
+  final reason = '${node.debugLabel} at $rect in $viewport';
+
+  expect(
+    rect.top,
+    greaterThanOrEqualTo(viewport.top + room + topInset - 1),
+    reason: reason,
+  );
+  expect(
+    rect.bottom,
+    lessThanOrEqualTo(viewport.bottom - room + 1),
+    reason: reason,
+  );
+}
+
+/// A Glitch VPN server with a distinct ping, so the order by ping is the id's.
+SavedServer pingedServer(int id, String country, {bool favourite = false}) =>
+    _server(id, 'Node $id', country, 2, 40 + id, favourite: favourite);
+
+/// Glitch VPN with [count] servers, [perCountry] to each of [countries].
+List<ProviderWithServers> glitchWithServers(
+  int count, {
+  required int perCountry,
+  required List<String> countries,
+}) => [
+  ProviderWithServers(
+    provider: tvGroups().first.provider,
+    servers: [
+      for (var id = 1; id <= count; id++)
+        pingedServer(id, countries[(id - 1) ~/ perCountry]),
+    ],
+  ),
+];
+
+/// The user's own provider holding only [servers].
+ProviderWithServers manualGroupOf(List<SavedServer> servers) =>
+    ProviderWithServers(provider: tvGroups().last.provider, servers: servers);

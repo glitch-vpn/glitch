@@ -253,7 +253,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   /// Fills [model] with what the tile [id] lists.
   void _describe(_Model model, Object id) {
-    model.listId = id;
+    model
+      ..listId = id
+      ..group = null
+      ..layout = null
+      ..rows = const []
+      ..hasAuto = false
+      ..hasColumn = false
+      ..hasUpdate = false
+      ..hasServers = false;
     final scale = context.tokens.metrics.scale;
     final rowHeight = context.tokens.metrics.listRowTall;
     final locale = Localizations.localeOf(context);
@@ -264,7 +272,14 @@ class _TvHomeState extends ConsumerState<TvHome> {
         model.hasUpdate = true;
         model.hasServers = model.allServers.isNotEmpty;
       case _favouritesTile:
-        model.rows = model.favourites;
+        // One flat group with no head, so the list scrolls like a provider's.
+        final layout = TvListLayout(
+          countries: [TvCountry(code: '', name: '', servers: model.favourites)],
+          scale: scale,
+          rowHeight: rowHeight,
+        );
+        model.layout = layout;
+        model.rows = layout.servers;
         model.hasServers = model.favourites.isNotEmpty;
       case final int providerId:
         final group =
@@ -601,9 +616,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.country:
         _countryInView = spot.key! as String;
         _scrollListToCountry(_countryInView!);
+        _revealCountry(_countryInView!);
         _listedNow();
       case TvZone.server || TvZone.favourite || TvZone.serverPing:
         _countryInView = model.layout?.countryOfServer(spot.key! as int);
+        _revealServer(spot.key! as int);
         _listedNow();
       case TvZone.mascot ||
           TvZone.pill ||
@@ -625,20 +642,61 @@ class _TvHomeState extends ConsumerState<TvHome> {
   void _scrollListToCountry(String code) {
     final layout = _model?.layout;
     if (layout == null || !_listScroll.hasClients) return;
-    final position = _listScroll.position;
-    final offset = layout
-        .offsetOfCountry(code)
-        .clamp(0.0, position.maxScrollExtent);
+    _scrollTo(_listScroll, layout.offsetOfCountry(code));
+  }
+
+  void _scrollTo(ScrollController controller, double target) {
+    final position = controller.position;
+    final offset = target.clamp(0.0, position.maxScrollExtent);
+    if (offset == position.pixels) return;
     if (MediaQuery.disableAnimationsOf(context)) {
-      _listScroll.jumpTo(offset);
+      controller.jumpTo(offset);
     } else {
       unawaited(
-        _listScroll.animateTo(
+        controller.animateTo(
           offset,
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOutCubic,
         ),
       );
+    }
+  }
+
+  /// Brings a row the focus has reached wholly into view, clear of the country
+  /// head that holds at the top and of the fade at the bottom.
+  void _revealServer(int serverId) {
+    final layout = _model?.layout;
+    if (layout == null || !_listScroll.hasClients) return;
+    final scale = layout.scale;
+    final room = TvLayout.focusRoom * scale;
+    final position = _listScroll.position;
+    final top = room + layout.offsetOfServer(serverId);
+    final bottom = top + layout.rowExtent - TvLayout.rowGap * scale;
+    final keepAbove = layout.headExtent + room;
+    final keepBelow = TvLayout.shelfFade * scale;
+    if (top - keepAbove < position.pixels) {
+      _scrollTo(_listScroll, top - keepAbove);
+    } else if (bottom + keepBelow >
+        position.pixels + position.viewportDimension) {
+      _scrollTo(_listScroll, bottom + keepBelow - position.viewportDimension);
+    }
+  }
+
+  /// Brings a country of the column wholly into view.
+  void _revealCountry(String code) {
+    if (!_countryScroll.hasClients) return;
+    final scale = context.tokens.metrics.scale;
+    final room = TvLayout.focusRoom * scale;
+    final index = _model!.namedCountries.indexWhere((c) => c.code == code);
+    if (index < 0) return;
+    final extent = (TvLayout.countryRow + TvLayout.countryGap) * scale;
+    final position = _countryScroll.position;
+    final top = room + index * extent;
+    final bottom = top + TvLayout.countryRow * scale;
+    if (top - room < position.pixels) {
+      _scrollTo(_countryScroll, top - room);
+    } else if (bottom + room > position.pixels + position.viewportDimension) {
+      _scrollTo(_countryScroll, bottom + room - position.viewportDimension);
     }
   }
 
@@ -1123,16 +1181,6 @@ class _ListArea extends ConsumerWidget {
 
     final list = switch (id) {
       _autoTile => LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
-      _favouritesTile => ListView(
-        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-        children: [
-          for (final server in model.favourites)
-            Padding(
-              padding: EdgeInsets.only(bottom: TvLayout.rowGap * scale),
-              child: row(context, server),
-            ),
-        ],
-      ),
       _ => TvServerList(
         layout: model.layout!,
         controller: state._listScroll,
