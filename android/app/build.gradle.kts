@@ -70,7 +70,9 @@ android {
         jniLibs {
             useLegacyPackaging = true
 
-            keepDebugSymbols.add("**/*.so")
+            // Flutter refuses a bundle whose libflutter.so or libapp.so kept symbols, so only the
+            // core, a prebuilt Go library, skips AGP's strip.
+            keepDebugSymbols.add("**/libglitchcore.so")
         }
         resources {
 
