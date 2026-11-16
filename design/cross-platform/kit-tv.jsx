@@ -1153,7 +1153,7 @@ function TvChoiceGroup({ options, selected, focus }) {
     <TvGroup>
       {options.map((o) => (
         <div key={o.id} style={o.id === focus ? { ...TV_FOCUS, borderRadius: 'var(--round-card)', background: 'var(--surface2)', position: 'relative', zIndex: 2 } : undefined}>
-          <ChoiceRow grouped label={o.label} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+          <ChoiceRow grouped label={o.label} description={o.description} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
         </div>
       ))}
     </TvGroup>
@@ -1209,34 +1209,57 @@ function TvRoutingBody({ focus = null }) {
   );
 }
 
-// Connection on a TV holds the connection mode alone (K15): VPN and Proxy, Android's two. A remote has no keyboard
-// to type with and no clipboard to copy to, so in Proxy the port, the login and the password are values to read —
-// another device's app is set by them — with no copy; the password's row carries «New password», an F1 secondary
-// compact with reset, a word beside the glyph as everything a remote reaches (K32). Authentication and the local
-// network stay togglers; switching Authentication off asks with K15's dialog.
+// Connection on a TV holds the connection mode alone (K15): VPN and Proxy, Android's two, and in Proxy the Proxy row
+// with what is in force and ›. OK on it opens the proxy's panel as a screen of its own, «Settings» its way up (K32).
 const TV_NEW_PASSWORD = 'New password';
 
-function TvConnectionBody({ mode = 'proxy', focus = null, lan = false }) {
-  const value = (v) => <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v}</span>;
+function TvConnectionBody({ mode = 'proxy', focus = null }) {
   return (
     <TvGroup>
       <TvFocusRow on={focus === 'mode'}>
         <SettingsGroupRow density="desktop" icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={connectionModes('android')} selected={mode} plate />} />
       </TvFocusRow>
-      {mode !== 'vpn' && [
-        <SettingsGroupValueRow key="port" label={PROXY.port}>{value(PROXY_SAMPLE.port)}</SettingsGroupValueRow>,
-        <TvFocusRow key="auth" on={focus === 'auth'}>
-          <SettingsGroupRow density="desktop" icon={PROXY.auth.icon} label={PROXY.auth.label} control={<Toggle on />} />
-        </TvFocusRow>,
-        <SettingsGroupValueRow key="login" label={PROXY.login}>{value(PROXY_SAMPLE.login)}</SettingsGroupValueRow>,
-        <SettingsGroupValueRow key="password" label={PROXY.password} actions={<div style={focus === 'password' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}><BtnSecondary label={TV_NEW_PASSWORD} icon="reset" size="compact" /></div>}>
-          {value(PROXY_SAMPLE.password)}
-        </SettingsGroupValueRow>,
-        <TvFocusRow key="lan" on={focus === 'lan'}>
-          <SettingsGroupRow density="desktop" icon={PROXY.lan.icon} label={PROXY.lan.label} description={lan ? PROXY.lan.address(proxyAddress(PROXY_SAMPLE.lan)) : undefined} control={<Toggle on={lan} />} />
-        </TvFocusRow>,
-      ]}
+      {mode !== 'vpn' && (
+        <TvFocusRow on={focus === 'proxy'}>
+          <ProxyRow density="desktop" />
+        </TvFocusRow>
+      )}
     </TvGroup>
+  );
+}
+
+// The proxy's panel on a TV: K15's content in two columns across the safe area, since the screen is wide and not
+// tall — at the left the block of Port, Auth, Login and Password, at the right LISTEN ON. A remote has no clipboard,
+// so the port, the login and the password are values to read, another device's app is set by them; the password's
+// row carries «New password», an F1 secondary compact with reset, a word beside the glyph as everything a remote
+// reaches (K32). A TV is Standard, so LISTEN ON keeps simple's lines. The two blocks start on one line: the left one
+// stands as far down as LISTEN ON's overline and its 12 take. `focus`: 'auth', 'password' or a choice's id.
+const TV_OVERLINE_ROOM = 16 + 12;
+
+function TvProxyBody({ listen = 'localhost', focus = null }) {
+  const value = (v) => <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v}</span>;
+  const locked = listen !== 'localhost';
+  const options = listenOptions('tv').map((id) => ({ id, label: LISTEN_ON[id].label, description: LISTEN_ON[id].describe, hint: <span style={T.codeS}>{LISTEN_ON[id].address}</span> }));
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', gap: TV_GUTTER, alignItems: 'flex-start' }}>
+      <div style={{ flex: 1, minWidth: 0, paddingTop: TV_OVERLINE_ROOM }}>
+        <TvGroup>
+          <SettingsGroupValueRow label={PROXY.port}>{value(PROXY_SAMPLE.port)}</SettingsGroupValueRow>
+          <TvFocusRow on={focus === 'auth'}>
+            <SettingsGroupRow density="desktop" label={PROXY.auth.label} description={locked ? PROXY.auth.required : undefined} control={<Toggle on state={locked ? 'disabled' : 'calm'} />} />
+          </TvFocusRow>
+          <SettingsGroupValueRow label={PROXY.login}>{value(PROXY_SAMPLE.login)}</SettingsGroupValueRow>
+          <SettingsGroupValueRow label={PROXY.password} actions={<div style={focus === 'password' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}><BtnSecondary label={TV_NEW_PASSWORD} icon="reset" size="compact" /></div>}>
+            {value(PROXY_SAMPLE.password)}
+          </SettingsGroupValueRow>
+        </TvGroup>
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <Section title={PROXY.listenOn}>
+          <TvChoiceGroup options={options} selected={listen} focus={focus} />
+        </Section>
+      </div>
+    </div>
   );
 }
 
@@ -1336,7 +1359,8 @@ XP.specs.K35 = () => (
         rows={[
           tvSettingsCell('sections', <TvSectionList active="routing" focus="interface" />, 216),
           tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
-          tvSettingsCell('connection · Proxy, focus mode', <TvConnectionBody focus="mode" />),
+          tvSettingsCell('connection · Proxy, focus proxy', <TvConnectionBody focus="proxy" />),
+          tvSettingsCell('proxy screen · focus Wi-Fi', <TvProxyBody focus="wifi" />, 720),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),
         ]}
@@ -1349,7 +1373,7 @@ XP.specs.K35 = () => (
           t: 'Что остаётся на TV',
           items: [
             'Разделы: Interface (Language, App theme), Connection (режим подключения), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server из готовых), Announcements (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без копирования и Support). Connection — только режим подключения (ниже): Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
-            'Connection (B-0030, ЧЕРНОВИК) — только режим подключения K15: VPN и Proxy, как на Android. В Proxy порт, логин и пароль — значения для чтения, без копирования (буфера на TV нет) и без набора (клавиатуры нет): их вписывают в приложение, которое пойдёт через прокси; у пароля F1 secondary compact «New password» с reset — у пульта глиф всегда со словом (K32). Authentication и локальная сеть — тоглеры, выключение аутентификации спрашивает диалогом K15. Остальное Connection на TV не попадает: Kill switch на приставке не открыть, прочее — Advanced. Отвергнуто: поле порта с системной клавиатурой — набор с пульта дорог, а свой порт на TV почти не нужен.',
+            'Connection (B-0030, ЧЕРНОВИК) — только режим подключения K15: VPN и Proxy, как на Android; в Proxy под ним строка Proxy со значением в силе и › (TV42). OK на ней открывает экран «Proxy» под Settings (TV43, K32: «Settings» в полосе, Back — на строку Proxy): содержимое панели K15 в две колонки по ширине безопасной зоны — слева блок Port, Auth, Login, Password, справа LISTEN ON: Localhost, интерфейсы TV с адресами (Wi-Fi, Ethernet), All interfaces; TV — Standard, поэтому под Localhost и All interfaces по строке simple. Порт, логин и пароль — значения для чтения, без копирования (буфера на TV нет): их вписывают в приложение, которое пойдёт через прокси; у пароля F1 secondary compact «New password» с reset — у пульта глиф всегда со словом (K32). Вне localhost Auth заперта, как в K15; выключение Auth на localhost спрашивает диалогом K15. D-pad: ↑↓ по строкам колонки, → из левой колонки в LISTEN ON на выбранный, ← обратно на Auth. Отвергнуто: одна колонка в main, как у Language, — блок и выбор вместе выше экрана, пришлось бы прокручивать; поле порта с системной клавиатурой — набор с пульта дорог, а свой порт на TV почти не нужен.',
             'Отвергнуто на TV: Mode Advanced и всё его (правила, Geo files, Ping address, Download updates: всё набирается), масштаб (TV задан, K32), Mimic (приложение телефона).',
           ],
         },
@@ -1411,6 +1435,7 @@ Object.assign(window, {
   TvSettingsPage,
   TvInterfaceBody,
   TvConnectionBody,
+  TvProxyBody,
   TvRoutingBody,
   TvNotificationsBody,
   TvLanguageChoices,

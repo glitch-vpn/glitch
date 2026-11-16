@@ -343,38 +343,97 @@ const connectionModeWord = (mode) => CONNECTION_MODES.find((m) => m.id === mode)
 const CONNECTION_MODE = { icon: 'lan', label: 'Connection mode' };
 
 // A sample of the proxy's settings: the port, and credentials made unpredictable on the first run.
-const PROXY_SAMPLE = { host: '127.0.0.1', port: '10808', lan: '192.168.1.20', login: 'u5k2m9qd', password: 'Xr7pQ2vLm9KdT4wz' };
-const proxyAddress = (host = PROXY_SAMPLE.host) => `${host}:${PROXY_SAMPLE.port}`;
+const PROXY_SAMPLE = { port: '10808', login: 'u5k2m9qd', password: 'Xr7pQ2vLm9KdT4wz' };
+
+// Where the proxy listens: localhost, the default; each interface the device has, by the name the system gives it,
+// with its address; or every interface at once. `describe` is the one short line simple keeps where the term
+// alone does not say it; advanced has none.
+const LISTEN_ON = {
+  localhost: { label: 'Localhost', address: '127.0.0.1', describe: 'This device only' },
+  wifi: { label: 'Wi-Fi', address: '192.168.1.20' },
+  tailscale: { label: 'Tailscale', address: '100.64.0.7' },
+  ethernet: { label: 'Ethernet', address: '10.0.0.5' },
+  all: { label: 'All interfaces', address: '0.0.0.0', describe: 'Every network this device is on' },
+};
+// The interfaces a sample device has, between localhost and All interfaces.
+const LISTEN_INTERFACES = { windows: ['wifi', 'ethernet'], android: ['wifi', 'tailscale'], tv: ['wifi', 'ethernet'] };
+const listenOptions = (platform = 'android') => ['localhost', ...LISTEN_INTERFACES[platform], 'all'];
+const proxyAddress = (listen = 'localhost') => `${LISTEN_ON[listen].address}:${PROXY_SAMPLE.port}`;
+
 const PROXY = {
+  row: { icon: 'devices', label: 'Proxy' },
   port: 'Port',
-  auth: { icon: 'key', label: 'Authentication' },
-  // Windows' system proxy holds no credentials, so an app that goes through it asks for them itself, once.
-  systemAsks: 'Apps ask for the login once',
+  auth: { icon: 'key', label: 'Auth', on: 'Auth', off: 'No auth', required: 'Required off localhost' },
   login: 'Login',
   password: 'Password',
-  lan: { icon: 'devices', label: 'Allow connections from the local network', address: (a) => `Devices connect to ${a}` },
+  listenOn: 'Listen on',
   portInUse: 'Port in use by another app',
+  // Android's own lockdown: its «Block connections without VPN» keeps a proxy's traffic from leaving.
+  blocked: 'Block connections without VPN is on',
 };
+
+// A warning by a setting: warning 12 in warning-mark, 4 to the words in body-s warning-fg.
+function SettingWarning({ text }) {
+  return (
+    <span role="note" style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+      <Icon name="warning" size={12} color="var(--warning-mark)" />
+      <span style={{ ...SET_WARNING, overflowWrap: 'break-word', minWidth: 0 }}>{text}</span>
+    </span>
+  );
+}
 
 // The mode row. The phone's is a tall row (F19): the label line, the segments 12 under it across the row, since
 // «Connection mode» and two segments of 88 do not share the phone's 310. The desktop's ends in the segments, 28, at
 // the row's right padding, as Engine does. `wide`: the phone's block in a wider column (a tablet's 640, K36), where
-// the segments fit at the row's end, as the theme swatches do there (K14).
-function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false }) {
+// the segments fit at the row's end, as the theme swatches do there (K14). `blocked`: Android reports the app's
+// network blocked in Proxy (lockdown) — the warning stands 8 under the segments, or as the row's second line where
+// the segments end the row.
+function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false }) {
   const options = connectionModes(platform);
+  const warning = blocked ? <SettingWarning text={PROXY.blocked} /> : undefined;
   if (density === 'desktop' || wide) {
-    return <SettingsGroupRow density={density} icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={options} selected={mode} plate />} />;
+    return <SettingsGroupRow density={density} icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} description={warning} control={<Segmented options={options} selected={mode} plate />} />;
   }
   return (
     <SettingsGroupRow icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label}>
-      <Segmented options={options} selected={mode} plate fill />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+        <Segmented options={options} selected={mode} plate fill />
+        {warning}
+      </div>
     </SettingsGroupRow>
   );
 }
 
+// What the Proxy row holds in force, as its second line: the address apps reach in code-s, and 8 after it whether
+// they sign in — two slots told apart by face, no separator glyph.
+function ProxyInForce({ listen = 'localhost', auth = true }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 }}>
+      <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{proxyAddress(listen)}</span>
+      <span>{auth ? PROXY.auth.on : PROXY.auth.off}</span>
+    </span>
+  );
+}
+
+// The Proxy row, under the mode row in a proxy mode: the label, what is in force as its second line, › 12; the whole
+// row opens the panel (an F12 drawer on the desktop, an F6 sheet on the phone, the touch drawer on a tablet, a
+// screen on a TV).
+function ProxyRow({ listen = 'localhost', auth = true, density = 'phone', state }) {
+  return <SettingsGroupRow density={density} icon={PROXY.row.icon} label={PROXY.row.label} value={<ProxyInForce listen={listen} auth={auth} />} trail="link" state={state} />;
+}
+
+// The mode's block: the mode row and, in a proxy mode, the Proxy row. `platform`: windows offers System proxy.
+function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, listen = 'localhost', auth = true, rowState }) {
+  return (
+    <SettingsGroup>
+      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} />
+      {mode !== 'vpn' && <ProxyRow listen={listen} auth={auth} density={density} state={rowState} />}
+    </SettingsGroup>
+  );
+}
+
 // A value the user types and an app is given: an F19 value row, the label on its line with the row's actions at the
-// right end, 8 under it the F2 one-line field in code across the row with its message line. One content on the
-// phone and the desktop, as the subscription details are.
+// right end, 8 under it the F2 one-line field in code across the row with its message line.
 function ProxyValueRow({ label, value, actions, message = '' }) {
   return (
     <SettingsGroupValueRow label={label} actions={actions} control>
@@ -383,47 +442,72 @@ function ProxyValueRow({ label, value, actions, message = '' }) {
   );
 }
 
-// The proxy's rows, under the mode row in its block, only in a proxy mode: the port; Authentication, on by default;
-// with it on, the login (copy) and the password (regenerate, copy), and last «Allow connections from the local
-// network», off by default — the last row, so it can go without moving anything above it. `auth` false: the dialog
-// was confirmed, and the login, the password and the local network leave with it. `copied`: 'login' or 'password'.
-// `lan` on: its line says the address other devices reach. `portError`: the port's message.
-function ProxyRows({ mode, density = 'phone', auth = true, lan = false, copied = null, portError = '' }) {
-  const host = lan ? PROXY_SAMPLE.lan : PROXY_SAMPLE.host;
-  return [
-    <ProxyValueRow key="port" label={PROXY.port} value={PROXY_SAMPLE.port} message={portError} />,
-    <SettingsGroupRow key="auth" density={density} icon={PROXY.auth.icon} label={PROXY.auth.label} description={mode === 'system' && auth ? PROXY.systemAsks : undefined} control={<Toggle on={auth} />} />,
-    auth && <ProxyValueRow key="login" label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />,
-    auth && (
-      <ProxyValueRow
-        key="password"
-        label={PROXY.password}
-        value={PROXY_SAMPLE.password}
-        actions={
-          <>
-            <IconBtn icon="reset" />
-            <IconBtn icon="copy" copied={copied === 'password'} />
-          </>
-        }
-      />
-    ),
-    auth && <SettingsGroupRow key="lan" density={density} icon={PROXY.lan.icon} label={PROXY.lan.label} description={lan ? PROXY.lan.address(proxyAddress(host)) : undefined} control={<Toggle on={lan} />} />,
-  ].filter(Boolean);
-}
+// The port's field: five digits in code and the field's padding, at the end of its row. The panel is a form, not the
+// settings list, so a short field may end its row; its message is the row's second line, in danger.
+const PORT_FIELD = { width: 96, flexShrink: 0 };
 
-// The mode's block: the mode row and, in a proxy mode, the proxy's rows. `platform`: windows offers System proxy.
-function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, ...proxy }) {
+// The panel's body, one content in every container. One block: Port, its field at the row's end; Auth, on by
+// default; with it on, Login (copy) and Password (regenerate, copy). 24 under it LISTEN ON, the single choice in one F19 block: localhost, each interface
+// found with its address at the row's end, All interfaces. Off localhost Auth is on and locked: the toggler at 0.4
+// and its reason as the row's second line. No footer: a field is written when it loses focus, a choice at once.
+// `simple`: simple's words — a short line under Localhost and All interfaces; advanced names them alone.
+// `copied`: 'login' or 'password'; `portError`: the port's message.
+function ProxySettings({ density = 'phone', platform = 'android', simple = false, listen = 'localhost', auth = true, copied = null, portError = '' }) {
+  const locked = listen !== 'localhost';
+  const on = locked || auth;
+  const options = listenOptions(platform).map((id) => ({
+    id,
+    label: LISTEN_ON[id].label,
+    description: simple ? LISTEN_ON[id].describe : undefined,
+    hint: <span style={{ ...T.codeS }}>{LISTEN_ON[id].address}</span>,
+  }));
   return (
-    <SettingsGroup>
-      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} />
-      {mode !== 'vpn' && ProxyRows({ mode, density, ...proxy })}
-    </SettingsGroup>
+    <Sections>
+      <SettingsGroup>
+        <SettingsGroupRow density={density} label={PROXY.port} description={portError || undefined} tone="var(--danger-fg)" control={<Field type="config" singleLine messageLine={false} state={portError ? 'error' : 'filled'} value={PROXY_SAMPLE.port} style={PORT_FIELD} />} />
+        <SettingsGroupRow density={density} label={PROXY.auth.label} description={locked ? PROXY.auth.required : undefined} control={<Toggle on={on} state={locked ? 'disabled' : 'calm'} />} />
+        {on && <ProxyValueRow label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />}
+        {on && (
+          <ProxyValueRow
+            label={PROXY.password}
+            value={PROXY_SAMPLE.password}
+            actions={
+              <>
+                <IconBtn icon="reset" />
+                <IconBtn icon="copy" copied={copied === 'password'} />
+              </>
+            }
+          />
+        )}
+      </SettingsGroup>
+      <Section title={PROXY.listenOn}>
+        <ChoiceList grouped options={options} selected={listen} />
+      </Section>
+    </Sections>
   );
 }
 
-// Switching Authentication off asks first: nothing is lost and it switches back, so the F13 dialog is the neutral
-// one, but any app on the device could use the proxy then. The local network leaves with it.
-const AUTH_OFF = { icon: 'key', title: 'Turn off authentication?', body: 'Any app on this device can use the proxy.', verb: 'Turn off' };
+// The panel on the phone: the F6 sheet without ×, titled Proxy with its row's icon, by content up to 80 %.
+function ProxySheet(props) {
+  return (
+    <Sheet title={PROXY.row.label} icon={PROXY.row.icon} close={false} maxHeight={PHONE_SHEET_MAX}>
+      <ProxySettings {...props} />
+    </Sheet>
+  );
+}
+
+// The panel on the desktop: the F12 drawer; `touch` is a tablet's, in the phone's scope of the tokens (K36).
+function ProxyDrawer({ touch = false, ...props }) {
+  return (
+    <RightDrawer title={PROXY.row.label} touch={touch}>
+      <ProxySettings density={touch ? 'phone' : 'desktop'} {...props} />
+    </RightDrawer>
+  );
+}
+
+// Switching Auth off on localhost asks first: nothing is lost and it switches back, so the F13 dialog is the neutral
+// one, but any app on the device could use the proxy then. Off localhost Auth is locked on and nothing asks.
+const AUTH_OFF = { icon: 'key', title: 'Turn off auth?', body: 'Any app on this device can use the proxy.', verb: 'Turn off' };
 const AuthOffDialog = ({ desktop = false }) => <Dialog tone="neutral" icon={AUTH_OFF.icon} title={AUTH_OFF.title} body={AUTH_OFF.body} verb={AUTH_OFF.verb} desktop={desktop} />;
 
 // The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows).
@@ -460,24 +544,36 @@ XP.specs.K15 = () => (
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="Connection mode · телефон (ЧЕРНОВИК) — VPN: одна строка / Proxy: порт, аутентификация, логин и пароль / аутентификация выключена">
+      <Specimen caption="Connection mode · телефон (ЧЕРНОВИК) — VPN: одна строка / Proxy: строка Proxy со значением в силе и › / Proxy, Android сообщает блокировку сети — предупреждение под сегментами">
         <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
             <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup /></div>
-            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup mode="proxy" copied="password" /></div>
-            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup mode="proxy" auth={false} /></div>
+            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup mode="proxy" /></div>
+            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup mode="proxy" blocked /></div>
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Connection mode · desktop (ЧЕРНОВИК) — System proxy: под аутентификацией строка «Apps ask for the login once»; локальная сеть включена — её адрес; порт занят">
+      <Specimen caption="Connection mode · desktop (ЧЕРНОВИК) — System proxy, слушает Wi-Fi / Proxy без Auth, строка под курсором">
         <Stage platform="desktop" width={SETTINGS_COLUMN * 2 + 56} padding={16}>
           <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
-            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" lan /></div>
-            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="proxy" platform="windows" density="desktop" portError={PROXY.portInUse} /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" listen="wifi" /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="proxy" platform="windows" density="desktop" auth={false} rowState="hover" /></div>
           </div>
         </Stage>
       </Specimen>
-      <Specimen caption="Выключение аутентификации — нейтральный диалог F13: Cancel и Turn off">
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Панель Proxy · телефон, Standard — слова simple: строка под Localhost и All interfaces; пароль скопирован">
+        <Stage width={PHONE_COLUMN + 32} padding={16}>
+          <ProxySettings simple copied="password" />
+        </Stage>
+      </Specimen>
+      <Specimen caption="Панель Proxy · desktop, advanced — слушает Wi-Fi: Auth включена и заперта; порт занят">
+        <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16}>
+          <ProxySettings density="desktop" platform="windows" listen="wifi" portError={PROXY.portInUse} />
+        </Stage>
+      </Specimen>
+      <Specimen caption="Выключение Auth — только на localhost: нейтральный диалог F13, Cancel и Turn off">
         <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
           <AuthOffDialog />
         </Stage>
@@ -617,11 +713,12 @@ XP.specs.K15 = () => (
           items: [
             'Как приложение ведёт трафик: VPN — туннель; Proxy — локальный порт SOCKS и HTTP через выбранный сервер, без туннеля; System proxy — тот же порт, записанный в системный прокси Windows. На Android системного прокси нет — только VPN и Proxy; на Windows все три. Режим — настройка обеих глубин: первый блок Connection — вкладки desktop в simple и в advanced, секции CONNECTION телефона, раздела Connection планшета и TV. Свой блок F19, через 24 над остальными настройками подключения.',
             'Строка «Connection mode» (иконка lan) с сегментами K14 на плашке surface2 (F19 — контейнер с заливкой). На desktop сегменты 28 в конце строки, как Engine. На телефоне строка высокая F19: подпись на строке 24, через 12 сегменты во всю ширину — подпись и два сегмента по 88 в 310 строки не помещаются. Выбор применяется сразу; при подключении — переподключение в новом режиме, без диалога. Отвергнуто: подпись «Mode» — на главной телефона уже есть Mode (Standard / Advanced) в INTERFACE, две строки «Mode» на одной странице читаются как одна настройка; строка со значением и шторкой — три варианта видны и меняются одним касанием.',
-            'В режиме прокси под строкой режима в том же блоке: Port; Authentication (иконка key, тоглер, по умолчанию включена); при включённой — Login с копированием и Password с «сгенерировать заново» (reset) и копированием; последней — «Allow connections from the local network» (иконка devices, по умолчанию выключена). Порт, логин и пароль — строки-значения F19: подпись label-s, действия справа на её строке, под ней поле F2 одной строкой в code со своей строкой сообщения (порт занят — «Port in use by another app» в danger). Одно содержимое на телефоне и desktop, как детали подписки. Отвергнуто: поле в конце строки на desktop (FieldRow K13) — у пароля две кнопки, а рядом с полем F2 допускает одну.',
-            'Логин и пароль по умолчанию случайные, их задаёт пользователь; пароль виден целиком — его вводят в настройки другого приложения, а защищает он только локальный порт. Отвергнуто: пароль под точками с кнопкой «показать» — лишнее касание на каждый ввод; ключа к удалённому серверу он не открывает.',
-            'System proxy: у Authentication строка описания «Apps ask for the login once» — системный прокси Windows не хранит учётных данных, каждое приложение спрашивает их само, один раз.',
-            'Выключение аутентификации спрашивает один раз — нейтральный диалог F13 (иконка key): «Turn off authentication?», «Any app on this device can use the proxy.», Cancel и Turn off. Нейтральный, а не destructive: ничего не теряется и включается обратно. После подтверждения строки логина, пароля и локальной сети уходят из блока, локальная сеть выключается. Повторное включение возвращает прежние логин и пароль.',
-            'ВАРИАНТ на суд: «Allow connections from the local network» — только при включённой аутентификации, по умолчанию выключена; включена — строка описания «Devices connect to 192.168.1.20:10808», адрес в сети. Это последняя строка блока: если её убрать, выше ничего не сдвинется.',
+            'Своё у настройки — не в списке (правило «A setting’s own controls»): в строке остаются только сегменты режима. В режиме прокси под ней одна строка «Proxy» (иконка devices): второй строкой то, что в силе, — адрес для приложений code-s и через 8 «Auth» или «No auth» (два слота, без знака-разделителя: брифовое «127.0.0.1:10808 · Auth» записано без «·» по S2 «Разделители»), › 12. Вся строка открывает панель «Proxy»: на desktop дровер F12, на телефоне шторка F6 без ×, на планшете дровер touch, на TV экран с кнопкой назад «Settings» (K35). Отвергнуто: поля порта, логина и пароля в списке — так было в первом рисунке, человек это отклонил.',
+            'Панель — одно содержимое везде (ProxySettings). Блок F19: Port — строка-значение с полем F2 в code одной строкой и строкой сообщения («Port in use by another app» в danger); Auth (key, тоглер) — по умолчанию включена, логин и пароль сгенерированы при первом запуске; при включённой — Login с copy и Password с reset (сгенерировать заново) и copy; пароль виден целиком — его вписывают в другое приложение. Через 24 секция LISTEN ON — один выбор в блоке F19, строки K16 choice с радио: Localhost (по умолчанию), каждый найденный интерфейс по имени системы с адресом code-s в конце строки (Wi-Fi 192.168.1.20, Tailscale 100.64.0.7, Ethernet 10.0.0.5), All interfaces (0.0.0.0). Футера нет: поле пишется при потере фокуса, выбор — сразу, как в DNS.',
+            'Не localhost — Auth включена и не выключается: тоглер 0.4, второй строкой причина «Required off localhost» — у запертого контрола причина пишется всегда, как «Not in this build». Выбор интерфейса сам включает Auth, если она была выключена. Отвергнуто: строка Auth, исчезающая вне localhost, — пользователь не увидит, почему логин и пароль вдруг обязательны; замок K16 вместо тоглера — здесь та же настройка, только запертая.',
+            'Слова (правило «Advanced words»): в advanced — «Listen on», «Auth», имена интерфейсов и адреса, без описаний. Simple (вкладка Connection simple, телефон и планшет в Standard, TV) оставляет одну короткую строку там, где термин сам не говорит: Localhost — «This device only», All interfaces — «Every network this device is on». Больше строк описания в панели нет. Отвергнуто: «Allow connections from the local network» отдельным тоглером — Listen on говорит то же точнее и называет адрес.',
+            'Выключение Auth спрашивает — только на localhost: нейтральный диалог F13 (иконка key) «Turn off auth?», «Any app on this device can use the proxy.», Cancel и Turn off (NM48, над шторкой). Нейтральный: ничего не теряется, включается обратно с прежними логином и паролем. Вне localhost тоглер заперт, и диалога нет.',
+            'Android, блокировка: когда сеть приложения сообщает blocked (onBlockedStatusChanged) в режиме Proxy, или последняя сессия VPN видела lockdown, под сегментами через 8 — предупреждение warning 12 warning-mark и «Block connections without VPN is on» body-s warning-fg (NM50). Это имя системного переключателя, который пользователь ищет; строка Kill switch ниже (↗) открывает системные настройки VPN. Отвергнуто: ContentWarning F5 внутри строки — карточка в карточке; тост — состояние постоянное, тост уйдёт раньше, чем его прочтут.',
           ],
         },
         {
@@ -689,11 +786,20 @@ Object.assign(window, {
   connectionModeWord,
   CONNECTION_MODE,
   PROXY_SAMPLE,
+  LISTEN_ON,
+  LISTEN_INTERFACES,
+  listenOptions,
   proxyAddress,
   PROXY,
+  SettingWarning,
   ConnectionModeRow,
-  ProxyValueRow,
+  ProxyInForce,
+  ProxyRow,
   ConnectionModeGroup,
+  ProxyValueRow,
+  ProxySettings,
+  ProxySheet,
+  ProxyDrawer,
   AUTH_OFF,
   AuthOffDialog,
   ConnectionTab,

@@ -554,23 +554,33 @@ Object.assign(XP.screens, {
   NM22: () => <MobileSettings scrollTo="connection" advanced toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
 
   // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
-  // under it; the phone's CONNECTION starts with it.
+  // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
+  // drawer on the desktop, the F6 sheet on the phone.
   NS12: () => (
     <SettingsWindow tab="connection">
       <SettingsPage>
-        <ConnectionTab mode="proxy" proxy={{ copied: 'password' }} />
+        <ConnectionTab mode="proxy" />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS13: () => (
+    <SettingsWindow tab="connection" drawer={<ProxyDrawer platform="windows" simple copied="login" />}>
+      <SettingsPage>
+        <ConnectionTab mode="proxy" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP35: () => (
-    <SettingsWindow advanced tab="connection">
+    <SettingsWindow advanced tab="connection" drawer={<ProxyDrawer platform="windows" listen="wifi" />}>
       <SettingsPage>
-        <ConnectionTab advanced mode="system" proxy={{ lan: true }} />
+        <ConnectionTab advanced mode="system" proxy={{ listen: 'wifi' }} />
       </SettingsPage>
     </SettingsWindow>
   ),
   NM47: () => <MobileSettings section="Connection" mode="proxy" />,
-  NM48: () => <MobileSettings section="Connection" mode="proxy" dialog={<AuthOffDialog />} />,
+  NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple copied="password" />} />,
+  NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple />} dialog={<AuthOffDialog />} />,
+  NM50: () => <MobileSettings section="Connection" mode="proxy" proxy={{ blocked: true }} killSwitch />,
 });
 
 // The diagnostics flow (screens-support.jsx) opens its wizard over these.
