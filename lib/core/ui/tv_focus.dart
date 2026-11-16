@@ -87,7 +87,7 @@ class TvFocusRing extends StatelessWidget {
           radius * metrics.scale + reach(context),
         ),
         border: Border.all(
-          color: tokens.colors.accentBlueFg,
+          color: tokens.colors.focus,
           width: metrics.focusWidth,
         ),
       ),

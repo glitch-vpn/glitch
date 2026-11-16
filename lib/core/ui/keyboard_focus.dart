@@ -315,7 +315,7 @@ class _ViewportClipper extends CustomClipper<Rect> {
       oldClipper.overlayContext != overlayContext;
 }
 
-/// F1's focus ring: [width] of `accent-blue` standing [offset] off a control.
+/// F1's focus ring: [width] of `focus` standing [offset] off a control.
 ///
 /// A control the ring may overflow wraps itself in [around]. One whose
 /// neighbours would paint over the overflow wraps itself in [above], which
@@ -418,7 +418,7 @@ class GlitchFocusRing extends StatelessWidget {
 
   /// The ring inside a control's own edge.
   static Border innerRing(GlitchColors colors, double scale) =>
-      Border.all(color: colors.accentBlueFg, width: width * scale);
+      Border.all(color: colors.focus, width: width * scale);
 
   /// The control's own corner radius; a square control has none.
   final double radius;
@@ -433,7 +433,7 @@ class GlitchFocusRing extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius == 0 ? 0 : radius + reach),
         border: Border.all(
-          color: tokens.colors.accentBlueFg,
+          color: tokens.colors.focus,
           width: metrics.focusWidth,
         ),
       ),

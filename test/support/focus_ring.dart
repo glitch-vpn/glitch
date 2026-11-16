@@ -9,17 +9,17 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
 /// F1's focus ring, as `GlitchFocusRing` draws it around a control and inside
-/// one: a box with a [GlitchFocusRing.width] border in `accent-blue`. Only
+/// one: a box with a [GlitchFocusRing.width] border in `focus`. Only
 /// [within] is searched, the whole tree when it is left out.
 Finder focusRing({Finder? within, ThemeVariant variant = ThemeVariant.dark}) {
-  final blue = GlitchColors.of(variant).accentBlue;
+  final ringColor = GlitchColors.of(variant).focus;
   final ring = find.byWidgetPredicate((widget) {
     if (widget is! DecoratedBox) return false;
     final decoration = widget.decoration;
     if (decoration is! BoxDecoration) return false;
     final border = decoration.border;
     return border != null &&
-        border.top.color == blue &&
+        border.top.color == ringColor &&
         border.top.width == GlitchFocusRing.width;
   });
 

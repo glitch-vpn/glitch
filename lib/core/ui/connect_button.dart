@@ -242,7 +242,7 @@ class _ConnectButtonState extends State<ConnectButton> {
                     child: VisorFocusRing(
                       frameAsset: ConnectButton.headsetOutlineAsset,
                       lensAsset: ConnectButton.headsetCoverAsset,
-                      color: tokens.colors.accentBlueFg,
+                      color: tokens.colors.focus,
                       // The hairline stands one outside the frame, then the
                       // ring's own clear of 2.
                       clear:
