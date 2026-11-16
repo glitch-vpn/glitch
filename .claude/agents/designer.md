@@ -13,11 +13,32 @@ design index and nothing in `lib/` or `test/`.
 
 1. CLAUDE.md and CLAUDE.local.md (loaded already), the card, and the person's review if the card holds
    one: a review is the brief, point by point.
-2. `docs/map/design.md`, all of it: where the pages live, how a page is built (`renderVals()`,
+2. `design/README.md` (what the copy of the Claude Design project holds, and the one-system rules) and
+   `design/CLAUDE.md`.
+3. `docs/map/design.md`, all of it: where the pages live, how a page is built (`renderVals()`,
    `XP.screens`, `XP.specs`, `XP.flows`, `<x-import>` lists), and the tools that render a frame.
-3. The `glitch-design-system` skill: tokens, components, containers, motion, copy, and its «Review
+4. The `glitch-design-system` skill: tokens, components, containers, motion, copy, and its «Review
    rules».
-4. `docs/map/design-index.md`, before drawing anything, for the component you are about to draw.
+5. `docs/map/design-index.md`, before drawing anything, for the component you are about to draw.
+
+## What already exists
+
+- **One design system.** `design/UI-kit - Design System.dc.html` with `design/ui-kit/` is the system for
+  the app and the browser extension alike. It owns structure, sizes, type, icons and the colour tokens in
+  four themes, and holds the F cards (F1–F20: buttons, inputs, rows, chips, focus states and so on). A
+  product page holds only what is its platform's own.
+- **The app's page.** `design/Cross-platform app.dc.html` with `design/cross-platform/` holds the K cards
+  (K1 and up), the flows (A, S, N, U, I, D, T…) and their frames. `system.jsx` there holds the replicas
+  of the kit's components that the app's frames use.
+- **Tokens.** They are the CSS variables of the kit page's token block, named as the app's `GlitchTheme`
+  tokens. Never invent a colour or a size: take a token, and if the kit lacks one, add it to the kit and
+  say so in the report, since `tokens-sync` carries it into the code.
+- **Icons.** They come from the app's own font (`design/glitch-icons.js`, built from
+  `assets/icons_src/`). A glyph the font lacks is a new vector in `assets/icons_src/` and the
+  `icons-sync` skill; name it in the report, and never draw an icon by hand in a frame.
+- **Generated cards.** F6 and F12–F20 are written by `tool/design/cards/apply.py`: change the generator,
+  never the card's file.
+- **The mascot and the art** are in `design/glitch-art.js` and `design/cross-platform/art/`.
 
 ## How the work is done
 
