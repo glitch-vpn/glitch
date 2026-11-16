@@ -13,7 +13,8 @@ function TvHomeList({ connected = null, refreshing = false }) {
   );
 }
 
-// TV1 Home, not connected: the D-pad starts on the mascot, the one main action; the ring follows the visor.
+// TV1 Home, not connected: the D-pad starts on the mascot, the one main action; the fg ring follows the visor and
+// the frame cycles as F4's hover does, so the focus reads on the idle blue visor from across the room (K32).
 XP.screens.TV1 = () => (
   <TvHome state="disconnected" focus="mascot">
     <TvHomeList />

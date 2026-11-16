@@ -228,7 +228,7 @@ function TvHero({ state = 'disconnected', focus = false, navFocus = null, empty 
     <div style={{ width: d.lead, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       {head && <TvLeadHead active="home" focus={navFocus} />}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: d.statusGap }}>
-        <ConnectBtn state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} />
+        <ConnectBtn state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} focusHover={!d.touch} />
         {!empty && <TvHeroStatus state={state} width={d.lead} />}
       </div>
     </div>
@@ -773,7 +773,7 @@ XP.specs.K32 = () => (
         columns={['фокус · TV, ×1.25']}
         labelWidth={150}
         rows={[
-          { label: 'маскот · focus', cells: [<TvZoom><div style={{ display: 'flex', gap: 16 }}><ConnectBtn width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} /><ConnectBtn state="connected" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} /></div></TvZoom>] },
+          { label: 'маскот · focus: ожидание, подключено, ошибка', cells: [<TvZoom><div style={{ display: 'flex', gap: 16 }}><ConnectBtn width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /><ConnectBtn state="connected" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /><ConnectBtn state="error" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} focusHover /></div></TvZoom>] },
           { label: 'навигация в lead · покой, focus, Settings', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: TV_LEAD }}><BottomNav active="home" labelFollowsFocus size="compact" /><BottomNav active="home" focus="settings" labelFollowsFocus size="compact" /><BottomNav active="settings" labelFollowsFocus size="compact" /></div></TvZoom>] },
           tvCell('плитка · rest, focus, open', <div style={{ display: 'flex', gap: 12 }}><TvTile tile={TV_TILES[3]} /><TvTile tile={TV_TILES[2]} look="focused" selected /><TvTile tile={TV_TILES[2]} look="open" selected /></div>, 480),
           tvCell('строка · rest', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite />),
@@ -800,8 +800,10 @@ XP.specs.K32 = () => (
         {
           t: 'Фокус',
           items: [
-            'Фокус на экране всегда один и никогда не пропадает: после любого действия он на живом элементе того же экрана (закрыли экран — на элементе, который его открыл). Кольцо — кольцо F1 (accent-blue-fg, в 2 от элемента) толщиной --focus-width = 3, то есть 3.75 dp, и всегда снаружи: между кольцом и текстом лежат 2 зазора и собственный отступ строки или плитки, 12. Строка и плитка в фокусе ещё и поднимают заливку на ступень (surface2) — фокус читается дважды.',
-            'Маскот: кольцо по форме визора (F4 focus), а не прямоугольник вокруг пса; визор и есть кнопка. Навигация: кольцо вокруг пункта, и пункт в фокусе называет себя (F5 focus). Кнопка и icon-btn: кольцо F1 как есть.',
+            'Фокус на экране всегда один и никогда не пропадает: после любого действия он на живом элементе того же экрана (закрыли экран — на элементе, который его открыл). Кольцо — кольцо F1 (токен focus, в каждой теме fg; в 2 от элемента) толщиной --focus-width = 3, то есть 3.75 dp, и всегда снаружи: между кольцом и текстом лежат 2 зазора и собственный отступ строки или плитки, 12. Строка и плитка в фокусе ещё и поднимают заливку на ступень (surface2) — фокус читается дважды.',
+            'Цвет кольца — fg, а не accent-blue-fg (решение с человеком после ревью на палке, 16.11.2026): на выключенном VPN синее кольцо лежало вокруг синей рамки визора (brand-blue) и фокус не читался — первое, что видит человек, включив TV-приложение. Кольцо fg отделено от всех четырёх рамок визора, от синей заливки активного пункта навигации, от залитого сегмента и от primary, в тёмной и в светлых темах; так Windows рисует свой фокус — чёрным и белым. Отвергнуто: синее кольцо с подложкой bg в зазоре (кольцо видно, но синее на синем остаётся одним пятном с трёх метров); кольцо в цвете рамки текущего состояния (у каждого состояния свой фокус, а зелёный и розовый уже значат «подключено» и «ошибка»).',
+            'Маскот: кольцо по форме визора (F4 focus), а не прямоугольник вокруг пса; визор и есть кнопка. У пульта нет hover, поэтому фокус маскота на TV берёт поведение hover F4 вместе с кольцом: рамка переливается brand-blue → gold → pink → green за 3s, пока фокус стоит на маскоте, а подпись даёт glitch-тень 0.3s в момент прихода фокуса. Перелив — единственное движение на Home в покое, поэтому глаз находит фокус сразу, даже когда кольцо мелкое для комнаты. Отвергнуто: glitch подписи по кругу (дёргающееся слово на экране, на который смотрят долго); одно кольцо толще 3 (кольцо по визору уже 3.75 dp, толще — и оно спорит с рамкой). На планшете (K36) фокуса нет, у клавиатуры только кольцо.',
+            'Навигация: кольцо вокруг пункта, и пункт в фокусе называет себя (F5 focus). Кнопка и icon-btn: кольцо F1 как есть.',
             'Списки держат 8 между строками, каждый прокручиваемый блок отступает на 6, поэтому кольцо (2 + 3) никогда не срезается. Отвергнуто: кольцо по краю строки изнутри — оно прижимается к тексту; увеличение 1.05 при фокусе, как в Leanback, — строки разной ширины «дышат».',
           ],
         },
