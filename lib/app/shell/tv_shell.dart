@@ -96,6 +96,20 @@ class _TvPageState extends State<_TvPage> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    // The page was chosen from the navigation, which stood on Home and is gone
+    // with it: the focus lands on the page's own item.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final focus = FocusManager.instance.primaryFocus;
+      if (focus == null || focus is FocusScopeNode) {
+        _nodes[widget.selected]?.requestFocus();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     for (final node in _nodes.values) {
       node.dispose();
