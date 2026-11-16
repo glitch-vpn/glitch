@@ -1,25 +1,23 @@
 ; ============================================================================
 ; Glitch VPN — Inno Setup 6 Installer
 ; ============================================================================
-; Build:  ISCC /DMyAppVersion=x.y.z glitch_vpn.iss
-; Or use: dart run tools/release.dart --platform windows
+; Build:  flutter build windows --release, then ISCC /DMyAppVersion=x.y.z glitch_vpn.iss
 ; ============================================================================
 
 ; --- Preprocessor defines (override via /D on ISCC command line) ------------
 #define MyAppName      "Glitch VPN"
 ; MyAppExeName is also in lib/data/vpn/routing_rules_service.dart (ownExecutableNames).
 #define MyAppExeName   "glitch.exe"
+; The proprietary layout's executable; also in ownExecutableNames, beside MyAppExeName.
+#define LegacyAppExeName "glitch_vpn.exe"
 #define MyAppPublisher "Glitch VPN"
-#define MyAppURL       "https://app.glitch.zone"
+#define MyAppURL       "https://glitch-vpn.github.io/docs"
 
 #ifndef MyAppVersion
   #define MyAppVersion "0.0.0"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\build\windows\x64\runner\Release"
-#endif
-#ifndef ServiceSource
-  #define ServiceSource "..\..\plugins\glitch_vpn_core\libxrayawg\build_output\ffi\windows\glitch_vpn_core_service.exe"
 #endif
 #ifndef OutputPath
   #define OutputPath "..\..\build\installers\inno"
@@ -39,6 +37,9 @@ AppSupportURL={#MyAppURL}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
+; A LocalSystem service binary must not land in a folder that users can write.
+DisableDirPage=yes
+RedirectionGuard=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
@@ -78,11 +79,18 @@ Name: "german";            MessagesFile: "compiler:Languages\German.isl";
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 ; ============================================================================
-; [Files] — application files + service binary
+; [Files] — the Windows build folder, which holds the service binary beside the app
 ; ============================================================================
 [Files]
-Source: "{#SourceDir}\*";    DestDir: "{app}"; Flags: recursesubdirs ignoreversion
-Source: "{#ServiceSource}";  DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+
+; ============================================================================
+; [InstallDelete] — files of the earlier layout, which an update leaves behind
+; ============================================================================
+[InstallDelete]
+Type: files; Name: "{app}\{#LegacyAppExeName}"
+Type: files; Name: "{app}\libxrayawg.dll"
+Type: files; Name: "{app}\glitch_vpn_core_plugin.dll"
 
 ; ============================================================================
 ; [Icons] — Start Menu + optional Desktop shortcut
@@ -106,10 +114,49 @@ Root: HKA; Subkey: "Software\Classes\glitchvpn\shell\open\command";    ValueType
 [Code]
 const
   SERVICE_NAME = 'GlitchVpnCore';
+  { The service's own home folder and registry key, defined by libglitchcore. }
+  SERVICE_HOME_NAME = 'GlitchVpnCore';
+  SERVICE_REGISTRY_KEY = 'SOFTWARE\glitch_vpn_core';
+  { Owner and group Administrators and SYSTEM; a protected DACL of SYSTEM and
+    Administrators with full control, inherited by children. }
+  SERVICE_HOME_DESCRIPTOR = 'O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)';
+  SDDL_REVISION_1 = 1;
 
 // ---------------------------------------------------------------------------
 //  Service helpers
 // ---------------------------------------------------------------------------
+{ Text for a single-quoted PowerShell string: it ends the string at the ASCII
+  apostrophe and at the typographic single quotes U+2018 to U+201B alike, and a
+  doubled one stands for itself. }
+function QuoteForPowerShell(const Text: String): String;
+begin
+  Result := Text;
+  StringChangeEx(Result, '''', '''''', True);
+  StringChangeEx(Result, #$2018, #$2018#$2018, True);
+  StringChangeEx(Result, #$2019, #$2019#$2019, True);
+  StringChangeEx(Result, #$201A, #$201A#$201A, True);
+  StringChangeEx(Result, #$201B, #$201B#$201B, True);
+end;
+
+{ Force-closes the app, whose window may only hide to the tray, and the earlier
+  layout's executable, by the path they run from: another vendor's program of the
+  same name is left alone. }
+procedure StopAppProcesses;
+var
+  RC: Integer;
+  AppDir: String;
+begin
+  AppDir := QuoteForPowerShell(ExpandConstant('{app}\'));
+  Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -Command "Get-CimInstance Win32_Process | ' +
+       'Where-Object { $_.ExecutablePath -and ' +
+       '$_.ExecutablePath.StartsWith(''' + AppDir + ''', [StringComparison]::OrdinalIgnoreCase) -and ' +
+       '($_.Name -ieq ''{#MyAppExeName}'' -or $_.Name -ieq ''{#LegacyAppExeName}'') } | ' +
+       'ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"',
+       '', SW_HIDE, ewWaitUntilTerminated, RC);
+  Sleep(1000);
+end;
+
 function IsServiceInstalled: Boolean;
 var
   RC: Integer;
@@ -120,12 +167,21 @@ begin
     Result := False;
 end;
 
-procedure StopService;
+{ Stops the service and waits up to 30 seconds for it to read Stopped: a file it
+  holds open, such as the core's cache, blocks the move of its home. A service
+  that does not exist counts as stopped. False when it is still running. }
+function StopService: Boolean;
 var RC: Integer;
 begin
   Log('Stopping service ' + SERVICE_NAME);
   Exec('sc.exe', 'stop ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
-  Sleep(3000);
+  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+                 '-NoProfile -NonInteractive -Command "$service = Get-Service ' + SERVICE_NAME +
+                 ' -ErrorAction SilentlyContinue; if ($service) { try { ' +
+                 '$service.WaitForStatus(''Stopped'', ''00:00:30'') } catch { exit 1 } }; exit 0"',
+                 '', SW_HIDE, ewWaitUntilTerminated, RC) and (RC = 0);
+  if not Result then
+    Log('Service ' + SERVICE_NAME + ' did not stop');
 end;
 
 procedure DeleteService;
@@ -134,6 +190,113 @@ begin
   Log('Deleting service ' + SERVICE_NAME);
   Exec('sc.exe', 'delete ' + SERVICE_NAME, '', SW_HIDE, ewWaitUntilTerminated, RC);
   Sleep(1000);
+end;
+
+// ---------------------------------------------------------------------------
+//  Service home — %ProgramData%\GlitchVpnCore, reachable by SYSTEM and the
+//  Administrators alone. The service runs as LocalSystem and trusts what is in
+//  it, so no standard user may create, own or write into it. Accounts are named
+//  by well-known SID aliases: built-in accounts have localised names.
+// ---------------------------------------------------------------------------
+function ServiceHomeDir: String;
+begin
+  Result := ExpandConstant('{commonappdata}\') + SERVICE_HOME_NAME;
+end;
+
+type
+  { The setup program is a 32-bit process: a pointer is a Cardinal. }
+  TSecurityAttributes = record
+    Length: Cardinal;
+    SecurityDescriptor: Cardinal;
+    InheritHandle: Cardinal;
+  end;
+
+function ConvertStringSecurityDescriptorToSecurityDescriptorW(
+  StringSecurityDescriptor: String; StringSDRevision: Cardinal;
+  var SecurityDescriptor: Cardinal; SecurityDescriptorSize: Cardinal): Integer;
+  external 'ConvertStringSecurityDescriptorToSecurityDescriptorW@advapi32.dll stdcall';
+
+function CreateDirectoryW(PathName: String; var Attributes: TSecurityAttributes): Integer;
+  external 'CreateDirectoryW@kernel32.dll stdcall';
+
+function LocalFree(Memory: Cardinal): Cardinal;
+  external 'LocalFree@kernel32.dll stdcall';
+
+{ Creates Dir holding its descriptor from the first instant, so there is no moment at
+  which another user could reach it. False when it already exists or cannot be made. }
+function CreateRestrictedDirectory(const Dir: String): Boolean;
+var
+  Attributes: TSecurityAttributes;
+  Descriptor: Cardinal;
+begin
+  Result := False;
+  if ConvertStringSecurityDescriptorToSecurityDescriptorW(
+       SERVICE_HOME_DESCRIPTOR, SDDL_REVISION_1, Descriptor, 0) = 0 then
+  begin
+    Log('Cannot build the security descriptor');
+    Exit;
+  end;
+  try
+    Attributes.Length := SizeOf(Attributes);
+    Attributes.SecurityDescriptor := Descriptor;
+    Attributes.InheritHandle := 0;
+    Result := CreateDirectoryW(Dir, Attributes) <> 0;
+    if not Result then
+      Log('CreateDirectoryW failed: ' + SysErrorMessage(DLLGetLastError));
+  finally
+    LocalFree(Descriptor);
+  end;
+end;
+
+{ True when something, a link included, is at Path. FindFirst sees a link itself
+  where a plain existence check follows it. }
+function PathHoldsAnything(const Path: String): Boolean;
+var Find: TFindRec;
+begin
+  Result := FindFirst(Path, Find);
+  if Result then
+    FindClose(Find);
+end;
+
+{ Returns an error message, or '' once a fresh home holds its descriptor.
+  Whatever is at the path, a folder, a link or a file, may have been made by a
+  user: it is renamed aside, never adopted, since its owner could keep a handle
+  that rewrites its ACL. A rename moves a link itself, not its target. }
+function SecureServiceHome: String;
+var
+  Dir, Aside: String;
+begin
+  Result := '';
+  Dir := ServiceHomeDir;
+  Aside := '';
+
+  if PathHoldsAnything(Dir) then
+  begin
+    Aside := Dir + '.old-' + GetDateTimeString('yyyymmddhhnnss', #0, #0) + '-' + IntToStr(Random(1000000000));
+    Log('Moving ' + Dir + ' to ' + Aside);
+    if not RenameFile(Dir, Aside) then
+    begin
+      Result := 'Cannot move ' + Dir + ' aside';
+      Exit;
+    end;
+  end;
+
+  if not CreateRestrictedDirectory(Dir) then
+  begin
+    Result := 'Cannot create ' + Dir;
+    Exit;
+  end;
+
+  { DelTree does not follow a junction. }
+  if Aside <> '' then
+    DelTree(Aside, True, True, True);
+end;
+
+procedure RemoveServiceHome;
+begin
+  Log('Removing ' + ServiceHomeDir);
+  DelTree(ServiceHomeDir, True, True, True);
+  RegDeleteKeyIncludingSubkeys(HKLM64, SERVICE_REGISTRY_KEY);
 end;
 
 procedure InstallAndStartService;
@@ -305,18 +468,18 @@ end;
 //  Installer event hooks
 // ---------------------------------------------------------------------------
 
-{ Called before files are copied -- kill app, stop service, remove old MSI }
+{ Called before files are copied }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-var
-  RC: Integer;
 begin
   Result := '';
-  { Force-close the GUI app -- WM_CLOSE may just hide to tray }
-  Exec('taskkill.exe', '/F /IM {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, RC);
-  Sleep(1000);
-  if IsServiceInstalled then
-    StopService;
+  StopAppProcesses;
+  if IsServiceInstalled and not StopService then
+  begin
+    Result := 'The service ' + SERVICE_NAME + ' did not stop.';
+    Exit;
+  end;
   UninstallOldMsi;
+  Result := SecureServiceHome;
 end;
 
 { Called after files are copied -- create/update & start the service }
@@ -326,7 +489,7 @@ begin
     InstallAndStartService;
 end;
 
-{ Called during uninstall -- stop & remove the service }
+{ Called during uninstall }
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
@@ -336,5 +499,6 @@ begin
       StopService;
       DeleteService;
     end;
+    RemoveServiceHome;
   end;
 end;

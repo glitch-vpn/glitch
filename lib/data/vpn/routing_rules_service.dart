@@ -137,8 +137,8 @@ const ownPackageIds = {'app.glitch.vpn', 'app.glitch.vpn.debug'};
 
 /// The executable names of this app on Windows, lowercase: the binary
 /// (`BINARY_NAME` in `windows/CMakeLists.txt`, `MyAppExeName` in
-/// `installer/inno/glitch_vpn.iss`) and the installer's `glitch_vpn.exe`
-/// (`installer/wix/Product.wxs.template`).
+/// `installer/inno/glitch_vpn.iss`) and `glitch_vpn.exe`, which the installer
+/// removes from an install of the proprietary layout.
 const ownExecutableNames = {'glitch.exe', 'glitch_vpn.exe'};
 
 /// The geo files a session reads, one list per half, in the order the router
