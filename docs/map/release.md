@@ -9,10 +9,12 @@ Cutting a release on a machine: the `release` skill.
 
 ### Channels
 
-- Google Play is the primary channel (the AAB). GitHub Releases carries the APK and the Windows
-  installer for sideloading, and the app's update check reads GitHub Releases. There is no S3 upload
-  and no DNS manifest.
-- A release is cut by pushing a tag, `v<version>`, and CI builds and publishes it. `pubspec.yaml`'s
+- Google Play is the primary channel (the AAB). GitHub Releases carries the APK, the Windows
+  installer and their SHA-256 sums for sideloading, and the app's update check reads GitHub Releases.
+  There is no S3 upload and no DNS manifest.
+- A release is cut by pushing a tag, `v<version>`; CI builds the three artefacts and attaches them to a
+  draft GitHub release, and the workflow sends nothing anywhere else. A tag with a `-` suffix is a
+  pre-release. The AAB is a workflow artefact; nothing uploads it to Play. `pubspec.yaml`'s
   `version:` is the semantic version; the build number is CI's run number.
 - A release job that needs a secret skips cleanly when the secret is absent, so a fork still builds.
   Where the secrets live: CLAUDE.md, *Hard rules*.
@@ -36,8 +38,21 @@ Cutting a release on a machine: the `release` skill.
 
 `installer/inno/glitch_vpn.iss` installs for everyone, with an administrator: the app, and the
 `GlitchVpnCore` service running as LocalSystem. It registers `glitchvpn://` for the user who installs
-(`HKCU\Software\Classes\glitchvpn`), and its uninstall stops and deletes the service. A change to the
-`.iss` is checked by installing it, which needs the person or an elevated session.
+(`HKCU\Software\Classes\glitchvpn`). The service binary comes from the Windows build folder, which
+`[Files]` takes whole.
+
+The service's home, `%ProgramData%\GlitchVpnCore`, is created by the installer with its descriptor
+already on it (`CreateDirectoryW` with an SDDL string, through Pascal Script's `external`), before the
+service first starts: only SYSTEM and the Administrators reach it, named by well-known SID aliases,
+since built-in accounts have localised names. Whatever is at that path on install, a folder, a link or
+a file, is renamed aside and deleted, never adopted: its creator may hold a handle that rewrites the
+ACL. The installer takes no directory choice, so the service binary lands in `Program Files`, and it
+stops the app's processes by the path they run from. The uninstaller stops and deletes the service,
+then deletes the home and `HKLM\SOFTWARE\glitch_vpn_core`, where the service publishes its pipe names.
+An update over the proprietary layout removes `glitch_vpn.exe`, `libxrayawg.dll` and
+`glitch_vpn_core_plugin.dll`.
+
+A change to the `.iss` is checked by installing it, which needs the person or an elevated session.
 
 ### Commands
 
@@ -68,9 +83,8 @@ Areas: `docs/map/areas/release.yaml`.
 - `.github/workflows/ci.yml` — the checks on every push to `oss` and `main`, every pull request and by
   hand; it needs no secrets. See *What CI runs*.
 - `.github/workflows/release.yml` — the release workflow; `.github/ISSUE_TEMPLATE/`.
-- `installer/inno/glitch_vpn.iss`, `installer/wix/` (a template beside it).
+- `installer/inno/glitch_vpn.iss`.
 - `playstore/` — the store listing in each language, its icons, screenshots and notes.
-- `tools/release.dart`, `.env.release.example` — the uploader of the proprietary builds.
 - `ReleaseNotes.md`, `NOTICE.md`, `TRADEMARK.md`, `LICENSE`, `assets/LICENSE`, `assets/icons_src/NOTICE`,
   `assets/icons_src/LICENSE`, `README.md`.
 

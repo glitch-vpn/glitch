@@ -52,7 +52,6 @@ app.*.map.json
 .vscode/launch.json
 .claude/settings.local.json
 .claude/worktrees/
-.env.release
 
 # This machine's facts; each machine keeps its own.
 CLAUDE.local.md

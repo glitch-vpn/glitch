@@ -1,5 +1,5 @@
 # ABOUT: The release domain's areas: the release workflow and issue templates, the installer, the store listing,
-# ABOUT: the licences and notices, and the uploader left from the proprietary builds.
+# ABOUT: the licences and notices.
 #
 # A workflow runs only on GitHub, and the installer is checked by installing it, which needs the person
 # or an elevated session (UC-04).
@@ -51,15 +51,6 @@ areas:
       - assets/LICENSE
       - assets/icons_src/LICENSE
       - assets/icons_src/NOTICE
-    tests: []
-    checks: []
-    checklists: []
-
-  - id: release/legacy-uploader
-    what: The uploader and environment template of the proprietary builds
-    paths:
-      - tools/release.dart
-      - .env.release.example
     tests: []
     checks: []
     checklists: []

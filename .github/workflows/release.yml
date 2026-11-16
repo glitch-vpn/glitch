@@ -1,56 +1,42 @@
 name: Release
 
+# A `v*` tag builds the APK, the AAB and the Windows installer and attaches the APK, the installer
+# and their SHA-256 sums to a draft GitHub release. Nothing leaves GitHub. A tag with a `-` suffix
+# (`v0.0.0-ci.1`) makes a draft pre-release and never reads the signing secrets.
+
 on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: read
+
 env:
-  FLUTTER_VERSION: '3.41.5'
-  LIBGLITCHCORE_REPO: glitch-vpn/libglitchcore
+  FLUTTER_VERSION: '3.44.6'
+  TAG_PATTERN: '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
 
 jobs:
-  # ---------------------------------------------------------------------------
-  # Android: APK (self-hosted) + AAB (Google Play)
-  # ---------------------------------------------------------------------------
   android:
     name: Android
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Init submodules
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
+      - name: Check the tag
         run: |
-          git config --global url."https://x-access-token:${GH_PAT}@github.com/".insteadOf "git@github.com:"
-          git submodule update --init --recursive
+          [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set version from tag
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          BUILD_NUMBER=${{ github.run_number }}
-          sed -i "s/^version: .*/version: ${VERSION}+${BUILD_NUMBER}/" pubspec.yaml
-          echo "Version: ${VERSION}+${BUILD_NUMBER}"
+          sed -i "s/^version: .*/version: ${VERSION%%-*}+${RUN_NUMBER}/" pubspec.yaml
+          grep '^version:' pubspec.yaml
 
-      - name: Download native libs
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          gh release download --repo $LIBGLITCHCORE_REPO --pattern '*.zip' --dir /tmp/native
-          unzip -o /tmp/native/*.zip -d /tmp/native/out
-
-      - name: Copy native libs to plugin
-        run: |
-          PLUGIN=plugins/glitch_vpn_core
-          mkdir -p $PLUGIN/android/src/main/jniLibs/arm64-v8a
-          mkdir -p $PLUGIN/android/src/main/jniLibs/x86_64
-          mkdir -p $PLUGIN/android/src/main/assets
-          cp /tmp/native/out/ffi/android/arm64-v8a/libglitchcore.so $PLUGIN/android/src/main/jniLibs/arm64-v8a/
-          cp /tmp/native/out/ffi/android/x86_64/libglitchcore.so    $PLUGIN/android/src/main/jniLibs/x86_64/
-          cp /tmp/native/out/assets/geoip.dat                     $PLUGIN/android/src/main/assets/
-          cp /tmp/native/out/assets/geosite.dat                   $PLUGIN/android/src/main/assets/
-
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
@@ -58,273 +44,146 @@ jobs:
       - name: Install Android NDK
         run: ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager "ndk;27.0.12077973"
 
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
           cache: true
 
-      - name: Setup keystore
+      # The Gradle build signs a release with android/key.properties. The secrets reach this
+      # step only on a final tag; a pre-release tag, or a fork without them, signs with a key
+      # made here for the run.
+      - name: Set up signing
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ !contains(github.ref_name, '-') && secrets.KEYSTORE_BASE64 || '' }}
+          KEYSTORE_PASSWORD: ${{ !contains(github.ref_name, '-') && secrets.KEYSTORE_PASSWORD || '' }}
+          KEY_ALIAS: ${{ !contains(github.ref_name, '-') && secrets.KEY_ALIAS || '' }}
+          KEY_PASSWORD: ${{ !contains(github.ref_name, '-') && secrets.KEY_PASSWORD || '' }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/upload-keystore.jks
+          else
+            KEYSTORE_PASSWORD=ci-throwaway
+            KEY_PASSWORD=ci-throwaway
+            KEY_ALIAS=ci
+            keytool -genkeypair -keystore android/upload-keystore.jks -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 2 \
+              -dname "CN=Glitch VPN CI"
+          fi
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=../upload-keystore.jks\n' \
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
 
       - name: Build APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/debug-info/apk
+        run: flutter build apk --release
 
       - name: Build AAB
-        if: vars.ENABLE_GOOGLE_PLAY == 'true'
-        run: flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info/aab
+        run: flutter build appbundle --release
 
-      - name: Prepare artifacts
+      - name: Name the artefacts
         run: |
-          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//;s/+.*//')
-          mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk "dist/GlitchVPN-${VERSION}.apk"
-          if [ -f build/app/outputs/bundle/release/app-release.aab ]; then
-            cp build/app/outputs/bundle/release/app-release.aab "dist/GlitchVPN-${VERSION}.aab"
-          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/apk dist/aab
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/apk/GlitchVPN-${VERSION}.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/aab/GlitchVPN-${VERSION}.aab"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: android-artifacts
-          path: dist/
+          name: android-apk
+          path: dist/apk/
+          if-no-files-found: error
 
-      - name: Upload AAB to Google Play
-        if: vars.ENABLE_GOOGLE_PLAY == 'true'
-        uses: r0adkll/upload-google-play@v1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: app.glitch.vpn
-          releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          track: internal
-          status: completed
+          name: android-aab
+          path: dist/aab/
+          if-no-files-found: error
 
-  # ---------------------------------------------------------------------------
-  # Windows: Inno Setup installer
-  # ---------------------------------------------------------------------------
   windows:
     name: Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Init submodules
+      - name: Check the tag
         shell: bash
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
         run: |
-          git config --global url."https://x-access-token:${GH_PAT}@github.com/".insteadOf "git@github.com:"
-          git submodule update --init --recursive
+          [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set version from tag
         shell: bash
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          BUILD_NUMBER=${{ github.run_number }}
-          sed -i "s/^version: .*/version: ${VERSION}+${BUILD_NUMBER}/" pubspec.yaml
-          echo "Version: ${VERSION}+${BUILD_NUMBER}"
+          sed -i "s/^version: .*/version: ${VERSION%%-*}+${RUN_NUMBER}/" pubspec.yaml
+          grep '^version:' pubspec.yaml
 
-      - name: Download native libs
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        shell: bash
-        run: |
-          gh release download --repo $LIBGLITCHCORE_REPO --pattern '*.zip' --dir /tmp/native
-          unzip -o /tmp/native/*.zip -d /tmp/native/out
-
-      - name: Copy native libs to plugin
-        shell: bash
-        run: |
-          PLUGIN=plugins/glitch_vpn_core
-          mkdir -p $PLUGIN/windows/libs
-          mkdir -p $PLUGIN/windows/include
-          mkdir -p $PLUGIN/libglitchcore/build_output/ffi/windows
-          cp /tmp/native/out/ffi/windows/libglitchcore.dll              $PLUGIN/windows/libs/
-          cp /tmp/native/out/ffi/windows/wintun.dll                  $PLUGIN/windows/libs/
-          cp /tmp/native/out/ffi/windows/wintun.h                    $PLUGIN/windows/include/
-          cp /tmp/native/out/ffi/windows/glitch_vpn_core_service.exe $PLUGIN/libglitchcore/build_output/ffi/windows/
-          # Geo assets for Windows
-          cp /tmp/native/out/assets/geoip.dat                        $PLUGIN/windows/libs/
-          cp /tmp/native/out/assets/geosite.dat                      $PLUGIN/windows/libs/
-
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
           cache: true
 
-      - name: Build Flutter Windows
-        run: flutter build windows --release --obfuscate --split-debug-info=build\windows\x64\runner\Release
-
-      - name: Generate license files
-        run: |
-          dart pub get
-          dart run tools/release.dart --licenses-only
+      - name: Build Windows app
+        run: flutter build windows --release
 
       - name: Install missing Inno Setup languages
         shell: bash
         run: |
-          ISL_DIR="C:/Program Files (x86)/Inno Setup 6/Languages"
-          BASE_URL="https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/Unofficial"
-          for lang in ChineseSimplified; do
-            if [ ! -f "$ISL_DIR/$lang.isl" ]; then
-              echo "Downloading $lang.isl..."
-              curl -sL "$BASE_URL/$lang.isl" -o "$ISL_DIR/$lang.isl"
-            fi
-          done
+          ISL="C:/Program Files (x86)/Inno Setup 6/Languages/ChineseSimplified.isl"
+          if [ ! -f "$ISL" ]; then
+            curl -fsSL "https://raw.githubusercontent.com/jrsoftware/issrc/1f29baac6c6dfd35e04c237af2ea51c482ee782a/Files/Languages/ChineseSimplified.isl" -o "$ISL"
+            echo "e0b0b350e2245f3c5e65586dfe43d574f6e7f06f2261149aba284954b3fc9a8d *$ISL" | sha256sum -c -
+          fi
 
-      - name: Build Inno Setup installer
-        shell: cmd
-        run: |
-          set "VERSION=${{ github.ref_name }}"
-          set "VERSION=%VERSION:v=%"
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" ^
-            /DMyAppVersion=%VERSION% ^
-            /DSourceDir=%CD%\build\windows\x64\runner\Release ^
-            /DServiceSource=%CD%\plugins\glitch_vpn_core\libglitchcore\build_output\ffi\windows\glitch_vpn_core_service.exe ^
-            /DLicenseDir=%CD%\build\installers\inno\licenses ^
-            /DOutputPath=%CD%\build\installers\inno ^
-            installer\inno\glitch_vpn.iss
-
-      - name: Prepare artifacts
+      # The script takes the app, and the service beside it, from the build folder.
+      - name: Build installer
         shell: bash
+        env:
+          MSYS2_ARG_CONV_EXCL: '*'
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
+          "C:/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DMyAppVersion=${VERSION%%-*}" installer/inno/glitch_vpn.iss
           mkdir -p dist
           cp build/installers/inno/glitch_vpn_setup.exe "dist/GlitchVPN-${VERSION}.exe"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: windows-artifacts
+          name: windows-installer
           path: dist/
+          if-no-files-found: error
 
-  # ---------------------------------------------------------------------------
-  # Finalize: manifest + S3 upload
-  # ---------------------------------------------------------------------------
-  finalize:
-    name: Upload to S3
+  release:
+    name: Draft release
     needs: [android, windows]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Init submodules
-        env:
-          GH_PAT: ${{ secrets.GH_PAT }}
+      - name: Check the tag
         run: |
-          git config --global url."https://x-access-token:${GH_PAT}@github.com/".insteadOf "git@github.com:"
-          git submodule update --init --recursive
+          [[ "$GITHUB_REF_NAME" =~ $TAG_PATTERN ]] || { echo "Not a release tag: $GITHUB_REF_NAME"; exit 1; }
 
-      - name: Set version from tag
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: '{android-apk,windows-installer}'
+          path: dist/
+          merge-multiple: true
+
+      - name: Sum the artefacts
+        working-directory: dist
+        run: |
+          sha256sum GlitchVPN-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          BUILD_NUMBER=${{ github.run_number }}
-          sed -i "s/^version: .*/version: ${VERSION}+${BUILD_NUMBER}/" pubspec.yaml
-
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-artifacts
-          path: dist/
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows-artifacts
-          path: dist/
-
-      - name: List dist
-        run: ls -lh dist/
-
-      - name: Upload to S3
-        env:
-          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
-          S3_PUBLIC_BASE_URL: ${{ secrets.S3_PUBLIC_BASE_URL }}
-          S3_REGION: ${{ secrets.S3_REGION }}
-          S3_BUCKET: ${{ secrets.S3_BUCKET }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        run: |
-          dart pub get
-          dart run tools/release.dart --upload-only
-
-      - name: Submit to VirusTotal
-        continue-on-error: true
-        env:
-          VT_API_KEY: ${{ secrets.VT_API_KEY }}
-        run: |
-          for file in dist/GlitchVPN-*.apk dist/GlitchVPN-*.exe; do
-            [ -f "$file" ] || continue
-            SIZE=$(stat -c%s "$file")
-            echo "Uploading $(basename $file) ($(( SIZE / 1024 / 1024 ))MB) to VirusTotal..."
-            if [ "$SIZE" -gt 33554432 ]; then
-              UPLOAD_URL=$(curl -s --request GET \
-                --url https://www.virustotal.com/api/v3/files/upload_url \
-                --header "x-apikey: ${VT_API_KEY}" | jq -r '.data // empty')
-              if [ -z "$UPLOAD_URL" ]; then
-                echo "Warning: failed to get large file upload URL"
-                continue
-              fi
-              URL="$UPLOAD_URL"
-            else
-              URL="https://www.virustotal.com/api/v3/files"
-            fi
-            HTTP_CODE=$(curl -s -o /tmp/vt_response.json -w '%{http_code}' \
-              --request POST --url "$URL" \
-              --header "x-apikey: ${VT_API_KEY}" \
-              --form "file=@${file}")
-            if [ "$HTTP_CODE" = "200" ]; then
-              ANALYSIS_ID=$(jq -r '.data.id // empty' /tmp/vt_response.json)
-              echo "Submitted: $(basename $file)"
-              echo "Analysis: https://www.virustotal.com/gui/file-analysis/${ANALYSIS_ID}"
-            else
-              echo "Warning: upload failed for $(basename $file) (HTTP ${HTTP_CODE})"
-              cat /tmp/vt_response.json 2>/dev/null || true
-            fi
-          done
-
-  # ---------------------------------------------------------------------------
-  # Notify: Telegram notification
-  # ---------------------------------------------------------------------------
-  notify:
-    name: Telegram notify
-    needs: [android, windows, finalize]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Send notification
-        env:
-          TG_BOT_API_KEY: ${{ secrets.TG_BOT_API_KEY }}
-          TG_NOTIFICATION_CHANNEL: ${{ secrets.TG_NOTIFICATION_CHANNEL }}
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-
-          ANDROID="${{ needs.android.result }}"
-          WINDOWS="${{ needs.windows.result }}"
-          FINALIZE="${{ needs.finalize.result }}"
-
-          if [ "$ANDROID" = "success" ] && [ "$WINDOWS" = "success" ] && [ "$FINALIZE" = "success" ]; then
-            TEXT="Release ${VERSION} published"$'\n\n'"Android: ok"$'\n'"Windows: ok"$'\n'"S3 Upload: ok"$'\n\n'"${RUN_URL}"
-          else
-            [ "$ANDROID" = "success" ] && A="ok" || A="FAIL"
-            [ "$WINDOWS" = "success" ] && W="ok" || W="FAIL"
-            [ "$FINALIZE" = "success" ] && F="ok" || F="FAIL"
-            TEXT="Release ${VERSION} failed"$'\n\n'"Android: ${A} (${ANDROID})"$'\n'"Windows: ${W} (${WINDOWS})"$'\n'"S3 Upload: ${F} (${FINALIZE})"$'\n\n'"${RUN_URL}"
-          fi
-
-          curl -s --request POST \
-            --url "https://api.telegram.org/bot${TG_BOT_API_KEY}/sendMessage" \
-            --header "Content-Type: application/json" \
-            --data "$(jq -n \
-              --arg chat_id "$TG_NOTIFICATION_CHANNEL" \
-              --arg text "$TEXT" \
-              '{chat_id: $chat_id, text: $text, disable_web_page_preview: true}')"
+          case "$VERSION" in *-*) PRERELEASE=--prerelease ;; *) PRERELEASE= ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --draft $PRERELEASE \
+            --title "Glitch VPN $VERSION" --generate-notes
