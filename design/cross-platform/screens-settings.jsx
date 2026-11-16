@@ -10,13 +10,14 @@ const PAGE_SCROLL = { overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'n
 
 // ── Desktop: header 40, rail 56, the tab strip, the tab, on simple the bottom-status-bar ──
 
-// dialog: an F13 dialog over everything under the top bar, the drawer included.
-function SettingsWindow({ advanced = false, tab, drawer, dialog, children }) {
+// dialog: an F13 dialog over everything under the top bar, the drawer included. `hotspot`: the rail carries the
+// Wi-Fi hotspot's screen (K37), its switch being on.
+function SettingsWindow({ advanced = false, tab, drawer, dialog, hotspot = false, children }) {
   return (
     <div style={FILL}>
       <WinHeader blocked={Boolean(dialog)} />
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
-        <Rail active="settings" mode={advanced ? 'advanced' : 'simple'} />
+        <Rail active="settings" mode={advanced ? 'advanced' : 'simple'} hotspot={hotspot} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
           <SettingsTabStrip active={tab} clear />
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{children}</div>
@@ -577,6 +578,29 @@ Object.assign(XP.screens, {
       </SettingsPage>
     </SettingsWindow>
   ),
+  // The Wi-Fi hotspot's switch (K15, K37, B-0486, Windows): the mode block's last row. On — the rail gains the
+  // hotspot's screen; where Windows offers no hotspot the toggler is locked off with the reason.
+  NS14: () => (
+    <SettingsWindow tab="connection" hotspot>
+      <SettingsPage>
+        <ConnectionTab hotspot={{ on: true, state: 'hover' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NS15: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab hotspot={{ unavailable: 'noAdapter' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP36: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced hotspot={{ unavailable: 'policy' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
   NM47: () => <MobileSettings section="Connection" mode="proxy" />,
   NM49: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple copied="password" />} />,
   NM48: () => <MobileSettings section="Connection" mode="proxy" sheet={<ProxySheet simple />} dialog={<AuthOffDialog />} />,
@@ -584,4 +608,4 @@ Object.assign(XP.screens, {
 });
 
 // The diagnostics flow (screens-support.jsx) opens its wizard over these.
-Object.assign(window, { SettingsWindow, AboutPage, MobileSettings });
+Object.assign(window, { SettingsWindow, SettingsPage, AboutPage, MobileSettings });

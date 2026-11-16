@@ -234,12 +234,19 @@ const RAIL_DESTINATIONS = [
 // Settings › About › Support.
 const RAIL_SIMPLE = RAIL_DESTINATIONS.filter((d) => d.id !== 'info');
 
+// The Wi-Fi hotspot's screen (K37, Windows): a destination while its switch in Settings › Connection is on,
+// before Settings, which stays last.
+const RAIL_HOTSPOT = { id: 'hotspot', icon: 'wifi_tethering', label: 'Wi-Fi hotspot' };
+const withHotspot = (destinations) => [...destinations.filter((d) => d.id !== 'settings'), RAIL_HOTSPOT, ...destinations.filter((d) => d.id === 'settings')];
+
 // ── Rail: app-bar sidebar, 56 (--rail) ──
 // Items are 40 squares (--rail-item), radius 8, 8 apart and 8 from the rail's edges; the active one is a
 // surface2 fill with its icon in accent-green. mode: advanced — home, info, settings; simple — home and
-// settings. The rail is the desktop's only, so it opens the desktop scope of the page's tokens.
-function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light' }) {
-  const destinations = mode === 'simple' ? RAIL_SIMPLE : RAIL_DESTINATIONS;
+// settings; `hotspot` adds the hotspot's screen before settings. The rail is the desktop's only, so it opens the
+// desktop scope of the page's tokens.
+function Rail({ active = 'home', mode = 'advanced', themeTarget = 'light', hotspot = false }) {
+  const base = mode === 'simple' ? RAIL_SIMPLE : RAIL_DESTINATIONS;
+  const destinations = hotspot ? withHotspot(base) : base;
   return (
     <div
       data-platform="desktop"
@@ -894,6 +901,13 @@ XP.specs.K2 = () => (
               <Stage width={56} height={402}><Rail active="home" mode="simple" /></Stage>,
             ],
           },
+          {
+            label: 'hotspot on',
+            cells: [
+              <Stage width={56} height={402}><Rail active="hotspot" hotspot /></Stage>,
+              <Stage width={56} height={402}><Rail active="hotspot" mode="simple" hotspot /></Stage>,
+            ],
+          },
         ]}
       />
       <SpecGrid
@@ -910,6 +924,7 @@ XP.specs.K2 = () => (
           items: [
             'Ширина 56, во всю высоту под шапкой окна; фон surface, правая граница border, без размытия; padding 8.',
             'Назначения по режиму: в advanced три — home, mobiledata_arrows (Info), settings; в simple два — home и settings. Своего экрана сведений у simple нет: детали подключения — Details в статус-баре, поддержка — Settings › About › Support. При переходе в simple с Info открывается home.',
+            'Windows, пока включён переключатель «Wi-Fi hotspot» в Settings › Connection (K15, B-0486): перед settings — пункт точки доступа wifi_tethering, подсказка «Wi-Fi hotspot» (K37), в обоих режимах; settings остаётся последним. Выключили переключатель или выбрали режим прокси — пункт уходит. Пропавший адаптер Wi-Fi пункт не прячет: экран говорит, почему точка доступа не запустилась (K37). Отвергнуто: пункт всегда (точка доступа — редкая функция, и пустой экран «включите в настройках» занимал бы место в rail у каждого); пункт после settings (settings у rail всегда последний).',
             'Пункты — квадраты 40, радиус 8, через 8, иконка 24. Активный — заливка surface2 и иконка accent-green, неактивный — иконка fg без заливки; кольца нет ни у одного.',
             'Rail не раскрывается: подписей у пунктов нет, ширина всегда 56.',
             'Внизу, с отступом 8, по центру — quick-theme-toggler.',

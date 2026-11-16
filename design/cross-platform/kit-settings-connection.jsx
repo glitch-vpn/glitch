@@ -422,12 +422,43 @@ function ProxyRow({ listen = 'localhost', auth = true, density = 'phone', state 
   return <SettingsGroupRow density={density} icon={PROXY.row.icon} label={PROXY.row.label} value={<ProxyInForce listen={listen} auth={auth} />} trail="link" state={state} />;
 }
 
-// The mode's block: the mode row and, in a proxy mode, the Proxy row. `platform`: windows offers System proxy.
-function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, listen = 'localhost', auth = true, rowState }) {
+// The Wi-Fi hotspot's switch (B-0486, Windows only; K37 is its screen): a row of the mode's block, under the mode
+// (and the Proxy row), since the hotspot shares the tunnel and runs only in VPN mode. The switch alone — the network,
+// the password and the devices are the hotspot's screen, which the navigation shows while the switch is on. The
+// switch cannot be turned on in a proxy mode or where Windows offers no hotspot: the toggler at 0.4, off, and the
+// reason as the row's second line, as Auth's locked toggler (K15). `unavailable` is a key of HOTSPOT_UNAVAILABLE.
+// The strings are drafts.
+const HOTSPOT_SWITCH = { icon: 'wifi_tethering', label: 'Wi-Fi hotspot', vpnOnly: 'Only in VPN mode' };
+// Why Windows offers no hotspot: no Wi-Fi adapter, or its tethering capability with its reason.
+const HOTSPOT_UNAVAILABLE = {
+  noAdapter: 'No Wi-Fi adapter',
+  hardware: 'Not supported by the Wi-Fi adapter',
+  policy: 'Turned off by your organization',
+  edition: 'Not available in this edition of Windows',
+};
+
+function HotspotSwitchRow({ on = false, mode = 'vpn', unavailable = null, state }) {
+  const reason = mode !== 'vpn' ? HOTSPOT_SWITCH.vpnOnly : unavailable ? HOTSPOT_UNAVAILABLE[unavailable] : undefined;
+  return (
+    <SettingsGroupRow
+      density="desktop"
+      icon={HOTSPOT_SWITCH.icon}
+      label={HOTSPOT_SWITCH.label}
+      description={reason}
+      control={<Toggle on={on && !reason} state={reason ? 'disabled' : state === 'hover' ? 'hover' : 'calm'} />}
+      state={reason ? 'calm' : state}
+    />
+  );
+}
+
+// The mode's block: the mode row and, in a proxy mode, the Proxy row. `platform`: windows offers System proxy and
+// the Wi-Fi hotspot's switch (`hotspot`: HotspotSwitchRow's props), the block's last row.
+function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, blocked = false, listen = 'localhost', auth = true, rowState, hotspot = {} }) {
   return (
     <SettingsGroup>
       <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} blocked={blocked} />
       {mode !== 'vpn' && <ProxyRow listen={listen} auth={auth} density={density} state={rowState} />}
+      {platform === 'windows' && <HotspotSwitchRow mode={mode} {...hotspot} />}
     </SettingsGroup>
   );
 }
@@ -512,10 +543,10 @@ const AuthOffDialog = ({ desktop = false }) => <Dialog tone="neutral" icon={AUTH
 
 // The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows).
 // Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
-function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, ...rows }) {
+function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, hotspot = {}, ...rows }) {
   return (
     <Sections>
-      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" {...proxy} />
+      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" hotspot={hotspot} {...proxy} />
       {advanced && <ConnectionRows {...rows} />}
     </Sections>
   );
@@ -718,6 +749,7 @@ XP.specs.K15 = () => (
             'Не localhost — Auth включена и не выключается: тоглер 0.4, второй строкой причина «Required off localhost» — у запертого контрола причина пишется всегда, как «Not in this build». Выбор интерфейса сам включает Auth, если она была выключена. Отвергнуто: строка Auth, исчезающая вне localhost, — пользователь не увидит, почему логин и пароль вдруг обязательны; замок K16 вместо тоглера — здесь та же настройка, только запертая.',
             'Слова (правило «Advanced words»): в advanced — «Listen on», «Auth», имена интерфейсов и адреса, без описаний. Simple (вкладка Connection simple, телефон и планшет в Standard, TV) оставляет одну короткую строку там, где термин сам не говорит: Localhost — «This device only», All interfaces — «Every network this device is on». Больше строк описания в панели нет. Отвергнуто: «Allow connections from the local network» отдельным тоглером — Listen on говорит то же точнее и называет адрес.',
             'Выключение Auth спрашивает — только на localhost: нейтральный диалог F13 (иконка key) «Turn off auth?», «Any app on this device can use the proxy.», Cancel и Turn off (NM48, над шторкой). Нейтральный: ничего не теряется, включается обратно с прежними логином и паролем. Вне localhost тоглер заперт, и диалога нет.',
+            'Windows: последняя строка блока режима — переключатель «Wi-Fi hotspot» (B-0486, ЧЕРНОВИК), под строкой режима и строкой Proxy, в simple и в advanced. Только тоглер: сеть, пароль и устройства — на экране точки доступа (K37), который навигация показывает, пока переключатель включён. В режиме Proxy и System proxy тоглер 0.4 и выключен, второй строкой «Only in VPN mode» (выбор хранится и возвращается с VPN); где Windows точку доступа не даёт — так же, с причиной. Подробно — K37.',
             'Android, блокировка: когда сеть приложения сообщает blocked (onBlockedStatusChanged) в режиме Proxy, или последняя сессия VPN видела lockdown, под сегментами через 8 — предупреждение warning 12 warning-mark и «Block connections without VPN is on» body-s warning-fg (NM50). Это имя системного переключателя, который пользователь ищет; строка Kill switch ниже (↗) открывает системные настройки VPN. Отвергнуто: ContentWarning F5 внутри строки — карточка в карточке; тост — состояние постоянное, тост уйдёт раньше, чем его прочтут.',
           ],
         },
@@ -795,6 +827,9 @@ Object.assign(window, {
   ConnectionModeRow,
   ProxyInForce,
   ProxyRow,
+  HOTSPOT_SWITCH,
+  HOTSPOT_UNAVAILABLE,
+  HotspotSwitchRow,
   ConnectionModeGroup,
   ProxyValueRow,
   ProxySettings,
