@@ -5,12 +5,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/server_display_name.dart';
+import '../../../core/layout/tv_layout.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/badges/protocol_line.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
+import '../../../core/ui/tv_focus.dart';
 import '../../../data/db/app_database.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -28,6 +30,9 @@ class LeftOutLine extends StatefulWidget {
   const LeftOutLine({
     required this.servers,
     this.placement = LeftOutPlacement.list,
+    this.focusNode,
+    this.onKeyEvent,
+    this.ringed = false,
     super.key,
   });
 
@@ -35,6 +40,14 @@ class LeftOutLine extends StatefulWidget {
 
   final List<SavedServer> servers;
   final LeftOutPlacement placement;
+
+  /// Where a remote's focus stands on the line: OK expands it, and any other
+  /// key goes to [onKeyEvent]. Left out, the line answers a tap alone.
+  final FocusNode? focusNode;
+  final FocusOnKeyEventCallback? onKeyEvent;
+
+  /// Whether the remote's focus is on the line, which lifts its fill and rings it.
+  final bool ringed;
 
   @override
   State<LeftOutLine> createState() => _LeftOutLineState();
@@ -71,44 +84,66 @@ class _LeftOutLineState extends State<LeftOutLine> {
       ),
     );
 
+    final node = widget.focusNode;
+    Widget line = Semantics(
+      expanded: _expanded,
+      child: GlitchSurface(
+        calm:
+            table
+                ? colors.bg
+                : widget.ringed
+                ? colors.surface2
+                : colors.surface,
+        onTap: () => setState(() => _expanded = !_expanded),
+        decoration:
+            (fill, _) => BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(metrics.roundCard),
+            ),
+        child: SizedBox(
+          height: LeftOutLine.height * metrics.scale,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: table ? 0 : metrics.spacingSm,
+              right: table ? metrics.spacingMd : metrics.spacingSm,
+            ),
+            child: Row(
+              spacing: table ? 0 : metrics.spacingSm,
+              children:
+                  table
+                      ? [glyph, count]
+                      : [
+                        SizedBox(width: ChoiceRow.trailingSlot * metrics.scale),
+                        count,
+                        glyph,
+                      ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (node != null) {
+      line = TvFocusFrame(
+        node: node,
+        ringed: widget.ringed,
+        radius: TvLayout.rowRadius,
+        onKeyEvent: (focus, event) {
+          if (isTvSelect(event)) {
+            setState(() => _expanded = !_expanded);
+            return KeyEventResult.handled;
+          }
+          return widget.onKeyEvent?.call(focus, event) ??
+              KeyEventResult.ignored;
+        },
+        child: line,
+      );
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          expanded: _expanded,
-          child: GlitchSurface(
-            calm: table ? colors.bg : colors.surface,
-            onTap: () => setState(() => _expanded = !_expanded),
-            decoration:
-                (fill, _) => BoxDecoration(
-                  color: fill,
-                  borderRadius: BorderRadius.circular(metrics.roundCard),
-                ),
-            child: SizedBox(
-              height: LeftOutLine.height * metrics.scale,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: table ? 0 : metrics.spacingSm,
-                  right: table ? metrics.spacingMd : metrics.spacingSm,
-                ),
-                child: Row(
-                  spacing: table ? 0 : metrics.spacingSm,
-                  children:
-                      table
-                          ? [glyph, count]
-                          : [
-                            SizedBox(
-                              width: ChoiceRow.trailingSlot * metrics.scale,
-                            ),
-                            count,
-                            glyph,
-                          ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        line,
         if (_expanded)
           for (final server in widget.servers)
             _LeftOutServer(server: server, placement: widget.placement),

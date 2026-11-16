@@ -459,6 +459,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvDirection.down => _firstRowInView(),
           _ => null,
         };
+      case TvZone.leftOut:
+        return switch (direction) {
+          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.up => TvAutoRow.spot,
+          _ => null,
+        };
       case TvZone.country:
         final codes = [for (final c in model.namedCountries) c.code];
         final index = codes.indexOf(from.key! as String);
@@ -532,6 +538,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   TvSpot? _firstRowInView() {
     final model = _model!;
+    if (model.listId == _autoTile &&
+        ref.read(autoLeftOutProvider).servers.isNotEmpty) {
+      return const TvSpot(TvZone.leftOut);
+    }
     final code = _countryInView;
     if (model.hasColumn && code != null) {
       final spot = _firstServerOf(code);
@@ -654,6 +664,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvZone.update ||
           TvZone.ping ||
           TvZone.auto ||
+          TvZone.leftOut ||
           TvZone.addConfig:
         _listedNow();
     }
@@ -754,6 +765,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.update ||
           TvZone.ping ||
           TvZone.auto ||
+          TvZone.leftOut ||
           TvZone.country ||
           TvZone.server ||
           TvZone.favourite ||
@@ -1217,7 +1229,18 @@ class _ListArea extends ConsumerWidget {
     };
 
     final list = switch (id) {
-      _autoTile => LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
+      _autoTile => SingleChildScrollView(
+        controller: state._listScroll,
+        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
+        child: LeftOutLine(
+          servers: ref.watch(autoLeftOutProvider).servers,
+          focusNode: hub.node(const TvSpot(TvZone.leftOut)),
+          ringed: hub.isCurrent(const TvSpot(TvZone.leftOut)),
+          onKeyEvent:
+              (_, event) =>
+                  state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
+        ),
+      ),
       _ => TvServerList(
         layout: model.layout!,
         controller: state._listScroll,

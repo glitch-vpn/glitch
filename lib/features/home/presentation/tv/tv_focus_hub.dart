@@ -21,6 +21,9 @@ enum TvZone {
   /// The provider's Auto, pinned under the head.
   auto,
 
+  /// The line under Auto naming the servers the engine leaves out.
+  leftOut,
+
   /// A country of the column; the key is its code.
   country,
 
@@ -48,6 +51,7 @@ class TvSpot {
     TvZone.update ||
     TvZone.ping ||
     TvZone.auto ||
+    TvZone.leftOut ||
     TvZone.country ||
     TvZone.server ||
     TvZone.favourite ||
