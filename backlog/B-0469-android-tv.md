@@ -305,3 +305,36 @@ What the next slices need, found on the stick:
 - Slice 2, domain-dev (Sonnet, its usual effort): about 699k tokens of context at its close, 413 tool
   calls, 71 minutes; one run for the shell, Home, server choice, goldens and the walk, which the task
   skill now splits by screen.
+
+## Review of slice 2, 2026-11-16
+
+A domain-reviewer (Opus) probed each finding with a test against the branch.
+
+Blocking:
+1. A focused row is not scrolled into view: rows the lazy list built below the viewport take the focus
+   off screen, Favourites cannot scroll at all, and the countries column never scrolls.
+2. ↓ or OK within 300 ms of reaching a tile enters the previous tile's list (`_listEntry` reads the
+   settled list, not the tile the D-pad is on).
+3. With one server, Home opens on an empty Favourites tile: the Auto tile is built only for more than
+   one server, while B-0483 selects Auto as soon as one exists.
+
+Should fix:
+- the list re-sorts by ping on every build, so the focused row moves;
+- the Auto tile's «N servers left out» line cannot be reached;
+- an empty Favourites draws nothing (`serverSelection.noFavourites` is now on oss);
+- Ping all on Favourites pings whole providers;
+- choosing Settings or Info from the pill leaves no focus;
+- the ring's static helpers still assume a 2-wide ring on TV;
+- the visor ring is rebuilt on every focus arrival;
+- bare numbers in build;
+- `TvFocusRing` duplicates `GlitchFocusRing`;
+- the shell test repeats the harness's helpers;
+- the tests miss findings 1–4.
+
+Nits:
+- the semantics label is read twice;
+- six copies of one `Focus` wrapper;
+- an import cycle between the TV shell and the TV Home;
+- the TV goldens render as Windows;
+- names: `sub`, `ink`, `g`, `c`, `_desktop`;
+- ⏩ and ⏪ are not mapped.
