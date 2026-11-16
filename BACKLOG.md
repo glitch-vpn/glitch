@@ -27,6 +27,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
   - [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` Through a server with no IPv6 exit, browsers fail on most sites
   - [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit-address echo for IPv6 retries several times a second
+  - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
+  - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
   - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses

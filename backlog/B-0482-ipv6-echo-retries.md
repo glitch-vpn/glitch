@@ -17,3 +17,10 @@ the dials were not counted.
 
 One echo per session. An exit with no IPv6 answers «none» once, and the echo is not repeated; the
 session's IPv6 state is known from then on (B-0481 can use it).
+
+## Evidence, 2026-11-16 (qa, core v0.2.21 on the phone)
+
+The endless retrying is gone: one round per connect, per server change and per link-up, nothing repeated
+in about five minutes after. One round is still a burst of about ten IPv6 dials in about two seconds,
+backing off from about 12 ms to 1 s (22:44:44.01–46.14 and 22:52:41.5–43.3), against an exit where each
+dial fails at once with `network is unreachable`. Taken into B-0481's core round 2.
