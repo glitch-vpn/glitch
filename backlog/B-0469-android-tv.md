@@ -222,3 +222,10 @@ The person's review, 2026-11-16, server choice on TV, queued for a fresh designe
    Provider-wide Auto comes back, beside the per-country one if that stays.
 2. While focus is on the servers, the countries column collapses to its flags, giving the server rows
    the width.
+
+2026-11-16, the two server-choice points are drawn (designer, a small round of 7 min):
+- the provider's Auto is pinned under the head across the full width, captioned «Least ping across
+  <provider>»; the per-country Auto is not kept;
+- with the D-pad in the servers, the countries column folds to flags (148 → 40), the country in view keeps
+  its fill, and ← unfolds it.
+The tablet takes the pinned Auto, and its column never folds (K33, TB3).
