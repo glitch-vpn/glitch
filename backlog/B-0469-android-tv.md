@@ -185,3 +185,9 @@ drafted strings.
 - Home with ten subscriptions is one sliding shelf of full-size tiles, with a peek at the edge and a
   scroll bar, ordered by last use, and a long name written whole in the head (TV34, TV35, K33).
 New frames TV34–TV39: the Inspector, the diagnostics steps 1 and 2, and the DNS server choice.
+
+Decided, 2026-11-16 (the person):
+- the TV density is ×1.25;
+- an outline star goes into the icon font for a server that is not a favourite;
+- the person read the drafted strings and found them fine, and they are checked against the copy rules
+  next.
