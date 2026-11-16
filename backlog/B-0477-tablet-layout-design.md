@@ -24,3 +24,18 @@ they are and which need a tablet variant.
 
 The person, 2026-11-16: «заведи под планшет дизайн и карточки под реализацию». Drawn by the `designer`
 after the TV's open points, as its own flow on the Cross-platform page.
+
+## Design drawn, 2026-11-16
+
+Flow B «Планшет», frames TB1–TB17, and card K36 (`kit-tablet.jsx`, `screens-tablet.jsx`), by the designer
+in 1f083326 and 4b1b067f.
+- The tablet layout takes a window at least 840 wide and 480 high. A phone on its side, portrait and a
+  split screen keep the phone shell, with portrait in a centred column of at most 500.
+- It runs at phone density with 48 dp targets and no focus rings. TV's Home parts take a density prop.
+- The F5 pill sits at the top of the main column, and Add, QR and the bell at the band's end.
+- Each server row has ★ and ping icon-buttons; a long press opens the F18 menu, and the provider ⋮ sits
+  in the head.
+- Settings is list and detail; Info puts the K22 card left and the logs right.
+- Every sheet becomes the F12 drawer at touch size in landscape.
+Not drawn: the Routing Inspector tab, the notification centre and a record's details, which follow K36's
+rules. K30's drawer takes touch size in code (B-0478). Waiting on the person's review.
