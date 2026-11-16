@@ -10,7 +10,7 @@ import '../data/licence_catalogue.dart';
 
 part 'licence_catalogue_provider.g.dart';
 
-/// Flutter's registry, read when the list opens and let go when it closes.
+/// Flutter's registry, grouped for the list.
 @riverpod
 Future<LicenceCatalogue> licenceCatalogue(Ref ref) =>
     readLicenceCatalogue(LicenseRegistry.licenses);

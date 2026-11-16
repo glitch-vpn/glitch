@@ -81,10 +81,18 @@ Future<List<Override>> licenceCatalogueOverrides(
   WidgetTester tester, {
   required bool windows,
 }) async {
-  fillLicenceRegistry(windows: windows);
-  final catalogue =
-      (await tester.runAsync(
-        () => readLicenceCatalogue(LicenseRegistry.licenses),
-      ))!;
+  final catalogue = await readFilledLicenceCatalogue(tester, windows: windows);
   return [licenceCatalogueProvider.overrideWith((ref) => catalogue)];
+}
+
+/// [fillLicenceRegistry], then its catalogue, read outside the test's fake
+/// clock.
+Future<LicenceCatalogue> readFilledLicenceCatalogue(
+  WidgetTester tester, {
+  required bool windows,
+}) async {
+  fillLicenceRegistry(windows: windows);
+  return (await tester.runAsync(
+    () => readLicenceCatalogue(LicenseRegistry.licenses),
+  ))!;
 }

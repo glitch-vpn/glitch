@@ -24,7 +24,8 @@ class LicensedComponent {
   /// The name the list draws; the registry's package name for the entry.
   final String name;
 
-  /// The SPDX identifier the list draws under the name.
+  /// The licence the list draws under the name: an SPDX identifier, or the
+  /// licence's own name where it has none.
   final String licence;
 
   final LicenceGroup group;
@@ -38,10 +39,12 @@ class LicensedComponent {
 
 const _gpl3Text = 'assets/licenses/gpl-3.0.txt';
 
-/// What ships, taken from `libglitchcore`'s `go.mod` at the release the plugin
-/// pins (`libglitchcore_version` in its `pubspec.yaml`). Each text is the
-/// upstream project's own file at the version `go.mod` names; a fork carries
-/// its own, and the modules a name stands for are in the comment beside it.
+/// The direct requirements of `libglitchcore`'s `go.mod` at the release the
+/// plugin pins (`libglitchcore_version` in its `pubspec.yaml`) that a build
+/// links, with the Wintun binary its Makefile fetches. The modules these pull
+/// in are not listed. Each text is the upstream project's own file at the
+/// version `go.mod` names; a fork carries its own, and the modules a name
+/// stands for are in the comment beside it.
 const licensedComponents = <LicensedComponent>[
   LicensedComponent(
     name: 'Glitch VPN',
@@ -76,7 +79,15 @@ const licensedComponents = <LicensedComponent>[
     name: 'sing-tun',
     licence: 'GPL-3.0-or-later',
     group: LicenceGroup.core,
-    assets: ['assets/licenses/sing-tun.txt', _gpl3Text],
+    assets: ['assets/licenses/sing.txt', _gpl3Text],
+  ),
+  // github.com/metacubex/sing, a direct requirement beside its sing-tun fork;
+  // the same notice and licence.
+  LicensedComponent(
+    name: 'sing',
+    licence: 'GPL-3.0-or-later',
+    group: LicenceGroup.core,
+    assets: ['assets/licenses/sing.txt', _gpl3Text],
   ),
   // github.com/amnezia-vpn/amneziawg-go and its metacubex fork: one text.
   LicensedComponent(

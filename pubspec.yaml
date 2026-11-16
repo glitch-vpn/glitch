@@ -58,6 +58,7 @@ dev_dependencies:
   camera_platform_interface: ^2.15.0
   path_provider_platform_interface: ^2.1.2
   plugin_platform_interface: ^2.1.8
+  url_launcher_platform_interface: ^2.3.2
   build_runner: ^2.4.11
   drift_dev: ^2.34.0
   riverpod_generator: ^4.0.4-dev.1

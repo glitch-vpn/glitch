@@ -8,15 +8,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/features/licences/data/licence_catalogue.dart';
+import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
-/// What the libglitchcore release the plugin pins links, written out here
-/// rather than read from the manifest so that an engine added to a build
-/// without its licence fails this test.
+/// Written out rather than read from the manifest, so that a component dropped
+/// from it fails the test.
 const _shippedEverywhere = [
   'Glitch VPN',
   'libglitchcore',
   'Xray-Core',
   'Mihomo',
+  'sing',
   'sing-tun',
   'AmneziaWG',
   'wireguard-go',
@@ -62,6 +64,14 @@ void main() {
       }
     });
   }
+
+  test('every engine the app selects has its licence registered', () async {
+    final texts = await _registeredTexts(windows: false);
+
+    for (final engine in VpnEngine.values) {
+      expect(texts, contains(engineName(engine)), reason: engine.name);
+    }
+  });
 
   test('the text of each component is the licence its row names', () async {
     final texts = await _registeredTexts(windows: true);

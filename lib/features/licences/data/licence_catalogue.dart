@@ -6,28 +6,81 @@ import 'package:flutter/foundation.dart';
 
 import 'component_licences.dart';
 
+/// One paragraph of a licence's text and how far the registry's parser found
+/// it indented, in levels.
+@immutable
+class LicenceParagraph {
+  const LicenceParagraph(this.text, {this.indent = 0});
+
+  final String text;
+  final int indent;
+}
+
 /// One row of the list: a component or a package, and every licence text the
 /// registry holds for it.
-@immutable
 class LicenceItem {
-  const LicenceItem({
+  LicenceItem({
     required this.name,
-    required this.licence,
     required this.entries,
+    this.declaredLicence,
   });
 
   final String name;
-
-  /// Null where the text is none this code can name.
-  final String? licence;
-
   final List<LicenseEntry> entries;
 
-  /// The text's paragraphs, the entries' one after another.
-  List<String> get paragraphs => [
-    for (final entry in entries)
-      for (final paragraph in entry.paragraphs) paragraph.text,
+  /// The licence a [LicensedComponent] names for itself; null for a package,
+  /// whose licence is named from its text.
+  final String? declaredLicence;
+
+  /// The name under the row: declared, or read from the head of each text. Null
+  /// where a text is none this code can name with confidence, and the row then
+  /// carries no licence line. Read when the row is built, not when the registry
+  /// is.
+  late final String? licence =
+      declaredLicence ?? _nameOfEntries(entries.map(_headOf));
+
+  /// The texts, one per registry entry, as paragraphs.
+  late final List<List<LicenceParagraph>> texts = [
+    for (final entry in entries) joinWrappedLines(entry.paragraphs),
   ];
+
+  static String _headOf(LicenseEntry entry) {
+    final head = StringBuffer();
+    for (final paragraph in entry.paragraphs) {
+      head
+        ..write(paragraph.text)
+        ..write(' ');
+      if (head.length >= _headLength) break;
+    }
+    return head.toString();
+  }
+
+  static String? _nameOfEntries(Iterable<String> heads) {
+    final named = {for (final head in heads) identifyLicence(head)};
+    if (named.length != 1) return null;
+    return named.single;
+  }
+}
+
+/// The registry's parser starts a paragraph at every deeper indent, so a bullet
+/// that wraps over two lines arrives as three paragraphs. A paragraph indented
+/// deeper than an indented one before it belongs to that one and joins it.
+List<LicenceParagraph> joinWrappedLines(Iterable<LicenseParagraph> parsed) {
+  final joined = <LicenceParagraph>[];
+  for (final paragraph in parsed) {
+    final indent = paragraph.indent < 0 ? 0 : paragraph.indent;
+    if (joined.isNotEmpty &&
+        joined.last.indent > 0 &&
+        indent > joined.last.indent) {
+      final last = joined.removeLast();
+      joined.add(
+        LicenceParagraph('${last.text} ${paragraph.text}', indent: last.indent),
+      );
+    } else {
+      joined.add(LicenceParagraph(paragraph.text, indent: indent));
+    }
+  }
+  return joined;
 }
 
 /// The registry as the list draws it: the four groups, each sorted for the
@@ -39,9 +92,13 @@ class LicenceCatalogue {
   final Map<LicenceGroup, List<LicenceItem>> groups;
 }
 
+/// The registry's own package for the app's sources: its text is the root
+/// `LICENSE`, which the App row already holds.
+const _appPackageName = 'glitch_vpn';
+
 /// Reads [entries] and groups them. A component of [licensedComponents] keeps
-/// its place and its licence name; every other package is a Flutter package,
-/// named by its text, and the packages are sorted by name.
+/// its place and its licence name; every other package is a Flutter package and
+/// the packages are sorted by name.
 Future<LicenceCatalogue> readLicenceCatalogue(
   Stream<LicenseEntry> entries,
 ) async {
@@ -65,28 +122,15 @@ Future<LicenceCatalogue> readLicenceCatalogue(
     groups[component.group]!.add(
       LicenceItem(
         name: component.name,
-        licence: component.licence,
         entries: held,
+        declaredLicence: component.licence,
       ),
     );
   }
 
-  final packages = byPackage.keys.where((name) => !known.containsKey(name));
-  for (final name in packages) {
-    final held = byPackage[name]!;
-    final names =
-        {
-            for (final entry in held)
-              identifyLicence(entry.paragraphs.map((p) => p.text).join(' ')),
-          }.whereType<String>().toList()
-          ..sort();
-    groups[LicenceGroup.packages]!.add(
-      LicenceItem(
-        name: name,
-        licence: names.isEmpty ? null : names.join(', '),
-        entries: held,
-      ),
-    );
+  for (final MapEntry(key: name, value: held) in byPackage.entries) {
+    if (known.containsKey(name) || name == _appPackageName) continue;
+    groups[LicenceGroup.packages]!.add(LicenceItem(name: name, entries: held));
   }
   groups[LicenceGroup.packages]!.sort(
     (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
@@ -95,37 +139,71 @@ Future<LicenceCatalogue> readLicenceCatalogue(
   return LicenceCatalogue(groups);
 }
 
-/// Names a licence from its text, as an SPDX identifier, or null where the
-/// text is none of those below. The registry carries the text and no name.
-String? identifyLicence(String text) {
-  final plain = text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+/// How much of a text's start names its licence: past it, a text is quoting
+/// another licence, not stating its own.
+const _headLength = 1200;
 
-  if (plain.contains('mozilla public license')) {
-    return plain.contains('version 2.0') ? 'MPL-2.0' : null;
+/// How far after a licence's name its version may stand.
+const _versionReach = 120;
+
+/// A GNU licence's title and, within reach after it, the version it states.
+RegExp _gnu(String kind) => RegExp(
+  'gnu $kind public license.{0,$_versionReach}?version (\\d(?:\\.\\d)?)',
+);
+
+final _licenceMarkers = <(RegExp, String? Function(Match match, String head))>[
+  (_gnu('lesser general'), (match, _) => 'LGPL-${_withMinor(match.group(1)!)}'),
+  (_gnu('affero general'), (match, _) => 'AGPL-${_withMinor(match.group(1)!)}'),
+  (_gnu('general'), (match, _) => 'GPL-${_withMinor(match.group(1)!)}'),
+  (RegExp(r'mozilla public license,? version 2\.0'), (_, _) => 'MPL-2.0'),
+  (RegExp(r'apache license,? (?:version )?2\.0'), (_, _) => 'Apache-2.0'),
+  (RegExp(r'sil open font license,? version 1\.1'), (_, _) => 'OFL-1.1'),
+  (
+    RegExp(r'\bmit license\b|permission is hereby granted, free of charge'),
+    (_, head) => _isDualLicensed(head) ? null : 'MIT',
+  ),
+  (
+    RegExp(r'permission to use, copy, modify, and/or distribute'),
+    (_, head) => _isDualLicensed(head) ? null : 'ISC',
+  ),
+  (RegExp(r'this is free and unencumbered software'), (_, _) => 'Unlicense'),
+  (
+    RegExp(r'redistribution and use in source and binary forms'),
+    (_, head) =>
+        _isDualLicensed(head)
+            ? null
+            : head.contains('neither the name')
+            ? 'BSD-3-Clause'
+            : 'BSD-2-Clause',
+  ),
+];
+
+String _withMinor(String version) =>
+    version.contains('.') ? version : '$version.0';
+
+/// A text that offers another licence as an alternative is not one licence.
+bool _isDualLicensed(String head) =>
+    head.contains('alternatively') && head.contains('general public license');
+
+/// Names a licence as an SPDX identifier from the start of its text, by the
+/// first licence it names or states, or null where that is none this code
+/// knows or the text offers more than one. A text that quotes another licence
+/// further in (an MIT text naming the Apache licence for one file) is still the
+/// first. The registry carries the text and no name.
+String? identifyLicence(String text) {
+  final head = text.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+  final window =
+      head.length > _headLength ? head.substring(0, _headLength) : head;
+
+  Match? earliest;
+  String? Function(Match, String)? resolve;
+  for (final (pattern, name) in _licenceMarkers) {
+    final match = pattern.firstMatch(window);
+    if (match != null && (earliest == null || match.start < earliest.start)) {
+      earliest = match;
+      resolve = name;
+    }
   }
-  if (plain.contains('apache license') && plain.contains('version 2.0')) {
-    return 'Apache-2.0';
-  }
-  // The GPL's closing paragraph names the LGPL, so only a text that opens with
-  // its name is one.
-  if (plain.trimLeft().startsWith('gnu lesser general public license')) {
-    return plain.contains('version 3') ? 'LGPL-3.0' : 'LGPL-2.1';
-  }
-  if (plain.contains('gnu general public license')) {
-    return plain.contains('version 3') ? 'GPL-3.0' : 'GPL-2.0';
-  }
-  if (plain.contains('sil open font license')) return 'OFL-1.1';
-  if (plain.contains('permission is hereby granted, free of charge')) {
-    return 'MIT';
-  }
-  if (plain.contains('permission to use, copy, modify, and/or distribute')) {
-    return 'ISC';
-  }
-  if (plain.contains('this is free and unencumbered software')) {
-    return 'Unlicense';
-  }
-  if (plain.contains('redistribution and use in source and binary forms')) {
-    return plain.contains('neither the name') ? 'BSD-3-Clause' : 'BSD-2-Clause';
-  }
-  return null;
+  if (earliest == null || resolve == null) return null;
+  return resolve(earliest, window);
 }

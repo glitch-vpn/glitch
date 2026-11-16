@@ -20,9 +20,24 @@ import '../data/licence_catalogue.dart';
 
 /// K20's open-source licences: the list in the F12 drawer on the desktop
 /// (NS10) and the F6 sheet on the phone (NM44). A row replaces the content
-/// with its text under ← (NS11, NM46).
+/// with its text under ← (NS11, NM46), and ← and the system's back return to
+/// the list where it was left.
 Future<void> showLicencesPanel(BuildContext context) {
+  // The registry is read once for the panel's life, so that a return from a
+  // text does not read it again.
+  final catalogue = ProviderScope.containerOf(
+    context,
+  ).listen(licenceCatalogueProvider, (_, _) {});
   final open = ValueNotifier<LicenceItem?>(null);
+  final listScroll = _PlacedScrollController();
+  final textScroll = _PlacedScrollController();
+
+  void openText(LicenceItem item) {
+    if (listScroll.hasClients) listScroll.placeNext = listScroll.offset;
+    open.value = item;
+  }
+
+  void backToList() => open.value = null;
 
   return showGlitchPanel<void>(
     context,
@@ -36,62 +51,118 @@ Future<void> showLicencesPanel(BuildContext context) {
           title: item.name,
           bodyKey: 'text:${item.name}',
           focusesField: false,
-          onBack: () => open.value = null,
-          slivers: [LicenceTextSliver(paragraphs: item.paragraphs)],
+          onBack: backToList,
+          scrollController: textScroll,
+          slivers: [
+            // The system's back leaves the text for the list, as ← does.
+            PopScope<Object?>(
+              canPop: false,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) backToList();
+              },
+              child: LicenceTextSliver(texts: item.texts),
+            ),
+          ],
         );
       }
-      return GlitchPanelContent(
+      return GlitchPanelContent.slivers(
         title: labels.title,
         icon: panel.tokens.icons.description,
         bodyKey: 'list',
         focusesField: false,
-        body: LicencesList(onOpen: (item) => open.value = item),
+        scrollController: listScroll,
+        slivers: [LicencesSlivers(onOpen: openText)],
       );
     },
-  ).whenComplete(open.dispose);
+  ).whenComplete(() {
+    catalogue.close();
+    open.dispose();
+    listScroll.dispose();
+    textScroll.dispose();
+  });
 }
 
-/// The list: the note, then one section per group.
-class LicencesList extends ConsumerWidget {
-  const LicencesList({required this.onOpen, super.key});
+/// A scroll controller whose next scroll view starts at [placeNext], so that a
+/// list can come back where it was left.
+class _PlacedScrollController extends ScrollController {
+  double placeNext = 0;
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => ScrollPositionWithSingleContext(
+    physics: physics,
+    context: context,
+    initialPixels: placeNext,
+  );
+}
+
+/// The list: the note, then one block per group, its rows built as they come
+/// into view.
+class LicencesSlivers extends ConsumerWidget {
+  const LicencesSlivers({required this.onOpen, super.key});
 
   final ValueChanged<LicenceItem> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalogue = ref.watch(licenceCatalogueProvider);
+    final metrics = context.tokens.metrics;
 
-    return catalogue.when(
-      loading: () => const Center(child: GlitchLoader()),
-      error: (_, _) => const LicencesNote(),
-      data:
-          (loaded) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: context.tokens.metrics.spacingLg,
-            children: [
-              const LicencesNote(),
-              for (final group in LicenceGroup.values)
-                if (loaded.groups[group]! case final items
-                    when items.isNotEmpty)
-                  GlitchSection(
-                    title: _groupTitle(context.t, group),
-                    children: [
-                      GlitchSettingsGroup(
-                        children: [
-                          for (final item in items)
-                            GlitchSettingsRow(
-                              label: item.name,
-                              value: item.licence,
+    return ref
+        .watch(licenceCatalogueProvider)
+        .when(
+          loading:
+              () => const SliverToBoxAdapter(
+                child: Center(child: GlitchLoader()),
+              ),
+          error:
+              (_, _) => SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: metrics.spacingSm,
+                  children: [
+                    const LicencesNote(),
+                    GlitchButton.secondary(
+                      label: context.t.storeFailure.retry,
+                      onPressed: () => ref.invalidate(licenceCatalogueProvider),
+                    ),
+                  ],
+                ),
+              ),
+          data:
+              (loaded) => SliverMainAxisGroup(
+                slivers: [
+                  const SliverToBoxAdapter(child: LicencesNote()),
+                  for (final group in LicenceGroup.values)
+                    if (loaded.groups[group]! case final items
+                        when items.isNotEmpty) ...[
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            top: metrics.spacingLg,
+                            bottom: metrics.spacingSm,
+                          ),
+                          child: GlitchSectionTitle(
+                            _groupTitle(context.t, group),
+                          ),
+                        ),
+                      ),
+                      GlitchSettingsGroupSliver(
+                        itemCount: items.length,
+                        itemBuilder:
+                            (context, index) => GlitchSettingsRow(
+                              label: items[index].name,
+                              value: items[index].licence,
                               trail: GlitchRowTrail.link,
-                              onTap: () => onOpen(item),
+                              onTap: () => onOpen(items[index]),
                             ),
-                        ],
                       ),
                     ],
-                  ),
-            ],
-          ),
-    );
+                ],
+              ),
+        );
   }
 }
 
@@ -133,27 +204,55 @@ class LicencesNote extends ConsumerWidget {
   }
 }
 
-/// One licence's text: the paragraphs in full, 12 apart, built as they scroll
-/// into view since a licence runs to hundreds.
+/// One licence's text: its paragraphs in full, each indented by the level the
+/// registry's parse found, and a line between the several texts a package may
+/// hold. Built as they scroll into view, since a licence runs to hundreds of
+/// paragraphs.
 class LicenceTextSliver extends StatelessWidget {
-  const LicenceTextSliver({required this.paragraphs, super.key});
+  const LicenceTextSliver({required this.texts, super.key});
 
-  final List<String> paragraphs;
+  final List<List<LicenceParagraph>> texts;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
 
-    return SliverList.separated(
-      itemCount: paragraphs.length,
-      separatorBuilder: (_, _) => SizedBox(height: tokens.metrics.spacingSm),
-      itemBuilder:
-          (_, index) => Text(
-            paragraphs[index],
+    // A null stands for the line between two texts.
+    final rows = <LicenceParagraph?>[
+      for (final (index, text) in texts.indexed) ...[
+        if (index > 0) null,
+        ...text,
+      ],
+    ];
+
+    return SliverList.builder(
+      itemCount: rows.length,
+      itemBuilder: (context, index) {
+        final paragraph = rows[index];
+        if (paragraph == null) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: tokens.metrics.spacingLg),
+            child: SizedBox(
+              height: scale,
+              child: ColoredBox(color: tokens.colors.border),
+            ),
+          );
+        }
+        final first = index == 0 || rows[index - 1] == null;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: first ? 0 : tokens.metrics.spacingSm,
+            left: paragraph.indent * tokens.metrics.spacingMd,
+          ),
+          child: Text(
+            paragraph.text,
             style: tokens.typography.body.copyWith(
               color: tokens.colors.strongMuted,
             ),
           ),
+        );
+      },
     );
   }
 }

@@ -2,7 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/material.dart' show MaterialApp, SingleChildScrollView;
+import 'package:flutter/material.dart'
+    show MaterialApp, Scrollable, SingleChildScrollView;
 import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -25,16 +26,6 @@ final _labels = AppLocale.en.buildSync();
 /// phone (NM44), the list scrolled into the Flutter packages (NM45) and a
 /// licence's text (NM46). The drawer is drawn on the Windows build's list, which
 /// carries Wintun; the sheet on Android's.
-///
-/// All four themes are drawn, not the harness's two: the frames name the
-/// palette each theme draws the group blocks and the note in.
-const _themes = <String, ThemeVariant>{
-  'dark': ThemeVariant.dark,
-  'light': ThemeVariant.lightNeutral,
-  'rose': ThemeVariant.lightRose,
-  'cyan': ThemeVariant.lightCyan,
-};
-
 List<Override> _overrides(ThemeVariant variant) => [
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
@@ -102,7 +93,7 @@ void main() {
     await pumpFrames(tester, frames: 24);
   }
 
-  for (final theme in _themes.entries) {
+  for (final theme in allThemeVariants.entries) {
     testWidgets('licences list simple ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.desktopSimple, theme.value);
 
@@ -133,7 +124,11 @@ void main() {
 
     testWidgets('licences packages mobile ${theme.key}', (tester) async {
       await openLicences(tester, ShellMode.mobile, theme.value);
-      await tester.ensureVisible(find.text('async').last);
+      await tester.scrollUntilVisible(
+        find.text('async'),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
       await pumpFrames(tester);
 
       await expectLater(
