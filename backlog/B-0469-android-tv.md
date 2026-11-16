@@ -351,3 +351,23 @@ platform: one rule that sets the ring off from every accent fill and from all fo
 Windows draws its own focus in black and white. On TV the mascot's focus also takes the hover's
 behaviour (the frame's colour cycle, the label's glitch), since a remote has no hover. The design system
 carries the change (a `focus` token in the kit), then `tokens-sync`, then the code in slice 2's ring run.
+
+## Slice 2, first fix run, 2026-11-16
+
+A fresh domain-dev fixed the three blocking findings and the behaviour ones on the branch, each with a test
+that failed first:
+- the focused row stays on screen in the list, Favourites and the countries;
+- ↓ and OK enter the tile the D-pad is on at any speed;
+- Home opens on Auto from the first server, and the Auto tile shows for one server;
+- the list keeps its order under the focus;
+- the left-out line is reachable;
+- «No favourites» and the plural balancing line;
+- Ping all on Favourites pings the favourites;
+- the pill hands the focus to the page it opens;
+- a tile is read once;
+- ⏩ and ⏪ step the countries.
+
+The second run takes the rings (on the `focus` token once the design has it), the visor, bare numbers,
+the test helpers and the nits.
+
+- Cost: domain-dev (Sonnet), about 219k tokens, 92 tool calls, 20 minutes.
