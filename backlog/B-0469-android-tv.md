@@ -179,3 +179,9 @@ The redesign is approved: «в остальном — супер круто вы
 2. Home with five or more subscriptions: draw how the tile shelf looks and behaves.
 Still open: the density (×1.25 drawn), an outline star for a server that is not a favourite, and the
 drafted strings.
+
+2026-11-16, the second review's two points are drawn (designer):
+- every screen below a page has a back button in its top bar, named for the page it returns to (K32);
+- Home with ten subscriptions is one sliding shelf of full-size tiles, with a peek at the edge and a
+  scroll bar, ordered by last use, and a long name written whole in the head (TV34, TV35, K33).
+New frames TV34–TV39: the Inspector, the diagnostics steps 1 and 2, and the DNS server choice.
