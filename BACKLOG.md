@@ -22,6 +22,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
+- [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` After the first server is added, Home says no server is selected
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
@@ -70,7 +71,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` After the first server is added, Home says no server is selected
 - [B-0479](backlog/B-0479-connect-error-retry.md) `copy` `app-ui` The connect button reads RETRY after an error, as the pages draw it
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
 - B-0470 private

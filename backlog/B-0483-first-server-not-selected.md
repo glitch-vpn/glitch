@@ -13,5 +13,6 @@ picked from «Мои серверы».
 
 ## What should happen
 
-To be checked against the pages (flow A, the add-config steps, and K9): most likely the first server
-added is selected at once. If the pages say otherwise, the card closes as intended.
+The person, 2026-11-16: the default selection is Auto across all providers. With no choice made, Home
+selects Auto (all providers) as soon as any server exists, and never reads «Сервер не выбран» while one
+does.

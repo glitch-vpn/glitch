@@ -26,3 +26,10 @@ on top.
 
 This is the walk B-0229 left undone: IPv6 through a server with no IPv6 egress. It lands in libglitchcore
 and needs a walk on the phone and the stick after the fix.
+
+## Decided, 2026-11-16
+
+The person: IPv6 is not given up, since some sites are IPv6-only. The fix works per flow, on the fly. An
+IPv6 flow whose outbound dial fails is refused before the handshake completes, so a dual-stack site falls
+back to IPv4 and an IPv6-only site works whenever the exit carries IPv6. Neither cutting AAAA answers nor
+switching IPv6 off for the session.
