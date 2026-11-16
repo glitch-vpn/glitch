@@ -51,7 +51,7 @@ XP.screens.TV5 = () => (
 // TV6 no servers: the mascot at 60 % and not focusable, the empty state's one button holds the focus.
 XP.screens.TV6 = () => (
   <TvHome empty>
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingBottom: 56 }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <EmptyState layout="desktop" focus />
     </div>
   </TvHome>

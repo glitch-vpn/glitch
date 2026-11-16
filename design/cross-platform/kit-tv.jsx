@@ -21,14 +21,21 @@ const TV_BOX = { width: TV_AREA.width / TV_SCALE, height: TV_AREA.height / TV_SC
 const TV_FOCUS_WIDTH = '3px';
 const TV_FOCUS_PX = 3;
 
-// Every TV page stands on one grid: a lead column at the left (the logo over the mascot on Home, the sections in
-// Settings) and the main column at the right (the navigation over the tiles, the section's rows). The navigation
-// therefore stands in one place on every page, and ← from the main column always lands in the lead.
-const TV_LEAD = 200;
+// Every TV page stands on one grid: a lead column at the left and the main column at the right. A page's lead holds
+// the logo and under it the navigation, both centred on the column's axis, then the page's own lead (the mascot on
+// Home, the sections in Settings, the record screens in Info); its main column starts at the top of the safe area
+// (the tiles, the section's rows, the connection card). The navigation therefore stands in one place on every page,
+// and ← from the main column always lands in the lead. The lead is as wide as the navigation at its widest: the
+// pill with one label, Russian «Настройки», is 242.
+const TV_LEAD = 244;
 const TV_GUTTER = 24;
 const TV_MAIN = TV_BOX.width - TV_LEAD - TV_GUTTER;
 const TV_BAND = 56;
 const TV_BAND_GAP = 16;
+// The lead's head: the logo's 40 line, 8, the pill's 56, then 16 to what the page puts under it. The logo and the
+// pill read as one head; the mascot under them keeps more air than the 8 between them.
+const TV_LEAD_LOGO_GAP = 8;
+const TV_LEAD_HEAD_GAP = 16;
 
 function TvZoom({ children, width, style }) {
   return (
@@ -68,30 +75,31 @@ const ROW_TEXT = { ...T.rowTitle, color: 'var(--fg)', whiteSpace: 'nowrap', over
 
 // ── K32: the shell ──
 
-// The navigation is the F5 pill, at the top of the main column instead of the bottom: Home, Info, Settings, the
-// active one named. ↑ from the first row of a page reaches it; the item the D-pad holds shows its name and the
-// ring (F5's `focus`). It scrolls away with the page once the D-pad goes down into a list, as a streaming app's
-// tabs do, and comes back with ↑ at the list's top.
-function TvBand({ active = 'home', focus = null, lead = <LogoText />, scrolled = false }) {
+// The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. It
+// never scrolls away, so the main column keeps the whole height of the safe area. In the lead it names one item at a
+// time (F5's `labelFollowsFocus`): the active one at rest, the one the D-pad holds while the D-pad is in the pill,
+// with the ring (F5's `focus`); the active one then keeps its blue fill and its glyph. ↑ from the shelf or from the
+// first row of a page's main column reaches the pill on its active item.
+function TvLeadHead({ active = 'home', focus = null }) {
   return (
-    <div style={{ display: 'flex', gap: TV_GUTTER, alignItems: 'center', height: TV_BAND, flexShrink: 0 }}>
-      <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', alignItems: 'center' }}>{lead}</div>
-      {!scrolled && <BottomNav active={active} focus={focus} />}
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: TV_LEAD_LOGO_GAP, flexShrink: 0 }}>
+      <LogoText />
+      <BottomNav active={active} focus={focus} labelFollowsFocus />
     </div>
   );
 }
 
-// A page with the navigation: the band, then the lead and main columns. Home draws its own (the hero spans the
-// band's height), Settings and Info use this one.
+// A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the
+// top. Home draws its own lead (the hero), Settings and Info use this one.
 function TvPage({ active, navFocus = null, lead, children, overlay }) {
   return (
     <TvStage overlay={overlay}>
-      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
-        <TvBand active={active} focus={navFocus} />
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TV_GUTTER }}>
-          {lead && <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', flexDirection: 'column', minHeight: 0 }}>{lead}</div>}
-          <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>{children}</div>
+      <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
+        <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: TV_LEAD_HEAD_GAP, minHeight: 0 }}>
+          <TvLeadHead active={active} focus={navFocus} />
+          {lead}
         </div>
+        <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>{children}</div>
       </div>
     </TvStage>
   );
@@ -140,12 +148,14 @@ function TvScreenBand({ back, backFocus = false, title, actions }) {
 
 // ── K33: the hero ──
 
-// Home's lead column: the logo, the mascot at D 140 with its focus in the visor's shape, and under it what the
-// mascot will connect or has connected — the status (K9's words, the timer in green while connected), the
+// Home's lead column: the logo and the navigation (TvLeadHead), the mascot at D 128 with its focus in the visor's
+// shape, and under it what the mascot will connect or has connected — the status (K9's words, the timer in green while connected), the
 // server's name in the headline role, its provider (vpn_lock 12 before it when Auto chose the server, as the
 // select-server-btn writes it) and the traffic. Nothing here is a button but the mascot: the choice is made in
 // the main column.
-const TV_MASCOT = 140;
+// D 128 is what the lead's height leaves the mascot under the logo and the pill, with the four lines of its status
+// and about 22 of air over its ears.
+const TV_MASCOT = 128;
 
 // ── K32 and K36: density ──
 
@@ -209,17 +219,13 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = T
   );
 }
 
-// On a tablet the logo is the band's and the hero is the mascot and its status alone (`logo` false); the mascot
-// is the phone's D 217, its status 24 under it as K9 stands on the phone.
-function TvHero({ state = 'disconnected', focus = false, empty = false, logo = true, density }) {
+// On a tablet the logo and the navigation are the band's and the hero is the mascot and its status alone (`head`
+// false); the mascot is the phone's D 217, its status 24 under it as K9 stands on the phone.
+function TvHero({ state = 'disconnected', focus = false, navFocus = null, empty = false, head = true, density }) {
   const d = useDensity(density);
   return (
     <div style={{ width: d.lead, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      {logo && (
-        <div style={{ height: TV_BAND, alignSelf: 'stretch', display: 'flex', alignItems: 'center' }}>
-          <LogoText />
-        </div>
-      )}
+      {head && <TvLeadHead active="home" focus={navFocus} />}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: d.statusGap }}>
         <ConnectBtn state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} />
         {!empty && <TvHeroStatus state={state} width={d.lead} />}
@@ -648,21 +654,16 @@ function TvListArea({ columns = true, countries, more, countryFocus = null, inVi
 
 // ── K33: Home ──
 
-// Home is one page: the hero at the left, at the right the navigation, the shelf of tiles, and the open tile's head
-// and servers. `scrolled` is the page with the D-pad gone down into the list: the navigation and the shelf have
-// scrolled away, the head stands at the top and the list takes the height — about six rows. The hero stays: ←
-// from the countries or the list reaches the mascot.
+// Home is one page: the hero at the left under the logo and the navigation, at the right the shelf of tiles from
+// the top of the safe area, and the open tile's head and servers under it — at rest Auto and two servers.
+// `scrolled` is the page with the D-pad gone down into the list: the shelf has scrolled away, the head stands at
+// the top and the list takes the height. The hero stays: ← from the countries or the list reaches the mascot.
 function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, overlay, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
-        <TvHero state={state} focus={focus === 'mascot'} empty={empty} />
+        <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} empty={empty} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
-          {!scrolled && (
-            <div style={{ height: TV_BAND, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-              <BottomNav active="home" focus={navFocus} />
-            </div>
-          )}
           {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>
@@ -680,16 +681,16 @@ function TvCanvasDiagram() {
   return (
     <div style={{ position: 'relative', width: TV_CANVAS.width * half, height: TV_CANVAS.height * half, background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)', borderRadius: 4 }}>
       <div style={{ position: 'absolute', left: TV_SAFE.x * half, top: TV_SAFE.y * half, right: TV_SAFE.x * half, bottom: TV_SAFE.y * half, border: '1px dashed var(--accent-blue-fg)', display: 'flex' }}>
-        <div style={{ width: (TV_LEAD * TV_SCALE) * half, borderRight: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ ...SPEC_CAPTION, textAlign: 'center' }}>lead{'\n'}200</span>
-        </div>
-        <div style={{ flex: 1, marginLeft: TV_GUTTER * TV_SCALE * half, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ height: TV_BAND * TV_SCALE * half, borderBottom: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={SPEC_CAPTION}>навигация F5, 56</span>
+        <div style={{ width: (TV_LEAD * TV_SCALE) * half, borderRight: '1px dashed var(--border)', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ height: (40 + TV_LEAD_LOGO_GAP + TV_BAND) * TV_SCALE * half, borderBottom: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>логотип{'\n'}навигация F5</span>
           </div>
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ ...SPEC_CAPTION, textAlign: 'center' }}>main ≈ 467</span>
+            <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>lead 244{'\n'}маскот, разделы</span>
           </div>
+        </div>
+        <div style={{ flex: 1, marginLeft: TV_GUTTER * TV_SCALE * half, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <span style={{ ...SPEC_CAPTION, textAlign: 'center', whiteSpace: 'pre-line' }}>main ≈ 423{'\n'}с верха безопасной зоны</span>
         </div>
       </div>
       <span style={{ ...SPEC_CAPTION, position: 'absolute', left: 4, top: 2 }}>48</span>
@@ -701,7 +702,7 @@ function TvCanvasDiagram() {
 XP.specs.K32 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="холст 960 × 540 dp, вполовину; сетка: lead 200 и main, навигация над main">
+      <Specimen caption="холст 960 × 540 dp, вполовину; сетка: lead 244 (логотип, навигация и маскот на одной оси) и main с верха">
         <TvCanvasDiagram />
       </Specimen>
       <SpecGrid
@@ -709,7 +710,7 @@ XP.specs.K32 = () => (
         labelWidth={150}
         rows={[
           { label: 'маскот · focus', cells: [<TvZoom><div style={{ display: 'flex', gap: 16 }}><ConnectBtn width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} /><ConnectBtn state="connected" width={TV_MASCOT} focus focusWidth={TV_FOCUS_PX} /></div></TvZoom>] },
-          { label: 'навигация · focus', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}><BottomNav active="home" focus="settings" /><BottomNav active="home" focus="home" /></div></TvZoom>] },
+          { label: 'навигация в lead · покой, focus, Settings', cells: [<TvZoom><div style={{ padding: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, width: TV_LEAD }}><BottomNav active="home" labelFollowsFocus /><BottomNav active="home" focus="settings" labelFollowsFocus /><BottomNav active="settings" labelFollowsFocus /></div></TvZoom>] },
           tvCell('плитка · rest, focus, open', <div style={{ display: 'flex', gap: 12 }}><TvTile tile={TV_TILES[3]} /><TvTile tile={TV_TILES[2]} look="focused" selected /><TvTile tile={TV_TILES[2]} look="open" selected /></div>, 480),
           tvCell('строка · rest', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite />),
           tvCell('строка · focus', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="row" />),
@@ -728,7 +729,7 @@ XP.specs.K32 = () => (
           t: 'Масштаб и сетка',
           items: [
             'У TV нет указателя и нет касания, поэтому сцена TV — десктопный охват токенов (--control 32, строка списка 48, F19-строка 40), умноженный на 1.25 (TV_SCALE): тело 14 читается как 17.5 dp, строка 48 — 60 dp. Ни одного нового размера: компоненты карточек стоят на экране как есть. Холст 960 × 540 dp; безопасная зона 48 dp по бокам и 27 dp сверху и снизу — в ней весь контент, за её краем только скрим и срезанная плитка полки, которая уходит к краю экрана, как ряд стримингового приложения (K33).',
-            'Каждая страница стоит на одной сетке: колонка lead 200 слева (логотип над маскотом на Home, разделы в Settings) и колонка main справа, 24 между ними. Навигация всегда над main, в одном месте на всех страницах; ← из main всегда попадает в lead.',
+            'Каждая страница стоит на одной сетке: колонка lead 244 слева и колонка main справа, 24 между ними. В lead сверху логотип и под ним навигация, оба по центру колонки — на оси маскота; под ними то, что у страницы своё: маскот на Home, разделы в Settings, строки Logs и Routing Inspector в Info. Main начинается с верха безопасной зоны: полка, строки раздела, карточка соединения. Навигация в одном месте на всех страницах; ← из main всегда попадает в lead.',
             'Не показано и решает кодирование: Flutter на TV берёт devicePixelRatio системы (2.0 на 1080p, 1.33 у палки), TV_SCALE — логическое увеличение поверх него.',
           ],
         },
@@ -743,15 +744,17 @@ XP.specs.K32 = () => (
         {
           t: 'Навигация',
           items: [
-            'Навигация — таблетка F5 сверху над main: Home, Info, Settings, активный назван. ↑ с первой строки страницы попадает на неё; пункт в фокусе показывает своё слово. OK или ↓ — на страницу. Когда D-pad уходит вниз в список, навигация и полка уезжают вверх, как вкладки в стриминговых приложениях, и возвращаются по ↑ с верха списка.',
-            'Отвергнуто: рейка, что раскрывается в подписи, — лишняя панель и скрим ради трёх пунктов; боковое меню Leanback — то же; три кнопки в углу без подписей — с трёх метров значок без слова не читается, а F5 называет пункт под фокусом.',
+            'Выбрано: таблетка F5 в колонке lead, по центру под логотипом и над маскотом — логотип, навигация и маскот стоят на одной оси. Main не отдаёт навигации ничего: полка начинается с верха, и на Home в покое (TV1, TV4, TV8) под головой видны Auto и два сервера целиком — было Auto и один, второй срезался. Навигация не уезжает со списком: она в другой колонке.',
+            'В lead таблетка называет один пункт (F5 labelFollowsFocus): в покое — активный; пока D-pad в таблетке — тот, на котором фокус, с кольцом, а активный держит синюю заливку и значок. Так таблетка не шире одной подписи: 176 + подпись, самая длинная — «Настройки», 242; поэтому lead 244 (было 200), main около 423. Две подписи сразу («Главная» и «Настройки») дали бы 308. Маскот — D 128 (было 140): столько оставляет высота lead под логотипом и таблеткой при четырёх строках статуса, с воздухом около 22 над ушами.',
+            'D-pad: с маскота ↑ — на таблетку (активный пункт), ↓ с таблетки — на маскота; ←→ по пунктам; → с последнего пункта — на полку (открытая плитка); ↑ с полки — на таблетку, как раньше ↑ с полки вело на навигацию над ней; ← с первой плитки — на маскота. На Settings и Info ↑ с первого раздела или строки lead и с первой строки main — на таблетку. OK или ↓ — на страницу.',
+            'Отвергнуто: (a) таблетка меньше на прежнем месте над main — пункт 40 и поле 8 часть F5, самая тесная таблетка 40 освобождает 16, а строке сервера нужно 56 (48 и 8 между строками): лишняя строка не встаёт, а логотип так и стоит не на оси маскота; таблетка над main, как было, — 72 высоты у списка; рейка, что раскрывается в подписи, — лишняя панель и скрим ради трёх пунктов; боковое меню Leanback — то же; три кнопки без подписей — с трёх метров значок без слова не читается.',
           ],
         },
         {
           t: 'Выход с экрана',
           items: [
-            'Выбрано: кнопка назад в полосе экрана. Страницы (Home, Info, Settings) — вкладки навигации; всё, что открывается с них (способы добавить, связь, логи, Inspector, выбор языка и DNS, шаги диагностики), — экран, и его полоса держит места страницы: где на странице логотип — кнопка назад, F1 secondary с arrow_back и именем страницы, куда ведёт Back («Info», «Settings», «Home»); где навигация — заголовок экрана в display; справа — действия экрана (Send, Stop). Спускаясь на уровень, полоса меняет, что говорит, а не где: «где я» — заголовок, «как вверх» — слово на кнопке. Полоса не уезжает со списком: больше ничто не говорит, где ты.',
-            'Пульт: экран открывается с фокусом на содержимом, не на кнопке назад; ↑ с верха содержимого — в полосу на кнопку назад, → по действиям. OK на ней — то же, что Back пульта (и так же спрашивает «Stop adding?» или «Discard the report?»). Своей Cancel у экранов связи нет: её место — кнопка назад, и когда на экране больше нечего выбрать, фокус стоит на ней (TV19, TV29, TV30). Имя — короткое имя страницы, влезает в lead 200, около 16 знаков кириллицы: копирайтер даёт короткую форму («Добавление» вместо «Добавить конфигурацию»).',
+            'Выбрано: кнопка назад в полосе экрана. Страницы (Home, Info, Settings) — вкладки навигации; всё, что открывается с них (способы добавить, связь, логи, Inspector, выбор языка и DNS, шаги диагностики), — экран, и его полоса держит места страницы: где на странице логотип — кнопка назад, F1 secondary с arrow_back и именем страницы, куда ведёт Back («Info», «Settings», «Home»), у левого края lead: под ней нет маскота, на чьей оси стоят логотип и навигация, и она начинает строку, как содержимое под ней; в начале main — заголовок экрана в display; справа — действия экрана (Send, Stop). Спускаясь на уровень, полоса меняет, что говорит, а не где: «где я» — заголовок, «как вверх» — слово на кнопке. Полоса не уезжает со списком: больше ничто не говорит, где ты.',
+            'Пульт: экран открывается с фокусом на содержимом, не на кнопке назад; ↑ с верха содержимого — в полосу на кнопку назад, → по действиям. OK на ней — то же, что Back пульта (и так же спрашивает «Stop adding?» или «Discard the report?»). Своей Cancel у экранов связи нет: её место — кнопка назад, и когда на экране больше нечего выбрать, фокус стоит на ней (TV19, TV29, TV30). Имя — короткое имя страницы, влезает в lead 244, около 20 знаков кириллицы: копирайтер даёт короткую форму («Добавление» вместо «Добавить конфигурацию»).',
             'Отвергнуто: хлебные крошки, где фокус встаёт на каждую крошку, — глубина TV не больше трёх, каждая крошка — лишняя остановка D-pad по пути к содержимому, а «Settings › About › Diagnostics» не влезает по-немецки; навигация F5, оставленная на экранах, — она отвечает «какая вкладка», а не «куда вверх»: на Logs активным был бы Info, выход читался бы как переход по вкладке, и 56 высоты ушли бы у списка; одна icon-btn ← без слова — с трёх метров значок без подписи не читается (то же, что у навигации); подсказка «Back» внизу экрана — не фокусируется и говорит о кнопке пульта, которую человек и так не нашёл.',
           ],
         },
@@ -798,8 +801,8 @@ XP.specs.K33 = () => (
         {
           t: 'Home — одна страница',
           items: [
-            'Слева hero: логотип, маскот D 140 и под ним то, что он подключит или подключил: статус (слова K9, таймер зелёным при подключении), имя сервера в headline с флагом, провайдер (vpn_lock 12 перед ним, если сервер выбрал Auto, как пишет select-server-btn), трафик. В hero нажимается только маскот. Кнопки «Change» нет: выбор делается справа, на той же странице.',
-            'Справа навигация, полка плиток и под ней открытая плитка: голова и её серверы. Пустой половины нет: справа всегда список. Фокус при открытии — на маскоте; ↓ с маскота — на сервер в силе (выбранная строка открытой плитки), → — на полку.',
+            'Слева hero: логотип и навигация (K32), маскот D 128 и под ним то, что он подключит или подключил: статус (слова K9, таймер зелёным при подключении), имя сервера в headline с флагом, провайдер (vpn_lock 12 перед ним, если сервер выбрал Auto, как пишет select-server-btn), трафик. В hero нажимается только маскот. Кнопки «Change» нет: выбор делается справа, на той же странице.',
+            'Справа с верха безопасной зоны полка плиток и под ней открытая плитка: голова и её серверы — в покое Auto и два сервера целиком. Пустой половины нет: справа всегда список. Фокус при открытии — на маскоте; ↓ с маскота — на сервер в силе (выбранная строка открытой плитки), → — на полку.',
             'Отвергнуто: отдельный экран выбора — лишний клик и Back; бенто из плиток разного размера — у провайдеров нет картинок, и большая плитка ничего не добавляет к имени и пингу; плитки для серверов — ★ и пинг в плитке D-pad достаёт хуже, чем в строке, а 300 серверов плитками — это прокрутка в два измерения.',
           ],
         },
@@ -817,7 +820,7 @@ XP.specs.K33 = () => (
             'Выбрано: одна полка полноразмерных плиток, сколько бы их ни было. За ключевой линией — полторы плитки от левого края — фокус стоит на месте, а ряд едет под ним: глаз не гоняется за кольцом, и с обеих сторон фокуса видна срезанная плитка; у концов ряд останавливается, и фокус доходит до края. Справа плитки уходят за безопасную зону до края экрана, слева срезанная плитка уходит в затухание. Под полкой бегунок — тонкий бегунок F2 на боку: 4, divider, на дорожке surface2 шириной колонки: длина полки и место вида в ней сразу, без слов и перевода. Рисуется, только когда полка длиннее колонки.',
             'Быстро: порядок по последнему использованию держит нужные впереди — провайдер выбора в силе третья плитка, давно не нужный — в конце. Удержание → прогоняет ряд автоповтором пульта, а серверы под полкой ждут, пока D-pad постоит 300 мс: проходимая плитка ничего не открывает и не грузит. Ряд помнит место: ушёл фокус в список или на маскота — полка стоит, где была (TV17).',
             'Длинное имя: на плитке — одна строка с многоточием (F7); целиком — в голове под полкой, до двух строк (около 26 знаков в строке рядом с кнопками), как заголовок контейнера; многоточие только за второй строкой (TV35).',
-            'Отвергнуто: второй ряд плиток — у списка уходит 84 высоты (≈4 строки вместо 6), а ↓ с первого ряда попадает во второй, а не в серверы; мелкие плитки с одним именем — пропадает мета K10 («traffic ended», срок), которая и отличает плитку, длинному имени места меньше, а 4 видимых вместо 3 при десяти подписках ничего не решают; плитка «More» — редкий провайдер прячется за экраном и Back, хотя порядок по использованию и так держит частых впереди; бегущее имя (marquee Leanback) на плитке в фокусе — имя целиком и так стоит в голове прямо под ней, а движение в спокойной полке тянет глаз; счётчик «4 of 10» — слова и цифры, которые надо прочесть и перевести, бегунок говорит то же сразу.',
+            'Отвергнуто: второй ряд плиток — у списка уходит 84 высоты (в покое под головой остались бы Auto и один сервер вместо двух), а ↓ с первого ряда попадает во второй, а не в серверы; мелкие плитки с одним именем — пропадает мета K10 («traffic ended», срок), которая и отличает плитку, длинному имени места меньше, а 4 видимых вместо 3 при десяти подписках ничего не решают; плитка «More» — редкий провайдер прячется за экраном и Back, хотя порядок по использованию и так держит частых впереди; бегущее имя (marquee Leanback) на плитке в фокусе — имя целиком и так стоит в голове прямо под ней, а движение в спокойной полке тянет глаз; счётчик «4 of 10» — слова и цифры, которые надо прочесть и перевести, бегунок говорит то же сразу.',
           ],
         },
         {
@@ -1170,8 +1173,9 @@ function TvAboutBody({ focus = null }) {
   );
 }
 
-// Info: the K22 card in the lead and main width, and beside it the two record screens as F19 link rows. The logs
-// and the connections are read on the TV and sent from it (K34).
+// Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its
+// sections; the K22 card stands in the main column. The logs and the connections are read on the TV and sent from
+// it (K34).
 function TvInfoLinks({ focus = null }) {
   return (
     <TvGroup>
@@ -1215,7 +1219,7 @@ XP.specs.K35 = () => (
         {
           t: 'Две колонки, как на Home',
           items: [
-            'Разделы — в колонке lead, под логотипом; раздел — в main, под навигацией, F19-блоками строк 40 (×1.25). ↑↓ по разделам меняют main сразу, → входит в него; на переключателе OK переключает, строка с › открывает экран выбора (K32: «Settings» на месте логотипа, заголовок на месте навигации, список в main) с фокусом на текущем — Language (TV24), DNS server (TV39, только готовые: свой адрес на TV не набрать); выбор применяется и возвращает на строку. Back: выбор → строка → раздел → навигация.',
+            'Разделы — в колонке lead, под логотипом и навигацией; раздел — в main с верха, F19-блоками строк 40 (×1.25). ↑↓ по разделам меняют main сразу, → входит в него; на переключателе OK переключает, строка с › открывает экран выбора (K32: «Settings» на месте логотипа, заголовок в начале main, список в main) с фокусом на текущем — Language (TV24), DNS server (TV39, только готовые: свой адрес на TV не набрать); выбор применяется и возвращает на строку. Back: выбор → строка → раздел → навигация.',
             'Кольцо строки — снаружи блока F19, поверх его края: блок не режет кольцо; строка под фокусом — hover-заливка.',
           ],
         },
@@ -1223,7 +1227,7 @@ XP.specs.K35 = () => (
           t: 'Диагностика, логи, Inspector',
           items: [
             'About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share — одна F1 primary «Send» справа в полосе, она открывает связь K34 — экран «Send to phone or computer» (TV29). Back или «Settings» с неотправленным результатом — F13 «Discard the report?».',
-            'Info: карточка соединения K22 и рядом две строки — Logs и Routing Inspector. Экран логов (TV32): «Info» слева в полосе, «Send» справа, уровень K23 над строками K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не показывается). Inspector (TV36) — так же, вкладки исхода K24 вместо уровня, сеанс Xray-Core без колонки Rule; работает, пока экран открыт. «Send» открывает связь K34 с «Hide app names» (K31) над кодом.',
+            'Info: строки Logs и Routing Inspector — в lead под навигацией, где в Settings стоят разделы, карточка соединения K22 — в main. Экран логов (TV32): «Info» слева в полосе, «Send» справа, уровень K23 над строками K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не показывается). Inspector (TV36) — так же, вкладки исхода K24 вместо уровня, сеанс Xray-Core без колонки Rule; работает, пока экран открыт. «Send» открывает связь K34 с «Hide app names» (K31) над кодом.',
           ],
         },
       ]}

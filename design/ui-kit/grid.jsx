@@ -189,7 +189,7 @@ function NavSpecimen({ c }) {
         {c.tabs.map((t) => (
           <div key={t.icon} style={{ height: 40, minWidth: 40, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--accent-blue-fg)' : 'none', outlineOffset: 2 }}>
             <glitch-icon name={t.icon} size="24" style={{ color: t.ic }} />
-            {(t.active || t.focus) && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: t.active ? 'var(--bg)' : 'var(--fg)' }}>{t.label}</span>}
+            {t.named && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: t.active ? 'var(--bg)' : 'var(--fg)' }}>{t.label}</span>}
           </div>
         ))}
       </div>

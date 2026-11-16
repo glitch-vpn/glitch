@@ -94,15 +94,16 @@ function TabletStage({ width = TABLET.width, children, overlay, keyboard = false
 
 // ── K36: the band ──
 
-// The band over both columns, 56: the logo over the lead; over the main the F5 pill at its start, as on the TV,
-// and at its end the phone header's actions — Add, QR and the bell (K1), ghost icon-btns 32, 16 apart so their 48
-// hit areas meet. Nothing in it scrolls away: a finger reaches it from anywhere, so a page has no way back to scroll
-// for.
+// The band over both columns, 56: the logo centred over the lead, on the mascot's axis as on the TV; over the main
+// the F5 pill at its start and at its end the phone header's actions — Add, QR and the bell (K1), ghost icon-btns 32,
+// 16 apart so their 48 hit areas meet. Nothing in it scrolls away: a finger reaches it from anywhere, so a page has
+// no way back to scroll for. The pill stays here and does not go under the logo as the TV's does: see K36,
+// «Навигация».
 function TabletBand({ active = 'home', unread = false }) {
   const d = useTabletGeometry();
   return (
     <div style={{ height: TABLET_BAND, display: 'flex', alignItems: 'center', gap: TABLET_GUTTER, flexShrink: 0 }}>
-      <div style={{ width: d.lead, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+      <div style={{ width: d.lead, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <LogoText />
       </div>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: PHONE_ACTION_GAP }}>
@@ -130,7 +131,7 @@ function TabletHome({ width = TABLET.width, state = 'disconnected', tiles = TV_T
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
         <TabletBand active="home" unread={unread} />
         <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TABLET_GUTTER }}>
-          <TvHero state={state} empty={empty} logo={false} />
+          <TvHero state={state} empty={empty} head={false} />
           <div style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: TABLET_EDGE }}>
             {!empty && <TvShelf tiles={tiles} open={open} selected={selected} add={false} scroll={scroll} swiping={swiping} press={press} />}
             <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
@@ -320,7 +321,7 @@ function TabletDiagram() {
   return (
     <div style={{ position: 'relative', width: TABLET.width * k, height: TABLET.height * k, background: 'var(--bg)', boxShadow: '0 0 0 1px var(--border)', borderRadius: 8, overflow: 'hidden' }}>
       {box({ left: 0, right: 0, top: 0, height: TABLET_STATUS * k, border: 'none', background: 'var(--surface)' }, '')}
-      {box({ left, width: g.lead * k, top, height: band }, 'логотип')}
+      {box({ left, width: g.lead * k, top, height: band }, 'логотип по центру')}
       {box({ left: mainLeft, right: left, top, height: band }, 'F5 сверху · Add, QR, колокольчик')}
       {box({ left, width: g.lead * k, top: body, bottom }, 'lead 320\nhero: маскот D 217 и статус')}
       {box({ left: mainLeft, right: left, top: body, height: 72 * k }, 'полка, плитки 152 × 72, свайп')}
@@ -414,7 +415,8 @@ XP.specs.K36 = () => (
         {
           t: 'Навигация',
           items: [
-            'Выбрано: таблетка F5 вверху колонки main, как на TV, в полосе вместе с Add, QR и колокольчиком справа. Одна сетка с TV (B-0478 строит её одним кодом), пункт в силе назван словом, и полоса не уезжает — достаётся всегда.',
+            'Выбрано: таблетка F5 вверху колонки main, в полосе вместе с Add, QR и колокольчиком справа; логотип — по центру над lead, на оси маскота, как на TV. Пункт в силе назван словом, полоса не уезжает — достаётся всегда.',
+            'Таблетка под логотипом, как на TV (K32), здесь не берётся. На TV она ушла в lead ради лишней строки сервера в покое; на планшете полоса держит ещё Add, QR и колокольчик, и им вверху больше негде стоять: полка уходит к краю экрана, голова занята Update, Ping all и ⋮, а колокольчик и Add на Android стоят в правом верхнем углу. Полоса над main осталась бы ради трёх значков, и строки списку не прибавилось бы; а список здесь и так не уезжает и держит около семи строк при 800. Сетка с TV та же (lead и main, B-0478 строит её одним кодом), место таблетки — параметр раскладки.',
             'Отвергнуто: нижняя таблетка телефона — висит над последними строками списка и концом столбца стран, а в альбомной ориентации низ центра — между ладонями, дальше всего от больших пальцев; рейка десктопа размером под касание (56, пункты 40 с зоной 48) — значки без слов (на касании нет подсказки при наведении), четвёртая колонка слева перед hero и ещё 80 ширины у списка, и у неё свой язык активного пункта (surface2 и зелёный значок) рядом с синей таблеткой TV и телефона.',
           ],
         },

@@ -100,17 +100,11 @@ XP.screens.TV28 = () => (
   </TvScreen>
 );
 
-// TV31 Info: the connection card, and beside it the logs and the Routing Inspector; the D-pad on Logs.
+// TV31 Info: the logs and the Routing Inspector in the lead under the navigation, where Settings keeps its sections,
+// and the connection card in the main column; the D-pad on Logs.
 XP.screens.TV31 = () => (
-  <TvPage active="info">
-    <div style={{ display: 'flex', gap: TV_GUTTER, alignItems: 'flex-start' }}>
-      <div style={{ width: 360, flexShrink: 0 }}>
-        <ConnectionSummaryCard />
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <TvInfoLinks focus="logs" />
-      </div>
-    </div>
+  <TvPage active="info" lead={<TvInfoLinks focus="logs" />}>
+    <ConnectionSummaryCard />
   </TvPage>
 );
 

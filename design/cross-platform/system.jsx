@@ -1000,9 +1000,11 @@ const NAV_ITEMS = [
 // UI-kit F5 — bottom navigation pill: 56 tall, fully round, padding 8, gap 12; items 40 tall with
 // a 24 icon, the active one a pill in accent-blue with its label (label-s), gap 8.
 // `focus` is the item the keyboard or the D-pad holds: the F1 ring round it, and its label shown, so a
-// destination is named before it is chosen; an item that is not the active one takes a surface2 fill
-// (the TV's navigation, K32, stands at the top of the screen).
-function BottomNav({ active = 'home', focus = null }) {
+// destination is named before it is chosen; an item that is not the active one takes a surface2 fill.
+// `labelFollowsFocus` names one item at a time — the focused one while there is focus, else the active
+// one, which keeps its fill and glyph — so the pill stays as wide as one label: the TV's navigation
+// stands in its lead column, under the logo (K32).
+function BottomNav({ active = 'home', focus = null, labelFollowsFocus = false }) {
   return (
     <div
       style={{
@@ -1040,7 +1042,7 @@ function BottomNav({ active = 'home', focus = null }) {
             }}
           >
             <Icon name={item.icon} size={24} />
-            {(on || focused) && <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{item.label}</span>}
+            {(labelFollowsFocus && focus ? focused : on || focused) && <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{item.label}</span>}
           </div>
         );
       })}
