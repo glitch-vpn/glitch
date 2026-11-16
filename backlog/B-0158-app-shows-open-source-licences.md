@@ -77,3 +77,28 @@ Rows for libglitchcore and wireguard-go are added beyond the drawing, and sing-t
 Open:
 - The engines' transitive Go modules (hundreds) have no rows. Their MIT and BSD notices travel with copies, so the core's release generates one notices file that the app carries as one more entry; taken into B-0159.
 - Wintun's licence lets its unmodified DLL be redistributed beside software that uses it only through its API. GPL-3.0 clients such as sing-box ship it the same way. Whether that satisfies the GPL combined work is the person's call.
+
+## Done
+
+a4a4632c..90cdb91a. About ends in «Open-source licences», opening the drawer on the desktop and the
+sheet on the phone. The list holds:
+- the GPL-3.0 line with «Source code» at the running version's tag, opened on a tap only;
+- the app, the core and its engines (with `sing`), the fonts and icons, and the Flutter packages;
+- each row's licence named by how its text opens, or no name where that is unsure.
+
+A row opens the text, with indents kept and wrapped bullets joined. ← and the system back return to the
+list at its place, and the catalogue is read once per panel. A test ties every engine to a registered
+licence. NOTICE.md and docs/map/release.md say what each component is licensed under.
+
+TV (TV40, TV41) lands with B-0469's Settings slice, and the tablet (TB18) with B-0478. The engines'
+transitive Go modules are B-0159's. Left as they are:
+- a failed read shows the GPL line with «Try again» and no message of its own;
+- the section titles' spacing in the sliver list repeats `GlitchSection`'s two numbers until a sliver
+  form of it exists.
+
+## Cost
+
+- copywriter (Sonnet, medium): about 78k tokens, 17 tool calls, 2 minutes.
+- fullstack (Sonnet): about 269k tokens, 132 tool calls, 18 minutes; after the review about 404k, 92
+  tool calls, 26 minutes.
+- domain-reviewer (Opus, high): about 298k tokens, 76 tool calls, 13 minutes; two blocking findings.

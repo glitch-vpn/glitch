@@ -8,7 +8,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
-  - [B-0158](backlog/B-0158-app-shows-open-source-licences.md) `release` `app-ui` The app shows its open-source licences
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
   - [B-0037](backlog/B-0037-shortcut-with-a-home-path.md) `platform` `repo` A tracked Windows shortcut names a developer's home directory
   - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — waiting on the person's choice
@@ -115,6 +114,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0158](backlog/B-0158-app-shows-open-source-licences.md) `release` `app-ui` The app shows its open-source licences, from About
 - [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` Home selects Auto across every provider once a server exists
 - [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play
 - [B-0480](backlog/B-0480-first-launch-store-key-timeout.md) `data` On a slow device the first launch leaves the store unavailable until a restart
