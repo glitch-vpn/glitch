@@ -45,3 +45,9 @@ rail's hotspot item in K2 and the switch row in K15; NS12 and NP35 show the swit
 modes. The switch is the last row of the connection mode block; the rail item shows while it is on in VPN
 mode; the screen is a settings page with the state row, name, password and band, then the devices with
 «Block» and «Unblock». Strings are drafts. The person reviews the frames.
+
+## The person's review, 2026-11-16
+
+- HS1: the name and password fields lie open down the screen again. The screen keeps them, but as the
+  proxy's settings do: rows with their values, and a drawer that slides out to change them.
+- A QR code to join the network is missing.

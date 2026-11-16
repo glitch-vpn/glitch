@@ -3310,8 +3310,9 @@ and every frame.
   choice needs nothing more, while both fit the row. A setting that needs a field, a list or several
   values opens from its row into a sheet on the phone or a drawer on the desktop, as Geo files does
   (K17); its row shows the value in force. No field stands inline in a settings list (the person,
-  2026-11-16, after asking more than once). A feature the person gave a screen of its own holds its
-  fields there, and its row in the list is only the switch (the Wi-Fi hotspot, K37).
+  2026-11-16, after asking more than once). A screen of a feature's own holds no inline field
+  either: its values are rows, and a row opens the drawer or sheet that changes them, on the same screen
+  (the Wi-Fi hotspot, K37; the person, 2026-11-16).
 - **Advanced words:** advanced mode does not explain what an advanced user knows. A label names the
   thing in the field's own term, and a description is left out where the term says it.
 - **Rows:** every control in one row has the same height, and everything in the row sits on one
