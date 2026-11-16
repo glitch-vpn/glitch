@@ -68,5 +68,10 @@ jobs:
 
       - run: flutter pub get
 
+      # The images print times in the machine's zone, and they are drawn in
+      # Central European time (the goldens skill).
+      - name: Set the time zone the goldens were drawn in
+        run: tzutil /s "Central Europe Standard Time"
+
       - name: Test goldens
         run: flutter test --concurrency=4 test/golden

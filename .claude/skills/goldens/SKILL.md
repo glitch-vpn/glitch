@@ -48,8 +48,10 @@ widget never reads the clock; the caller passes the moment, so an image does not
 - **`flutter_test` draws every shadow as a hard slab** (`debugDisableShadows`): `pumpScreen` turns blurred
   shadows back on for the tree it pumps, so a golden pumped any other way shows a toast or a pill with a
   grey block under it — pump through the harness.
-- Images are drawn on Windows here. Skia draws text differently on each platform, so an image drawn on
-  one system fails on another; until a CI host draws them, draw and compare on Windows.
+- Images are drawn on Windows, with the machine in Central European time (`Central Europe Standard
+  Time`). Skia draws text differently on each platform, and a screen that prints a time prints it in the
+  machine's zone, so an image drawn under another system or zone fails. CI's goldens job runs on a
+  Windows runner and sets that zone first (`.github/workflows/ci.yml`).
 
 ## Redrawing
 
