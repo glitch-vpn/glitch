@@ -585,8 +585,9 @@ proxies:
   });
 
   group('clash nesting', () {
-    // On the host VM `loadYaml` overflows between about 5000 and 5700 levels,
-    // by shape. Indentation grows with every level, so that body grows with
+    // `loadYaml` overflows between about 5000 and 5700 levels on a Windows
+    // host and reads past 20000 on a Linux one, so the bound is the code's own
+    // and a body just past it must be refused wherever it runs. Indentation grows with every level, so that body grows with
     // the square of the depth: past the overflow it is larger than the 8 MB a
     // subscription download carries, which a pasted document is not held to.
     Map<String, String> nestedValues(
@@ -618,7 +619,7 @@ proxies:
     // reaches column `5 + levels`.
     int indentedLevelsReaching(int column) => column - 5;
 
-    final overflowingDepth = 20000;
+    final overflowingDepth = clashMaxNesting + 1;
     final bound = clashMaxIndentation;
 
     for (final nested

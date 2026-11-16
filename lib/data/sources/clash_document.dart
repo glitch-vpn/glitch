@@ -38,6 +38,12 @@ BlobParseResult? parseClashProxies(String text) {
 /// square of their depth, so a body indented past this is refused unread.
 const clashMaxIndentation = 1000;
 
+/// The deepest nesting of sequences and mappings a Clash document may reach.
+/// Real panels stay under twenty; `loadYaml` recurses once per level and
+/// overflows the stack at a depth that differs by host, so the same depth is
+/// refused on every host here, whether or not the host's stack held it.
+const clashMaxNesting = 4096;
+
 final _overIndentedLine = RegExp(
   '^ {${clashMaxIndentation + 1}}',
   multiLine: true,
@@ -61,9 +67,35 @@ List<Object?>? _clashProxies(String body) {
   }
 
   if (document is! YamlMap || !document.containsKey('proxies')) return null;
+  if (_nestsPast(document, clashMaxNesting)) return null;
 
   final proxies = document['proxies'];
   return proxies is YamlList ? proxies.toList() : const [];
+}
+
+/// Whether [root] holds a sequence or mapping more than [limit] levels deep,
+/// measured without recursion so the check cannot overflow as the parse did.
+bool _nestsPast(Object? root, int limit) {
+  final visited = Set<Object>.identity();
+  final pending = <(Object?, int)>[(root, 1)];
+
+  while (pending.isNotEmpty) {
+    final (node, depth) = pending.removeLast();
+    final Iterable<Object?> children;
+    if (node is YamlMap) {
+      children = [...node.keys, ...node.values];
+    } else if (node is YamlList) {
+      children = node;
+    } else {
+      continue;
+    }
+    if (depth > limit) return true;
+    if (!visited.add(node as Object)) continue;
+    for (final child in children) {
+      pending.add((child, depth + 1));
+    }
+  }
+  return false;
 }
 
 /// A proxy the app cannot carry is reported under its own name rather than
