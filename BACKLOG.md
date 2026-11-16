@@ -27,6 +27,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
+  - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
+  - [B-0478](backlog/B-0478-tablet-layout-code.md) `app-ui` `platform` The app on a tablet uses the tablet layout
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it
