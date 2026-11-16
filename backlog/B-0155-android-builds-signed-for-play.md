@@ -67,3 +67,13 @@ stays as it is: it comes from `windows/runner/Runner.rc` (CompanyName), not from
 moving it would strand the database of anyone running the Windows app today. B-0449 decides the Windows
 debug and release folders. The new debug build still has to be installed and walked on the phone (AF-02),
 where it arrives as a new app beside `app.glitch.vpn.debug`.
+
+2026-11-16, for the Play app (B-0156), decided when it is created. Play App Signing is mandatory, and
+Google generates the app-signing key by default, but at creation the console also takes the developer's
+own key, exported from the Java keystore with PEPK.
+- **Our key in Play:** one signature on both channels, so a GitHub APK and a Play install update each
+  other. Play needs the `.jks` file at that moment.
+- **Google's key:** the two channels need a reinstall to switch. Our key becomes the upload key, which
+  Google can reset, and it signs the GitHub APKs.
+Either way our key signs the GitHub APKs, so the person keeps a copy outside GitHub: secrets cannot be
+read back.
