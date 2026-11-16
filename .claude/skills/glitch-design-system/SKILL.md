@@ -1226,7 +1226,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays`, `TvSystemKeyboard`, `TV_TYPED` |
 | K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
 | K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
-| K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: state, network and devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `HotspotStateRow`, `HotspotNetworkRows`, `HotspotBlock`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
+| K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: the state row and its action, the network as value rows, the «Wi-Fi network» and «Share Wi-Fi» drawers, devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `wifiQrText`, `HotspotStateAction`, `HotspotStateRow`, `HotspotNetworkRows`, `HotspotBlock`, `HotspotNetworkSettings`, `HotspotNetworkDrawer`, `HotspotShare`, `HotspotShareDrawer`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
 
 K16 exports, by the file's sections:
 
@@ -1321,7 +1321,7 @@ UI-kit component goes into its card and its replica together.
 | U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP7 | IM1–IM9 |
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
-| H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS5 | HP1 | — |
+| H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS7 | HP1, HP2 | — |
 
 The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV39` at 960 × 540,
 and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). The
@@ -2356,7 +2356,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   On and ↗ opens the system VPN settings. The mode can be kept: a warning, not a ban.
 - **K15 Wi-Fi hotspot switch (Windows only, B-0486; K37, flow H):** the last row of the mode's block on Connection,
   simple and advanced — «Wi-Fi hotspot» (`wifi_tethering`) and a toggler, nothing more: the network, the password and
-  the devices are the hotspot's screen. While it is on, the rail carries the hotspot's item before settings (NS14,
+  the devices are the hotspot's screen (K37: value rows with › that open the «Wi-Fi network» drawer with Save, «Share Wi-Fi» with the QR code and copyable credentials, and DEVICES). While it is on, the rail carries the hotspot's item before settings (NS14,
   under the pointer). In Proxy and System proxy the toggler is 0.4 and off, «Only in VPN mode» as the second line
   (NS12, NP35); the choice is kept and comes back with VPN. Where Windows gives no hotspot the toggler is locked and
   off the same way, the reason as the second line: «No Wi-Fi adapter» (NS15), «Turned off by your organization»
@@ -2860,10 +2860,12 @@ own Mobile Hotspot, started from the VPN adapter's connection: it runs only whil
 starts and stops with the connection, and a client's traffic never leaves outside the tunnel. The switch is the last
 row of the mode's block in Settings › Connection (K15, flow N step 73); while it is on, the rail carries the hotspot's
 item (`wifi_tethering`, K2) before Settings, and its screen (K37) is a settings page in the 640 column: the hotspot's
-block (state, Network name, Password, Band), then DEVICES. Windows cannot disconnect a device: the block is the app's
-own, a blocked device's traffic is dropped, it stays in the list, and the list is kept. Frames: simple HS1–HS5
-(744 × 730, a rail of three — home, hotspot, settings — and the status bar below), advanced HP1 (1180 × 730, a rail
-of four, no status bar; the other states as in simple). Cards: K37, the switch row in K15, the rail item in K2.
+block (the state row with its action, then the value rows Network name, Password, Band), then DEVICES. The values
+change in the «Wi-Fi network» drawer and the code that joins the network is in the «Share Wi-Fi» drawer, both over the
+same screen. Windows cannot disconnect a device: the block is the app's own, a blocked device's traffic is dropped, it
+stays in the list, and the list is kept. Frames: simple HS1–HS7 (744 × 730, a rail of three — home, hotspot, settings —
+and the status bar below), advanced HP1 and HP2 (1180 × 730, a rail of four, no status bar). Cards: K37, the switch row
+in K15, the rail item in K2.
 
 | step | name | frames |
 |---|---|---|
@@ -2873,31 +2875,47 @@ of four, no status bar; the other states as in simple). Cards: K37, the switch r
 | 4 | Starting | HS4 |
 | 5 | Did not start | HS5 |
 | 6 | Unavailable | NS12, NS15, NP35, NP36 (flow N) |
+| 7 | Network: panel | HS6, HP2 |
+| 8 | Share Wi-Fi | HS7 |
 
 Step rules:
 
 1. **Running, devices on the network.** The switch is on (NS14), the VPN connected in VPN mode. The hotspot's block:
-   «Wi-Fi hotspot» with «Running» as its second line in `accent-green-fg`; Network name (an F2 field); Password
-   (masked, with show, reset and copy); Band (Auto, 2.4 GHz, 5 GHz — K14 segments, only the bands the adapter has; with
-   one band there is no row). 24 under it DEVICES, «3 of 8» at the end of the overline (Windows allows 8, a blocked
+   the state row «Wi-Fi hotspot» with «Running» as its second line in `accent-green-fg` and, at its end, the F1 primary
+   «Share Wi-Fi» (`qr_code`), the screen's main action; under it the value rows Network name, Password («********»)
+   and Band (Auto, 2.4 GHz, 5 GHz — only the bands the adapter has; with one band there is no row), each with ›, no
+   fields on the screen. 24 under it DEVICES, «3 of 8» at the end of the overline (Windows allows 8, a blocked
    device on the network holds a place), the devices in one F19 block: the host name in row-title («Unnamed device» when
    the lease gives none), the address and the MAC in code-s as the second line, the F1 secondary compact «Block» at the
    row's end; a blocked one stands last, «Blocked» in place of the address and «Unblock». The row itself does nothing
-   and takes no hover; the button does. HS1 has «Block» of PS5-0A3C under the pointer; HP1 shows the password, copied,
-   with 5 GHz.
+   and takes no hover; the button does. HS1 has «Block» of PS5-0A3C under the pointer; HP1 has 5 GHz and «Share Wi-Fi»
+   under the pointer.
 2. **Running, nobody.** Under DEVICES one line «No devices connected» (body, `muted-fg`), no block and no count (HS2).
+   «Share Wi-Fi» stays, so that somebody can join.
 3. **On, the VPN not connected.** «Starts when the VPN connects» as the second line in `muted-fg`: the hotspot starts
-   with the connection and stops with it. Name, password and band are editable now. No devices; the kept blocked ones
-   are listed without a count (HS3); the simple status bar reads not connected.
-4. **Starting.** The VPN connected and Windows raising the hotspot: «Starting…» in `warning-fg` (HS4). The same after the
-   name or the password of a running hotspot is edited: Windows restarts it and the devices join again. There is no
-   DEVICES section while it does not run and nothing is blocked.
-5. **Did not start.** «Couldn't start: Wi-Fi is off» in `danger-fg` and the F1 secondary compact «Retry» at the row's
-   end (HS5). The reason is Windows' tethering status in a few words («Wi-Fi is off», «Wi-Fi adapter is busy», «No Wi-Fi
-   adapter») or the message Windows gives with it. Retry starts it again, and so does the next VPN connection. The rail
-   item stays: the switch is on.
+   with the connection and stops with it. No action at the row's end: the network is not on the air. The network rows
+   open the panel now too. No devices; the kept blocked ones are listed without a count (HS3); the simple status bar
+   reads not connected.
+4. **Starting.** The VPN connected and Windows raising the hotspot: «Starting…» in `warning-fg`, «Share Wi-Fi» at 0.4
+   in its place so the row does not change when the network comes up (HS4). The same after Save in the network panel of
+   a running hotspot: Windows restarts it and the devices join again. There is no DEVICES section while it does not
+   run and nothing is blocked.
+5. **Did not start.** «Couldn't start: Wi-Fi is off» in `danger-fg` and the F1 secondary «Retry», 32 high, at the
+   row's end in place of «Share Wi-Fi» (HS5). The reason is Windows' tethering status in a few words («Wi-Fi is off»,
+   «Wi-Fi adapter is busy», «No Wi-Fi adapter») or the message Windows gives with it. Retry starts it again, and so does
+   the next VPN connection. The rail item stays: the switch is on.
 6. **Unavailable.** Where Windows gives no hotspot it cannot be turned on: the toggler in Connection is 0.4 and off, the
    reason as the second line (K15). In Proxy and System proxy «Only in VPN mode». No rail item.
+7. **Network: panel.** A Network name, Password or Band row opens the F12 drawer «Wi-Fi network» over the same screen,
+   built as the Proxy panel (NS13): one F19 block — Network name (F2 app-input with its message line, up to 32 bytes),
+   Password (F2 field in code, show, reset, copy), Band (K14 segments); the focus is in the field of the row that opened
+   it. The footer is the F1 secondary «Save»: Windows restarts a running hotspot on every write, so everything is written
+   at once, one restart. HS6 — opened by Network name, the name changed, Save enabled. HP2 — opened by Password, the
+   password shorter than 8: «At least 8 characters», Save 0.4. ×, Esc and the scrim close it without applying.
+8. **Share Wi-Fi.** «Share Wi-Fi» opens the F12 drawer «Share Wi-Fi» over the same screen (×, Esc, scrim; no footer):
+   the K29 code, 240, centred, carrying `WIFI:T:WPA;S:<name>;P:<password>;;` — a phone's camera joins the network by
+   it; 24 under it one F19 block — Network name (body) and Password whole (code 14/20, typed with a remote), each with
+   copy; the button itself confirms the copy, no toast. HS7 — the password just copied.
 
 **Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV39` in
 `screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`; the step
