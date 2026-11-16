@@ -59,7 +59,7 @@ Object.assign(XP.screens, {
   ),
   HP1: () => (
     <HotspotWindow advanced>
-      <HotspotPage band="5" action="hover" />
+      <HotspotPage band="5" network="hover" />
     </HotspotWindow>
   ),
   HP2: () => (
