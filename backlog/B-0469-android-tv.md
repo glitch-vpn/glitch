@@ -205,3 +205,14 @@ and the section is «Announcements», as the person approved in M9. Terms the co
 - Favourites / Избранное, Add to favourites / Добавить в избранное, Remove from favourites / Убрать из избранного
 - the back label «Добавление»
 The button's error state reading RETRY on the pages but ERROR in the app is B-0479.
+
+2026-11-16, the third round (designer, 5a4f5081..6c692d24):
+- the copywriter's wording is on the frames, and «Announcements» is used throughout;
+- the logo is centred and the navigation pill stands under it on the mascot's axis, with one label at a
+  time (F5 `labelFollowsFocus`). The lead is 244 and the mascot D 128, which gains one server row on Home
+  at rest;
+- the outline star marks a server that is not a favourite;
+- each Home state's caption says how it is entered and left;
+- in the list, the shelf folds into a strip of tile names, and Back or ↑ unfolds it. The Back chain is
+  written on K32.
+The tablet keeps its pill in the band, beside Add, QR and the bell (K36).
