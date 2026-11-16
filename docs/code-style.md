@@ -358,8 +358,9 @@ leaves painting — and the chromatic aberration outside the box — untouched.
 
 Two controls are deliberately outside it, and neither is a debt: `glitch_button.dart`, whose
 label and glyph change colour with the state, which `GlitchSurface` hands to the box and
-not to its child, and `connect_button.dart`, whose feedback is `AnimatedOpacity` over stacked
-artwork rather than a box fill. A control that paints no fill at all — the window controls
+not to its child, and `connect_button.dart`, whose feedback is an `AnimatedOpacity` over
+stacked artwork and F4's hover, a colour cycle of the visor frame with a glitch of the
+label (`ConnectButton.frameCycle`, `labelGlitch`), rather than a box fill. A control that paints no fill at all — the window controls
 of `glitch_top_bar.dart` — keeps Material's ripple and stays outside too.
 
 **A control painted on a fixed swatch keeps its fill in every state.** A theme swatch shows a

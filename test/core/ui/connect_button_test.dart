@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -193,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  group('the focus of a remote plays the hover of F4 (K32)', () {
+  group('F4 hover: the frame cycles and the label glitches once', () {
     Future<FocusNode> pumpWithRemote(
       WidgetTester tester, {
       ShellMode mode = ShellMode.television,
@@ -262,19 +263,39 @@ void main() {
       expect(shadows(), isNull);
     });
 
-    testWidgets('a tablet keeps the focus ring and nothing more', (
+    testWidgets('a pointer plays it on a desktop, and stops on leaving', (
       tester,
     ) async {
-      final node = await pumpWithRemote(
-        tester,
-        mode: ShellMode.desktopAdvanced,
-      );
-      node.requestFocus();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      await pumpWithRemote(tester, mode: ShellMode.desktopAdvanced);
+      expect(frameLayers(tester), 1);
 
+      // Not hoverOver: it settles, and the cycle never does.
+      final pointer = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await pointer.addPointer(location: Offset.zero);
+      addTearDown(pointer.removePointer);
+      await pointer.moveTo(tester.getCenter(find.byType(ConnectButton)));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(frameLayers(tester), greaterThan(1));
+
+      await pointer.moveTo(const Offset(1, 1));
+      await tester.pump();
       expect(frameLayers(tester), 1);
     });
+
+    testWidgets(
+      'the focus of a remote on a tablet keeps the ring and nothing more',
+      (tester) async {
+        final node = await pumpWithRemote(
+          tester,
+          mode: ShellMode.desktopAdvanced,
+        );
+        node.requestFocus();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(frameLayers(tester), 1);
+      },
+    );
 
     testWidgets('it never plays while connecting', (tester) async {
       final node = await pumpWithRemote(

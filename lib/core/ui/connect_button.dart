@@ -111,32 +111,34 @@ class _ConnectButtonState extends State<ConnectButton>
       vsync: this,
       duration: ConnectButton.labelGlitch,
     );
-    widget.remoteFocus?.addListener(_syncRemoteHover);
+    widget.remoteFocus?.addListener(_syncHover);
   }
 
   @override
   void didUpdateWidget(ConnectButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.remoteFocus != widget.remoteFocus) {
-      oldWidget.remoteFocus?.removeListener(_syncRemoteHover);
-      widget.remoteFocus?.addListener(_syncRemoteHover);
+      oldWidget.remoteFocus?.removeListener(_syncHover);
+      widget.remoteFocus?.addListener(_syncHover);
     }
-    _syncRemoteHover();
+    _syncHover();
   }
 
   @override
   void dispose() {
-    widget.remoteFocus?.removeListener(_syncRemoteHover);
+    widget.remoteFocus?.removeListener(_syncHover);
     _frameCycle.dispose();
     _labelGlitch.dispose();
     super.dispose();
   }
 
-  void _syncRemoteHover() {
-    final playing =
+  // F4's hover plays under a pointer, and on the television under the remote's
+  // focus, which has no pointer; the loader leaves it nothing to play on.
+  void _syncHover() {
+    final remoteFocused =
         widget.remoteFocus?.hasPrimaryFocus == true &&
-        !_busy &&
         context.tokens.metrics.density == GlitchDensity.television;
+    final playing = !_busy && (_hovered || remoteFocused);
     if (playing == _playingHover) return;
     setState(() => _playingHover = playing);
     if (playing) {
@@ -227,7 +229,10 @@ class _ConnectButtonState extends State<ConnectButton>
                   ),
                   onHighlightChanged:
                       (value) => setState(() => _pressed = value),
-                  onHover: (value) => setState(() => _hovered = value),
+                  onHover: (value) {
+                    setState(() => _hovered = value);
+                    _syncHover();
+                  },
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       vertical: verticalPadding * scale,
@@ -449,8 +454,9 @@ class _Headset extends StatelessWidget {
   final double labelScale;
   final bool busy;
 
-  /// F4's hover, played on a remote's focus: the frame's colour cycle and the
-  /// label's glitch shadow, null while the mascot is not playing it.
+  /// F4's hover, played under a pointer and under a remote's focus: the frame's
+  /// colour cycle and the label's glitch shadow, null while the mascot is not
+  /// playing it.
   final Animation<double>? frameCycle;
   final Animation<double>? labelGlitch;
   final bool hovered;
