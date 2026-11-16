@@ -46,7 +46,9 @@ When unsure, split: a fullstack agent that grows carries every domain's context 
 ## 2a. Which model, and how hard it thinks
 
 Each agent type names its model and its usual effort in its frontmatter: the builders (`domain-dev`,
-`fullstack`), `copywriter` and `design-system-sync` run on Sonnet, the reviewers and `qa` on Opus.
+`fullstack`), `copywriter` and `design-system-sync` run on Sonnet, the reviewers, `qa` and `designer`
+on Opus. Drawing on the design pages is the `designer`'s, never a builder's: a builder's drawing came
+back usable and ugly (the person, 2026-11-16).
 Pass `effort` on a launch where this table differs from the type's own:
 
 | Role | Ordinary areas | A high-risk area touched |

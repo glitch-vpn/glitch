@@ -54,6 +54,7 @@ digest, rather than the pages.
   commit the index.
 - Work directly in `design/`, which git tracks: a change to the pages is committed like any other, and
   `git checkout` rolls a file back. The promo videos and audio stay out of git (`.gitignore`).
+- The agent type that draws on the pages is `designer` (`.claude/agents/designer.md`).
 - Two agents work on the pages in parallel in worktrees, as on code, split by file; the coordinator
   merges their branches (the `merge-parallel-work` skill). Agents have written CRLF into LF files: a
   conflict merges cleanly once line endings are normalised.
