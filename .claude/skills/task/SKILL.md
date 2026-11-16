@@ -43,6 +43,12 @@ sections and which are high-risk (`dart run tool/areas.dart --files <paths>`).
 
 When unsure, split: a fullstack agent that grows carries every domain's context on every call.
 
+A UI card splits by screen as well as by domain. Every turn re-reads the whole context, so a run's cost
+grows with the square of its length. One `domain-dev` given the TV shell, Home and the server choice
+ran 309 turns to a context of 660k (2026-11-16). Each screen or shell piece is a run of its own, on the
+last one's merged commit. A builder writes its goldens and looks only at the ones it is fixing; the
+reader of §2a reads them all once. The walk on a device is `qa`'s, never part of a builder's run.
+
 ## 2a. Which model, and how hard it thinks
 
 Each agent type names its model and its usual effort in its frontmatter: the builders (`domain-dev`,
