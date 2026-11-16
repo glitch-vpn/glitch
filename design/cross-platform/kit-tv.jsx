@@ -442,16 +442,16 @@ function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', up
 // ── K33: the server row ──
 
 // One server, a K11 list row at the desktop's 48: the flag, the name over its K8 protocol line (or, in Favourites,
-// its provider), the ping, then two F1 ghost icon-btns — favourite (`star`) and
-// ping this server (`pulse`). A rest row keeps their slots and shows only a favourite's star, `fg`; the row the
-// D-pad is on shows both buttons, a star not yet chosen in muted-fg. → from the row walks to the star, then to
-// ping; OK on the row picks the server. The choice in force is the selected row's surface3, as everywhere. The server
+// its provider), the ping, then two F1 ghost icon-btns — favourite and ping this server (`pulse`). The favourite's
+// glyph is its state: `star_outline` for a server that is not a favourite, `star` filled for one that is. A rest row
+// keeps their slots and shows only a favourite's filled star, `fg`; the row the D-pad is on shows both buttons, in
+// fg. → from the row walks to the star, then to ping; OK on the row picks the server. The choice in force is the selected row's surface3, as everywhere. The server
 // the tunnel runs through says so in its second line's place, a green dot and «Connected», so the choice and the
 // live node stay two marks; its protocol is in Info.
 // `focus`: row | star | ping; `pinging` the one-server ping running: its button shows the loader.
 // At touch density (K36) the row is the phone's 56 and every row shows both buttons, 16 apart so their 48 hit
-// areas meet: a finger has no focus to reveal them. At rest both glyphs are muted-fg and a favourite's star fg, so
-// the column of buttons stays quiet beside the names. `state`: hover surface2, pressed surface3; a selected row
+// areas meet: a finger has no focus to reveal them. At rest the outline star and the pulse are muted-fg and a
+// favourite's filled star fg, so the column of buttons stays quiet beside the names. `state`: hover surface2, pressed surface3; a selected row
 // keeps its surface3 under the finger. `menu` stands the long press's F18 menu over the row.
 const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };
 
@@ -488,7 +488,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
       <span style={{ display: 'flex', gap: d.buttonGap, flexShrink: 0 }}>
         {live ? (
           <>
-            <IconBtn icon="star" state={focus === 'star' ? 'focus' : 'calm'} style={{ color: favourite ? 'var(--fg)' : 'var(--muted-fg)' }} />
+            <IconBtn icon={favourite ? 'star' : 'star_outline'} state={focus === 'star' ? 'focus' : 'calm'} style={{ color: favourite ? 'var(--fg)' : quiet }} />
             <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
           </>
         ) : (
@@ -783,7 +783,7 @@ XP.specs.K33 = () => (
         labelWidth={150}
         align="start"
         rows={[
-          { label: 'hero · connected', cells: [<TvZoom><div style={{ height: 360, display: 'flex' }}><TvHero state="connected" /></div></TvZoom>] },
+          { label: 'hero · connected', cells: [<TvZoom><div style={{ height: TV_BOX.height, display: 'flex' }}><TvHero state="connected" /></div></TvZoom>] },
           tvMainCell('полка · focus Glitch VPN', <TvShelf focus="Glitch VPN" />),
           tvMainCell('полка · 10 подписок, у начала', <TvShelf tiles={TV_MANY_TILES} />),
           tvMainCell('полка · 10 подписок, focus в середине', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
@@ -791,6 +791,7 @@ XP.specs.K33 = () => (
           tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
           tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
           tvMainCell('голова · Ping all идёт', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} focus="ping" busy="ping" />),
+          tvMainCell('строка · ★ контур и заливка', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),
           tvMainCell('страны и серверы', <TvListArea countryFocus="Germany" inView="Netherlands"><TvServerList selected="auto" connected="Amsterdam 1" /></TvListArea>, TV_MAIN + 16, 300),
         ]}
       />
@@ -827,8 +828,8 @@ XP.specs.K33 = () => (
           t: 'Голова, строка, избранное и пинг',
           items: [
             'Голова открытой плитки — две строки. Первая: имя в title и справа «Update» и «Ping all», F1 secondary с подписью. Вторая — подписка одной строкой, факты слотами через 24 без разделителей: шкала K4 с цифрами, «Expires: …», «Updated at …». Она не переносится: что не влезло — уходит с конца. У Auto — «Update all», у Favourites — только «Ping all».',
-            'Строка сервера — строка K11 48: флаг, имя над протоколом K8, пинг и две F1 ghost icon-btn — ★ избранное и pulse — пинг этого сервера (B-0471, B-0472). В покое их слоты пусты, только у избранного стоит ★ fg; строка под D-pad показывает обе кнопки, ещё не избранная ★ — muted-fg. → со строки — на ★, ещё → — на пинг; OK на строке выбирает сервер (при поднятом туннеле — переподключает), OK на ★ — в избранное и обратно, сразу, без тоста; OK на пинге — лоадер в кнопке, число в слоте пинга обновится.',
-            'Нет глифа контурной звезды: «не избранное» — тот же star в muted-fg. Если этого мало для «вкл/выкл» на трёх метрах, нужен глиф star_outline (решение — у человека, icons-sync).',
+            'Строка сервера — строка K11 48: флаг, имя над протоколом K8, пинг и две F1 ghost icon-btn — ★ избранное и pulse — пинг этого сервера (B-0471, B-0472). В покое их слоты пусты, только у избранного стоит ★ fg; строка под D-pad показывает обе кнопки в fg. Значок ★ и есть состояние: не избранный — контурная star_outline, избранный — залитая star; цвет его не несёт. → со строки — на ★, ещё → — на пинг; OK на строке выбирает сервер (при поднятом туннеле — переподключает), OK на ★ — в избранное и обратно, сразу, без тоста; OK на пинге — лоадер в кнопке, число в слоте пинга обновится.',
+            'Контур и заливка, а не цвет: с трёх метров «тот же star в muted-fg» не отличить от неактивной кнопки, а контур против заливки читается и без цвета (решение человека; глиф star_outline в шрифте рядом со star). OK на ★ меняет контур на заливку и обратно, сразу.',
           ],
         },
         {
