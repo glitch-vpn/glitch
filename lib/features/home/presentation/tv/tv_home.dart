@@ -134,6 +134,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
   int _holdIndex = 0;
   String? _countryInView;
 
+  /// The order each list was last drawn in at rest. While the focus is in a
+  /// list its rows keep that order, whatever a ping that lands says: a row does
+  /// not move under the D-pad.
+  final _heldOrder = <Object, List<int>>{};
+
   /// The tile whose last Update failed; the warning stays under its head.
   Object? _failedUpdateId;
   _Model? _model;
@@ -251,6 +256,25 @@ class _TvHomeState extends ConsumerState<TvHome> {
     );
   }
 
+  /// [fresh] in the order the list held when the focus entered it.
+  List<SavedServer> _inHeldOrder(Object listId, List<SavedServer> fresh) {
+    final held = _heldOrder[listId];
+    if (held == null || _hub.current?.inList != true) {
+      _heldOrder[listId] = [for (final server in fresh) server.id];
+      return fresh;
+    }
+    final place = {for (final (index, id) in held.indexed) id: index};
+    final ranked = [
+      for (final (index, server) in fresh.indexed) (index, server),
+    ]..sort((a, b) {
+      final byHeld = (place[a.$2.id] ?? held.length + a.$1).compareTo(
+        place[b.$2.id] ?? held.length + b.$1,
+      );
+      return byHeld != 0 ? byHeld : a.$1.compareTo(b.$1);
+    });
+    return [for (final (_, server) in ranked) server];
+  }
+
   /// Fills [model] with what the tile [id] lists.
   void _describe(_Model model, Object id) {
     model
@@ -274,7 +298,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case _favouritesTile:
         // One flat group with no head, so the list scrolls like a provider's.
         final layout = TvListLayout(
-          countries: [TvCountry(code: '', name: '', servers: model.favourites)],
+          countries: [
+            TvCountry(
+              code: '',
+              name: '',
+              servers: _inHeldOrder(id, model.favourites),
+            ),
+          ],
           scale: scale,
           rowHeight: rowHeight,
         );
@@ -288,7 +318,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
                 .firstOrNull;
         model.group = group;
         if (group == null) return;
-        final servers = serversByPing(group.servers);
+        final servers = _inHeldOrder(id, serversByPing(group.servers));
         final layout = TvListLayout(
           countries: countriesOf(servers, locale),
           scale: scale,
