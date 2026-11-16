@@ -52,3 +52,28 @@ Done when: goldens of NS10, NS11 and NM44–NM46 in the four themes; a test that
 platform has its licence in the registry; `flutter analyze` clean and the tests `tool/areas.dart` names
 pass; the source link opens the tag of the running version in the browser on an explicit tap only.
 Base: oss at e47a2615.
+
+## Built, 2026-11-16
+
+A fullstack agent built it in four commits on desktop and phone:
+- the panel in the drawer and the sheet, with the next step for a text;
+- the manifest of the core, its engines and Wintun (Windows only), registered lazily at start;
+- the Flutter packages from the registry;
+- the corrected NOTICE.md;
+- 20 new goldens in four themes and 48 moved by the About row.
+
+The licences are confirmed against the module proxy at the core v0.2.21 go.mod:
+- Xray MPL-2.0;
+- mihomo GPL-3.0;
+- sing-tun GPL-3.0-or-later;
+- AmneziaWG and wireguard-go MIT;
+- tun2socks MIT;
+- gVisor Apache-2.0;
+- libglitchcore MIT;
+- Wintun 0.14.1's Prebuilt Binaries License.
+
+Rows for libglitchcore and wireguard-go are added beyond the drawing, and sing-tun reads «GPL-3.0-or-later»; the design learns of both. In review before the merge.
+
+Open:
+- The engines' transitive Go modules (hundreds) have no rows. Their MIT and BSD notices travel with copies, so the core's release generates one notices file that the app carries as one more entry; taken into B-0159.
+- Wintun's licence lets its unmodified DLL be redistributed beside software that uses it only through its API. GPL-3.0 clients such as sing-box ship it the same way. Whether that satisfies the GPL combined work is the person's call.

@@ -17,3 +17,10 @@ The audit CLAUDE.md asks for has not been run over the whole tree.
 
 Every entry of `pubspec.lock` and the plugin's native libraries checked for its licence and for traffic
 of its own.
+
+## Notes, 2026-11-16 (B-0158)
+
+The app's licences list carries the core, its engines, Wintun, the fonts, the icons and the Flutter
+packages, but not the engines' transitive Go modules, whose MIT and BSD notices must travel with copies.
+The core's release generates one notices file for them (for instance with `go-licenses`), and the app
+registers it as one more entry; checked here with the rest of the audit.
