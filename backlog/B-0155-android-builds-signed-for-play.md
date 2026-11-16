@@ -33,3 +33,31 @@ package name. Nothing is lost by that: the old installs could not take an update
 either channel, and the two apps can stand side by side. The proposal is one app-signing key that signs
 the GitHub APKs and is uploaded to the new Play app as its signing key, so the two channels update each
 other, with a separate upload key. Open: the package id, and where the person keeps the key's backup.
+
+## Decided and done in part, 2026-11-16
+
+- The person chose the package id `io.github.glitchvpn`, with the debug build at `io.github.glitchvpn.debug`.
+- A new release key was generated: PKCS12, RSA 4096, valid 30 years, alias `glitchvpn`, certificate
+  SHA-256 `25:A3:EA:B2:A4:4E:A1:38:E4:5D:8B:39:85:D6:ED:33:CB:BF:D3:5A:B4:0F:F5:69:A6:97:08:E0:A4:57:6A:20`.
+  It replaced the `KEYSTORE_*` secrets.
+- The person keeps the only backup, outside the repository. Once they confirm, the local copy is deleted.
+- When the new Play app is created, this key is uploaded as its app-signing key, so the GitHub APKs and
+  Play update each other.
+
+## Card
+Goal: The Android app is `io.github.glitchvpn`, its debug build `io.github.glitchvpn.debug`. Every place
+that names the old id — application id, namespace, Kotlin package, method-channel names, own-package
+lists, tests, docs and skills — names the new one.
+Out of scope: Windows (its data folder is not named by the Android id), the Play listing (B-0156), and
+migrating data from the old package (none is possible across packages).
+Domains: platform (`android/`), vpn and data where the own-package list lives, repo docs.
+Contract: none.
+Design: none.
+Copy: none.
+Flows: AF-02 (install, connect, disconnect), on the phone, as a new package beside the old debug build.
+Done when:
+- `grep -rn "app.glitch.vpn"` over `lib test android docs .claude CLAUDE.md` finds no old id, except
+  where a line says the id changed;
+- `flutter analyze` is clean, and the tests that `tool/areas.dart` names for the changed files pass;
+- `flutter build apk --debug` installs on the phone as a new app.
+Base: oss at the commit the agent starts from.
