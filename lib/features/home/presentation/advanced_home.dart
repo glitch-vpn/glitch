@@ -189,7 +189,7 @@ class ConnectedDetails extends ConsumerWidget {
       LiveNode(balancer: true, :final poolSize?) => translations
           .connectionInfo
           .live
-          .balancing(count: poolSize),
+          .balancing(n: poolSize),
       LiveNode(balancer: true) => translations.home.balancer,
       LiveNode(:final name) => name,
     };

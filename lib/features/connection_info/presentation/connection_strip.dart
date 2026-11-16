@@ -201,7 +201,7 @@ class _ServerSlot extends StatelessWidget {
       return name(
         node.poolSize == null
             ? translations.home.balancer
-            : translations.connectionInfo.live.balancing(count: node.poolSize!),
+            : translations.connectionInfo.live.balancing(n: node.poolSize!),
         colors.fg,
       );
     }

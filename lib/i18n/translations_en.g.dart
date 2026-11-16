@@ -643,6 +643,9 @@ class Translations$serverSelection$en {
 	/// en: 'Favourites'
 	String get favourites => 'Favourites';
 
+	/// en: 'No favourites'
+	String get noFavourites => 'No favourites';
+
 	/// en: 'Update'
 	String get update => 'Update';
 
@@ -1195,8 +1198,11 @@ class Translations$connectionInfo$live$en {
 
 	// Translations
 
-	/// en: 'Balancing across $count servers'
-	String balancing({required Object count}) => 'Balancing across ${count} servers';
+	/// en: '(one) {Balancing across $n server} (other) {Balancing across $n servers}'
+	String balancing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Balancing across ${n} server',
+		other: 'Balancing across ${n} servers',
+	);
 }
 
 // Path: connectionInfo.state
@@ -3039,7 +3045,7 @@ extension on Translations {
 			'connectionInfo.uploaded' => 'Uploaded',
 			'connectionInfo.duration' => 'Duration',
 			'connectionInfo.notSelected' => 'Server not selected',
-			'connectionInfo.live.balancing' => ({required Object count}) => 'Balancing across ${count} servers',
+			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Balancing across ${n} server', other: 'Balancing across ${n} servers', ), 
 			'connectionInfo.state.connected' => 'Connected',
 			'connectionInfo.state.connecting' => 'Connecting',
 			'connectionInfo.state.disconnecting' => 'Disconnecting',
@@ -3177,6 +3183,7 @@ extension on Translations {
 			'subscription.resetsOn' => ({required Object date}) => 'resets on: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
 			'serverSelection.favourites' => 'Favourites',
+			'serverSelection.noFavourites' => 'No favourites',
 			'serverSelection.update' => 'Update',
 			'serverSelection.myOwnServers' => 'My own servers',
 			'serverSelection.chooseProvider' => 'Choose a provider',
@@ -3505,9 +3512,9 @@ extension on Translations {
 			'diagnostics.failure.tlsHandshake' => 'TLS handshake failed',
 			'diagnostics.failure.nameNotResolved' => 'DNS lookup failed',
 			'diagnostics.failure.closed' => 'Connection closed',
-			'diagnostics.failure.notCarried' => 'Protocol not supported',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.failure.notCarried' => 'Protocol not supported',
 			'diagnostics.failure.engineRefused' => 'Engine refused',
 			'diagnostics.failure.other' => 'Connection failed',
 			'diagnostics.discard.title' => 'Discard the report?',

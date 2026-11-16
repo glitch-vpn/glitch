@@ -373,6 +373,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Favoriler';
+	@override String get noFavourites => 'Favori yok';
 	@override String get update => 'Güncelle';
 	@override String get myOwnServers => 'Kendi sunucularım';
 	@override String get chooseProvider => 'Sağlayıcı seç';
@@ -695,7 +696,9 @@ class _Translations$connectionInfo$live$tr extends Translations$connectionInfo$l
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
-	@override String balancing({required Object count}) => '${count} sunucu arasında dengeleniyor';
+	@override String balancing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} sunucu arasında dengeleniyor',
+	);
 }
 
 // Path: connectionInfo.state
@@ -1843,7 +1846,7 @@ extension on TranslationsTr {
 			'connectionInfo.uploaded' => 'Yüklenen',
 			'connectionInfo.duration' => 'Süre',
 			'connectionInfo.notSelected' => 'Sunucu seçilmedi',
-			'connectionInfo.live.balancing' => ({required Object count}) => '${count} sunucu arasında dengeleniyor',
+			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu arasında dengeleniyor', ), 
 			'connectionInfo.state.connected' => 'Bağlandı',
 			'connectionInfo.state.connecting' => 'Bağlanıyor',
 			'connectionInfo.state.disconnecting' => 'Kesiliyor',
@@ -1981,6 +1984,7 @@ extension on TranslationsTr {
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'serverSelection.favourites' => 'Favoriler',
+			'serverSelection.noFavourites' => 'Favori yok',
 			'serverSelection.update' => 'Güncelle',
 			'serverSelection.myOwnServers' => 'Kendi sunucularım',
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
@@ -2309,9 +2313,9 @@ extension on TranslationsTr {
 			'diagnostics.failure.tlsHandshake' => 'TLS el sıkışması başarısız',
 			'diagnostics.failure.nameNotResolved' => 'DNS sorgusu başarısız',
 			'diagnostics.failure.closed' => 'Bağlantı kapatıldı',
-			'diagnostics.failure.notCarried' => 'Protokol desteklenmiyor',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.failure.notCarried' => 'Protokol desteklenmiyor',
 			'diagnostics.failure.engineRefused' => 'Motor reddetti',
 			'diagnostics.failure.other' => 'Bağlanılamadı',
 			'diagnostics.discard.title' => 'Rapor silinsin mi?',

@@ -56,7 +56,9 @@
     "duration": "时长",
     "notSelected": "未选择服务器",
     "live": {
-      "balancing": "正在 $count 个服务器之间均衡"
+      "balancing": {
+        "other": "正在 $n 个服务器之间均衡"
+      }
     },
     "state": {
       "connected": "已连接",
@@ -247,6 +249,7 @@
   },
   "serverSelection": {
     "favourites": "收藏",
+    "noFavourites": "没有收藏",
     "update": "更新",
     "myOwnServers": "我的服务器",
     "chooseProvider": "选择提供商",

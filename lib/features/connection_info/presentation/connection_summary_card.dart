@@ -64,7 +64,7 @@ class ConnectionSummaryCard extends ConsumerWidget {
             node.balancer
                 ? node.poolSize == null
                     ? translations.home.balancer
-                    : labels.live.balancing(count: node.poolSize!)
+                    : labels.live.balancing(n: node.poolSize!)
                 : node.name ?? '',
           ),
         ),

@@ -374,6 +374,7 @@ class _Translations$serverSelection$es extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Favoritos';
+	@override String get noFavourites => 'Sin favoritos';
 	@override String get update => 'Actualizar';
 	@override String get myOwnServers => 'Mis servidores';
 	@override String get chooseProvider => 'Elegir proveedor';
@@ -702,7 +703,10 @@ class _Translations$connectionInfo$live$es extends Translations$connectionInfo$l
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String balancing({required Object count}) => 'Balanceando entre ${count} servidores';
+	@override String balancing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Balanceando en ${n} servidor',
+		other: 'Balanceando entre ${n} servidores',
+	);
 }
 
 // Path: connectionInfo.state
@@ -1855,7 +1859,7 @@ extension on TranslationsEs {
 			'connectionInfo.uploaded' => 'Subido',
 			'connectionInfo.duration' => 'Duración',
 			'connectionInfo.notSelected' => 'Servidor no seleccionado',
-			'connectionInfo.live.balancing' => ({required Object count}) => 'Balanceando entre ${count} servidores',
+			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Balanceando en ${n} servidor', other: 'Balanceando entre ${n} servidores', ), 
 			'connectionInfo.state.connected' => 'Conectado',
 			'connectionInfo.state.connecting' => 'Conectando',
 			'connectionInfo.state.disconnecting' => 'Desconectando',
@@ -1993,6 +1997,7 @@ extension on TranslationsEs {
 			'subscription.resetsOn' => ({required Object date}) => 'se restablece: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Actualizado el ${date}',
 			'serverSelection.favourites' => 'Favoritos',
+			'serverSelection.noFavourites' => 'Sin favoritos',
 			'serverSelection.update' => 'Actualizar',
 			'serverSelection.myOwnServers' => 'Mis servidores',
 			'serverSelection.chooseProvider' => 'Elegir proveedor',
@@ -2321,9 +2326,9 @@ extension on TranslationsEs {
 			'diagnostics.failure.tlsHandshake' => 'Error en el handshake TLS',
 			'diagnostics.failure.nameNotResolved' => 'Error de resolución DNS',
 			'diagnostics.failure.closed' => 'Conexión cerrada',
-			'diagnostics.failure.notCarried' => 'Protocolo no compatible',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.failure.notCarried' => 'Protocolo no compatible',
 			'diagnostics.failure.engineRefused' => 'El motor lo rechazó',
 			'diagnostics.failure.other' => 'Error de conexión',
 			'diagnostics.discard.title' => '¿Descartar el informe?',

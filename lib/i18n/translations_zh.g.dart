@@ -373,6 +373,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => '收藏';
+	@override String get noFavourites => '没有收藏';
 	@override String get update => '更新';
 	@override String get myOwnServers => '我的服务器';
 	@override String get chooseProvider => '选择提供商';
@@ -695,7 +696,9 @@ class _Translations$connectionInfo$live$zh extends Translations$connectionInfo$l
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override String balancing({required Object count}) => '正在 ${count} 个服务器之间均衡';
+	@override String balancing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '正在 ${n} 个服务器之间均衡',
+	);
 }
 
 // Path: connectionInfo.state
@@ -1843,7 +1846,7 @@ extension on TranslationsZh {
 			'connectionInfo.uploaded' => '已上传',
 			'connectionInfo.duration' => '时长',
 			'connectionInfo.notSelected' => '未选择服务器',
-			'connectionInfo.live.balancing' => ({required Object count}) => '正在 ${count} 个服务器之间均衡',
+			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '正在 ${n} 个服务器之间均衡', ), 
 			'connectionInfo.state.connected' => '已连接',
 			'connectionInfo.state.connecting' => '连接中',
 			'connectionInfo.state.disconnecting' => '断开中',
@@ -1981,6 +1984,7 @@ extension on TranslationsZh {
 			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
 			'serverSelection.favourites' => '收藏',
+			'serverSelection.noFavourites' => '没有收藏',
 			'serverSelection.update' => '更新',
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
@@ -2309,9 +2313,9 @@ extension on TranslationsZh {
 			'diagnostics.failure.tlsHandshake' => 'TLS 握手失败',
 			'diagnostics.failure.nameNotResolved' => 'DNS 解析失败',
 			'diagnostics.failure.closed' => '连接已关闭',
-			'diagnostics.failure.notCarried' => '不支持该协议',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.failure.notCarried' => '不支持该协议',
 			'diagnostics.failure.engineRefused' => '内核拒绝启动',
 			'diagnostics.failure.other' => '连接失败',
 			'diagnostics.discard.title' => '放弃报告？',

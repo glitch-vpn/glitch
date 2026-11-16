@@ -56,7 +56,9 @@
     "duration": "Süre",
     "notSelected": "Sunucu seçilmedi",
     "live": {
-      "balancing": "$count sunucu arasında dengeleniyor"
+      "balancing": {
+        "other": "$n sunucu arasında dengeleniyor"
+      }
     },
     "state": {
       "connected": "Bağlandı",
@@ -247,6 +249,7 @@
   },
   "serverSelection": {
     "favourites": "Favoriler",
+    "noFavourites": "Favori yok",
     "update": "Güncelle",
     "myOwnServers": "Kendi sunucularım",
     "chooseProvider": "Sağlayıcı seç",

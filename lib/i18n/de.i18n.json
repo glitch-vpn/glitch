@@ -56,7 +56,10 @@
     "duration": "Dauer",
     "notSelected": "Kein Server ausgewählt",
     "live": {
-      "balancing": "Verteilt auf $count Server"
+      "balancing": {
+        "one": "Verteilt auf $n Server",
+        "other": "Verteilt auf $n Server"
+      }
     },
     "state": {
       "connected": "Verbunden",
@@ -248,6 +251,7 @@
   },
   "serverSelection": {
     "favourites": "Favoriten",
+    "noFavourites": "Keine Favoriten",
     "update": "Aktualisieren",
     "myOwnServers": "Meine Server",
     "chooseProvider": "Anbieter wählen",

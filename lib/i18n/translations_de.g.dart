@@ -374,6 +374,7 @@ class _Translations$serverSelection$de extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Favoriten';
+	@override String get noFavourites => 'Keine Favoriten';
 	@override String get update => 'Aktualisieren';
 	@override String get myOwnServers => 'Meine Server';
 	@override String get chooseProvider => 'Anbieter wählen';
@@ -702,7 +703,10 @@ class _Translations$connectionInfo$live$de extends Translations$connectionInfo$l
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override String balancing({required Object count}) => 'Verteilt auf ${count} Server';
+	@override String balancing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: 'Verteilt auf ${n} Server',
+		other: 'Verteilt auf ${n} Server',
+	);
 }
 
 // Path: connectionInfo.state
@@ -1855,7 +1859,7 @@ extension on TranslationsDe {
 			'connectionInfo.uploaded' => 'Hochgeladen',
 			'connectionInfo.duration' => 'Dauer',
 			'connectionInfo.notSelected' => 'Kein Server ausgewählt',
-			'connectionInfo.live.balancing' => ({required Object count}) => 'Verteilt auf ${count} Server',
+			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Verteilt auf ${n} Server', other: 'Verteilt auf ${n} Server', ), 
 			'connectionInfo.state.connected' => 'Verbunden',
 			'connectionInfo.state.connecting' => 'Verbinde',
 			'connectionInfo.state.disconnecting' => 'Trenne',
@@ -1993,6 +1997,7 @@ extension on TranslationsDe {
 			'subscription.resetsOn' => ({required Object date}) => 'Reset am: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Aktualisiert am ${date}',
 			'serverSelection.favourites' => 'Favoriten',
+			'serverSelection.noFavourites' => 'Keine Favoriten',
 			'serverSelection.update' => 'Aktualisieren',
 			'serverSelection.myOwnServers' => 'Meine Server',
 			'serverSelection.chooseProvider' => 'Anbieter wählen',
@@ -2321,9 +2326,9 @@ extension on TranslationsDe {
 			'diagnostics.failure.tlsHandshake' => 'TLS-Handshake fehlgeschlagen',
 			'diagnostics.failure.nameNotResolved' => 'DNS-Auflösung fehlgeschlagen',
 			'diagnostics.failure.closed' => 'Verbindung geschlossen',
-			'diagnostics.failure.notCarried' => 'Protokoll nicht unterstützt',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.failure.notCarried' => 'Protokoll nicht unterstützt',
 			'diagnostics.failure.engineRefused' => 'Engine hat abgelehnt',
 			'diagnostics.failure.other' => 'Verbindung fehlgeschlagen',
 			'diagnostics.discard.title' => 'Bericht verwerfen?',

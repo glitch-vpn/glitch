@@ -377,6 +377,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 
 	// Translations
 	@override String get favourites => 'Избранное';
+	@override String get noFavourites => 'Нет избранного';
 	@override String get update => 'Обновить';
 	@override String get myOwnServers => 'Мои серверы';
 	@override String get chooseProvider => 'Выбор провайдера';
@@ -723,7 +724,13 @@ class _Translations$connectionInfo$live$ru extends Translations$connectionInfo$l
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
-	@override String balancing({required Object count}) => 'Балансировка по ${count} серверам';
+	@override String balancing({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Балансировка по ${n} серверам',
+		one: 'Балансировка по ${n} серверу',
+		few: 'Балансировка по ${n} серверам',
+		many: 'Балансировка по ${n} серверам',
+		other: 'Балансировка по ${n} серверам',
+	);
 }
 
 // Path: connectionInfo.state
@@ -1891,7 +1898,7 @@ extension on TranslationsRu {
 			'connectionInfo.uploaded' => 'Отправлено',
 			'connectionInfo.duration' => 'Длительность',
 			'connectionInfo.notSelected' => 'Сервер не выбран',
-			'connectionInfo.live.balancing' => ({required Object count}) => 'Балансировка по ${count} серверам',
+			'connectionInfo.live.balancing' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Балансировка по ${n} серверам', one: 'Балансировка по ${n} серверу', few: 'Балансировка по ${n} серверам', many: 'Балансировка по ${n} серверам', other: 'Балансировка по ${n} серверам', ), 
 			'connectionInfo.state.connected' => 'Подключено',
 			'connectionInfo.state.connecting' => 'Подключение',
 			'connectionInfo.state.disconnecting' => 'Отключение',
@@ -2029,6 +2036,7 @@ extension on TranslationsRu {
 			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'serverSelection.favourites' => 'Избранное',
+			'serverSelection.noFavourites' => 'Нет избранного',
 			'serverSelection.update' => 'Обновить',
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
@@ -2357,9 +2365,9 @@ extension on TranslationsRu {
 			'diagnostics.failure.tlsHandshake' => 'Сбой TLS-рукопожатия',
 			'diagnostics.failure.nameNotResolved' => 'Сбой DNS-запроса',
 			'diagnostics.failure.closed' => 'Соединение закрыто',
-			'diagnostics.failure.notCarried' => 'Протокол не поддерживается',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.failure.notCarried' => 'Протокол не поддерживается',
 			'diagnostics.failure.engineRefused' => 'Отказ движка',
 			'diagnostics.failure.other' => 'Не удалось подключиться',
 			'diagnostics.discard.title' => 'Удалить отчёт?',
