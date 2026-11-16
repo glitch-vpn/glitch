@@ -73,6 +73,32 @@ function FieldSpecimen({ c }) {
   );
 }
 
+// The mascot's focus: F1's ring, 2 thick and 2 clear of the hairline (which is 1 outside the frame), in the
+// visor's own shape. An SVG filter dilates the visor's silhouette twice and keeps the band between; the
+// radii are in the visor's own units, so they are divided by its scale.
+function VisorFocus({ scale, gap = 2, width = 2 }) {
+  const inner = (1 + gap) / scale;
+  const outer = (1 + gap + width) / scale;
+  const id = `kit-visor-focus-${Math.round(inner * 100)}-${Math.round(outer * 100)}`;
+  return (
+    <>
+      <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+        <filter id={id} x="-20%" y="-30%" width="140%" height="160%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={outer} result="outer" />
+          <feMorphology in="SourceAlpha" operator="dilate" radius={inner} result="inner" />
+          <feComposite in="outer" in2="inner" operator="out" result="band" />
+          <feFlood style={{ floodColor: 'var(--accent-blue-fg)' }} />
+          <feComposite in2="band" operator="in" />
+        </filter>
+      </svg>
+      <div style={{ position: 'absolute', inset: 0, zIndex: -2, pointerEvents: 'none', filter: `url(#${id})` }}>
+        <div style={{ position: 'absolute', inset: 0, background: '#000', WebkitMask: VISOR, mask: VISOR }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', background: '#000', WebkitMask: LENS, mask: LENS }} />
+      </div>
+    </>
+  );
+}
+
 function MascotSpecimen({ c }) {
   return (
     <div style={{ width: 224, height: 224, padding: '0 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
@@ -92,6 +118,7 @@ function MascotSpecimen({ c }) {
         </>
       )}
       <div style={{ marginTop: 64.4, width: 168, height: 84, transform: 'translateY(10px) scale(1.2)', position: 'relative', isolation: 'isolate', display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        {c.focus && <VisorFocus scale={1.2} />}
         <div style={{ position: 'absolute', inset: 0, zIndex: -1, pointerEvents: 'none', filter: hairline(c.hair) }}>
           <div style={{ position: 'absolute', inset: 0, background: c.frame, WebkitMask: VISOR, mask: VISOR }} />
         </div>
@@ -151,18 +178,18 @@ function CardSpecimen({ c }) {
 
 function NavSpecimen({ c }) {
   return (
-    <div style={{ width: 328, borderRadius: 12, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 12 }}>
-      <div style={{ height: 48, background: 'var(--surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
+    <div style={{ width: c.bare ? 'max-content' : 328, borderRadius: 12, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 12, padding: c.bare ? 12 : '0 0 12px' }}>
+      {!c.bare && <div style={{ height: 48, background: 'var(--surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 16px' }}>
         <glitch-art art="logo" width="100" seed="3" />
         <div title="Защищено" style={{ width: 24, height: 24, borderRadius: 999, background: 'var(--accent-bg-green)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <span style={{ width: 8, height: 8, borderRadius: 8, background: 'var(--accent-green)' }} />
         </div>
-      </div>
+      </div>}
       <div style={{ height: 56, borderRadius: 999, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border),0 10px 14px 0 var(--overlay-inv)', display: 'flex', gap: 12, padding: 8, alignItems: 'center', alignSelf: 'center' }}>
         {c.tabs.map((t) => (
-          <div key={t.icon} style={{ height: 40, minWidth: 40, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center' }}>
+          <div key={t.icon} style={{ height: 40, minWidth: 40, borderRadius: 999, background: t.bg, display: 'flex', gap: 8, padding: '0 12px', alignItems: 'center', outline: t.focus ? '2px solid var(--accent-blue-fg)' : 'none', outlineOffset: 2 }}>
             <glitch-icon name={t.icon} size="24" style={{ color: t.ic }} />
-            {t.active && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--bg)' }}>{t.label}</span>}
+            {(t.active || t.focus) && <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: t.active ? 'var(--bg)' : 'var(--fg)' }}>{t.label}</span>}
           </div>
         ))}
       </div>

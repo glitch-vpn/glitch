@@ -882,10 +882,40 @@ const VISOR_LOADER = ['var(--brand-gold)', 'var(--brand-pink)', 'var(--brand-blu
 const VISOR_SCALE_PER_D = 1.2 / 168;
 const VISOR_LABEL_SIZE = 24 / 217 / VISOR_SCALE_PER_D;
 
-// The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn.
-function Visor({ look }) {
+// The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round
+// the dog. It stands `gap` clear of the hairline, which is 1 outside the frame, and is `width` thick —
+// 2 and 2 as F1's ring, 2 and --focus-width on the TV (K32). `scale` is the visor's own scale on the dog,
+// so the ring keeps its size at every D. An SVG filter dilates the visor's silhouette (frame and lens)
+// twice and keeps the band between: a chain of drop-shadows would add their offsets up unevenly.
+function VisorFocusRing({ scale, gap = 2, width = 2 }) {
+  const inner = (1 + gap) / scale;
+  const outer = (1 + gap + width) / scale;
+  const id = `visor-focus-${Math.round(inner * 100)}-${Math.round(outer * 100)}`;
+  return (
+    <>
+      <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+        <filter id={id} x="-20%" y="-30%" width="140%" height="160%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius={outer} result="outer" />
+          <feMorphology in="SourceAlpha" operator="dilate" radius={inner} result="inner" />
+          <feComposite in="outer" in2="inner" operator="out" result="band" />
+          <feFlood style={{ floodColor: 'var(--accent-blue-fg)' }} />
+          <feComposite in2="band" operator="in" />
+        </filter>
+      </svg>
+      <span aria-hidden="true" style={{ position: 'absolute', inset: 0, filter: `url(#${id})` }}>
+        <span style={{ position: 'absolute', inset: 0, background: '#000', ...maskOf('vr_headset_outline.svg', 'cover') }} />
+        <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: '#000', ...maskOf('vr_headset_inner.svg', 'cover') }} />
+      </span>
+    </>
+  );
+}
+
+// The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. `focus` carries the
+// ring's scale and width (VisorFocusRing).
+function Visor({ look, focus = null }) {
   return (
     <div style={{ position: 'relative', width: 168, height: 84, isolation: 'isolate' }}>
+      {focus && <VisorFocusRing {...focus} />}
       <span style={{ position: 'absolute', inset: 0, filter: outline(look.hairline) }}>
         <span style={{ position: 'absolute', inset: 0, background: look.frame, ...maskOf('vr_headset_outline.svg', 'cover') }} />
       </span>
@@ -923,9 +953,11 @@ function Visor({ look }) {
 // UI-kit F4 — connect-btn, the extension's mascot. state: disconnected | connecting | connected | error.
 // `width` is the dog's width D (217 on simple and mobile, 151.9 on advanced); the visor and its
 // label scale from it, the padding takes the spacing step: 24 at 217, 16 below. `dimmed` is the
-// no-servers home: 60 %.
-function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false }) {
+// no-servers home: 60 %. `focus` draws the keyboard and D-pad focus, the ring in the visor's shape;
+// `focusWidth` is its thickness, 2 as F1's and 3 on the TV (K32).
+function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false, focus = false, focusWidth = 2 }) {
   const look = CONNECT_LOOK[state] || CONNECT_LOOK.disconnected;
+  const visorScale = VISOR_SCALE_PER_D * width;
   return (
     <div style={{ display: 'flex', justifyContent: 'center', padding: `${width >= 217 ? 24 : 16}px 0`, opacity: dimmed ? 0.6 : 1, flexShrink: 0 }}>
       <div style={{ position: 'relative', width, height: width / DOG_ASPECT }}>
@@ -947,10 +979,10 @@ function ConnectBtn({ state = 'disconnected', width = 217, dimmed = false }) {
             left: '50%',
             top: 0.2946 * width,
             transformOrigin: 'top center',
-            transform: `translateX(-50%) scale(${VISOR_SCALE_PER_D * width})`,
+            transform: `translateX(-50%) scale(${visorScale})`,
           }}
         >
-          <Visor look={look} />
+          <Visor look={look} focus={focus ? { scale: visorScale, width: focusWidth } : null} />
         </div>
       </div>
     </div>
@@ -967,7 +999,10 @@ const NAV_ITEMS = [
 
 // UI-kit F5 — bottom navigation pill: 56 tall, fully round, padding 8, gap 12; items 40 tall with
 // a 24 icon, the active one a pill in accent-blue with its label (label-s), gap 8.
-function BottomNav({ active = 'home' }) {
+// `focus` is the item the keyboard or the D-pad holds: the F1 ring round it, and its label shown, so a
+// destination is named before it is chosen; an item that is not the active one takes a surface2 fill
+// (the TV's navigation, K32, stands at the top of the screen).
+function BottomNav({ active = 'home', focus = null }) {
   return (
     <div
       style={{
@@ -985,6 +1020,7 @@ function BottomNav({ active = 'home' }) {
     >
       {NAV_ITEMS.map((item) => {
         const on = item.id === active;
+        const focused = item.id === focus;
         return (
           <div
             key={item.id}
@@ -993,17 +1029,18 @@ function BottomNav({ active = 'home' }) {
               minWidth: 40,
               boxSizing: 'border-box',
               borderRadius: 999,
-              background: on ? 'var(--accent-blue-fg)' : 'transparent',
+              background: on ? 'var(--accent-blue-fg)' : focused ? 'var(--surface2)' : 'transparent',
               display: 'flex',
               gap: 8,
               padding: '0 12px',
               alignItems: 'center',
               justifyContent: 'center',
               color: on ? 'var(--bg)' : 'var(--fg)',
+              ...(focused ? FOCUS_OUTLINE : null),
             }}
           >
             <Icon name={item.icon} size={24} />
-            {on && <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{item.label}</span>}
+            {(on || focused) && <span style={{ ...T.labelS, whiteSpace: 'nowrap' }}>{item.label}</span>}
           </div>
         );
       })}
