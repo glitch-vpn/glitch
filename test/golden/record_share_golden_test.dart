@@ -23,10 +23,8 @@ import '../support/pump_screen.dart';
 void main() {
   setUpAll(loadAppFonts);
 
-  // A local time: the log view prints `at.toLocal()`, so a UTC instant would
-  // draw a different hour on a host in another zone.
   VpnLog line(int second, VpnLogLevel level, String text) => VpnLog(
-    at: DateTime(2026, 11, 11, 13, 47, 4 + second),
+    at: DateTime.utc(2026, 11, 11, 12, 47, 4 + second),
     level: level,
     component: 'mihomo',
     message: text,
