@@ -7,6 +7,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## In progress
 
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
+  - [B-0468](backlog/B-0468-android-32-bit-arm.md) `vpn` `release` The app runs on 32-bit ARM phones
   - [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play
   - [B-0156](backlog/B-0156-play-listing.md) `release` `copy` The Play listing
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work

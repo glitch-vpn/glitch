@@ -1,0 +1,29 @@
+# B-0468: The app runs on 32-bit ARM phones
+
+Domain: vpn, release
+Kind: idea
+Weight: gets in the way
+Found: 2026-11-16, the release workflow (B-0014); the person
+Lands in: libglitchcore, then glitch_vpn_core_plugin (new ref), then this app
+Related: B-0014
+
+## What happens
+
+The core is built for `arm64-v8a` and `x86_64` only, so release builds leave every other ABI out
+(1f09a65c). A phone that runs a 32-bit Android cannot install the app. That covers Android Go, many
+cheap phones and TV boxes, often with a 64-bit CPU. v2rayNG and Hiddify ship for it.
+
+## What should happen
+
+- The core's Android build adds `armeabi-v7a` (`GOARCH=arm GOARM=7`,
+  `armv7a-linux-androideabi21-clang`), passes its gate, and ships the library in the release zip.
+- The plugin bumps to that release.
+- The app builds `android-arm` as well and drops the packaging exclusion.
+- The GitHub release ships one APK per ABI (`--split-per-abi`), so a phone does not download three
+  cores. The AAB serves Play, which splits by ABI itself.
+- The app is walked on a 32-bit device or an `armeabi-v7a` emulator image.
+
+## Notes
+
+32-bit Go needs 64-bit atomics 8-byte aligned. xray, mihomo and amneziawg-go all ship armv7 builds of
+their own, and the core's code is checked for unaligned `atomic.AddInt64` on struct fields.
