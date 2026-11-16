@@ -35,7 +35,8 @@ void main() {
     ShellMode.desktopAdvanced: [_Region.topBar, _Region.rail, _Region.page],
   };
 
-  for (final mode in ShellMode.values) {
+  // The television has no Tab: its D-pad moves by spot (tv_shell_test.dart).
+  for (final mode in ShellMode.values.where((mode) => !mode.isTelevision)) {
     testWidgets('the ${mode.name} home takes its regions one after another', (
       tester,
     ) async {

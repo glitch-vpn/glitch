@@ -1,0 +1,154 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+import '../../core/layout/tv_layout.dart';
+import '../../core/theme/glitch_tokens.dart';
+import '../../core/ui/glyph_slot.dart';
+import '../../core/ui/selectable_button_semantics.dart';
+import '../../core/ui/tv_focus.dart';
+import '../../i18n/translations.g.dart';
+import 'shell_destination.dart';
+
+/// F5 on the television: the `compact` pill that stands in the lead column.
+/// It names one item at a time (`labelFollowsFocus`): the active one at rest,
+/// the one the D-pad holds while it is in the pill, with the ring. The active
+/// item keeps its fill and glyph meanwhile.
+class TvNavigationPill extends StatelessWidget {
+  const TvNavigationPill({
+    required this.destinations,
+    required this.selected,
+    required this.focused,
+    required this.nodeOf,
+    required this.onKeyEvent,
+    required this.onSelected,
+    super.key,
+  });
+
+  final List<ShellDestination> destinations;
+  final ShellDestination selected;
+
+  /// The item the D-pad holds, or null while it is elsewhere.
+  final ShellDestination? focused;
+  final FocusNode Function(ShellDestination destination) nodeOf;
+  final KeyEventResult Function(ShellDestination destination, KeyEvent event)
+  onKeyEvent;
+  final ValueChanged<ShellDestination> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+
+    return Container(
+      height: TvLayout.pillHeight * scale,
+      padding: EdgeInsets.all(TvLayout.pillPadding * scale),
+      decoration: BoxDecoration(
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(tokens.metrics.roundPill),
+        border: Border.all(color: colors.border, width: scale),
+        boxShadow: [tokens.effects.navigationPill],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: TvLayout.pillGap * scale,
+        children: [
+          for (final destination in destinations)
+            _Item(
+              destination: destination,
+              active: destination == selected,
+              focused: destination == focused,
+              named:
+                  focused == null
+                      ? destination == selected
+                      : destination == focused,
+              node: nodeOf(destination),
+              onKeyEvent: (_, event) => onKeyEvent(destination, event),
+              onSelected: () => onSelected(destination),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Item extends StatelessWidget {
+  const _Item({
+    required this.destination,
+    required this.active,
+    required this.focused,
+    required this.named,
+    required this.node,
+    required this.onKeyEvent,
+    required this.onSelected,
+  });
+
+  final ShellDestination destination;
+  final bool active;
+  final bool focused;
+  final bool named;
+  final FocusNode node;
+  final FocusOnKeyEventCallback onKeyEvent;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    final ink = active ? colors.bg : colors.fg;
+
+    return SelectableButtonSemantics(
+      label: destination.label(context.t),
+      selected: active,
+      child: TvFocusFrame(
+        node: node,
+        ringed: focused,
+        radius: TvLayout.pillItem / 2,
+        onKeyEvent: (node, event) {
+          if (isTvSelect(event)) {
+            onSelected();
+            return KeyEventResult.handled;
+          }
+          return onKeyEvent(node, event);
+        },
+        child: Container(
+          height: TvLayout.pillItem * scale,
+          constraints: BoxConstraints(minWidth: TvLayout.pillItem * scale),
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          decoration: BoxDecoration(
+            color:
+                active
+                    ? colors.accentBlueFg
+                    : focused
+                    ? colors.surface2
+                    : null,
+            borderRadius: BorderRadius.circular(metrics.roundPill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: metrics.spacingXs,
+            children: [
+              GlyphSlot(
+                icon: destination.icon(tokens.icons),
+                size: TvLayout.pillIcon,
+                color: ink,
+              ),
+              if (named)
+                Text(
+                  destination.label(context.t),
+                  maxLines: 1,
+                  style: tokens.typography.labelS.copyWith(color: ink),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

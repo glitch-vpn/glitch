@@ -31,6 +31,7 @@ import 'move_offer_listener.dart';
 import 'shell/glitch_shell.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
+import 'shell/tv_shell.dart';
 
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
@@ -78,6 +79,18 @@ class HomeShell extends ConsumerWidget {
             ? SubscriptionStatusHost(mode: context.shellMode)
             : null;
 
+    if (context.shellMode.isTelevision) {
+      return MoveOfferListener(
+        child: TvShell(
+          destinations: ShellDestination.of(context.shellMode),
+          selected: destination,
+          onSelected: controller.select,
+          onAddConfig: () => showAddConfig(context, ref),
+          body: _body(context, ref, destination, disguise),
+        ),
+      );
+    }
+
     return MoveOfferListener(
       child: GlitchShell(
         selected: destination,
@@ -96,20 +109,27 @@ class HomeShell extends ConsumerWidget {
         onDragWindow: desktop ? startWindowDrag : null,
         onMinimize: desktop ? minimizeWindow : null,
         onClose: desktop ? closeWindow : null,
-        body: switch (destination) {
-          ShellDestination.home => const HomeScreen(),
-          ShellDestination.settings => SettingsScreen(
-            readLauncherIdentity: disguise.supported ? disguise.read : null,
-            selectLauncherIdentity: disguise.supported ? disguise.select : null,
-            onCollectDiagnostics: () => showDiagnosticsPanel(context),
-          ),
-          ShellDestination.info => ConnectionInfoPage(
-            selection: _connectionSelection(ref),
-          ),
-        },
+        body: _body(context, ref, destination, disguise),
       ),
     );
   }
+
+  Widget _body(
+    BuildContext context,
+    WidgetRef ref,
+    ShellDestination destination,
+    LauncherDisguise disguise,
+  ) => switch (destination) {
+    ShellDestination.home => const HomeScreen(),
+    ShellDestination.settings => SettingsScreen(
+      readLauncherIdentity: disguise.supported ? disguise.read : null,
+      selectLauncherIdentity: disguise.supported ? disguise.select : null,
+      onCollectDiagnostics: () => showDiagnosticsPanel(context),
+    ),
+    ShellDestination.info => ConnectionInfoPage(
+      selection: _connectionSelection(ref),
+    ),
+  };
 }
 
 /// What the home has selected, which names the node on the Info destination

@@ -426,6 +426,25 @@ areas:
     checks: []
     checklists: [UC-02]
 
+  - id: app-ui/television
+    what: The Android TV shell and Home — the lead column, the shelf, the list, the D-pad focus and its Back chain
+    paths:
+      - lib/app/shell/tv_*.dart
+      - lib/core/layout/tv_layout.dart
+      - lib/core/ui/tv_focus.dart
+      - lib/core/ui/visor_focus_ring.dart
+      - lib/features/home/presentation/tv/**
+      - test/app/shell/tv_*
+      - test/core/ui/tv_*
+      - test/features/home/tv/**
+      - test/golden/tv_*
+      - test/golden/goldens/tv_*
+    tests:
+      - flutter test test/app/shell/tv_shell_test.dart test/core/ui/tv_focus_test.dart test/features/home/tv
+      - flutter test test/golden/tv_home_golden_test.dart
+    checks: [AF-02/connect]
+    checklists: []
+
   - id: app-ui/connect-button
     what: The connect button, the mascot, the status line under it and the glitch animator
     paths:

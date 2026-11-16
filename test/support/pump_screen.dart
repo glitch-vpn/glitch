@@ -28,6 +28,17 @@ const goldenShells = <String, ShellMode>{
   'advanced': ShellMode.desktopAdvanced,
 };
 
+/// The television's frame, 960x540, drawn in every theme: its ring and its
+/// fills read differently on each, and the lights do not share one picture.
+const goldenTelevision = ShellMode.television;
+
+const goldenTelevisionVariants = <String, ThemeVariant>{
+  'dark': ThemeVariant.dark,
+  'neutral': ThemeVariant.lightNeutral,
+  'rose': ThemeVariant.lightRose,
+  'cyan': ThemeVariant.lightCyan,
+};
+
 const goldenVariants = <String, ThemeVariant>{
   'dark': ThemeVariant.dark,
   'light': ThemeVariant.lightNeutral,
