@@ -338,6 +338,7 @@ class _Home extends ConsumerWidget {
             SupportGroup(
               onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
             ),
+          const LicencesGroup(),
         ],
       ),
     );

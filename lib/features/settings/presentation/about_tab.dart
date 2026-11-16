@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
+import '../../licences/presentation/licences_panel.dart';
 import 'rule_labels.dart';
 
 /// K20's About tab: the app's version and each engine's in one list, copyable,
@@ -47,6 +48,7 @@ class AboutTab extends ConsumerWidget {
           SupportGroup(
             onCollectDiagnostics: hasServersToCheck(ref) ? collect : null,
           ),
+        const LicencesGroup(),
       ],
     );
   }
@@ -150,4 +152,22 @@ class SupportGroup extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The entry to the open-source licences (K20): an F19 group of one link row,
+/// the About tab's last.
+class LicencesGroup extends StatelessWidget {
+  const LicencesGroup({super.key});
+
+  @override
+  Widget build(BuildContext context) => GlitchSettingsGroup(
+    children: [
+      GlitchSettingsRow(
+        icon: context.tokens.icons.description,
+        label: context.t.settings.about.licences.title,
+        trail: GlitchRowTrail.link,
+        onTap: () => showLicencesPanel(context),
+      ),
+    ],
+  );
 }
