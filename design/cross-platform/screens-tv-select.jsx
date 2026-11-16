@@ -169,3 +169,5 @@ XP.screens.TV35 = () => (
     </TvListArea>
   </TvHome>
 );
+
+Object.assign(window, { TV_FAVOURITES, NORTHERN_COUNTRIES, NORTHERN_MORE });

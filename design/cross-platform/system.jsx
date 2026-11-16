@@ -1539,10 +1539,12 @@ function DrawerBody({ children }) {
 // the 536 panel leaves — 152 in the 744 window (SIMPLE_WINDOW), the servers table's side in the 1180 one. The panel
 // is 504 of body + 2 × 16 padding; its 1 px left border is an inset ring that takes no width: header 48 (← when `back`, the title in
 // up to two lines, ×, both ghost icon-btns), a body that fills the rest and scrolls, and an optional footer. It is the
-// desktop scope of the page's tokens; K30 constrains its width to the phone viewport.
-function RightDrawer({ title = 'Add configuration', back = false, footer, actions, children }) {
+// desktop scope of the page's tokens; K30 constrains its width to the phone viewport. `touch` keeps the scope it
+// stands in — on a tablet in landscape (K36) the drawer takes the place of every F6 sheet, at the phone's sizes:
+// controls 40, icon-btns 32 with their 48 hit areas, rows 48.
+function RightDrawer({ title = 'Add configuration', back = false, footer, actions, touch = false, children }) {
   return (
-    <div data-platform="desktop" style={{ position: 'absolute', inset: 0, zIndex: 20, display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}>
+    <div data-platform={touch ? undefined : 'desktop'} style={{ position: 'absolute', inset: 0, zIndex: 20, display: 'flex', alignItems: 'stretch', overflow: 'hidden' }}>
       <div style={{ flex: '1 0 0', minWidth: 0, background: 'var(--overlay)' }} />
       <div
         style={{

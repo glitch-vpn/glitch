@@ -59,7 +59,8 @@ function WindowControl({ icon }) {
 // looping motion in the header would pull the eye off the screen for as long.
 const BELL_DOT_INSET = 'calc((var(--icon-btn) - 16px) / 2 - 2px)';
 
-function HeaderBell({ unread = false, state = 'calm' }) {
+// `plate` is the colour under the bell, which the dot's ring takes: the headers' surface, the tablet's band bg (K36).
+function HeaderBell({ unread = false, state = 'calm', plate = 'var(--surface)' }) {
   return (
     <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
       <IconBtn icon="notifications" state={state} />
@@ -74,7 +75,7 @@ function HeaderBell({ unread = false, state = 'calm' }) {
             height: 8,
             borderRadius: 999,
             background: 'var(--accent-pink)',
-            boxShadow: '0 0 0 2px var(--surface)',
+            boxShadow: `0 0 0 2px ${plate}`,
             opacity: state === 'disabled' ? 0.4 : 1,
           }}
         />
@@ -1056,6 +1057,8 @@ XP.screens.AM0 = () => <MobileHome />;
 
 Object.assign(window, {
   ScreenHeader,
+  HeaderBell,
+  PHONE_ACTION_GAP,
   ArtLayer,
   ArtGlyph,
   LogoText,

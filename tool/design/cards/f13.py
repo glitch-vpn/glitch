@@ -106,6 +106,7 @@ def constraints():
         ['попап 360×600', '328 = 360 − 2 × 16', 'попапа'],
         ['мобильное 390×844', '358 = 390 − 2 × 16', 'экрана'],
         ['десктоп 744 / 1180', '400', 'области под top-bar'],
+        ['планшет, обе ориентации', '358, как на телефоне', 'экрана'],
     ], '152px minmax(0,1fr) 136px')
     return (f'<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:24px;">'
             f'{section("Ограничения", table)}{section("Платформы", platforms)}</div>')

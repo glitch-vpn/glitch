@@ -401,21 +401,24 @@ function MimicDialog({ to = 'weather' }) {
 // A taller row's control spans the block's width less the row's padding 12 at each side.
 const PHONE_ROW_INNER = PHONE_COLUMN - 24;
 
-function ScaleRow({ selected = '1', density }) {
+function ScaleRow({ selected = '1', density, width = density === 'desktop' ? SETTINGS_COLUMN - 24 : PHONE_ROW_INNER }) {
   return (
     <SettingsGroupRow icon="design_services" label="Interface scale" density={density}>
-      <ScaleSlider selected={selected} width={density === 'desktop' ? SETTINGS_COLUMN - 24 : PHONE_ROW_INNER} />
+      <ScaleSlider selected={selected} width={width} />
     </SettingsGroupRow>
   );
 }
 
-function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch' }) {
+// `column`: the block's width where it is wider than the phone's column — a tablet's 640 (K36). The swatches are then
+// the App theme row's control at its end, as on the desktop, rather than spread across 600, and the scale's slider
+// fills the row.
+function InterfaceGroup({ mode = 'standard', language = 'English', theme = 'dark', scale = '1', mimic = 'glitch', column = null }) {
   return (
     <SettingsGroup>
       <ModeRow selected={mode} />
       <LanguageRow value={language} />
-      <ThemeRow selected={theme} />
-      <ScaleRow selected={scale} />
+      {column ? <SettingsGroupRow icon="dark_mode" label="App theme" control={<ThemePicker selected={theme} />} /> : <ThemeRow selected={theme} />}
+      <ScaleRow selected={scale} width={column ? column - 24 : undefined} />
       <MimicRow selected={mimic} />
     </SettingsGroup>
   );

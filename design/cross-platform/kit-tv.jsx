@@ -147,6 +147,27 @@ function TvScreenBand({ back, backFocus = false, title, actions }) {
 // the main column.
 const TV_MASCOT = 140;
 
+// ── K32 and K36: density ──
+
+// Home's parts — the hero, the tiles and their shelf, the open tile's head, the server row, the countries column,
+// the sections — stand on two devices. `tv` is a remote's: the desktop scope at TV_SCALE, a ring on what the D-pad
+// holds, a row's buttons shown on the focused row. `touch` is a tablet's (K36): the phone scope at 1:1, a finger
+// for the D-pad — no ring, a tap where the TV has focus, a row's buttons on every row, hover and pressed as the
+// kit's rows. A page sets the density and its geometry once (TvDensity.Provider: the lead and main columns'
+// widths, the mascot's D); each part reads it, and its `density` prop overrides the name.
+const TvDensity = React.createContext({ name: 'tv', main: TV_MAIN, lead: TV_LEAD, mascot: TV_MASCOT });
+
+const DENSITY = {
+  tv: { tile: 140, buttonGap: 8, statusGap: 4, country: { width: 148, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
+  touch: { tile: 152, buttonGap: 16, statusGap: 24, country: { width: 200, row: 48, gap: 8, radius: 12 }, section: { row: 48, gap: 8, radius: 12 }, bleed: 24 },
+};
+
+function useDensity(density) {
+  const page = React.useContext(TvDensity);
+  const name = density || page.name;
+  return { ...page, ...DENSITY[name], name, touch: name === 'touch' };
+}
+
 const TV_HERO = {
   disconnected: { status: 'Not connected', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
   connecting: { status: 'Connecting', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
@@ -154,10 +175,10 @@ const TV_HERO = {
   error: { status: 'Error', name: 'Amsterdam 1', flag: 'nl', provider: 'Glitch VPN', auto: true },
 };
 
-function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state] }) {
+function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state], width = TV_LEAD }) {
   const tone = state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)';
   return (
-    <div style={{ width: TV_LEAD, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
+    <div style={{ width, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center' }}>
       <span style={{ ...T.bodyS, color: tone, display: 'flex', gap: 8, whiteSpace: 'nowrap' }}>
         {hero.status}
         {hero.timer && <span style={{ ...T.codeS, color: 'var(--accent-green-fg)' }}>{hero.timer}</span>}
@@ -188,15 +209,20 @@ function TvHeroStatus({ state = 'disconnected', hero = TV_HERO[state] }) {
   );
 }
 
-function TvHero({ state = 'disconnected', focus = false, empty = false }) {
+// On a tablet the logo is the band's and the hero is the mascot and its status alone (`logo` false); the mascot
+// is the phone's D 217, its status 24 under it as K9 stands on the phone.
+function TvHero({ state = 'disconnected', focus = false, empty = false, logo = true, density }) {
+  const d = useDensity(density);
   return (
-    <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <div style={{ height: TV_BAND, alignSelf: 'stretch', display: 'flex', alignItems: 'center' }}>
-        <LogoText />
-      </div>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-        <ConnectBtn state={empty ? 'disconnected' : state} width={TV_MASCOT} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} />
-        {!empty && <TvHeroStatus state={state} />}
+    <div style={{ width: d.lead, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      {logo && (
+        <div style={{ height: TV_BAND, alignSelf: 'stretch', display: 'flex', alignItems: 'center' }}>
+          <LogoText />
+        </div>
+      )}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: d.statusGap }}>
+        <ConnectBtn state={empty ? 'disconnected' : state} width={d.mascot} dimmed={empty} focus={focus} focusWidth={TV_FOCUS_PX} />
+        {!empty && <TvHeroStatus state={state} width={d.lead} />}
       </div>
     </div>
   );
@@ -210,7 +236,9 @@ function TvHero({ state = 'disconnected', focus = false, empty = false }) {
 // under it in its K4 colour, the best ping at the right of the meta. The tile the D-pad is on opens its servers
 // under the shelf at once, with no OK: the shelf is the list's tabs.
 // States: rest surface; focused surface2 and the ring; open (its servers are below and the D-pad has gone down
-// into them) surface3; the provider of the choice in force carries the check 16 at the name's end.
+// into them) surface3; the provider of the choice in force carries the check 16 at the name's end. At touch
+// density (K36) a tile is 152 wide, with the kit's hover surface2 and pressed surface3 and no ring; open is the tile
+// tapped last, and the pointer leaves it as it is, as a selected row.
 const TILE = { width: 140, height: 72, gap: 12 };
 
 const TV_TILES = [
@@ -226,13 +254,16 @@ const TILE_LOOK = {
   rest: { background: 'var(--surface)' },
   focused: { background: 'var(--surface2)', ...TV_FOCUS },
   open: { background: SELECTED_ROW },
+  hover: { background: 'var(--surface2)' },
+  pressed: { background: 'var(--surface3)' },
 };
 
-function TvTile({ tile, look = 'rest', selected = false }) {
+function TvTile({ tile, look = 'rest', selected = false, density }) {
+  const d = useDensity(density);
   return (
     <div
       style={{
-        width: TILE.width,
+        width: d.tile,
         height: TILE.height,
         boxSizing: 'border-box',
         padding: 12,
@@ -294,13 +325,14 @@ const SHELF_FADE = 36;
 // row stops and the focus walks to the edge.
 const SHELF_KEYLINE = 1.5 * (TILE.width + TILE.gap);
 
-function shelfLength(tiles) {
-  return tiles.length * (TILE.width + TILE.gap) + TILE.height;
+// `add` is the Add tile at the end: the TV's only way to add; a tablet adds from the band (K36) and has none.
+function shelfLength(tiles, tile = TILE.width, add = true) {
+  return tiles.length * (tile + TILE.gap) + (add ? TILE.height : -TILE.gap);
 }
 
-function shelfOffset(tiles, focusIndex) {
-  const end = Math.max(0, shelfLength(tiles) - TV_MAIN);
-  return Math.min(end, Math.max(0, focusIndex * (TILE.width + TILE.gap) - SHELF_KEYLINE));
+function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add = true) {
+  const end = Math.max(0, shelfLength(tiles, tile, add) - main);
+  return Math.min(end, Math.max(0, focusIndex * (tile + TILE.gap) - SHELF_KEYLINE));
 }
 
 // The shelf: `focus` the tile the D-pad is on ('add' for Add), `open` the tile whose servers are below, `selected`
@@ -308,37 +340,45 @@ function shelfOffset(tiles, focusIndex) {
 // fades into the page at each side where the row goes on, and under the row the system's thin thumb (F2's, turned
 // on its side: 4 high, divider, radius full, on a surface2 track) says how long the shelf is and where the view
 // stands in it. It is drawn only when the shelf is longer than the column.
-function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0 }) {
-  const total = shelfLength(tiles);
+// At touch density (K36) the shelf scrolls under a finger: `scroll` is where a swipe has left it, `swiping` shows
+// the thumb, which a touch screen draws only while the row moves; at rest the cut tile and its fade alone say
+// there is more. `press` is the tile under the finger; it has no Add tile (`add`).
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, density }) {
+  const d = useDensity(density);
+  const total = shelfLength(tiles, d.tile, add);
   const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
-  const offset = shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start);
-  const more = { left: offset > 0, right: offset + TV_MAIN < total };
+  const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, d.tile, d.main, add);
+  const more = { left: offset > 0, right: offset + d.main < total };
+  const thumb = d.touch ? swiping : total > d.main;
+  const look = (id) => (focus === id ? 'focused' : open === id ? 'open' : press === id ? 'pressed' : 'rest');
   const fade = (side) => (
     <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, [side]: 0, width: SHELF_FADE, background: `linear-gradient(to ${side === 'left' ? 'left' : 'right'}, transparent, var(--bg))`, zIndex: 3 }} />
   );
   return (
-    <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ position: 'relative', margin: -FOCUS_ROOM, marginRight: -SHELF_BLEED, padding: FOCUS_ROOM, overflow: 'hidden' }}>
+    <div style={{ position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ position: 'relative', margin: -FOCUS_ROOM, marginRight: -d.bleed, padding: FOCUS_ROOM, overflow: 'hidden' }}>
         <div style={{ display: 'flex', gap: TILE.gap, transform: `translateX(${-offset}px)` }}>
           {tiles.map((t) => (
-            <TvTile key={t.id} tile={t} selected={selected === t.id} look={focus === t.id ? 'focused' : open === t.id ? 'open' : 'rest'} />
+            <TvTile key={t.id} tile={t} selected={selected === t.id} look={look(t.id)} density={d.name} />
           ))}
-          <TvAddTile focused={focus === 'add'} />
+          {add && <TvAddTile focused={focus === 'add'} />}
         </div>
         {more.left && fade('left')}
         {more.right && fade('right')}
       </div>
-      {total > TV_MAIN && <ShelfThumb offset={offset} total={total} />}
+      {thumb && <ShelfThumb offset={offset} total={total} width={d.main} floating={d.touch} />}
     </div>
   );
 }
 
 // The track is surface2 across the main column, so the thumb reads as a place along the shelf and not as an
-// underline of the tiles over it.
-function ShelfThumb({ offset, total }) {
+// underline of the tiles over it. `floating` (touch) lays it in the gap under the shelf, 6 below the tiles, so its
+// coming and going while a finger swipes moves nothing under it.
+function ShelfThumb({ offset, total, width = TV_MAIN, floating = false }) {
+  const place = floating ? { position: 'absolute', left: 0, top: 'calc(100% + 6px)' } : { position: 'relative' };
   return (
-    <div aria-hidden="true" style={{ position: 'relative', height: 4, width: TV_MAIN, borderRadius: 999, background: 'var(--surface2)' }}>
-      <div style={{ position: 'absolute', top: 0, height: 4, borderRadius: 999, background: 'var(--divider)', left: (offset / total) * TV_MAIN, width: (TV_MAIN / total) * TV_MAIN }} />
+    <div aria-hidden="true" style={{ ...place, height: 4, width, borderRadius: 999, background: 'var(--surface2)' }}>
+      <div style={{ position: 'absolute', top: 0, height: 4, borderRadius: 999, background: 'var(--divider)', left: (offset / total) * width, width: (width / total) * width }} />
     </div>
   );
 }
@@ -352,16 +392,26 @@ function ShelfThumb({ offset, total }) {
 // lines takes an ellipsis. The second: the subscription in one line, its facts as slots 24 apart with no separators — the K4
 // traffic scale with its figures, the expiry, the last update. It never wraps: a fact that does not fit is left
 // out from the end, the way a K4 bar shortens. `focus`: update | ping; `busy`: update | ping.
-function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus = null, busy = null, disabled = [] }) {
+// At touch density (K36) the buttons are the phone's 40 and hug their labels, and `options` adds the provider's ⋮ —
+// the F18 menu of K10 (Account, Support, Details, Delete) — after them; `menu` draws that menu open under it.
+function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus = null, busy = null, disabled = [], options = false, menu = null, density }) {
+  const d = useDensity(density);
   // A button that is busy keeps the ring: the loader replaces its label, not the focus.
   const state = (id) => (disabled.includes(id) ? 'disabled' : busy === id ? 'loading' : focus === id ? 'focus' : 'calm');
   const ring = (id) => (busy === id && focus === id ? TV_FOCUS : null);
+  const width = (w) => (d.touch ? null : { width: w });
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-      <div style={{ minHeight: 32, display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
-        <span style={{ ...T.title, flex: 1, minWidth: 0, paddingTop: 4, overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{name}</span>
-        {update && <BtnSecondary label={update} icon="reset" state={state('update')} style={{ width: update === 'Update' ? 96 : 116, ...ring('update') }} />}
-        {ping && <BtnSecondary label={ping} icon="pulse" state={state('ping')} style={{ width: 104, ...ring('ping') }} />}
+      <div style={{ minHeight: 'var(--control)', display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
+        <span style={{ ...T.title, flex: 1, minWidth: 0, paddingTop: 'calc((var(--control) - 24px) / 2)', overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{name}</span>
+        {update && <BtnSecondary label={update} icon="reset" state={state('update')} style={{ ...width(update === 'Update' ? 96 : 116), ...ring('update') }} />}
+        {ping && <BtnSecondary label={ping} icon="pulse" state={state('ping')} style={{ ...width(104), ...ring('ping') }} />}
+        {options && (
+          <span style={{ position: 'relative', height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+            <IconBtn icon="more_vert" style={menu ? { color: 'var(--muted-fg)' } : undefined} />
+            {menu}
+          </span>
+        )}
       </div>
       <div style={{ height: 16, display: 'flex', alignItems: 'center', gap: 24, overflow: 'hidden', whiteSpace: 'nowrap' }}>{facts}</div>
     </div>
@@ -393,9 +443,23 @@ function SubscriptionFacts({ used = 12.5, limit = 20, expires = '01.08.2026', up
 // the tunnel runs through says so in its second line's place, a green dot and «Connected», so the choice and the
 // live node stay two marks; its protocol is in Info.
 // `focus`: row | star | ping; `pinging` the one-server ping running: its button shows the loader.
-function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false }) {
-  const live = focus != null;
-  const look = focus === 'row' ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : live ? { background: selected ? SELECTED_ROW : 'var(--surface2)' } : { background: selected ? SELECTED_ROW : 'transparent' };
+// At touch density (K36) the row is the phone's 56 and every row shows both buttons, 16 apart so their 48 hit
+// areas meet: a finger has no focus to reveal them. At rest both glyphs are muted-fg and a favourite's star fg, so
+// the column of buttons stays quiet beside the names. `state`: hover surface2, pressed surface3; a selected row
+// keeps its surface3 under the finger. `menu` stands the long press's F18 menu over the row.
+const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };
+
+function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, density }) {
+  const d = useDensity(density);
+  const live = focus != null || d.touch;
+  const quiet = d.touch ? 'var(--muted-fg)' : undefined;
+  const look = d.touch
+    ? { background: selected ? SELECTED_ROW : TOUCH_ROW_LOOK[state] }
+    : focus === 'row'
+      ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS }
+      : live
+        ? { background: selected ? SELECTED_ROW : 'var(--surface2)' }
+        : { background: selected ? SELECTED_ROW : 'transparent' };
   const sub = (
     <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
       {connected ? null : provider ? <span style={ROW_META}>{provider}</span> : <ProtocolLine {...protocol} />}
@@ -408,18 +472,18 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
     </span>
   );
   return (
-    <div style={{ height: 48, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
+    <div style={{ position: 'relative', height: LIST_ROW_TALL, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <Flag code={flag} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={ROW_TEXT}>{name}</span>
         {sub}
       </div>
       {pending ? <Loader bars={3} /> : <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />}
-      <span style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+      <span style={{ display: 'flex', gap: d.buttonGap, flexShrink: 0 }}>
         {live ? (
           <>
             <IconBtn icon="star" state={focus === 'star' ? 'focus' : 'calm'} style={{ color: favourite ? 'var(--fg)' : 'var(--muted-fg)' }} />
-            <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : undefined} />
+            <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
           </>
         ) : (
           <>
@@ -428,6 +492,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
           </>
         )}
       </span>
+      {menu}
     </div>
   );
 }
@@ -435,10 +500,11 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
 // Auto of the open provider: the first row of its list, as K11's — vpn_lock in the flag's slot, «Auto» over the
 // strategy (the pool is the open tile, so it is not named again), the ping; its button slots stay empty, Auto is
 // not a favourite and is pinged with the pool.
-function TvAutoRow({ caption = 'Least ping', ping = 87, focused = false, selected = false }) {
+function TvAutoRow({ caption = 'Least ping', ping = 87, focused = false, selected = false, density }) {
+  const d = useDensity(density);
   const look = focused ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : { background: selected ? SELECTED_ROW : 'transparent' };
   return (
-    <div style={{ height: 48, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
+    <div style={{ height: LIST_ROW_TALL, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <span style={{ width: 16, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="vpn_lock" size={16} />
       </span>
@@ -447,7 +513,7 @@ function TvAutoRow({ caption = 'Least ping', ping = 87, focused = false, selecte
         <span style={ROW_META}>{caption}</span>
       </div>
       <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />
-      <span style={{ width: 'calc(2 * var(--icon-btn) + 8px)', flexShrink: 0 }} />
+      <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />
     </div>
   );
 }
@@ -472,7 +538,8 @@ function TvCountryHead({ name, count }) {
 // list to that country at once, → enters it at the country's first server, ← from the list comes back to the
 // country in view. The country in view is surface3 with its name in fg, the others strong-muted; the one the D-pad
 // is on surface2 and the ring. A provider in one country has no column, and its list takes the width.
-const TV_COUNTRY_COLUMN = 148;
+// At touch density (K36) the column is 200 (160 in a window under 1024, the page's `countryWidth`) and its rows the
+// phone's 48, 8 apart: a tap scrolls the list to the country, and the column scrolls on its own beside the list.
 
 const TV_COUNTRIES = [
   { code: 'nl', name: 'Netherlands', count: 38, rows: [
@@ -501,10 +568,11 @@ const TV_MORE_COUNTRIES = [
   { code: 'tr', name: 'Türkiye', count: 12 },
 ];
 
-function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, inView = 'Netherlands', focus = null }) {
+function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, inView = 'Netherlands', focus = null, density }) {
+  const d = useDensity(density);
   const all = [...countries, ...more];
   return (
-    <div style={{ width: TV_COUNTRY_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <div style={{ width: d.countryWidth || d.country.width, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: d.country.gap }}>
       {all.map((c) => {
         const focused = focus === c.name;
         const here = inView === c.name;
@@ -512,10 +580,10 @@ function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, i
           <div
             key={c.name}
             style={{
-              height: 32,
+              height: d.country.row,
               boxSizing: 'border-box',
               padding: '0 8px 0 12px',
-              borderRadius: 8,
+              borderRadius: d.country.radius,
               display: 'flex',
               alignItems: 'center',
               gap: 8,
@@ -950,19 +1018,21 @@ const TV_SECTIONS = [
 
 // The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the
 // D-pad surface2 and the ring.
-function TvSectionList({ active, focus = null }) {
+// At touch density (K36) the rows are the phone's 48, 8 apart, radius 12, and `sections` are the phone's own.
+function TvSectionList({ active, focus = null, sections = TV_SECTIONS, density }) {
+  const d = useDensity(density);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: FOCUS_ROOM, margin: -FOCUS_ROOM }}>
-      {TV_SECTIONS.map((s) => {
+    <div style={{ display: 'flex', flexDirection: 'column', gap: d.section.gap, padding: FOCUS_ROOM, margin: -FOCUS_ROOM }}>
+      {sections.map((s) => {
         const focused = focus === s.id;
         return (
           <div
             key={s.id}
             style={{
-              height: 40,
+              height: d.section.row,
               boxSizing: 'border-box',
               padding: '0 12px',
-              borderRadius: 8,
+              borderRadius: d.section.radius,
               display: 'flex',
               alignItems: 'center',
               gap: 12,
@@ -1182,6 +1252,12 @@ Object.assign(window, {
   TvAutoRow,
   TvServerList,
   TvListArea,
+  TvCountryColumn,
+  TvTile,
+  TvSectionList,
+  TvDensity,
+  TV_TILES,
+  TV_MASCOT,
   TV_COUNTRIES,
   TvLinkCode,
   TvLinkClosed,
