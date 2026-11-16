@@ -242,7 +242,9 @@ function FetchFailure({ reason = 'Server unavailable (503)' }) {
 //     link line above the summary goes, and the stepper grows past its height.
 // value: what the field shows in place of the step's sample — a link opened from outside reaches step 3
 //     with its address masked past the host, never the raw link.
-function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value }) {
+// TV (K34): `focusAction` rings the step's one button — Add, or Done at step 4 — as the one the D-pad holds; `paste`
+// false leaves out the Paste button, since a TV has no clipboard to take from.
+function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true }) {
   const failed = step === '3.1';
   const fetching = step === '3' || failed;
   const added = step === '4';
@@ -271,7 +273,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
           ) : (
             <>
               <Field type="config" {...STEP_FIELD[step]} {...(value !== undefined ? { value } : null)} editor messageLine={MESSAGE_STATES.includes(STEP_FIELD[step].state)} />
-              <PasteRow qr={qr} disabled={fetching} />
+              {paste && <PasteRow qr={qr} disabled={fetching} />}
             </>
           )}
           {!added && !fetching && <SupportedFormats open={formats === 'open'} />}
@@ -293,9 +295,9 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
               <BtnSecondary state="loading" block />
             </div>
           ) : added ? (
-            <BtnSecondary label="Done" icon="check" block />
+            <BtnSecondary label="Done" icon="check" block state={focusAction ? 'focus' : 'calm'} />
           ) : (
-            <BtnSecondary label="Add" icon="add" state={step === '1' ? 'disabled' : 'calm'} block />
+            <BtnSecondary label="Add" icon="add" state={step === '1' ? 'disabled' : focusAction ? 'focus' : 'calm'} block />
           )}
         </div>
       </div>

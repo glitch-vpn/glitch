@@ -42,8 +42,8 @@ and run `apply.py`, never the card's file.
 - **K3** `design/cross-platform/kit-shell.jsx:903` — Пустое состояние — No servers
 - **K4** `design/cross-platform/kit-shell.jsx:949` — bottom-status-bar — статус подписки и футер advanced
 - **K5** `design/cross-platform/kit-shell.jsx:1015` — Advanced — шапка таблицы серверов и детали подключения
-- **K6** `design/cross-platform/kit-controls.jsx:320` — Supported formats — список форматов
-- **K7** `design/cross-platform/kit-controls.jsx:386` — add-config-stepper — 7 шагов добавления
+- **K6** `design/cross-platform/kit-controls.jsx:322` — Supported formats — список форматов
+- **K7** `design/cross-platform/kit-controls.jsx:388` — add-config-stepper — 7 шагов добавления
 - **K8** `design/cross-platform/kit-servers.jsx:762` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера
 - **K9** `design/cross-platform/kit-servers.jsx:857` — Статус под маскотом — desktop simple и mobile, четыре состояния
 - **K10** `design/cross-platform/kit-servers.jsx:926` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка
@@ -70,6 +70,7 @@ and run `apply.py`, never the card's file.
 - **K31** `design/cross-platform/kit-info.jsx:1135` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка
 - **K32** `design/cross-platform/kit-tv.jsx:186` — Android TV: оболочка и язык фокуса — холст, фокус, строка, Back
 - **K33** `design/cross-platform/kit-tv.jsx:482` — Android TV: выбор провайдера и сервера — две панели, длинный список без ввода, пинг, обновление, выбрано и подключено
+- **K34** `design/cross-platform/kit-tv.jsx:622` — Android TV: добавить конфиг без клавиатуры — способы, ожидание телефона, набор ссылки; варианты и их цена
 
 ## Frames
 
@@ -290,17 +291,21 @@ and run `apply.py`, never the card's file.
 - **TV9** `design/cross-platform/screens-tv-select.jsx:69` — T Android TV · Android TV · выбор провайдера и сервера · Выбор, обновление не удалось — D-pad: фокус на Update, OK повторяет; ↓ в список; строка предупреждения не фокусируется
 - **TV10** `design/cross-platform/screens-tv-select.jsx:85` — T Android TV · Android TV · выбор провайдера и сервера · Выбор, пустой провайдер — D-pad: фокус на Update в панели; ← левая панель; ↑ Ping all недоступна, его пропускает
 - **TV11** `design/cross-platform/screens-tv-select.jsx:99` — T Android TV · Android TV · выбор провайдера и сервера · Выбор, меню строки — D-pad: ↑↓ пункты, OK выбирает, Back закрывает и возвращает фокус на строку Amsterdam 2
+- **TV17** `design/cross-platform/screens-tv-add.jsx:5` — T Android TV · Android TV · добавить конфиг · Добавить, способы — D-pad: ↑↓ Receive from phone (ВАРИАНТ, ждёт решения) / Import from file / Type a link; OK открывает; Back — Home
+- **TV18** `design/cross-platform/screens-tv-add.jsx:12` — T Android TV · Android TV · добавить конфиг · Receive from phone — D-pad: единственная кнопка Cancel; Back = Cancel; телефон прислал — сам к шагу 2.2; через 2 мин дверь закрывается
+- **TV19** `design/cross-platform/screens-tv-add.jsx:19` — T Android TV · Android TV · добавить конфиг · Type a link — D-pad: поле в фокусе, клавиатура системы; Back закрывает клавиатуру, ↓ Add (OK добавляет), второй Back — на способы
+- **TV20** `design/cross-platform/screens-tv-add.jsx:28` — T Android TV · Android TV · добавить конфиг · Шаг 2.2 K7 — D-pad: ↑↓ Supported formats, Add (в фокусе, OK добавляет); Back — диалог «Stop adding?» (F13); дальше шаги 3–4 как на телефоне
 
 ## Components
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 238 more (33 cards, 217 frames)
-- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16 and 217 more (24 cards, 205 frames)
-- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 21 more (33 cards, 0 frames)
-- `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 1 more (13 cards, 0 frames)
-- `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 17 more (29 cards, 0 frames)
-- `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 21 more (33 cards, 0 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 243 more (34 cards, 221 frames)
+- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16 and 222 more (25 cards, 209 frames)
+- `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 22 more (34 cards, 0 frames)
+- `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 2 more (14 cards, 0 frames)
+- `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 18 more (30 cards, 0 frames)
+- `SpecRules` :94 — rules: [{ t: 'Заголовок', items: ['…'] }] The rules take the width the specimens give the card (at least 640) instead of widening it: unwrapped paragraphs wo… — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 22 more (34 cards, 0 frames)
 - `Missing` :109 — used by no card or frame
 - `XpSpec` :118 — Keyed by theme: <glitch-art> reads its colour token once, so a theme switch remounts the subtree. — used by no card or frame
 - `platformOf` :126 — A frame's platform from its id — the second letter: S simple and P advanced are the desktop, M the phone. — used by no card or frame
@@ -308,14 +313,14 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/kit-controls.jsx`
 
-- `DocsLink` :105 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 18 more (2 cards, 28 frames)
-- `FormatsToggle` :117 — The whole row is the button. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 18 more (2 cards, 28 frames)
-- `SupportedFormats` :127 — One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 18 more (2 cards, 28 frames)
-- `PasteRow` :185 — Paste stretches beside the phone's QR button and hugs its label on desktop, which has no QR. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 17 more (1 cards, 28 frames)
-- `SubscriptionSummary` :195 — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 17 more (1 cards, 28 frames)
-- `FetchFailure` :215 — Step 3.1: the first fetch still failed once the loader's retries ran out. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 17 more (1 cards, 28 frames)
-- `AddConfigStepper` :245 — step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link, a warning · '3' fetching · '3.1' the fetch failed · '4' added. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 17 more (1 cards, 28 frames)
-- `ExitDialog` :314 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 6 more (0 cards, 18 frames)
+- `DocsLink` :105 — UI-kit F1 link: body-s, accent-blue, underlined, in a 24 row with an outward arrow 12. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 19 more (2 cards, 29 frames)
+- `FormatsToggle` :117 — The whole row is the button. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 19 more (2 cards, 29 frames)
+- `SupportedFormats` :127 — One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike. — used by K6, K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 19 more (2 cards, 29 frames)
+- `PasteRow` :185 — Paste stretches beside the phone's QR button and hugs its label on desktop, which has no QR. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 18 more (1 cards, 29 frames)
+- `SubscriptionSummary` :195 — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 18 more (1 cards, 29 frames)
+- `FetchFailure` :215 — Step 3.1: the first fetch still failed once the loader's retries ran out. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 18 more (1 cards, 29 frames)
+- `AddConfigStepper` :247 — step: '1' empty · '2.1' raw config, valid · '2.2' subscription link, valid · '2.3' http link, a warning · '3' fetching · '3.1' the fetch failed · '4' added. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 18 more (1 cards, 29 frames)
+- `ExitDialog` :316 — used by AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AM1, AM2, AM3 and 6 more (0 cards, 18 frames)
 
 ### `design/cross-platform/kit-info.jsx`
 
@@ -419,13 +424,13 @@ and run `apply.py`, never the card's file.
 - `GroupHeader` :658 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, UP1
 - `TableGroup` :677 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, UP1
 - `ServersTableBody` :735 — K12 — the table under ServersTableHead: the Auto line, then the groups, gap 8. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, UP1
-- `row` :760 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 139 more (16 cards, 135 frames)
+- `row` :760 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 141 more (17 cards, 136 frames)
 - `drawerStage` :913 — used by K10
 - `sheetStage` :914 — used by K10
 - `tableStage` :1104 — used by K8, K12
 - `ServerNameRow` :1255 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20, SS5, SP3 and 1 more (2 cards, 11 frames)
-- `qrModules` :1273 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, SS5, SP3, SM5
-- `QrCode` :1306 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, SS5, SP3, SM5
+- `qrModules` :1273 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, K34, SS5, SP3, SM5, TV18
+- `QrCode` :1306 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, K34, SS5, SP3, SM5, TV18
 - `ShareServer` :1324 — Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by name and protocol, and the text it was added from in full… — used by K29, SS5, SP3, SM5
 
 ### `design/cross-platform/kit-settings-about.jsx`
@@ -720,9 +725,9 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/kit-tv.jsx`
 
-- `TvZoom` :23 — used by K32, K33
-- `TvStage` :32 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K32, TV1, TV2, TV12, TV13, TV14, TV15, TV16, TV3, TV4, TV5, TV6 and 5 more (1 cards, 16 frames)
-- `Focus` :52 — A focus ring never takes the place of a state: it stands over it. — used by K32, K33, TV1, TV2, TV12, TV13, TV14, TV15, TV16, TV3, TV4, TV5 and 6 more (2 cards, 16 frames)
+- `TvZoom` :23 — used by K32, K33, K34
+- `TvStage` :32 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by K32, TV1, TV2, TV12, TV13, TV14, TV15, TV16, TV3, TV4, TV5, TV6 and 9 more (1 cards, 20 frames)
+- `Focus` :52 — A focus ring never takes the place of a state: it stands over it. — used by K32, K33, K34, TV1, TV2, TV12, TV13, TV14, TV15, TV16, TV3, TV4 and 8 more (3 cards, 17 frames)
 - `ConnectedTag` :67 — The server the tunnel runs through: a green dot and the word, apart from the selected row's fill and check. — used by K32, K33, TV4, TV5, TV6, TV7, TV8, TV9, TV11
 - `SelectedMark` :77 — The selected row's trailing check, in a slot of its own so the pings of every row share one edge. — used by K32, K33, TV4, TV5, TV6, TV7, TV8, TV9, TV11
 - `TvShell` :90 — The rail, a floating card inside the safe area (a rail against the screen's edge would put its icons in the overscan): three destinations, icons only. — used by K32, TV1, TV2, TV12, TV13, TV14, TV15, TV16
@@ -743,6 +748,11 @@ and run `apply.py`, never the card's file.
 - `TvServerList` :443 — The right pane of a provider: its summary (which scrolls away with the list), Auto, then the countries. — used by TV4, TV5, TV6, TV7, TV8, TV9, TV11
 - `TvSelect` :471 — The frames' composer: the left pane, the header and the right pane in one call. — used by TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11
 - `tvPaneCell` :480 — used by K33
+- `TvAddWays` :563 — used by K34, TV17
+- `TvAddPage` :575 — used by TV17, TV18, TV19, TV20
+- `TvReceive` :591 — «Receive from phone»: the TV waits, the phone's app reads the code and sends the config. — used by K34, TV18
+- `TvSystemKeyboard` :610 — «Type a link»: the F2 config field with the system keyboard under it. — used by TV19
+- `tvAddCell` :620 — used by K34
 
 ### `design/cross-platform/screens-add-config-more.jsx`
 
@@ -834,35 +844,35 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system.jsx`
 
-- `ring` :5 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 229 more (25 cards, 216 frames)
-- `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 232 more (27 cards, 217 frames)
+- `ring` :5 — used by K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17, K18 and 233 more (26 cards, 219 frames)
+- `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 236 more (28 cards, 220 frames)
 - `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K16, K21, K26, K28, K32, AS0, AS1, AS2, AS3, AS4 and 104 more (7 cards, 109 frames)
-- `ButtonBox` :78 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K23, K24, K25, K26 and 205 more (16 cards, 201 frames)
+- `ButtonBox` :78 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K23, K24, K25, K26 and 209 more (17 cards, 204 frames)
 - `BtnPrimary` :112 — UI-kit F1 — btn-primary. — used by K3, K14, K16, K21, K26, K28, K32, AS0, AS1, AS2, AS3, AS4 and 104 more (7 cards, 109 frames)
-- `BtnSecondary` :119 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K23, K24, K25, K26, K28 and 201 more (15 cards, 198 frames)
-- `BtnSecondaryIcon` :126 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 20 more (1 cards, 31 frames)
+- `BtnSecondary` :119 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K23, K24, K25, K26, K28 and 205 more (16 cards, 201 frames)
+- `BtnSecondaryIcon` :126 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 21 more (1 cards, 32 frames)
 - `BtnDanger` :142 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 20 more (3 cards, 29 frames)
-- `IconBtn` :176 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 221 more (23 cards, 210 frames)
-- `RenameActions` :273 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `RenameTouchActions` :291 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `Caret` :300 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 158 more (17 cards, 153 frames)
-- `addressSpans` :323 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 178 more (19 cards, 171 frames)
-- `breakAtTokens` :329 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 178 more (19 cards, 171 frames)
-- `configFormat` :380 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `withinHighlightLimit` :389 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `flowSegments` :393 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `splitComment` :405 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `iniSegments` :412 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `yamlSegments` :421 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `lineSegments` :430 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `jsonFoldEnd` :442 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `yamlFoldEnd` :464 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `foldRanges` :482 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `highlightedLine` :488 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `ConfigLines` :506 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `useScrollThumb` :554 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `ConfigEditor` :585 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
-- `Field` :649 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 147 more (17 cards, 142 frames)
+- `IconBtn` :176 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 223 more (23 cards, 212 frames)
+- `RenameActions` :273 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `RenameTouchActions` :291 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `Caret` :300 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 160 more (17 cards, 155 frames)
+- `addressSpans` :323 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 180 more (19 cards, 173 frames)
+- `breakAtTokens` :329 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 180 more (19 cards, 173 frames)
+- `configFormat` :380 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `withinHighlightLimit` :389 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `flowSegments` :393 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `splitComment` :405 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `iniSegments` :412 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `yamlSegments` :421 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `lineSegments` :430 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `jsonFoldEnd` :442 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `yamlFoldEnd` :464 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `foldRanges` :482 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `highlightedLine` :488 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `ConfigLines` :506 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `useScrollThumb` :554 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `ConfigEditor` :585 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
+- `Field` :649 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 149 more (17 cards, 144 frames)
 - `BtnLink` :737 — used by K16, K18, K19, K21, K26, K28, NS2, NS3, NS4, NS5, NS6, NP6 and 28 more (6 cards, 34 frames)
 - `Toggle` :764 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K15, K16, K21, K30, K31, K32, NS1, NS8, NS9, NS2, NS3 and 89 more (7 cards, 94 frames)
 - `Checkbox` :794 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, NS9, NS2, NS3, NS4, NS5, NS6 and 64 more (6 cards, 70 frames)
@@ -879,8 +889,8 @@ and run `apply.py`, never the card's file.
 - `MenuItem` :1132 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K8, K10, K11, K12, K14, K15, K16, K21, K26, K33, AS8, AS14 and 110 more (10 cards, 112 frames)
 - `MenuPanel` :1159 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K8, K10, K11, K12, K15, K16, K21, K26, K33, AS11, AP9, AP10 and 88 more (9 cards, 91 frames)
 - `Menu` :1187 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, K33, AS11, AP9, AP10 and 88 more (9 cards, 91 frames)
-- `SettingsGroup` :1238 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, K31 and 130 more (12 cards, 130 frames)
-- `SettingsGroupRow` :1265 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K32, NS1 and 95 more (11 cards, 96 frames)
+- `SettingsGroup` :1238 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K29, K30, K31 and 132 more (13 cards, 131 frames)
+- `SettingsGroupRow` :1265 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K32, K34 and 97 more (12 cards, 97 frames)
 - `SettingsGroupValueRow` :1308 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K20, K29, AS8, AS14, AS17, AS10, AS12, AS18, AS19, AS20, AP7 and 50 more (3 cards, 59 frames)
 - `CameraView` :1330 — used by AM8, AM9, AM19
 - `useMoreBelow` :1377 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 74 more (5 cards, 81 frames)
@@ -1030,3 +1040,4 @@ and run `apply.py`, never the card's file.
 - :6 — 1 · Оболочка и фокус
 - :7 — 2 · Home и подключение
 - :8 — 3 · Выбор провайдера и сервера
+- :9 — 4 · Добавить конфиг без клавиатуры

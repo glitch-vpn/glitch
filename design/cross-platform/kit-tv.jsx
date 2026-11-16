@@ -548,6 +548,132 @@ XP.specs.K33 = () => (
   </Spec>
 );
 
+// ── K34: adding a config without a keyboard ──
+
+// A page of its own, no rail: the title, and under it one column of 480. The ways to add are rows of an F19
+// group with a description (the way is not self-explanatory); the one under the D-pad has the ring.
+const TV_ADD_COLUMN = 480;
+
+const TV_ADD_WAYS = [
+  { id: 'phone', icon: 'smartphone', label: 'Receive from phone', description: 'Scan a code with Glitch VPN on your phone' },
+  { id: 'file', icon: 'hard_drive', label: 'Import from file', description: 'Choose a file on this device or a USB drive' },
+  { id: 'type', icon: 'edit_note', label: 'Type a link', description: 'Use the on-screen keyboard' },
+];
+
+function TvAddWays({ focus = 'phone', ways = TV_ADD_WAYS }) {
+  return (
+    <SettingsGroup>
+      {ways.map((w) => (
+        <Focus key={w.id} on={focus === w.id}>
+          <SettingsGroupRow density="desktop" icon={w.icon} label={w.label} description={w.description} trail="link" state={focus === w.id ? 'hover' : 'calm'} />
+        </Focus>
+      ))}
+    </SettingsGroup>
+  );
+}
+
+function TvAddPage({ title = 'Add configuration', children }) {
+  return (
+    <TvStage>
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+        <div style={{ width: TV_ADD_COLUMN, height: TV_HEADER, display: 'flex', alignItems: 'center' }}>
+          <span style={T.title}>{title}</span>
+        </div>
+        <div style={{ width: TV_ADD_COLUMN, display: 'flex', flexDirection: 'column', gap: 16 }}>{children}</div>
+      </div>
+    </TvStage>
+  );
+}
+
+// «Receive from phone»: the TV waits, the phone's app reads the code and sends the config. The code is K29's
+// QR at its size, 240, which is 300 dp on the TV, so a camera reads it across a room. `left` is the time the
+// door stays open.
+function TvReceive({ left = '1:42' }) {
+  return (
+    <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+      <QrCode seed={41} />
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <span style={T.headline}>Scan with your phone</span>
+        <span style={{ ...T.body, color: 'var(--strong-muted)' }}>Open Glitch VPN on your phone and choose Send to TV</span>
+        <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>Both devices must be on the same Wi-Fi network</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, paddingTop: 4 }}>
+          <BtnSecondary label="Cancel" state="focus" />
+          <span style={{ ...T.codeS, color: 'var(--muted-fg)' }}>{left}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// «Type a link»: the F2 config field with the system keyboard under it. The keyboard is Android TV's own
+// (Gboard or a D-pad keyboard), a system surface that the pages do not draw.
+function TvSystemKeyboard() {
+  return (
+    <div style={{ height: 120, borderRadius: 8, border: '1px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...SPEC_CAPTION }}>
+      системная клавиатура Android TV, поверх экрана
+    </div>
+  );
+}
+
+const TV_TYPED = 'https://sub.example.net/api/v1/client/subscribe?token=9f3c1e7a';
+
+const tvAddCell = (label, node, width = 480) => ({ label, cells: [<TvZoom width={width}>{node}</TvZoom>] });
+
+XP.specs.K34 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <SpecGrid
+        columns={['способы добавить · TV']}
+        labelWidth={130}
+        align="start"
+        rows={[
+          tvAddCell('focus: phone', <TvAddWays focus="phone" />),
+          tvAddCell('focus: file', <TvAddWays focus="file" />),
+          tvAddCell('focus: type', <TvAddWays focus="type" />),
+        ]}
+      />
+      <Specimen caption="Receive from phone · ожидание, K29-QR 240 → 300 dp">
+        <TvZoom width={560}>
+          <div style={{ background: 'var(--surface)', borderRadius: 8, padding: 16 }}>
+            <TvReceive />
+          </div>
+        </TvZoom>
+      </Specimen>
+    </div>
+    <SpecRules
+      columns={3}
+      rules={[
+        {
+          t: 'Что нужно решить человеку',
+          items: [
+            'На TV нет клавиатуры, мыши и буфера обмена: ссылка подписки в 60–300 знаков или конфиг WireGuard набираются с пульта минутами. Способов ввести данные без клавиатуры несколько, и два из них — сетевые. Предлагается одно решение: в v1 идут «Import from file» и «Type a link» (в них нет ни сети, ни порта), а «Receive from phone» рисуется как предложение и остаётся за решением человека, потому что это слушающий порт на устройстве пользователя. Если решение «нет» — третья строка TV17 и TV18 уходят, остальное не меняется.',
+            'Жёсткие правила CLAUDE.md: нет ни одного адреса первой стороны и ничего, что звонит домой. Поэтому отвергнуты любые «код на странице провайдера», «вставьте код на glitch.zone», «облачная очередь» — это эндпойнт, которого у приложения нет.',
+          ],
+        },
+        {
+          t: 'Варианты и цена',
+          items: [
+            'A. Import from file (в v1). Системный выбор файла (SAF): внутренняя память или USB-флешка, файл .txt с ссылкой, .json, .conf, YAML. Сети нет, слушающих портов нет, новых разрешений нет. Цена: файл надо принести на TV (флешка или облачное приложение); у многих палок нет порта USB, тогда способ работает только с памятью.',
+            'B. Type a link (в v1). Экранная клавиатура системы, поле F2 config на экране. Сети нет. Цена: долго и с ошибками (ссылка читается построчно, ошибка видна только после проверки); годится для короткой ссылки подписки, не для конфига. Голос отвергнут: речь распознаёт сервис Google.',
+            'C1. TV слушает в LAN, телефон открывает в браузере страницу и отправляет (QR-код с адресом). Отвергнуто: страницу отдаёт TV по http, а WebCrypto доступен только в защищённом контексте, поэтому ключ конфига идёт по сети открытым; любой в сети, увидевший QR, может отправить своё; порт открыт для всех устройств сети. Это и есть решение по безопасности, которое карточка велела не принимать молча.',
+            'C2. Receive from phone (предложение). Слушающий порт у TV всё равно нужен, но он узкий: открывается только на экране TV18, на случайном порту, на 2 минуты, принимает одно соединение и закрывается. В QR-коде — адрес и одноразовый ключ 256 бит; телефон (приложение Glitch VPN, камера F20) читает его и шлёт конфиг, зашифрованный этим ключом; без ключа соединение ничего не получает и ничего не отдаёт. Цена: нужна новая функция на телефоне «Send to TV» (вне карточки), а на TV слушатель и разбор входящего (его надо отдать на проверку безопасности); работает только в одной сети и если телефон с приложением есть у человека.',
+            'C3. Облачная очередь. Отвергнуто навсегда: эндпойнт первой стороны.',
+          ],
+        },
+        {
+          t: 'Экраны',
+          items: [
+            'TV17: способы, фокус на первом; ↑↓ между ними, OK открывает; Back — на Home (при пустом приложении — спрашивает о выходе, TV15). Порядок строк: «Receive from phone» первой, если решение принято, иначе «Import from file».',
+            'TV18: код ждёт, фокус на Cancel; Back = Cancel; когда телефон прислал конфиг, экран сам переходит к шагу 2.2 K7. Через 2 минуты дверь закрывается, и экран возвращается к списку способов с фокусом на строке.',
+            'TV19: набор ссылки — поле в фокусе, клавиатура системы под ним; Back закрывает клавиатуру, второй Back — экран. TV20: шаги 2.2–4 K7 (прочитано, загрузка, добавлено) стоят как есть в той же колонке, фокус на единственной кнопке Add или Done; Paste и QR на TV не показываются: источника для вставки нет, а камеры у TV нет.',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+
 Object.assign(window, {
   TV_SCALE,
   TV_CANVAS,
@@ -575,4 +701,10 @@ Object.assign(window, {
   TV_SUMMARY,
   TV_COUNTRIES,
   XHTTP,
+  TvAddPage,
+  TvAddWays,
+  TvReceive,
+  TvSystemKeyboard,
+  TV_TYPED,
+  TV_ADD_COLUMN,
 });
