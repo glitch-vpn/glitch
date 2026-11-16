@@ -30,10 +30,10 @@
     power_settings_circle: 0xe055, public: 0xe056, pulse: 0xe057, qr_code: 0xe058, qr_scan: 0xe059,
     queue_play_next: 0xe05a, receipt_long: 0xe05b, redeem: 0xe05c, remove: 0xe05d, reset: 0xe05e,
     reviews: 0xe05f, route: 0xe060, rows_view: 0xe061, search: 0xe062, send: 0xe063, settings: 0xe064,
-    share: 0xe065, shield_lock: 0xe066, smartphone: 0xe067, speed: 0xe068, star: 0xe069,
-    support_agent: 0xe06a, telegram: 0xe06b, timer_off: 0xe06c, tune: 0xe06d, upload: 0xe06e,
-    visibility: 0xe06f, visibility_off: 0xe070, vpn_lock: 0xe071, warning: 0xe072,
-    workspace_premium: 0xe073, zoom_out: 0xe074,
+    share: 0xe065, shield_lock: 0xe066, smartphone: 0xe067, speed: 0xe068, star: 0xe069, star_outline: 0xe06a,
+    support_agent: 0xe06b, telegram: 0xe06c, timer_off: 0xe06d, tune: 0xe06e, upload: 0xe06f,
+    visibility: 0xe070, visibility_off: 0xe071, vpn_lock: 0xe072, warning: 0xe073,
+    workspace_premium: 0xe074, zoom_out: 0xe075,
   };
 
   const face = document.createElement('style');
