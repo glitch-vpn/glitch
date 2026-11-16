@@ -804,6 +804,21 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _favouriteMeta = const VerificationMeta(
+    'favourite',
+  );
+  @override
+  late final GeneratedColumn<bool> favourite = GeneratedColumn<bool>(
+    'favourite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("favourite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -821,6 +836,7 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
     lastPingAt,
     alive,
     pendingRemoval,
+    favourite,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -939,6 +955,12 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
         ),
       );
     }
+    if (data.containsKey('favourite')) {
+      context.handle(
+        _favouriteMeta,
+        favourite.isAcceptableOrUnknown(data['favourite']!, _favouriteMeta),
+      );
+    }
     return context;
   }
 
@@ -1019,6 +1041,11 @@ class $ServersTable extends Servers with TableInfo<$ServersTable, SavedServer> {
             DriftSqlType.bool,
             data['${effectivePrefix}pending_removal'],
           )!,
+      favourite:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}favourite'],
+          )!,
     );
   }
 
@@ -1051,6 +1078,11 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
   /// tunnel is running on it, so the row is marked instead and swept once the
   /// session ends.
   final bool pendingRemoval;
+
+  /// The user marked the server. A refresh that keeps the row keeps the mark
+  /// and one that deletes the row takes it along, which is the identity the
+  /// selection and the rules follow.
+  final bool favourite;
   const SavedServer({
     required this.id,
     required this.providerId,
@@ -1067,6 +1099,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     this.lastPingAt,
     this.alive,
     required this.pendingRemoval,
+    required this.favourite,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1100,6 +1133,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       map['alive'] = Variable<bool>(alive);
     }
     map['pending_removal'] = Variable<bool>(pendingRemoval);
+    map['favourite'] = Variable<bool>(favourite);
     return map;
   }
 
@@ -1133,6 +1167,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       alive:
           alive == null && nullToAbsent ? const Value.absent() : Value(alive),
       pendingRemoval: Value(pendingRemoval),
+      favourite: Value(favourite),
     );
   }
 
@@ -1159,6 +1194,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       lastPingAt: serializer.fromJson<DateTime?>(json['lastPingAt']),
       alive: serializer.fromJson<bool?>(json['alive']),
       pendingRemoval: serializer.fromJson<bool>(json['pendingRemoval']),
+      favourite: serializer.fromJson<bool>(json['favourite']),
     );
   }
   @override
@@ -1182,6 +1218,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
       'lastPingAt': serializer.toJson<DateTime?>(lastPingAt),
       'alive': serializer.toJson<bool?>(alive),
       'pendingRemoval': serializer.toJson<bool>(pendingRemoval),
+      'favourite': serializer.toJson<bool>(favourite),
     };
   }
 
@@ -1201,6 +1238,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     Value<DateTime?> lastPingAt = const Value.absent(),
     Value<bool?> alive = const Value.absent(),
     bool? pendingRemoval,
+    bool? favourite,
   }) => SavedServer(
     id: id ?? this.id,
     providerId: providerId ?? this.providerId,
@@ -1217,6 +1255,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     lastPingAt: lastPingAt.present ? lastPingAt.value : this.lastPingAt,
     alive: alive.present ? alive.value : this.alive,
     pendingRemoval: pendingRemoval ?? this.pendingRemoval,
+    favourite: favourite ?? this.favourite,
   );
   SavedServer copyWithCompanion(ServersCompanion data) {
     return SavedServer(
@@ -1242,6 +1281,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
           data.pendingRemoval.present
               ? data.pendingRemoval.value
               : this.pendingRemoval,
+      favourite: data.favourite.present ? data.favourite.value : this.favourite,
     );
   }
 
@@ -1262,7 +1302,8 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
           ..write('lastPingMs: $lastPingMs, ')
           ..write('lastPingAt: $lastPingAt, ')
           ..write('alive: $alive, ')
-          ..write('pendingRemoval: $pendingRemoval')
+          ..write('pendingRemoval: $pendingRemoval, ')
+          ..write('favourite: $favourite')
           ..write(')'))
         .toString();
   }
@@ -1284,6 +1325,7 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
     lastPingAt,
     alive,
     pendingRemoval,
+    favourite,
   );
   @override
   bool operator ==(Object other) =>
@@ -1303,7 +1345,8 @@ class SavedServer extends DataClass implements Insertable<SavedServer> {
           other.lastPingMs == this.lastPingMs &&
           other.lastPingAt == this.lastPingAt &&
           other.alive == this.alive &&
-          other.pendingRemoval == this.pendingRemoval);
+          other.pendingRemoval == this.pendingRemoval &&
+          other.favourite == this.favourite);
 }
 
 class ServersCompanion extends UpdateCompanion<SavedServer> {
@@ -1322,6 +1365,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
   final Value<DateTime?> lastPingAt;
   final Value<bool?> alive;
   final Value<bool> pendingRemoval;
+  final Value<bool> favourite;
   const ServersCompanion({
     this.id = const Value.absent(),
     this.providerId = const Value.absent(),
@@ -1338,6 +1382,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     this.lastPingAt = const Value.absent(),
     this.alive = const Value.absent(),
     this.pendingRemoval = const Value.absent(),
+    this.favourite = const Value.absent(),
   });
   ServersCompanion.insert({
     this.id = const Value.absent(),
@@ -1355,6 +1400,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     this.lastPingAt = const Value.absent(),
     this.alive = const Value.absent(),
     this.pendingRemoval = const Value.absent(),
+    this.favourite = const Value.absent(),
   }) : providerId = Value(providerId),
        rawLink = Value(rawLink),
        protocol = Value(protocol),
@@ -1378,6 +1424,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     Expression<DateTime>? lastPingAt,
     Expression<bool>? alive,
     Expression<bool>? pendingRemoval,
+    Expression<bool>? favourite,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1395,6 +1442,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
       if (lastPingAt != null) 'last_ping_at': lastPingAt,
       if (alive != null) 'alive': alive,
       if (pendingRemoval != null) 'pending_removal': pendingRemoval,
+      if (favourite != null) 'favourite': favourite,
     });
   }
 
@@ -1414,6 +1462,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     Value<DateTime?>? lastPingAt,
     Value<bool?>? alive,
     Value<bool>? pendingRemoval,
+    Value<bool>? favourite,
   }) {
     return ServersCompanion(
       id: id ?? this.id,
@@ -1431,6 +1480,7 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
       lastPingAt: lastPingAt ?? this.lastPingAt,
       alive: alive ?? this.alive,
       pendingRemoval: pendingRemoval ?? this.pendingRemoval,
+      favourite: favourite ?? this.favourite,
     );
   }
 
@@ -1484,6 +1534,9 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
     if (pendingRemoval.present) {
       map['pending_removal'] = Variable<bool>(pendingRemoval.value);
     }
+    if (favourite.present) {
+      map['favourite'] = Variable<bool>(favourite.value);
+    }
     return map;
   }
 
@@ -1504,7 +1557,8 @@ class ServersCompanion extends UpdateCompanion<SavedServer> {
           ..write('lastPingMs: $lastPingMs, ')
           ..write('lastPingAt: $lastPingAt, ')
           ..write('alive: $alive, ')
-          ..write('pendingRemoval: $pendingRemoval')
+          ..write('pendingRemoval: $pendingRemoval, ')
+          ..write('favourite: $favourite')
           ..write(')'))
         .toString();
   }
@@ -9572,6 +9626,7 @@ typedef $$ServersTableCreateCompanionBuilder =
       Value<DateTime?> lastPingAt,
       Value<bool?> alive,
       Value<bool> pendingRemoval,
+      Value<bool> favourite,
     });
 typedef $$ServersTableUpdateCompanionBuilder =
     ServersCompanion Function({
@@ -9590,6 +9645,7 @@ typedef $$ServersTableUpdateCompanionBuilder =
       Value<DateTime?> lastPingAt,
       Value<bool?> alive,
       Value<bool> pendingRemoval,
+      Value<bool> favourite,
     });
 
 final class $$ServersTableReferences
@@ -9765,6 +9821,11 @@ class $$ServersTableFilterComposer
 
   ColumnFilters<bool> get pendingRemoval => $composableBuilder(
     column: $table.pendingRemoval,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9971,6 +10032,11 @@ class $$ServersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get favourite => $composableBuilder(
+    column: $table.favourite,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProvidersTableOrderingComposer get providerId {
     final $$ProvidersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10053,6 +10119,9 @@ class $$ServersTableAnnotationComposer
     column: $table.pendingRemoval,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get favourite =>
+      $composableBuilder(column: $table.favourite, builder: (column) => column);
 
   $$ProvidersTableAnnotationComposer get providerId {
     final $$ProvidersTableAnnotationComposer composer = $composerBuilder(
@@ -10227,6 +10296,7 @@ class $$ServersTableTableManager
                 Value<DateTime?> lastPingAt = const Value.absent(),
                 Value<bool?> alive = const Value.absent(),
                 Value<bool> pendingRemoval = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
               }) => ServersCompanion(
                 id: id,
                 providerId: providerId,
@@ -10243,6 +10313,7 @@ class $$ServersTableTableManager
                 lastPingAt: lastPingAt,
                 alive: alive,
                 pendingRemoval: pendingRemoval,
+                favourite: favourite,
               ),
           createCompanionCallback:
               ({
@@ -10261,6 +10332,7 @@ class $$ServersTableTableManager
                 Value<DateTime?> lastPingAt = const Value.absent(),
                 Value<bool?> alive = const Value.absent(),
                 Value<bool> pendingRemoval = const Value.absent(),
+                Value<bool> favourite = const Value.absent(),
               }) => ServersCompanion.insert(
                 id: id,
                 providerId: providerId,
@@ -10277,6 +10349,7 @@ class $$ServersTableTableManager
                 lastPingAt: lastPingAt,
                 alive: alive,
                 pendingRemoval: pendingRemoval,
+                favourite: favourite,
               ),
           withReferenceMapper:
               (p0) =>

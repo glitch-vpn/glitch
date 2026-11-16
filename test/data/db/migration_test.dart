@@ -52,6 +52,7 @@ import 'schema/schema_v31.dart';
 import 'schema/schema_v32.dart';
 import 'schema/schema_v33.dart';
 import 'schema/schema_v34.dart';
+import 'schema/schema_v35.dart';
 import 'schema/schema_v9.dart';
 
 const _link = 'vless://uuid@a.example.com:443#One';
@@ -1656,7 +1657,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       expect(await db.select(db.ruleTargets).get(), isEmpty);
       expect(await db.select(db.ruleTargetHops).get(), isEmpty);
@@ -1682,7 +1683,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.updateRoute, UpdateRouteChoice.proxy);
@@ -1715,7 +1716,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       await expectLater(
         db.customStatement(
@@ -1731,7 +1732,7 @@ void main() {
       () async {
         final schema = await proxiedAtV29();
         final migrated = AppDatabase(schema.newConnection());
-        await verifier.migrateAndValidate(migrated, 35);
+        await verifier.migrateAndValidate(migrated, 36);
         await migrated.customStatement(
           'UPDATE app_settings SET update_route = ?, update_all_providers = 1',
           [UpdateRouteChoice.server.name],
@@ -1740,7 +1741,7 @@ void main() {
 
         final reopened = AppDatabase(schema.newConnection());
         addTearDown(reopened.close);
-        await verifier.migrateAndValidate(reopened, 35);
+        await verifier.migrateAndValidate(reopened, 36);
 
         final settings =
             await reopened.select(reopened.appSettings).getSingle();
@@ -1813,7 +1814,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1858,7 +1859,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       expect(await rulesOf(db, 2), [
         ('first.example', false),
@@ -1889,7 +1890,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       expect(await rulesOf(db, 2), isEmpty);
     });
@@ -1898,7 +1899,7 @@ void main() {
       final schema = await parkedAtV30();
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       final group =
           await (db.select(db.ruleGroups)
@@ -1920,7 +1921,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 35);
+        await verifier.migrateAndValidate(db, 36);
 
         final group =
             await (db.select(db.ruleGroups)
@@ -2055,7 +2056,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 35);
+        await verifier.migrateAndValidate(db, 36);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.checkAddresses, isNull);
@@ -2078,7 +2079,7 @@ void main() {
 
         final db = AppDatabase(schema.newConnection());
         addTearDown(db.close);
-        await verifier.migrateAndValidate(db, 35);
+        await verifier.migrateAndValidate(db, 36);
 
         final settings = await db.select(db.appSettings).getSingle();
         expect(settings.probeAddress, isNull);
@@ -2111,7 +2112,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
       return db;
     }
 
@@ -2210,7 +2211,7 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.serversTableColumnWidths, isNull);
@@ -2233,10 +2234,59 @@ void main() {
 
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 35);
+      await verifier.migrateAndValidate(db, 36);
 
       final settings = await db.select(db.appSettings).getSingle();
       expect(settings.serversTableColumnWidths, '{"ping":60.0}');
+    });
+  });
+
+  group('v36 lets a server be a favourite', () {
+    test('no existing server is one, and the rest is kept', () async {
+      final schema = await verifier.schemaAt(35);
+      final old = DatabaseAtV35(schema.newConnection());
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'manual')",
+      );
+      await old.customStatement(
+        'INSERT INTO servers (id, provider_id, raw_link, protocol, name, '
+        "host, port, added_at) VALUES (7, 1, 'vless://a', 'vless', 'A', "
+        "'a.test', 443, 0)",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 36);
+
+      final server = await db.select(db.servers).getSingle();
+      expect(server.id, 7);
+      expect(server.rawLink, 'vless://a');
+      expect(server.favourite, isFalse);
+    });
+
+    test('finishes after a run killed once the column was added', () async {
+      final schema = await verifier.schemaAt(35);
+      final old = DatabaseAtV35(schema.newConnection());
+      await old.customStatement(
+        'ALTER TABLE servers ADD COLUMN favourite INTEGER NOT NULL '
+        'DEFAULT 0 CHECK ("favourite" IN (0, 1))',
+      );
+      await old.customStatement(
+        "INSERT INTO providers (id, name, kind) VALUES (1, 'P', 'manual')",
+      );
+      await old.customStatement(
+        'INSERT INTO servers (id, provider_id, raw_link, protocol, name, '
+        "host, port, added_at, favourite) VALUES (7, 1, 'vless://a', "
+        "'vless', 'A', 'a.test', 443, 0, 1)",
+      );
+      await old.close();
+
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+      await verifier.migrateAndValidate(db, 36);
+
+      expect((await db.select(db.servers).getSingle()).favourite, isTrue);
     });
   });
 }

@@ -132,6 +132,11 @@ class Servers extends Table {
   /// session ends.
   BoolColumn get pendingRemoval =>
       boolean().withDefault(const Constant(false))();
+
+  /// The user marked the server. A refresh that keeps the row keeps the mark
+  /// and one that deletes the row takes it along, which is the identity the
+  /// selection and the rules follow.
+  BoolColumn get favourite => boolean().withDefault(const Constant(false))();
 }
 
 @DataClassName('Settings')

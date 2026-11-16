@@ -519,6 +519,22 @@ class ConfigRepository {
     return const Ok(null);
   });
 
+  /// Flips the server's mark in the store and returns the mark it now has, so
+  /// quick taps made before the screen redrew all hold: each one reads the
+  /// stored value, not the one the screen last drew.
+  Future<Result<bool, RepositoryFailure>> toggleServerFavourite(int serverId) =>
+      guardedWrite(
+        () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
+          final touched = await _db.customUpdate(
+            'UPDATE servers SET favourite = NOT favourite WHERE id = ?',
+            variables: [Variable.withInt(serverId)],
+            updates: {_db.servers},
+          );
+          if (touched == 0) return Err(ServerMissing(serverId));
+          return Ok((await _findServer(serverId))!.favourite);
+        }),
+      );
+
   /// Folds or unfolds a group in the advanced servers table.
   Future<Result<void, RepositoryFailure>> setProviderFolded(
     int providerId,

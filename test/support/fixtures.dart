@@ -167,6 +167,7 @@ SavedServer savedServer(
   String? countryCode,
   int providerId = 1,
   bool pendingRemoval = false,
+  bool favourite = false,
 }) => SavedServer(
   id: id,
   providerId: providerId,
@@ -179,6 +180,7 @@ SavedServer savedServer(
   sortIndex: id,
   addedAt: DateTime.utc(2026),
   pendingRemoval: pendingRemoval,
+  favourite: favourite,
 );
 
 /// A link xray carries, which one with no security to a public host is not.
@@ -342,3 +344,19 @@ SavedServer hysteriaServer(
   lastPingMs: Value(ping),
   transport: const Value(null),
 );
+
+/// A VLESS server as a provider's answer lists it.
+ParsedServer vlessServer(
+  String link, {
+  String name = 'S',
+  String host = 'h.example.com',
+}) => ParsedServer(
+  rawLink: link,
+  protocol: ServerProtocol.vless,
+  name: name,
+  host: host,
+  port: 443,
+);
+
+/// The refresh's answer when the tunnel is on none of the servers.
+bool isNotConnected(SavedServer server) => false;

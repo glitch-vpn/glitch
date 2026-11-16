@@ -15,7 +15,7 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import '../../support/fake_vpn_service.dart';
 import '../../support/results.dart';
 
-ParsedServer _server(
+ParsedServer vlessServer(
   String link, {
   String name = 'S',
   String host = 'h.example.com',
@@ -27,16 +27,16 @@ ParsedServer _server(
   port: 443,
 );
 
-bool _none(SavedServer server) => false;
+bool isNotConnected(SavedServer server) => false;
 
 void main() {
   late AppDatabase db;
   late ConfigRepository repository;
   late int providerId;
 
-  final a = _server('vless://a', name: 'A', host: 'a.example.com');
-  final b = _server('vless://b', name: 'B', host: 'b.example.com');
-  final c = _server('vless://c', name: 'C', host: 'c.example.com');
+  final a = vlessServer('vless://a', name: 'A', host: 'a.example.com');
+  final b = vlessServer('vless://b', name: 'B', host: 'b.example.com');
+  final c = vlessServer('vless://c', name: 'C', host: 'c.example.com');
 
   setUp(() async {
     db = AppDatabase.inMemory();
@@ -64,35 +64,54 @@ void main() {
     Future<int> idOf(String link) async => byLink(await rows(), link).id;
 
     test('falls back to the group Auto when the server goes', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
       await settings.setSelection(SelectedServer(await idOf('vless://b')));
 
-      await repository.refreshServers(providerId, [a], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: isNotConnected);
 
       expect(await settings.readSelection(), SelectedBalancer(providerId));
     });
 
     test('keeps the selection while the server stays', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
       final selection = SelectedServer(await idOf('vless://a'));
       await settings.setSelection(selection);
 
-      await repository.refreshServers(providerId, [a, c], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        c,
+      ], isConnected: isNotConnected);
 
       expect(await settings.readSelection(), selection);
     });
 
     test('leaves Auto across every provider alone', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
       await settings.setSelection(const SelectedAllProviders());
 
-      await repository.refreshServers(providerId, [a], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+      ], isConnected: isNotConnected);
 
       expect(await settings.readSelection(), const SelectedAllProviders());
     });
 
     test('falls back once the tunnel lets a carried server go', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
       await settings.setSelection(SelectedServer(await idOf('vless://b')));
       await repository.refreshServers(providerId, [
         a,
@@ -119,8 +138,8 @@ void main() {
             ),
           );
       await repository.refreshServers(remote, [
-        _server('vless://a', name: '| Paris'),
-      ], isConnected: _none);
+        vlessServer('vless://a', name: '| Paris'),
+      ], isConnected: isNotConnected);
 
       await repository.refreshServers(remote, [
         ParsedServer(
@@ -131,7 +150,7 @@ void main() {
           port: 443,
           countryCode: 'fr',
         ),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final row = (await db.select(db.servers).get()).single;
       expect(row.name, 'Paris');
@@ -140,12 +159,12 @@ void main() {
 
     test('never touches the name of the own row of the user', () async {
       await repository.refreshServers(providerId, [
-        _server('vless://a', name: 'Mine'),
-      ], isConnected: _none);
+        vlessServer('vless://a', name: 'Mine'),
+      ], isConnected: isNotConnected);
 
       await repository.refreshServers(providerId, [
-        _server('vless://a', name: 'Other'),
-      ], isConnected: _none);
+        vlessServer('vless://a', name: 'Other'),
+      ], isConnected: isNotConnected);
 
       expect((await rows()).single.name, 'Mine');
     });
@@ -155,14 +174,20 @@ void main() {
     test(
       'keeps a surviving row, inserts a new one, deletes a gone one',
       () async {
-        await repository.refreshServers(providerId, [a, b], isConnected: _none);
+        await repository.refreshServers(providerId, [
+          a,
+          b,
+        ], isConnected: isNotConnected);
         final seeded = await rows();
         final keptId = byLink(seeded, 'vless://a').id;
         await repository.savePings([
           ServerPing(serverId: keptId, alive: true, delayMs: 87),
         ]);
 
-        await repository.refreshServers(providerId, [a, c], isConnected: _none);
+        await repository.refreshServers(providerId, [
+          a,
+          c,
+        ], isConnected: isNotConnected);
 
         final after = await rows();
         expect(after.map((s) => s.rawLink).toSet(), {'vless://a', 'vless://c'});
@@ -177,7 +202,10 @@ void main() {
     );
 
     test('marks a gone-but-connected row instead of deleting it', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
 
       await repository.refreshServers(providerId, [
         a,
@@ -189,7 +217,10 @@ void main() {
     });
 
     test('clears the mark when a dropped link returns', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
       await repository.refreshServers(providerId, [
         a,
       ], isConnected: (s) => s.rawLink == 'vless://b');
@@ -205,7 +236,9 @@ void main() {
     test('reports a provider it cannot find', () async {
       expect(
         failureOf(
-          await repository.refreshServers(4242, [a], isConnected: _none),
+          await repository.refreshServers(4242, [
+            a,
+          ], isConnected: isNotConnected),
         ),
         isA<ProviderMissing>(),
       );
@@ -214,7 +247,10 @@ void main() {
 
   group('clearServers', () {
     test('removes every row but the one the tunnel is carrying', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
 
       await repository.clearServers(
         providerId,
@@ -229,7 +265,10 @@ void main() {
 
   group('dropPendingRemovals', () {
     test('sweeps the rows a refresh could not delete', () async {
-      await repository.refreshServers(providerId, [a, b], isConnected: _none);
+      await repository.refreshServers(providerId, [
+        a,
+        b,
+      ], isConnected: isNotConnected);
       await repository.clearServers(providerId, isConnected: (s) => true);
       expect(await rows(), hasLength(2));
 
@@ -244,7 +283,7 @@ void main() {
     late SettingsRepository settings;
 
     ParsedServer named(String base, String name) =>
-        _server('$base#$name', name: name);
+        vlessServer('$base#$name', name: name);
 
     setUp(() async {
       settings = SettingsRepository(db);
@@ -265,13 +304,13 @@ void main() {
     test('keeps the row, the selection and the new name', () async {
       await repository.refreshServers(remote, [
         named('vless://u@h:443?x=1', 'Old'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = (await remoteRows()).single;
       await settings.setSelection(SelectedServer(before.id));
 
       await repository.refreshServers(remote, [
         named('vless://u@h:443?x=1', 'New'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = (await remoteRows()).single;
       expect(after.id, before.id);
@@ -282,13 +321,13 @@ void main() {
 
     test('keeps the row when an unnamed link gains a name', () async {
       await repository.refreshServers(remote, [
-        _server('vless://u@h:443', name: 'h'),
-      ], isConnected: _none);
+        vlessServer('vless://u@h:443', name: 'h'),
+      ], isConnected: isNotConnected);
       final before = (await remoteRows()).single;
 
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'Named'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = (await remoteRows()).single;
       expect(after.id, before.id);
@@ -298,13 +337,13 @@ void main() {
     test('gives a changed credential a new row', () async {
       await repository.refreshServers(remote, [
         named('vless://u1@h:443', 'S'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = (await remoteRows()).single;
       await settings.setSelection(SelectedServer(before.id));
 
       await repository.refreshServers(remote, [
         named('vless://u2@h:443', 'S'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = await remoteRows();
       expect(after.single.rawLink, 'vless://u2@h:443#S');
@@ -315,12 +354,12 @@ void main() {
     test('treats a reordered query as another server', () async {
       await repository.refreshServers(remote, [
         named('vless://u@h:443?a=1&b=2', 'S'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = (await remoteRows()).single;
 
       await repository.refreshServers(remote, [
         named('vless://u@h:443?b=2&a=1', 'S'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       expect((await remoteRows()).single.id, isNot(before.id));
     });
@@ -328,13 +367,13 @@ void main() {
     test('pairs nothing when two new links read the same', () async {
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'Old'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = (await remoteRows()).single;
 
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'One'),
         named('vless://u@h:443', 'Two'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = await remoteRows();
       expect(after, hasLength(2));
@@ -345,12 +384,12 @@ void main() {
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'One'),
         named('vless://u@h:443', 'Two'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = await remoteRows();
 
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'Three'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = await remoteRows();
       expect(after, hasLength(1));
@@ -361,13 +400,13 @@ void main() {
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'A'),
         named('vless://u@h:443', 'B'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = await remoteRows();
 
       await repository.refreshServers(remote, [
         named('vless://u@h:443', 'B'),
         named('vless://u@h:443', 'A'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = await remoteRows();
       for (final row in before) {
@@ -378,12 +417,12 @@ void main() {
     test('gives a renamed link of the user a new row', () async {
       await repository.refreshServers(providerId, [
         named('vless://u@h:443', 'Mine'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
       final before = (await rows()).single;
 
       await repository.refreshServers(providerId, [
         named('vless://u@h:443', 'Theirs'),
-      ], isConnected: _none);
+      ], isConnected: isNotConnected);
 
       final after = await rows();
       expect(after.single.id, isNot(before.id));

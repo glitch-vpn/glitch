@@ -1483,6 +1483,129 @@ final class ConfigGroupsProvider
 
 String _$configGroupsHash() => r'd13a58d53db798be501bb3985e0b365348cbcb95';
 
+@ProviderFor(favouriteServers)
+final favouriteServersProvider = FavouriteServersProvider._();
+
+final class FavouriteServersProvider
+    extends
+        $FunctionalProvider<
+          FavouriteServers,
+          FavouriteServers,
+          FavouriteServers
+        >
+    with $Provider<FavouriteServers> {
+  FavouriteServersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'favouriteServersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$favouriteServersHash();
+
+  @$internal
+  @override
+  $ProviderElement<FavouriteServers> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FavouriteServers create(Ref ref) {
+    return favouriteServers(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FavouriteServers value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FavouriteServers>(value),
+    );
+  }
+}
+
+String _$favouriteServersHash() => r'9c584a82feff8cab1bcf85e14e05e9eb5ce27ed0';
+
+@ProviderFor(isFavouriteServer)
+final isFavouriteServerProvider = IsFavouriteServerFamily._();
+
+final class IsFavouriteServerProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  IsFavouriteServerProvider._({
+    required IsFavouriteServerFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'isFavouriteServerProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$isFavouriteServerHash();
+
+  @override
+  String toString() {
+    return r'isFavouriteServerProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as int;
+    return isFavouriteServer(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is IsFavouriteServerProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$isFavouriteServerHash() => r'ce2d517d538fa750c94e2793624faa3fca2487fa';
+
+final class IsFavouriteServerFamily extends $Family
+    with $FunctionalFamilyOverride<bool, int> {
+  IsFavouriteServerFamily._()
+    : super(
+        retry: null,
+        name: r'isFavouriteServerProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  IsFavouriteServerProvider call(int serverId) =>
+      IsFavouriteServerProvider._(argument: serverId, from: this);
+
+  @override
+  String toString() => r'isFavouriteServerProvider';
+}
+
 /// The providers that have a server, which is what a diagnostics run can be
 /// pointed at. Null while the stored groups load or when they failed to read.
 

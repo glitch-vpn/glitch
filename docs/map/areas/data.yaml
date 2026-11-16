@@ -191,6 +191,7 @@ areas:
       - test/data/repositories/geo_repository_test.dart
       - test/data/repositories/settings_repository_test.dart
       - test/data/repositories/servers_table_column_widths_test.dart
+      - test/data/repositories/favourite_servers_test.dart
       - test/data/repositories/update_server_test.dart
       - test/data/repositories/active_connection_test.dart
       - test/support/gated_settings.dart

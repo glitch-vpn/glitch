@@ -10204,6 +10204,333 @@ i1.GeneratedColumn<String> _column_119(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema36 extends i0.VersionedSchema {
+  Schema36({required super.database}) : super(version: 36);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    providers,
+    servers,
+    appSettings,
+    subscriptions,
+    ruleGroups,
+    ruleGroupScopes,
+    rules,
+    ruleTargets,
+    ruleTargetHops,
+    geoSources,
+    geoTags,
+    serversProviderLink,
+    geoTagsSourceKindTag,
+  ];
+  late final Shape22 providers = Shape22(
+    source: i0.VersionedTable(
+      entityName: 'providers',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_1,
+        _column_2,
+        _column_3,
+        _column_4,
+        _column_5,
+        _column_6,
+        _column_76,
+        _column_77,
+        _column_83,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape46 servers = Shape46(
+    source: i0.VersionedTable(
+      entityName: 'servers',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_1,
+        _column_12,
+        _column_13,
+        _column_14,
+        _column_4,
+        _column_15,
+        _column_16,
+        _column_17,
+        _column_18,
+        _column_28,
+        _column_120,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape45 appSettings = Shape45(
+    source: i0.VersionedTable(
+      entityName: 'app_settings',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(id)',
+        'CHECK(selected_server_id IS NULL OR selected_balancer_provider_id IS NULL)',
+        'CHECK(update_server_id IS NULL OR update_balancer_provider_id IS NULL)',
+      ],
+      columns: [
+        _column_19,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+        _column_24,
+        _column_25,
+        _column_27,
+        _column_84,
+        _column_7,
+        _column_87,
+        _column_29,
+        _column_31,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_72,
+        _column_95,
+        _column_78,
+        _column_100,
+        _column_101,
+        _column_102,
+        _column_112,
+        _column_113,
+        _column_114,
+        _column_115,
+        _column_116,
+        _column_117,
+        _column_103,
+        _column_75,
+        _column_119,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape36 subscriptions = Shape36(
+    source: i0.VersionedTable(
+      entityName: 'subscriptions',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(provider_id)'],
+      columns: [
+        _column_8,
+        _column_35,
+        _column_36,
+        _column_79,
+        _column_37,
+        _column_38,
+        _column_39,
+        _column_88,
+        _column_40,
+        _column_41,
+        _column_42,
+        _column_44,
+        _column_45,
+        _column_46,
+        _column_47,
+        _column_48,
+        _column_49,
+        _column_74,
+        _column_50,
+        _column_80,
+        _column_81,
+        _column_104,
+        _column_105,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape43 ruleGroups = Shape43(
+    source: i0.VersionedTable(
+      entityName: 'rule_groups',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_51,
+        _column_52,
+        _column_86,
+        _column_53,
+        _column_54,
+        _column_55,
+        _column_56,
+        _column_57,
+        _column_58,
+        _column_59,
+        _column_90,
+        _column_118,
+        _column_97,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape44 ruleGroupScopes = Shape44(
+    source: i0.VersionedTable(
+      entityName: 'rule_group_scopes',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(group_id, provider_id)'],
+      columns: [_column_60, _column_8],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape27 rules = Shape27(
+    source: i0.VersionedTable(
+      entityName: 'rules',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_60,
+        _column_2,
+        _column_61,
+        _column_62,
+        _column_4,
+        _column_82,
+        _column_89,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape37 ruleTargets = Shape37(
+    source: i0.VersionedTable(
+      entityName: 'rule_targets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(rule_id)'],
+      columns: [_column_106, _column_2, _column_107, _column_108, _column_109],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape38 ruleTargetHops = Shape38(
+    source: i0.VersionedTable(
+      entityName: 'rule_target_hops',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(rule_id, position)'],
+      columns: [_column_106, _column_110, _column_107, _column_111],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape30 geoSources = Shape30(
+    source: i0.VersionedTable(
+      entityName: 'geo_sources',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_63,
+        _column_64,
+        _column_65,
+        _column_91,
+        _column_92,
+        _column_37,
+        _column_38,
+        _column_66,
+        _column_93,
+        _column_67,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape31 geoTags = Shape31(
+    source: i0.VersionedTable(
+      entityName: 'geo_tags',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [
+        _column_0,
+        _column_68,
+        _column_2,
+        _column_69,
+        _column_70,
+        _column_71,
+        _column_94,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  final i1.Index serversProviderLink = i1.Index(
+    'servers_provider_link',
+    'CREATE UNIQUE INDEX servers_provider_link ON servers (provider_id, raw_link)',
+  );
+  final i1.Index geoTagsSourceKindTag = i1.Index(
+    'geo_tags_source_kind_tag',
+    'CREATE UNIQUE INDEX geo_tags_source_kind_tag ON geo_tags (source_id, kind, tag)',
+  );
+}
+
+class Shape46 extends i0.VersionedTable {
+  Shape46({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get providerId =>
+      columnsByName['provider_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get rawLink =>
+      columnsByName['raw_link']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get protocol =>
+      columnsByName['protocol']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get transport =>
+      columnsByName['transport']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get host =>
+      columnsByName['host']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get port =>
+      columnsByName['port']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get countryCode =>
+      columnsByName['country_code']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get sortIndex =>
+      columnsByName['sort_index']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get addedAt =>
+      columnsByName['added_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastPingMs =>
+      columnsByName['last_ping_ms']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get lastPingAt =>
+      columnsByName['last_ping_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get alive =>
+      columnsByName['alive']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pendingRemoval =>
+      columnsByName['pending_removal']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get favourite =>
+      columnsByName['favourite']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_120(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'favourite',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (favourite IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
@@ -10239,6 +10566,7 @@ i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema33 schema) from32To33,
   required Future<void> Function(i1.Migrator m, Schema34 schema) from33To34,
   required Future<void> Function(i1.Migrator m, Schema35 schema) from34To35,
+  required Future<void> Function(i1.Migrator m, Schema36 schema) from35To36,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -10412,6 +10740,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from34To35(migrator, schema);
         return 35;
+      case 35:
+        final schema = Schema36(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from35To36(migrator, schema);
+        return 36;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -10453,6 +10786,7 @@ i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema33 schema) from32To33,
   required Future<void> Function(i1.Migrator m, Schema34 schema) from33To34,
   required Future<void> Function(i1.Migrator m, Schema35 schema) from34To35,
+  required Future<void> Function(i1.Migrator m, Schema36 schema) from35To36,
 }) => i0.VersionedSchema.stepByStepHelper(
   step: migrationSteps(
     from1To2: from1To2,
@@ -10489,5 +10823,6 @@ i1.OnUpgrade stepByStep({
     from32To33: from32To33,
     from33To34: from33To34,
     from34To35: from34To35,
+    from35To36: from35To36,
   ),
 );

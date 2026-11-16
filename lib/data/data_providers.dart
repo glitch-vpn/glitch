@@ -295,6 +295,33 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
     ref.watch(configRepositoryProvider).watchProviders();
 
+/// The servers the user marked, in the store's order: pinned groups first, then
+/// the groups' sort index, then their id, and inside a group the servers'
+/// sort index. It is not the phone's last-used order of
+/// `providersByLastUseProvider`. The group server selection offers after Auto.
+/// Empty while the stored groups load.
+///
+/// The provider's type is this class and not a list of the store's rows, which
+/// the provider generator cannot spell before the store's own code exists.
+class FavouriteServers {
+  const FavouriteServers(this.servers);
+
+  final List<SavedServer> servers;
+}
+
+@riverpod
+FavouriteServers favouriteServers(Ref ref) => FavouriteServers([
+  for (final group
+      in ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[])
+    ...group.servers.where((server) => server.favourite),
+]);
+
+@riverpod
+bool isFavouriteServer(Ref ref, int serverId) => ref
+    .watch(favouriteServersProvider)
+    .servers
+    .any((server) => server.id == serverId);
+
 /// The providers that have a server, which is what a diagnostics run can be
 /// pointed at. Null while the stored groups load or when they failed to read.
 @riverpod
