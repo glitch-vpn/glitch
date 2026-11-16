@@ -7,7 +7,7 @@ function TvHomeList({ connected = null, refreshing = false }) {
     <>
       <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts updating={refreshing} />} busy={refreshing ? 'update' : null} />
       <TvListArea>
-        <TvServerList selected="auto" connected={connected} />
+        <TvServerList connected={connected} />
       </TvListArea>
     </>
   );

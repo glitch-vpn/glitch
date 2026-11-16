@@ -169,7 +169,7 @@ const TV_MASCOT = 140;
 const TvDensity = React.createContext({ name: 'tv', main: TV_MAIN, lead: TV_LEAD, mascot: TV_MASCOT });
 
 const DENSITY = {
-  tv: { tile: 140, buttonGap: 8, statusGap: 4, country: { width: 148, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
+  tv: { tile: 140, buttonGap: 8, statusGap: 4, country: { width: 148, folded: 40, row: 32, gap: 4, radius: 8 }, section: { row: 40, gap: 4, radius: 8 }, bleed: TV_SAFE.x / TV_SCALE },
   touch: { tile: 152, buttonGap: 16, statusGap: 24, country: { width: 200, row: 48, gap: 8, radius: 12 }, section: { row: 48, gap: 8, radius: 12 }, bleed: 24 },
 };
 
@@ -548,10 +548,11 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
   );
 }
 
-// Auto of the open provider: the first row of its list, as K11's — vpn_lock in the flag's slot, «Auto» over the
-// strategy (the pool is the open tile, so it is not named again), the ping; its button slots stay empty, Auto is
-// not a favourite and is pinged with the pool.
-function TvAutoRow({ caption = 'Least ping', ping = 87, focused = false, selected = false, density }) {
+// Auto of the open provider, as K11's: vpn_lock in the flag's slot, «Auto» over the strategy and the pool it runs
+// across — the provider, named, so the row never reads as the Auto of the country under it — and the ping; its
+// button slots stay empty, Auto is not a favourite and is pinged with the pool. TvListArea pins it over the
+// countries and the servers both.
+function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87, focused = false, selected = false, density }) {
   const d = useDensity(density);
   const look = focused ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : { background: selected ? SELECTED_ROW : 'transparent' };
   return (
@@ -589,8 +590,15 @@ function TvCountryHead({ name, count }) {
 // list to that country at once, → enters it at the country's first server, ← from the list comes back to the
 // country in view. The country in view is surface3 with its name in fg, the others strong-muted; the one the D-pad
 // is on surface2 and the ring. A provider in one country has no column, and its list takes the width.
+// `collapsed`: while the D-pad is in the servers (a row, its star or its ping) the column folds to its flags, 40 wide,
+// and the rows take the width it gives up; the country in view keeps its surface3 under its flag, and the list's
+// head of that country stands at the list's top beside it, so the marked flag is named. ← from a row unfolds it with
+// the ring on the country in view. The flags stay where they were and the names fade: width 200ms on the shared
+// curve, the names' opacity 100ms; with reduced motion the width jumps and the names crossfade 150ms.
 // At touch density (K36) the column is 200 (160 in a window under 1024, the page's `countryWidth`) and its rows the
-// phone's 48, 8 apart: a tap scrolls the list to the country, and the column scrolls on its own beside the list.
+// phone's 48, 8 apart: a tap scrolls the list to the country, and the column scrolls on its own beside the list. It
+// never folds there: a finger has no focus to follow, and a column that narrowed under a scroll would move the
+// countries from under the next tap.
 
 const TV_COUNTRIES = [
   { code: 'nl', name: 'Netherlands', count: 38, rows: [
@@ -619,21 +627,23 @@ const TV_MORE_COUNTRIES = [
   { code: 'tr', name: 'Türkiye', count: 12 },
 ];
 
-function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, inView = 'Netherlands', focus = null, density }) {
+function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, inView = 'Netherlands', focus = null, collapsed = false, density }) {
   const d = useDensity(density);
   const all = [...countries, ...more];
+  const folded = collapsed && !d.touch;
   return (
-    <div style={{ width: d.countryWidth || d.country.width, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: d.country.gap }}>
+    <div style={{ width: folded ? d.country.folded : d.countryWidth || d.country.width, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: d.country.gap }}>
       {all.map((c) => {
         const focused = focus === c.name;
         const here = inView === c.name;
         return (
           <div
             key={c.name}
+            title={folded ? c.name : undefined}
             style={{
               height: d.country.row,
               boxSizing: 'border-box',
-              padding: '0 8px 0 12px',
+              padding: folded ? '0 12px' : '0 8px 0 12px',
               borderRadius: d.country.radius,
               display: 'flex',
               alignItems: 'center',
@@ -644,7 +654,7 @@ function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, i
             }}
           >
             <Flag code={c.code} />
-            <span style={{ ...T.body, color: focused || here ? 'var(--fg)' : 'var(--strong-muted)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
+            {!folded && <span style={{ ...T.body, color: focused || here ? 'var(--fg)' : 'var(--strong-muted)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>}
           </div>
         );
       })}
@@ -652,14 +662,13 @@ function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, i
   );
 }
 
-// The open provider's servers: Auto first, then each country under its head. `from` is the country the list has
-// scrolled to (Auto then gone above); `focus` { row, part } is the row the D-pad is on (part: row | star | ping),
-// `selected` the choice in force ('auto' or a name), `connected` the live node.
-function TvServerList({ countries = TV_COUNTRIES, from = null, auto = true, focus = null, selected = 'auto', connected = null, pending = [], pinging = null }) {
+// The open provider's servers, each country under its head; the provider's Auto is not among them but pinned over
+// the area (TvListArea). `from` is the country the list has scrolled to; `focus` { row, part } is the row the D-pad
+// is on (part: row | star | ping), `selected` the choice in force (a name), `connected` the live node.
+function TvServerList({ countries = TV_COUNTRIES, from = null, focus = null, selected = null, connected = null, pending = [], pinging = null }) {
   const start = from ? countries.findIndex((c) => c.name === from) : 0;
   return (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      {auto && !from && <TvAutoRow focused={focus?.row === 'auto'} selected={selected === 'auto'} />}
       {countries.slice(start).map((c) => (
         <React.Fragment key={c.code}>
           <TvCountryHead name={c.name} count={c.count} />
@@ -686,12 +695,20 @@ function MoreBelow({ height = 36 }) {
   return <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height, background: 'linear-gradient(to bottom, transparent, var(--bg))', pointerEvents: 'none', zIndex: 2 }} />;
 }
 
-// The area under the head: the countries column beside the servers, or the servers alone.
-function TvListArea({ columns = true, countries, more, countryFocus = null, inView = 'Netherlands', children }) {
+// The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the
+// servers; or the servers alone (`columns` false: Auto's tile, Favourites), with no pinned Auto. The Auto row does
+// not scroll with the list: whichever country is in view, the pool of the whole provider is the first row under the
+// head, and the choice in force stays in sight when it is Auto. `auto` { focused, selected, pool, ping } draws it;
+// `collapsed` folds the countries to their flags while the D-pad is in the servers.
+function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, children }) {
+  const pinned = columns && auto;
   return (
-    <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', gap: 16, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
-      {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} />}
-      {children}
+    <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
+      {pinned && <TvAutoRow selected {...auto} />}
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: 16 }}>
+        {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} collapsed={collapsed} />}
+        {children}
+      </div>
       <MoreBelow />
     </div>
   );
@@ -841,7 +858,9 @@ XP.specs.K33 = () => (
           tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
           tvMainCell('голова · Ping all идёт', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} focus="ping" busy="ping" />),
           tvMainCell('строка · ★ контур и заливка', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),
-          tvMainCell('страны и серверы', <TvListArea countryFocus="Germany" inView="Netherlands"><TvServerList selected="auto" connected="Amsterdam 1" /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('Auto провайдера · закреплён, фокус', <TvAutoRow focused selected />),
+          tvMainCell('страны развёрнуты · D-pad в столбце', <TvListArea countryFocus="Germany" inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
+          tvMainCell('страны свёрнуты · D-pad в серверах', <TvListArea collapsed inView="Netherlands"><TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} /></TvListArea>, TV_MAIN + 16, 300),
         ]}
       />
     </div>
@@ -884,9 +903,11 @@ XP.specs.K33 = () => (
         {
           t: 'Длинный список, выбрано и подключено',
           items: [
-            'Подписка из сотен серверов разбита по странам; страны и серверы — по лучшему пингу. Слева от серверов столбец стран: флаг и имя — читается с дивана (коды ISO — нет). ↑↓ по столбцу сразу листают список к стране, → входит в неё на первом сервере, ← из списка — на страну в виде. Страна в виде — surface3, её имя fg; остальные strong-muted. В самом списке у страны тихая голова (overline и число), не фокусируется. CH± — следующая страна. Провайдер в одной стране — без столбца.',
+            'Подписка из сотен серверов разбита по странам; страны и серверы — по лучшему пингу. Слева от серверов столбец стран: флаг и имя — читается с дивана (коды ISO — нет). ↑↓ по столбцу сразу листают список к стране, → входит в неё на первом сервере, ← из списка — на страну в виде. Страна в виде — surface3, её имя fg; остальные strong-muted. В самом списке у страны тихая голова (overline и число), не фокусируется; голова страны в виде держится у верха списка, пока её строки едут под ней. CH± — следующая страна. Провайдер в одной стране — без столбца.',
+            'Auto провайдера (ревью человека: «Auto по всему провайдеру пропал»). Выбрано: строка Auto закреплена под головой поперёк всей ширины — над столбцом стран и над серверами — и не листается со списком; подпись называет пул: «Least ping across Glitch VPN», как в K11. Какая бы страна ни была в виде, Auto всего провайдера — первая строка под головой, и выбор в силе (Auto) виден и в глубине списка. D-pad: ↓ с головы — Auto; ↓ с Auto — строка списка в виде; ↑ с первой страны столбца и с первой строки списка — Auto; ↑ с Auto — голова. Auto по стране не делается: такого пула в модели нет (K10–K12 — один Auto на провайдера), лучший сервер страны и так её первая строка (список по пингу), а Auto в каждой стране — лишняя остановка D-pad на страну и пул на каждую страну в ядре. Отвергнуто: Auto первой строкой списка, как было, — у верха он стоит рядом с первой страной столбца и читается как её Auto, а со страной в виде уезжает вверх и пропадает; Auto первым пунктом столбца стран («все страны») — столбец листает, а Auto выбирает, один столбец стал бы делать два разных дела, и в свёрнутом столбце это был бы ещё один значок без имени; Auto только над колонкой серверов — снова встаёт рядом с первой страной.',
+            'Столбец сворачивается (ревью человека). Пока D-pad в серверах (строка, её ★ или пинг), столбец стран складывается до флагов: 40 вместо 148, строки серверов берут отданную ширину (имена и протокол не режутся). Флаги стоят на своих местах, имена гаснут: ширина 200 мс на общей кривой, имена opacity 100 мс; при reduced motion ширина прыгает, имена — crossfade 150 мс. Какой флаг какая страна: страна в виде остаётся под surface3 и у верха списка её голова («NETHERLANDS 38») — флаг и имя стоят рядом; на остальные флаги сначала ← — столбец разворачивается с кольцом на стране в виде (TV12). Развёрнут столбец всё остальное время: D-pad в столбце, на голове, на Auto, на полке, на маскоте (TV8, TV12, TV15, TV16). Отвергнуто: столбец пропадает целиком — в глубине списка не видно, где ты и что слева есть куда вернуться; коды стран («NL») в свёрнутом — с дивана не читаются (см. выше); развёрнутый столбец поверх строк, как боковое меню Leanback, — он закрыл бы флаги и имена серверов ровно тогда, когда ↑↓ по странам листает список и на него смотрят. Планшет (K36) не сворачивает: у пальца нет фокуса, а столбец, сужающийся под прокруткой, уводил бы страны из-под следующего тапа; закреплённый Auto провайдера у планшета тот же (TB3).',
             'Ping all (и Play/Pause) меряет все серверы плитки: лоадер в кнопке, у ещё не измеренных — лоадер в слоте пинга. Список не пересортировывается ни во время, ни после: строка под фокусом не уезжает. Update — лоадер в кнопке, «Updating…» ввторой строке головы; ошибка — постоянное предупреждение F5 под головой (тост на TV пропадает раньше, чем до него дойти), фокус остаётся на Update. Пустой провайдер — пустое состояние K3 без своей кнопки: Update уже в голове и держит фокус.',
-            'Где я в длинном списке. Выбрано: полка не исчезает, а сворачивается в полосу имён (TvShelfStrip): 32, вкладка — имя плитки (у Auto и Favourites их значок), открытая — surface3 и fg, остальные — surface и strong-muted; полоса уходит к краю экрана в затухание, как полка. Глубоко в списке видно, какая плитка открыта и среди каких, и что вверху есть куда вернуться. Своего фокуса у полосы нет: ↑ с головы на неё попадает, и она разворачивается в полку с кольцом на открытой плитке (TV8); Back из любого места списка делает то же. Цена — одна строка в глубине списка: под полосой Auto и три сервера вместо четырёх; в покое (полка развёрнута) ничего не меняется (TV9, TV12, TV14, TV15, TV16).',
+            'Где я в длинном списке. Выбрано: полка не исчезает, а сворачивается в полосу имён (TvShelfStrip): 32, вкладка — имя плитки (у Auto и Favourites их значок), открытая — surface3 и fg, остальные — surface и strong-muted; полоса уходит к краю экрана в затухание, как полка. Глубоко в списке видно, какая плитка открыта и среди каких, и что вверху есть куда вернуться. Своего фокуса у полосы нет: ↑ с головы на неё попадает, и она разворачивается в полку с кольцом на открытой плитке (TV8); Back из любого места списка делает то же. Цена — одна строка в глубине списка: под полосой закреплённый Auto и три сервера вместо четырёх; в покое (полка развёрнута) ничего не меняется (TV9, TV12, TV14, TV15, TV16).',
             'Отвергнуто: компактная липкая голова с «‹ Glitch VPN», на которую встаёт фокус, — голова и так стоит над списком и пишет имя целиком, а кнопка «к полке» — лишняя остановка D-pad между списком и полкой и говорит только «вверх», не «среди чего»; полка, что уезжает целиком (как было), — человек в глубине списка не видит, откуда пришёл, и читает состояние Home как отдельный экран без выхода; полка во весь рост всегда — ещё 52 высоты, то есть строка, и в глубине списка; подпись «↑ Providers» внизу — не фокусируется и говорит о кнопке пульта.',
             'Три знака: кольцо — фокус; surface3 — выбор, который запустится (как выбранная строка везде; check — только на плитке его провайдера); зелёная точка и «Connected» на месте второй строки — узел, через который идёт туннель (его протокол — в Info). Под Auto выбран Auto, подключён Amsterdam 1 — видны оба.',
           ],

@@ -8,7 +8,7 @@ function TabletHomeList({ connected = null, head = {}, list = {}, area = {} }) {
     <>
       <TabletHead name="Glitch VPN" facts={<SubscriptionFacts updating={head.busy === 'update'} />} {...head} />
       <TvListArea {...area}>
-        <TvServerList selected="auto" connected={connected} {...list} />
+        <TvServerList connected={connected} {...list} />
       </TvListArea>
     </>
   );
@@ -31,7 +31,7 @@ XP.screens.TB2 = () => (
 // TB3 a tap on Germany in the countries column: the list has scrolled to it, the column stays where it was.
 XP.screens.TB3 = () => (
   <TabletHome state="connected">
-    <TabletHomeList list={{ countries: TV_COUNTRIES.slice(1), auto: false, connected: 'Amsterdam 1' }} area={{ inView: 'Germany' }} />
+    <TabletHomeList list={{ countries: TV_COUNTRIES.slice(1), connected: 'Amsterdam 1' }} area={{ inView: 'Germany' }} />
   </TabletHome>
 );
 

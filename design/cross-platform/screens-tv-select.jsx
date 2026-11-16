@@ -11,17 +11,18 @@ XP.screens.TV8 = () => (
   <TvHome state="connected" tileFocus="Glitch VPN">
     {GLITCH_HEAD()}
     <TvListArea>
-      <TvServerList selected="auto" connected="Amsterdam 1" />
+      <TvServerList connected="Amsterdam 1" />
     </TvListArea>
   </TvHome>
 );
 
-// TV9 the D-pad down in the list, on Amsterdam 2: the navigation and the shelf have scrolled away.
+// TV9 the D-pad down in the list, on Amsterdam 2: the shelf has folded into its strip, the countries into their
+// flags, and the rows have the width; Auto across Glitch VPN stays pinned over them.
 XP.screens.TV9 = () => (
   <TvHome state="connected" scrolled>
     {GLITCH_HEAD()}
-    <TvListArea>
-      <TvServerList selected="auto" connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
+    <TvListArea collapsed>
+      <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 2' }} />
     </TvListArea>
   </TvHome>
 );
@@ -30,8 +31,8 @@ XP.screens.TV9 = () => (
 XP.screens.TV10 = () => (
   <TvHome state="connected" scrolled>
     {GLITCH_HEAD()}
-    <TvListArea>
-      <TvServerList selected="auto" connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'star' }} />
+    <TvListArea collapsed>
+      <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'star' }} />
     </TvListArea>
   </TvHome>
 );
@@ -40,18 +41,19 @@ XP.screens.TV10 = () => (
 XP.screens.TV11 = () => (
   <TvHome state="connected" scrolled>
     {GLITCH_HEAD()}
-    <TvListArea>
-      <TvServerList selected="auto" connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'ping' }} pinging="Amsterdam 3" />
+    <TvListArea collapsed>
+      <TvServerList connected="Amsterdam 1" focus={{ row: 'Amsterdam 3', part: 'ping' }} pinging="Amsterdam 3" />
     </TvListArea>
   </TvHome>
 );
 
-// TV12 the D-pad in the countries column, on Germany: the list has followed it.
+// TV12 the D-pad in the countries column, on Germany: the column has unfolded with the names, the list has followed
+// it, and Auto across Glitch VPN is still the first row under the head.
 XP.screens.TV12 = () => (
   <TvHome state="connected" scrolled>
     {GLITCH_HEAD()}
     <TvListArea countryFocus="Germany" inView="Germany">
-      <TvServerList countries={TV_GERMANY_ON} selected="auto" connected="Amsterdam 1" auto={false} />
+      <TvServerList countries={TV_GERMANY_ON} connected="Amsterdam 1" />
     </TvListArea>
   </TvHome>
 );
@@ -103,7 +105,7 @@ XP.screens.TV15 = () => (
   <TvHome state="connected" scrolled>
     {GLITCH_HEAD({ focus: 'ping', busy: 'ping' })}
     <TvListArea>
-      <TvServerList selected="auto" connected="Amsterdam 1" pending={['Amsterdam 3', 'Rotterdam 1', 'Rotterdam 2', 'Frankfurt 1']} />
+      <TvServerList connected="Amsterdam 1" pending={['Amsterdam 3', 'Rotterdam 1', 'Rotterdam 2', 'Frankfurt 1']} />
     </TvListArea>
   </TvHome>
 );
@@ -114,7 +116,7 @@ XP.screens.TV16 = () => (
     {GLITCH_HEAD({ focus: 'update' })}
     <ContentWarning text="Couldn't update — it will retry" />
     <TvListArea>
-      <TvServerList selected="auto" connected="Amsterdam 1" />
+      <TvServerList connected="Amsterdam 1" />
     </TvListArea>
   </TvHome>
 );
@@ -164,8 +166,8 @@ const NORTHERN_MORE = [
 XP.screens.TV35 = () => (
   <TvHome state="connected" tiles={TV_MANY_TILES} tileFocus="Northern Lights Secure Network" open="Northern Lights Secure Network">
     <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />
-    <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland">
-      <TvServerList countries={NORTHERN_COUNTRIES} selected={null} />
+    <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland" auto={{ pool: 'Northern Lights Secure Network', selected: false, ping: 148 }}>
+      <TvServerList countries={NORTHERN_COUNTRIES} />
     </TvListArea>
   </TvHome>
 );
