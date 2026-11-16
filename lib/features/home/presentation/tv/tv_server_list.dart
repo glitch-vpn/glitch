@@ -214,8 +214,8 @@ class TvServerRow extends StatelessWidget {
               spacing: metrics.spacing2xs,
               children: [
                 Container(
-                  width: 8 * metrics.scale,
-                  height: 8 * metrics.scale,
+                  width: TvLayout.statusDot * metrics.scale,
+                  height: TvLayout.statusDot * metrics.scale,
                   decoration: BoxDecoration(
                     color: colors.accentGreen,
                     shape: BoxShape.circle,
@@ -303,15 +303,22 @@ class TvServerRow extends StatelessWidget {
                       ),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          minWidth: 40 * metrics.scale,
+                          minWidth: TvLayout.pingWidth * metrics.scale,
                         ),
                         child:
                             pendingPing
-                                ? const Align(
+                                ? Align(
                                   alignment: Alignment.centerRight,
                                   child: SizedBox(
-                                    height: 12,
-                                    child: GlitchLoader(bars: 3, height: 12),
+                                    height:
+                                        TvLayout.pingLoaderHeight *
+                                        metrics.scale,
+                                    child: GlitchLoader(
+                                      bars: 3,
+                                      height:
+                                          TvLayout.pingLoaderHeight *
+                                          metrics.scale,
+                                    ),
                                   ),
                                 )
                                 : Align(
@@ -462,7 +469,7 @@ class TvAutoRow extends StatelessWidget {
               child: Center(
                 child: GlyphSlot(
                   icon: tokens.icons.vpnLock,
-                  size: 16,
+                  size: TvLayout.glyph,
                   color: colors.fg,
                 ),
               ),
@@ -492,7 +499,9 @@ class TvAutoRow extends StatelessWidget {
               ),
             ),
             ConstrainedBox(
-              constraints: BoxConstraints(minWidth: 40 * metrics.scale),
+              constraints: BoxConstraints(
+                minWidth: TvLayout.pingWidth * metrics.scale,
+              ),
               child: Align(
                 alignment: Alignment.centerRight,
                 child: PingBadge(milliseconds: pingMilliseconds),
@@ -611,7 +620,7 @@ class _CountryItem extends StatelessWidget {
     return TvFocusFrame(
       node: hub.node(spot),
       ringed: focused,
-      radius: 8,
+      radius: TvLayout.countryRadius,
       onKeyEvent: (_, event) {
         if (isTvSelect(event)) {
           onEnter(country.code);

@@ -203,7 +203,7 @@ class _Status extends ConsumerWidget {
               if (home.balanced)
                 GlyphSlot(
                   icon: tokens.icons.vpnLock,
-                  size: 12,
+                  size: TvLayout.statusGlyph,
                   color: colors.mutedFg,
                 ),
               Text(
@@ -255,7 +255,11 @@ class _Traffic extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: tokens.metrics.spacing2xs,
       children: [
-        GlyphSlot(icon: icon, size: 12, color: tokens.colors.strongMuted),
+        GlyphSlot(
+          icon: icon,
+          size: TvLayout.statusGlyph,
+          color: tokens.colors.strongMuted,
+        ),
         Text(
           value,
           maxLines: 1,

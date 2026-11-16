@@ -21,11 +21,12 @@ abstract final class TvLayout {
   /// never cut.
   static const focusRoom = 6.0;
 
-  /// The logo's line, then the gap to the navigation, then the gap to what the
-  /// page puts under it.
+  /// The logo's line, then the gap to the navigation.
   static const logoLine = 40.0;
   static const leadLogoGap = 8.0;
-  static const leadHeadGap = 16.0;
+
+  /// The gap between the blocks of the main column (K33's `TV_BAND_GAP`).
+  static const bandGap = 16.0;
 
   /// F4's D on the television's Home.
   static const mascotWidth = 140.0;
@@ -70,6 +71,27 @@ abstract final class TvLayout {
 
   /// A country's quiet head inside the list.
   static const countryHead = 24.0;
+
+  /// The pane head's title line and its facts' line, and the bar that shows a
+  /// subscription's usage.
+  static const titleLine = 24.0;
+  static const factLine = 16.0;
+  static const usageBarWidth = 64.0;
+
+  /// The dot before a connected row's sub-line, and the least width a row
+  /// keeps for its ping, with the loader that stands in for it.
+  static const statusDot = 8.0;
+  static const pingWidth = 40.0;
+  static const pingLoaderHeight = 12.0;
+
+  /// The glyph sizes of the shelf and its rows (the design's icon sizes): the
+  /// status glyph beside a line, a row's or tile's glyph, the add tile's.
+  static const statusGlyph = 12.0;
+  static const glyph = 16.0;
+  static const addGlyph = 24.0;
+
+  /// A country row's corner radius, in the pages' pixels.
+  static const countryRadius = 8.0;
 
   /// Where the servers wait after the shelf's focus moves, so a tile passed
   /// over loads nothing.

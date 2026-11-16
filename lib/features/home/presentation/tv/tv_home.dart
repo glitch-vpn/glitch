@@ -18,6 +18,7 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
+import '../../../../core/theme/glitch_motion.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/failure_reporter.dart';
@@ -714,7 +715,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       unawaited(
         controller.animateTo(
           offset,
-          duration: const Duration(milliseconds: 150),
+          duration: GlitchMotion.focusScrollDuration,
           curve: Curves.easeOutCubic,
         ),
       );
@@ -998,7 +999,7 @@ class _MainColumn extends ConsumerWidget {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: TvLayout.leadHeadGap * scale,
+          spacing: TvLayout.bandGap * scale,
           children: [
             if (folded)
               TvShelfStrip(tiles: model.tiles, openId: openId, width: width)

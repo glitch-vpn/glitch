@@ -17,6 +17,9 @@ abstract final class GlitchMotion {
   /// The curve of F14's drawer, F16's press and F17's flow.
   static const sharedCurve = Cubic(0.32, 0.72, 0, 1);
 
+  /// How long the television's lists take to bring the focused row into view.
+  static const focusScrollDuration = Duration(milliseconds: 150);
+
   /// F4's hover: the visor frame cycles brand-blue, gold, pink and green over
   /// this long, entering the cycle [visorFrameCycleStart] of the way round
   /// (the design's -0.6 s delay).

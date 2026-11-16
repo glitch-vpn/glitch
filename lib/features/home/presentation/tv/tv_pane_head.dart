@@ -8,6 +8,7 @@ import '../../../../core/format/deadline.dart';
 import '../../../../core/format/subscription_usage.dart';
 import '../../../../core/format/units.dart';
 import '../../../../core/l10n/subscription_text.dart';
+import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/subscription_tones.dart';
@@ -73,7 +74,9 @@ class TvPaneHead extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: (metrics.control - 24 * metrics.scale) / 2,
+                    top:
+                        (metrics.control - TvLayout.titleLine * metrics.scale) /
+                        2,
                   ),
                   child: Text(
                     name,
@@ -118,10 +121,10 @@ class TvPaneHead extends StatelessWidget {
         // left out is the end of the line, as K4's bar shortens.
         ClipRect(
           child: SizedBox(
-            height: 16 * metrics.scale,
+            height: TvLayout.factLine * metrics.scale,
             child: Wrap(
               spacing: metrics.spacingLg,
-              runSpacing: 16 * metrics.scale,
+              runSpacing: TvLayout.factLine * metrics.scale,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: facts,
             ),
@@ -158,7 +161,7 @@ List<Widget> subscriptionFacts(
         spacing: tokens.metrics.spacingXs,
         children: [
           SizedBox(
-            width: 64 * tokens.metrics.scale,
+            width: TvLayout.usageBarWidth * tokens.metrics.scale,
             child: TrafficBar(
               fraction: usage.fraction,
               color: usageToneColor(colors, usageToneOf(usage)),

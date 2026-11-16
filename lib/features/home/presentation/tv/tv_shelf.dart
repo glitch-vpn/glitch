@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/theme/glitch_motion.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
 import '../../../../core/ui/glyph_slot.dart';
@@ -149,7 +150,7 @@ class TvShelf extends StatelessWidget {
                       maxWidth: total,
                       child: AnimatedSlide(
                         offset: Offset(-offset / total, 0),
-                        duration: const Duration(milliseconds: 200),
+                        duration: GlitchMotion.stateDuration,
                         curve: Curves.easeOutCubic,
                         child: SizedBox(
                           width: total,
@@ -280,7 +281,11 @@ class _Tile extends StatelessWidget {
                 spacing: metrics.spacingXs,
                 children: [
                   if (tile.icon != null)
-                    GlyphSlot(icon: tile.icon!, size: 16, color: colors.fg),
+                    GlyphSlot(
+                      icon: tile.icon!,
+                      size: TvLayout.glyph,
+                      color: colors.fg,
+                    ),
                   Expanded(
                     child: Text(
                       tile.name,
@@ -294,7 +299,7 @@ class _Tile extends StatelessWidget {
                   if (tile.chosen)
                     GlyphSlot(
                       icon: tokens.icons.check,
-                      size: 16,
+                      size: TvLayout.glyph,
                       color: colors.accentGreenFg,
                     ),
                 ],
@@ -373,7 +378,7 @@ class _AddTile extends StatelessWidget {
           child: Center(
             child: GlyphSlot(
               icon: tokens.icons.add,
-              size: 24,
+              size: TvLayout.addGlyph,
               color: colors.fg,
             ),
           ),
@@ -522,7 +527,7 @@ class _StripTab extends StatelessWidget {
         spacing: metrics.spacingXs,
         children: [
           if (tile.icon != null)
-            GlyphSlot(icon: tile.icon!, size: 16, color: ink),
+            GlyphSlot(icon: tile.icon!, size: TvLayout.glyph, color: ink),
           Flexible(
             child: Text(
               tile.name,
