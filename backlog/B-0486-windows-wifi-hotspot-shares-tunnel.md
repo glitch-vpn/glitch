@@ -63,3 +63,14 @@ copyable name and password (HS1–HS7, HP1, HP2).
 
 - The primary «Share Wi-Fi» is too loud on this screen: a secondary is enough.
 - The network's settings read as one block, not three rows with three arrows that open the same drawer.
+
+## Decided, 2026-11-16 (the person): the hotspot outlives the tunnel
+
+The hotspot does not stop with the tunnel: a server switch drops the connection for a moment, and a Wi-Fi
+that went off with it would have to be started again from the settings. It runs while its switch is on,
+whatever the tunnel does. A switch, «block the network while the VPN is off», decides what its clients get
+while the tunnel is down: on, they keep the Wi-Fi and have no internet (their traffic goes nowhere); off,
+they go out directly, without the VPN. While the tunnel is up their traffic goes through it, as before.
+This replaces «What the drawing assumes» above, where the hotspot ran only while the VPN was connected.
+Proposed with it, for the person's review of the frames: the block is on by default, and the hotspot's
+switch is no longer locked in the proxy modes, since there the tunnel is simply always down.
