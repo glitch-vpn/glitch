@@ -125,3 +125,48 @@ It looks bad: it has to be pleasant as well as usable.
    favourite are two icon buttons (`icon-btn`) in the server row.
 10. Diagnostics, with the logs and the Inspector, can be sent to the phone or the desktop app (About's
     diagnostics included).
+
+## Redrawn after the review, 2026-11-16
+
+Flow T now holds K32 (the shell and the focus), K33 (Home with the provider tiles and their servers), K34 (the
+device link and adding a config) and K35 (Settings, the diagnostics and Info), and frames TV1–TV33. The kit gained
+F4's focus in the visor's shape and F5's focus on a navigation item; the props only the first draft used are
+removed. What each review point became:
+1. The mascot's focus is F1's ring following the visor's outline (F4 `focus`).
+2. No rail: the F5 pill stands at the top of the main column on every page and scrolls away with a list.
+3. and 10. One device link sends the diagnostics report, the logs and the connections to a phone or a desktop
+   app, and brings a config from them (TV18–TV22, TV28–TV33).
+4. Focus is always outside the element, two clear, with the row's or tile's own 12 of padding inside it.
+5. Home is one page: the hero with the mascot at the left, the provider tiles and the open tile's servers at the
+   right; a tile opens its servers on focus, and there is no Change button or separate choice screen.
+6. The subscription's facts are one line of slots under the open tile's name.
+7. The ISO codes are replaced by a column of flags and country names beside the servers.
+8. and 9. A server row carries two icon buttons, favourite and ping; Favourites is a tile on the shelf.
+
+### The device link: security notes, for the review before code
+
+- The TV listens only while the link screen is open and only after the user opened it: a random port, bound to
+  the TV's Wi-Fi or Ethernet address (not 0.0.0.0, not the tunnel's interface), for two minutes, one
+  connection, one transfer, then closed. Nothing listens in the background.
+- No first-party endpoint, no relay, no cloud queue. No mDNS announcement: it would tell the whole network that
+  the TV runs a VPN client. A computer types the address shown on the TV instead.
+- The QR carries the address, the port and a one-time 256-bit key; the channel is encrypted and authenticated
+  with it (an AEAD channel such as Noise NNpsk0), so a peer without the key gets nothing and can send nothing.
+  A computer, which cannot read the QR, types an 8-character code (about 40 bits) that goes through a PAKE
+  (CPace or SPAKE2): it cannot be guessed offline, and three wrong tries close the listener. The key and the
+  code live in memory only.
+- The protocol has two messages, a config and a report, and no commands. An incoming config is capped (1 MB),
+  goes through the same parsers as a paste, and is shown at step 2.2 before anything is stored. What leaves is
+  already sanitised: the K28 report (no keys, UUIDs, subscription address or HWID), and logs and connections
+  after RecordRedactor and Hide app names (K31). The receiving app stores or shares it only on Save or Share.
+- Open risk: with a tunnel up on the phone or the TV, LAN traffic may be routed into the tunnel and the link
+  would not connect. The private ranges have to stay out of the tunnel, at least while a link is open; that is
+  core behaviour and belongs with B-0473.
+
+### What the phone and the desktop will need (not drawn yet)
+
+- A favourite mark on a server row and a Favourites group in server selection (B-0471); Ping in a server's
+  options (B-0472).
+- Send to TV in the add-config flow and Receive from TV: on the phone the F20 camera reads the TV's code; on the
+  desktop two fields, the address and the code. A received report opens in K28's Save and Share, received logs
+  in K31's preview (B-0473).
