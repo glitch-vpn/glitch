@@ -60,6 +60,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — waiting on the person: whether TV is a target
 - B-0467 private
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
 - [B-0465](backlog/B-0465-xray-direct-resolver-unused-asis.md) `vpn` On xray with fake-ip, a direct-tier name is not asked of the user's direct resolver

@@ -5,7 +5,7 @@ Kind: idea
 Weight: gets in the way
 Found: 2026-11-16, the release workflow (B-0014); the person
 Lands in: libglitchcore, then glitch_vpn_core_plugin (new ref), then this app
-Related: B-0014
+Related: B-0014, B-0469
 
 ## What happens
 
