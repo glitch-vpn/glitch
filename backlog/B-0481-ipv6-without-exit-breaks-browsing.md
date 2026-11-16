@@ -48,5 +48,6 @@ one round:
 - the first naming of a balancer's selection no longer asks IPv6 twice.
 The decision is made per exit from the echo, as a stand-in for per-flow: for VLESS, Trojan and SS the
 client's dial succeeds before the server dials the destination, so only WireGuard and AmneziaWG
-outbounds could see a per-flow failure. Waiting on the person: whether a per-connection balancer's
-members are each echoed (n echoes a session, beyond CLAUDE.md's one). Direct-routed IPv6 is B-0484.
+outbounds could see a per-flow failure. The person, 2026-11-16: a per-connection balancer (round-robin, random,
+consistent-hashing) refuses no IPv6, the one echo a session stands, and B-0481 stays for such pools,
+which the user picks by hand. Direct-routed IPv6 is B-0484.
