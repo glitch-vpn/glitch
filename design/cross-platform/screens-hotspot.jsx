@@ -4,7 +4,7 @@
 // the network's and Share Wi-Fi — are F12 drawers over the screen itself.
 
 // The window: header, the rail with the hotspot's screen active, the page; simple keeps its status bar, which reads
-// connected while the hotspot can run. `drawer`: a K37 panel over the page, the rail and the header outside it.
+// the VPN's connection. `drawer`: a K37 panel over the page, the rail and the header outside it.
 function HotspotWindow({ advanced = false, connected = true, drawer, children }) {
   return (
     <div style={FILL}>
@@ -34,7 +34,7 @@ Object.assign(XP.screens, {
   ),
   HS3: () => (
     <HotspotWindow connected={false}>
-      <HotspotPage state="waiting" />
+      <HotspotPage tunnel={false} />
     </HotspotWindow>
   ),
   HS4: () => (
