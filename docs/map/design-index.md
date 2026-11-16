@@ -32,7 +32,7 @@ and run `apply.py`, never the card's file.
 - **F14** `design/ui-kit/container-motion.jsx:4` — Контейнеры — анимации; written by `tool/design/cards/f14.py`
 - **F15** `design/ui-kit/code-field.jsx:4` — Поле кода — авторизация и 2FA; written by `tool/design/cards/f15.py`
 - **F18** `design/ui-kit/menu.jsx:4` — Меню ⋮ — анатомия, виды, ограничения; written by `tool/design/cards/f18.py`
-- **F19** `design/ui-kit/settings-group.jsx:4` — Группа настроек — блок секции, строки, высокая строка, строка-значение, состояния; written by `tool/design/cards/f19.py`
+- **F19** `design/ui-kit/settings-group.jsx:4` — Группа настроек — блок секции, строки, высокая строка, строка-значение, строка-сводка, состояния; written by `tool/design/cards/f19.py`
 - **F20** `design/ui-kit/camera.jsx:4` — Камера — сканер QR: изображение, рамка наведения, нет доступа; written by `tool/design/cards/f20.py`
 
 ## Cards
@@ -73,7 +73,7 @@ and run `apply.py`, never the card's file.
 - **K34** `design/cross-platform/kit-tv.jsx:1028` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить
 - **K35** `design/cross-platform/kit-tv.jsx:1352` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
 - **K36** `design/cross-platform/kit-tablet.jsx:349` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
-- **K37** `design/cross-platform/kit-hotspot.jsx:259` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, строки сети и их панель, код для входа, устройства и блокировка
+- **K37** `design/cross-platform/kit-hotspot.jsx:263` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, код для входа, устройства и блокировка
 
 ## Frames
 
@@ -403,19 +403,19 @@ and run `apply.py`, never the card's file.
 
 - `bandLabel` :54 — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 - `wifiQrText` :58 — The text the Share Wi-Fi code carries: the standard a phone's camera reads (WPA, the name, the password), with \ ; , : " in the name or the password escaped… — used by K37
-- `HotspotStateAction` :77 — The state's one action, at the state row's end, one height (the desktop's --control, 32) in every state: running — «Share Wi-Fi», the F1 primary with qr_code… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotStateRow` :87 — The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the row's end; a failed start reads «Couldn't start… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotNetworkRows` :105 — The network's rows on the screen, as the Proxy row shows its own (K15): the label, the value in force as the second line, › 12; the whole row opens the netwo… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotBlock` :115 — The hotspot's block: the state, then the network. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotNetworkSettings` :129 — The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. — used by K37, HS6, HP2
-- `hotspotSave` :157 — Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value has an error. — used by K37, HS6, HP2
-- `HotspotNetworkDrawer` :160 — The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen. — used by HS6, HP2
-- `HotspotShare` :172 — Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block — Network name in body fg and Password in code f… — used by K37, HS7
-- `HotspotShareDrawer` :189 — Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it. — used by HS7
-- `DeviceFacts` :199 — A device's second line: the address and the MAC in code-s, two slots 8 apart with no separator; a blocked device shows «Blocked» in place of the address — it… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `DeviceRow` :211 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotDevices` :226 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `HotspotPage` :248 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotStateAction` :76 — The state's one action, at the state row's end: an F1 secondary, 32 (the desktop's --control), in every state — running, «Share Wi-Fi» with qr_code; starting… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotStateRow` :86 — The state row: «Wi-Fi hotspot», the state as its second line in the state's colour, the state's action at the row's end; a failed start reads «Couldn't start… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotNetworkRow` :103 — The network on the screen: one F19 facts row — Network name, Password masked in code (read whole in Share Wi-Fi or in the panel), Band — and one › on its cen… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotBlock` :119 — The hotspot's block: the state, then the network. — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotNetworkSettings` :133 — The network's panel body, the proxy's panel's build (ProxySettings, K15): one F19 block. — used by K37, HS6, HP2
+- `hotspotSave` :161 — Save, the panel's footer: the F1 secondary across the width, disabled until a value is changed and while a value has an error. — used by K37, HS6, HP2
+- `HotspotNetworkDrawer` :164 — The network's panel on the desktop: the F12 drawer «Wi-Fi network» over the hotspot's screen. — used by HS6, HP2
+- `HotspotShare` :176 — Share Wi-Fi's body: the code that joins the network (K29's QR code, 240, centred), 24 under it one F19 block — Network name in body fg and Password in code f… — used by K37, HS7
+- `HotspotShareDrawer` :193 — Share Wi-Fi on the desktop: the F12 drawer over the hotspot's screen, no footer: ×, Esc and the scrim close it. — used by HS7
+- `DeviceFacts` :203 — A device's second line: the address and the MAC in code-s, two slots 8 apart with no separator; a blocked device shows «Blocked» in place of the address — it… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `DeviceRow` :215 — A device: an F19 row of 48 — `devices` 16 (a blocked one `block`), the host name in row-title («Unnamed device» when the lease gives none), the facts as its… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotDevices` :230 — DEVICES: the overline and, at its line's end, how many are on the network of 8 (Windows' count: a blocked device on the network holds a place); the rows in o… — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `HotspotPage` :252 — The screen's content, in the page's 640 column: the hotspot's block, 24, the devices. — used by HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 
 ### `design/cross-platform/kit-info.jsx`
 
@@ -1044,9 +1044,9 @@ and run `apply.py`, never the card's file.
 
 - `ring` :5 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 313 more (31 cards, 294 frames)
 - `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 310 more (32 cards, 290 frames)
-- `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K37, AS0, AS1, AS2 and 114 more (9 cards, 117 frames)
+- `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, AS0, AS1, AS2, AS3 and 104 more (8 cards, 108 frames)
 - `ButtonBox` :78 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 271 more (22 cards, 261 frames)
-- `BtnPrimary` :112 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K37, AS0, AS1, AS2 and 114 more (9 cards, 117 frames)
+- `BtnPrimary` :112 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, AS0, AS1, AS2, AS3 and 104 more (8 cards, 108 frames)
 - `BtnSecondary` :119 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 265 more (21 cards, 256 frames)
 - `BtnSecondaryIcon` :126 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 22 more (1 cards, 33 frames)
 - `BtnDanger` :142 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 22 more (4 cards, 30 frames)
@@ -1091,19 +1091,20 @@ and run `apply.py`, never the card's file.
 - `SettingsGroup` :1286 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K29, K30 and 177 more (16 cards, 173 frames)
 - `SettingsGroupRow` :1313 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K34, K35 and 136 more (13 cards, 135 frames)
 - `SettingsGroupValueRow` :1356 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 74 more (7 cards, 79 frames)
-- `CameraView` :1378 — used by AM8, AM9, AM19
-- `useMoreBelow` :1425 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
-- `Sheet` :1459 — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
-- `DrawerBody` :1525 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
-- `RightDrawer` :1556 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
-- `DialogScope` :1596 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
-- `Dialog` :1639 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
-- `ToastTimer` :1705 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `Toast` :1713 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `ToastStack` :1744 — used by no card or frame
-- `InboxText` :1790 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :1804 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `SummaryRow` :1842 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, TV31, TB14
+- `SettingsGroupFactsRow` :1374 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `CameraView` :1400 — used by AM8, AM9, AM19
+- `useMoreBelow` :1447 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
+- `Sheet` :1481 — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
+- `DrawerBody` :1547 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
+- `RightDrawer` :1578 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
+- `DialogScope` :1618 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
+- `Dialog` :1661 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
+- `ToastTimer` :1727 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `Toast` :1735 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `ToastStack` :1766 — used by no card or frame
+- `InboxText` :1812 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :1826 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `SummaryRow` :1864 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, TV31, TB14
 
 ## Flow texts
 
