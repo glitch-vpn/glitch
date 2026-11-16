@@ -141,6 +141,10 @@ class _Status extends ConsumerWidget {
 
     final name = switch (node) {
       null => null,
+      LiveNode(balancer: true, :final poolSize?) => translations
+          .connectionInfo
+          .live
+          .balancing(n: poolSize),
       LiveNode(balancer: true) => translations.serverSelection.auto.title,
       LiveNode(:final name) => name,
     };

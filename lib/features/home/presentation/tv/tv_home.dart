@@ -1159,7 +1159,16 @@ class _ListArea extends ConsumerWidget {
       );
     }
     if (id == _favouritesTile && model.favourites.isEmpty) {
-      return const SizedBox.shrink();
+      return Padding(
+        padding: EdgeInsets.only(left: tokens.metrics.spacingSm),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Text(
+            translations.serverSelection.noFavourites,
+            style: tokens.typography.body.copyWith(color: colors.mutedFg),
+          ),
+        ),
+      );
     }
 
     final actions = TvListActions(
