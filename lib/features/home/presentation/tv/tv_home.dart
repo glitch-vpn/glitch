@@ -174,7 +174,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final chosenGroup = selectionIn(groups, home).group;
 
     final tiles = [
-      if (every.length > 1)
+      if (every.isNotEmpty)
         TvTile(
           id: _autoTile,
           icon: context.tokens.icons.vpnLock,

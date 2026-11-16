@@ -7,7 +7,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_pane_head.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../../support/fixtures.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
@@ -18,6 +21,8 @@ const _down = LogicalKeyboardKey.arrowDown;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
+
+final _labels = AppLocale.en.translations;
 
 String? _spot() => FocusManager.instance.primaryFocus?.debugLabel;
 
@@ -51,5 +56,47 @@ void main() {
 
       expect(_spot(), _at(TvZone.auto));
     });
+  });
+
+  group('one server', () {
+    testWidgets(
+      'Home opens on Auto across every provider while it is in force',
+      (tester) async {
+        await pumpTvHome(
+          tester,
+          groups: [
+            manualGroupOf([savedServer(1, 'Only one')]),
+          ],
+          subscriptions: const {},
+          selection: const SelectedAllProviders(),
+        );
+
+        expect(
+          tester.widget<TvPaneHead>(find.byType(TvPaneHead)).name,
+          _labels.serverSelection.auto.title,
+        );
+        await pressKeys(tester, [_down]);
+        expect(_spot(), _at(TvZone.auto));
+      },
+    );
+
+    testWidgets(
+      "Home opens on the provider's tile while its Auto is in force",
+      (tester) async {
+        await pumpTvHome(
+          tester,
+          groups: [
+            manualGroupOf([savedServer(1, 'Only one')]),
+          ],
+          subscriptions: const {},
+          selection: SelectedBalancer(tvGroups().last.provider.id),
+        );
+
+        expect(
+          tester.widget<TvPaneHead>(find.byType(TvPaneHead)).name,
+          isNot(_labels.serverSelection.favourites),
+        );
+      },
+    );
   });
 }
