@@ -80,3 +80,12 @@ build flag keeps the alternative: xray and mihomo both on the tun2socks bridge w
 conflict cannot come back; CI builds and tests both variants. The spike's second commit (removing the
 bridge) becomes making it a build variant instead.
 
+
+## Taken next, 2026-11-16
+
+The person restated the decision: the core builds in two variants, one TUN layer per binary.
+- **The main one:** sing-tun, our fork, for both engines, with no tun2socks. The single sing-tun owns
+  Wintun, so the conflict between the two Wintun bindings cannot arise.
+- **The alternative:** tun2socks for both engines, with its own Wintun on Windows.
+B-0349 is done, so nothing blocks this. It follows B-0481, whose IPv6 refusal is built into both stacks
+first, so both variants carry it.

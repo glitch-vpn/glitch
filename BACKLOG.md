@@ -22,6 +22,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
+- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` After the first server is added, Home says no server is selected
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
@@ -97,7 +98,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0342](backlog/B-0342-process-rules-follow-group-order.md) `vpn` `data` Process rules follow the order of the rule groups
 - [B-0337](backlog/B-0337-awg-config-mtu-not-on-tun.md) `vpn` An AmneziaWG config's MTU does not reach the phone's tun
 - [B-0277](backlog/B-0277-servers-table-test-hangs-after-failure.md) `app-ui` A failing servers table test leaves a timer that hangs the next one — not reproduced
-- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0171](backlog/B-0171-sign-windows-build-once-there-first.md) `release` Sign the Windows build once there are first customers
 - [B-0078](backlog/B-0078-after-v1-what-waits-until-v1.md) `vpn` `data` `app-ui` `platform` After v1: what waits until v1 ships
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy mode is not a feature — waiting on the person's word
