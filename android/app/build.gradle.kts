@@ -74,10 +74,10 @@ android {
             // core, a prebuilt Go library, skips AGP's strip.
             keepDebugSymbols.add("**/libglitchcore.so")
 
-            // The core ships for arm64-v8a and x86_64 only: a plugin's 32-bit library left in would
-            // let a 32-bit phone install a build that cannot load the core. Flutter's own
-            // libraries follow `--target-platform` (docs/map/release.md).
-            excludes += listOf("lib/armeabi-v7a/**", "lib/armeabi/**", "lib/x86/**")
+            // The core ships for armeabi-v7a, arm64-v8a and x86_64: a plugin's library for another
+            // ABI left in would let a phone of that ABI install a build that cannot load the core.
+            // Flutter's own libraries follow `--target-platform` (docs/map/release.md).
+            excludes += listOf("lib/armeabi/**", "lib/x86/**")
         }
         resources {
 
@@ -97,15 +97,6 @@ android {
         }
     }
     
-
-    splits {
-        abi {
-            isEnable = false
-            isUniversalApk = false
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-        }
-    }
 
     sourceSets {
         getByName("main") {

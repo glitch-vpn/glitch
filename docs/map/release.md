@@ -57,13 +57,14 @@ A change to the `.iss` is checked by installing it, which needs the person or an
 ### Commands
 
 ```sh
-flutter build apk --release --target-platform android-arm64,android-x64
-flutter build appbundle --release --target-platform android-arm64,android-x64
+flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64,android-x64
+flutter build appbundle --release --target-platform android-arm,android-arm64,android-x64
 flutter build windows --release
 ```
 
-The Android builds name the two ABIs the core ships for: a 32-bit build would install on a 32-bit
-phone and fail to load the core.
+The Android builds name the three ABIs the core ships for (armeabi-v7a, arm64-v8a, x86_64). A build
+for any other ABI would install and fail to load the core. The GitHub release carries one APK per ABI,
+since the core is about 70 MB in each; Play splits the AAB by itself.
 
 The Inno script compiles with `ISCC.exe` (`CLAUDE.local.md` says where it is); from Git Bash its
 `/D…` and `/O…` options need `MSYS2_ARG_CONV_EXCL='*'` (`windows-host`).
