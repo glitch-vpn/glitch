@@ -112,18 +112,6 @@ function TvBack({ to, focus = false }) {
 // level changes what the band says, not where it says it. The band does not scroll away: it is the only thing that
 // tells the user where they are. `main` sets the content in the main column, under the title, for a list that
 // would leave the screen's right half empty; without it the content takes the safe area's width.
-function TvScreenBand({ back, backFocus = false, title, actions }) {
-  return (
-    <div style={{ height: TV_BAND, display: 'flex', alignItems: 'center', gap: TV_GUTTER, flexShrink: 0 }}>
-      <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
-        <TvBack to={back} focus={backFocus} />
-      </div>
-      <span style={{ ...T.display, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-      {actions}
-    </div>
-  );
-}
-
 function TvScreen({ back, backFocus = false, title, actions, main = false, children, overlay }) {
   return (
     <TvStage overlay={overlay}>
@@ -134,6 +122,19 @@ function TvScreen({ back, backFocus = false, title, actions, main = false, child
         </div>
       </div>
     </TvStage>
+  );
+}
+
+// A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end.
+function TvScreenBand({ back, backFocus = false, title, actions }) {
+  return (
+    <div style={{ height: TV_BAND, display: 'flex', alignItems: 'center', gap: TV_GUTTER, flexShrink: 0 }}>
+      <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+        <TvBack to={back} focus={backFocus} />
+      </div>
+      <span style={{ ...T.display, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+      {actions}
+    </div>
   );
 }
 
