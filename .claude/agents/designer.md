@@ -60,6 +60,11 @@ design index and nothing in `lib/` or `test/`.
   locales when the code is built. Annotations are in Russian.
 - **Commit as you go**, one part of the card at a time. After each commit run
   `python -I tool/design/design_index.py` and commit the index with it.
+- **Spend on what the task touches.** Every file read and every screenshot looked at stays in your
+  context for the rest of the run, and runs of 400k tokens have come from re-reading whole files and
+  re-shooting whole flows. Read a large file by the lines the index names. Render and look at the
+  frames your change moves, at most once more after a fix, and not the rest of the flow. Look at a
+  screenshot at the size it needs.
 
 ## Report
 

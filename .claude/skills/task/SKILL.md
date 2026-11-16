@@ -48,7 +48,9 @@ When unsure, split: a fullstack agent that grows carries every domain's context 
 Each agent type names its model and its usual effort in its frontmatter: the builders (`domain-dev`,
 `fullstack`), `copywriter` and `design-system-sync` run on Sonnet, the reviewers, `qa` and `designer`
 on Opus. Drawing on the design pages is the `designer`'s, never a builder's: a builder's drawing came
-back usable and ugly (the person, 2026-11-16).
+back usable and ugly (the person, 2026-11-16). A design round holds one or two points of a review and goes to a
+fresh designer: points added to a running designer kept it working for an hour on a context of half
+a million tokens.
 Pass `effort` on a launch where this table differs from the type's own:
 
 | Role | Ordinary areas | A high-risk area touched |
