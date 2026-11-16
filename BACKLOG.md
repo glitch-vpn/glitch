@@ -21,7 +21,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 ## Next
 
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
-- [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` After the first server is added, Home says no server is selected
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
@@ -113,6 +112,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` Home selects Auto across every provider once a server exists
 - [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play
 - [B-0480](backlog/B-0480-first-launch-store-key-timeout.md) `data` On a slow device the first launch leaves the store unavailable until a restart
 - [B-0468](backlog/B-0468-android-32-bit-arm.md) `vpn` `release` The app runs on 32-bit ARM phones
