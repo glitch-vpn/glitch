@@ -54,6 +54,11 @@ class _StaticWindowsApps extends AppPickerController {
   @override
   AppPickerState build() =>
       const AppPickerReady(apps: windowsInstalledApps, icons: {});
+
+  /// The rows are fixed: a search would reload them from the host's own source,
+  /// which lists nothing where the plugin has no Windows backend.
+  @override
+  void search(String query) {}
 }
 
 const windowsInstalledApps = [
