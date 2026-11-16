@@ -208,6 +208,9 @@ Future<FakeVpnService> pumpTvHome(
   return service;
 }
 
+/// Where the D-pad stands, by the label the hub gave the node.
+String? focusedSpot() => FocusManager.instance.primaryFocus?.debugLabel;
+
 /// Sends [keys] one after another, a few frames between.
 Future<void> pressKeys(
   WidgetTester tester,

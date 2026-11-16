@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
@@ -24,8 +23,6 @@ const _select = LogicalKeyboardKey.select;
 
 final _labels = AppLocale.en.translations;
 
-String? _spot() => FocusManager.instance.primaryFocus?.debugLabel;
-
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
 void main() {
@@ -38,7 +35,10 @@ void main() {
       await pumpTvHome(tester);
       await pressKeysQuickly(tester, [_right, _left, _down]);
 
-      expect(_spot(), anyOf(_at(TvZone.server, 12), _at(TvZone.server, 15)));
+      expect(
+        focusedSpot(),
+        anyOf(_at(TvZone.server, 12), _at(TvZone.server, 15)),
+      );
     });
 
     testWidgets('OK 100 ms after reaching Favourites enters it too', (
@@ -47,14 +47,17 @@ void main() {
       await pumpTvHome(tester);
       await pressKeysQuickly(tester, [_right, _left, _select]);
 
-      expect(_spot(), anyOf(_at(TvZone.server, 12), _at(TvZone.server, 15)));
+      expect(
+        focusedSpot(),
+        anyOf(_at(TvZone.server, 12), _at(TvZone.server, 15)),
+      );
     });
 
     testWidgets('down 100 ms after reaching Auto enters Auto', (tester) async {
       await pumpTvHome(tester, selection: const SelectedServer(15));
       await pressKeysQuickly(tester, [_right, _left, _left, _down]);
 
-      expect(_spot(), _at(TvZone.auto));
+      expect(focusedSpot(), _at(TvZone.auto));
     });
   });
 
@@ -76,7 +79,7 @@ void main() {
           _labels.serverSelection.auto.title,
         );
         await pressKeys(tester, [_down]);
-        expect(_spot(), _at(TvZone.auto));
+        expect(focusedSpot(), _at(TvZone.auto));
       },
     );
 

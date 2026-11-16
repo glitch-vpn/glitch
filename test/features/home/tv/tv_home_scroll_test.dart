@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/tv_layout.dart';
@@ -19,8 +18,6 @@ const _up = LogicalKeyboardKey.arrowUp;
 const _down = LogicalKeyboardKey.arrowDown;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
-
-String? _spot() => FocusManager.instance.primaryFocus?.debugLabel;
 
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
@@ -46,23 +43,23 @@ void main() {
 
     final visited = <String?>{};
     for (var step = 0; step < 19; step++) {
-      visited.add(_spot());
+      visited.add(focusedSpot());
       expectFocusOnScreen(topInset: headInset);
       await pressKeys(tester, [_down]);
       await settleTv(tester);
     }
-    visited.add(_spot());
+    visited.add(focusedSpot());
     expectFocusOnScreen(topInset: headInset);
 
     expect(visited, hasLength(20));
-    expect(_spot(), _at(TvZone.server, 20));
+    expect(focusedSpot(), _at(TvZone.server, 20));
 
     for (var step = 0; step < 19; step++) {
       await pressKeys(tester, [_up]);
       await settleTv(tester);
       expectFocusOnScreen(topInset: headInset);
     }
-    expect(_spot(), _at(TvZone.server, 1));
+    expect(focusedSpot(), _at(TvZone.server, 1));
   });
 
   testWidgets('11 favourites are all reached, and none leaves the screen', (
@@ -85,12 +82,12 @@ void main() {
 
     final visited = <String?>{};
     for (var step = 0; step < 10; step++) {
-      visited.add(_spot());
+      visited.add(focusedSpot());
       expectFocusOnScreen();
       await pressKeys(tester, [_down]);
       await settleTv(tester);
     }
-    visited.add(_spot());
+    visited.add(focusedSpot());
     expectFocusOnScreen();
 
     expect(visited, hasLength(11));
@@ -113,7 +110,7 @@ void main() {
     );
     await pressKeys(tester, [_right, _down, _down, _left]);
     await settleTv(tester);
-    expect(_spot(), _at(TvZone.country, 'nl'));
+    expect(focusedSpot(), _at(TvZone.country, 'nl'));
 
     for (var step = 0; step < 11; step++) {
       expectFocusOnScreen();
@@ -121,7 +118,7 @@ void main() {
       await settleTv(tester);
     }
 
-    expect(_spot(), _at(TvZone.country, 'pt'));
+    expect(focusedSpot(), _at(TvZone.country, 'pt'));
     expectFocusOnScreen();
   });
 }

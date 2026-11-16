@@ -26,8 +26,6 @@ import '../../../support/tv_harness.dart';
 const _down = LogicalKeyboardKey.arrowDown;
 const _right = LogicalKeyboardKey.arrowRight;
 
-String? _spot() => FocusManager.instance.primaryFocus?.debugLabel;
-
 void main() {
   setUpAll(loadAppFonts);
 
@@ -65,7 +63,7 @@ void main() {
     await pumpFrames(tester);
     await pressKeys(tester, [_right, _down, _down, _down, _down]);
     await settleTv(tester);
-    final focused = _spot();
+    final focused = focusedSpot();
     expect(focused, TvSpot(TvZone.server, 13).toString());
     final before = tester.getTopLeft(find.text('Amsterdam 3'));
 
@@ -83,7 +81,7 @@ void main() {
     ]);
     await settleTv(tester);
 
-    expect(_spot(), focused);
+    expect(focusedSpot(), focused);
     expect(tester.getTopLeft(find.text('Amsterdam 3')), before);
   });
 }

@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -26,9 +25,6 @@ const _right = LogicalKeyboardKey.arrowRight;
 
 final _labels = AppLocale.en.translations;
 
-/// Where the D-pad stands, by the label the hub gave the node.
-String? _spot() => FocusManager.instance.primaryFocus?.debugLabel;
-
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
 // Glitch VPN is provider 2 and the tile the choice in force opens; its servers
@@ -50,27 +46,27 @@ void main() {
 
       await pressKeys(tester, [_right]);
 
-      expect(_spot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _glitch));
     });
 
     testWidgets('walks along the tiles, and Add is last', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _right, _right]);
-      expect(_spot(), _at(TvZone.tile, 1));
+      expect(focusedSpot(), _at(TvZone.tile, 1));
 
       await pressKeys(tester, [_right]);
-      expect(_spot(), _at(TvZone.addTile));
+      expect(focusedSpot(), _at(TvZone.addTile));
       await pressKeys(tester, [_right]);
-      expect(_spot(), _at(TvZone.addTile));
+      expect(focusedSpot(), _at(TvZone.addTile));
     });
 
     testWidgets('left from the first tile goes to the mascot', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _left, _left]);
-      expect(_spot(), _at(TvZone.tile, 'auto'));
+      expect(focusedSpot(), _at(TvZone.tile, 'auto'));
 
       await pressKeys(tester, [_left]);
-      expect(_spot(), _at(TvZone.mascot));
+      expect(focusedSpot(), _at(TvZone.mascot));
     });
 
     testWidgets('up goes to the navigation, on the active item', (
@@ -79,14 +75,14 @@ void main() {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _up]);
 
-      expect(_spot(), _at(TvZone.pill, ShellDestination.home));
+      expect(focusedSpot(), _at(TvZone.pill, ShellDestination.home));
     });
 
     testWidgets('the navigation goes right into the open tile', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_up, _right, _right, _right]);
 
-      expect(_spot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _glitch));
     });
 
     testWidgets('a tile the D-pad rests on lists its servers after 300 ms', (
@@ -110,7 +106,7 @@ void main() {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down]);
 
-      expect(_spot(), _at(TvZone.auto));
+      expect(focusedSpot(), _at(TvZone.auto));
     });
 
     testWidgets('lands on the server in force, from the shelf or the mascot', (
@@ -118,12 +114,12 @@ void main() {
     ) async {
       await pumpTvHome(tester, selection: const SelectedServer(15));
       await pressKeys(tester, [_down]);
-      expect(_spot(), _at(TvZone.server, 15));
+      expect(focusedSpot(), _at(TvZone.server, 15));
 
       // Back to the shelf, and down again from there.
       await _back(tester);
       await pressKeys(tester, [_down]);
-      expect(_spot(), _at(TvZone.server, 15));
+      expect(focusedSpot(), _at(TvZone.server, 15));
     });
 
     testWidgets('goes from Auto to the first row of the country in view', (
@@ -132,7 +128,7 @@ void main() {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down]);
 
-      expect(_spot(), _at(TvZone.server, 11));
+      expect(focusedSpot(), _at(TvZone.server, 11));
     });
 
     testWidgets('walks the rows across countries and stops at the end', (
@@ -140,14 +136,14 @@ void main() {
     ) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _down, _down, _down]);
-      expect(_spot(), _at(TvZone.server, 14));
+      expect(focusedSpot(), _at(TvZone.server, 14));
 
       await pressKeys(tester, [_down]);
-      expect(_spot(), _at(TvZone.server, 15));
+      expect(focusedSpot(), _at(TvZone.server, 15));
       for (var row = 0; row < 8; row++) {
         await pressKeys(tester, [_down]);
       }
-      expect(_spot(), _at(TvZone.server, 19));
+      expect(focusedSpot(), _at(TvZone.server, 19));
     });
 
     testWidgets('up from the first row goes to Auto, from Auto to the head', (
@@ -155,14 +151,14 @@ void main() {
     ) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _up]);
-      expect(_spot(), _at(TvZone.auto));
+      expect(focusedSpot(), _at(TvZone.auto));
 
       await pressKeys(tester, [_up]);
-      expect(_spot(), _at(TvZone.update));
+      expect(focusedSpot(), _at(TvZone.update));
       await pressKeys(tester, [_right]);
-      expect(_spot(), _at(TvZone.ping));
+      expect(focusedSpot(), _at(TvZone.ping));
       await pressKeys(tester, [_left, _up]);
-      expect(_spot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _glitch));
     });
   });
 
@@ -171,15 +167,15 @@ void main() {
         'back', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _right]);
-      expect(_spot(), _at(TvZone.favourite, 11));
+      expect(focusedSpot(), _at(TvZone.favourite, 11));
 
       await pressKeys(tester, [_right]);
-      expect(_spot(), _at(TvZone.serverPing, 11));
+      expect(focusedSpot(), _at(TvZone.serverPing, 11));
       await pressKeys(tester, [_right]);
-      expect(_spot(), _at(TvZone.serverPing, 11));
+      expect(focusedSpot(), _at(TvZone.serverPing, 11));
 
       await pressKeys(tester, [_left, _left]);
-      expect(_spot(), _at(TvZone.server, 11));
+      expect(focusedSpot(), _at(TvZone.server, 11));
     });
 
     testWidgets('up and down on a button move along the same button', (
@@ -188,14 +184,14 @@ void main() {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _right, _down]);
 
-      expect(_spot(), _at(TvZone.favourite, 12));
+      expect(focusedSpot(), _at(TvZone.favourite, 12));
     });
 
     testWidgets('left goes to the country the row is in', (tester) async {
       await pumpTvHome(tester, selection: const SelectedServer(16));
       await pressKeys(tester, [_down, _left]);
 
-      expect(_spot(), _at(TvZone.country, 'de'));
+      expect(focusedSpot(), _at(TvZone.country, 'de'));
     });
 
     testWidgets('the countries fold to flags while the D-pad is in the rows', (
@@ -215,7 +211,7 @@ void main() {
 
       await pressKeys(tester, [_left]);
       await settleTv(tester);
-      expect(_spot(), _at(TvZone.country, 'nl'));
+      expect(focusedSpot(), _at(TvZone.country, 'nl'));
       expect(columnWidth(), 148 * 1.25);
     });
   });
@@ -226,26 +222,26 @@ void main() {
     ) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _left]);
-      expect(_spot(), _at(TvZone.country, 'nl'));
+      expect(focusedSpot(), _at(TvZone.country, 'nl'));
 
       await pressKeys(tester, [_down]);
-      expect(_spot(), _at(TvZone.country, 'de'));
+      expect(focusedSpot(), _at(TvZone.country, 'de'));
       await pressKeys(tester, [_right]);
-      expect(_spot(), _at(TvZone.server, 15));
+      expect(focusedSpot(), _at(TvZone.server, 15));
     });
 
     testWidgets('up from the first country goes to Auto', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _up]);
 
-      expect(_spot(), _at(TvZone.auto));
+      expect(focusedSpot(), _at(TvZone.auto));
     });
 
     testWidgets('left goes to the mascot', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _left]);
 
-      expect(_spot(), _at(TvZone.mascot));
+      expect(focusedSpot(), _at(TvZone.mascot));
     });
 
     testWidgets('the channel keys step to the next and previous country', (
@@ -255,9 +251,9 @@ void main() {
       await pressKeys(tester, [_right, _down, _down, _left]);
 
       await pressKeys(tester, [LogicalKeyboardKey.channelUp]);
-      expect(_spot(), _at(TvZone.country, 'de'));
+      expect(focusedSpot(), _at(TvZone.country, 'de'));
       await pressKeys(tester, [LogicalKeyboardKey.channelDown]);
-      expect(_spot(), _at(TvZone.country, 'nl'));
+      expect(focusedSpot(), _at(TvZone.country, 'nl'));
     });
 
     testWidgets('fast forward and rewind step them like CH+ and CH-', (
@@ -267,9 +263,9 @@ void main() {
       await pressKeys(tester, [_right, _down, _down, _left]);
 
       await pressKeys(tester, [LogicalKeyboardKey.mediaFastForward]);
-      expect(_spot(), _at(TvZone.country, 'de'));
+      expect(focusedSpot(), _at(TvZone.country, 'de'));
       await pressKeys(tester, [LogicalKeyboardKey.mediaRewind]);
-      expect(_spot(), _at(TvZone.country, 'nl'));
+      expect(focusedSpot(), _at(TvZone.country, 'nl'));
     });
   });
 
@@ -279,13 +275,13 @@ void main() {
       (tester) async {
         await pumpTvHome(tester);
         await pressKeys(tester, [_right, _down, _down, _down]);
-        expect(_spot(), _at(TvZone.server, 12));
+        expect(focusedSpot(), _at(TvZone.server, 12));
 
         await _back(tester);
-        expect(_spot(), _at(TvZone.tile, _glitch));
+        expect(focusedSpot(), _at(TvZone.tile, _glitch));
 
         await _back(tester);
-        expect(_spot(), _at(TvZone.mascot));
+        expect(focusedSpot(), _at(TvZone.mascot));
         expect(find.text(_labels.home.exit.title), findsNothing);
 
         await _back(tester);
@@ -299,12 +295,12 @@ void main() {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _down, _down, _left, _down]);
       await _back(tester);
-      expect(_spot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _glitch));
 
       await pressKeys(tester, [_down, _up]);
-      expect(_spot(), _at(TvZone.update));
+      expect(focusedSpot(), _at(TvZone.update));
       await _back(tester);
-      expect(_spot(), _at(TvZone.tile, _glitch));
+      expect(focusedSpot(), _at(TvZone.tile, _glitch));
     });
 
     testWidgets('the list starts again from its first country', (tester) async {
@@ -313,7 +309,7 @@ void main() {
       await _back(tester);
       await pressKeys(tester, [_down, _down]);
 
-      expect(_spot(), _at(TvZone.server, 11));
+      expect(focusedSpot(), _at(TvZone.server, 11));
     });
   });
 
@@ -327,7 +323,7 @@ void main() {
       expect(find.text('All providers'), findsNothing);
       expect(find.text('Glitch VPN'), findsWidgets);
       await pressKeys(tester, [_up, _up]);
-      expect(_spot(), _at(TvZone.update));
+      expect(focusedSpot(), _at(TvZone.update));
       await pressKeys(tester, [_up]);
       expect(find.text('All providers'), findsOneWidget);
     });
@@ -353,10 +349,10 @@ void main() {
       await pressKeys(tester, [_right, _left, _left]);
       await settleTv(tester);
 
-      expect(_spot(), _at(TvZone.tile, 'auto'));
+      expect(focusedSpot(), _at(TvZone.tile, 'auto'));
       expect(find.text('Amsterdam 1'), findsNothing);
       await pressKeys(tester, [_down]);
-      expect(_spot(), _at(TvZone.auto));
+      expect(focusedSpot(), _at(TvZone.auto));
     });
   });
 
@@ -374,11 +370,11 @@ void main() {
         ],
         subscriptions: const {},
       );
-      expect(_spot(), _at(TvZone.mascot));
+      expect(focusedSpot(), _at(TvZone.mascot));
 
       await pressKeys(tester, [_down]);
 
-      expect(_spot(), _at(TvZone.server, 31));
+      expect(focusedSpot(), _at(TvZone.server, 31));
     },
   );
 
@@ -387,6 +383,6 @@ void main() {
   ) async {
     await pumpTvHome(tester, groups: const <ProviderWithServers>[]);
 
-    expect(_spot(), _at(TvZone.addConfig));
+    expect(focusedSpot(), _at(TvZone.addConfig));
   });
 }

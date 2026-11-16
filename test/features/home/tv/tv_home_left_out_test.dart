@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/home/application/auto_left_out.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
@@ -20,8 +19,6 @@ const _up = LogicalKeyboardKey.arrowUp;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
-
-String? _spot() => FocusManager.instance.primaryFocus?.debugLabel;
 
 String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 
@@ -43,15 +40,15 @@ void main() {
     await settleTv(tester);
     await pressKeys(tester, [_down, _down]);
 
-    expect(_spot(), _at(TvZone.leftOut));
+    expect(focusedSpot(), _at(TvZone.leftOut));
     expect(find.text('Legacy node'), findsNothing);
 
     await pressKeys(tester, [_select]);
 
     expect(find.text('Legacy node'), findsOneWidget);
-    expect(_spot(), _at(TvZone.leftOut));
+    expect(focusedSpot(), _at(TvZone.leftOut));
 
     await pressKeys(tester, [_up]);
-    expect(_spot(), _at(TvZone.auto));
+    expect(focusedSpot(), _at(TvZone.auto));
   });
 }

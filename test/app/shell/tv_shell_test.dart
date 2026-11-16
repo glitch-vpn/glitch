@@ -3,7 +3,6 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -16,6 +15,7 @@ import '../../support/fake_vpn_service.dart';
 import '../../support/fixtures.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
+import '../../support/tv_harness.dart';
 
 final _labels = AppLocale.en.translations;
 
@@ -39,14 +39,6 @@ Future<void> _pumpTv(
   ),
 );
 
-/// Where the D-pad stands, by the label the hub gave the node.
-String? _focusedLabel() => FocusManager.instance.primaryFocus?.debugLabel;
-
-Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
-  await tester.sendKeyEvent(key);
-  await pumpFrames(tester, frames: 2);
-}
-
 String _pill(ShellDestination destination) =>
     TvSpot(TvZone.pill, destination).toString();
 
@@ -56,7 +48,7 @@ void main() {
   testWidgets('opens on the mascot', (tester) async {
     await _pumpTv(tester);
 
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
   });
 
   testWidgets('goes up to the pill on its active item and back down', (
@@ -64,28 +56,28 @@ void main() {
   ) async {
     await _pumpTv(tester);
 
-    await _press(tester, LogicalKeyboardKey.arrowUp);
-    expect(_focusedLabel(), _pill(ShellDestination.home));
+    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+    expect(focusedSpot(), _pill(ShellDestination.home));
 
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
   });
 
   testWidgets(
     'walks along the items of the pill, and the last goes on into the shelf',
     (tester) async {
       await _pumpTv(tester);
-      await _press(tester, LogicalKeyboardKey.arrowUp);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
 
-      await _press(tester, LogicalKeyboardKey.arrowLeft);
-      expect(_focusedLabel(), _pill(ShellDestination.home));
+      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      expect(focusedSpot(), _pill(ShellDestination.home));
 
-      await _press(tester, LogicalKeyboardKey.arrowRight);
-      expect(_focusedLabel(), _pill(ShellDestination.info));
-      await _press(tester, LogicalKeyboardKey.arrowRight);
-      expect(_focusedLabel(), _pill(ShellDestination.settings));
-      await _press(tester, LogicalKeyboardKey.arrowRight);
-      expect(_focusedLabel(), TvSpot(TvZone.tile, 1).toString());
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      expect(focusedSpot(), _pill(ShellDestination.info));
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      expect(focusedSpot(), _pill(ShellDestination.settings));
+      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      expect(focusedSpot(), TvSpot(TvZone.tile, 1).toString());
     },
   );
 
@@ -96,9 +88,9 @@ void main() {
     expect(find.text(_labels.navigation.home), findsOneWidget);
     expect(find.text(_labels.navigation.settings), findsNothing);
 
-    await _press(tester, LogicalKeyboardKey.arrowUp);
-    await _press(tester, LogicalKeyboardKey.arrowRight);
-    await _press(tester, LogicalKeyboardKey.arrowRight);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
 
     expect(find.text(_labels.navigation.settings), findsOneWidget);
     expect(find.text(_labels.navigation.home), findsNothing);
@@ -106,12 +98,12 @@ void main() {
 
   testWidgets('Back from the pill goes to the mascot', (tester) async {
     await _pumpTv(tester);
-    await _press(tester, LogicalKeyboardKey.arrowUp);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
 
     await tester.binding.handlePopRoute();
     await pumpFrames(tester, frames: 2);
 
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
     expect(find.text(_labels.home.exit.title), findsNothing);
   });
 
@@ -128,7 +120,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await pumpFrames(tester);
     expect(find.text(_labels.home.exit.title), findsNothing);
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
   });
 
   testWidgets('the exit dialog holds Cancel focused', (tester) async {
@@ -160,15 +152,15 @@ void main() {
         ],
       ),
     );
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
 
     vpn.emit(VpnStatus.connecting);
     await pumpFrames(tester);
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
 
     vpn.emit(VpnStatus.connected);
     await pumpFrames(tester);
-    expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
+    expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
   });
 
   testWidgets('with nothing to connect to the one button holds the focus', (
@@ -176,8 +168,8 @@ void main() {
   ) async {
     await _pumpTv(tester, groups: const []);
 
-    expect(_focusedLabel(), const TvSpot(TvZone.addConfig).toString());
-    await _press(tester, LogicalKeyboardKey.arrowUp);
-    expect(_focusedLabel(), _pill(ShellDestination.home));
+    expect(focusedSpot(), const TvSpot(TvZone.addConfig).toString());
+    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+    expect(focusedSpot(), _pill(ShellDestination.home));
   });
 }
