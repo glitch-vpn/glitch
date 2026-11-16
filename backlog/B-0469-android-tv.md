@@ -76,3 +76,23 @@ Done when:
 - each new frame renders from disk with the `tool/design/` screenshot tool and has been looked at;
 - the `design-system-sync` agent's digest is not touched yet; it runs once the person approves.
 Base: oss at the commit the design agent starts from.
+
+## Design drawn, 2026-11-16
+
+Flow T on the Cross-platform page holds:
+- cards K32 (the shell and the focus language), K33 (server and provider choice), K34 (adding a config) and
+  K35 (Settings and Info);
+- frames TV1–TV27, among them Home in every state, the two-pane choice with a country jump rail, Ping
+  all, refresh and its failure, an empty provider and the row menu.
+
+Commits cb865cab..b9362232, by domain-dev (Sonnet), with one round of fixes from the coordinator's read.
+The kit gained optional props only.
+
+Waiting on the person's review:
+- whether to ship «Receive from phone» (K34 C2): a two-minute listener on the TV with a one-time key in a
+  QR, which needs a security review first;
+- the TV density, ×1.25 of the desktop scope: 60 dp rows, about seven in view;
+- whether the Kill switch row stays, since a TV may have no VPN settings screen to open.
+
+Known nit: with the server's name now only in its row, TV13's status block keeps an empty line between
+the timer and the traffic.
