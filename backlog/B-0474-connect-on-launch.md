@@ -26,3 +26,8 @@ or if no server is chosen. At boot, ideally, but within what each system allows:
 ## Notes
 
 The setting needs a row on the pages (Settings › Connection, K15) before code, and a TV row in flow T.
+
+2026-11-16, the person asks whether «Launch at system start» can work on Android too (B-0147). Android does
+not start an app's UI at boot. What it allows: the system's Always-on VPN connects at boot on phones, and on
+TV, which has no VPN settings screen, the app's own `BOOT_COMPLETED` start of the VPN service. On Android
+the switch therefore means «connect at boot», not «open the app».

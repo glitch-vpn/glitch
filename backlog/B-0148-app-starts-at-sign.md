@@ -17,3 +17,6 @@ Nothing starts the app at sign-in.
 
 A start at sign-in that works with the service and without it (UAC), ported from history and walked live
 (UC-05).
+
+2026-11-16, the person: a switch «Launch at system start» in Settings › Interface, off by default (B-0147).
+On Android the person asks whether the same can be done; B-0474 holds what Android allows.
