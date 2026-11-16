@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Probes a Cross-platform page from disk: frame and card ids, missing icons, separator glyphs and
-# sideways scrollers inside the S, N, I, D and T flows. Prints one JSON line.
+# sideways scrollers inside the S, N, I, D, T (TV) and B (tablet, TB) flows. Prints one JSON line.
 #   python tool/design/probe_page.py ["design/Cross-platform app.dc.html"]
 
 import html
@@ -23,7 +23,7 @@ page = sys.argv[1] if len(sys.argv) > 1 else os.path.join(chrome.DESIGN, 'Cross-
 src = io.open(page, encoding='utf-8').read()
 src = chrome.with_base(src, os.path.dirname(os.path.abspath(page)))
 js = r"""setTimeout(function(){
-var ids=[].slice.call(document.querySelectorAll('[id]')).map(function(e){return e.id}).filter(function(i){return /^(A[SPM]|S[SPM]|N[SPM]|U[SPM]|I[PM]|D[SPM]|TV)\d+$|^K\d+$/.test(i)});
+var ids=[].slice.call(document.querySelectorAll('[id]')).map(function(e){return e.id}).filter(function(i){return /^(A[SPM]|S[SPM]|N[SPM]|U[SPM]|I[PM]|D[SPM]|TV|TB)\d+$|^K\d+$/.test(i)});
 var bad=[],over=[];
 ids.forEach(function(id){if(!/^[SNUIDT]/.test(id))return;var f=document.getElementById(id);
 f.querySelectorAll('*').forEach(function(el){if(el.children.length===0&&/[•·|]/.test(el.textContent))bad.push(id+': '+el.textContent.trim().slice(0,40));

@@ -72,7 +72,7 @@ and run `apply.py`, never the card's file.
 - **K33** `design/cross-platform/kit-tv.jsx:775` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
 - **K34** `design/cross-platform/kit-tv.jsx:952` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить
 - **K35** `design/cross-platform/kit-tv.jsx:1190` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
-- **K36** `design/cross-platform/kit-tablet.jsx:348` — not in the page's kit list
+- **K36** `design/cross-platform/kit-tablet.jsx:348` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 
 ## Frames
 
@@ -316,23 +316,23 @@ and run `apply.py`, never the card's file.
 - **TV31** `design/cross-platform/screens-tv-settings.jsx:103` — T Android TV · Android TV · Settings, диагностика и Info · Info — D-pad: ↑↓ Logs / Routing Inspector, OK открывает; карточка не фокусируется; ↑ навигация
 - **TV32** `design/cross-platform/screens-tv-settings.jsx:117` — T Android TV · Android TV · Settings, диагностика и Info · Logs, D-pad поднялся в полосу — D-pad: фокус на «Info» (OK = Back — на Info, фокус на строке Logs); → Send (связь, TV33); ↓ уровень (←→ Off / Errors / Info / Debug), затем строки, прокрутка. Экран открывается с фокусом на уровне
 - **TV36** `design/cross-platform/screens-tv-settings.jsx:137` — T Android TV · Android TV · Settings, диагностика и Info · Routing Inspector — D-pad: экран открывается на вкладке исхода в силе (All); ←→ вкладки, список следует сразу; ↓ строки, прокрутка; ↑ — полоса: «Info», → Send (связь с «Hide app names», как TV33); Back — Info
-- **TB1** `design/cross-platform/screens-tablet.jsx:18` — not on the page
-- **TB10** `design/cross-platform/screens-tablet.jsx:104` — not on the page
-- **TB11** `design/cross-platform/screens-tablet.jsx:111` — not on the page
-- **TB12** `design/cross-platform/screens-tablet.jsx:118` — not on the page
-- **TB13** `design/cross-platform/screens-tablet.jsx:125` — not on the page
-- **TB14** `design/cross-platform/screens-tablet.jsx:140` — not on the page
-- **TB15** `design/cross-platform/screens-tablet.jsx:152` — not on the page
-- **TB16** `design/cross-platform/screens-tablet.jsx:167` — not on the page
-- **TB17** `design/cross-platform/screens-tablet.jsx:171` — not on the page
-- **TB2** `design/cross-platform/screens-tablet.jsx:25` — not on the page
-- **TB3** `design/cross-platform/screens-tablet.jsx:32` — not on the page
-- **TB4** `design/cross-platform/screens-tablet.jsx:39` — not on the page
-- **TB5** `design/cross-platform/screens-tablet.jsx:53` — not on the page
-- **TB6** `design/cross-platform/screens-tablet.jsx:71` — not on the page
-- **TB7** `design/cross-platform/screens-tablet.jsx:78` — not on the page
-- **TB8** `design/cross-platform/screens-tablet.jsx:88` — not on the page
-- **TB9** `design/cross-platform/screens-tablet.jsx:95` — not on the page
+- **TB1** `design/cross-platform/screens-tablet.jsx:18` — B Планшет · Планшет · Home, альбомный · Home, не подключено — тап по маскоту подключает; тап по плитке открывает её серверы; тап по строке выбирает сервер; свайп по полке листает её
+- **TB2** `design/cross-platform/screens-tablet.jsx:25` — B Планшет · Планшет · Home, альбомный · Home, подключено — Auto выбран (surface3), Amsterdam 1 — узел туннеля («Connected»); у колокольчика точка непрочитанного
+- **TB3** `design/cross-platform/screens-tablet.jsx:32` — B Планшет · Планшет · Home, альбомный · Тап по Germany в столбце стран — список уехал к Germany, столбец стоит; страна в виде — surface3
+- **TB4** `design/cross-platform/screens-tablet.jsx:39` — B Планшет · Планшет · Home, альбомный · Плитка Favourites — избранное всех провайдеров, второй строкой провайдер; тап по ★ снимает; без Auto, столбца стран и ⋮
+- **TB5** `design/cross-platform/screens-tablet.jsx:53` — B Планшет · Планшет · Home, альбомный · Плитка Auto — строка Auto по всем провайдерам и раскрытая строка «left out»; в голове Update all и Ping all
+- **TB6** `design/cross-platform/screens-tablet.jsx:71` — B Планшет · Планшет · Home, альбомный · Долгое нажатие на Amsterdam 2 — строка pressed, под ней меню F18: Remove from favourites, Check ping; у своего сервера ещё Rename и Share
+- **TB7** `design/cross-platform/screens-tablet.jsx:78` — B Планшет · Планшет · Home, альбомный · Ping all идёт — лоадер в кнопке и в слоте пинга у ещё не измеренных; порядок строк не меняется
+- **TB8** `design/cross-platform/screens-tablet.jsx:88` — B Планшет · Планшет · Home, альбомный · Десять подписок, полка под пальцем — ряд уехал на две с половиной плитки, срезанные плитки по обе стороны, бегунок виден, пока ряд едет; Glitch VPN (открыта) ушла влево наполовину
+- **TB9** `design/cross-platform/screens-tablet.jsx:95` — B Планшет · Планшет · Home, альбомный · Серверов нет — маскот 60 % и не нажимается, пустое состояние K3 с «Add configuration» в main, полки нет
+- **TB10** `design/cross-platform/screens-tablet.jsx:104` — B Планшет · Планшет · Home, альбомный · ⋮ провайдера в голове — меню F18 K10: Account, Support, Details, Delete; то же — долгим нажатием на плитку
+- **TB11** `design/cross-platform/screens-tablet.jsx:111` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Interface — разделы в lead (тап выбирает), блок INTERFACE телефона в колонке 640
+- **TB12** `design/cross-platform/screens-tablet.jsx:118` — B Планшет · Планшет · Settings, Info и контейнеры · Settings › Routing, Standard — экран Routing телефона разделом; колонка прокручивается сама
+- **TB13** `design/cross-platform/screens-tablet.jsx:125` — B Планшет · Планшет · Settings, Info и контейнеры · Language — выбор в drawer справа, пункты F18 по 48, текущий с check; × , скрим или back закрывают
+- **TB14** `design/cross-platform/screens-tablet.jsx:140` — B Планшет · Планшет · Settings, Info и контейнеры · Info › Logs — карточка K22 в lead; вкладки и справа пауза, Clear, Share; уровень и поиск одной строкой; строки телефона во всю ширину, тап открывает детали в drawer
+- **TB15** `design/cross-platform/screens-tablet.jsx:152` — B Планшет · Планшет · Settings, Info и контейнеры · Add configuration с клавиатурой — ссылка вставлена и прочитана (K7, шаг 2.2), drawer кончается над клавиатурой: заголовок, поле и Paste видны
+- **TB16** `design/cross-platform/screens-tablet.jsx:167` — B Планшет · Планшет · портрет · Портрет 800 × 1280 — оболочка телефона: шапка, маскот и K9, колонка 500 с кнопкой сервера и статусом подписки, F5 внизу
+- **TB17** `design/cross-platform/screens-tablet.jsx:171` — B Планшет · Планшет · малый альбомный · Альбомный 960 × 600 — lead 240, маскот D 168, страны 160; в списке Auto и около четырёх серверов
 
 ## Components
 
@@ -763,15 +763,15 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/kit-tablet.jsx`
 
-- `tabletGeometry` :29 — The lead column holds the hero, the settings' sections or the connection card; the main column the rest. — used by K36, TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB17, TB2, TB3, TB4 and 5 more (1 cards, 16 frames)
-- `TabletStatusBar` :42 — The device's chrome, not the app's: the clock at the left, signal, Wi-Fi and battery at the right. — used by TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB16, TB17, TB2, TB3, TB4 and 5 more (0 cards, 17 frames)
-- `TabletGestureBar` :59 — used by TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB16, TB17, TB2, TB3, TB4 and 5 more (0 cards, 17 frames)
-- `TabletKeyboard` :71 — used by TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB17, TB2, TB3, TB4, TB5 and 4 more (0 cards, 16 frames)
-- `TabletStage` :81 — A frame: the system's bars, the app inside its insets, and `overlay` (a scrim with a drawer, a dialog) from the status bar down to the screen's bottom, or to… — used by TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB17, TB2, TB3, TB4, TB5 and 4 more (0 cards, 16 frames)
-- `TabletBand` :101 — The band over both columns, 56: the logo over the lead; over the main the F5 pill at its start, as on the TV, and at its end the phone header's actions — Add… — used by TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB17, TB2, TB3, TB4, TB5 and 4 more (0 cards, 16 frames)
-- `useTabletGeometry` :119 — used by TB1, TB10, TB11, TB12, TB13, TB14, TB15, TB17, TB2, TB3, TB4, TB5 and 4 more (0 cards, 16 frames)
-- `TabletHome` :127 — Home is the TV's one page at touch density: the hero (TvHero, no logo — the band holds it) in the lead, the shelf and the open tile's head and servers in the… — used by TB1, TB10, TB15, TB17, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9
-- `TabletHead` :145 — The open tile's head on a tablet: the TV's, with the provider's ⋮ after Update and Ping all. — used by K36, TB1, TB10, TB15, TB17, TB2, TB3, TB6, TB7, TB8
+- `tabletGeometry` :29 — The lead column holds the hero, the settings' sections or the connection card; the main column the rest. — used by K36, TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11 and 5 more (1 cards, 16 frames)
+- `TabletStatusBar` :42 — The device's chrome, not the app's: the clock at the left, signal, Wi-Fi and battery at the right. — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11, TB12 and 5 more (0 cards, 17 frames)
+- `TabletGestureBar` :59 — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11, TB12 and 5 more (0 cards, 17 frames)
+- `TabletKeyboard` :71 — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11, TB12 and 4 more (0 cards, 16 frames)
+- `TabletStage` :81 — A frame: the system's bars, the app inside its insets, and `overlay` (a scrim with a drawer, a dialog) from the status bar down to the screen's bottom, or to… — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11, TB12 and 4 more (0 cards, 16 frames)
+- `TabletBand` :101 — The band over both columns, 56: the logo over the lead; over the main the F5 pill at its start, as on the TV, and at its end the phone header's actions — Add… — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11, TB12 and 4 more (0 cards, 16 frames)
+- `useTabletGeometry` :119 — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB11, TB12 and 4 more (0 cards, 16 frames)
+- `TabletHome` :127 — Home is the TV's one page at touch density: the hero (TvHero, no logo — the band holds it) in the lead, the shelf and the open tile's head and servers in the… — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB15, TB17
+- `TabletHead` :145 — The open tile's head on a tablet: the TV's, with the provider's ⋮ after Update and Ping all. — used by K36, TB1, TB2, TB3, TB6, TB7, TB8, TB10, TB15, TB17
 - `TabletProviderMenu` :150 — The F18 menu of the open provider, under the head's ⋮ and right-aligned on it (the column's right edge). — used by TB10
 - `TabletServerMenu` :162 — A server's long press: the F18 menu under the row, right-aligned on its buttons. — used by TB6
 - `TabletPage` :181 — A page with the band: the lead and the main column under it. — used by TB11, TB12, TB13, TB14
@@ -928,7 +928,7 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/screens-tablet.jsx`
 
-- `TabletHomeList` :6 — Home's main column: the open tile's head with the provider's ⋮, and its servers beside the countries column. — used by TB1, TB10, TB15, TB17, TB2, TB3, TB6, TB7, TB8
+- `TabletHomeList` :6 — Home's main column: the open tile's head with the provider's ⋮, and its servers beside the countries column. — used by TB1, TB2, TB3, TB6, TB7, TB8, TB10, TB15, TB17
 - `PressedList` :66 — TB6 a long press on Amsterdam 2: the row stays pressed under the finger and its F18 menu opens under it. — used by TB6
 
 ### `design/cross-platform/screens-tv-select.jsx`
@@ -1140,3 +1140,10 @@ and run `apply.py`, never the card's file.
 - :8 — 3 · Провайдер и сервер на Home
 - :9 — 4 · Связь с устройством
 - :10 — 5 · Settings, диагностика и Info
+
+### `design/cross-platform/flow-B.js` — B Планшет
+
+- :6 — 1 · Когда и сетка
+- :7 — 2 · Home касанием
+- :8 — 3 · Settings, Info и контейнеры
+- :9 — 4 · Портрет и малый экран
