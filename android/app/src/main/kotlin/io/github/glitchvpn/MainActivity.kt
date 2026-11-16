@@ -3,7 +3,10 @@ package io.github.glitchvpn
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.app.UiModeManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
@@ -20,7 +23,7 @@ import kotlin.concurrent.thread
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
- * through the system's document picker, from bytes Dart hands over.
+ * through the system's document picker, from bytes Dart hands over. Says whether the device is a television.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -50,6 +53,20 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleSystemSettings)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DOCUMENTS_CHANNEL)
             .setMethodCallHandler(::handleDocuments)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TELEVISION_CHANNEL)
+            .setMethodCallHandler(::handleTelevision)
+    }
+
+    private fun handleTelevision(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "isTelevision") {
+            val uiMode = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+            result.success(
+                uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+                    packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+            )
+        } else {
+            result.notImplemented()
+        }
     }
 
     private fun handleDocuments(call: MethodCall, result: MethodChannel.Result) {
@@ -158,6 +175,8 @@ class MainActivity : FlutterActivity() {
         const val SYSTEM_SETTINGS_CHANNEL = "io.github.glitchvpn/system_settings"
         // The same name is in `report_files.dart`.
         const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
+        // The same name is in `television.dart`.
+        const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }
 }

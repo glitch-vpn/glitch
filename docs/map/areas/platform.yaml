@@ -7,11 +7,14 @@ areas:
     paths:
       - android/**
       - lib/app/launcher_disguise.dart
+      - lib/app/television.dart
+      - lib/app/television.g.dart
       - lib/core/launcher_identity.dart
       - test/app/launcher_disguise_test.dart
+      - test/app/television_test.dart
     tests:
       - flutter build apk --debug
-      - flutter test test/app/launcher_disguise_test.dart
+      - flutter test test/app/launcher_disguise_test.dart test/app/television_test.dart
     checks: [AF-02]
     checklists: [UC-02]
     risk: high

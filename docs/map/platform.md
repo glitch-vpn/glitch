@@ -41,6 +41,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
   lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
   the answer reads metered while connected.
+- **Android TV lists and launches the same APK.** Each launcher alias carries `LEANBACK_LAUNCHER` beside
+  `LAUNCHER`, so a disguised launcher shows on a television too; the application's `android:banner` is
+  `drawable-nodpi/tv_banner.png` (320x180, the mascot on black with the brand's pink and blue offsets, drawn
+  from `assets/images/dog.svg`); `touchscreen` and `leanback` are `uses-feature` with `required="false"`.
+  `MainActivity`'s channel `io.github.glitchvpn/television` answers `isTelevision`
+  (`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` or the leanback feature); Dart reads it once as
+  `isTelevisionProvider` (`lib/app/television.dart`), false off Android.
 - **A diagnostics report is saved through `MainActivity`'s channel `io.github.glitchvpn/documents`**:
   `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
   file the user picks and answers true, or false when the dialog is closed; a second call while one is
