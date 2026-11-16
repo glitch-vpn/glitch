@@ -4,6 +4,7 @@
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/tv_shell.dart';
 
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
@@ -32,8 +33,7 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpTvHome(tester);
 
-      final root =
-          tester.binding.rootPipelineOwner.semanticsOwner!.rootSemanticsNode!;
+      final root = tester.getSemantics(find.byType(TvShell));
       expect(_mostTimesSaid(root, name), 1);
       handle.dispose();
     });
