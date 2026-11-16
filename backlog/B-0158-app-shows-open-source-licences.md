@@ -24,3 +24,10 @@ The person: the licences live in About (K20), behind a row that opens a drawer. 
 the entry row, the grouped list (the app, the core and its engines, the fonts and icons, the Flutter
 packages), one licence's text, on desktop, phone, tablet and TV, and a one-line note that the
 distributed app is a GPL-3.0 combined work, with a link to its source.
+
+2026-11-16: drawn in 84bffc16 (NS10, NS11, NM44–NM46, TV40, TV41, TB18; K20). The person allowed the
+«Source code» link to `github.com/glitch-vpn/glitch-client` at the version's tag, and CLAUDE.md names it
+beside the docs address. On TV the address is written out, since there is no browser. To confirm in code:
+- the core's own licence;
+- Wintun's licence, against what ships;
+- the Flutter packages' licences, from the registry and NOTICE.md rather than the drawing.

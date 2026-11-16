@@ -99,7 +99,9 @@ the Russian, and the other four say the same. The rest is in `docs/map/copy.md`.
 - **No first-party endpoints in code**: no `glitch.zone` API host, no DNS-TXT host resolution, no
   bundled account service. A Glitch subscription is just another URL the user pastes. A documentation
   address handed to the browser on an explicit tap is not an endpoint, since the app never opens a
-  connection to it; `glitch-vpn.github.io/docs` in the add-config flow is the only one that qualifies.
+  connection to it. Two qualify: `glitch-vpn.github.io/docs` in the add-config flow, and the source
+  repository `github.com/glitch-vpn/glitch-client` at the running version's tag in About › Open-source
+  licences, which GPL-3.0 asks for (the person, 2026-11-16).
 - **The core is a pinned dependency.** `glitch_vpn_core` is a git dependency pinned by ref, not a
   submodule and not editable from here; a change it needs lands in `glitch-vpn/libglitchcore`,
   `glitch-vpn/glitch_vpn_core_plugin` or the `glitch-vpn/tun2socks` fork and comes back as a new ref. The
