@@ -346,7 +346,7 @@ Rules:
 
 ## Icons
 
-- **GlitchIcons**, the app's own font built from the icon vectors, 118 glyphs. The pages load their
+- **GlitchIcons**, the app's own font built from the icon vectors, 119 glyphs. The pages load their
   copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
   `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
   icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
@@ -360,10 +360,11 @@ Rules:
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (118 names; the UI-kit page's `iconSet`, the S2
-  grid headed «117 глифов», still lists 117 and lacks `star_outline`: the page lags the font); check a name in
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (119 names; the UI-kit page's `iconSet`, the S2
+  grid headed «117 глифов», still lists 117 and lacks `star_outline` and `wifi_tethering`: the page lags the font); check a name in
   `GLYPHS` before using it. `star_outline` is the newest: the outline star for a server that is not a
-  favourite, beside the filled `star` (K33, K36).
+  favourite, beside the filled `star` (K33, K36). `wifi_tethering` is the Wi-Fi hotspot's glyph: the rail's item, the
+  switch row in Settings › Connection and the hotspot's block (K37).
 - **Missing from the set:** nothing today. Every icon name the UI-kit, Extension New and
   Cross-platform use is in the set, and S2 no longer has a missing-icon list.
 
@@ -382,7 +383,7 @@ Replicas: `BtnPrimary`, `BtnDanger` (each `{ label, icon, state, block, size }`,
 `compact`), `BtnSecondary({ label, icon, state, block, size, copied })`,
 `BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied, tonal, dense, glyph })`
 (`glyph`, default 16, is the icon's size: 12 for the toast's × and the Edit mode's ×),
-`BtnLink({ label, icon, external, state })`, `Loader`. `copied` draws the calm look with `check` in
+`BtnLink({ label, icon, external, code, state })`, `Loader`. `copied` draws the calm look with `check` in
 `accent-green` in place of the icon; a label stays.
 
 The card's columns: calm, hover, pressed, focus, loading, disabled, «скопировано» (copied); the copied
@@ -400,6 +401,7 @@ and 24.
 | icon-btn · tonal | 32 × 32 | `surface2`, no ring | `surface3` | `border` |
 | link | 24 tall | body-s underlined 1px (offset 3), `accent-blue`; external: `arrow_outward` 12, gap 4 | `fg` | `muted-fg` |
 | link · icon | 24 tall | as link, a 12 icon before the text, gap 4, no arrow | `fg` | `muted-fg` |
+| link · code | 24 tall | as link, the text in code-s (JetBrains Mono 12/16), no arrow | `fg` | `muted-fg` |
 | primary, secondary, danger · compact | 32 × content (desktop 24) | as the type, padding 0 12 (desktop 0 8), text label-s | as the type | as the type |
 
 - Text on a `danger` fill is `--on-danger` (see Colour tokens), never `fg` or `strong-muted` by hand.
@@ -428,6 +430,10 @@ and 24.
 - **link · icon** — a 12 icon before the text, sized to the body-s text and on its optical centre, gap
   4, no arrow; the icon takes the text's colour and changes with the state. The replica's `icon` draws
   it («Add record», «Add address»).
+- **link · code** — a link whose text is a value: an address, a number, a code. code-s (JetBrains Mono
+  12/16); everything else as link: 24, `accent-blue`, 1px underline at offset 3, no arrow — an action inside
+  the app. The replica's `code` draws it. For example the proxy's address in Home's status (K9) opens the
+  drawer or the sheet with the address and the credentials (K22).
 - **compact** — the same primary, secondary and danger at height 32 with label-s text; for the CTAs in
   toasts and the inbox (F8), and for the Edit / Done button of a phone list's header.
 - **focus** (Tab): 2px `accent-blue` ring, offset 2. The mouse shows no ring. The ring's width is
@@ -1176,7 +1182,7 @@ CSS/JS.
 App-only components on `design/Cross-platform app.dc.html`, registered as `XP.specs.K<n>`. Shared
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
-info), D (Diagnostics for support), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
+info), D (Diagnostics for support), H (Wi-Fi hotspot), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
 two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV39`, B (the tablet) `TB1`–`TB17`.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
@@ -1185,27 +1191,27 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | id | label | file | exports |
 |---|---|---|---|
 | K1 | Window and header — win-header simple / advanced / under a dialog, the mobile header | `design/cross-platform/kit-shell.jsx` | `WinHeader`, `MobileHeader`, `LogoText`, `ScreenHeader`, `HeaderBell({ unread, state, plate })` (`plate` is the colour under the bell, which the dot's ring takes: the headers' `surface`, the tablet band's `bg`, K36), `PHONE_ACTION_GAP` (16) |
-| K2 | Rail — 56 in advanced and simple, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
+| K2 | Rail — 56 in advanced and simple, quick-theme-toggler, the Wi-Fi hotspot's item (Windows, while its switch is on) | `design/cross-platform/kit-shell.jsx` | `Rail({ active, mode, themeTarget, hotspot })` (`hotspot` adds the Wi-Fi hotspot's item, K37, before settings), `RAIL_HOTSPOT`, `QuickThemeToggler` |
 | K3 | Empty state — No servers (on the TV, K33, `focus` draws the button as the one the D-pad holds; `title` and `body` are the words of an empty provider's list — the same state with another cause and no button of its own) | `design/cross-platform/kit-shell.jsx` | `EmptyState({ layout, actions, focus, title, body })` |
-| K4 | bottom-status-bar — subscription status and the advanced footer (the footer's rows span the 392 column in body-s: the name up to 80 and the first to give way, cut with an ellipsis; the bar takes the rest, then the volume, the note from 96 at the right edge, never narrower than its own word, which is not cut) | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
+| K4 | bottom-status-bar — subscription status, the advanced footer and its last line, the connection mode's chip (the footer's rows span the 392 column in body-s: the name up to 80 and the first to give way, cut with an ellipsis; the bar takes the rest, then the volume, the note from 96 at the right edge, never narrower than its own word, which is not cut) | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar`, `ModeChip`, `ModeLine`, `MODE_LINE` (40) |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `ServersToolbar`, `AdvancedDetails`, `TABLE_COLUMNS`, `TABLE_COLUMN_MINIMUMS`, `SERVERS_TABLE`, `TABLE_RULE` |
 | K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
 | K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2): the line, gap 4 and one body-s 16 line, appears only with a message (the http warning, a read error) and moves Paste down; its budget is 56 characters in the phone's sheet (358) and 80 in the drawer (504). The field is the F2 config editor: the value wraps at its tokens' edges and the field grows 32, 52, 72 … with its value until the container reaches its maximum height — the phone's sheet 80 % (675, 591 left for the stepper), the desktop drawer the bottom of the window — then scrolls inside, vertically only, with the thin thumb, and never sideways; Paste, Supported formats and Add stay in place, only the field gives way, and below three lines it stops giving way and the container's body scrolls. It numbers its lines, colours INI, YAML and JSON (`--syntax-*`) and folds JSON and YAML (F2, «Config editor»). Step 1: the field is empty, Add is a full-width F1 secondary, disabled; QR (secondary-icon `qr_scan`) beside Paste only on the phone. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper({ …, focusAction, paste })` (on the TV, K34, `focusAction` rings the step's one button — Add, or Done at step 4 — and `paste` false leaves out the Paste button: a TV has no clipboard), `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours, the mark of an unencrypted server | `design/cross-platform/kit-servers.jsx` | `ProtocolLine({ transport, network, unencrypted, compact })`, `UnencryptedMark`, `PROTOCOL_COLOR`, `UNENCRYPTED` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
-| K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
+| K9 | Status under the mascot — desktop simple and mobile, four states, and in a proxy mode the mode's word and the proxy's address as a link | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus({ …, mode, address, linkState })`, `PROXY_NOT_RUNNING`, `STATUS_LINK` |
 | K10 | Provider choice — choose-provider: Auto, the line of servers left out of it, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `LeftOut`, `LEFT_OUT`, `ProviderRow`, `ProviderList`, `ListHeadActions`, `PROVIDERS` |
 | K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS`, `ROW_META`, `MetaLine`, `autoAcross` (the Auto row's caption, «Least ping across <pool>») |
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip({ tabs, active, hover, clear })`, `SETTINGS_TABS`, `SIMPLE_TABS`, `DESCRIBED_LABEL_COLUMN`, `FieldRow`, `SettingCard`, `SectionOverline` |
 | K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented` (`tabs` — the desktop's tab strip), `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineDesktopRow`, `ThemeDesktopRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow({ selected, density, width })`, `MimicRow`, `MimicDialog`, `InterfaceGroup({ …, column })` (`column` is the block's width where it is wider than the phone's, a tablet's 640 in K36: the swatches are then the App theme row's control at its end, as on the desktop, and the scale's slider fills the row), `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategyRow`, `BalancerStrategyChoices`, `BalancerStrategySheet`, `BalancerStrategyDrawer` |
-| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow({ on, state, density })`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
+| K15 | Connection — the connection mode (VPN, Proxy, System proxy) with the Proxy row and its panel, the Wi-Fi hotspot's switch; HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `connectionModes`, `connectionModeWord`, `listenOptions`, `proxyAddress`, `CONNECTION_MODES`, `CONNECTION_MODE`, `LISTEN_ON`, `PROXY`, `PROXY_SAMPLE`, `SettingWarning`, `ConnectionModeRow({ mode, platform, density, wide, blocked })`, `ProxyInForce`, `ProxyRow`, `HotspotSwitchRow({ on, mode, unavailable, state })`, `HOTSPOT_SWITCH`, `HOTSPOT_UNAVAILABLE`, `ConnectionModeGroup`, `ProxyValueRow`, `ProxySettings`, `ProxySheet`, `ProxyDrawer`, `AuthOffDialog`, `AUTH_OFF`, `ConnectionTab`, `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow({ on, state, density })`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawer, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow`, `GeoFilesSheet`, `GeoFilesDrawer`, `GEO_FILES_VALUE` |
 | K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
 | K19 | DNS — a routing group's row with its value and its panel: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DNS_PRESETS`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `DnsRecordsField`, `DnsSectionRow`, `DnsBody`, `DnsSheet`, `DnsDrawer`, `SAMPLE_RECORDS` |
-| K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings-about.jsx` | `VersionsList({ versions, copied, copyable })`, `VersionRow({ name, version, copied, copyable })` (on the TV, K35, `copyable` false leaves out the copy button: a remote has nothing to paste a version into), `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `AboutTab` |
+| K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics, the open-source licences (a list and a licence's text) | `design/cross-platform/kit-settings-about.jsx` | `VersionsList({ versions, copied, copyable })`, `VersionRow({ name, version, copied, copyable })` (on the TV, K35, `copyable` false leaves out the copy button: a remote has nothing to paste a version into), `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `AboutTab`, `LicencesRow`, `LICENCES_SOURCE`, `LICENCE_GROUPS`, `LicencesNote`, `LicenceRow`, `LicencesList`, `LicenceText`, `LicencesDrawer`, `LicencesSheet`, `ScrolledToLicence` |
 | K21 | The phone's Routing screen — screen header, the link row, Advanced, a rule, the outcome — a server | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneGroupSection`, `PhoneRuleRow`, `PhoneRulesBar`, `RuleForm({ type, types, value, outcome, target, valueState, message })` (the desktop's `RuleDrawer`, K16, holds it too), `RuleSheet`, `MOBILE_RULES_SELECTED` |
-| K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status | `design/cross-platform/kit-info.jsx` | `ConnectionStrip`, `ConnectionSummaryCard`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
+| K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status; in a proxy mode the proxy's address and, behind it, the address and the credentials | `design/cross-platform/kit-info.jsx` | `ConnectionStrip({ …, proxy })`, `ConnectionSummaryCard({ …, proxy })`, `proxyUrl`, `PROXY_ACCESS`, `ProxyAddressLink`, `ProxyAccessBody`, `ProxyAccessFooter`, `ProxyAccessDrawer`, `ProxyAccessSheet`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
 | K24 | Routing Inspector — toolbar with the outcome tabs All \| direct \| proxy \| reject, connections table, row, the outcome in its outbound's colour; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `PhoneInspectorList`, `SAMPLE_CONNECTIONS`, `outcomeColor`, `outcomeOf`, `OUTCOME_FILTERS`, `OutcomeFilter`, `NoConnections` |
 | K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
@@ -1218,8 +1224,9 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K32 | Android TV: the shell and the language of focus — the canvas and the grid, the F5 navigation on top, focus outside and in the visor's shape, Back | `design/cross-platform/kit-tv.jsx` | `TV_SCALE`, `TV_CANVAS`, `TV_SAFE`, `TV_BOX`, `TV_MAIN`, `TV_LEAD`, `TV_GUTTER`, `TV_BAND`, `TV_FOCUS`, `FOCUS_ROOM`, `TvZoom`, `TvStage`, `TvPage`, `TvScreen`, `TvDensity` (the density context K36 shares: `tv` or `touch`) |
 | K33 | Android TV: Home — the hero with the mascot, the providers' tiles, the open tile's servers, ★ and ping in the row, the countries column | `design/cross-platform/kit-tv.jsx` | `TvHome`, `TvHero`, `TvShelf`, `TvShelfStrip`, `TvPaneHead`, `SubscriptionFacts`, `TvServerRow`, `TvAutoRow`, `TvServerList`, `TvListArea`, `TvCountryColumn`, `TvTile`, `TV_TILES`, `TV_MANY_TILES`, `TV_MASCOT`, `TV_COUNTRIES`, `MoreBelow` |
 | K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays`, `TvSystemKeyboard`, `TV_TYPED` |
-| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
+| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
 | K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
+| K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: state, network and devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `HotspotStateRow`, `HotspotNetworkRows`, `HotspotBlock`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
 
 K16 exports, by the file's sections:
 
@@ -1309,14 +1316,17 @@ UI-kit component goes into its card and its replica together.
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
 | A | Add Config («Добавление конфига») | AS0–AS20 | AP0–AP3, AP5–AP15 | AM0–AM23 |
-| S | Server selection («Выбор сервера») | SS1–SS6 | SP1–SP4 | SM1–SM11 |
-| N | Settings («Настройки») | NS1–NS9 | NP1–NP34 | NM1–NM43 |
+| S | Server selection («Выбор сервера») | SS1–SS8 | SP1–SP6 | SM1–SM13 |
+| N | Settings («Настройки») | NS1–NS15 | NP1–NP36 | NM1–NM50 |
 | U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
-| I | Connection info («Сведения о подключении») | — | IP1–IP6 | IM1–IM8 |
+| I | Connection info («Сведения о подключении») | — | IP1–IP7 | IM1–IM9 |
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
+| H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS5 | HP1 | — |
 
 The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV39` at 960 × 540,
-and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). Both are
+and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). The
+frames of the licences and the proxy panel on those two platforms — `TV40`–`TV43`, `TB18`, `TB19` — are drawn in
+flow N's own rows «Android TV» and «Планшет» (`flow-N.js`), not in `flow-T.js` or `flow-B.js`. Both are
 below, after Flow U.
 
 **Flow A — Add Config.** Frames around the stepper (K7), in `screens-add-config.jsx` and
@@ -1422,9 +1432,13 @@ ping at xray, URL test at mihomo).
 | 9 | Home, start | SM9 |
 | 10 | My own servers, measure ping | SM10 |
 | 11 | Own server, rename | SM11 |
+| 12 | Home, Proxy mode | SS7, SM12 |
+| 13 | Advanced: the mode chip | SP5 |
+| 14 | The mode chip, its menu | SP6 |
+| 15 | Home, the proxy's address open | SS8, SM13 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
-SM5, SM8. Every step has a rule; steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
+SM5, SM8, SM12, SM13. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
 with the left-out line open; step 6 is phone-only (SM6).
 
 Step rules:
@@ -1495,6 +1509,26 @@ Step rules:
     32 with a 48 hit area, 16 from each other and from the field (F2, rename · phone); the field is 210
     of 334. ✓, the keyboard's Done and a loss of focus save; × and «back» cancel. With the keyboard open
     the sheet scrolls the row above it. A provider is renamed the same way in K10.
+12. **Home, Proxy mode** (SS7, SM12; B-0030, the strings are drafts). Home has no mode switch: the mode is a
+    setting of Connection (K15). When the mode is not VPN, K9's status line starts with the mode's word in
+    `strong-muted`, and when connected the address for apps stands in place of «Connected» as an F1 link · code:
+    «Proxy 127.0.0.1:10808» (SS7); System proxy reads «System proxy» and the same address. On the phone the
+    address is followed by the timer, below it the server's name and the traffic (SM12). Without a connection the
+    line is one phrase, «Proxy not running». The mascot keeps CONNECT / DISCONNECT: the visor's label is the action,
+    one in every mode. The server-choice button and the K4 bar are as in VPN.
+13. **Advanced: the mode chip** (SP5; K4, B-0030, drafts). The last line of the details column, under the
+    subscriptions' footer across a line: the chip of the connection mode — `lan` 12, the mode's word, ⌄ — and in a
+    proxy mode the address for apps as the same F1 link · code as under the mascot, which opens K22's drawer with the
+    address and the credentials (in SP1–SP4 the chip reads VPN). A click on the chip opens an F18 menu above it: VPN,
+    Proxy, System proxy, the current one with `check` (SP6); a pick applies at once, and while connected reconnects in
+    the new mode. Advanced desktop only: in simple, on the phone, the tablet and the TV the mode is a setting alone.
+15. **Home, the proxy's address open** (SS8, SM13; K22, B-0030, drafts). A click on the address in the status opens the
+    panel with what an app needs: on the desktop the F12 drawer (×, Esc, scrim), on the phone the F6 sheet without ×
+    with the `lan` icon (swipe, Back, scrim). The title is the mode's word. One F19 block of value rows — Address,
+    Login, Password — the value in code-s and copy at the right of the label's line, and at the bottom a full-width F1
+    secondary «Copy as URL» (`socks5://login:password@host:port`). The button itself confirms a copy (SS8 — the URL,
+    SM13 — the password), no toast. Nothing is edited here: the values are set in Settings › Connection › Proxy (K15).
+    The same drawer opens from the mode chip's address (SP5) and from the address in Info (IP7, IM9).
 
 **Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/screens-server-selection.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
@@ -1511,7 +1545,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
 
 - **K2 rail:** 56 wide, full height under the window header, padding 8; `surface`, a `border` line at
   the right, no blur. Advanced has three destinations (home, `mobiledata_arrows` Info, settings), simple
-  two (home, settings; simple has no Info screen, a move to simple from Info opens home). Items are 40
+  two (home, settings; simple has no Info screen, a move to simple from Info opens home). On Windows, while the Wi-Fi hotspot's switch is on (K15), one more item, `wifi_tethering`, stands before settings (K37, flow H): three in simple, four in advanced. Items are 40
   squares, radius 8, 8 apart, icon 24; active — a `surface2` fill and the icon `accent-green`, inactive
   — the icon `fg`; no ring. The rail does not expand: no labels, always 56. At the bottom, 8 in, centred, the
   quick-theme-toggler: 40 × 40, a `border` ring, radius 8, icon 24; it shows the theme it switches to
@@ -1523,7 +1557,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   timer code-s `accent-green`, 8 under it the name in headline, 8 under that the traffic in code-s
   `strong-muted` (`arrow_downward` 12 and the value, 24, `arrow_upward` 12 and the value). The status
   is `home.status`: Not connected · Connecting · Connected · Error; an error is `danger`. On desktop
-  the session duration is in the K4 bar, not under the mascot. Without a connection the name line (28)
+  the session duration is in the K4 bar, not under the mascot. In a proxy mode the line leads with the mode's word in `strong-muted`, and while connected the proxy's address (an F1 link · code) takes the place of «Connected»; without a connection one phrase, «Proxy not running» (Flow S, step 12). Without a connection the name line (28)
   and the traffic line (16) stay empty so nothing jumps. Connecting, connected and an error after
   connecting name the selected or connected server as the list does («Amsterdam 1»); the flag and a
   separator after it are gone, the country reads from the flag; the user's place is not written (that
@@ -1695,6 +1729,7 @@ details are Details in the status bar, support is Settings › About › Support
 | 6 | Share, app names visible | IP4, IM6 |
 | 7 | Share, app names hidden | IP5, IM7 |
 | 8 | Routing Inspector, outcome filter | IP6, IM8 |
+| 9 | Proxy mode, the address and the credentials | IP7, IM9 |
 
 Step rules:
 
@@ -1762,6 +1797,14 @@ Step rules:
    outcomes' colours: the colour stays with the records. A tab with no records is the table's head and under
    it the line «No connections» (K24). On the desktop it is Mihomo with the RULE column (IP6); on the phone
    the tabs are a line of their own across the column over the search (IM8).
+9. **Proxy mode** (IP7, IM9; B-0030, K22, the rows are drafts). When the mode is not VPN (K15), Info shows the
+   proxy's address as the same F1 link · code as under the mascot on Home (K9) and keeps no copy of the login and
+   the password: the link opens the same panel — address, login, password and «Copy as URL» (the F12 drawer on the
+   desktop, the F6 sheet on the phone; SS8, SM13). Advanced (IP7, System proxy): at the strip's right edge, in
+   place of «Connected», a «Proxy» slot and the address, like IPv4; the table gives no height, the server's name
+   gives width. Phone (IM9, Proxy): the connection card's first row is the label «Proxy» and the address as its
+   value; without a connection «-». Rejected: a second strip and a section with the credentials (the first
+   drawing) — the same secret in two places, and a password always on a screen that is shared to send logs.
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`):
 
@@ -2081,9 +2124,11 @@ for the copywriter.
 
 | platform | frames |
 |---|---|
-| desktop simple (rail of two, tabs General, Routing, About, the status bar below; each tab one 640 column at the left padding 24, its sections F19 blocks; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About |
-| desktop advanced (four tabs, no status bar, each tab one 640 column at the left padding 24 with its sections F19 blocks; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP19 TLS fingerprint, NP30 Balancer strategy, NP27 Ping address, NP28 Ping address with an own address, NP29 Ping address with an address that does not read, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules, the DNS drawer, NP8 Routing Geo files drawer, NP33 Routing Applies to drawer, NP34 Routing DNS drawer of a provider's group, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP31 Routing Add rule drawer, NP32 Routing Edit rule drawer, NP7 About |
-| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects; a group's Applies to, Geo files and DNS rows open sheets) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM40 Balancer strategy, NM28 TLS fingerprint, NM37 Ping address, NM38 Ping address with an own address, NM39 Ping address with an address that does not read, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules, the DNS sheet, NM41 Applies to sheet, NM42 DNS sheet of a provider's group, NM43 Geo files sheet, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly |
+| desktop simple (rail of two, tabs General, Connection (the connection mode alone), Routing, About, the status bar below; each tab one 640 column at the left padding 24, its sections F19 blocks; Routing is Standard: no Catch All, Geo files or table, DNS SERVER the last section; the Add rule wizard is the F12 drawer) | NS1 General, NS8 Language, NS9 Mode, NS2 Routing Standard, NS3 Add rule type, NS4 Add rule country, NS5 Add rule site, NS6 Routing Standard scrolled to its last section, DNS SERVER, NS7 About, NS10 About Open-source licences, NS11 a licence's text, NS12 Connection mode Proxy, NS13 the Proxy panel, NS14 Wi-Fi hotspot switch, NS15 Wi-Fi hotspot unavailable |
+| desktop advanced (four tabs, no status bar, each tab one 640 column at the left padding 24 with its sections F19 blocks; Routing is Advanced: the groups column 256 between 24 insets and the content column inset 24, each scrolling by itself, shown from its start) | NP1 General, NP18 Language, NP24 Mode, NP2 Connection, NP35 Connection mode System proxy with the panel, NP36 Wi-Fi hotspot unavailable, NP19 TLS fingerprint, NP30 Balancer strategy, NP27 Ping address, NP28 Ping address with an own address, NP29 Ping address with an address that does not read, NP15 Connection Download updates own proxy, NP16 Download updates server, NP17 Download updates server choice, NP3 Routing provider's group, NP6 Routing My rules, the DNS drawer, NP8 Routing Geo files drawer, NP33 Routing Applies to drawer, NP34 Routing DNS drawer of a provider's group, NP4 Routing text, NP5 Routing Split tunneling, Installed with the held name first, NP25 Routing Split tunneling, typed name, NP26 Routing Split tunneling, Running, NP9 Routing ⋮ of an own group, NP10 group deletion, NP11 New group, NP12 What applies, NP13 profile over http waits for Apply, NP14 entries left out, NP20 outcome — server, NP21 Route to, NP22 Route to provider's servers, NP23 Route to chain, NP31 Routing Add rule drawer, NP32 Routing Edit rule drawer, NP7 About |
+| mobile (header 100, one scrolling page in the 358 column, F5 navigation of three; a section is an overline and one F19 block 12 under it, blocks 24 apart; Routing is a screen of its own with the ← header (K21); Mode in INTERFACE sets its depth and CONNECTION's rows; the Add rule wizard and New group are F6 sheets without ×, the What applies view an F6 sheet; in Advanced a rule is added and edited in a sheet, a long press selects; a group's Applies to, Geo files and DNS rows open sheets) | NM1 Interface, NM27 Language, NM34 Mode, NM35 Mimic to app, the disguise confirmation, NM2 Connection, NM33 Connection Advanced, NM36 Engine, NM40 Balancer strategy, NM28 TLS fingerprint, NM37 Ping address, NM38 Ping address with an own address, NM39 Ping address with an address that does not read, NM3 Routing Standard, NM4 Add rule type, NM5 Add rule app, NM6 Routing Standard scrolled to its last section, DNS SERVER, NM7 Routing Advanced text, NM23 Routing rules, NM8 Routing Advanced selection, NM24 Add rule, NM25 Add rule filled, NM26 Edit rule, NM29 outcome — server, NM30 Add rule server, NM31 Route to, NM32 Route to chain, NM9 provider's group, NM10 My rules, the DNS sheet, NM41 Applies to sheet, NM42 DNS sheet of a provider's group, NM43 Geo files sheet, NM11 ⋮ of an own group, NM12 group deletion, NM13 New group, NM14 What applies, NM15 profile over http waits for Apply, NM16 entries left out, NM17 Download updates, NM18 own proxy, NM19 server, NM20 server choice, NM21 reset to Auto, NM22 reset to Directly, NM44 Open-source licences, NM45 the licences scrolled, NM46 a licence's text, NM47 Connection mode Proxy, NM49 the Proxy panel, NM48 Turn off auth, NM50 Android blocks connections without VPN |
+| Android TV (960 × 540; K32, K35, screens under Settings) | TV42 Settings › Connection, Proxy, TV43 the Proxy screen, TV40 Open-source licences, TV41 a licence's text |
+| tablet (1280 × 800; K36, the drawer touch in place of the sheet) | TB19 Settings › Connection, Proxy panel, TB18 About, Open-source licences |
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-*.jsx`):
 
@@ -2094,8 +2139,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   `accent-green`; the others `strong-muted`, under the pointer a `surface2` fill. The same component is the Info
   page's tabs (Logs, Routing Inspector). There is no line under the strip: the row is its own one cue. On the
   settings pages (`clear`) the strip stands 12 (`--spacing-sm`, the page's own inset) below the window header; the
-  Info page's strip sits under its own connection strip and has none. Simple has General, Routing and About;
-  advanced adds Connection. There is no DNS tab: DNS is part of Routing. **Page column:** General, Connection,
+  Info page's strip sits under its own connection strip and has none. Simple has General, Connection, Routing and About — its Connection holds the connection mode alone (K15); advanced
+  has the same four tabs with the rest of Connection. There is no DNS tab: DNS is part of Routing. **Page column:** General, Connection,
   Routing and About are one 640 column at the left edge, in the simple and in the advanced window alike, the
   page's padding 24. Each section is one F19 block (`SettingsGroup`, `surface` fill, no ring, radius 8): rows 40,
   or 48 with a second line (`density` `desktop`, padding 4 12), between them a `border` line inset 12. A control
@@ -2195,8 +2240,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   title «Switch to Fast Weather?», the body «The app closes. The VPN stays on.», Cancel and Switch (F1
   primary); drafts. While the dialog is open the ring stays on the tile in use; Cancel keeps the
   disguise, Switch applies it.
-- **K15 connection:** desktop (advanced only; simple has no Connection tab, and what advanced set stays in
-  force there, B-0368): one F19 block (K13; `density` `desktop`, a replica comment says so; the K15
+- **K15 connection:** desktop (the rows below are advanced only; simple's Connection tab holds the connection mode
+  alone, and what advanced set stays in force there, B-0368): one F19 block (K13; `density` `desktop`, a replica comment says so; the K15
   card's own Desktop text still describes 240-column rows, see the report) of rows 40, 48 with a description —
   HWID «Share HWID with providers»
   «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks», UDP with no description, only a
@@ -2281,6 +2326,42 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   setting is the Connection tab and the drawer. Icons: `block`, `person_alert`, `globe_2_question`, `phone_cancel`.
   The toggler and checkbox are the F3 replicas in `system.jsx`; the whole row toggles, with the F19 hover
   and pressed.
+- **K15 connection mode (B-0030, the strings are drafts):** the first block of Connection — «Connection mode»
+  (`lan`) with K14 segments: on Windows VPN, Proxy, System proxy; on Android VPN and Proxy (no system proxy). On
+  the desktop it is the Connection tab, in simple and advanced alike (in simple the tab holds only this block,
+  NS12); on the phone the first block of CONNECTION in both depths, the segments across a tall row (NM47). The
+  list holds the segments only: in a proxy mode one row «Proxy» stands under them, with what is in force as its
+  second line — the address for apps in code-s, and «Auth» or «No auth» — and ›; the whole row opens the panel
+  (below). No field is in the list. Home has no switch: K9's status and, in advanced, K4's chip show the mode.
+  In advanced the former connection block stands 24 under the mode's block.
+- **K15 Proxy panel:** the row «Proxy» opens «Proxy»: the F12 drawer on the desktop (NS13 simple, NP35 advanced), the
+  F6 sheet without × with `devices` on the phone (NM49), the touch drawer on a tablet (TB19), a screen under Settings
+  on the TV (TV43). One F19 block: Port (an F2 field in code on one line, with its message line), Auth (on by
+  default, the credentials generated), Login with copy, Password with reset and copy; 24 under it LISTEN ON — one
+  choice in K16 choice rows: Localhost (default), each interface found with its address at the row's end (Wi-Fi
+  192.168.1.20, Tailscale 100.64.0.7, Ethernet 10.0.0.5), All interfaces 0.0.0.0. No footer: the field is written
+  when it loses focus, a choice at once. Simple (NS13, NM49, TB19, TV43) keeps one line under Localhost, «This device
+  only», and under All interfaces, «Every network this device is on»; advanced (NP35) has none. A copy is confirmed
+  by the button itself (NS13 — the login, NM49 — the password). Off localhost Auth is on and locked: the toggler at
+  0.4, «Required off localhost» as its second line (NP35: the row Proxy behind the scrim reads «192.168.1.20:10808
+  Auth»). On the TV the port, the login and the password are values to read, the password row has the F1 secondary
+  compact «New password» (`reset`), and the two blocks stand in two columns.
+- **K15 Auth off:** on localhost a tap on Auth's toggler asks once — a neutral F13 dialog over the sheet (NM48; 400
+  over the drawer on the desktop): `key` on `surface2`, «Turn off auth?», «Any app on this device can use the
+  proxy.», Cancel and Turn off (F1 primary). Neutral: nothing is lost and it switches back. Turn off removes the
+  Login and Password rows; turning on again brings the previous ones back. Off localhost Auth is locked, no dialog.
+- **K15 Android lockdown (NM50, phone only):** when the app's network reports blocked (`onBlockedStatusChanged`) in
+  Proxy, or the last VPN session saw lockdown, a warning stands 8 under the mode's segments: `warning-mark` 12 and
+  «Block connections without VPN is on» in body-s `warning-fg`, the system switch's name. The Kill switch row reads
+  On and ↗ opens the system VPN settings. The mode can be kept: a warning, not a ban.
+- **K15 Wi-Fi hotspot switch (Windows only, B-0486; K37, flow H):** the last row of the mode's block on Connection,
+  simple and advanced — «Wi-Fi hotspot» (`wifi_tethering`) and a toggler, nothing more: the network, the password and
+  the devices are the hotspot's screen. While it is on, the rail carries the hotspot's item before settings (NS14,
+  under the pointer). In Proxy and System proxy the toggler is 0.4 and off, «Only in VPN mode» as the second line
+  (NS12, NP35); the choice is kept and comes back with VPN. Where Windows gives no hotspot the toggler is locked and
+  off the same way, the reason as the second line: «No Wi-Fi adapter» (NS15), «Turned off by your organization»
+  (NP36; advanced, the former connection block under the mode's), «Not supported by the Wi-Fi adapter», «Not
+  available in this edition of Windows». No rail item then.
 - **K15 Ping address panel (B-0421, DRAFT):** Advanced only, on the desktop and the phone; Standard draws no
   row, and the stored address stays in force. The row opens a panel of one value, as Download updates: the
   F12 drawer on the desktop (×, Esc, scrim; NP27–NP29), the F6 sheet without × on the phone (swipe, Back,
@@ -2643,6 +2724,19 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   confirmed by the icon itself, no F8 toast: `copy` turns into `check` `accent-green` for 1s, as the F1
   «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. On the phone the
   ABOUT section is this block and, 24 under it, the Support group (`AboutPhone`). The Support row is in Flow D.
+- **K20 Open-source licences (B-0158, the texts are drafts):** the About tab's last block, 24 under Support — one F19
+  link row «Open-source licences» with › 12 (40 on the desktop, 48 on the phone). It opens the list: the F12 drawer on
+  the desktop (advanced as simple), the F6 sheet without × on the phone, the touch F12 drawer on the tablet in
+  landscape (TB18), a screen under Settings on the TV (TV40). At the top the line «This app as a whole is licensed
+  under GPL-3.0» (body-s `muted-fg`) and the F1 external link «Source code» (on the TV, the address
+  `github.com/glitch-vpn/glitch-client` in code-s: a TV has no browser); below, the groups App, Core and engines,
+  Fonts and icons, Flutter packages — an overline and an F19 block each, a row is the component's name and its
+  licence as the second line, ›. Wintun is Windows only. No search. A row replaces the container's content with the
+  licence's text (NS11, NM46, TV41): ← and the component's name as the title, paragraphs in body `strong-muted` 12
+  apart, wrapping in full, never a field and never cut, the body scrolling; ← and the system back return to the list
+  at the same place. On the TV the text is a block the D-pad holds, ↑↓ scrolling it, the back button «Licences». The
+  list is long — the Flutter packages from the licence registry, a hundred rows and more: the sheet's body scrolls
+  whole under the 36 fade, the header stands, a frame starts at a row (NM45).
 - **K21 screens:** in CONNECTION of the settings home, the connection settings are one F19 group (K15) and,
   24 under it, a second block: the Routing link row (icon 16, the label, › 12 `muted-fg` at the row's right
   inset, hover `surface2`) that opens a screen of its own. There is no DNS screen: DNS is part of Routing (in
@@ -2760,6 +2854,50 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   (`SettingsGroup`, `SettingsGroupRow` `density` `desktop`), the toggler at the row's right padding. Phone: an F19 block right after INTERFACE, rows
   48; a tap anywhere on the row toggles. A provider switched off disappears from the centre and does not
   light the bell's dot; switched on again, its current announcement returns as it was, read or unread.
+
+**Flow H — Wi-Fi hotspot.** Windows only (B-0486; the strings are drafts). Windows shares the tunnel through its
+own Mobile Hotspot, started from the VPN adapter's connection: it runs only while the VPN is connected in VPN mode,
+starts and stops with the connection, and a client's traffic never leaves outside the tunnel. The switch is the last
+row of the mode's block in Settings › Connection (K15, flow N step 73); while it is on, the rail carries the hotspot's
+item (`wifi_tethering`, K2) before Settings, and its screen (K37) is a settings page in the 640 column: the hotspot's
+block (state, Network name, Password, Band), then DEVICES. Windows cannot disconnect a device: the block is the app's
+own, a blocked device's traffic is dropped, it stays in the list, and the list is kept. Frames: simple HS1–HS5
+(744 × 730, a rail of three — home, hotspot, settings — and the status bar below), advanced HP1 (1180 × 730, a rail
+of four, no status bar; the other states as in simple). Cards: K37, the switch row in K15, the rail item in K2.
+
+| step | name | frames |
+|---|---|---|
+| 1 | Running, devices on the network | HS1, HP1 |
+| 2 | Running, nobody | HS2 |
+| 3 | On, the VPN not connected | HS3 |
+| 4 | Starting | HS4 |
+| 5 | Did not start | HS5 |
+| 6 | Unavailable | NS12, NS15, NP35, NP36 (flow N) |
+
+Step rules:
+
+1. **Running, devices on the network.** The switch is on (NS14), the VPN connected in VPN mode. The hotspot's block:
+   «Wi-Fi hotspot» with «Running» as its second line in `accent-green-fg`; Network name (an F2 field); Password
+   (masked, with show, reset and copy); Band (Auto, 2.4 GHz, 5 GHz — K14 segments, only the bands the adapter has; with
+   one band there is no row). 24 under it DEVICES, «3 of 8» at the end of the overline (Windows allows 8, a blocked
+   device on the network holds a place), the devices in one F19 block: the host name in row-title («Unnamed device» when
+   the lease gives none), the address and the MAC in code-s as the second line, the F1 secondary compact «Block» at the
+   row's end; a blocked one stands last, «Blocked» in place of the address and «Unblock». The row itself does nothing
+   and takes no hover; the button does. HS1 has «Block» of PS5-0A3C under the pointer; HP1 shows the password, copied,
+   with 5 GHz.
+2. **Running, nobody.** Under DEVICES one line «No devices connected» (body, `muted-fg`), no block and no count (HS2).
+3. **On, the VPN not connected.** «Starts when the VPN connects» as the second line in `muted-fg`: the hotspot starts
+   with the connection and stops with it. Name, password and band are editable now. No devices; the kept blocked ones
+   are listed without a count (HS3); the simple status bar reads not connected.
+4. **Starting.** The VPN connected and Windows raising the hotspot: «Starting…» in `warning-fg` (HS4). The same after the
+   name or the password of a running hotspot is edited: Windows restarts it and the devices join again. There is no
+   DEVICES section while it does not run and nothing is blocked.
+5. **Did not start.** «Couldn't start: Wi-Fi is off» in `danger-fg` and the F1 secondary compact «Retry» at the row's
+   end (HS5). The reason is Windows' tethering status in a few words («Wi-Fi is off», «Wi-Fi adapter is busy», «No Wi-Fi
+   adapter») or the message Windows gives with it. Retry starts it again, and so does the next VPN connection. The rail
+   item stays: the switch is on.
+6. **Unavailable.** Where Windows gives no hotspot it cannot be turned on: the toggler in Connection is 0.4 and off, the
+   reason as the second line (K15). In Proxy and System proxy «Only in VPN mode». No rail item.
 
 **Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV39` in
 `screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`; the step
@@ -3003,8 +3141,9 @@ named in the rules of K32–K35.
 - **K35 what stays on the TV:** the sections: Interface (Language, App theme), Routing in Standard (Routing
   mode, Ads and trackers, Split tunneling, DNS server from the ready ones), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
-  copying, and Support). No Connection section: the Kill switch cannot be opened on a TV (a stick has no
-  `ACTION_VPN_SETTINGS`), the rest of it is Advanced. Rejected on the TV: Mode Advanced and all of it (rules,
+  copying, and Support, then the licences' row). Connection holds the connection mode alone (K15): VPN and Proxy, and
+  in Proxy the Proxy row, which opens the proxy's panel as a screen under Settings (TV42, TV43); the Kill switch cannot
+  be opened on a TV (a stick has no `ACTION_VPN_SETTINGS`), the rest of it is Advanced. Rejected on the TV: Mode Advanced and all of it (rules,
   Geo files, Ping address, Download updates: all of it is typed), the scale (the TV is fixed, K32), Mimic
   (the phone app's).
 - **K35 two columns, as on Home:** the sections in the lead column under the logo and the navigation; the
