@@ -105,6 +105,7 @@ function TvPage({ active, navFocus = null, lead, children, overlay }) {
 function TvBack({ to, focus = false }) {
   return <BtnSecondary label={to} icon="arrow_back" state={focus ? 'focus' : 'calm'} style={{ maxWidth: TV_LEAD }} />;
 }
+
 // A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no
 // navigation; its band keeps the page's places — the way up (TvBack) where the logo stands, the title in the
 // display role where the navigation stands, the screen's own actions at the band's right end — so going down a
@@ -122,6 +123,7 @@ function TvScreenBand({ back, backFocus = false, title, actions }) {
     </div>
   );
 }
+
 function TvScreen({ back, backFocus = false, title, actions, main = false, children, overlay }) {
   return (
     <TvStage overlay={overlay}>
@@ -265,19 +267,77 @@ function TvAddTile({ focused = false }) {
   );
 }
 
+// Ten subscriptions and more: seven providers by last use, My own servers among them, with Auto, Favourites and
+// Add around them — eleven tiles, four screens of shelf. The choice in force is Glitch VPN's Auto, so Glitch VPN is
+// the third tile; the provider used longest ago, with a long name, is the last before Add.
+const TV_MANY_TILES = [
+  TV_TILES[0],
+  TV_TILES[1],
+  { id: 'Glitch VPN', name: 'Glitch VPN', used: 12.5, limit: 20, ping: 87 },
+  { id: 'SecureNet VPN', name: 'SecureNet VPN', used: 2.3, limit: 30, ping: 112 },
+  { id: 'My own servers', name: 'My own servers', count: '5 servers', ping: 61 },
+  { id: 'Mug VPN', name: 'Mug VPN', used: 41, limit: 50, ping: 94 },
+  { id: 'StreamGuard VPN', name: 'StreamGuard VPN', expiresIn: 5, ping: 131 },
+  { id: 'SpeedyVPN', name: 'SpeedyVPN', ended: true, ping: 87 },
+  { id: 'NotAVPN', name: 'NotAVPN', count: '12 servers', ping: 220 },
+  { id: 'Northern Lights Secure Network', name: 'Northern Lights Secure Network', used: 8.1, limit: 50, ping: 148 },
+];
+
+// The tiles run past the safe area's right edge to the screen's, as a streaming app's row does, so the next tile
+// shows by half and says there is more; text stays inside the safe area, only the cut tile reaches the edge.
+const SHELF_BLEED = TV_SAFE.x / TV_SCALE;
+const SHELF_FADE = 36;
+
+// Where the row stands: past the keyline, a tile and a half from the left, the tiles slide under the focus and the
+// focus stays put, so a cut tile shows on both sides of it and the eye does not chase the ring; at either end the
+// row stops and the focus walks to the edge.
+const SHELF_KEYLINE = 1.5 * (TILE.width + TILE.gap);
+
+function shelfLength(tiles) {
+  return tiles.length * (TILE.width + TILE.gap) + TILE.height;
+}
+
+function shelfOffset(tiles, focusIndex) {
+  const end = Math.max(0, shelfLength(tiles) - TV_MAIN);
+  return Math.min(end, Math.max(0, focusIndex * (TILE.width + TILE.gap) - SHELF_KEYLINE));
+}
+
 // The shelf: `focus` the tile the D-pad is on ('add' for Add), `open` the tile whose servers are below, `selected`
-// the provider of the choice in force. It runs past the column's edge into a fade, so a fourth tile shows there is
-// more; ←→ scroll it, the focused tile stays in view.
-function TvShelf({ focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0 }) {
+// the provider of the choice in force; `start` holds the row at a tile while the focus is elsewhere. A cut tile
+// fades into the page at each side where the row goes on, and under the row the system's thin thumb (F2's, turned
+// on its side: 4 high, divider, radius full, on a surface2 track) says how long the shelf is and where the view
+// stands in it. It is drawn only when the shelf is longer than the column.
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0 }) {
+  const total = shelfLength(tiles);
+  const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
+  const offset = shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start);
+  const more = { left: offset > 0, right: offset + TV_MAIN < total };
+  const fade = (side) => (
+    <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, [side]: 0, width: SHELF_FADE, background: `linear-gradient(to ${side === 'left' ? 'left' : 'right'}, transparent, var(--bg))`, zIndex: 3 }} />
+  );
   return (
-    <div style={{ position: 'relative', flexShrink: 0, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
-      <div style={{ display: 'flex', gap: TILE.gap, transform: `translateX(${-start * (TILE.width + TILE.gap)}px)` }}>
-        {TV_TILES.map((t) => (
-          <TvTile key={t.id} tile={t} selected={selected === t.id} look={focus === t.id ? 'focused' : open === t.id ? 'open' : 'rest'} />
-        ))}
-        <TvAddTile focused={focus === 'add'} />
+    <div style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ position: 'relative', margin: -FOCUS_ROOM, marginRight: -SHELF_BLEED, padding: FOCUS_ROOM, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', gap: TILE.gap, transform: `translateX(${-offset}px)` }}>
+          {tiles.map((t) => (
+            <TvTile key={t.id} tile={t} selected={selected === t.id} look={focus === t.id ? 'focused' : open === t.id ? 'open' : 'rest'} />
+          ))}
+          <TvAddTile focused={focus === 'add'} />
+        </div>
+        {more.left && fade('left')}
+        {more.right && fade('right')}
       </div>
-      <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 36, background: 'linear-gradient(to right, transparent, var(--bg))' }} />
+      {total > TV_MAIN && <ShelfThumb offset={offset} total={total} />}
+    </div>
+  );
+}
+
+// The track is surface2 across the main column, so the thumb reads as a place along the shelf and not as an
+// underline of the tiles over it.
+function ShelfThumb({ offset, total }) {
+  return (
+    <div aria-hidden="true" style={{ position: 'relative', height: 4, width: TV_MAIN, borderRadius: 999, background: 'var(--surface2)' }}>
+      <div style={{ position: 'absolute', top: 0, height: 4, borderRadius: 999, background: 'var(--divider)', left: (offset / total) * TV_MAIN, width: (TV_MAIN / total) * TV_MAIN }} />
     </div>
   );
 }
@@ -286,7 +346,9 @@ function TvShelf({ focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', s
 
 // What the open tile is, on two lines over its servers. The first: the name in the title role and, at the right,
 // the two actions as labelled F1 secondaries, «Update» and «Ping all» — an icon alone says little from three
-// metres. The second: the subscription in one line, its facts as slots 24 apart with no separators — the K4
+// metres. The name is the one place a provider's name is written whole: a tile cuts a long one, so here it wraps
+// to a second line (about 26 characters a line beside the buttons) as a container's title does, and only past two
+// lines takes an ellipsis. The second: the subscription in one line, its facts as slots 24 apart with no separators — the K4
 // traffic scale with its figures, the expiry, the last update. It never wraps: a fact that does not fit is left
 // out from the end, the way a K4 bar shortens. `focus`: update | ping; `busy`: update | ping.
 function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus = null, busy = null, disabled = [] }) {
@@ -295,8 +357,8 @@ function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus =
   const ring = (id) => (busy === id && focus === id ? TV_FOCUS : null);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-      <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-        <span style={{ ...T.title, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+      <div style={{ minHeight: 32, display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
+        <span style={{ ...T.title, flex: 1, minWidth: 0, paddingTop: 4, overflowWrap: 'break-word', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' }}>{name}</span>
         {update && <BtnSecondary label={update} icon="reset" state={state('update')} style={{ width: update === 'Update' ? 96 : 116, ...ring('update') }} />}
         {ping && <BtnSecondary label={ping} icon="pulse" state={state('ping')} style={{ width: 104, ...ring('ping') }} />}
       </div>
@@ -438,8 +500,8 @@ const TV_MORE_COUNTRIES = [
   { code: 'tr', name: 'Türkiye', count: 12 },
 ];
 
-function TvCountryColumn({ countries = TV_COUNTRIES, inView = 'Netherlands', focus = null }) {
-  const all = [...countries, ...TV_MORE_COUNTRIES];
+function TvCountryColumn({ countries = TV_COUNTRIES, more = TV_MORE_COUNTRIES, inView = 'Netherlands', focus = null }) {
+  const all = [...countries, ...more];
   return (
     <div style={{ width: TV_COUNTRY_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
       {all.map((c) => {
@@ -505,10 +567,10 @@ function MoreBelow({ height = 36 }) {
 }
 
 // The area under the head: the countries column beside the servers, or the servers alone.
-function TvListArea({ columns = true, countryFocus = null, inView = 'Netherlands', children }) {
+function TvListArea({ columns = true, countries, more, countryFocus = null, inView = 'Netherlands', children }) {
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', gap: 16, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
-      {columns && <TvCountryColumn inView={inView} focus={countryFocus} />}
+      {columns && <TvCountryColumn countries={countries} more={more} inView={inView} focus={countryFocus} />}
       {children}
       <MoreBelow />
     </div>
@@ -521,7 +583,7 @@ function TvListArea({ columns = true, countryFocus = null, inView = 'Netherlands
 // and servers. `scrolled` is the page with the D-pad gone down into the list: the navigation and the shelf have
 // scrolled away, the head stands at the top and the list takes the height — about six rows. The hero stays: ←
 // from the countries or the list reaches the mascot.
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, overlay, children }) {
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, overlay, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
@@ -532,7 +594,7 @@ function TvHome({ state = 'disconnected', focus = null, navFocus = null, tileFoc
               <BottomNav active="home" focus={navFocus} />
             </div>
           )}
-          {!scrolled && !empty && <TvShelf focus={tileFocus} open={open} selected={selected} start={shelfStart} />}
+          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>
       </div>
@@ -596,7 +658,7 @@ XP.specs.K32 = () => (
         {
           t: 'Масштаб и сетка',
           items: [
-            'У TV нет указателя и нет касания, поэтому сцена TV — десктопный охват токенов (--control 32, строка списка 48, F19-строка 40), умноженный на 1.25 (TV_SCALE): тело 14 читается как 17.5 dp, строка 48 — 60 dp. Ни одного нового размера: компоненты карточек стоят на экране как есть. Холст 960 × 540 dp; безопасная зона 48 dp по бокам и 27 dp сверху и снизу — в ней весь контент, за её краем только скрим.',
+            'У TV нет указателя и нет касания, поэтому сцена TV — десктопный охват токенов (--control 32, строка списка 48, F19-строка 40), умноженный на 1.25 (TV_SCALE): тело 14 читается как 17.5 dp, строка 48 — 60 dp. Ни одного нового размера: компоненты карточек стоят на экране как есть. Холст 960 × 540 dp; безопасная зона 48 dp по бокам и 27 dp сверху и снизу — в ней весь контент, за её краем только скрим и срезанная плитка полки, которая уходит к краю экрана, как ряд стримингового приложения (K33).',
             'Каждая страница стоит на одной сетке: колонка lead 200 слева (логотип над маскотом на Home, разделы в Settings) и колонка main справа, 24 между ними. Навигация всегда над main, в одном месте на всех страницах; ← из main всегда попадает в lead.',
             'Не показано и решает кодирование: Flutter на TV берёт devicePixelRatio системы (2.0 на 1080p, 1.33 у палки), TV_SCALE — логическое увеличение поверх него.',
           ],
@@ -638,7 +700,8 @@ XP.specs.K32 = () => (
 
 // ── K33: the specimens ──
 
-const tvMainCell = (label, node, width = TV_MAIN + 16, height) => ({ label, cells: [<TvZoom width={width}><div style={{ padding: 8, height, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative', overflow: 'hidden' }}>{node}</div></TvZoom>] });
+// The main column's specimens stand on the page's bg, as on the TV, so the shelf's fades meet their own colour.
+const tvMainCell = (label, node, width = TV_MAIN + 16, height) => ({ label, cells: [<TvZoom width={width}><div style={{ padding: 8, height, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative', overflow: 'hidden', background: 'var(--bg)', borderRadius: 8 }}>{node}</div></TvZoom>] });
 
 XP.specs.K33 = () => (
   <Spec>
@@ -650,6 +713,10 @@ XP.specs.K33 = () => (
         rows={[
           { label: 'hero · connected', cells: [<TvZoom><div style={{ height: 360, display: 'flex' }}><TvHero state="connected" /></div></TvZoom>] },
           tvMainCell('полка · focus Glitch VPN', <TvShelf focus="Glitch VPN" />),
+          tvMainCell('полка · 10 подписок, у начала', <TvShelf tiles={TV_MANY_TILES} />),
+          tvMainCell('полка · 10 подписок, focus в середине', <TvShelf tiles={TV_MANY_TILES} focus="Mug VPN" />),
+          tvMainCell('полка · 10 подписок, focus в конце', <TvShelf tiles={TV_MANY_TILES} focus="Northern Lights Secure Network" open="Northern Lights Secure Network" />),
+          tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
           tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
           tvMainCell('голова · Ping all идёт', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} focus="ping" busy="ping" />),
           tvMainCell('страны и серверы', <TvListArea countryFocus="Germany" inView="Netherlands"><TvServerList selected="auto" connected="Amsterdam 1" /></TvListArea>, TV_MAIN + 16, 300),
@@ -670,9 +737,18 @@ XP.specs.K33 = () => (
         {
           t: 'Плитки',
           items: [
-            'Полка — провайдеры как категории канального приложения: Auto по всем провайдерам, Favourites, провайдеры по последнему использованию, в конце «+» (Add configuration, K34). Плитка 140 × 72, карточка: заливка surface, радиус 12; имя row-title, под ним мета K10 в цвете K4 и лучший пинг справа. Полка уходит за край колонки в затухание: четвёртая плитка показывает, что есть ещё.',
+            'Полка — провайдеры как категории канального приложения: Auto по всем провайдерам, Favourites, провайдеры по последнему использованию, в конце «+» (Add configuration, K34). Плитка 140 × 72, карточка: заливка surface, радиус 12; имя row-title, под ним мета K10 в цвете K4 и лучший пинг справа. Полка уходит за край экрана в затухание: срезанная плитка показывает, что есть ещё; под полкой бегунок (см. «Много подписок»).',
             'Плитка, на которой стоит D-pad, открывает свои серверы ниже сразу, без OK: полка — вкладки списка. ←→ по полке, ↓ — в список (на строку в силе, иначе на первую), OK = ↓. Состояния: покой surface; фокус surface2 и кольцо; открыта (фокус ушёл в её список) surface3; провайдер выбора в силе — check 16 в конце имени.',
             'Auto по всем провайдерам открывает одну строку Auto и под ней строку «N servers left out» (K10, раскрывается OK). Favourites — плоский список избранного всех провайдеров, второй строкой — провайдер; без Auto (избранное — не пул) и без столбца стран. Пустое избранное — одна строка «No favourites» body muted, без иллюстрации.',
+          ],
+        },
+        {
+          t: 'Много подписок (TV34, TV35)',
+          items: [
+            'Выбрано: одна полка полноразмерных плиток, сколько бы их ни было. За ключевой линией — полторы плитки от левого края — фокус стоит на месте, а ряд едет под ним: глаз не гоняется за кольцом, и с обеих сторон фокуса видна срезанная плитка; у концов ряд останавливается, и фокус доходит до края. Справа плитки уходят за безопасную зону до края экрана, слева срезанная плитка уходит в затухание. Под полкой бегунок — тонкий бегунок F2 на боку: 4, divider, на дорожке surface2 шириной колонки: длина полки и место вида в ней сразу, без слов и перевода. Рисуется, только когда полка длиннее колонки.',
+            'Быстро: порядок по последнему использованию держит нужные впереди — провайдер выбора в силе третья плитка, давно не нужный — в конце. Удержание → прогоняет ряд автоповтором пульта, а серверы под полкой ждут, пока D-pad постоит 300 мс: проходимая плитка ничего не открывает и не грузит. Ряд помнит место: ушёл фокус в список или на маскота — полка стоит, где была (TV17).',
+            'Длинное имя: на плитке — одна строка с многоточием (F7); целиком — в голове под полкой, до двух строк (около 26 знаков в строке рядом с кнопками), как заголовок контейнера; многоточие только за второй строкой (TV35).',
+            'Отвергнуто: второй ряд плиток — у списка уходит 84 высоты (≈4 строки вместо 6), а ↓ с первого ряда попадает во второй, а не в серверы; мелкие плитки с одним именем — пропадает мета K10 («traffic ended», срок), которая и отличает плитку, длинному имени места меньше, а 4 видимых вместо 3 при десяти подписках ничего не решают; плитка «More» — редкий провайдер прячется за экраном и Back, хотя порядок по использованию и так держит частых впереди; бегущее имя (marquee Leanback) на плитке в фокусе — имя целиком и так стоит в голове прямо под ней, а движение в спокойной полке тянет глаз; счётчик «4 of 10» — слова и цифры, которые надо прочесть и перевести, бегунок говорит то же сразу.',
           ],
         },
         {
@@ -935,6 +1011,7 @@ function TvChoiceGroup({ options, selected, focus }) {
     </TvGroup>
   );
 }
+
 // The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the
 // tab's box, `index` tabs of `width` from its start.
 function TvSegmentFocus({ index, width, height = 32, children }) {
@@ -945,6 +1022,7 @@ function TvSegmentFocus({ index, width, height = 32, children }) {
     </div>
   );
 }
+
 function TvInterfaceBody({ focus = null }) {
   return (
     <TvGroup>

@@ -122,10 +122,50 @@ XP.screens.TV16 = () => (
 // TV17 a provider with no servers: the shelf has scrolled to its tile, the empty state stands in the list's place
 // with no button of its own, and the head's Update holds the ring.
 XP.screens.TV17 = () => (
-  <TvHome state="connected" open="SecureNet VPN" shelfStart={1}>
+  <TvHome state="connected" open="SecureNet VPN" shelfStart={3}>
     <TvPaneHead name="SecureNet VPN" facts={<SubscriptionFacts used={2.3} limit={30} expires="14.09.2026" />} focus="update" disabled={['ping']} />
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <EmptyState layout="advanced" title="No servers" body="This subscription has no servers" actions={false} />
     </div>
+  </TvHome>
+);
+
+// Ten subscriptions and more (K33, «Много подписок»): seven providers, My own servers among them, with Auto,
+// Favourites and Add — eleven tiles on one shelf.
+
+// TV34 at rest, the D-pad on the mascot: the shelf at its start, Glitch VPN (the choice in force) third and open;
+// the next tile runs out to the screen's edge and the thumb under the row says the shelf is about four screens long.
+XP.screens.TV34 = () => (
+  <TvHome state="connected" focus="mascot" tiles={TV_MANY_TILES}>
+    <TvHomeList connected="Amsterdam 1" />
+  </TvHome>
+);
+
+const NORTHERN_COUNTRIES = [
+  { code: 'fi', name: 'Finland', count: 24, rows: [
+    { name: 'Helsinki 1', ping: 148, protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'Helsinki 2', ping: 152, protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'Espoo 1', ping: 171, protocol: { transport: 'trojan', network: 'ws' } },
+  ] },
+  { code: 'gb', name: 'United Kingdom', count: 18, rows: [
+    { name: 'London 1', ping: 162, protocol: { transport: 'vless', network: 'xhttp' } },
+    { name: 'London 2', ping: 180, protocol: { transport: 'hysteria2' } },
+  ] },
+];
+
+const NORTHERN_MORE = [
+  { code: 'nl', name: 'Netherlands', count: 9 },
+  { code: 'us', name: 'United States', count: 6 },
+];
+
+// TV35 the D-pad far right, on the tenth tile: the row has slid under the focus and stopped at its end, a cut tile
+// fades at the left, the thumb stands at the end. The long name is cut on its tile and written whole, on two lines,
+// in the head; its servers are already under the shelf.
+XP.screens.TV35 = () => (
+  <TvHome state="connected" tiles={TV_MANY_TILES} tileFocus="Northern Lights Secure Network" open="Northern Lights Secure Network">
+    <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />
+    <TvListArea countries={NORTHERN_COUNTRIES} more={NORTHERN_MORE} inView="Finland">
+      <TvServerList countries={NORTHERN_COUNTRIES} selected={null} />
+    </TvListArea>
   </TvHome>
 );
