@@ -103,7 +103,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0078](backlog/B-0078-after-v1-what-waits-until-v1.md) `vpn` `data` `app-ui` `platform` After v1: what waits until v1 ships
   - [B-0156](backlog/B-0156-play-listing.md) `release` `copy` The Play listing
   - [B-0485](backlog/B-0485-windows-installer-service-revision.md) `release` `platform` The Windows installer with its service is revised on a real install
-  - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy mode is not a feature — waiting on the person's word
   - [B-0031](backlog/B-0031-mcp-server.md) `app-ui` `vpn` An MCP server in the app, after v1
   - B-0048 private
   - [B-0172](backlog/B-0172-routing-inspector-shows-matched-rule-xray.md) `vpn` The Routing Inspector shows the matched rule on xray
