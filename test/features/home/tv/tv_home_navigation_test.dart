@@ -259,6 +259,18 @@ void main() {
       await pressKeys(tester, [LogicalKeyboardKey.channelDown]);
       expect(_spot(), _at(TvZone.country, 'nl'));
     });
+
+    testWidgets('fast forward and rewind step them like CH+ and CH-', (
+      tester,
+    ) async {
+      await pumpTvHome(tester);
+      await pressKeys(tester, [_right, _down, _down, _left]);
+
+      await pressKeys(tester, [LogicalKeyboardKey.mediaFastForward]);
+      expect(_spot(), _at(TvZone.country, 'de'));
+      await pressKeys(tester, [LogicalKeyboardKey.mediaRewind]);
+      expect(_spot(), _at(TvZone.country, 'nl'));
+    });
   });
 
   group('Back', () {

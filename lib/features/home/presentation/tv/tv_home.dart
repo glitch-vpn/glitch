@@ -570,9 +570,16 @@ class _TvHomeState extends ConsumerState<TvHome> {
         unawaited(_pingAll());
         return KeyEventResult.handled;
       }
-      if (key == LogicalKeyboardKey.channelUp ||
-          key == LogicalKeyboardKey.channelDown) {
-        _stepCountry(key == LogicalKeyboardKey.channelUp ? 1 : -1);
+      // ⏩ and ⏪ are the remote's other pair for the next and the previous
+      // country (K32).
+      final next =
+          key == LogicalKeyboardKey.channelUp ||
+          key == LogicalKeyboardKey.mediaFastForward;
+      final previous =
+          key == LogicalKeyboardKey.channelDown ||
+          key == LogicalKeyboardKey.mediaRewind;
+      if (next || previous) {
+        _stepCountry(next ? 1 : -1);
         return KeyEventResult.handled;
       }
     }
