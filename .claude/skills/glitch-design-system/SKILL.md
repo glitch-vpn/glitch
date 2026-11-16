@@ -47,11 +47,12 @@ colour token blocks.
 | `fg` | `#fefef1` | `#1c1c1c` | `#1c1212` | `#0b171b` | main text, icons |
 | `strong-muted` | `#d5d5c9` | `#3d3d3d` | `#433535` | `#2e3c40` | location, secondary text, mascot label |
 | `muted-fg` | `#b4b2ab` | `#616161` | `#685857` | `#4f5f65` | captions, statuses, disabled text |
-| `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, focus, links, aberration |
+| `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, links, aberration |
+| `focus` | `#fefef1` | `#1c1c1c` | `#1c1212` | `#0b171b` | the keyboard and D-pad ring: F1's, the visor's (F4), the sheet's, drawer's, field's and menu's, the TV's; in every theme the value of `fg` (`--focus: var(--fg)`). Rejected `accent-blue-fg`: a blue ring merged with the idle visor's blue frame and with the blue fills (the active navigation item, the direct segment, primary in dark); `fg` stands off every accent fill and all four visor states, as Windows draws its own focus in black and white |
 | `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
 | `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, scale; connecting; the words of a warning are `warning-fg` |
 | `warning-fg` | `#ffc43d` | `#77580b` | `#77580b` | `#825400` | warning text: a field's message, the unencrypted word, urgent subscription meta, the content warning's words; in dark `accent-yellow`'s value, in the light themes a darker shade of the same hue, 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
-| `accent-blue-fg` | `#27c8f7` | `#0e6093` | `#0e6093` | `#0e6093` | blue text, and a blue glyph or ring that must show (link, TLS protocol, log level info, outcome direct, focus ring, the nav pill's fill); dark: `accent-blue`'s value; light: 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and every `accent-bg-*` |
+| `accent-blue-fg` | `#27c8f7` | `#0e6093` | `#0e6093` | `#0e6093` | blue text, and a blue glyph or ring that must show (link, TLS protocol, log level info, outcome direct, the nav pill's fill); dark: `accent-blue`'s value; light: 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and every `accent-bg-*` |
 | `accent-green-fg` | `#54fb43` | `#20693c` | `#20693c` | `#20693c` | green text, glyph and ring (the picked control, check, radio, ping up to 150, connected, outcome proxy); same floor as `accent-blue-fg` |
 | `accent-pink-fg` | `#fa5bb0` | `#b60354` | `#b60354` | `#b60354` | pink text (outcome reject, the danger button's label); same floor |
 | `warning-mark` | `#ffc43d` | `#97700d` | `#97700d` | `#97700d` | a warning's ring and lone glyph where `accent-yellow` falls under 3:1: the K8 mark, a field's warning ring, the content warning, a toast's warning edge; light: 3:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
@@ -144,11 +145,11 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   engine, domain strategy) is `accent-bg-green` with its label in `accent-green` (K14); an outbound
   choice takes its outbound's colour (K16).
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
-- **Focus** — 2px `accent-blue` outline, offset 2, keyboard only. A field adds the `fg` ring to it.
+- **Focus** — 2px `focus` outline (`fg` in every theme), offset 2, keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: it stands off every accent fill and every visor state; on the TV the mascot's focus also plays F4's hover (K32).
 - **Field tones** (F2, F15) — a ring carries a hue only for a warning (`accent-yellow`) or an error
   (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`
-  plus the `accent-blue` focus outline, filled — valid or not, every type — `strong-muted` (no green when
+  plus the `focus` outline, filled — valid or not, every type — `strong-muted` (no green when
   filled). A message with no tone (the rename counter, help) is `muted-fg`. Search is a fill, never a
   resting ring: `surface2`, `surface3` under the pointer, focused adds the `fg` ring. Search has no
   warning and no error. In the replica: `FIELD_RING`, `SEARCH_LOOK`, `FOCUS_OUTLINE`; the select's box
@@ -189,7 +190,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   server, a group or a chain — is not written in an outbound's accent: its target's name is `fg` with its
   glyph (K16, K24); the «server» segment of the selector alone takes proxy's colours.
 - **Brand versus accent.** `brand-*` does not depend on the theme: logo, mascot visor frame, mascot
-  loader. `accent-*` adapts to the theme: button aberration, visor hairline, focus, statuses. The visor
+  loader. `accent-*` adapts to the theme: button aberration, visor hairline, statuses. The visor
   uses both (F4).
 - **Shadow policy.** Only the navigation pill (`0 10px 14px 0 overlay-inv` plus its ring) and toasts
   (`0 8px 20px overlay-inv`) cast a shadow. Sheet, drawer, dialog, banner and menu have none — the ring
@@ -287,7 +288,7 @@ mark, 16 × 12 in rows. A server without a country holds the slot with the neutr
   dialog 400, drawer 536.
 - Frames: desktop simple 744×730, desktop advanced 1180×730 (mode chosen in Settings, «Standard /
   Advanced»), mobile 390×844, extension popup 360×600. Desktop window header 40, rail 56.
-- Stroke: 1px for every ring, frame and divider. Focus: 2px `accent-blue` ring, offset 2. Type sizes
+- Stroke: 1px for every ring, frame and divider. Focus: 2px `focus` ring, offset 2. Type sizes
   are not set from these scales — they are in Typography.
 
 ## Typography
@@ -436,7 +437,7 @@ and 24.
   drawer or the sheet with the address and the credentials (K22).
 - **compact** — the same primary, secondary and danger at height 32 with label-s text; for the CTAs in
   toasts and the inbox (F8), and for the Edit / Done button of a phone list's header.
-- **focus** (Tab): 2px `accent-blue` ring, offset 2. The mouse shows no ring. The ring's width is
+- **focus** (Tab): 2px `focus` ring (a token valued `fg` in every theme), offset 2. The mouse shows no ring. Rejected `accent-blue-fg`: the blue ring got lost against blue fills (primary's aberration, the active tab, the direct segment) and the visor's blue frame; `fg` separates the ring from any accent fill. The ring's width is
   `--focus-width` (`FOCUS_OUTLINE`, and the F19 row's inset ring): 2px on every shell; the Android TV
   stage widens it to 3px (K32). On a tablet with a keyboard the ring is the desktop's 2, not 3 (K36).
 - **loading:** the loader replaces the text, the width does not change, clicks are blocked. Loader:
@@ -490,7 +491,7 @@ state but warning).
   locales, for example a DNS address «tls://1.1.1.1»; it never gets an ellipsis (see Width and wrap).
   Codes of 16 and 6 digits are F15, not F2.
 - **States:** default — 1px `strong-muted` ring, placeholder `muted-fg`. hover — ring `fg`. focused — 1px
-  `fg` ring plus the 2px `accent-blue` focus ring, offset 2. filled — `strong-muted` for every type,
+  `fg` ring plus the 2px `focus` (`fg`) ring, offset 2: a double ring of one tone with a gap, not to be taken for hover (a single `fg` ring) or for a warning or error tone. filled — `strong-muted` for every type,
   config and code once verified too; no text under the field. warning — `accent-yellow` ring, `warning-fg` message:
   the http link in config, the character limit in rename, a site already in the other list in app-input
   («Already in another list»); a warning, not a block — the action stays available. error — `danger` ring
@@ -591,8 +592,8 @@ only.
   a `muted-fg` knob at the left. On — an `fg` track, a `bg` knob at the right. Togglers stand stacked in
   the settings and the routing, so a low, mono one does not pull the eye off the rows. No stripes, no
   `brand-*`.
-- hover — the off ring and knob, or the on track, one step to `strong-muted`. focus — 2px `accent-blue`
-  outline, offset 2. disabled — 0.4.
+- hover — the off ring and knob, or the on track, one step to `strong-muted`. focus — 2px `focus` (`fg`)
+  ring, offset 2: on a toggler that is on the track is `fg` too, with a 2 gap of the background colour between. disabled — 0.4.
 - Checkbox 16, radius 4, no fill: off — 1px `fg` ring; on — ring and `check` 12 in `accent-green`.
 - Radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off — 1px `fg` ring, on
   — the ring and a dot 8 in `accent-green`. It leads every choice row, so a choice nobody has picked
@@ -605,7 +606,7 @@ only.
 ### F4 — connect-btn (the mascot)
 
 Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed, focus,
-focusWidth })`; the card's states are idle, connecting, connected, error, offline, and a `focus` cell.
+focusWidth, focusHover })`; the card's states are idle, connecting, connected, error, offline, and the cells `focus` and `focus · TV`.
 
 | state | dog | visor frame | hairline | lens | label |
 |---|---|---|---|---|---|
@@ -636,9 +637,19 @@ focusWidth })`; the card's states are idle, connecting, connected, error, offlin
   `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
   text gets a glitch shadow 0.3s.
 - **focus** (keyboard, D-pad): the F1 ring in the visor's own shape, not a box round the dog —
-  `accent-blue-fg`, 2px (3 on the TV, K32), 2 clear of the hairline; in any state, over it. A filter
+  the `focus` token (valued `fg`), 2px (3 on the TV, K32), 2 clear of the hairline; in any state, over it. A filter
   dilates the visor's silhouette (frame and lens) twice and keeps the band between, so the ring's
-  thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness).
+  thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness). `fg`, not
+  `accent-blue-fg`: a blue ring beside the idle visor's `brand-blue` frame merged with it, and focus on a VPN that is off
+  did not read on the TV (the person's review, 2026-11-16); `fg` stands off all four frames (`brand-blue`,
+  `brand-gold`, `brand-green`, `danger`) in the dark and the light themes.
+- **focus · TV:** a remote has no hover, so the mascot's focus on the TV takes the hover's behaviour with the
+  ring: the frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on the mascot, and the label
+  gives a glitch shadow, 0.3s, once, as the focus arrives. The card's cell is a frame of that motion (replica
+  `focusHover`; connecting keeps its loader and its gold, OK is blocked there). Rejected: the label's glitch on
+  a loop while the focus stands (a twitching word on a screen watched for long pulls the eye, as the rejected bell
+  sway did, K1); a still glitch shadow for the whole focus (no longer a hover, a new kind of label). On the desktop
+  and on a tablet with a keyboard the focus is the ring alone: there the real hover exists under a mouse.
 - Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
 
 ### F5 — Cards, navigation, messages
@@ -757,8 +768,8 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   a list of parts, each a string or `{ link, live }`: a live link is the body's own size in `accent-blue`,
   underlined 1px at offset 3 (the F1 link's look) and opens the browser; one that is not live is plain
   text.
-- **Bell:** `notifications` 24 in a round 32 button before the status dot; hover `surface2`, focus 2px
-  `accent-blue`; unread — an 8 `accent-pink` dot ringed in the top-bar colour, and a sway (the app's bell
+- **Bell:** `notifications` 24 in a round 32 button before the status dot; hover `surface2`, focus the F1 ring, 2px
+  `focus` (`fg`); unread — an 8 `accent-pink` dot ringed in the top-bar colour, and a sway (the app's bell
   keeps the dot and does not sway, K1). **Badge** on
   the toolbar icon = unread_count while the popup is closed, `accent-pink`, above 9 → «9+». **System
   notification** — rendered by the OS.
@@ -852,7 +863,7 @@ checked, state })`.
 - **panel:** `surface2`, 1px `border` ring, radius 12, padding 4. No shadow: only the nav pill and
   toasts cast one. Width hugs the content, 160 to 280.
 - **item:** 48, padding 0 12, radius 8; icon 16, gap 12, label 14/20. hover `surface3`, pressed
-  `border`, focus the F1 ring (2px `accent-blue`, offset 2). The card draws 48 only; the replica
+  `border`, focus the F1 ring (2px `focus` = `fg`, offset 2). The card draws 48 only; the replica
   (`MENU_ITEM_HEIGHT`) sets `2 × --control` − 32, so 48 on the phone and 32 on the desktop's grid.
 - **destructive:** always last; icon and label `danger`. It opens dialog F13: nothing is deleted from
   the menu itself.
@@ -869,7 +880,7 @@ checked, state })`.
 
 Replicas: `SettingsGroup({ children })`, `SettingsGroupRow({ icon, label, description, tone, value,
 control, trail, state, danger, density, children })` — `density` `phone` (default), `popup` or
-`desktop`; `children` is the tall row's control.
+`desktop`; `children` is the tall row's control — and `SettingsGroupFactsRow({ facts, label, trail, state })`.
 
 - **when:** the items of one section, titled on every platform — popup, phone and desktop: an overline
   above one block, 12 to the block; blocks sit 24 apart. The desktop settings tabs (simple and
@@ -909,6 +920,14 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   the row's whole width. The
   subscription details use the same F19 blocks on the phone and in the desktop drawer: one content,
   only the container changes (Cross-platform AS10, AS12, AP10, AM12, AM14).
+- **facts row** (`SettingsGroupFactsRow({ facts, label, trail, state })`): several facts of one thing that change
+  together in one panel, under one entry (the hotspot's network, K37: name, password, band). Padding 12; a line per
+  fact — the label in label-s `muted-fg` in a column as wide as the longest label, 16 to the value in body 14/20
+  `fg` (`code` sets it in code 14/20), lines 4 apart; a value wraps in its own column and is never cut. At the
+  right one › 12 `muted-fg` on the row's centre line; the whole row is one target: hover `surface2`, pressed
+  `surface3`, focus the inset ring. It has no title of its own: the facts' labels name it, and `label` (the
+  panel's name) is for a screen reader. A fact that is absent has no line. The card draws three facts, hover, one
+  band with a long name, and the Russian row.
 - **Kinds:** phone settings (Cross-platform NM1, NM2, the Routing screen NM3, NM6–NM8, Info
   IM1); the desktop settings tabs, one block per section in the tab's column (NS, NP; K13); popup
   profile and settings (Extension New E1, E4, D2, D3, D4); the desktop drawer — the
@@ -1204,7 +1223,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip({ tabs, active, hover, clear })`, `SETTINGS_TABS`, `SIMPLE_TABS`, `DESCRIBED_LABEL_COLUMN`, `FieldRow`, `SettingCard`, `SectionOverline` |
 | K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented` (`tabs` — the desktop's tab strip), `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineDesktopRow`, `ThemeDesktopRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow({ selected, density, width })`, `MimicRow`, `MimicDialog`, `InterfaceGroup({ …, column })` (`column` is the block's width where it is wider than the phone's, a tablet's 640 in K36: the swatches are then the App theme row's control at its end, as on the desktop, and the scale's slider fills the row), `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategyRow`, `BalancerStrategyChoices`, `BalancerStrategySheet`, `BalancerStrategyDrawer` |
-| K15 | Connection — the connection mode (VPN, Proxy, System proxy) with the Proxy row and its panel, the Wi-Fi hotspot's switch; HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `connectionModes`, `connectionModeWord`, `listenOptions`, `proxyAddress`, `CONNECTION_MODES`, `CONNECTION_MODE`, `LISTEN_ON`, `PROXY`, `PROXY_SAMPLE`, `SettingWarning`, `ConnectionModeRow({ mode, platform, density, wide, blocked })`, `ProxyInForce`, `ProxyRow`, `HotspotSwitchRow({ on, mode, unavailable, state })`, `HOTSPOT_SWITCH`, `HOTSPOT_UNAVAILABLE`, `ConnectionModeGroup`, `ProxyValueRow`, `ProxySettings`, `ProxySheet`, `ProxyDrawer`, `AuthOffDialog`, `AUTH_OFF`, `ConnectionTab`, `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow({ on, state, density })`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
+| K15 | Connection — the connection mode (VPN, Proxy, System proxy) with the Proxy row and its panel, the Wi-Fi hotspot's switch; HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `connectionModes`, `connectionModeWord`, `listenOptions`, `proxyAddress`, `CONNECTION_MODES`, `CONNECTION_MODE`, `LISTEN_ON`, `PROXY`, `PROXY_SAMPLE`, `SettingWarning`, `ConnectionModeRow({ mode, platform, density, wide, blocked })`, `ProxyInForce`, `ProxyRow`, `HotspotSwitchRow({ on, unavailable, state })`, `HOTSPOT_SWITCH`, `HOTSPOT_UNAVAILABLE`, `ConnectionModeGroup`, `ProxyValueRow`, `ProxySettings`, `ProxySheet`, `ProxyDrawer`, `AuthOffDialog`, `AUTH_OFF`, `ConnectionTab`, `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow({ on, state, density })`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawer, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow`, `GeoFilesSheet`, `GeoFilesDrawer`, `GEO_FILES_VALUE` |
 | K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
@@ -1226,7 +1245,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays`, `TvSystemKeyboard`, `TV_TYPED` |
 | K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
 | K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
-| K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: the state row and its action, the network as value rows, the «Wi-Fi network» and «Share Wi-Fi» drawers, devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `wifiQrText`, `HotspotStateAction`, `HotspotStateRow`, `HotspotNetworkRows`, `HotspotBlock`, `HotspotNetworkSettings`, `HotspotNetworkDrawer`, `HotspotShare`, `HotspotShareDrawer`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
+| K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: the state row and its action, the network as one F19 facts row, the «Block connections without VPN» switch, the «Wi-Fi network» and «Share Wi-Fi» drawers, devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `wifiQrText`, `HOTSPOT_ON_AIR`, `hotspotState`, `HotspotStateAction`, `HotspotStateRow`, `HotspotNetworkRow`, `BlockWithoutVpnRow`, `HotspotBlock`, `HotspotNetworkSettings`, `HotspotNetworkDrawer`, `HotspotShare`, `HotspotShareDrawer`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
 
 K16 exports, by the file's sections:
 
@@ -2229,7 +2248,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   one under the pointer. **Scale:** a 4 track in the four accents, 12 inset, points 12 → 18 with a ring in their accent;
   the selected one an `accent-green` fill 14 with its value in `accent-green`; the values in code 14/20
   under the points. Keyboard focus is on a point, not on the column of a point and its value: the F1 ring, 2px
-  `accent-blue`, offset 2, round, round the point alone, the value under it unringed; the arrows move the
+  `focus` (`fg`), offset 2, round, round the point alone, the value under it unringed; the arrows move the
   choice from point to point and the focus goes with it. **Mimic to app** (phone only): tiles 96 wide, radius 8, padding 8, gap 8, an app icon
   32 over the name in label-s; no fill or ring, only the selected tile has the `accent-green` ring, as
   the swatch. On the phone the themes, the scale and Mimic are tall rows of the INTERFACE group (F19):
@@ -2355,11 +2374,11 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   «Block connections without VPN is on» in body-s `warning-fg`, the system switch's name. The Kill switch row reads
   On and ↗ opens the system VPN settings. The mode can be kept: a warning, not a ban.
 - **K15 Wi-Fi hotspot switch (Windows only, B-0486; K37, flow H):** the last row of the mode's block on Connection,
-  simple and advanced — «Wi-Fi hotspot» (`wifi_tethering`) and a toggler, nothing more: the network, the password and
-  the devices are the hotspot's screen (K37: value rows with › that open the «Wi-Fi network» drawer with Save, «Share Wi-Fi» with the QR code and copyable credentials, and DEVICES). While it is on, the rail carries the hotspot's item before settings (NS14,
-  under the pointer). In Proxy and System proxy the toggler is 0.4 and off, «Only in VPN mode» as the second line
-  (NS12, NP35); the choice is kept and comes back with VPN. Where Windows gives no hotspot the toggler is locked and
-  off the same way, the reason as the second line: «No Wi-Fi adapter» (NS15), «Turned off by your organization»
+  simple and advanced — «Wi-Fi hotspot» (`wifi_tethering`) and a toggler, nothing more: the network, the password, the
+  block without VPN and the devices are the hotspot's screen (K37: one F19 facts row with › that opens the «Wi-Fi network» drawer with Save, the «Block connections without VPN» switch, «Share Wi-Fi» with the QR code and copyable credentials, and DEVICES). While it is on, the rail carries the hotspot's item before settings (NS14,
+  under the pointer). It works in every mode: in Proxy and System proxy there is no tunnel, and the screen's block
+  switch decides what the devices get (NS12, NP35 — the toggler is available). Where Windows gives no hotspot the
+  toggler is locked: 0.4 and off, the reason as the second line: «No Wi-Fi adapter» (NS15), «Turned off by your organization»
   (NP36; advanced, the former connection block under the mode's), «Not supported by the Wi-Fi adapter», «Not
   available in this edition of Windows». No rail item then.
 - **K15 Ping address panel (B-0421, DRAFT):** Advanced only, on the desktop and the phone; Standard draws no
@@ -2552,9 +2571,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   that route to a server are in Table» (draft). Outbound selectors are 24 (32 beside a 32 field), padding
   0 8, label 14/20, radius 8; an unselected segment is tinted its outbound's accent-bg with `fg` text, the
   selected one filled with its accent and set in `bg`. **Keyboard focus** on a segment is the F1 ring, 2px
-  `accent-blue` at offset 2, outside the segment and over its neighbours, with the 2px gap between ring and
-  segment painted `bg` — so the ring shows on the selected direct, filled with the same `accent-blue`, and on
-  the segment beside it. The arrows move the selection from segment to segment, and the focus goes with it.
+  `focus` (`fg`) at offset 2, outside the segment and over its neighbours, with the 2px gap between ring and
+  segment painted `bg` — so the ring is set apart from the filled selected segment and from the tinted one
+  beside it. `fg`, not `accent-blue-fg`: a blue ring on the selected direct, filled with the same blue, held only on the gap. The arrows move the selection from segment to segment, and the focus goes with it.
 - **K16 named outcome — a server, a group, a chain (B-0182):** besides reject, direct and proxy, a rule may name
   where its traffic goes: a server (a provider's or the user's own), a group — a provider's balancer, its
   Auto — or a chain of 2–3 servers, the last of which exits (B-0177). Auto across providers, groups inside a
@@ -2856,11 +2875,14 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   light the bell's dot; switched on again, its current announcement returns as it was, read or unread.
 
 **Flow H — Wi-Fi hotspot.** Windows only (B-0486; the strings are drafts). Windows shares the tunnel through its
-own Mobile Hotspot, started from the VPN adapter's connection: it runs only while the VPN is connected in VPN mode,
-starts and stops with the connection, and a client's traffic never leaves outside the tunnel. The switch is the last
+own Mobile Hotspot, which runs while its switch is on, whatever the tunnel does: a server change drops the tunnel for a
+moment and the Wi-Fi stays (the person, 2026-11-16). While the tunnel is up a client's traffic goes through it and the
+user's routing; while it is down the «Block connections without VPN» switch on the screen decides: no internet, or out
+directly. The switch is the last
 row of the mode's block in Settings › Connection (K15, flow N step 73); while it is on, the rail carries the hotspot's
 item (`wifi_tethering`, K2) before Settings, and its screen (K37) is a settings page in the 640 column: the hotspot's
-block (the state row with its action, then the value rows Network name, Password, Band), then DEVICES. The values
+block (the state row with its action, the network as one F19 facts row, the «Block connections without VPN» switch),
+then DEVICES. The values
 change in the «Wi-Fi network» drawer and the code that joins the network is in the «Share Wi-Fi» drawer, both over the
 same screen. Windows cannot disconnect a device: the block is the app's own, a blocked device's traffic is dropped, it
 stays in the list, and the list is kept. Frames: simple HS1–HS7 (744 × 730, a rail of three — home, hotspot, settings —
@@ -2871,7 +2893,7 @@ in K15, the rail item in K2.
 |---|---|---|
 | 1 | Running, devices on the network | HS1, HP1 |
 | 2 | Running, nobody | HS2 |
-| 3 | On, the VPN not connected | HS3 |
+| 3 | Running, the VPN off | HS3 |
 | 4 | Starting | HS4 |
 | 5 | Did not start | HS5 |
 | 6 | Unavailable | NS12, NS15, NP35, NP36 (flow N) |
@@ -2880,23 +2902,26 @@ in K15, the rail item in K2.
 
 Step rules:
 
-1. **Running, devices on the network.** The switch is on (NS14), the VPN connected in VPN mode. The hotspot's block:
-   the state row «Wi-Fi hotspot» with «Running» as its second line in `accent-green-fg` and, at its end, the F1 primary
-   «Share Wi-Fi» (`qr_code`), the screen's main action; under it the value rows Network name, Password («********»)
-   and Band (Auto, 2.4 GHz, 5 GHz — only the bands the adapter has; with one band there is no row), each with ›, no
-   fields on the screen. 24 under it DEVICES, «3 of 8» at the end of the overline (Windows allows 8, a blocked
+1. **Running, devices on the network.** The switch is on (NS14), the VPN connected — the tunnel is up. The hotspot's block:
+   the state row «Wi-Fi hotspot» with «Running» as its second line in `accent-green-fg` and, at its end, the F1 secondary
+   «Share Wi-Fi» (`qr_code`); under it the network as one F19 facts row — Network name, Password («********»)
+   and Band (Auto, 2.4 GHz, 5 GHz — only the bands the adapter has; with one band there is no Band line), a line per fact, one ›
+   at the right, no fields on the screen; the third row is the switch «Block connections without VPN», on. 24 under it DEVICES, «3 of 8» at the end of the overline (Windows allows 8, a blocked
    device on the network holds a place), the devices in one F19 block: the host name in row-title («Unnamed device» when
    the lease gives none), the address and the MAC in code-s as the second line, the F1 secondary compact «Block» at the
    row's end; a blocked one stands last, «Blocked» in place of the address and «Unblock». The row itself does nothing
-   and takes no hover; the button does. HS1 has «Block» of PS5-0A3C under the pointer; HP1 has 5 GHz and «Share Wi-Fi»
-   under the pointer.
+   and takes no hover; the button does. HS1 has «Block» of PS5-0A3C under the pointer; HP1 has 5 GHz and the network
+   row under the pointer.
 2. **Running, nobody.** Under DEVICES one line «No devices connected» (body, `muted-fg`), no block and no count (HS2).
    «Share Wi-Fi» stays, so that somebody can join.
-3. **On, the VPN not connected.** «Starts when the VPN connects» as the second line in `muted-fg`: the hotspot starts
-   with the connection and stops with it. No action at the row's end: the network is not on the air. The network rows
-   open the panel now too. No devices; the kept blocked ones are listed without a count (HS3); the simple status bar
-   reads not connected.
-4. **Starting.** The VPN connected and Windows raising the hotspot: «Starting…» in `warning-fg`, «Share Wi-Fi» at 0.4
+3. **Running, the VPN off.** The hotspot runs while its switch is on, whatever the tunnel does. With no tunnel the state
+   line says what the devices get, in the words of a warning (`warning-fg`): «Running without internet» — the switch
+   «Block connections without VPN» is on (the default), the Wi-Fi is there and the internet is not; «Running without VPN» —
+   it is off, the devices go out directly. «Share Wi-Fi» stays: the network is on the air. The devices are on the
+   network and in the list with a count (HS3 — the block is on); the simple status bar reads not connected. In Proxy and
+   System proxy there is never a tunnel, and this is the same state.
+4. **Starting.** The switch has just been turned on and Windows is raising the hotspot: «Starting…» in `warning-fg`,
+   «Share Wi-Fi» at 0.4
    in its place so the row does not change when the network comes up (HS4). The same after Save in the network panel of
    a running hotspot: Windows restarts it and the devices join again. There is no DEVICES section while it does not
    run and nothing is blocked.
@@ -2905,13 +2930,12 @@ Step rules:
    «Wi-Fi adapter is busy», «No Wi-Fi adapter») or the message Windows gives with it. Retry starts it again, and so does
    the next VPN connection. The rail item stays: the switch is on.
 6. **Unavailable.** Where Windows gives no hotspot it cannot be turned on: the toggler in Connection is 0.4 and off, the
-   reason as the second line (K15). In Proxy and System proxy «Only in VPN mode». No rail item.
-7. **Network: panel.** A Network name, Password or Band row opens the F12 drawer «Wi-Fi network» over the same screen,
+   reason as the second line (K15). In Proxy and System proxy the switch is available: there is no tunnel there, and
+   the block without VPN on the hotspot's screen applies (NS12, NP35). No rail item.
+7. **Network: panel.** The network's facts row opens the F12 drawer «Wi-Fi network» over the same screen,
    built as the Proxy panel (NS13): one F19 block — Network name (F2 app-input with its message line, up to 32 bytes),
-   Password (F2 field in code, show, reset, copy), Band (K14 segments); the focus is in the field of the row that opened
-   it. The footer is the F1 secondary «Save»: Windows restarts a running hotspot on every write, so everything is written
-   at once, one restart. HS6 — opened by Network name, the name changed, Save enabled. HP2 — opened by Password, the
-   password shorter than 8: «At least 8 characters», Save 0.4. ×, Esc and the scrim close it without applying.
+   Password (F2 field in code, show, reset, copy), Band (K14 segments); the focus is in Network name. The footer is the F1 secondary «Save»: Windows restarts a running hotspot on every write, so everything is written
+   at once, one restart. HS6 — the name changed, Save enabled. HP2 — the password corrected to shorter than 8: «At least 8 characters», Save 0.4. ×, Esc and the scrim close it without applying.
 8. **Share Wi-Fi.** «Share Wi-Fi» opens the F12 drawer «Share Wi-Fi» over the same screen (×, Esc, scrim; no footer):
    the K29 code, 240, centred, carrying `WIFI:T:WPA;S:<name>;P:<password>;;` — a phone's camera joins the network by
    it; 24 under it one F19 block — Network name (body) and Password whole (code 14/20, typed with a remote), each with
@@ -2947,11 +2971,22 @@ named in the rules of K32–K35.
   page; ← from main always lands in the lead. Not drawn, for the build: Flutter on a TV takes the system's
   `devicePixelRatio` (2.0 at 1080p, 1.33 on a stick), `TV_SCALE` is a logical enlargement over it.
 - **K32 focus:** one on screen, never lost: after any action it is on a live element of the same screen
-  (a closed screen — on the element that opened it). The ring is the F1 ring (`accent-blue-fg`, 2 clear of
+  (a closed screen — on the element that opened it). The ring is the F1 ring (the `focus` token, `fg` in every theme, 2 clear of
   the element) `--focus-width` = 3 thick, 3.75 dp, always outside: between the ring and the text lie the 2
   gap and the row's or tile's own padding, 12. A row or tile in focus also lifts its fill one step
-  (`surface2`), so focus reads twice. The mascot: the ring follows the visor's shape (F4 focus), the visor
-  is the button. The navigation: the ring round the item, and the item in focus names itself (F5 focus).
+  (`surface2`), so focus reads twice. The ring is `fg`, not `accent-blue-fg` (decided with the person after a
+  review on the stick, 2026-11-16): with the VPN off the blue ring lay round the visor's blue frame (`brand-blue`) and the
+  focus did not read — the first thing seen on opening the TV app. An `fg` ring stands off all four visor frames,
+  the blue fill of the active navigation item, a filled segment and primary, in dark and light; so Windows draws
+  its focus, in black and white. Rejected: a blue ring with a `bg` gap (visible, but blue on blue stays one patch from
+  three metres); a ring in the colour of the current state's frame (each state its own focus, and green and pink
+  already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus), the visor
+  is the button. A remote has no hover, so the mascot's focus on the TV takes F4's hover with the ring: the
+  frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on it, and the label gives a glitch
+  shadow, 0.3s, as the focus arrives. The cycle is the only motion on Home at rest, so the eye finds the focus at
+  once, even when the ring is small for the room. Rejected: the label's glitch on a loop (a twitching word on a screen
+  watched for long); a ring thicker than 3 (the visor's ring is already 3.75 dp, thicker it argues with the
+  frame). On the tablet (K36) there is no focus; with a keyboard, the ring alone. The navigation: the ring round the item, and the item in focus names itself (F5 focus).
   A button and an icon-btn: the F1 ring as it is. Lists keep 8 between rows and every scrolling block is
   inset by 6 (`FOCUS_ROOM`), so the ring (2 + 3) is never cut. Rejected: a ring on the row's edge from
   inside (it presses on the text); a 1.05 scale on focus as in Leanback (rows of different widths «breathe»).
@@ -3184,7 +3219,7 @@ named in the rules of K32–K35.
   search is not shown on a TV). Inspector (TV36) the same, K24's outcome tabs in place of the level, an
   Xray-Core session with no Rule column; it works while the screen is open. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
-- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot;
+- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `fg` ring in the visor's shape, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
   with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35 (K33):
   a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
   above the head (the open one `surface3`), ↑ or Back unfold it; the navigation in the lead stands; each
