@@ -39,3 +39,17 @@ Decided with the person, 2026-11-16:
 - simple, phone and TV keep it in the settings alone;
 - «Allow connections from the local network» (off by default, authentication only) is drawn as an option.
   The person is unsure, and judges it on the frames.
+
+## The person's review of the first drawing, 2026-11-16
+
+- No inline fields: the settings list holds the mode's segments alone, and a «Proxy» row with the value
+  in force opens a drawer on the desktop or a sheet on the phone. That holds the port, Auth, the login,
+  the password (regenerate, copy) and «Listen on»: localhost by default, each interface found with its
+  address (Wi-Fi, Tailscale, Ethernet…), or all interfaces. Off localhost, Auth cannot be switched off.
+- Auth is on by default, with generated credentials.
+- Advanced names things in the field's terms, with no explanations.
+- Home: in a proxy mode the status's address is a link-button, which opens a drawer or sheet with the
+  address and the credentials to copy.
+- Disconnected in a proxy mode reads «Proxy not running».
+- Android's Always-on lockdown: a warning by the mode when the app's network reports blocked
+  (`onBlockedStatusChanged`), or when the last VPN session saw lockdown on.
