@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_field.dart';
 
@@ -63,7 +62,7 @@ class _InlineNameFieldState extends State<InlineNameField> {
   @override
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
-    final touch = metrics.density != GlitchDensity.desktop;
+    final touch = !metrics.isDesktopScope;
 
     final field = GlitchField(
       type: GlitchFieldType.rename,

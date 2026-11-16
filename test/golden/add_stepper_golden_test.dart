@@ -498,6 +498,7 @@ void main() {
         ShellMode.mobile => 'am2',
         ShellMode.desktopSimple => 'as2',
         ShellMode.desktopAdvanced => 'ap2',
+        ShellMode.television => throw UnsupportedError('no TV frame'),
       };
       testWidgets('${id.toUpperCase()} a pasted config, ${variant.key}', (
         tester,

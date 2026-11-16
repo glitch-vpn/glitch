@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 
 import '../../i18n/translations.g.dart';
-import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
 
@@ -86,7 +85,7 @@ class GlitchToast extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final desktop = metrics.density == GlitchDensity.desktop;
+    final desktop = metrics.isDesktopScope;
 
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreenFg,
@@ -425,7 +424,7 @@ class _ToastLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final desktop = tokens.metrics.density == GlitchDensity.desktop;
+    final desktop = tokens.metrics.isDesktopScope;
 
     return ValueListenableBuilder<List<_ToastMessage>>(
       valueListenable: host.messages,

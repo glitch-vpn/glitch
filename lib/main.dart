@@ -12,6 +12,7 @@ import 'app/app_container.dart';
 import 'app/desktop_window.dart';
 import 'app/glitch_app.dart';
 import 'app/system_start.dart';
+import 'app/television.dart';
 import 'core/l10n/plural_resolvers.dart';
 import 'core/layout/shell_mode.dart';
 import 'core/result.dart';
@@ -29,6 +30,9 @@ Future<void> main() async {
 
   final container = await appContainer();
   adoptUiContainer(container);
+  // Read before the first frame, so a television never draws the phone's shell
+  // first.
+  await container.read(isTelevisionProvider.future);
   unawaited(clearSharedReports());
   unawaited(_registerSystemStart(container));
 

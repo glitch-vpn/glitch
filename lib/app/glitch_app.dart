@@ -12,7 +12,6 @@ import '../core/l10n/notification_texts.dart';
 import '../core/l10n/stored_locale.dart';
 import '../core/layout/container_regions.dart';
 import '../core/layout/shell_mode.dart';
-import '../core/theme/glitch_metrics.dart';
 import '../core/theme/glitch_theme.dart';
 import '../core/ui/glitch_toast.dart';
 import '../data/data_providers.dart';
@@ -79,11 +78,8 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
           title: 'Glitch',
           theme: glitchTheme(
             ref.watch(themeVariantProvider),
-            scale: ref.watch(interfaceScaleProvider),
-            density:
-                shellMode.isDesktop
-                    ? GlitchDensity.desktop
-                    : GlitchDensity.touch,
+            scale: shellMode.scaleFor(ref.watch(interfaceScaleProvider)),
+            density: shellMode.density,
           ),
           locale: TranslationProvider.of(context).flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,

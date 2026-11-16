@@ -97,7 +97,7 @@ void main() {
             // frame carries it to full opacity.
             await tester.pump(const Duration(milliseconds: 400));
             await tester.pump(const Duration(milliseconds: 400));
-          case ShellMode.desktopAdvanced:
+          case ShellMode.desktopAdvanced || ShellMode.television:
             break;
         }
         FocusManager.instance.primaryFocus?.unfocus();

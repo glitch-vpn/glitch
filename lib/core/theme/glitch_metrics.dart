@@ -7,7 +7,9 @@ import 'dart:ui';
 /// Which of the pages' two metric blocks is drawn: the touch block the root
 /// declares, or the `[data-platform="desktop"]` overrides. The shell chooses
 /// it, never the window's width.
-enum GlitchDensity { touch, desktop }
+///
+/// The television is the desktop's block with a thicker focus ring (K32).
+enum GlitchDensity { touch, desktop, television }
 
 /// Figma values are logical pixels as drawn; [scale] is the user's explicit
 /// interface-scale setting. Nothing here derives from window size: each shell
@@ -18,7 +20,15 @@ class GlitchMetrics {
   final double scale;
   final GlitchDensity density;
 
-  bool get _desktop => density == GlitchDensity.desktop;
+  bool get _desktop => density != GlitchDensity.touch;
+
+  /// Whether the controls take the desktop's block of the pages.
+  bool get isDesktopScope => _desktop;
+
+  /// `--focus-width`: F1's ring is 2 thick, and the television's stage widens
+  /// it to 3 (K32).
+  double get focusWidth =>
+      (density == GlitchDensity.television ? 3 : 2) * scale;
 
   /// The per-platform block of the pages: control heights and paddings, the
   /// icon buttons, the segmented control, the search field and the chrome

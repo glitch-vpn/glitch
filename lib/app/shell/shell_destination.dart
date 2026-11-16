@@ -17,7 +17,9 @@ enum ShellDestination {
   /// the status bar's and support is Settings › About › Support.
   static List<ShellDestination> of(ShellMode mode) => switch (mode) {
     ShellMode.desktopSimple => const [home, settings],
-    ShellMode.mobile || ShellMode.desktopAdvanced => values,
+    ShellMode.mobile ||
+    ShellMode.desktopAdvanced ||
+    ShellMode.television => values,
   };
 
   IconData icon(AppIcons icons) => switch (this) {

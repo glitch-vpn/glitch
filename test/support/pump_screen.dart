@@ -15,7 +15,6 @@ import 'package:glitch_vpn/app/route_observer.dart';
 import 'package:glitch_vpn/core/l10n/plural_resolvers.dart';
 import 'package:glitch_vpn/core/layout/container_regions.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -188,11 +187,8 @@ Future<void> pumpScreen(
                       // there draws no touch selection handle under its caret.
                       theme: glitchTheme(
                         variant,
-                        scale: scale,
-                        density:
-                            mode.isDesktop
-                                ? GlitchDensity.desktop
-                                : GlitchDensity.touch,
+                        scale: mode.scaleFor(scale),
+                        density: mode.density,
                       ).copyWith(
                         platform:
                             mode.isDesktop

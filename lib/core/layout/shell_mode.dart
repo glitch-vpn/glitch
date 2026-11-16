@@ -4,13 +4,17 @@
 
 import 'package:flutter/widgets.dart';
 
-/// Which of the three designed shells is on screen. Desktop draws two of them
+import '../theme/glitch_metrics.dart';
+
+/// Which of the four designed shells is on screen. Desktop draws two of them
 /// and the user picks between them; **the window's width chooses nothing**, so
-/// a resize never swaps the shell out from under whoever is using it.
+/// a resize never swaps the shell out from under whoever is using it. The
+/// television is the device's, never a setting.
 enum ShellMode {
   mobile(Size(390, 844)),
   desktopSimple(Size(744, 730)),
-  desktopAdvanced(Size(1180, 730));
+  desktopAdvanced(Size(1180, 730)),
+  television(Size(960, 540));
 
   const ShellMode(this.frame);
 
@@ -22,7 +26,26 @@ enum ShellMode {
   /// minimum size on desktop.
   final Size frame;
 
+  /// The desktop's scope of the tokens: a pointer or a remote, rows of 48. The
+  /// television draws it too, at [televisionScale].
   bool get isDesktop => this != ShellMode.mobile;
+
+  bool get isTelevision => this == ShellMode.television;
+
+  /// K32: the television is the desktop's scope times 1.25, fixed. Nothing the
+  /// user sets scales it.
+  static const televisionScale = 1.25;
+
+  GlitchDensity get density => switch (this) {
+    ShellMode.mobile => GlitchDensity.touch,
+    ShellMode.desktopSimple ||
+    ShellMode.desktopAdvanced => GlitchDensity.desktop,
+    ShellMode.television => GlitchDensity.television,
+  };
+
+  /// What the interface scale is for this shell: the user's [setting], except
+  /// on the television, which has one size.
+  double scaleFor(double setting) => isTelevision ? televisionScale : setting;
 }
 
 /// Read by screens and features, never by a `core/ui` widget, which takes the

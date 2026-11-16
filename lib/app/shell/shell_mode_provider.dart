@@ -7,13 +7,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../core/layout/shell_mode.dart';
 import '../../data/data_providers.dart';
 import '../desktop_window.dart';
+import '../television.dart';
 
 part 'shell_mode_provider.g.dart';
 
-/// The stored setting chooses between the two desktop shells; the window's
-/// width is never read.
+/// A television gets its own shell. Otherwise the stored setting chooses
+/// between the two desktop shells; the window's width is never read.
 @Riverpod(keepAlive: true)
 ShellMode shellMode(Ref ref) {
+  if (ref.watch(isTelevisionProvider).value ?? false) {
+    return ShellMode.television;
+  }
   if (!hasDesktopWindow) return ShellMode.mobile;
 
   return switch (ref.watch(preferencesProvider).value?.desktopAdvanced) {

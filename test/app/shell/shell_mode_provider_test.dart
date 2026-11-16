@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_mode_provider.dart';
+import 'package:glitch_vpn/app/television.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -50,6 +51,18 @@ void main() {
     await pumpEventQueue();
 
     expect(container.read(shellModeProvider), ShellMode.desktopAdvanced);
+  });
+
+  test('a television gets its own shell', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final container = makeContainer(
+      db,
+      overrides: [isTelevisionProvider.overrideWith((ref) async => true)],
+    );
+    addTearDown(container.listen(shellModeProvider, (_, _) {}).close);
+    await container.read(isTelevisionProvider.future);
+
+    expect(container.read(shellModeProvider), ShellMode.television);
   });
 
   test('a desktop draws the simple shell before the setting arrives', () {
