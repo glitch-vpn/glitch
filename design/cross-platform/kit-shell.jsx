@@ -499,7 +499,7 @@ function SubscriptionsFooter() {
 
 // The advanced window's mode line (B-0030): the last line of the details column, under the subscriptions'
 // footer and a border line — 40 (the desktop's 32 grid), padding 0 16 — holding the chip of the connection mode
-// (K15) and, in a proxy mode, the address apps reach in code-s muted-fg 8 after it. The chip is K12's chip — 24,
+// (K15) and, in a proxy mode, 8 after it the address apps reach as K9 writes it, an F1 link · code that opens K22's drawer with the address and the credentials. The chip is K12's chip — 24,
 // radius 8, padding 0 8, label-s, bg with a strong-muted ring and text, surface under the pointer — led by the
 // mode row's lan 12 and ending in ⌄ 12, 4 apart; while its menu is open the ring is fg and ⌄ turns ⌃. The menu is
 // the F18 panel 4 above it, left-aligned on it (the line is the window's bottom): the modes, the one in force with
@@ -533,7 +533,7 @@ function ModeLine({ mode = 'vpn', state = 'default', address = '127.0.0.1:10808'
   return (
     <div style={{ height: MODE_LINE, flexShrink: 0, boxSizing: 'border-box', padding: '0 var(--spacing-md)', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 8 }}>
       <ModeChip mode={mode} state={state} />
-      {mode !== 'vpn' && <span style={{ ...T.codeS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{address}</span>}
+      {mode !== 'vpn' && <BtnLink code label={address} />}
     </div>
   );
 }
@@ -1055,7 +1055,7 @@ XP.specs.K4 = () => (
         {
           t: 'Advanced: чип режима (B-0030, ЧЕРНОВИК)',
           items: [
-            'Последняя строка колонки деталей, под футером подписок через линию border: 40, padding 0 16 — чип режима подключения (K15) и в режиме прокси через 8 адрес для приложений code-s muted-fg («127.0.0.1:10808»). Строка есть всегда, с подписками и без: режим — состояние окна, а не подписки.',
+            'Последняя строка колонки деталей, под футером подписок через линию border: 40, padding 0 16 — чип режима подключения (K15) и в режиме прокси через 8 адрес для приложений ссылкой F1 link · code, как под маскотом (K9): открывает дровер K22 с адресом и учётными данными («127.0.0.1:10808»). Строка есть всегда, с подписками и без: режим — состояние окна, а не подписки.',
             'Чип — чип K12: 24, радиус 8, padding 0 8, label-s, фон bg, кольцо и текст strong-muted, под курсором surface; впереди lan 12 — глиф строки режима в Connection, — в конце ⌄ 12, через 4. Открыт — кольцо fg, ⌄ становится ⌃.',
             'Меню — панель F18 в 4 над чипом, левым краем по чипу (строка — низ окна): VPN, Proxy, System proxy, текущий с check accent-green. Выбор применяется сразу; при подключении — переподключение в новом режиме, без диалога: смена режима ничего не теряет. Логин, пароль и порт — в Connection, у чипа их нет.',
             'Только advanced desktop: в simple, на телефоне, планшете и TV режим — только в настройках. Отвергнуто: чип в шапке деталей рядом с «● Amsterdam 1» — там состояние сервера, а режим относится ко всему окну; переключатель на маскоте — на главной переключателя нет по решению; сегменты вместо чипа — три подписи занимают 280 из 392 ради настройки, которую меняют редко.',

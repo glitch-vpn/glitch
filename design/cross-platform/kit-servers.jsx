@@ -113,19 +113,28 @@ function StatusDots() {
 // line and keeps the traffic line's 16 in every state. `collecting` is the start, before the core's first
 // status: «Collecting information» and its dots, the name and traffic lines empty.
 // `mode` proxy or system (K15): the status line leads with the mode's word in strong-muted, and while connected the
-// address apps reach in code-s fg takes the state word's place («Proxy 127.0.0.1:10808»); the other states keep
-// their word after the mode's. Two slots 8 apart, told apart by colour and face, no separator glyph.
-function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808' }) {
+// address apps reach takes the state word's place as an F1 link · code («Proxy 127.0.0.1:10808»): it opens the
+// proxy's address and credentials (K22's drawer on the desktop, sheet on the phone). The link's 24 box sits on the
+// line's 16 with 4 over and under, so the line does not grow when it connects. Connecting and an error keep their
+// word after the mode's; disconnected is one phrase, «Proxy not running». Slots 8 apart, told apart by colour and
+// face, no separator glyph. `linkState`: the link's F1 state.
+const PROXY_NOT_RUNNING = { proxy: 'Proxy not running', system: 'System proxy not running' };
+const STATUS_LINK = { margin: '-4px 0' };
+
+function ConnectionStatus({ layout = 'desktop', state = 'disconnected', location = 'Amsterdam 1', duration = '23m 58s', down = '4.2 MB', up = '429.1 KB', mode = 'vpn', address = '127.0.0.1:10808', linkState }) {
   const connected = state === 'connected';
   const mobile = layout === 'mobile';
   const named = state === 'connecting' || connected || state === 'error';
   const proxy = mode !== 'vpn';
+  const stopped = proxy && state === 'disconnected';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', flexShrink: 0 }}>
-      <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        {proxy && <span style={{ color: 'var(--strong-muted)' }}>{connectionModeWord(mode)}</span>}
-        {proxy && connected ? (
-          <span style={{ ...T.codeS, color: 'var(--fg)' }}>{address}</span>
+      <span style={{ ...T.bodyS, color: state === 'error' ? 'var(--danger-fg)' : 'var(--muted-fg)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
+        {proxy && !stopped && <span style={{ color: 'var(--strong-muted)' }}>{connectionModeWord(mode)}</span>}
+        {stopped ? (
+          <span>{PROXY_NOT_RUNNING[mode]}</span>
+        ) : proxy && connected ? (
+          <BtnLink code label={address} state={linkState} style={STATUS_LINK} />
         ) : (
           <span>
             {STATUS_WORD[state]}
@@ -886,7 +895,7 @@ XP.specs.K9 = () => (
         {
           t: 'Режим прокси (K15, B-0030, ЧЕРНОВИК)',
           items: [
-            'Переключателя режима на главной нет: режим — настройка Connection (K15). Когда режим не VPN, строка статуса начинается со слова режима — «Proxy» или «System proxy» в strong-muted; подключено — на месте «Connected» адрес, который дают приложениям, code-s fg: «Proxy 127.0.0.1:10808». У System proxy адрес тот же — порт, записанный в системный прокси Windows. Остальные состояния — своё слово после слова режима: «Proxy Not connected», «Proxy Connecting», ошибка — в danger. Два слота через 8, различаются цветом и начертанием, без разделителя (S2).',
+            'Переключателя режима на главной нет: режим — настройка Connection (K15). Когда режим не VPN, строка статуса начинается со слова режима — «Proxy» или «System proxy» в strong-muted; подключено — на месте «Connected» адрес, который дают приложениям, ссылкой F1 link · code (code-s accent-blue, подчёркивание): «Proxy 127.0.0.1:10808». Нажатие открывает адрес и учётные данные (K22): на desktop дровер F12, на телефоне шторка F6 без ×. Бокс ссылки 24 стоит на строке 16 с выносом по 4 сверху и снизу — подключение строку не растит; на телефоне зона нажатия 48 по высоте, невидимая. Подключение и ошибка — слово состояния после слова режима; без подключения — одна фраза «Proxy not running» («System proxy not running»). Отвергнуто: кнопка «Details» рядом с адресом — второй элемент в строке статуса, а нажать хочется на сам адрес; иконка copy у адреса — копирует только адрес, а приложению нужны ещё логин и пароль.',
             'Телефон: после адреса — таймер сессии accent-green, ниже имя сервера и трафик, как в VPN. Режим VPN ничего не добавляет.',
             'Маскот (F4) оставляет свои CONNECT / DISCONNECT: надпись визора — действие, одно в любом режиме, и её бюджет в визоре — 10 знаков своего начертания на шести языках; режим — состояние, его держит строка статуса. Отвергнуто: «START PROXY» / «STOP PROXY» на визоре — не влезает в немецком и дублирует строку статуса.',
           ],

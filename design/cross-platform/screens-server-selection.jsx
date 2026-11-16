@@ -214,6 +214,8 @@ Object.assign(XP.screens, {
 
   SS6: () => <SimpleServerHome drawer={<LeftOutDrawer />} />,
   SS7: () => <SimpleServerHome state="connected" mode="proxy" />,
+  // The status's address, a link, has opened K22's drawer with the address and the credentials; the URL just copied.
+  SS8: () => <SimpleServerHome state="connected" mode="proxy" drawer={<ProxyAccessDrawer copied="url" />} />,
 
   SP1: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel'))} />,
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
@@ -235,6 +237,8 @@ Object.assign(XP.screens, {
   SM10: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet />} />,
   SM11: () => <MobileServerHome subscription={false} sheet={<RenameSheet />} />,
   SM12: () => <MobileServerHome state="connected" mode="proxy" />,
+  // The same on the phone: K22's sheet without ×; the password just copied.
+  SM13: () => <MobileServerHome state="connected" mode="proxy" sheet={<ProxyAccessSheet copied="password" />} />,
 });
 
 Object.assign(window, {

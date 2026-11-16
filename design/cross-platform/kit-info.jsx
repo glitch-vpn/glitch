@@ -85,7 +85,10 @@ function StripSlot({ gap = 8, grow = false, children }) {
 // its address.
 // The server's name is the strip's one growing slot: it ends in an ellipsis where it does not fit, shows whole in a
 // tooltip on hover (`title`) and is copied whole.
-function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State }) {
+// `proxy` ({ mode }, a proxy mode, K15): while connected the status at the strip's end is a slot like IPv4's — «Proxy»
+// in label-s muted-fg for both modes, the shortest word, since the server's name gives way to it — and 8 after it the
+// address as K9 writes it, the link that opens the proxy's drawer.
+function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, ipv4State, ipv6State, proxy }) {
   const c = connection;
   const live = state === 'connected';
   return (
@@ -126,53 +129,71 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
         <Icon name="arrow_upward" size={12} color="var(--muted-fg)" />
         {live ? <span style={INFO_CODE}>{c.uploaded}</span> : NO_VALUE}
       </StripSlot>
-      <StatusWord state={state} />
+      {proxy && live ? (
+        <StripSlot>
+          <span style={INFO_LABEL}>{PROXY.row.label}</span>
+          <ProxyAddressLink />
+        </StripSlot>
+      ) : (
+        <StatusWord state={state} />
+      )}
     </div>
   );
 }
 
-// ── K22: the proxy, in a proxy mode (K15, B-0030) ──
+// ── K22: reaching the proxy, in a proxy mode (K15, B-0030) ──
 
-// What an app needs to reach the proxy, each with copy: the address, and with Authentication on the login and the
-// password. `auth` false leaves the address alone; `copied` names the value just copied.
-const proxyAccessValues = (auth) => [
-  { id: 'address', label: 'Address', value: proxyAddress() },
+// What an app needs to reach the proxy: the address, and with Auth on the login and the password. `listen` is where the
+// proxy listens (K15's LISTEN_ON).
+const PROXY_ACCESS = { address: 'Address', url: 'Copy as URL' };
+const proxyAccessValues = (auth, listen) => [
+  { id: 'address', label: PROXY_ACCESS.address, value: proxyAddress(listen) },
   ...(auth ? [{ id: 'login', label: PROXY.login, value: PROXY_SAMPLE.login }, { id: 'password', label: PROXY.password, value: PROXY_SAMPLE.password }] : []),
 ];
+// What «Copy as URL» copies: socks5://login:password@host:port, or socks5://host:port without Auth.
+const proxyUrl = (auth = true, listen = 'localhost') => `socks5://${auth ? `${PROXY_SAMPLE.login}:${PROXY_SAMPLE.password}@` : ''}${proxyAddress(listen)}`;
 
-// Advanced: a second strip under the connection's, the same anatomy — 40, padding 0 24, slots 24 apart, a border
-// line under it — led by the mode's word in label-s strong-muted; each value a slot of its label (label-s muted-fg),
-// the value in code-s fg and copy, an F1 ghost icon-btn 28, 4 after it.
-function ProxyStrip({ mode = 'proxy', auth = true, copied = null }) {
+// The address where a status names it — under the mascot (K9), at the strip's end, in the phone's card, beside the
+// advanced home's mode chip (K4): an F1 link · code that opens the panel below.
+function ProxyAddressLink({ listen = 'localhost', state, style }) {
+  return <BtnLink code label={proxyAddress(listen)} state={state} style={style} />;
+}
+
+// The panel's body, one content in the drawer and the sheet: one F19 block of value rows — Address, Login, Password —
+// each its value in code-s fg, wrapping at its tokens, and copy at the end of its label's line, which confirms itself
+// (F1 «copied»). Nothing is edited here: the values are set in Settings › Connection › Proxy (K15). `copied`: the
+// value just copied, or 'url'.
+function ProxyAccessBody({ auth = true, listen = 'localhost', copied = null }) {
   return (
-    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
-      <span style={{ ...T.labelS, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{connectionModeWord(mode)}</span>
-      {proxyAccessValues(auth).map((v) => (
-        <StripSlot key={v.id}>
-          <span style={INFO_LABEL}>{v.label}</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span style={{ ...INFO_CODE, whiteSpace: 'nowrap' }}>{v.value}</span>
-            <IconBtn icon="copy" copied={copied === v.id} />
-          </span>
-        </StripSlot>
+    <SettingsGroup>
+      {proxyAccessValues(auth, listen).map((v) => (
+        <SettingsGroupValueRow key={v.id} label={v.label} actions={<IconBtn icon="copy" copied={copied === v.id} />}>
+          <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v.value}</span>
+        </SettingsGroupValueRow>
       ))}
-    </div>
+    </SettingsGroup>
   );
 }
 
-// The phone: a section under the connection card, titled with the mode's word — one F19 block of value rows, the
-// value in code-s fg and copy at the end of its label's line (F19 value row).
-function ProxyAccess({ mode = 'proxy', auth = true, copied = null }) {
+// The footer: «Copy as URL», an F1 secondary across the width with copy — the one string an app that takes a proxy URL
+// needs (proxyUrl); it confirms itself, the label stays.
+const ProxyAccessFooter = ({ copied = null }) => <BtnSecondary label={PROXY_ACCESS.url} icon="copy" copied={copied === 'url'} block />;
+
+// The desktop: the F12 drawer titled with the mode's word; ×, Esc and the scrim close it.
+function ProxyAccessDrawer({ mode = 'proxy', ...access }) {
   return (
-    <Section title={connectionModeWord(mode)}>
-      <SettingsGroup>
-        {proxyAccessValues(auth).map((v) => (
-          <SettingsGroupValueRow key={v.id} label={v.label} actions={<IconBtn icon="copy" copied={copied === v.id} />}>
-            <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v.value}</span>
-          </SettingsGroupValueRow>
-        ))}
-      </SettingsGroup>
-    </Section>
+    <RightDrawer title={connectionModeWord(mode)} footer={<ProxyAccessFooter copied={access.copied} />}>
+      <ProxyAccessBody {...access} />
+    </RightDrawer>
+  );
+}
+
+// The phone: the F6 sheet without ×, with the mode row's lan; swipe, Back and the scrim close it.
+function ProxyAccessSheet({ mode = 'proxy', ...access }) {
+  return (
+    <Sheet title={connectionModeWord(mode)} icon={CONNECTION_MODE.icon} close={false} maxHeight={PHONE_SHEET_MAX} footer={<ProxyAccessFooter copied={access.copied} />}>
+      <ProxyAccessBody {...access} />
+    </Sheet>
   );
 }
 
@@ -182,13 +203,16 @@ const SUMMARY_NAME = { ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE };
 // under the header the rows, no fill. The session rows — addresses, traffic and duration — read «-» in
 // muted-fg without a connection, as the strip does. `selected` false: connectionInfo.notSelected instead of the rows.
 // `balancing` names the pool's size in place of one server and its country.
-function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, balancing, ipv4State, ipv6State }) {
+// `proxy` ({ mode }, a proxy mode, K15): the first row is the mode's word and the address as K9 writes it, the link
+// that opens the proxy's sheet; «-» while the proxy is not running.
+function ConnectionSummaryCard({ state = 'connected', connection = CONNECTION_SAMPLE, selected = true, balancing, ipv4State, ipv6State, proxy }) {
   const c = connection;
   const live = state === 'connected';
   return (
     <SettingCard icon="mobiledata_arrows" title={<StatusWord state={state} style={T.label} />}>
       {selected ? (
         <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          {proxy && <SummaryRow label={connectionModeWord(proxy.mode)}>{live ? <ProxyAddressLink /> : NO_VALUE}</SummaryRow>}
           <SummaryRow label="Provider">
             <span style={SUMMARY_NAME}>{c.provider}</span>
           </SummaryRow>
@@ -929,16 +953,28 @@ XP.specs.K22 = () => (
       <Specimen caption="сервер не выбран">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <Specimen caption="режим Proxy (ЧЕРНОВИК) — вторая полоса advanced: адрес, логин и пароль с копированием; пароль только что скопирован">
-        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip /><ProxyStrip copied="password" /></Stage>
-      </Specimen>
-      <Specimen caption="System proxy, аутентификация выключена — только адрес">
-        <Stage platform="desktop" width={ADVANCED_BODY}><ProxyStrip mode="system" auth={false} /></Stage>
+      <Specimen caption="режим System proxy (ЧЕРНОВИК) — у правого края полосы вместо «Connected» слот «Proxy» и адрес ссылкой: открывает дровер с адресом и учётными данными">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip proxy={{ mode: 'system' }} /></Stage>
       </Specimen>
     </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="телефон, режим Proxy — секция под карточкой: адрес, логин, пароль с копированием">{infoPhoneStage(<ProxyAccess copied="login" />)}</Specimen>
-      <Specimen caption="аутентификация выключена — только адрес">{infoPhoneStage(<ProxyAccess auth={false} />)}</Specimen>
+      <Specimen caption="телефон, режим Proxy — первая строка карточки: слово режима и адрес ссылкой">{infoPhoneStage(<ConnectionSummaryCard proxy={{ mode: 'proxy' }} />)}</Specimen>
+      <Specimen caption="адрес и учётные данные · телефон — тело шторки: Address, Login, Password с copy, внизу Copy as URL; пароль только что скопирован">
+        {infoPhoneStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ProxyAccessBody copied="password" />
+            <ProxyAccessFooter />
+          </div>,
+        )}
+      </Specimen>
+      <Specimen caption="Auth выключена — только адрес; Copy as URL без логина, скопировано">
+        {infoPhoneStage(
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <ProxyAccessBody auth={false} />
+            <ProxyAccessFooter copied="url" />
+          </div>,
+        )}
+      </Specimen>
     </div>
     <SpecRules
       columns={3}
@@ -961,9 +997,9 @@ XP.specs.K22 = () => (
         {
           t: 'Режим прокси (K15, B-0030, ЧЕРНОВИК)',
           items: [
-            'Когда режим не VPN, Info показывает, как до прокси дотянуться: адрес («127.0.0.1:10808»; при разрешённой локальной сети — адрес в сети) и, при включённой аутентификации, логин и пароль — каждый с копированием (F1 «скопировано», без тоста). Значения не правятся — их задают в Connection (K15).',
-            'Advanced: вторая полоса под полосой подключения, та же анатомия — 40, padding 0 24, слоты через 24, линия border под ней; впереди слово режима label-s strong-muted («Proxy», «System proxy»), дальше слоты «Address», «Login», «Password»: подпись label-s muted-fg, через 8 значение code-s fg и через 4 icon-btn copy 28. Таблица ниже уступает 40. Отвергнуто: слоты в той же полосе — она и так занята сервером, временем, адресами и трафиком, три значения с кнопками не помещаются в 1124.',
-            'Телефон: секция под карточкой подключения, через 24, заголовок — слово режима (overline): один блок F19 из строк-значений, подпись label-s и copy справа на её строке, значение code-s fg под ней, переносится по краю токена. Выше ссылок Logs и Routing Inspector.',
+            'Когда режим не VPN, адрес прокси стоит там, где читается состояние, ссылкой F1 link · code — как под маскотом (K9): advanced — у правого края полосы вместо «Connected» слот как у IPv4: «Proxy» label-s muted-fg при обоих режимах — самое короткое слово, ему уступает имя сервера, — и через 8 адрес (IP7); телефон — первая строка карточки, подпись — слово режима, значение — адрес (IM9), без подключения «-». Ссылка открывает одну и ту же панель: на desktop дровер F12, на телефоне шторка F6 без × (ProxyAccessDrawer, ProxyAccessSheet) — с главной (SS8, SM13), из чипа режима advanced (K4) и отсюда.',
+            'Панель — заголовок слово режима («Proxy», «System proxy»), один блок F19 строк-значений: Address, Login, Password — значение code-s fg, переносится по краю токена, copy справа на строке подписи, подтверждает себя (F1 «скопировано», без тоста). Внизу F1 secondary на всю ширину «Copy as URL» с copy: socks5://login:password@host:port, без Auth — socks5://host:port. Здесь ничего не правится: значения задаются в Settings › Connection › Proxy (K15). При Listen on «All interfaces» строк Address по одной на интерфейс, подпись — имя интерфейса; Copy as URL берёт localhost (не нарисовано).',
+            'Решение: учётные данные живут в одной панели, Info на неё указывает, а не держит свою копию. Отвергнуто: вторая полоса advanced и секция телефона с адресом, логином и паролем (первый рисунок) — тот же секрет в двух местах, пароль постоянно на экране, который снимают, чтобы поделиться логами, и 40 высоты таблицы ради трёх значений; убрать прокси из Info совсем — Info читает подключение, и адрес, на котором оно слушает, его часть.',
           ],
         },
         {
@@ -1265,8 +1301,13 @@ XP.specs.K31 = () => (
 );
 
 Object.assign(window, {
-  ProxyStrip,
-  ProxyAccess,
+  PROXY_ACCESS,
+  proxyUrl,
+  ProxyAddressLink,
+  ProxyAccessBody,
+  ProxyAccessFooter,
+  ProxyAccessDrawer,
+  ProxyAccessSheet,
   INFO_TABS,
   ConnectionStrip,
   ConnectionSummaryCard,

@@ -8,7 +8,7 @@
 // ── Desktop: header 40, rail 56 with Info active, no status bar ──
 
 // drawer: an F12 drawer at DRAWER_BOX, its scrim over the strip, the tabs and the table; the rail stays
-// outside it. proxy: the props of the proxy's strip (K22) under the connection's, in a proxy mode.
+// outside it. proxy: { mode } in a proxy mode, the address at the connection strip's end (K22).
 function InfoWindow({ tab = 'logs', toolbar, details, drawer, proxy, children }) {
   return (
     <div style={FILL}>
@@ -16,8 +16,7 @@ function InfoWindow({ tab = 'logs', toolbar, details, drawer, proxy, children })
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="info" />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <ConnectionStrip />
-          {proxy && <ProxyStrip {...proxy} />}
+          <ConnectionStrip proxy={proxy} />
           <SettingsTabStrip tabs={INFO_TABS} active={tab} />
           {toolbar}
           <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
@@ -38,7 +37,7 @@ const ROUTED_ROW = 2;
 
 const INFO_PAGE_SCROLL = { overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' };
 
-// proxy: the props of the proxy's section (K22) under the card, in a proxy mode.
+// proxy: { mode } in a proxy mode, the card's first row (K22).
 function InfoMain({ proxy }) {
   return (
     <div style={FILL}>
@@ -46,8 +45,7 @@ function InfoMain({ proxy }) {
       <div style={{ flex: 1, minHeight: 0, ...INFO_PAGE_SCROLL }}>
         <div style={{ boxSizing: 'border-box', padding: `var(--spacing-md) var(--spacing-md) calc(${MOBILE_NAV_AREA}px + var(--spacing-lg))`, display: 'flex', flexDirection: 'column', gap: 24 }}>
           <span style={{ ...T.display, color: 'var(--fg)' }}>Connection info</span>
-          <ConnectionSummaryCard />
-          {proxy && <ProxyAccess {...proxy} />}
+          <ConnectionSummaryCard proxy={proxy} />
           <NavGroup ids={['logs', 'inspector']} />
         </div>
       </div>
@@ -95,7 +93,7 @@ Object.assign(XP.screens, {
     </InfoWindow>
   ),
   IP7: () => (
-    <InfoWindow tab="logs" toolbar={<LogsToolbar />} proxy={{ mode: 'system', copied: 'login' }}>
+    <InfoWindow tab="logs" toolbar={<LogsToolbar />} proxy={{ mode: 'system' }}>
       <LogsTable />
     </InfoWindow>
   ),
@@ -126,7 +124,7 @@ Object.assign(XP.screens, {
   ),
 
   IM1: () => <InfoMain />,
-  IM9: () => <InfoMain proxy={{ mode: 'proxy', copied: 'password' }} />,
+  IM9: () => <InfoMain proxy={{ mode: 'proxy' }} />,
   IM2: () => <PhoneLogs />,
   IM3: () => <PhoneLogs selected={STATS_ROW} sheet={<LogDetails log={SAMPLE_LOGS[STATS_ROW]} container="sheet" />} />,
   IM4: () => <PhoneInspector />,
