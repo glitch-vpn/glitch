@@ -139,6 +139,9 @@ What a brief adds, when it adds anything:
 - **Ask for the cause, not the symptom**, and for the failing case reproduced before the fix.
 - **Done when as commands**, and a report of deviations rather than a claim of success, with the files
   it made that are not part of the deliverable.
+- **Its own scratch folder.** Every agent of a session shares one scratchpad, so an agent keeps its files
+  in `<scratchpad>/<card>-<role>/` and runs only scripts it wrote there: a script lying elsewhere in the
+  scratchpad is another agent's, aimed at another tree.
 
 Where two agents must share one tree rather than worktrees, the `merge-parallel-work` skill, *One tree,
 several agents*.
