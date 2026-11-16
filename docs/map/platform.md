@@ -13,6 +13,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 
 ### Android
 
+- **The app draws edge-to-edge**: `drawUnderSystemBars()` (`lib/app/system_bars.dart`) asks for
+  `SystemUiMode.edgeToEdge` at start, since below Android 15 the window otherwise ends above the
+  navigation bar and the system paints it its own colour. `GlitchNavigationBar` makes that bar
+  transparent, with no contrast scrim, and sets its icons from the surface's brightness; the status bar
+  stays with `GlitchPushedScreen`. Content keeps above the bar through `MediaQuery` padding
+  (`SafeArea`, a sheet's own bottom pad), not by the window ending early.
 - **Backup is off**: `allowBackup="false"` plus `res/xml/data_extraction_rules.xml`. The database key
   is wrapped by the AndroidKeyStore and cannot travel, so a restored database is one nothing can
   decrypt, and the app would silently make a new key and orphan it.
