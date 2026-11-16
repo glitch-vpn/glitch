@@ -96,3 +96,7 @@ Waiting on the person's review:
 
 Known nit: with the server's name now only in its row, TV13's status block keeps an empty line between
 the timer and the traffic.
+
+2026-11-16, checked on the stick: Android TV 10 there resolves no `android.settings.VPN_SETTINGS`
+activity, so the Kill switch row cannot open the system's always-on setting. By the K35 rule, the row
+is left out on TV.
