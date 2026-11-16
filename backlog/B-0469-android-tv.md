@@ -249,3 +249,32 @@ Done when:
 - a debug build installed on the stick (`26919800005961273`) shows in the launcher and starts from it;
 - `pm dump` shows the leanback category, and the provider reads true on the stick and false on the phone.
 Base: oss at e147678a.
+
+## Card (code, slice 2: the TV shell and Home)
+Goal: On Android TV the app opens in a TV shell built for a remote, and Home chooses a server and connects,
+as flow T draws it (TV1–TV17, TV34, TV35).
+Out of scope: TV Settings, Info, Logs, adding a config and the device link (later slices); the tablet
+(B-0478); phone and desktop favourites (B-0471's UI on them).
+Domains: app-ui.
+- A `ShellMode` for TV, chosen when `isTelevisionProvider` is true.
+- The lead column: the centred logo, the compact pill (F5 `compact`, one label at a time) and the mascot
+  with its visor-shaped focus (F4 `focus`).
+- The main column: the provider shelf (tiles, peek, scroll bar, last-use order), the open tile's head
+  (Update, Ping all, the facts on one line), the provider's Auto pinned across the width, the countries
+  column that folds to flags while focus is on the servers, and the server list whose rows carry ★
+  (`toggleServerFavourite`) and ping as icon-buttons. The shelf folds into a strip while focus is in the
+  list.
+- D-pad focus throughout, as K32 and K33 write it, with the Back chain: list → shelf → mascot → the exit
+  dialog (TV7). The status states TV1–TV6.
+Contract: `isTelevisionProvider` (7d9f4f86); `favouriteServersProvider`, `isFavouriteServerProvider(id)`
+and `ConfigRepository.toggleServerFavourite(id)` (1a1dc183).
+Design: K32, K33 and the frames above, at 960×540 dp with the TV insets; the `glitch-design-system`
+skill's flow T section (e147678a). The pages win.
+Copy: in, 53e8294f (`home.exit.*`, `serverSelection.favourites`, `serverSelection.update`, and the rest).
+Flows: on the TV stick, the new shell opens, connects through a server and walks the Back chain.
+Done when:
+- goldens of the TV shell at 960×540 in the four themes for TV1, TV4, TV8, TV9, TV12 and TV35;
+- widget tests of the D-pad focus order and the Back chain;
+- `flutter analyze` is clean and the tests `tool/areas.dart` names pass;
+- a walk on the stick through scrcpy.
+Base: oss at the commit the agent starts from.
