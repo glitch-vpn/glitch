@@ -164,10 +164,8 @@ class GlitchSheet extends StatelessWidget {
         // The page's second ring layer, an inset `divider` line on the top
         // edge, sits under the `border` ring in the same place and so never
         // shows; only the ring is drawn.
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(metrics.roundSheet),
-          ),
+        shape: _SheetOutline(
+          radius: metrics.roundSheet,
           side: BorderSide(color: colors.border, width: metrics.scale),
         ),
         child: FocusTraversalGroup(
@@ -253,6 +251,67 @@ class GlitchSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The panel's outline: rounded on top, with the ring along the top and the two
+/// sides and none along the bottom, where the panel runs on under the system's
+/// navigation bar.
+class _SheetOutline extends OutlinedBorder {
+  const _SheetOutline({required this.radius, required super.side});
+
+  final double radius;
+
+  RRect _rect(Rect rect) => RRect.fromRectAndCorners(
+    rect,
+    topLeft: Radius.circular(radius),
+    topRight: Radius.circular(radius),
+  );
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.width);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_rect(rect));
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addRRect(_rect(rect).deflate(side.width));
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none) return;
+    final inset = side.width / 2;
+    final line = _rect(rect).deflate(inset);
+    final path =
+        Path()
+          ..moveTo(line.left, line.bottom + inset)
+          ..lineTo(line.left, line.top + line.tlRadiusY)
+          ..arcToPoint(
+            Offset(line.left + line.tlRadiusX, line.top),
+            radius: Radius.circular(line.tlRadiusX),
+          )
+          ..lineTo(line.right - line.trRadiusX, line.top)
+          ..arcToPoint(
+            Offset(line.right, line.top + line.trRadiusY),
+            radius: Radius.circular(line.trRadiusX),
+          )
+          ..lineTo(line.right, line.bottom + inset);
+    canvas.drawPath(
+      path,
+      side.toPaint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = side.width,
+    );
+  }
+
+  @override
+  OutlinedBorder copyWith({BorderSide? side}) =>
+      _SheetOutline(radius: radius, side: side ?? this.side);
+
+  @override
+  ShapeBorder scale(double t) =>
+      _SheetOutline(radius: radius * t, side: side.scale(t));
 }
 
 /// The body, scrolling inside the panel, with a fade into `surface` over its
