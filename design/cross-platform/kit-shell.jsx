@@ -323,7 +323,7 @@ function EmptyState({ layout = 'desktop', actions = true, focus = false, title =
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: layout === 'advanced' ? 'var(--spacing-md)' : 'var(--spacing-lg)', width: mobile ? 300 : undefined, maxWidth: '100%' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-sm)', width: 300, maxWidth: '100%', color: 'var(--strong-muted)', textAlign: 'center' }}>
         <span style={T.headline}>{title}</span>
-        <span style={{ ...T.body, textWrap: 'balance' }}>{body}</span>
+        {body && <span style={{ ...T.body, textWrap: 'balance' }}>{body}</span>}
       </div>
       <div style={{ display: 'flex', width: mobile ? '100%' : undefined, visibility: actions ? 'visible' : 'hidden' }}>
         <BtnPrimary label="Add configuration" block={mobile} state={focus ? 'focus' : 'calm'} />

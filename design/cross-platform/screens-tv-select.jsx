@@ -112,20 +112,20 @@ XP.screens.TV15 = () => (
 XP.screens.TV16 = () => (
   <TvHome state="connected" scrolled>
     {GLITCH_HEAD({ focus: 'update' })}
-    <ContentWarning text="Not updated. Server unavailable (503)" />
+    <ContentWarning text="Couldn't update — it will retry" />
     <TvListArea>
       <TvServerList selected="auto" connected="Amsterdam 1" />
     </TvListArea>
   </TvHome>
 );
 
-// TV17 a provider with no servers: the shelf has scrolled to its tile, the empty state stands in the list's place
-// with no button of its own, and the head's Update holds the ring.
+// TV17 a provider with no servers: the shelf has scrolled to its tile, the empty state — its title alone — stands
+// in the list's place with no button of its own, and the head's Update holds the ring.
 XP.screens.TV17 = () => (
   <TvHome state="connected" open="SecureNet VPN" shelfStart={3}>
     <TvPaneHead name="SecureNet VPN" facts={<SubscriptionFacts used={2.3} limit={30} expires="14.09.2026" />} focus="update" disabled={['ping']} />
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <EmptyState layout="advanced" title="No servers" body="This subscription has no servers" actions={false} />
+      <EmptyState layout="advanced" title="No servers" body={null} actions={false} />
     </div>
   </TvHome>
 );

@@ -214,7 +214,7 @@ function TabletScroll({ children, more = false }) {
 // here: a list and its detail have no level to push.
 const TABLET_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
-  { id: 'notifications', icon: 'notifications', label: 'Notifications' },
+  { id: 'notifications', icon: 'notifications', label: 'Announcements' },
   { id: 'connection', icon: 'globe', label: 'Connection' },
   { id: 'routing', icon: 'route', label: 'Routing' },
   { id: 'about', icon: 'info', label: 'About' },
@@ -421,7 +421,7 @@ XP.specs.K36 = () => (
         {
           t: 'Settings и Info (TB11–TB14)',
           items: [
-            'Settings — список и деталь, как настройки Android на планшете: разделы телефона строками 48 в lead (Interface, Notifications, Connection, Routing, About; TvSectionList с плотностью touch), раздел — в main блоками F19 телефона в колонке 640 у начала main, как вкладка десктопа: тогглер рядом с подписью. Заголовка раздела над блоками нет — он выбран в lead. Routing, на телефоне отдельный экран, здесь раздел: у списка с деталью нет уровня, куда толкать экран.',
+            'Settings — список и деталь, как настройки Android на планшете: разделы телефона строками 48 в lead (Interface, Announcements, Connection, Routing, About; TvSectionList с плотностью touch), раздел — в main блоками F19 телефона в колонке 640 у начала main, как вкладка десктопа: тогглер рядом с подписью. Заголовка раздела над блоками нет — он выбран в lead. Routing, на телефоне отдельный экран, здесь раздел: у списка с деталью нет уровня, куда толкать экран.',
             'Info — карточка соединения K22 в lead, на месте hero; в main вкладки K13 Logs и Routing Inspector и справа на их линии действия потока (пауза, Clear, Share — 32 через 16, как в шапке экрана телефона), под ними тулбар одной строкой (уровень и поиск; у Inspector — вкладки исхода и поиск), под ним строки телефона в две линии (K23, K24) во всю ширину. Запись открывает детали K25 в drawer.',
             'Выбор в настройках (Language, Mode, Engine, DNS…) открывается в drawer, а не шторкой (TB13): см. «Контейнеры».',
           ],

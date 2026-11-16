@@ -845,7 +845,7 @@ XP.specs.K33 = () => (
 
 // One mechanism in both directions: the TV, which has no camera, shows the code; the phone's Glitch VPN reads it
 // with its camera, a computer's Glitch VPN takes the address and the code typed in. Then the config travels to the
-// TV (Receive from phone) or the report, the logs or the connections travel from it (Send to phone or computer).
+// TV (Receive from phone or computer) or the report, the logs or the connections travel from it (Send to phone or computer).
 const TV_LINK = { address: '192.168.1.24:41873', code: 'K7Q4-M2XD' };
 
 // The code: K29's QR at 200 (250 dp on the TV, read across a room), and under it, for a computer, the address and
@@ -872,7 +872,7 @@ function TvLinkCode({ left = '1:42', link = TV_LINK }) {
 
 // The code once it has closed — the time ran out, or three wrong codes were tried: no QR, the glyph and the reason
 // in its place, and one button for a new code, which holds the focus.
-function TvLinkClosed({ reason = 'The code has expired' }) {
+function TvLinkClosed({ reason = 'Code expired' }) {
   return (
     <div style={{ width: 232, height: 300, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, borderRadius: 12, background: 'var(--surface)' }}>
       <Icon name="timer_off" size={32} color="var(--muted-fg)" />
@@ -892,7 +892,7 @@ function TvLinkText({ lines, what, children }) {
       {what}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {lines.map((l, i) => (
-          <span key={i} style={i === 0 ? { ...T.title, color: 'var(--fg)' } : { ...T.body, color: 'var(--muted-fg)' }}>{l}</span>
+          <span key={i} style={i === 0 ? { ...T.title, color: 'var(--fg)', textWrap: 'balance' } : { ...T.body, color: 'var(--muted-fg)' }}>{l}</span>
         ))}
       </div>
       {children}
@@ -915,12 +915,12 @@ function TvPayload({ icon, name, facts }) {
   );
 }
 
-// The ways to add a config on a box with no keyboard: rows of an F19 group with a description, since a way is not
-// self-explanatory. Receive from phone is first: it is the quickest.
+// The ways to add a config on a box with no keyboard: rows of an F19 group, each label naming its way whole, so no
+// row needs a description. Receive from phone or computer is first: it is the quickest.
 const TV_ADD_WAYS = [
-  { id: 'phone', icon: 'smartphone', label: 'Receive from phone', description: 'From Glitch VPN on a phone or computer' },
-  { id: 'file', icon: 'hard_drive', label: 'Import from file', description: 'A file on this device or a USB drive' },
-  { id: 'type', icon: 'edit_note', label: 'Type a link', description: 'With the on-screen keyboard' },
+  { id: 'phone', icon: 'smartphone', label: 'Receive from phone or computer' },
+  { id: 'file', icon: 'hard_drive', label: 'Import from file' },
+  { id: 'type', icon: 'edit_note', label: 'Type a link' },
 ];
 
 function TvAddWays({ focus = 'phone' }) {
@@ -928,7 +928,7 @@ function TvAddWays({ focus = 'phone' }) {
     <TvGroup>
       {TV_ADD_WAYS.map((w) => (
         <TvFocusRow key={w.id} on={focus === w.id}>
-          <SettingsGroupRow density="desktop" icon={w.icon} label={w.label} description={w.description} trail="link" />
+          <SettingsGroupRow density="desktop" icon={w.icon} label={w.label} trail="link" />
         </TvFocusRow>
       ))}
     </TvGroup>
@@ -970,7 +970,7 @@ XP.specs.K34 = () => (
         {
           t: 'Одна связь в обе стороны',
           items: [
-            'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector («Send to phone or computer»).',
+            'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone or computer», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector (кнопка «Send», экран «Send to phone or computer»).',
             'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона и под ним адрес и код из 8 знаков для компьютера, который их наберёт. Ниже — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
             'Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код — новые порт и ключ.',
           ],
@@ -994,7 +994,7 @@ XP.specs.K34 = () => (
         {
           t: 'Способы добавить конфиг',
           items: [
-            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 с описанием: Receive from phone (первая — самая быстрая), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (поле F2 и системная клавиатура: годится для короткой ссылки, не для конфига).',
+            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (поле F2 «Config or subscription link» и системная клавиатура: годится для короткой ссылки, не для конфига). Инструкция на экране связи — одна строка «In Glitch VPN on your phone or computer, choose Send to TV» (при отправке с TV — «…choose Receive from TV») и под ней «Same network on both devices»; погасший код — «Code expired».',
             'Отвергнуто: страница по http с TV для браузера телефона — WebCrypto нет вне защищённого контекста, ключ шёл бы открыто; облачная очередь и «код на странице» — эндпойнт первой стороны; голосовой ввод — речь распознаёт сервис Google.',
           ],
         },
@@ -1012,7 +1012,7 @@ XP.specs.K34 = () => (
 const TV_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
   { id: 'routing', icon: 'route', label: 'Routing' },
-  { id: 'notifications', icon: 'notifications', label: 'Notifications' },
+  { id: 'notifications', icon: 'notifications', label: 'Announcements' },
   { id: 'about', icon: 'info', label: 'About' },
 ];
 
@@ -1208,7 +1208,7 @@ XP.specs.K35 = () => (
         {
           t: 'Что остаётся на TV',
           items: [
-            'Разделы: Interface (Language, App theme), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server из готовых), Notifications (переключатели K30), About (версии K20 без копирования и Support). Раздела Connection нет: Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
+            'Разделы: Interface (Language, App theme), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server из готовых), Announcements (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без копирования и Support). Раздела Connection нет: Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
             'Отвергнуто на TV: Mode Advanced и всё его (правила, Geo files, Ping address, Download updates: всё набирается), масштаб (TV задан, K32), Mimic (приложение телефона).',
           ],
         },
@@ -1222,7 +1222,7 @@ XP.specs.K35 = () => (
         {
           t: 'Диагностика, логи, Inspector',
           items: [
-            'About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share — одна F1 primary «Send to phone or computer» справа в полосе, она открывает связь K34. Back или «Settings» с неотправленным результатом — F13 «Discard the report?».',
+            'About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share — одна F1 primary «Send» справа в полосе, она открывает связь K34 — экран «Send to phone or computer» (TV29). Back или «Settings» с неотправленным результатом — F13 «Discard the report?».',
             'Info: карточка соединения K22 и рядом две строки — Logs и Routing Inspector. Экран логов (TV32): «Info» слева в полосе, «Send» справа, уровень K23 над строками K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не показывается). Inspector (TV36) — так же, вкладки исхода K24 вместо уровня, сеанс Xray-Core без колонки Rule; работает, пока экран открыт. «Send» открывает связь K34 с «Hide app names» (K31) над кодом.',
           ],
         },

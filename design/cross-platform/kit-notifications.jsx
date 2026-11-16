@@ -86,12 +86,12 @@ const ANNOUNCEMENT_SWITCHES = [
   { name: 'SpeedyVPN', on: false },
 ];
 
-// Settings, desktop: the section «Notifications» under General's block, one F19 block with a 40 row per
+// Settings, desktop: the section «Announcements» under General's block, one F19 block with a 40 row per
 // provider with a subscription — the provider's name as the label, the F3 toggler at the row's right padding.
 // With no subscription the section is not drawn.
 function AnnouncementSwitches({ providers = ANNOUNCEMENT_SWITCHES }) {
   return (
-    <Section title="Notifications">
+    <Section title="Announcements">
       <SettingsGroup>
         {providers.map((p) => (
           <SettingsGroupRow key={p.name} density="desktop" label={p.name} control={<Toggle on={p.on} />} />
@@ -104,7 +104,7 @@ function AnnouncementSwitches({ providers = ANNOUNCEMENT_SWITCHES }) {
 // Settings, phone: the same section as one F19 block after INTERFACE, a 48 row per provider.
 function PhoneAnnouncementSwitches({ providers = ANNOUNCEMENT_SWITCHES }) {
   return (
-    <Section title="Notifications">
+    <Section title="Announcements">
       <SettingsGroup>
         {providers.map((p) => (
           <SettingsGroupRow key={p.name} label={p.name} control={<Toggle on={p.on} />} />
@@ -180,7 +180,7 @@ XP.specs.K30 = () => (
         {
           t: 'Переключатели в Настройках',
           items: [
-            'Секция «Notifications»: строка на каждого провайдера с подпиской — имя провайдера и тумблер F3, включён по умолчанию; своих серверов (My own servers) тут нет — объявлений у них не бывает. Нет подписок — нет и секции.',
+            'Секция «Announcements» (settings.announcementsSection): строка на каждого провайдера с подпиской — имя провайдера и тумблер F3, включён по умолчанию; своих серверов (My own servers) тут нет — объявлений у них не бывает. Нет подписок — нет и секции.',
             'Desktop: под строками General (NS1, NP1), через 24 — overline и строки 40 без зазора, тумблер у правого края колонки контролов 360. Телефон: блок F19 сразу после INTERFACE, строки 48; нажатие по всей строке переключает.',
             'Выключенный провайдер пропадает из центра и не зажигает точку колокольчика; включён снова — его текущее объявление возвращается таким, каким было, прочитанным или нет.',
           ],

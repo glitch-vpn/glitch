@@ -87,9 +87,10 @@ XP.screens.TV38 = () => (
 
 const TV_RUN = sampleRun({ count: 30, done: 30, failures: RUN_FAILURES });
 
-// TV28 the diagnostics' result: Send at the band's right, the summary and the servers under it.
+// TV28 the diagnostics' result: Send at the band's right (it opens «Send to phone or computer», TV29), the summary
+// and the servers under it.
 XP.screens.TV28 = () => (
-  <TvScreen back="Settings" title="Diagnostics" actions={<BtnPrimary label="Send to phone or computer" icon="send" state="focus" />}>
+  <TvScreen back="Settings" title="Diagnostics" actions={<BtnPrimary label="Send" icon="send" state="focus" />}>
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
       <StepSegments step={3} steps={3} />
       <DiagnosticsSummary answering={28} checked={30} failures={failureCounts(TV_RUN)} />

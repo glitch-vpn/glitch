@@ -9,12 +9,12 @@ XP.screens.TV18 = () => (
   </TvScreen>
 );
 
-const TV_SEND_TO_TV = ['On your phone or computer, open Glitch VPN and choose Send to TV', 'Both devices must be on the same network'];
+const TV_SEND_TO_TV = ['In Glitch VPN on your phone or computer, choose Send to TV', 'Same network on both devices'];
 
-// TV19 Receive from phone: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
+// TV19 Receive from phone or computer: the TV waits with its code; the phone's camera or a computer's typed code reaches it.
 // Nothing on the screen but the way up takes the D-pad, so it holds the focus: OK there closes the link.
 XP.screens.TV19 = () => (
-  <TvScreen back="Add configuration" backFocus title="Receive from phone">
+  <TvScreen back="Add configuration" backFocus title="Receive from phone or computer">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkCode />
   </TvScreen>
@@ -23,7 +23,7 @@ XP.screens.TV19 = () => (
 // TV20 Type a link: the field holds the focus and the system keyboard stands over the lower half.
 XP.screens.TV20 = () => (
   <TvScreen back="Add configuration" title="Type a link" main overlay={<TvSystemKeyboard />}>
-    <Field type="config" state="focused" value={TV_TYPED} placeholder="Paste config or subscription link" />
+    <Field type="config" state="focused" value={TV_TYPED} placeholder="Config or subscription link" />
   </TvScreen>
 );
 
@@ -37,13 +37,13 @@ XP.screens.TV21 = () => (
 
 // TV22 the code closed: the time ran out; a new code holds the focus.
 XP.screens.TV22 = () => (
-  <TvScreen back="Add configuration" title="Receive from phone">
+  <TvScreen back="Add configuration" title="Receive from phone or computer">
     <TvLinkText lines={TV_SEND_TO_TV} />
     <TvLinkClosed />
   </TvScreen>
 );
 
-const TV_RECEIVE_FROM_TV = ['On your phone or computer, open Glitch VPN and choose Receive from TV', 'Both devices must be on the same network'];
+const TV_RECEIVE_FROM_TV = ['In Glitch VPN on your phone or computer, choose Receive from TV', 'Same network on both devices'];
 
 // TV29 the diagnostics report leaves for another device: what goes, and the code; the way up holds the focus.
 XP.screens.TV29 = () => (
@@ -67,7 +67,7 @@ XP.screens.TV30 = () => (
 // TV33 the logs leave: «Hide app names» above, off each time, the D-pad on it first.
 XP.screens.TV33 = () => (
   <TvScreen back="Logs" title="Send to phone or computer">
-    <TvLinkText what={<TvPayload icon="receipt_long" name="Logs" facts="1 204 records" />} lines={TV_RECEIVE_FROM_TV}>
+    <TvLinkText what={<TvPayload icon="receipt_long" name="Logs" facts="1,204 records" />} lines={TV_RECEIVE_FROM_TV}>
       <TvGroup>
         <TvFocusRow on>
           <SettingsGroupRow density="desktop" icon="visibility_off" label="Hide app names" control={<Toggle on={false} />} />

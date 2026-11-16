@@ -13,6 +13,6 @@ Object.assign(XP.screens, {
   UP1: () => <AdvancedServerHome unread groups={TABLE_GROUPS.slice(0, 3)} drawer={<NotificationsDrawer announcements={TABLE_CENTRE} />} />,
   UM1: () => <div style={FILL}><MobileServerHome unread /><NotificationsDrawer announcements={CENTRE} /></div>,
   UM2: () => <div style={FILL}><MobileServerHome unread /><NotificationsDrawer announcements={CENTRE_AT_BUDGET} /></div>,
-  UM3: () => <MobileSettings section="Notifications" />,
+  UM3: () => <MobileSettings section="Announcements" />,
   UM4: () => <div style={FILL}><MobileServerHome /><NotificationsDrawer /></div>,
 });
