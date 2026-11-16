@@ -333,6 +333,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// row, else the head's button.
   TvSpot _listEntry() {
     final model = _model!;
+    if (_hub.current?.zone == TvZone.tile && model.listId != _openTileId) {
+      // The list the D-pad stands on has not loaded yet: ↓ enters that one,
+      // not the tile passed over before it.
+      _settleList();
+      _describe(model, _openTileId);
+    }
     final home = ref.read(homeControllerProvider);
     if (model.hasAuto && _autoInForce(model, home)) return TvAutoRow.spot;
     final inForce = model.rows.where((s) => s.id == home.selectedServerId);
@@ -553,23 +559,21 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// when it is folded, and a row that the lazy list has not built. A node
   /// whose widget is not in the tree cannot take the focus.
   void _go(TvSpot spot) {
-    final unfolds = _folded && !spot.inList;
-    if (unfolds) setState(() => _folded = false);
-    if (spot.onServerRow && !_hub.isMounted(spot)) {
-      final layout = _model?.layout;
-      if (layout != null && _listScroll.hasClients) {
-        final position = _listScroll.position;
-        final offset = layout.offsetOfServer(spot.key! as int);
-        _listScroll.jumpTo(
-          (offset - position.viewportDimension / 2).clamp(
-            0,
-            position.maxScrollExtent,
-          ),
-        );
-      }
-    } else if (!unfolds || _hub.isMounted(spot)) {
+    if (_folded && !spot.inList) setState(() => _folded = false);
+    if (_hub.isMounted(spot)) {
       _hub.go(spot);
       return;
+    }
+    final layout = _model?.layout;
+    if (spot.onServerRow && layout != null && _listScroll.hasClients) {
+      final position = _listScroll.position;
+      final offset = layout.offsetOfServer(spot.key! as int);
+      _listScroll.jumpTo(
+        (offset - position.viewportDimension / 2).clamp(
+          0,
+          position.maxScrollExtent,
+        ),
+      );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _hub.go(spot);
@@ -604,15 +608,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         _openId = spot.key;
         _holdIndex = model.tiles.indexWhere((tile) => tile.id == spot.key);
         _settle?.cancel();
-        _settle = Timer(TvLayout.shelfSettle, () {
-          if (!mounted) return;
-          setState(() {
-            _listedId = _openId;
-            _countryInView = null;
-            _failedUpdateId =
-                _failedUpdateId == _openId ? _failedUpdateId : null;
-          });
-        });
+        _settle = Timer(TvLayout.shelfSettle, _settleList);
       case TvZone.country:
         _countryInView = spot.key! as String;
         _scrollListToCountry(_countryInView!);
@@ -631,6 +627,17 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvZone.addConfig:
         _listedNow();
     }
+  }
+
+  /// Lists the tile the D-pad stands on.
+  void _settleList() {
+    _settle?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _listedId = _openId;
+      _countryInView = null;
+      _failedUpdateId = _failedUpdateId == _openId ? _failedUpdateId : null;
+    });
   }
 
   /// A move to anything but another tile settles the list at once.
