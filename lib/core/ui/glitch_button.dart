@@ -323,7 +323,6 @@ class _GlitchButtonState extends State<GlitchButton> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final scale = tokens.metrics.scale;
     final state = _state;
     final isLink = widget.type == GlitchButtonType.link;
     final radius = isLink ? 0.0 : tokens.metrics.roundControl;
@@ -379,7 +378,6 @@ class _GlitchButtonState extends State<GlitchButton> {
                     ? focused
                     : widget.forcedState == GlitchButtonState.focus,
             radius: radius,
-            scale: scale,
           ),
     );
 

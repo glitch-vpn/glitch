@@ -434,7 +434,7 @@ class _GlitchFieldState extends State<GlitchField> {
               ),
     );
 
-    final ringReach = GlitchFocusRing.reach(scale);
+    final ringReach = GlitchFocusRing.reach(tokens.metrics);
     final ringColor = _ringColor(tokens);
 
     // Hover is read off a MouseRegion rather than an InkWell: the field has

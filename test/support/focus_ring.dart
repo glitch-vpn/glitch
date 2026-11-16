@@ -5,11 +5,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
-import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 
 /// F1's focus ring, as `GlitchFocusRing` draws it around a control and inside
-/// one: a box with a [GlitchFocusRing.width] border in `focus`. Only
+/// one: a box with a ring-wide border in `focus`. Only
 /// [within] is searched, the whole tree when it is left out.
 Finder focusRing({Finder? within, ThemeVariant variant = ThemeVariant.dark}) {
   final ringColor = GlitchColors.of(variant).focus;
@@ -20,7 +20,7 @@ Finder focusRing({Finder? within, ThemeVariant variant = ThemeVariant.dark}) {
     final border = decoration.border;
     return border != null &&
         border.top.color == ringColor &&
-        border.top.width == GlitchFocusRing.width;
+        border.top.width == const GlitchMetrics().focusWidth;
   });
 
   return within == null ? ring : find.descendant(of: within, matching: ring);

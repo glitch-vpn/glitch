@@ -99,7 +99,6 @@ class _Trigger extends StatelessWidget {
           (context, focused) => GlitchFocusRing.around(
             visible: focused && enabled,
             radius: tokens.metrics.roundControl,
-            scale: scale,
             child: Opacity(
               opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
               // The height is the box's outer edge, which a bordered child

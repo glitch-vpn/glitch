@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
+import 'keyboard_focus.dart';
 
 /// The four arrows of a remote's D-pad.
 enum TvDirection { up, down, left, right }
@@ -33,68 +34,6 @@ bool isTvSelect(KeyEvent event) {
       key == LogicalKeyboardKey.gameButtonA;
 }
 
-/// K32's ring: the F1 ring at the stage's `--focus-width`, always outside the
-/// element, two clear of it, and as thick as the television widens it to.
-class TvFocusRing extends StatelessWidget {
-  const TvFocusRing({required this.radius, super.key});
-
-  /// The distance between the element and the ring, F1's 2.
-  static const clear = 2.0;
-
-  /// The element's own corner radius, unscaled.
-  final double radius;
-
-  /// How far the ring's outer edge stands from the element.
-  static double reach(BuildContext context) {
-    final metrics = context.tokens.metrics;
-    return clear * metrics.scale + metrics.focusWidth;
-  }
-
-  /// Draws [child] with the ring round it while [visible].
-  static Widget around({
-    required Widget child,
-    required bool visible,
-    required double radius,
-  }) => Builder(
-    builder: (context) {
-      final reach = TvFocusRing.reach(context);
-
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          child,
-          if (visible)
-            Positioned(
-              left: -reach,
-              top: -reach,
-              right: -reach,
-              bottom: -reach,
-              child: IgnorePointer(child: TvFocusRing(radius: radius)),
-            ),
-        ],
-      );
-    },
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(
-          radius * metrics.scale + reach(context),
-        ),
-        border: Border.all(
-          color: tokens.colors.focus,
-          width: metrics.focusWidth,
-        ),
-      ),
-    );
-  }
-}
-
 /// A focus node with the ring of K32 round [child] while [ringed]. A D-pad has
 /// no pointer, so the ring shows whenever the element holds the focus, not
 /// only after a key.
@@ -109,7 +48,6 @@ class TvFocusFrame extends StatelessWidget {
     this.ringed = false,
     this.radius = 0,
     this.onKeyEvent,
-    this.canRequestFocus = true,
     super.key,
   });
 
@@ -123,14 +61,19 @@ class TvFocusFrame extends StatelessWidget {
   final double radius;
 
   final FocusOnKeyEventCallback? onKeyEvent;
-  final bool canRequestFocus;
 
   @override
   Widget build(BuildContext context) => Focus(
     focusNode: node,
     onKeyEvent: onKeyEvent,
-    canRequestFocus: canRequestFocus,
-    child: TvFocusRing.around(visible: ringed, radius: radius, child: child),
+    child: Builder(
+      builder:
+          (context) => GlitchFocusRing.around(
+            visible: ringed,
+            radius: radius * context.tokens.metrics.scale,
+            child: child,
+          ),
+    ),
   );
 }
 

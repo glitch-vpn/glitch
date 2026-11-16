@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
@@ -311,7 +312,7 @@ void main() {
         tester.getRect(ring),
         tester
             .getRect(find.byType(GlitchOptionsMenu).first)
-            .inflate(GlitchFocusRing.reach(1)),
+            .inflate(GlitchFocusRing.reach(const GlitchMetrics())),
       );
     });
   });

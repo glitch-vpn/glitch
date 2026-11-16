@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../theme/glitch_tokens.dart';
 import 'glitch_interaction.dart';
 import 'glitch_surface.dart';
 import 'keyboard_focus.dart';
@@ -41,7 +40,6 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
     final focus = widget.focus;
 
     return GlitchKeyboardFocus(
@@ -66,8 +64,6 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
             child: switch (focus) {
               GlitchSurfaceFocus.inside => GlitchFocusRing.inside(
                 visible: focused,
-                colors: tokens.colors,
-                scale: tokens.metrics.scale,
                 child: scoped,
               ),
               GlitchSurfaceFocus.outside || GlitchSurfaceFocus.none => scoped,
@@ -79,7 +75,6 @@ class _GlitchTapTargetState extends State<GlitchTapTarget> {
           GlitchSurfaceFocus.outside => GlitchFocusRing.around(
             visible: focused,
             radius: widget.radius,
-            scale: tokens.metrics.scale,
             child: target,
           ),
           GlitchSurfaceFocus.inside || GlitchSurfaceFocus.none => target,

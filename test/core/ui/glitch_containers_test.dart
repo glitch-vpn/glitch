@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -220,7 +221,7 @@ void main() {
               (widget.decoration as BoxDecoration).gradient != null,
         ),
       );
-      final ringReach = GlitchFocusRing.reach(1);
+      final ringReach = GlitchFocusRing.reach(const GlitchMetrics());
       final clip = tester.getRect(
         find.descendant(
           of: find.byType(GlitchSheet),

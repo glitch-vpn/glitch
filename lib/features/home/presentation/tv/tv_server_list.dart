@@ -13,6 +13,7 @@ import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glyph_slot.dart';
+import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/db/app_database.dart';
 import '../../../../data/server_display_name.dart';
@@ -250,9 +251,9 @@ class TvServerRow extends StatelessWidget {
     return Semantics(
       container: true,
       selected: selected,
-      child: TvFocusRing.around(
+      child: GlitchFocusRing.around(
         visible: onRow,
-        radius: TvLayout.rowRadius,
+        radius: TvLayout.rowRadius * metrics.scale,
         child: Container(
           height: metrics.listRowTall,
           padding: EdgeInsets.only(

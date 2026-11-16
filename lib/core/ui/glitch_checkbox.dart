@@ -48,7 +48,6 @@ class GlitchCheckbox extends StatelessWidget {
         child: GlitchFocusRing.around(
           visible: focused,
           radius: radius,
-          scale: scale,
           child: Container(
             width: box,
             height: box,

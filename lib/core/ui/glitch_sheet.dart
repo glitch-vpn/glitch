@@ -114,7 +114,7 @@ class GlitchSheet extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final ringReach = GlitchFocusRing.reach(metrics.scale);
+    final ringReach = GlitchFocusRing.reach(metrics);
     final media = MediaQuery.of(context);
     final drag = GlitchSheetDragScope.maybeOf(context);
 
@@ -216,7 +216,7 @@ class GlitchSheet extends StatelessWidget {
                                     slivers: GlitchFocusRing.roomForSlivers(
                                       slivers ??
                                           [SliverToBoxAdapter(child: body)],
-                                      metrics.scale,
+                                      metrics,
                                     ),
                                   ),
                                 ),
@@ -314,7 +314,7 @@ class _FadingBodyState extends State<_FadingBody> {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final fade = GlitchSheet.fadeHeight * tokens.metrics.scale;
-    final ringReach = GlitchFocusRing.reach(tokens.metrics.scale);
+    final ringReach = GlitchFocusRing.reach(tokens.metrics);
 
     // Under reduced motion the height does not ease: the content fades and the
     // panel is its new size.

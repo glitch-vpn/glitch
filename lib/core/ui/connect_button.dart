@@ -14,7 +14,6 @@ import 'glitch/glitch_effect_state.dart';
 import 'glitch_interaction.dart';
 import 'glitch_loader.dart';
 import 'keyboard_focus.dart';
-import 'tv_focus.dart';
 import 'visor_focus_ring.dart';
 
 /// The idle mascot is a flat silhouette; the connected one is the glitch
@@ -225,7 +224,6 @@ class _ConnectButtonState extends State<ConnectButton> {
       return GlitchFocusRing.around(
         visible: keyboardFocused && !_busy,
         radius: tokens.metrics.roundControl,
-        scale: tokens.metrics.scale,
         child: child,
       );
     }
@@ -246,7 +244,8 @@ class _ConnectButtonState extends State<ConnectButton> {
                       // The hairline stands one outside the frame, then the
                       // ring's own clear of 2.
                       clear:
-                          (ConnectButton.outlineWidth + TvFocusRing.clear) *
+                          (ConnectButton.outlineWidth +
+                              GlitchFocusRing.offset) *
                           tokens.metrics.scale,
                       thickness: tokens.metrics.focusWidth,
                     ),

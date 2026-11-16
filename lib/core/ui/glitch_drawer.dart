@@ -82,7 +82,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final gutter = EdgeInsets.symmetric(horizontal: metrics.spacingMd);
-    final ringReach = GlitchFocusRing.reach(metrics.scale);
+    final ringReach = GlitchFocusRing.reach(metrics);
 
     return Semantics(
       scopesRoute: true,
@@ -178,7 +178,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                                                           child: widget.body,
                                                         ),
                                                       ],
-                                                  metrics.scale,
+                                                  metrics,
                                                 ),
                                           ),
                                         ),

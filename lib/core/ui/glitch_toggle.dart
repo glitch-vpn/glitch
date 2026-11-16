@@ -343,7 +343,6 @@ class _GlitchToggleState extends State<GlitchToggle>
         child: GlitchFocusRing.around(
           visible: widget.focused,
           radius: height / 2,
-          scale: scale,
           child: SizedBox(width: width, height: height, child: toggle),
         ),
       ),

@@ -6,7 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import '../theme/glitch_colors.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 
 /// Whether the last input was the keyboard's, which is the only time a focus
@@ -190,14 +190,12 @@ class _RingAboveNeighbours extends StatefulWidget {
     required this.visible,
     required this.size,
     required this.radius,
-    required this.scale,
     required this.child,
   });
 
   final bool visible;
   final Size size;
   final double radius;
-  final double scale;
   final Widget child;
 
   @override
@@ -231,7 +229,7 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
 
   @override
   Widget build(BuildContext context) {
-    final overflow = GlitchFocusRing.reach(widget.scale);
+    final overflow = GlitchFocusRing.reach(context.tokens.metrics);
 
     final scrollable = Scrollable.maybeOf(context);
 
@@ -326,19 +324,23 @@ class _ViewportClipper extends CustomClipper<Rect> {
 class GlitchFocusRing extends StatelessWidget {
   const GlitchFocusRing({required this.radius, super.key});
 
-  static const width = 2.0;
   static const offset = 2.0;
 
-  /// How far the ring's outer edge stands from the control.
-  static double reach(double scale) => (offset + width) * scale;
+  /// How far the ring's outer edge stands from the control: [offset] clear,
+  /// then the stage's `--focus-width`, which the television widens.
+  static double reach(GlitchMetrics metrics) =>
+      offset * metrics.scale + metrics.focusWidth;
 
   /// [slivers] of a scrolling panel body made room for a control's ring: a
   /// [reach] spacer above and below and [reach] inset on each side. The scroll
   /// view clips to its box, so each container widens that box by [reach] on
   /// every side, taking the room from its own surroundings, and the content
   /// stays where the design puts it.
-  static List<Widget> roomForSlivers(List<Widget> slivers, double scale) {
-    final reach = GlitchFocusRing.reach(scale);
+  static List<Widget> roomForSlivers(
+    List<Widget> slivers,
+    GlitchMetrics metrics,
+  ) {
+    final reach = GlitchFocusRing.reach(metrics);
 
     return [
       SliverToBoxAdapter(child: SizedBox(height: reach)),
@@ -357,11 +359,9 @@ class GlitchFocusRing extends StatelessWidget {
     required Widget child,
     required bool visible,
     required double radius,
-    required double scale,
   }) => Builder(
     builder: (context) {
-      final metrics = context.tokens.metrics;
-      final overflow = offset * scale + metrics.focusWidth;
+      final overflow = reach(context.tokens.metrics);
 
       return Stack(
         clipBehavior: Clip.none,
@@ -390,12 +390,10 @@ class GlitchFocusRing extends StatelessWidget {
     required bool visible,
     required Size size,
     required double radius,
-    required double scale,
   }) => _RingAboveNeighbours(
     visible: visible,
     size: size,
     radius: radius,
-    scale: scale,
     child: child,
   );
 
@@ -404,21 +402,27 @@ class GlitchFocusRing extends StatelessWidget {
   static Widget inside({
     required Widget child,
     required bool visible,
-    required GlitchColors colors,
-    required double scale,
     BorderRadiusGeometry? borderRadius,
-  }) => DecoratedBox(
-    position: DecorationPosition.foreground,
-    decoration: BoxDecoration(
-      borderRadius: borderRadius,
-      border: visible ? innerRing(colors, scale) : null,
-    ),
-    child: child,
-  );
+  }) => Builder(
+    builder: (context) {
+      final tokens = context.tokens;
 
-  /// The ring inside a control's own edge.
-  static Border innerRing(GlitchColors colors, double scale) =>
-      Border.all(color: colors.focus, width: width * scale);
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          border:
+              visible
+                  ? Border.all(
+                    color: tokens.colors.focus,
+                    width: tokens.metrics.focusWidth,
+                  )
+                  : null,
+        ),
+        child: child,
+      );
+    },
+  );
 
   /// The control's own corner radius; a square control has none.
   final double radius;

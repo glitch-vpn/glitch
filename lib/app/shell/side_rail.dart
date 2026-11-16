@@ -95,7 +95,6 @@ class _RailItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final scale = metrics.scale;
     final radius = BorderRadius.circular(metrics.roundControl);
     final color = selected ? tokens.colors.accentGreenFg : tokens.colors.fg;
 
@@ -125,8 +124,6 @@ class _RailItem extends StatelessWidget {
                   borderRadius: radius,
                   child: GlitchFocusRing.inside(
                     visible: focused,
-                    colors: tokens.colors,
-                    scale: scale,
                     borderRadius: radius,
                     child: SizedBox.square(
                       dimension: metrics.railItem,

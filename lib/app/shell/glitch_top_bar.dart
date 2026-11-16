@@ -256,8 +256,6 @@ class _WindowControl extends StatelessWidget {
                 mouseCursor: glitchClickCursor,
                 child: GlitchFocusRing.inside(
                   visible: focused,
-                  colors: tokens.colors,
-                  scale: metrics.scale,
                   child: Center(
                     child: GlyphSlot(
                       icon: icon,

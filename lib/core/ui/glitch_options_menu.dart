@@ -70,7 +70,7 @@ class _GlitchMenuPanelState extends State<GlitchMenuPanel> {
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundCard);
     final padding = tokens.metrics.spacing2xs;
-    final reach = GlitchFocusRing.reach(scale);
+    final reach = GlitchFocusRing.reach(tokens.metrics);
 
     return Material(
       color: colors.surface2,
@@ -303,7 +303,6 @@ class GlitchOptionsMenu extends StatelessWidget {
                   visible: focused,
                   size: Size.square(size * scale),
                   radius: size * scale / 2,
-                  scale: scale,
                   child: SizedBox(
                     width: size * scale,
                     height: size * scale,

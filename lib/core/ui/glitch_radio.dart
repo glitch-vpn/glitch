@@ -43,7 +43,6 @@ class GlitchRadio extends StatelessWidget {
         child: GlitchFocusRing.around(
           visible: focused,
           radius: box / 2,
-          scale: scale,
           child: Container(
             width: box,
             height: box,

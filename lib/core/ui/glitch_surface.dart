@@ -117,8 +117,6 @@ class GlitchSurfaceTarget extends StatelessWidget {
     final scope = context.dependOnInheritedWidgetOfExactType<_SurfaceScope>();
     assert(scope != null, 'a surface target needs a GlitchSurface above it');
 
-    final tokens = context.tokens;
-
     return Material(
       type: MaterialType.transparency,
       child: GlitchKeyboardFocus(
@@ -132,8 +130,6 @@ class GlitchSurfaceTarget extends StatelessWidget {
               onHighlightChanged: scope.onHighlight,
               child: GlitchFocusRing.inside(
                 visible: focused,
-                colors: tokens.colors,
-                scale: tokens.metrics.scale,
                 borderRadius: scope.borderRadius,
                 child: child,
               ),
@@ -255,12 +251,9 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                 ownFocusOnly: true,
                 builder: (context, focused) {
                   final visible = focused && widget.enabled;
-                  final scale = tokens.metrics.scale;
                   final ringed = switch (widget.focus) {
                     GlitchSurfaceFocus.inside => GlitchFocusRing.inside(
                       visible: visible,
-                      colors: tokens.colors,
-                      scale: scale,
                       borderRadius: decoration.borderRadius,
                       child: painted(focused: visible),
                     ),
@@ -289,7 +282,6 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                     GlitchSurfaceFocus.outside => GlitchFocusRing.around(
                       visible: visible,
                       radius: _ringRadius(decoration),
-                      scale: scale,
                       child: tappable,
                     ),
                     GlitchSurfaceFocus.inside ||
