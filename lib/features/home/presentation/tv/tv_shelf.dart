@@ -7,7 +7,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/layout/tv_layout.dart';
-import '../../../../core/theme/glitch_motion.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
 import '../../../../core/ui/glyph_slot.dart';
@@ -150,7 +149,7 @@ class TvShelf extends StatelessWidget {
                       maxWidth: total,
                       child: AnimatedSlide(
                         offset: Offset(-offset / total, 0),
-                        duration: GlitchMotion.stateDuration,
+                        duration: TvLayout.shelfSlide,
                         curve: Curves.easeOutCubic,
                         child: SizedBox(
                           width: total,
@@ -251,7 +250,7 @@ class _Tile extends StatelessWidget {
       child: TvFocusFrame(
         node: hub.node(spot),
         ringed: focused,
-        radius: TvLayout.rowRadius,
+        radius: TvLayout.rowRadius * metrics.scale,
         onKeyEvent: (_, event) {
           if (isTvSelect(event)) {
             onSelect(spot);
@@ -283,7 +282,7 @@ class _Tile extends StatelessWidget {
                   if (tile.icon != null)
                     GlyphSlot(
                       icon: tile.icon!,
-                      size: TvLayout.glyph,
+                      size: TvLayout.rowGlyph,
                       color: colors.fg,
                     ),
                   Expanded(
@@ -299,7 +298,7 @@ class _Tile extends StatelessWidget {
                   if (tile.chosen)
                     GlyphSlot(
                       icon: tokens.icons.check,
-                      size: TvLayout.glyph,
+                      size: TvLayout.rowGlyph,
                       color: colors.accentGreenFg,
                     ),
                 ],
@@ -358,7 +357,7 @@ class _AddTile extends StatelessWidget {
       child: TvFocusFrame(
         node: hub.node(_spot),
         ringed: focused,
-        radius: TvLayout.rowRadius,
+        radius: TvLayout.rowRadius * metrics.scale,
         onKeyEvent: (_, event) {
           if (isTvSelect(event)) {
             onSelect(_spot);
@@ -512,7 +511,7 @@ class _StripTab extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final tileContent = here ? colors.fg : colors.strongMuted;
+    final foreground = here ? colors.fg : colors.strongMuted;
 
     return Container(
       height: TvLayout.stripHeight * metrics.scale,
@@ -529,15 +528,15 @@ class _StripTab extends StatelessWidget {
           if (tile.icon != null)
             GlyphSlot(
               icon: tile.icon!,
-              size: TvLayout.glyph,
-              color: tileContent,
+              size: TvLayout.rowGlyph,
+              color: foreground,
             ),
           Flexible(
             child: Text(
               tile.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: tokens.typography.rowTitle.copyWith(color: tileContent),
+              style: tokens.typography.rowTitle.copyWith(color: foreground),
             ),
           ),
         ],

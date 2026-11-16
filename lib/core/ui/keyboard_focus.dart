@@ -313,12 +313,12 @@ class _ViewportClipper extends CustomClipper<Rect> {
       oldClipper.overlayContext != overlayContext;
 }
 
-/// F1's focus ring: [width] of `focus` standing [offset] off a control.
+/// F1's focus ring: `--focus-width` of `focus` standing [offset] off a control.
 ///
 /// A control the ring may overflow wraps itself in [around]. One whose
 /// neighbours would paint over the overflow wraps itself in [above], which
 /// draws the ring in the overlay where nothing covers it, cut to its scroll
-/// view's viewport. A control clipped by its block draws [innerRing] inside
+/// view's viewport. A control clipped by its block draws `GlitchFocusRing.inside`
 /// its own edge instead (F19's offset of −2). `GlitchMenuPanel` keeps a ring
 /// layer of its own because its rows' ring stays inside the panel.
 class GlitchFocusRing extends StatelessWidget {

@@ -5,7 +5,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/theme/glitch_motion.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/baked_svg.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
@@ -214,6 +213,7 @@ void main() {
           ),
         ),
         mode: mode,
+        // The frame cycle repeats and never settles, and the test drives it.
         settle: false,
         tickersEnabled: true,
       );
@@ -257,7 +257,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       expect(shadows(), isNotEmpty);
 
-      await tester.pump(GlitchMotion.visorLabelGlitch);
+      await tester.pump(ConnectButton.labelGlitch);
       await tester.pump();
       expect(shadows(), isNull);
     });

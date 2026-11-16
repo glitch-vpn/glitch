@@ -87,15 +87,17 @@ abstract final class TvLayout {
   /// The glyph sizes of the shelf and its rows (the design's icon sizes): the
   /// status glyph beside a line, a row's or tile's glyph, the add tile's.
   static const statusGlyph = 12.0;
-  static const glyph = 16.0;
+  static const rowGlyph = 16.0;
   static const addGlyph = 24.0;
-
-  /// A country row's corner radius, in the pages' pixels.
-  static const countryRadius = 8.0;
 
   /// Where the servers wait after the shelf's focus moves, so a tile passed
   /// over loads nothing.
   static const shelfSettle = Duration(milliseconds: 300);
+
+  /// The shelf's slide to the focused tile, and the lists' scroll to the
+  /// focused row; both ease out.
+  static const shelfSlide = Duration(milliseconds: 200);
+  static const focusScroll = Duration(milliseconds: 150);
 
   /// The countries column's fold: its width, and its names' opacity.
   static const foldDuration = Duration(milliseconds: 200);

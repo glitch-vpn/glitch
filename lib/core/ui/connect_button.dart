@@ -61,6 +61,14 @@ class ConnectButton extends StatefulWidget {
 
   static const mascotFadeDuration = Duration(milliseconds: 300);
 
+  /// F4's hover: the frame cycles brand-blue, gold, pink and green over
+  /// [frameCycle], entering the cycle [frameCycleStart] of the way round (the
+  /// design's -0.6 s delay), and the label's glitch shadow runs for
+  /// [labelGlitch], three steps of a third each.
+  static const frameCycle = Duration(seconds: 3);
+  static const frameCycleStart = 0.2;
+  static const labelGlitch = Duration(milliseconds: 300);
+
   /// The visor frame carries a one pixel outside stroke.
   static const outlineWidth = 1.0;
 
@@ -89,9 +97,6 @@ class _ConnectButtonState extends State<ConnectButton>
   bool _pressed = false;
   bool _playingHover = false;
 
-  // F4's hover on a remote, which has no pointer: the frame's colour cycle
-  // while the focus stands on the mascot, and the label's glitch once as it
-  // arrives.
   late final AnimationController _frameCycle;
   late final AnimationController _labelGlitch;
 
@@ -100,11 +105,11 @@ class _ConnectButtonState extends State<ConnectButton>
     super.initState();
     _frameCycle = AnimationController(
       vsync: this,
-      duration: GlitchMotion.visorFrameCycle,
+      duration: ConnectButton.frameCycle,
     );
     _labelGlitch = AnimationController(
       vsync: this,
-      duration: GlitchMotion.visorLabelGlitch,
+      duration: ConnectButton.labelGlitch,
     );
     widget.remoteFocus?.addListener(_syncRemoteHover);
   }
@@ -127,8 +132,6 @@ class _ConnectButtonState extends State<ConnectButton>
     super.dispose();
   }
 
-  // Only the television plays it, and never while the loader stands in the
-  // label's place.
   void _syncRemoteHover() {
     final playing =
         widget.remoteFocus?.hasPrimaryFocus == true &&
@@ -137,7 +140,7 @@ class _ConnectButtonState extends State<ConnectButton>
     if (playing == _playingHover) return;
     setState(() => _playingHover = playing);
     if (playing) {
-      _frameCycle.value = GlitchMotion.visorFrameCycleStart;
+      _frameCycle.value = ConnectButton.frameCycleStart;
       _frameCycle.repeat();
       _labelGlitch.forward(from: 0);
     } else {
@@ -299,8 +302,7 @@ class _ConnectButtonState extends State<ConnectButton>
           frameAsset: ConnectButton.headsetOutlineAsset,
           lensAsset: ConnectButton.headsetCoverAsset,
           color: tokens.colors.focus,
-          // The hairline stands one outside the frame, then the ring's own
-          // clear of 2.
+          // The hairline stands one outside the frame.
           clear:
               (ConnectButton.outlineWidth + GlitchFocusRing.offset) *
               tokens.metrics.scale,

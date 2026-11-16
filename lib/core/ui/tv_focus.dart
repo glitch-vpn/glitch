@@ -79,7 +79,7 @@ class TvFocusFrame extends StatelessWidget {
   /// Draws the ring round [child].
   final bool ringed;
 
-  /// The element's own corner radius, unscaled.
+  /// The element's own corner radius, scaled.
   final double radius;
 
   final FocusOnKeyEventCallback? onKeyEvent;
@@ -88,13 +88,10 @@ class TvFocusFrame extends StatelessWidget {
   Widget build(BuildContext context) => Focus(
     focusNode: node,
     onKeyEvent: onKeyEvent,
-    child: Builder(
-      builder:
-          (context) => GlitchFocusRing.around(
-            visible: ringed,
-            radius: radius * context.tokens.metrics.scale,
-            child: child,
-          ),
+    child: GlitchFocusRing.around(
+      visible: ringed,
+      radius: radius,
+      child: child,
     ),
   );
 }

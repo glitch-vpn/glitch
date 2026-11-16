@@ -432,7 +432,7 @@ class TvAutoRow extends StatelessWidget {
     return TvFocusFrame(
       node: hub.node(spot),
       ringed: focused,
-      radius: TvLayout.rowRadius,
+      radius: TvLayout.rowRadius * metrics.scale,
       onKeyEvent: (_, event) {
         if (isTvSelect(event)) {
           onPick();
@@ -465,7 +465,7 @@ class TvAutoRow extends StatelessWidget {
               child: Center(
                 child: GlyphSlot(
                   icon: tokens.icons.vpnLock,
-                  size: TvLayout.glyph,
+                  size: TvLayout.rowGlyph,
                   color: colors.fg,
                 ),
               ),
@@ -616,7 +616,7 @@ class _CountryItem extends StatelessWidget {
     return TvFocusFrame(
       node: hub.node(spot),
       ringed: focused,
-      radius: TvLayout.countryRadius,
+      radius: metrics.roundControl,
       onKeyEvent: (_, event) {
         if (isTvSelect(event)) {
           onEnter(country.code);

@@ -126,7 +126,7 @@ class _LeftOutLineState extends State<LeftOutLine> {
       line = TvFocusFrame(
         node: node,
         ringed: widget.ringed,
-        radius: TvLayout.rowRadius,
+        radius: TvLayout.rowRadius * metrics.scale,
         onKeyEvent: (focus, event) {
           if (isTvSelect(event)) {
             setState(() => _expanded = !_expanded);

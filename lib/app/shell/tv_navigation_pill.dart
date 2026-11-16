@@ -100,7 +100,7 @@ class _Item extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final itemContent = active ? colors.bg : colors.fg;
+    final foreground = active ? colors.bg : colors.fg;
 
     return SelectableButtonSemantics(
       label: destination.label(context.t),
@@ -108,7 +108,7 @@ class _Item extends StatelessWidget {
       child: TvFocusFrame(
         node: node,
         ringed: focused,
-        radius: TvLayout.pillItem / 2,
+        radius: TvLayout.pillItem / 2 * scale,
         onKeyEvent: (node, event) {
           if (isTvSelect(event)) {
             onSelected();
@@ -138,13 +138,13 @@ class _Item extends StatelessWidget {
               GlyphSlot(
                 icon: destination.icon(tokens.icons),
                 size: TvLayout.pillIcon,
-                color: itemContent,
+                color: foreground,
               ),
               if (named)
                 Text(
                   destination.label(context.t),
                   maxLines: 1,
-                  style: tokens.typography.labelS.copyWith(color: itemContent),
+                  style: tokens.typography.labelS.copyWith(color: foreground),
                 ),
             ],
           ),
