@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "app.glitch.vpn"
+    namespace = "io.github.glitchvpn"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -35,7 +35,7 @@ android {
 
         // Also in lib/data/vpn/routing_rules_service.dart (`ownPackageIds`), with
         // the debug build's suffix below.
-        applicationId = "app.glitch.vpn"
+        applicationId = "io.github.glitchvpn"
 
 
         minSdk = flutter.minSdkVersion

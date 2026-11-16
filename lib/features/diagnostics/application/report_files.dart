@@ -55,7 +55,7 @@ class SystemReportFiles implements ReportFiles {
        _shareSheet = shareSheet;
 
   // The same name is `DOCUMENTS_CHANNEL` in `MainActivity.kt`.
-  static const _documents = MethodChannel('app.glitch.vpn/documents');
+  static const _documents = MethodChannel('io.github.glitchvpn/documents');
 
   /// Null reads the platform: Android saves through its document picker.
   final bool? _savesThroughSystemDocuments;

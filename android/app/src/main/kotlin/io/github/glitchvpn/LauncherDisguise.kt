@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-package app.glitch.vpn
+package io.github.glitchvpn
 
 import android.content.ComponentName
 import android.content.Context
@@ -17,7 +17,7 @@ class LauncherDisguise(private val context: Context) {
 
     fun register(engine: FlutterEngine) {
         // The channel and identity values also live in lib/app/launcher_disguise.dart.
-        MethodChannel(engine.dartExecutor.binaryMessenger, "app.glitch.vpn/launcher")
+        MethodChannel(engine.dartExecutor.binaryMessenger, "io.github.glitchvpn/launcher")
             .setMethodCallHandler { call, result ->
                 if (call.method != "getIdentity" && call.method != "setIdentity") {
                     result.notImplemented()

@@ -21,7 +21,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   MAIN/LAUNCHER would do; it stays because the listing already carries it and was accepted with it,
   and the list it reads never leaves the device. Accepted; do not reopen it.
 - The manifest registers `glitchvpn://` as BROWSABLE, so any app can launch the scheme. `MainActivity`
-  hands the launch intent and each new one to Dart over the channel `app.glitch.vpn/links`; the
+  hands the launch intent and each new one to Dart over the channel `io.github.glitchvpn/links`; the
   listener (`lib/app/os_link_listener.dart`) is the one way a link from outside gets in: it keeps
   `glitchvpn://` only, reads the link (`readIncomingLink`, `docs/map/data.md`, *A link from outside*)
   and opens the add stepper on its confirmation, or the routing import for a routing profile, or
@@ -33,15 +33,15 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   removes the first two (`tools:node="remove"`) and makes the feature optional, so the merged manifest
   asks for the camera alone and the store still lists a phone without one. After a refusal the system
   stops showing its dialog, which the camera plugin cannot tell from a first refusal:
-  `MainActivity`'s channel `app.glitch.vpn/camera` answers `canAskAgain` and opens the app's settings
+  `MainActivity`'s channel `io.github.glitchvpn/camera` answers `canAskAgain` and opens the app's settings
   page (the QR bullet of `docs/map/app-ui.md`).
-- **Whether the network carries a limit** is `MainActivity`'s channel `app.glitch.vpn/network`:
+- **Whether the network carries a limit** is `MainActivity`'s channel `io.github.glitchvpn/network`:
   `isMetered` answers `ConnectivityManager.isActiveNetworkMetered`, under `ACCESS_NETWORK_STATE`, which the
   manifest already declares. The data layer asks it only when the user turned «Background downloads on
   Wi-Fi only» on (`docs/map/data.md`). While a tunnel is up the active network is the VPN's, which
   lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
   the answer reads metered while connected.
-- **A diagnostics report is saved through `MainActivity`'s channel `app.glitch.vpn/documents`**:
+- **A diagnostics report is saved through `MainActivity`'s channel `io.github.glitchvpn/documents`**:
   `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
   file the user picks and answers true, or false when the dialog is closed; a second call while one is
   open answers `BUSY`, a failed write `WRITE_FAILED`, and a phone with no documents UI `NO_PICKER` (the
@@ -53,13 +53,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   app's tunnel is up and from Android 10, so with no tunnel (or on Android 9) the row has no value. The
   `always_on_vpn_app` and `always_on_vpn_lockdown` secure settings are not an alternative: from Android 12
   they throw `SecurityException` for an app (measured on Android 13, MIUI). `MainActivity`'s channel
-  `app.glitch.vpn/system_settings` opens `Settings.ACTION_VPN_SETTINGS` on the row's tap.
+  `io.github.glitchvpn/system_settings` opens `Settings.ACTION_VPN_SETTINGS` on the row's tap.
   The same channel's `osRelease` answers `Build.VERSION.RELEASE`: a diagnostics report's `os` is `Android <release>`,
   not `Platform.operatingSystemVersion`, which on Android is the kernel's string and names the firmware build
   (`lib/features/diagnostics/application/os_description.dart`).
 - Launcher identities are the three aliases under `${applicationId}.launcher.*`, targeting the enabled
   `MainActivity`; the activity keeps the deep-link filter and has no launcher filter. The native
-  `LauncherDisguise` channel (`app.glitch.vpn/launcher`) answers `getIdentity` and `setIdentity` with
+  `LauncherDisguise` channel (`io.github.glitchvpn/launcher`) answers `getIdentity` and `setIdentity` with
   `glitch`, `weather` or `camera`. It enables the replacement before disabling other aliases, persists
   the choice in private preferences, and reconciles an interrupted switch on read. The Dart bridge
   is `lib/app/launcher_disguise.dart`; unsupported platforms never invoke the channel. Each alias
@@ -154,7 +154,7 @@ Areas: `docs/map/areas/platform.yaml`.
 
 - vpn — the plugin carries `VpnService` and the Windows service.
 - release — the installer registers `glitchvpn://` and installs the service; the manifest's
-  `applicationId` `app.glitch.vpn` is the store's.
+  `applicationId` `io.github.glitchvpn` is the store's.
 - app-ui — the window's frames come from the shell mode.
 
 ### Tests

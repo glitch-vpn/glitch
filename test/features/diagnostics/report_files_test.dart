@@ -13,7 +13,7 @@ import 'package:share_plus/share_plus.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('app.glitch.vpn/documents');
+  const channel = MethodChannel('io.github.glitchvpn/documents');
   final bytes = Uint8List.fromList(utf8.encode('{"a":1}'));
 
   tearDown(() {

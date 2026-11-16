@@ -26,7 +26,9 @@ abstract interface class SystemKillSwitch {
 
 /// The channel of the platform's system settings, which also answers the OS
 /// release. The same name is `SYSTEM_SETTINGS_CHANNEL` in `MainActivity.kt`.
-const systemSettingsChannel = MethodChannel('app.glitch.vpn/system_settings');
+const systemSettingsChannel = MethodChannel(
+  'io.github.glitchvpn/system_settings',
+);
 
 class PlatformSystemKillSwitch implements SystemKillSwitch {
   PlatformSystemKillSwitch({

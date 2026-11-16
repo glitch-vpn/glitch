@@ -10,7 +10,7 @@ import 'package:glitch_vpn/core/launcher_identity.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('app.glitch.vpn/launcher');
+  const channel = MethodChannel('io.github.glitchvpn/launcher');
   const disguise = LauncherDisguise();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

@@ -133,7 +133,7 @@ enum InstalledAppsNeed {
 /// rule: an allowed own process routes the engine's connection into the tunnel
 /// it carries. Also copied in `android/app/build.gradle.kts` (`applicationId`
 /// and the debug build's `.debug` suffix).
-const ownPackageIds = {'app.glitch.vpn', 'app.glitch.vpn.debug'};
+const ownPackageIds = {'io.github.glitchvpn', 'io.github.glitchvpn.debug'};
 
 /// The executable names of this app on Windows, lowercase: the binary
 /// (`BINARY_NAME` in `windows/CMakeLists.txt`, `MyAppExeName` in

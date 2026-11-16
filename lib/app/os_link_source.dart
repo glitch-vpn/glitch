@@ -28,7 +28,7 @@ class ChannelOsLinkSource implements OsLinkSource {
     });
   }
 
-  static const _channel = MethodChannel('app.glitch.vpn/links');
+  static const _channel = MethodChannel('io.github.glitchvpn/links');
 
   final _links = StreamController<String>.broadcast();
 

@@ -46,7 +46,7 @@ void main() {
   });
 
   group('opening the system settings', () {
-    const channel = MethodChannel('app.glitch.vpn/system_settings');
+    const channel = MethodChannel('io.github.glitchvpn/system_settings');
     final calls = <String>[];
 
     setUp(() {

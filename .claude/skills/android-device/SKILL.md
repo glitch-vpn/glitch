@@ -10,7 +10,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 - `adb devices -l` lists the devices; with more than one, every command names `-s <serial>`.
   `CLAUDE.local.md` names this machine's phone.
 - From Git Bash, adb paths need `MSYS_NO_PATHCONV=1` (`windows-host`).
-- The package is `app.glitch.vpn`; a debug build is `app.glitch.vpn.debug` (`applicationIdSuffix` in
+- The package is `io.github.glitchvpn`; a debug build is `io.github.glitchvpn.debug` (`applicationIdSuffix` in
   `android/app/build.gradle.kts`), so both can be on one device. Check which one a command reaches
   before concluding anything from `dumpsys`, `pm path` or `am start`.
 - Install with `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
@@ -43,7 +43,7 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   while it is disconnected.
 - Which plugin methods a connect calls: turn on `ext.flutter.profilePlatformChannels` on the running
   debug app (Marionette's VM service) and read each method call's bytes in logcat.
-- `adb logcat --pid=$(adb shell pidof app.glitch.vpn.debug)` follows the app alone. `debugPrint`
+- `adb logcat --pid=$(adb shell pidof io.github.glitchvpn.debug)` follows the app alone. `debugPrint`
   lands there in a release build too, which is why no raw store error is ever printed
   (`docs/map/data.md`, *The encrypted database*).
 

@@ -473,7 +473,7 @@ break device counting when a provider moves domains.
   when it starts, which is the first emission of the groups stream. A manual refresh, a rule or an
   address the user changed never asks, and a subscription's own refresh is never held back. The files
   stay due, so the tick after the network changes takes them. The gate reads the platform's answer
-  through `NetworkMeter` (Android's connectivity service over the channel `app.glitch.vpn/network`;
+  through `NetworkMeter` (Android's connectivity service over the channel `io.github.glitchvpn/network`;
   every other platform is unmetered), and an answer that cannot be had reads as unmetered.
 
 ### A subscription's first fetch, and how often one refreshes

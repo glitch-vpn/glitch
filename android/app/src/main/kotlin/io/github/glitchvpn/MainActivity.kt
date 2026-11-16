@@ -1,4 +1,4 @@
-package app.glitch.vpn
+package io.github.glitchvpn
 
 import android.Manifest
 import android.app.Activity
@@ -149,15 +149,15 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         // The same name is in `os_link_source.dart`.
-        const val CHANNEL = "app.glitch.vpn/links"
+        const val CHANNEL = "io.github.glitchvpn/links"
         // The same name is in `camera_qr_scanner.dart`.
-        const val CAMERA_CHANNEL = "app.glitch.vpn/camera"
+        const val CAMERA_CHANNEL = "io.github.glitchvpn/camera"
         // The same name is in `background_download_gate.dart`.
-        const val NETWORK_CHANNEL = "app.glitch.vpn/network"
+        const val NETWORK_CHANNEL = "io.github.glitchvpn/network"
         // The same name is `systemSettingsChannel` in `system_kill_switch.dart`.
-        const val SYSTEM_SETTINGS_CHANNEL = "app.glitch.vpn/system_settings"
+        const val SYSTEM_SETTINGS_CHANNEL = "io.github.glitchvpn/system_settings"
         // The same name is in `report_files.dart`.
-        const val DOCUMENTS_CHANNEL = "app.glitch.vpn/documents"
+        const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }
 }

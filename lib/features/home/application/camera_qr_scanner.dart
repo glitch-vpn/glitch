@@ -20,7 +20,7 @@ class CameraQrScanner implements QrScanner {
   static const frameInterval = Duration(milliseconds: 150);
 
   // The same name is `CAMERA_CHANNEL` in `MainActivity.kt`.
-  static const _settings = MethodChannel('app.glitch.vpn/camera');
+  static const _settings = MethodChannel('io.github.glitchvpn/camera');
 
   CameraController? _controller;
   bool _decoding = false;

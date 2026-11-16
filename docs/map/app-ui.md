@@ -116,7 +116,7 @@ components and the containers, and this file does not repeat them.
   isolate (`camera_qr_scanner.dart`); no ML Kit, no Firebase, and nothing leaves the device. A read code
   is written into the field as a paste, so the paste's parsers answer it. «Allow access» asks again,
   or opens the system's settings once the system has stopped asking (`MainActivity`, channel
-  `app.glitch.vpn/camera`); no camera, or one another app holds, has no such button. The desktop has
+  `io.github.glitchvpn/camera`); no camera, or one another app holds, has no such button. The desktop has
   no scanner: `showAddConfig` hands none to the flow there, and the top bar draws no scan control.
 - The design's numbers are logical pixels, taken as drawn. Nothing zooms with the window, and the type
   never scales with a frame. Two things scale the whole interface: the system's text scale, and the

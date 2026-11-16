@@ -10,7 +10,7 @@ import 'package:glitch_vpn/features/diagnostics/application/os_description.dart'
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('app.glitch.vpn/system_settings');
+  const channel = MethodChannel('io.github.glitchvpn/system_settings');
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger

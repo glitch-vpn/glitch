@@ -46,7 +46,7 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   installed `glitch_vpn.exe` is closed first, by the person, so two apps do not hold the TUN.
 - Android: `flutter build apk --debug -t tool/qa/main_marionette.dart` (it rewrites the plugin
   registrants too: `git checkout windows/flutter` after), then `adb install -r`, then
-  `adb shell am start -n app.glitch.vpn.debug/app.glitch.vpn.MainActivity` (`android-device`; never an
+  `adb shell am start -n io.github.glitchvpn.debug/io.github.glitchvpn.MainActivity` (`android-device`; never an
   uninstall, `flutter run` falls back to one). The address is in `adb logcat -d | grep "VM service is
   listening"`, and `adb forward tcp:<port> tcp:<port>` reaches it. A build started from the ordinary
   entrypoint has no Marionette: start the app again from this one. Stop it with

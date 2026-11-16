@@ -22,7 +22,7 @@ class PlatformNetworkMeter implements NetworkMeter {
     : _isAndroid = isAndroid ?? Platform.isAndroid;
 
   // The same name is `NETWORK_CHANNEL` in `MainActivity.kt`.
-  static const _channel = MethodChannel('app.glitch.vpn/network');
+  static const _channel = MethodChannel('io.github.glitchvpn/network');
 
   final bool _isAndroid;
 

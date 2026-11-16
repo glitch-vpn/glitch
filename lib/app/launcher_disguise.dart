@@ -12,7 +12,7 @@ class LauncherDisguise {
   const LauncherDisguise();
 
   // The channel and identity values also live in Android's LauncherDisguise.kt.
-  static const _channel = MethodChannel('app.glitch.vpn/launcher');
+  static const _channel = MethodChannel('io.github.glitchvpn/launcher');
 
   bool get supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
