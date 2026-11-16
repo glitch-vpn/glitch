@@ -1,11 +1,11 @@
 ---
 name: glitch-design-system
-description: The Glitch design system as built in design/ (Claude Design) — tokens, geometry, typography, icons, components F1–F20, containers, motion, the app's K-cards and their exports, copy and layout rules. Load before designing, building or reviewing any Glitch UI.
+description: The Glitch design system as built in design/ (Claude Design) — tokens, geometry, typography, icons, components F1–F20, containers, motion, the app's K-cards (phone, desktop, Android TV, tablet) and their exports, copy and layout rules. Load before designing, building or reviewing any Glitch UI.
 ---
 
 # Glitch design system
 
-One system for the extension and the app (Android, Windows). The extension's screens are on
+One system for the extension and the app (Android phone, tablet and TV, Windows). The extension's screens are on
 `design/Extension New.dc.html`, the app's on `design/Cross-platform app.dc.html`; both use the UI-kit
 as is. Figma is no longer updated.
 
@@ -19,8 +19,8 @@ In order of authority:
    each F card is drawn by its file in `design/ui-kit/` (listed under «Components F1–F20»).
 2. `design/cross-platform/system.jsx` — replicas of the UI-kit components the app frames use (F1
    buttons, link and loader, F2 fields with `breakAtTokens` and the config editor, F3 toggler, checkbox and
-   radio, F4 connect-btn, F5 bottom navigation, select-server-btn and the content warning, F6 sheet, F8
-   toast, F12 drawer, F13 dialog, F18 menu, F19 settings group, F20 camera view, and the K8 ping).
+   radio, F4 connect-btn (with its focus ring), F5 bottom navigation (`size`, `focus`, `labelFollowsFocus`), select-server-btn and the content warning, F6 sheet, F8
+   toast, F12 drawer (`touch`), F13 dialog (`focus`), F18 menu, F19 settings group, F20 camera view, and the K8 ping).
    Where a replica and its card disagree, the card wins.
    The file and line of every replica, card, frame and flow step: `docs/map/design-index.md`.
 3. `design/Cross-platform app.dc.html` — the app-only components (K-cards) and the flows.
@@ -346,7 +346,7 @@ Rules:
 
 ## Icons
 
-- **GlitchIcons**, the app's own font built from the icon vectors, 117 glyphs. The pages load their
+- **GlitchIcons**, the app's own font built from the icon vectors, 118 glyphs. The pages load their
   copy, `design/assets/fonts/glitch-icons/GlitchIcons.otf`; the app ships
   `assets/fonts/glitch_icons/GlitchIcons.otf`, built from `assets/icons_src/` (`icons-sync`). Every
   icon on a page is `<glitch-icon name size>` from `design/glitch-icons.js`; in the app jsx,
@@ -360,8 +360,10 @@ Rules:
 - **Fallback.** A name the set lacks is drawn by Material Symbols Rounded (FILL 1, at `size`) and the
   element gets `data-missing`: the gap shows on the page without breaking it. Such a name is a vector
   still to draw.
-- **The set** is `GLYPHS` in `design/glitch-icons.js` (also the page's `iconSet`, the S2 grid «117
-  глифов»); check a name there before using it.
+- **The set** is `GLYPHS` in `design/glitch-icons.js` (118 names; the UI-kit page's `iconSet`, the S2
+  grid headed «117 глифов», still lists 117 and lacks `star_outline`: the page lags the font); check a name in
+  `GLYPHS` before using it. `star_outline` is the newest: the outline star for a server that is not a
+  favourite, beside the filled `star` (K33, K36).
 - **Missing from the set:** nothing today. Every icon name the UI-kit, Extension New and
   Cross-platform use is in the set, and S2 no longer has a missing-icon list.
 
@@ -428,7 +430,9 @@ and 24.
   it («Add record», «Add address»).
 - **compact** — the same primary, secondary and danger at height 32 with label-s text; for the CTAs in
   toasts and the inbox (F8), and for the Edit / Done button of a phone list's header.
-- **focus** (Tab): 2px `accent-blue` ring, offset 2. The mouse shows no ring.
+- **focus** (Tab): 2px `accent-blue` ring, offset 2. The mouse shows no ring. The ring's width is
+  `--focus-width` (`FOCUS_OUTLINE`, and the F19 row's inset ring): 2px on every shell; the Android TV
+  stage widens it to 3px (K32). On a tablet with a keyboard the ring is the desktop's 2, not 3 (K36).
 - **loading:** the loader replaces the text, the width does not change, clicks are blocked. Loader:
   bars 4 wide, gap 4, in a 14 box — `accent-yellow` 5, `accent-pink` 14, `accent-blue` 10,
   `accent-green` 7. Square icon-btn and secondary-icon use 3 bars (pink / blue / green): four run into
@@ -594,8 +598,8 @@ only.
 
 ### F4 — connect-btn (the mascot)
 
-Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed })`; the
-card's states are idle, connecting, connected, error, offline.
+Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed, focus,
+focusWidth })`; the card's states are idle, connecting, connected, error, offline, and a `focus` cell.
 
 | state | dog | visor frame | hairline | lens | label |
 |---|---|---|---|---|---|
@@ -625,12 +629,18 @@ card's states are idle, connecting, connected, error, offline.
 - **Loader** in the visor: four bars 4×12, gap 8, `brand-gold` / `brand-pink` / `brand-blue` /
   `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
   text gets a glitch shadow 0.3s.
+- **focus** (keyboard, D-pad): the F1 ring in the visor's own shape, not a box round the dog —
+  `accent-blue-fg`, 2px (3 on the TV, K32), 2 clear of the hairline; in any state, over it. A filter
+  dilates the visor's silhouette (frame and lens) twice and keeps the band between, so the ring's
+  thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness).
 - Replica only: padding 24 at D 217, 16 below; `dimmed` (no-servers home) is 60 %.
 
 ### F5 — Cards, navigation, messages
 
-Replicas: `SelectServerBtn`, `BottomNav`, `Ping`, `ContentWarning({ text })` (the warning in the
-content).
+Replicas: `SelectServerBtn`, `BottomNav({ active, focus, labelFollowsFocus, size })` (`NAV_SIZE`; the
+card holds the same numbers in `NAV_PILL`), `Ping`, `ContentWarning({ text })` (the warning in the
+content). The card draws the navigation in four cells: calm, `focus` on Settings, `labelFollowsFocus`,
+and `compact` 40.
 
 - **One cue per container.** A card or group is a fill or a ring, never both. A card: fill `surface`,
   no ring, radius 12 on the phone and 8 on the desktop (`--round-card`). A list row: no ring and no
@@ -662,6 +672,17 @@ content).
   0 12, icon 24, gap 8. The active tab is an `accent-blue` pill with icon and label (label-s) in `bg`;
   the rest show only the icon in `fg`. Tab-switch motion — F17. The app's tabs: Home (`home`), Info
   (`mobiledata_arrows`), Settings (`settings`).
+- **Navigation, focus** (keyboard, D-pad): the F1 ring round the item; the item in focus shows its own
+  label, so a place is named before it is chosen, and, if it is not the active one, takes a `surface2`
+  fill.
+- **Navigation, `labelFollowsFocus`:** one item is named at a time — while there is focus, the focused
+  one, else the active one; the active item without focus keeps its `accent-blue` fill and glyph. The
+  pill is then no wider than one label (the two pages give its width differently: the F5 card «176 + the
+  label», K32 «164 + the label»). On Android TV the pill stands in the lead column under the logo, centred, and names its
+  items this way (K32).
+- **Navigation, `compact`** — the TV's pill: 40, padding 4, gap 8, item 32, icon 20, label the same
+  (`NAV_SIZE.compact`). It stands over the mascot and has to be lower than its visor, so as not to
+  outweigh the main action (K32).
 - **Extension top-bar:** 48, `surface`, padding 0 16, logo left, status dot 24 (8 dot) right.
 - **Messages:** a warning in the content — `accent-bg-yellow` + ring and icon `accent-yellow`, words `warning-fg`, padding
   12, icon 16 (sheet D5); the specimen draws it at radius 12, gap 8, body-s. A note in the content —
@@ -770,13 +791,14 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
 
 ### F12 — Drawer
 
-Replica: `RightDrawer({ title, back, footer, actions })`, placed in `DRAWER_BOX` (`design/cross-platform/kit-shell.jsx`). Anatomy,
-constraints and platforms in Containers.
+Replica: `RightDrawer({ title, back, footer, actions, touch })`, placed in `DRAWER_BOX` (`design/cross-platform/kit-shell.jsx`). `touch` keeps the
+phone's scope of the tokens instead of the desktop's (a tablet in landscape, K36). Anatomy, constraints and platforms in
+Containers.
 
 ### F13 — Dialog
 
-Replica: `Dialog({ icon, title, body, scope, cancel, verb, tone, desktop })`, `tone` `destructive`
-(default) or `neutral`. Destructive — an irreversible action or the loss of done work: the icon
+Replica: `Dialog({ icon, title, body, scope, cancel, verb, tone, desktop, focus })`, `tone` `destructive`
+(default) or `neutral`; `focus` `cancel` or `verb` rings the button a D-pad holds (the TV's Back from Home, K32). Destructive — an irreversible action or the loss of done work: the icon
 `accent-pink` on `accent-bg-pink`, the verb the danger button. Neutral — a confirmation of a step that
 destroys nothing but has a consequence to accept first (switching the app's disguise closes the app;
 Cross-platform NM35): the icon with no hue, `fg` on `surface2`, the verb an F1 primary. The rest is the
@@ -919,12 +941,14 @@ in every theme. Motion in F14.
 
 **Which container**
 
-| content | popup 360×600 | mobile 390×844 | desktop simple 744×730 | desktop advanced 1180×730 |
-|---|---|---|---|---|
-| reading, form, steps | sheet | sheet | drawer | drawer |
-| choice and menu | sheet | sheet | by content: dropdown or drawer | by content: dropdown or drawer |
-| destructive action, or a neutral confirmation of a step with a consequence | dialog | dialog | dialog, top-bar outside the scrim | dialog, top-bar outside the scrim |
-| promo on open | banner (an F13 kind, G9) | — | — | — |
+| content | popup 360×600 | mobile 390×844 | desktop simple 744×730 | desktop advanced 1180×730 | tablet, landscape 1280×800 |
+|---|---|---|---|---|---|
+| reading, form, steps | sheet | sheet | drawer | drawer | drawer (F12) · touch |
+| choice and menu | sheet | sheet | by content: dropdown or drawer | by content: dropdown or drawer | drawer (F12) · touch; the ⋮ and long-press menus are F18 |
+| destructive action, or a neutral confirmation of a step with a consequence | dialog | dialog | dialog, top-bar outside the scrim | dialog, top-bar outside the scrim | dialog (F13), 358 |
+| promo on open | banner (an F13 kind, G9) | — | — | — | — |
+
+A tablet in portrait is the phone's shell: its sheets are F6 up to 500, centred on the screen (K36).
 
 **Title budget** (all three). The title wraps to at most 2 lines and is never truncated. Budget = title
 width ÷ the average character width of Tektur 400 16, down to a multiple of 4. The average is measured
@@ -957,6 +981,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
 - **panel** `surface`, top radius 24, ring 1 `border` + inset 1 `divider` at the top, no shadow,
   padding 8 16 16, gap 12. Width the full column (360 popup, 390 phone), never wider than 500. Height
   by content, at most 80 %: popup 480 of 600, phone 675 of 844.
+  Tablet, portrait: 500, centred on the screen, at most 80 %, no ×. Tablet, landscape: no sheet — the
+  drawer (F12) `touch` stands in (K36).
 - **handle** 48×4, radius full, `divider` at 80 %, 8 from the top, centred.
 - **header** min-height 32: an icon 16 in a 32 box, coloured by meaning; the title in title 16/24 `fg`
   (≤ 2 lines); **close** — F1 ghost icon-btn 32 `close`. **actions** (replica only) — the content's own F1
@@ -987,8 +1013,12 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   ring that takes no width), no radius or shadow, padding 12 16 (body 504).
 - **header** from 48: title 16/24 at the left, ≤ 2 lines (two 24 lines); close F1 ghost icon-btn 28 at
   the right; ← `arrow_back`, ghost 28, in replaced content. **actions** (replica only) — the content's own
-  F1 ghost icon-btns in the header row between the title and the close (K10's pair). The drawer is drawn on
-  the desktop alone and opens the desktop scope of the tokens: its controls are 32.
+  F1 ghost icon-btns in the header row between the title and the close (K10's pair). The drawer opens
+  the desktop scope of the tokens: its controls are 32.
+- **touch:** a tablet in landscape (window from 840 wide and 480 high, K36): the drawer replaces every
+  F6 sheet, in the phone's scope of the tokens: controls 40, ← and × F1 icon-btn 32 with a 48 hit area,
+  rows 48. Width 536, from the system's status bar to the bottom of the screen; closes by ×, a tap on the
+  scrim, the system back. With the keyboard up the drawer ends over it (K36, TB15).
 - **body** fills the rest and scrolls inside; header and footer stay; thin scrollbar, visible on hover
   and while scrolling. **footer** only for actions other than closing; in a stepper — a full-width
   secondary at the body's bottom.
@@ -1015,7 +1045,8 @@ The UI-kit's F6, F12 and F13 cards describe only the first, «Stop adding?».
   or drawer. **scrim** `overlay`, flat; a tap on it does nothing.
 - **card** centred, radius 16, `surface`, 1 `border` ring, no shadow, padding 24, gap 16. Width: popup
   328 = 360 − 2 × 16 (centred in the popup), phone 358 = 390 − 2 × 16 (centred on screen), desktop 400
-  at any window width (centred in the area under the top-bar). Height by content, no inner scroll — if
+  at any window width (centred in the area under the top-bar), tablet in both orientations 358, as on
+  the phone (centred on screen). Height by content, no inner scroll — if
   it does not fit, it is not a dialog.
 - **icon** box 40, radius 8, glyph 24; destructive `accent-pink` on `accent-bg-pink`; neutral `fg` on
   `surface2`.
@@ -1145,33 +1176,34 @@ CSS/JS.
 App-only components on `design/Cross-platform app.dc.html`, registered as `XP.specs.K<n>`. Shared
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
-info), D (Diagnostics for support), then S simple / P advanced / M mobile, then the step — AS1, NM3.
+info), D (Diagnostics for support), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
+two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV39`, B (the tablet) `TB1`–`TB17`.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
 
 | id | label | file | exports |
 |---|---|---|---|
-| K1 | Window and header — win-header simple / advanced / under a dialog, the mobile header | `design/cross-platform/kit-shell.jsx` | `WinHeader`, `MobileHeader`, `LogoText` |
+| K1 | Window and header — win-header simple / advanced / under a dialog, the mobile header | `design/cross-platform/kit-shell.jsx` | `WinHeader`, `MobileHeader`, `LogoText`, `ScreenHeader`, `HeaderBell({ unread, state, plate })` (`plate` is the colour under the bell, which the dot's ring takes: the headers' `surface`, the tablet band's `bg`, K36), `PHONE_ACTION_GAP` (16) |
 | K2 | Rail — 56 in advanced and simple, quick-theme-toggler | `design/cross-platform/kit-shell.jsx` | `Rail`, `QuickThemeToggler` |
-| K3 | Empty state — No servers | `design/cross-platform/kit-shell.jsx` | `EmptyState` |
-| K4 | bottom-status-bar — subscription status and the advanced footer | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
+| K3 | Empty state — No servers (on the TV, K33, `focus` draws the button as the one the D-pad holds; `title` and `body` are the words of an empty provider's list — the same state with another cause and no button of its own) | `design/cross-platform/kit-shell.jsx` | `EmptyState({ layout, actions, focus, title, body })` |
+| K4 | bottom-status-bar — subscription status and the advanced footer (the footer's rows span the 392 column in body-s: the name up to 80 and the first to give way, cut with an ellipsis; the bar takes the rest, then the volume, the note from 96 at the right edge, never narrower than its own word, which is not cut) | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar` |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `ServersToolbar`, `AdvancedDetails`, `TABLE_COLUMNS`, `TABLE_COLUMN_MINIMUMS`, `SERVERS_TABLE`, `TABLE_RULE` |
 | K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
-| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2): the line, gap 4 and one body-s 16 line, appears only with a message (the http warning, a read error) and moves Paste down; its budget is 56 characters in the phone's sheet (358) and 80 in the drawer (504). The field is the F2 config editor: the value wraps at its tokens' edges and the field grows 32, 52, 72 … with its value until the container reaches its maximum height — the phone's sheet 80 % (675, 591 left for the stepper), the desktop drawer the bottom of the window — then scrolls inside, vertically only, with the thin thumb, and never sideways; Paste, Supported formats and Add stay in place, only the field gives way, and below three lines it stops giving way and the container's body scrolls. It numbers its lines, colours INI, YAML and JSON (`--syntax-*`) and folds JSON and YAML (F2, «Config editor»). Step 1: the field is empty, Add is a full-width F1 secondary, disabled; QR (secondary-icon `qr_scan`) beside Paste only on the phone. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper`, `ExitDialog` |
+| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2): the line, gap 4 and one body-s 16 line, appears only with a message (the http warning, a read error) and moves Paste down; its budget is 56 characters in the phone's sheet (358) and 80 in the drawer (504). The field is the F2 config editor: the value wraps at its tokens' edges and the field grows 32, 52, 72 … with its value until the container reaches its maximum height — the phone's sheet 80 % (675, 591 left for the stepper), the desktop drawer the bottom of the window — then scrolls inside, vertically only, with the thin thumb, and never sideways; Paste, Supported formats and Add stay in place, only the field gives way, and below three lines it stops giving way and the container's body scrolls. It numbers its lines, colours INI, YAML and JSON (`--syntax-*`) and folds JSON and YAML (F2, «Config editor»). Step 1: the field is empty, Add is a full-width F1 secondary, disabled; QR (secondary-icon `qr_scan`) beside Paste only on the phone. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper({ …, focusAction, paste })` (on the TV, K34, `focusAction` rings the step's one button — Add, or Done at step 4 — and `paste` false leaves out the Paste button: a TV has no clipboard), `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours, the mark of an unencrypted server | `design/cross-platform/kit-servers.jsx` | `ProtocolLine({ transport, network, unencrypted, compact })`, `UnencryptedMark`, `PROTOCOL_COLOR`, `UNENCRYPTED` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus` |
 | K10 | Provider choice — choose-provider: Auto, the line of servers left out of it, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `LeftOut`, `LEFT_OUT`, `ProviderRow`, `ProviderList`, `ListHeadActions`, `PROVIDERS` |
-| K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS` |
+| K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS`, `ROW_META`, `MetaLine`, `autoAcross` (the Auto row's caption, «Least ping across <pool>») |
 | K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip({ tabs, active, hover, clear })`, `SETTINGS_TABS`, `SIMPLE_TABS`, `DESCRIBED_LABEL_COLUMN`, `FieldRow`, `SettingCard`, `SectionOverline` |
-| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented` (`tabs` — the desktop's tab strip), `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineDesktopRow`, `ThemeDesktopRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow`, `MimicRow`, `MimicDialog`, `InterfaceGroup`, `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategyRow`, `BalancerStrategyChoices`, `BalancerStrategySheet`, `BalancerStrategyDrawer` |
-| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
+| K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented` (`tabs` — the desktop's tab strip), `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineDesktopRow`, `ThemeDesktopRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow({ selected, density, width })`, `MimicRow`, `MimicDialog`, `InterfaceGroup({ …, column })` (`column` is the block's width where it is wider than the phone's, a tablet's 640 in K36: the swatches are then the App theme row's control at its end, as on the desktop, and the scale's slider fills the row), `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategyRow`, `BalancerStrategyChoices`, `BalancerStrategySheet`, `BalancerStrategyDrawer` |
+| K15 | Connection — HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow({ on, state, density })`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawer, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow`, `GeoFilesSheet`, `GeoFilesDrawer`, `GEO_FILES_VALUE` |
 | K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
-| K19 | DNS — a routing group's row with its value and its panel: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `DnsRecordsField`, `DnsSectionRow`, `DnsBody`, `DnsSheet`, `DnsDrawer`, `SAMPLE_RECORDS` |
-| K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings-about.jsx` | `VersionsList`, `VersionRow`, `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `AboutTab` |
+| K19 | DNS — a routing group's row with its value and its panel: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DNS_PRESETS`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `DnsRecordsField`, `DnsSectionRow`, `DnsBody`, `DnsSheet`, `DnsDrawer`, `SAMPLE_RECORDS` |
+| K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics | `design/cross-platform/kit-settings-about.jsx` | `VersionsList({ versions, copied, copyable })`, `VersionRow({ name, version, copied, copyable })` (on the TV, K35, `copyable` false leaves out the copy button: a remote has nothing to paste a version into), `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `AboutTab` |
 | K21 | The phone's Routing screen — screen header, the link row, Advanced, a rule, the outcome — a server | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneGroupSection`, `PhoneRuleRow`, `PhoneRulesBar`, `RuleForm({ type, types, value, outcome, target, valueState, message })` (the desktop's `RuleDrawer`, K16, holds it too), `RuleSheet`, `MOBILE_RULES_SELECTED` |
 | K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status | `design/cross-platform/kit-info.jsx` | `ConnectionStrip`, `ConnectionSummaryCard`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
@@ -1183,6 +1215,11 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K29 | Share your own server — QR code, link or config with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `SHARED_CONFIG_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
 | K30 | Notification centre — a provider's announcement in an F8 card, the 300-character budget, the empty centre, the providers' switches in Settings | `design/cross-platform/kit-notifications.jsx` | `ANNOUNCE_BUDGET`, `ANNOUNCEMENTS`, `ANNOUNCEMENT_SWITCHES`, `AnnouncementCard`, `NotificationCentre`, `NotificationsDrawer`, `AnnouncementSwitches`, `PhoneAnnouncementSwitches` |
 | K31 | Share logs and connections — the preview of what leaves, Hide app names, Copy and Share; a drawer and a sheet | `design/cross-platform/kit-info.jsx` | `RecordShare`, `HideAppNamesRow`, `SharePreview`, `ShareActions`, `logsShareText`, `connectionsShareText`, `SHARE_LOGS`, `SHARE_CONNECTIONS`, `logsOnScreen`, `connectionsOnScreen` |
+| K32 | Android TV: the shell and the language of focus — the canvas and the grid, the F5 navigation on top, focus outside and in the visor's shape, Back | `design/cross-platform/kit-tv.jsx` | `TV_SCALE`, `TV_CANVAS`, `TV_SAFE`, `TV_BOX`, `TV_MAIN`, `TV_LEAD`, `TV_GUTTER`, `TV_BAND`, `TV_FOCUS`, `FOCUS_ROOM`, `TvZoom`, `TvStage`, `TvPage`, `TvScreen`, `TvDensity` (the density context K36 shares: `tv` or `touch`) |
+| K33 | Android TV: Home — the hero with the mascot, the providers' tiles, the open tile's servers, ★ and ping in the row, the countries column | `design/cross-platform/kit-tv.jsx` | `TvHome`, `TvHero`, `TvShelf`, `TvShelfStrip`, `TvPaneHead`, `SubscriptionFacts`, `TvServerRow`, `TvAutoRow`, `TvServerList`, `TvListArea`, `TvCountryColumn`, `TvTile`, `TV_TILES`, `TV_MANY_TILES`, `TV_MASCOT`, `TV_COUNTRIES`, `MoreBelow` |
+| K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays`, `TvSystemKeyboard`, `TV_TYPED` |
+| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
+| K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
 
 K16 exports, by the file's sections:
 
@@ -1259,10 +1296,12 @@ Shared, with no card of their own:
 - `design/cross-platform/screens-server-selection.jsx`: `SimpleServerHome`, `AdvancedServerHome`,
   `MobileServerHome`, `PHONE_SHEET_MAX` (675).
 - `design/cross-platform/screens-settings.jsx`: `SettingsWindow`, `AboutPage`, `MobileSettings({ scrollTo, section, sheet, dialog, toast, advanced, updates, killSwitch })` (`scrollTo` shows the page at its end, `section` starts it at that section; `advanced` is the mode, which sets INTERFACE's Mode row and CONNECTION's rows; `updates` and `killSwitch` are what CONNECTION's rows read; `dialog` an F13 dialog over the page).
-- `design/cross-platform/system.jsx`: `InboxCard` (the F8 inbox card as the notification centre draws it), `ToastStack({ toasts, width })` and `TOAST_LINES` (the F8 phone toast's stack and its six-line limit), `RenameTouchActions` (the F2 phone rename's × and ✓) and `FOCUS_OUTLINE` (the F1 keyboard ring).
+- `design/cross-platform/system.jsx`: `InboxCard` (the F8 inbox card as the notification centre draws it), `ToastStack({ toasts, width })` and `TOAST_LINES` (the F8 phone toast's stack and its six-line limit), `RenameTouchActions` (the F2 phone rename's × and ✓), `FOCUS_OUTLINE` (the F1 keyboard ring, its width `--focus-width`, 2px, 3px on the TV's stage), `VisorFocusRing` (the F4 focus ring in the visor's shape) and `NAV_SIZE` (the F5 pill's `regular` and `compact` numbers).
 
 Frames live in `design/cross-platform/screens-add-config.jsx`, `screens-server-selection.jsx`,
-`screens-settings.jsx`, `screens-notifications.jsx`, `screens-info.jsx` and `screens-support.jsx` (same folder) as `XP.screens.<id>`. A missing variant of a
+`screens-settings.jsx`, `screens-notifications.jsx`, `screens-info.jsx` and `screens-support.jsx` (same folder), and the TV's in
+`screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`, the tablet's in
+`screens-tablet.jsx`, as `XP.screens.<id>`. A missing variant of a
 UI-kit component goes into its card and its replica together.
 
 **Flows** (`XP.flows.<id>` in `design/cross-platform/flow-<id>.js`, read by the page's `renderVals()`):
@@ -1275,6 +1314,10 @@ UI-kit component goes into its card and its replica together.
 | U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP6 | IM1–IM8 |
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
+
+The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV39` at 960 × 540,
+and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). Both are
+below, after Flow U.
 
 **Flow A — Add Config.** Frames around the stepper (K7), in `screens-add-config.jsx` and
 `screens-add-config-more.jsx`; containers as in the stepper: the F12 drawer on desktop in both modes,
@@ -2059,7 +2102,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   stands at the row's right padding — 12 from the block's edge: toggler, segments, theme swatches, select; a tall
   control (the scale) grows its own row. A chosen value (Mode, Language, a balancer strategy) is the second line
   under the label and › stands at the right padding, as on the phone. Settings text is not cut: the label, the
-  value and the description wrap and grow the row. A section's title (Notifications) is an overline over the
+  value and the description wrap and grow the row. A section's title (Announcements) is an overline over the
   block, 12 above it; blocks 24 apart. **Field row** (`FieldRow`: a routing group's DNS servers and records): the
   label in a 240 column centred on the field's first 32 line, the field takes the rest of the column, padding 8 0,
   no gap between rows. One setting is a row, never a card (F19). The phone's page is F19 groups (K13's phone half):
@@ -2672,7 +2715,7 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
 
 | prefix | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|
-| U | US1 announcements (the home with a selected server SS1 under the «Notifications» drawer, 536, the scrim over the body, the header outside it, the bell with a dot), US2 the longest announcement | UP1 the same drawer over the servers table (SP1); the limit and the empty centre as in simple | UM1 announcements (the home SM1 under the «Notifications» right drawer with ×, 390×844, body 358 with side padding 16, scrolling as one body), UM2 the longest announcement, UM4 empty, UM3 the settings home started at the NOTIFICATIONS section |
+| U | US1 announcements (the home with a selected server SS1 under the «Notifications» drawer, 536, the scrim over the body, the header outside it, the bell with a dot), US2 the longest announcement | UP1 the same drawer over the servers table (SP1); the limit and the empty centre as in simple | UM1 announcements (the home SM1 under the «Notifications» right drawer with ×, 390×844, body 358 with side padding 16, scrolling as one body), UM2 the longest announcement, UM4 empty, UM3 the settings home started at the ANNOUNCEMENTS section |
 
 - **K1 bell:** `notifications` is an F1 ghost icon-btn in both headers and opens the notification centre (K30).
   With an unread announcement it carries the F8 bell's dot: 8, `accent-pink`, ringed 2 in the header's
@@ -2710,12 +2753,395 @@ are in Settings: on desktop the General tab (NS1, NP1), on the phone the setting
   take 7 lines in the phone's 334 and 5 in desktop's 480. CJK is wider: 300 Chinese characters take 14 phone
   lines. When the cards do not fit vertically, the drawer's whole body scrolls; cards never scroll
   internally. A provider's text is shown in its own language, so Russian stands beside English.
-- **K30 switches in Settings:** the section «Notifications»: a row for each provider with a subscription — the
+- **K30 switches in Settings:** the section «Announcements» (`settings.announcementsSection`; the drawer
+  that holds the cards keeps its title «Notifications»): a row for each provider with a subscription — the
   provider's name and an F3 toggler, on by default; My own servers are not there, they have no announcements.
   No subscriptions, no section. Desktop: under General's block, 24 below, an overline and one F19 block of 40 rows
   (`SettingsGroup`, `SettingsGroupRow` `density` `desktop`), the toggler at the row's right padding. Phone: an F19 block right after INTERFACE, rows
   48; a tap anywhere on the row toggles. A provider switched off disappears from the centre and does not
   light the bell's dot; switched on again, its current announcement returns as it was, read or unread.
+
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV39` in
+`screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`; the step
+rules and every frame's label are `design/cross-platform/flow-T.js`. TV is a v1 target (B-0469). Everything is
+drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
+safe area of 48 dp at the sides and 27 dp above and below, from the app's own components: the stage is the
+desktop's scope of the tokens at ×1.25, with no pointer and no touch. On every screen there is one focus,
+visible, never lost; Back goes one level up and on Home asks; every screen below a page shows in its band the
+back button with the name of the page it leads to. The D-pad order is written over every frame (the label of
+each TV frame ends with it). Where a choice between real options was made, the chosen and the rejected are
+named in the rules of K32–K35.
+
+| row | frames | cards |
+|---|---|---|
+| shell and Home | TV1–TV7 | K32, K33 |
+| provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more) | K33 |
+| link with a device and adding a config | TV18–TV22, TV29, TV30, TV33 | K34 (the back band: K32) |
+| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39 | K35 (the back band: K32) |
+
+- **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
+  tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
+  row is 60 dp. No new size: the cards' components stand on the screen as they are. Everything to be seen
+  stands in the safe area; beyond it only a scrim and the cut tile of the shelf, which runs to the screen's
+  edge as a streaming app's row does. Every page is one grid: the lead column, 244, at the left and the
+  main column at the right, 24 between them. The lead holds, from the top, the logo and under it the
+  navigation, both centred on the column's axis (the mascot's), then what is the page's own: the mascot on
+  Home, the sections in Settings, the Logs and Routing Inspector rows in Info. Main starts at the top of the
+  safe area: the shelf, the section's rows, the connection card. The navigation stands in one place on every
+  page; ← from main always lands in the lead. Not drawn, for the build: Flutter on a TV takes the system's
+  `devicePixelRatio` (2.0 at 1080p, 1.33 on a stick), `TV_SCALE` is a logical enlargement over it.
+- **K32 focus:** one on screen, never lost: after any action it is on a live element of the same screen
+  (a closed screen — on the element that opened it). The ring is the F1 ring (`accent-blue-fg`, 2 clear of
+  the element) `--focus-width` = 3 thick, 3.75 dp, always outside: between the ring and the text lie the 2
+  gap and the row's or tile's own padding, 12. A row or tile in focus also lifts its fill one step
+  (`surface2`), so focus reads twice. The mascot: the ring follows the visor's shape (F4 focus), the visor
+  is the button. The navigation: the ring round the item, and the item in focus names itself (F5 focus).
+  A button and an icon-btn: the F1 ring as it is. Lists keep 8 between rows and every scrolling block is
+  inset by 6 (`FOCUS_ROOM`), so the ring (2 + 3) is never cut. Rejected: a ring on the row's edge from
+  inside (it presses on the text); a 1.05 scale on focus as in Leanback (rows of different widths «breathe»).
+- **K32 navigation:** the F5 pill in the lead column, centred under the logo and over the mascot, so the
+  logo, the navigation and the mascot stand on one axis. Main gives nothing to the navigation: the shelf
+  starts at the top, and on Home at rest (TV1, TV4, TV8) Auto and two servers show whole under the head. In
+  the lead the pill names one item (F5 `labelFollowsFocus`): at rest the active one; while the D-pad is in
+  the pill, the one in focus, with the ring, and the active one keeps the blue fill and the glyph. So the
+  pill is no wider than one label: 164 + the label, the longest «Настройки» about 230; lead 244 (was 200),
+  main about 423; two labels at once would give about 280. The pill is lower than the visor: F5 `compact`
+  — 40 (50 dp), padding 4, item 32, icon 20, label label-s (15 dp); the mascot's visor at D 140 is 59 (74
+  dp). The height the pill gave back went to the mascot: D 140 (was 128). Rejected: a 44 pill with padding 6
+  (the item's ring still lies on its edge, and it is taller); an item 28 with an icon 16 (small from three
+  metres). D-pad: from the mascot ↑ to the pill (the active item), ↓ from the pill to the mascot; ←→ along the
+  items; → from the last item to the shelf (the open tile); ↑ from the shelf to the pill; ← from the first
+  tile to the mascot. On Settings and Info ↑ from the first section or lead row and from the first main row
+  to the pill. OK or ↓ — to the page. Rejected: a smaller pill in the old place over main (a 40 pill frees
+  16, a server row needs 56: the extra row does not fit, and the logo still is not on the mascot's axis);
+  a rail that expands into labels, Leanback's side menu (an extra panel and a scrim for three items); three
+  buttons without labels (a glyph without a word does not read from three metres).
+- **K32 leaving a screen:** the back button in the screen's band. The pages (Home, Info, Settings) are the
+  navigation's tabs; everything that opens from them (the ways to add, the link, Logs, Inspector, the
+  language and DNS choice, the diagnostics steps) is a screen, and its band keeps the page's places: where
+  the page has the logo — the back button, an F1 secondary with `arrow_back` and the name of the page Back
+  leads to («Info», «Settings», «Home»), at the lead's left edge; at the start of main — the screen's
+  title in display; at the right — the screen's actions (Send, Stop). Going down a level the band changes
+  what it says, not where: «where am I» is the title, «how up» the word on the button. The band does not
+  leave with the list. The remote: a screen opens with focus on the content, not on the back button; ↑ from
+  the top of the content goes to the back button, → along the actions. OK on it is the remote's Back (and
+  asks «Stop adding?» or «Discard the report?» the same). The link screens have no Cancel of their own:
+  its place is the back button, and when nothing is left to choose the focus stands on it (TV19, TV29,
+  TV30). The name is a short page name that fits the lead's 244, about 20 Cyrillic characters: the
+  copywriter gives a short form («Добавление» for «Добавить конфигурацию»). Rejected: breadcrumbs with
+  focus on each (a TV is three deep at most, each crumb is an extra D-pad stop, and «Settings › About ›
+  Diagnostics» does not fit in German); the F5 navigation kept on screens (it answers «which tab», not «how
+  up»: on Logs Info would be active, the exit would read as a tab change, and 56 of height would go from
+  the list); a lone `arrow_back` icon-btn without a word; a «Back» hint at the screen's foot (it does not
+  take focus and speaks of a key the person has not found).
+- **K32 Back and the remote:** Back is one level up, always. On Home the chain is one: from the list, the
+  countries column and the head — to the shelf (the strip unfolds, focus on the open tile, the list from
+  its start, TV8); from the shelf — to the mascot; from the mascot — the dialog. The navigation is not in
+  the chain: it chooses a page, not a level of Home; Back from it goes to the mascot. In Settings and Info:
+  from main to the section or lead row, from there to the navigation, from it Home on the mascot; from a
+  screen to where it was opened, with focus on what opened it; the band's back button does the same. From
+  the mascot on Home Back opens F13 «Exit Glitch VPN?»: Cancel (the default focus) and Exit, body «The VPN
+  stays on.» when the tunnel is up. A second Back in a row is Cancel (TV7). OK is the main action.
+  Play/Pause is Ping all of the open tile; CH+ and CH− (⏩ ⏪) are the next and previous country. There is
+  no long OK and no ⋮ menu: everything done to a row stands in it as buttons.
+- **K33 Home is one page:** at the left the hero: the logo and the navigation (K32), the mascot at D 140 and
+  under it what it will connect or has connected: the status (K9's words, the timer in green when
+  connected), the server's name in headline with its flag, the provider (`vpn_lock` 12 before it if the
+  server chose Auto, as select-server-btn writes it), the traffic. Only the mascot is pressable in the hero;
+  there is no «Change» button: the choice is on the right, on the same page. At the right from the top of
+  the safe area the shelf of tiles and under it the open tile: its head and its servers — at rest Auto and
+  two servers, whole; no empty half, the list is always on the right. Focus at opening is on the mascot; ↓
+  from the mascot goes to the server in force (the selected row of the open tile), → to the shelf. With no
+  servers the one button «Add configuration» (the mascot is not focusable). Rejected: a separate choice
+  screen (an extra click and Back); a bento of tiles of different sizes (providers have no pictures, a big
+  tile adds nothing to name and ping); tiles for servers (★ and ping in a tile are harder to reach by D-pad
+  than in a row, and 300 servers as tiles is two-dimensional scrolling).
+- **K33 tiles:** the shelf is the providers as the categories of a channel app: Auto across all providers,
+  Favourites, the providers by last use, and a «+» at the end (Add configuration, K34). A tile is 140 × 72, a
+  card: fill `surface`, radius 12; the name in row-title, under it K10's meta in K4's colour and the best ping
+  at the right. The shelf runs off the screen's edge into a fade: the cut tile shows there is more; under the
+  shelf a thumb (see below). The tile the D-pad stands on opens its servers below at once, with no OK: the
+  shelf is the list's tabs. ←→ along the shelf, ↓ into the list (to the row in force, else the first), OK =
+  ↓. Tile states: rest `surface`; focus `surface2` and the ring; open (focus went into its list) `surface3`;
+  the provider of the choice in force — a `check` 16 at the end of its name. Auto across all providers
+  opens one row Auto and under it the row «N servers left out» (K10, OK expands it). Favourites is a flat
+  list of the favourites of all providers, the provider as the second line; no Auto (favourites are not a
+  pool) and no countries column. An empty Favourites is one line «No favourites» in body `muted-fg`, no
+  illustration.
+- **K33 many subscriptions (TV34, TV35):** chosen: one shelf of full-size tiles, however many there are.
+  Beyond the key line — one and a half tiles from the left edge — the focus stands still and the row moves
+  under it: the eye does not chase the ring, a cut tile shows on both sides of the focus, and at the ends the
+  row stops and the focus reaches the edge. At the right the tiles run past the safe area to the screen's
+  edge; at the left the cut tile goes into the fade. Under the shelf a thumb: the F2 thin side thumb, 4,
+  `divider`, on a `surface2` track the width of the column — the shelf's length and the view's place at
+  once, with no words to read or translate; drawn only when the shelf is longer than the column. Order by
+  last use keeps the needed ones in front (the provider of the choice in force is the third tile, a long
+  unused one at the end). Holding → runs the row by the remote's auto-repeat, and the servers under the
+  shelf wait until the D-pad has stood 300 ms: a tile passed over opens and loads nothing. The row
+  remembers its place: if focus left for the list or the mascot, the shelf stands where it was (TV17). A long
+  name: one line with an ellipsis on the tile (F7); whole in the head under the shelf, up to two lines (about
+  26 characters a line beside the buttons) like a container's title; an ellipsis only after the second line
+  (TV35). Rejected: a second row of tiles (the list loses 84 of height, ↓ from the first row lands in the
+  second, not the servers); small tiles with only a name (K10's meta, «traffic ended» and the term, which
+  tell tiles apart, is lost, and 4 visible instead of 3 at ten subscriptions solves nothing); a «More» tile
+  (a rare provider hides behind a screen and Back, while the order by use keeps frequent ones in front); a
+  running name (Leanback's marquee) on the focused tile (the whole name is in the head right under it, and
+  motion in a calm shelf pulls the eye); a counter «4 of 10» (words and digits to read and translate; the
+  thumb says it at once).
+- **K33 head, row, favourite and ping:** the open tile's head is two lines. First: the name in title and
+  at the right «Update» and «Ping all», F1 secondary with labels. Second: the subscription in one line, the
+  facts as slots 24 apart with no separators: K4's bar with figures, «Expires: …», «Updated at …»; it does
+  not wrap, what does not fit goes from the end. For Auto it is «Update all», for Favourites only «Ping
+  all». The server row is a K11 row, 48: the flag, the name over K8's protocol, the ping and two F1 ghost
+  icon-btns — ★ favourite and `pulse` ping of this server (B-0471, B-0472). At rest their slots are empty,
+  only a favourite has a filled ★ in `fg`; the row under the D-pad shows both buttons in `fg`. The ★ glyph
+  is the state: not a favourite — the outline `star_outline`, a favourite — the filled `star`; colour does
+  not carry it. → from the row goes to ★, another → to ping; OK on the row selects the server (with the
+  tunnel up it reconnects), OK on ★ — into favourites and back at once, no toast; OK on ping — a loader in the
+  button, the number in the ping slot is refreshed. Outline versus fill, not colour: from three metres «the
+  same star in `muted-fg`» cannot be told from an inactive button, and outline against fill reads without
+  colour (the person's decision; the glyph `star_outline` stands in the font beside `star`).
+- **K33 a long list, chosen and connected:** a subscription of hundreds of servers is split by country;
+  countries and servers by best ping. At the left of the servers the countries column: a flag and a name
+  (readable from a sofa; ISO codes are not). ↑↓ along the column turn the list to the country at once, →
+  enters the country on its first server, ← from the list goes to the country in view. The country in view
+  is `surface3`, its name `fg`, the others `strong-muted`. In the list a country has a quiet head
+  (overline and a number) that takes no focus; the head of the country in view holds at the top of the list
+  while its rows move under it. CH± is the next country. A provider in one country has no column.
+  **Auto of the provider** (the person's review): the Auto row is pinned under the head across the whole
+  width, over the countries column and the servers, and does not scroll with the list; its caption names
+  the pool, «Least ping across Glitch VPN», as in K11. Whatever country is in view, the provider's Auto is
+  the first row under the head, and the choice in force (Auto) is visible deep in the list. D-pad: ↓ from the
+  head — Auto; ↓ from Auto — the row of the list in view; ↑ from the first country of the column and from the
+  first row of the list — Auto; ↑ from Auto — the head. There is no Auto per country: the model has no such
+  pool (K10–K12 hold one Auto per provider), a country's best server is its first row anyway (the list is by
+  ping), and an Auto in every country is an extra D-pad stop and a pool per country in the core. Rejected:
+  Auto as the first row of the list (at the top it stands next to the first country and reads as its Auto,
+  and with a country in view it goes up and vanishes); Auto as the column's first item «all countries» (the
+  column scrolls and Auto selects — one column would do two things, and a folded column would show one more
+  glyph without a name); Auto only over the servers' column (it again stands beside the first country).
+  **The column folds** (the person's review): while the D-pad is in the servers (a row, its ★ or ping) the
+  countries column folds to flags: 40 instead of 148, and the server rows take the width given (names and
+  protocol are not cut). The flags stay where they are, the names fade: the width 200 ms on the shared
+  curve, the names opacity 100 ms; with reduced motion the width jumps and the names crossfade 150 ms. To
+  tell which flag is which country: the country in view stays under `surface3` and at the top of the list
+  its head («NETHERLANDS 38») — the flag and the name stand side by side; to reach another flag, ← first —
+  the column unfolds with the ring on the country in view (TV12). The column is unfolded all the rest of the
+  time: D-pad in the column, on the head, on Auto, on the shelf, on the mascot (TV8, TV12, TV15, TV16).
+  Rejected: the column disappearing entirely (deep in the list you cannot see where you are or that there is
+  somewhere to go back to); ISO codes («NL») in the folded column (unreadable from the sofa); an unfolded
+  column over the rows, as Leanback's side menu (it would cover the flags and names of the servers exactly
+  when ↑↓ over countries scrolls the list and the eye is on it). The tablet (K36) does not fold: a finger
+  has no focus, and a column that narrows under scrolling would take countries from under the next tap; the
+  provider's pinned Auto is the tablet's too (TB3). **Ping all** (and Play/Pause) measures every server of
+  the tile: a loader in the button, a loader in the ping slot of those not yet measured. The list is not
+  re-sorted during or after: the row under focus does not move. **Update** — a loader in the button,
+  «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast on a TV
+  goes before it can be reached), focus stays on Update. An empty provider is K3's empty state with no
+  button of its own: Update is already in the head and holds the focus. **Where am I in a long list.**
+  Chosen: the shelf does not disappear, it folds into a strip of names (`TvShelfStrip`): 32, a tab is the
+  tile's name (Auto and Favourites their glyph), the open one `surface3` and `fg`, the others `surface` and
+  `strong-muted`; the strip runs to the screen's edge into a fade as the shelf does. Deep in the list it
+  shows which tile is open and among which, and that there is somewhere to go back to above. The strip has no
+  focus of its own: ↑ from the head lands on it and it unfolds into the shelf with the ring on the open
+  tile (TV8); Back from anywhere in the list does the same. The price is one row deep in the list: under the
+  strip the pinned Auto and three servers instead of four; at rest (the shelf unfolded) nothing changes
+  (TV9, TV12, TV14, TV15, TV16). Rejected: a compact sticky head with «‹ Glitch VPN» that takes focus (the
+  head already stands over the list with the whole name, and a «to the shelf» button is an extra D-pad stop
+  between the list and the shelf and says only «up», not «among what»); a shelf that goes away entirely, as
+  it was (deep in the list the person does not see where they came from, and reads the state of Home as a
+  separate screen with no exit); a full-height shelf always (52 more of height, one more row, and deep in
+  the list too); a hint «↑ Providers» at the bottom (it takes no focus and speaks of a remote key). **Three
+  marks:** the ring is focus; `surface3` is the choice that will run (as a selected row everywhere; `check`
+  only on its provider's tile); a green dot and «Connected» in the second line's place is the node the tunnel
+  runs through (its protocol is in Info). Under Auto chosen and Amsterdam 1 connected, both are visible.
+- **K34 one link in both directions:** a TV has no keyboard, camera, clipboard or Share target, while the
+  phone and the computer with Glitch VPN have all four. The link is one (B-0473): the TV shows a code, the
+  other device reads it and connects to the TV over the local network. Then one of two things goes along
+  it: a config to the TV («Receive from phone or computer», K7 step 2.2 on the TV) or, from the TV, the
+  diagnostics report (About), the logs or the Routing Inspector's connections (the «Send» button, the screen
+  «Send to phone or computer»). The code is a QR (K29, 200 → 250 dp, readable across a room) for the phone's
+  camera and under it the address and an 8-character code for a computer that types them. Below, how long
+  is left: «Closes in 1:42». There is no Cancel of its own: the back button in the screen's band closes the
+  link (K32), as Back does; while nothing is left to choose the focus stands on it. What arrives goes on by
+  itself: a config to K7 step 2.2, a send to «Sent to …», focus on the back button. When the time runs out or
+  three wrong codes are entered the code goes out: `timer_off` in the QR's place, the reason and «New code»
+  in focus; a new code is a new port and key.
+- **K34 security (marked for review before code):** the listener opens only while the link screen is in
+  view and only on the person's action: a random port, the TV's address on Wi-Fi or Ethernet (not 0.0.0.0,
+  not the tunnel's interface), 2 minutes, one connection, one transfer, then closed. Nothing listens in the
+  background. No first-party address, cloud or relay; no mDNS announcement (rejected: it tells the whole
+  network that a VPN client stands on the TV). The key: the QR holds the address, the port and a one-time
+  256-bit key; the channel is encrypted and authenticated with it (AEAD, e.g. Noise NNpsk0): without the key
+  a connection receives nothing and can send nothing. For a computer, an 8-character code (40 bits) through
+  a PAKE (CPace or SPAKE2): it cannot be brute-forced offline, online three tries per code, then the
+  listener closes. The key and the code live in memory until closing and are written nowhere. The protocol
+  knows two messages, «here is a config» and «here is a report», no other commands. An incoming config is
+  limited in size (1 MB) and goes through the same parsers as a paste, and the person sees it on the TV
+  (K7 step 2.2) before anything is saved. What goes out is already cleaned: the K28 diagnostics report
+  (no keys, UUIDs, subscription address, HWID), the logs and connections after RecordRedactor and «Hide app
+  names» (K31). Nothing goes on from the other end without the person's action. **Risk, decide before
+  code:** with the tunnel up on the phone or the TV, the local network may go into the tunnel and the link
+  will not arrive; private addresses must be kept out of the tunnel for the link's time (or always) — the
+  core's behaviour, B-0473.
+- **K34 what the phone and the computer need (later, not drawn):** the phone: «Send to TV» in adding a
+  config (the F20 camera reads the TV's code, then a choice: a subscription or an own server, which goes) and
+  «Receive from TV» (the same camera; a received report goes to K28's Save / Share container, logs to the K31
+  preview). The computer: the same two actions, with address and code fields (F2) instead of the camera,
+  because a TV cannot read a computer's code. Both sides show which device they are linked with and do
+  nothing without confirmation: what the phone received is saved or sent only by Save or Share.
+- **K34 ways to add a config:** TV18 opens from the «+» tile at the end of the shelf and the one button of
+  the empty Home. F19 rows without descriptions, the label names the way itself: Receive from phone or
+  computer (first, the fastest; the same words are the title of the link screens TV19, TV22), Import from
+  file (the system file picker: storage or USB, a .txt with a link, .json, .conf, YAML; no network), Type a
+  link (the F2 field «Config or subscription link» and the system keyboard: fit for a short link, not for a
+  config). The instruction on the link screen is one line «In Glitch VPN on your phone or computer, choose
+  Send to TV» (when sending from the TV, «…choose Receive from TV») and under it «Same network on both
+  devices»; a dead code reads «Code expired». Rejected: a page over http from the TV for the phone's
+  browser (no WebCrypto outside a secure context, the key would travel in the open); a cloud queue and a
+  «code on a page» (a first-party endpoint); voice input (Google's service recognises the speech).
+- **K35 what stays on the TV:** the sections: Interface (Language, App theme), Routing in Standard (Routing
+  mode, Ads and trackers, Split tunneling, DNS server from the ready ones), Announcements (K30's switches;
+  the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
+  copying, and Support). No Connection section: the Kill switch cannot be opened on a TV (a stick has no
+  `ACTION_VPN_SETTINGS`), the rest of it is Advanced. Rejected on the TV: Mode Advanced and all of it (rules,
+  Geo files, Ping address, Download updates: all of it is typed), the scale (the TV is fixed, K32), Mimic
+  (the phone app's).
+- **K35 two columns, as on Home:** the sections in the lead column under the logo and the navigation; the
+  section in main from the top, as F19 blocks of 40 rows (×1.25). ↑↓ along the sections change main at once,
+  → goes into it; on a toggler OK toggles; a row with › opens a choice screen (K32: «Settings» in the logo's
+  place, the title at the start of main, the list in main) with focus on the current — Language (TV24), DNS
+  server (TV39, ready ones only: a custom address cannot be typed on a TV); a choice applies and returns to
+  the row. Back: choice → row → section → navigation. The row's ring is outside the F19 block, over its
+  edge: the block does not cut it; the row under focus has the hover fill.
+- **K35 diagnostics, Logs, Inspector:** About › Support › Collect diagnostics runs the K26–K28 wizard as
+  three TV screens under «Settings», with the step indicator: step 1 (TV37) — the providers as K10 choice
+  rows and Check addresses in main, Run under them, where the D-pad ends; OK on a provider sets the radio
+  and moves focus to Run. Step 2 (TV38) — the run across the screen's width, Stop at the right of the band,
+  in focus; the back button and Back also stop it and lead to the result. The result (TV28) has, instead of
+  Save and Share, one F1 primary «Send» at the right of the band, which opens the K34 link — the screen
+  «Send to phone or computer» (TV29). Back or «Settings» with an unsent result — F13 «Discard the report?».
+  Info: the Logs and Routing Inspector rows in the lead under the navigation, where Settings has its
+  sections; K22's connection card in main. The Logs screen (TV32): «Info» at the left of the band, «Send» at
+  the right, K23's level above K23's rows of 32 (code-s ×1.25 = 15 dp: readable, nothing to search with —
+  search is not shown on a TV). Inspector (TV36) the same, K24's outcome tabs in place of the level, an
+  Xray-Core session with no Rule column; it works while the screen is open. «Send» opens the K34 link with
+  «Hide app names» (K31) over the code.
+- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot;
+  with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35 (K33):
+  a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
+  above the head (the open one `surface3`), ↑ or Back unfold it; the navigation in the lead stands; each
+  frame says where it is entered from and where Back and ↑ lead — these are states of Home, not screens;
+  4 link with a device, TV18–TV22, TV29, TV30, TV33 (K34); 5 Settings, diagnostics and Info, TV23–TV28,
+  TV31, TV32, TV36–TV39 (K35).
+
+**Flow B — the tablet.** Card K36 in `design/cross-platform/kit-tablet.jsx`; frames `TB1`–`TB17` in
+`screens-tablet.jsx`; the step rules and frame labels are `design/cross-platform/flow-B.js`. The tablet
+(B-0477, the code B-0478): landscape — from 840 wide and 480 high — takes the TV Home's grid (K32, K33) at a
+finger's density: the phone's tokens, targets 48, no focus rings, a tap instead of focus, a swipe along the
+shelf. Portrait is the phone's shell. Every frame's label says what a finger does on it. The choices and the
+rejected options are in K36's rules.
+
+| row | size | frames |
+|---|---|---|
+| Home, landscape | 1280 × 800 | TB1–TB10 |
+| Settings, Info and containers | 1280 × 800 | TB11–TB15 |
+| portrait | 800 × 1280 | TB16 |
+| small landscape | 960 × 600 | TB17 |
+
+- **K36 when the layout applies:** the window from 840 wide and 480 high (the window classes «expanded» and
+  «medium»); otherwise the phone's shell. The window decides, not the device: a tablet in portrait (800), a
+  split screen and a phone on its side (840 × 390: the shelf, the head and at least three rows do not fit by
+  height) get the phone's; an unfolded foldable gets the tablet's. A change of width (rotation, a split
+  screen) changes the layout on the fly: the open tile and the choice stay (B-0478). The frame is
+  1280 × 800 dp (the Medium_Tablet emulator: 2560 × 1600 at xhdpi). The system's bars — the status bar 24 at
+  the top and the gesture bar 24 at the bottom — are drawn over the app's `bg`, edge to edge. Inside them the
+  insets are 24 at the sides (as the desktop's page: the screen is wide) and 16 above and below. The TV's
+  grid: the band 56, under it the lead 320 and main 888, 24 between them. Under 1024 wide the lead is 240
+  with the mascot at D 168 (the extension's) and the countries column is 160 (TB17). Portrait is the
+  phone's shell unchanged, only a column: the content in one column of at most 500, centred (the width of
+  the F6 sheet, so a sheet rising over it lines up with it); the header and the navigation full width
+  (TB16). Rejected: stretching the phone to 800 (a toggler 700 from its label, the server button 768); the
+  landscape layout in portrait (at 800 the lead and main leave the list under 300).
+- **K36 touch density:** the phone's tokens, not TV ×1.25 and not the desktop's: controls 40, icon-btn 32
+  with a 48 hit area, list rows 48 and 56 with two lines, 8 between rows. Home's parts are `kit-tv.jsx`'s with
+  `density` = `touch` (`TvDensity`): the same code, other sizes and states. The target is 48 everywhere:
+  where the visible is smaller (icon-btn 32, a country 48 on a 56 step) the neighbours' areas meet and do not
+  overlap. There are no focus rings: a touch holds no focus. Where the TV has focus the tablet has a tap: a
+  tile opens its servers, a row selects the server, a country scrolls the list. Hover (mouse, stylus) and
+  pressed are the kit's rows: `surface2` and `surface3`; a selected row and the open tile are `surface3` and
+  do not change under a finger. With a (Bluetooth) keyboard the F1 ring comes back as on the desktop: 2, not
+  3. Rejected: TV ×1.25 density (from arm's length a 70 row and a 17.5 body are excessive, half as many
+  servers fit); the desktop's density (rows 40 and icon-btn 28 are under 48 for a finger).
+- **K36 Home (TB1–TB10):** one page, as on the TV: the hero at the left (the mascot at D 217, under it K9's
+  status, the server's name, the provider with `vpn_lock` if Auto chose, the traffic), at the right the shelf
+  of tiles, the open tile's head and its servers with the countries column. Nothing scrolls away: the shelf
+  and the head stand, and the list and the countries column scroll each on its own — a finger reaches the
+  shelf from anywhere, so there is no reason to hide it (on the TV it went away to give height to the list
+  under the D-pad). At 800 high the list holds about seven rows. The shelf is swiped. The tile is 152 × 72
+  (140 on the TV): in the 888 column five tiles whole and the sixth cut about half into the fade at the
+  screen's edge — that is what says there is more. The thumb under the shelf shows only while the row moves
+  under a finger, like the system scrollbar (TB8); at rest there is none. There is no «+» tile: Add and QR
+  stand in the band, as in the phone's header, and at the end of a shelf of ten subscriptions the «+» would
+  be four screens of swipe away. The order as on the TV: Auto, Favourites, the providers by last use. The
+  provider's options (Account, Support, Details, Delete — K10's F18 menu) are the ⋮ in the head after Update
+  and Ping all, and the same menu on a long press on a tile. Pulling the list down updates all
+  subscriptions, as on the phone (K10, K11): the indicator's circle over the list, under the head. The empty
+  Home (K3): the mascot at 60 % and not pressable, the empty state with «Add configuration» in main, no shelf
+  (TB9).
+- **K36 server row, favourite and ping:** the row is K11's row, 56: the flag, the name over K8's protocol (or
+  over «Connected» with a green dot at the tunnel's node), the ping and two F1 ghost icon-btns 32, 16
+  apart — ★ favourite and `pulse` ping of this server (B-0471, B-0472). They show on every row: a finger has
+  no focus that would reveal them, as on the TV. The ★ of a non-favourite is the outline `star_outline`, a
+  favourite's the filled `star` (K33). At rest the outline and the pulse are `muted-fg`, a favourite's filled
+  ★ `fg`: the column of buttons stays quiet beside the names. A tap on the row selects the server (with the
+  tunnel up it reconnects), a tap on ★ goes into favourites and back at once, no toast; a tap on the pulse —
+  a loader in the button, the number comes into the ping slot. A long press on a row opens an F18 menu under
+  it, right-aligned over the buttons: the same in words («Add to favourites» or «Remove from favourites»,
+  «Check ping»), and for a server of the user's own also Rename and Share (K11). The menu is the way for
+  TalkBack and for those who do not recognise the glyphs; the buttons the quick way. The strings are drafts
+  for the copywriter. Rejected: buttons only on the selected row (to mark a server it would have to be
+  selected, and selecting reconnects); a long press only (the favourite hidden, while the person asked for
+  it to be easy, B-0469, 8); the ping number as a button (not to be found); ⋮ on every row (a third glyph
+  where two are enough).
+- **K36 navigation:** chosen: the F5 pill at the top of the main column, in the band together with Add, QR
+  and the bell at the right; the logo centred over the lead, on the mascot's axis, as on the TV. The active
+  item is named by its word, the band does not leave — reachable always. The pill under the logo as on the
+  TV (K32) is not taken here: on the TV it went into the lead for an extra server row at rest; on the tablet
+  the band holds Add, QR and the bell too and they have nowhere else to stand at the top: the shelf runs to
+  the screen's edge, the head is taken by Update, Ping all and ⋮, and on Android the bell and Add stand at
+  the top right. A band over main would stay for three glyphs and the list would gain no row; and the list
+  here does not go away and holds about seven rows at 800. The TV's grid is the same (lead and main, B-0478
+  builds it from one code), the pill's place is a layout parameter. Rejected: the phone's bottom pill (it
+  hangs over the last rows of the list and the end of the countries column, and in landscape the bottom of
+  the centre is between the palms, farthest from the big thumbs); the desktop's rail sized for touch (56,
+  items 40 with a 48 area): glyphs without words (no hover hint on touch), a fourth column at the left before
+  the hero and 80 less width for the list, and its own active-item language (`surface2` and a green glyph)
+  beside the blue pill of the TV and the phone.
+- **K36 Settings and Info (TB11–TB14):** Settings is a list and its detail, like Android's tablet
+  settings: the phone's sections as rows of 48 in the lead (Interface, Announcements, Connection, Routing,
+  About; `TvSectionList` at touch density), the section in main as the phone's F19 blocks in a 640 column
+  at the start of main, as a desktop tab: the toggler stands near its label. There is no section title over
+  the blocks — it is chosen in the lead. Routing, a screen of its own on the phone, is a section here: a list
+  with its detail has no level to push. Info: K22's connection card in the lead, in the hero's place; in
+  main K13's tabs Logs and Routing Inspector and at the right of their line the stream's actions (pause,
+  Clear, Share — 32, 16 apart, as in the phone's screen header), under them the toolbar on one line (the
+  level and the search; for Inspector the outcome tabs and the search), under it the phone's two-line rows
+  (K23, K24) across the width. A record opens K25's details in the drawer. A choice in settings (Language,
+  Mode, Engine, DNS…) opens in a drawer, not a sheet (TB13).
+- **K36 containers:** chosen: in landscape every F6 sheet is an F12 drawer at the right, 536, from the
+  status bar to the bottom of the screen, in the mobile scope of the tokens (`RightDrawer` `touch`):
+  controls 40, ← and × 32 with a 48 area, rows 48. That is adding a config (K7, TB15), a choice in
+  settings, the details of a subscription and of a record, Share, the Add rule wizard, the diagnostics
+  (K26–K28) — one rule, as on the desktop. Closing: ×, a tap on the scrim, the system back; «Stop adding?»
+  after useful work as everywhere (F13). Why: a 500 sheet in the middle of a landscape screen is the
+  phone's panel floating in the centre, its handle and the swipe down far from both hands; with the
+  keyboard up (≈ 320 of 800) the sheet is left ≈ 430 and the field fights the keyboard — the B-0476 trap.
+  The drawer starts at the top, so the title, the field and Paste stand above the keyboard (TB15). Material 3
+  for expanded also puts a side panel in place of a bottom one. As it is: the notification centre K30 is
+  already a right drawer on every shell (touch scope, like the rest); the dialog F13 is 358 at the screen's
+  centre, as on the phone; the F8 toast is the phone's, 358, 16 below the status bar, at the screen's
+  centre. In portrait everything is the phone's: F6 sheets up to 500, centred.
 
 ## Review rules
 
