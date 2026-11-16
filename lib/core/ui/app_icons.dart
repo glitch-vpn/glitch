@@ -22,6 +22,9 @@ class AppIcons {
   IconData get info => GlitchIcons.mobiledataArrows;
   IconData get settings => GlitchIcons.settings;
 
+  /// The Wi-Fi hotspot's navigation item and its switch (K37).
+  IconData get hotspot => GlitchIcons.wifiTethering;
+
   IconData get connect => GlitchIcons.playArrow;
 
   IconData get disconnect => GlitchIcons.pause;
@@ -135,6 +138,7 @@ class AppIcons {
     home,
     info,
     settings,
+    hotspot,
     connect,
     disconnect,
     themeLight,
