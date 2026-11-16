@@ -139,6 +139,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// not move under the D-pad.
   final _heldOrder = <Object, List<int>>{};
 
+  /// A run over the favourites is open: they are pinged one server at a time,
+  /// so the head's loader must not blink between two of them.
+  bool _pingingFavourites = false;
+
   /// The tile whose last Update failed; the warning stays under its head.
   Object? _failedUpdateId;
   _Model? _model;
@@ -854,14 +858,16 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case _autoTile:
         report(await _controller.measureEveryProviderPings());
       case _favouritesTile:
-        final providers = {
-          for (final server in model.favourites) server.providerId,
-        };
-        for (final providerId in providers) {
-          if (!mounted) return;
-          final result = await _controller.measurePings(providerId);
-          report(result);
-          if (result case Err()) return;
+        setState(() => _pingingFavourites = true);
+        try {
+          for (final server in model.favourites) {
+            if (!mounted) return;
+            final result = await _controller.measureServerPing(server);
+            report(result);
+            if (result case Err()) return;
+          }
+        } finally {
+          if (mounted) setState(() => _pingingFavourites = false);
         }
       case final int providerId:
         report(await _controller.measurePings(providerId));
@@ -1052,9 +1058,11 @@ class _Pane extends ConsumerWidget {
     };
     final pinging = switch (id) {
       _autoTile => home.pingingEveryProvider,
-      _favouritesTile => model.favourites.any(
-        (server) => home.pinging.contains(server.providerId),
-      ),
+      _favouritesTile =>
+        state._pingingFavourites ||
+            model.favourites.any(
+              (server) => home.pingingServers.contains(server.id),
+            ),
       final int providerId => home.pinging.contains(providerId),
       _ => false,
     };
