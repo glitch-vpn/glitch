@@ -206,6 +206,11 @@ UIKIT.cards.F19 = () => (
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.</span>
               <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.</span>
             </div>
+            <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>facts</span>
+            <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Строка-сводка — несколько фактов одной вещи под одним входом, когда они меняются вместе в одной панели (сеть точки доступа K37: имя, пароль, диапазон). padding 12; строка на факт: подпись label-s muted-fg в колонке по самой длинной подписи, через 16 значение body 14/20 fg (код — code 14/20), строки через 4; значение переносится в своей колонке, не обрезается.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Справа один шеврон 12 muted-fg по центру строки; вся строка — одна цель: hover surface2, pressed surface3, focus — кольцо внутрь. Своей подписи у строки нет: её называют подписи фактов, имя панели — для экранного диктора. Отсутствующий факт — нет и его строки.</span>
+            </div>
           </div>
         </div>
       </div>
@@ -589,6 +594,83 @@ UIKIT.cards.F19 = () => (
               </div>
             </div>
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>контрол во всю строку · через 8</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style={{ borderTop: '1px solid var(--surface3)', paddingTop: 16 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+        <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Строка-сводка · сеть точки доступа, Cross-platform K37, HS1, 1 : 1</span>
+        <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start', padding: 16, borderRadius: 8, background: 'var(--bg)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', columnGap: 16, rowGap: 4, alignItems: 'baseline' }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Network name</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Glitch 7F3A</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Password</span>
+                    <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>********</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Band</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Auto</span>
+                  </div>
+                  <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>три факта · calm</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, background: 'var(--surface2)' }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', columnGap: 16, rowGap: 4, alignItems: 'baseline' }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Network name</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Glitch 7F3A</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Password</span>
+                    <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>********</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Band</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Auto</span>
+                  </div>
+                  <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>hover · surface2 на всю строку</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', columnGap: 16, rowGap: 4, alignItems: 'baseline' }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Network name</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Glitch hotspot, living room TV 2</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Password</span>
+                    <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>********</span>
+                  </div>
+                  <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>один диапазон — строки Band нет · имя у предела 32 байт</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 358 }}>
+            <div style={{ position: 'relative', width: 358, boxSizing: 'border-box', borderRadius: 12, background: 'var(--surface)', overflow: 'hidden', display: 'flex', flexDirection: 'column', flexShrink: '0' }}>
+              <div style={{ position: 'relative' }}>
+                <div style={{ padding: 12, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                  <div style={{ flex: '1', minWidth: 0, display: 'grid', gridTemplateColumns: 'max-content minmax(0,1fr)', columnGap: 16, rowGap: 4, alignItems: 'baseline' }}>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Имя сети</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>Glitch 7F3A</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Пароль</span>
+                    <span style={{ font: "400 14px/20px 'JetBrains Mono',monospace", letterSpacing: '0.03em', color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>********</span>
+                    <span style={{ font: "500 12px/16px 'Tektur',sans-serif", color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>Диапазон</span>
+                    <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)', overflowWrap: 'break-word', minWidth: 0 }}>5 ГГц</span>
+                  </div>
+                  <glitch-icon name="arrow_forward_ios" size="12" style={{ color: 'var(--muted-fg)' }} />
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>ru · колонка подписей по самой длинной</span>
           </div>
         </div>
       </div>

@@ -89,6 +89,21 @@ def value_row(label, value=None, control=None, actions=(), button_size=32):
             f'<div style="{line_height}display:flex;align-items:center;gap:12px;min-width:0;">{lead}{tail}</div>{body}</div>')
 
 
+def facts_row(facts, trail='link', state='calm'):
+    """One entry over several facts of one thing: a label–value line per fact — the label in label-s muted-fg
+    in a column as wide as the longest label, 16 to the value in body 14/20 fg (a code in code 14/20), lines
+    4 apart, each value wrapping in its column — and one trailing glyph 12 on the row's centre line. Padding
+    12, as the value row's. The whole row is the one target: it opens the panel that changes those facts."""
+    lines = ''.join(
+        f'<span style="font:500 12px/16px {TEK};color:var(--muted-fg);white-space:nowrap;">{label}</span>'
+        f'<span style="font:400 14px/20px {MONO if code else FIRA};{"letter-spacing:0.03em;" if code else ""}color:var(--fg);{WRAP}">{value}</span>'
+        for label, value, code in facts)
+    grid = f'<div style="flex:1;min-width:0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:16px;row-gap:4px;align-items:baseline;">{lines}</div>'
+    tail = glyph(TRAIL[trail], 12, 'var(--muted-fg)')
+    return (f'<div style="padding:{INSET}px;box-sizing:border-box;display:flex;align-items:center;gap:12px;min-width:0;{ROW_LOOK[state]}">'
+            f'{grid}{tail}</div>')
+
+
 def group(rows, width=PHONE, extra='', radius=12):
     """The block: a surface fill and no ring — one cue per container. radius: the phone's and the popup's
     default; DESK_ROUND_CARD on the desktop."""
@@ -154,6 +169,8 @@ def constraints():
         ('value', ['Строка-значение — факт, прочитанный у вещи (адрес, резолвер), или настройка с контролом во всю строку. padding 12; подпись label-s muted-fg в строке 16, переносится;',
                    'через 4 значение в своей роли — адрес code-s fg, с переносом, без обрезки; или через 8 контрол 32 во всю строку.',
                    'Действия (ghost icon-btn через 8: показать, копировать, поделиться; 32 на телефоне, 28 на десктопе) — в правом конце строки подписи, над значением: строка подписи берёт их высоту, подпись по её центру, padding сверху 8 — зона касания 48 доходит до края строки. Значение под ней занимает всю ширину строки.']),
+        ('facts', ['Строка-сводка — несколько фактов одной вещи под одним входом, когда они меняются вместе в одной панели (сеть точки доступа K37: имя, пароль, диапазон). padding 12; строка на факт: подпись label-s muted-fg в колонке по самой длинной подписи, через 16 значение body 14/20 fg (код — code 14/20), строки через 4; значение переносится в своей колонке, не обрезается.',
+                   'Справа один шеврон 12 muted-fg по центру строки; вся строка — одна цель: hover surface2, pressed surface3, focus — кольцо внутрь. Своей подписи у строки нет: её называют подписи фактов, имя панели — для экранного диктора. Отсутствующий факт — нет и его строки.']),
     ], key_width=88))
 
 
@@ -216,6 +233,18 @@ def values():
     return section('Строка-значение · детали подписки, Cross-platform AS12, AM12, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
 
 
+def facts():
+    network = [('Network name', 'Glitch 7F3A', False), ('Password', '********', True), ('Band', 'Auto', False)]
+    long_name = [('Network name', 'Glitch hotspot, living room TV 2', False), ('Password', '********', True)]
+    russian = [('Имя сети', 'Glitch 7F3A', False), ('Пароль', '********', True), ('Диапазон', '5 ГГц', False)]
+    cells = ''.join(
+        f'<div style="display:flex;flex-direction:column;gap:8px;width:{PHONE}px;">{group([html])}'
+        f'<span style="font:400 12px/16px {MONO};color:var(--muted-fg);">{name}</span></div>'
+        for name, html in [('три факта · calm', facts_row(network)), ('hover · surface2 на всю строку', facts_row(network, state='hover')),
+                           ('один диапазон — строки Band нет · имя у предела 32 байт', facts_row(long_name)), ('ru · колонка подписей по самой длинной', facts_row(russian))])
+    return section('Строка-сводка · сеть точки доступа, Cross-platform K37, HS1, 1 : 1', f'<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;{STAGE}">{cells}</div>')
+
+
 def thumb(inner, width=PHONE, height=None):
     scale = 0.5
     h = f'height:{height}px;' if height else ''
@@ -264,6 +293,7 @@ def build():
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{states()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{wraps()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{values()}</div>'
+            + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{facts()}</div>'
             + f'<div style="border-top:1px solid var(--surface3);padding-top:16px;">{kinds()}</div>'
             + rules)
     return card(1240, body)

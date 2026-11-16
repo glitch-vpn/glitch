@@ -88,7 +88,7 @@ of the project. Compared with the project as it was downloaded:
   - `system.jsx`: the UI-kit components the app screens use. They are F1 buttons and loader, F2
     `config`, `search`, `rename` and `app-input` fields, F4 connect-btn, F5 bottom navigation, select-server-btn and
     the content warning, F6 sheet, F8 toast, F12 drawer, F13 dialog, F18 menu, F19 settings group
-    (`SettingsGroup`, `SettingsGroupRow` and `SettingsGroupValueRow`), F20 camera view (`CameraView`), F1 link and F3
+    (`SettingsGroup`, `SettingsGroupRow`, `SettingsGroupValueRow` and `SettingsGroupFactsRow`), F20 camera view (`CameraView`), F1 link and F3
     toggler and checkbox, and the K8 ping that select-server-btn shows. They mirror the UI-kit page, so a change to one goes into the other.
   - `kit-shell.jsx`: window header, rail, empty state, status bar, advanced table (K1–K5).
   - `kit-controls.jsx`: supported formats and the add-config stepper (K6–K7).

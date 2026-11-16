@@ -1365,6 +1365,28 @@ function SettingsGroupValueRow({ label, actions, control = false, children, styl
   );
 }
 
+// UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the
+// hotspot's network, K37). Padding 12; a line per fact — the label in label-s muted-fg in a column as wide as the
+// longest label, 16 to the value in body 14/20 fg (`code` sets it in code 14/20), lines 4 apart, a value wrapping
+// in its column, never cut — and one trailing glyph 12 on the row's centre line. The whole row is the one target:
+// hover surface2, pressed surface3, focus the inset ring. It has no title of its own: the facts' labels name it,
+// and `label` (the panel's name) is for a screen reader. A fact that is absent has no line.
+function SettingsGroupFactsRow({ facts, label, trail = 'link', state = 'calm', style }) {
+  return (
+    <div role="button" aria-label={label} style={{ boxSizing: 'border-box', padding: GROUP_INSET, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, ...GROUP_ROW_LOOK[state], ...style }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'max-content minmax(0, 1fr)', columnGap: 16, rowGap: 4, alignItems: 'baseline' }}>
+        {facts.filter(Boolean).map((fact) => (
+          <React.Fragment key={fact.label}>
+            <span style={{ ...T.labelS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{fact.label}</span>
+            <span style={{ ...(fact.code ? T.code : T.body), color: 'var(--fg)', ...GROUP_WRAP }}>{fact.value}</span>
+          </React.Fragment>
+        ))}
+      </div>
+      <Icon name={GROUP_TRAIL[trail]} size={12} color="var(--muted-fg)" />
+    </div>
+  );
+}
+
 // ── F20 camera view ──
 
 // UI-kit F20 — the camera view of the QR scanner, the phone's only: a square across the column, radius 12,
@@ -1879,6 +1901,7 @@ Object.assign(window, {
   SettingsGroup,
   SettingsGroupRow,
   SettingsGroupValueRow,
+  SettingsGroupFactsRow,
   CameraView,
   Sheet,
   SHEET_CHROME,
