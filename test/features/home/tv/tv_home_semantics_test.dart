@@ -33,7 +33,7 @@ void main() {
       await pumpTvHome(tester);
 
       final root =
-          tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!;
+          tester.binding.rootPipelineOwner.semanticsOwner!.rootSemanticsNode!;
       expect(_mostTimesSaid(root, name), 1);
       handle.dispose();
     });
