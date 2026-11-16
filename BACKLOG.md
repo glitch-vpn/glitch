@@ -20,6 +20,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
+- [B-0489](backlog/B-0489-sheet-cut-above-system-navigation.md) `app-ui` `platform` On the phone, a sheet ends above the system navigation bar with a border under it
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
