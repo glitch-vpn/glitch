@@ -247,7 +247,6 @@ class _Tile extends StatelessWidget {
     return Semantics(
       button: true,
       selected: open,
-      label: tile.name,
       child: TvFocusFrame(
         node: hub.node(spot),
         ringed: focused,

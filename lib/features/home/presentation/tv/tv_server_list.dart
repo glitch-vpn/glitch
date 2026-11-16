@@ -250,7 +250,6 @@ class TvServerRow extends StatelessWidget {
     return Semantics(
       container: true,
       selected: selected,
-      label: serverDisplayName(server),
       child: TvFocusRing.around(
         visible: onRow,
         radius: TvLayout.rowRadius,
