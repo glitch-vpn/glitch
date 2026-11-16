@@ -22,5 +22,4 @@ app.
 
 ## Notes
 
-To confirm with the person: whether «quick actions» meant the tile, the shortcuts, or both. The proposal
-is both.
+The person, 2026-11-16: quick actions connect and disconnect the VPN. Both surfaces carry exactly that.
