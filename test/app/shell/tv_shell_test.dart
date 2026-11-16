@@ -17,6 +17,11 @@ import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 import '../../support/tv_harness.dart';
 
+const _up = LogicalKeyboardKey.arrowUp;
+const _down = LogicalKeyboardKey.arrowDown;
+const _left = LogicalKeyboardKey.arrowLeft;
+const _right = LogicalKeyboardKey.arrowRight;
+
 final _labels = AppLocale.en.translations;
 
 Future<void> _pumpTv(
@@ -56,10 +61,10 @@ void main() {
   ) async {
     await _pumpTv(tester);
 
-    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+    await pressKeys(tester, [_up]);
     expect(focusedSpot(), _pill(ShellDestination.home));
 
-    await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+    await pressKeys(tester, [_down]);
     expect(focusedSpot(), const TvSpot(TvZone.mascot).toString());
   });
 
@@ -67,16 +72,14 @@ void main() {
     'walks along the items of the pill, and the last goes on into the shelf',
     (tester) async {
       await _pumpTv(tester);
-      await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
-
-      await pressKeys(tester, [LogicalKeyboardKey.arrowLeft]);
+      await pressKeys(tester, [_up, _left]);
       expect(focusedSpot(), _pill(ShellDestination.home));
 
-      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      await pressKeys(tester, [_right]);
       expect(focusedSpot(), _pill(ShellDestination.info));
-      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      await pressKeys(tester, [_right]);
       expect(focusedSpot(), _pill(ShellDestination.settings));
-      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+      await pressKeys(tester, [_right]);
       expect(focusedSpot(), TvSpot(TvZone.tile, 1).toString());
     },
   );
@@ -88,9 +91,7 @@ void main() {
     expect(find.text(_labels.navigation.home), findsOneWidget);
     expect(find.text(_labels.navigation.settings), findsNothing);
 
-    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
-    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
-    await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
+    await pressKeys(tester, [_up, _right, _right]);
 
     expect(find.text(_labels.navigation.settings), findsOneWidget);
     expect(find.text(_labels.navigation.home), findsNothing);
@@ -98,7 +99,7 @@ void main() {
 
   testWidgets('Back from the pill goes to the mascot', (tester) async {
     await _pumpTv(tester);
-    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+    await pressKeys(tester, [_up]);
 
     await tester.binding.handlePopRoute();
     await pumpFrames(tester, frames: 2);
@@ -169,7 +170,7 @@ void main() {
     await _pumpTv(tester, groups: const []);
 
     expect(focusedSpot(), const TvSpot(TvZone.addConfig).toString());
-    await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
+    await pressKeys(tester, [_up]);
     expect(focusedSpot(), _pill(ShellDestination.home));
   });
 }

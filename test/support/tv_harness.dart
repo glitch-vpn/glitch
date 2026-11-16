@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -173,20 +174,7 @@ Future<FakeVpnService> pumpTvHome(
     tester,
     // The live mascot is held at one seed's frame, so an image is the same on
     // every run.
-    root: TvShell(
-      destinations: ShellDestination.of(ShellMode.television),
-      selected: ShellDestination.home,
-      onSelected: (_) {},
-      home: TvHome(
-        destinations: ShellDestination.of(ShellMode.television),
-        selected: ShellDestination.home,
-        onSelected: (_) {},
-        onAddConfig: () {},
-        animateMascot: false,
-        mascotSeed: 11,
-      ),
-      body: const SizedBox.shrink(),
-    ),
+    root: tvShell(),
     mode: ShellMode.television,
     variant: variant,
     overrides: [
@@ -212,6 +200,43 @@ Future<FakeVpnService> pumpTvHome(
     await pumpFrames(tester);
   }
   return service;
+}
+
+/// The television's shell on [selected], with its Home held still at one seed's
+/// frame. [onSelected] answers a choice from the navigation.
+Widget tvShell({
+  ShellDestination selected = ShellDestination.home,
+  ValueChanged<ShellDestination>? onSelected,
+}) {
+  final destinations = ShellDestination.of(ShellMode.television);
+  void select(ShellDestination destination) => onSelected?.call(destination);
+
+  return TvShell(
+    destinations: destinations,
+    selected: selected,
+    onSelected: select,
+    home: TvHome(
+      destinations: destinations,
+      selected: selected,
+      onSelected: select,
+      onAddConfig: () {},
+      animateMascot: false,
+      mascotSeed: 11,
+    ),
+    body: const SizedBox.shrink(),
+  );
+}
+
+/// Runs [body] as the stick runs the app, on Android, so the text and the
+/// scroll behaviour are Android's. The binding checks the override before a
+/// teardown runs, so the override is cleared here and not by one.
+Future<void> underAndroid(Future<void> Function() body) async {
+  debugDefaultTargetPlatformOverride = TargetPlatform.android;
+  try {
+    await body();
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+  }
 }
 
 /// Where the D-pad stands, by the label the hub gave the node.

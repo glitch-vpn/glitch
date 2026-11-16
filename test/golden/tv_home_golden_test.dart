@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,16 +31,10 @@ void _frames(
 ) {
   for (final variant in goldenTelevisionVariants.entries) {
     testWidgets('$name $label, ${variant.key}', (tester) async {
-      // The stick runs Android, so the text and the scroll behaviour are
-      // Android's. The binding checks the override before a teardown runs, so
-      // the test itself clears it.
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      try {
+      await underAndroid(() async {
         await pump(tester, variant.value);
         await _expectGolden(tester, name, variant.key);
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
-      }
+      });
     });
   }
 }

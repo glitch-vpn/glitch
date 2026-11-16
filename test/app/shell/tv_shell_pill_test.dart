@@ -6,9 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
-import 'package:glitch_vpn/app/shell/tv_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';
@@ -30,21 +28,10 @@ void main() {
         tester,
         root: StatefulBuilder(
           builder:
-              (context, setState) => TvShell(
-                destinations: ShellDestination.of(ShellMode.television),
+              (context, setState) => tvShell(
                 selected: selected,
                 onSelected:
                     (destination) => setState(() => selected = destination),
-                home: TvHome(
-                  destinations: ShellDestination.of(ShellMode.television),
-                  selected: selected,
-                  onSelected:
-                      (destination) => setState(() => selected = destination),
-                  onAddConfig: () {},
-                  animateMascot: false,
-                  mascotSeed: 11,
-                ),
-                body: const SizedBox.shrink(),
               ),
         ),
         mode: ShellMode.television,
