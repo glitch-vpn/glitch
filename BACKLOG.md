@@ -66,6 +66,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
 - B-0470 private
 - B-0467 private
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs

@@ -79,3 +79,7 @@ own key, exported from the Java keystore with PEPK.
   Google can reset, and it signs the GitHub APKs.
 Either way our key signs the GitHub APKs, so the person keeps a copy outside GitHub: secrets cannot be
 read back.
+
+2026-11-16, walked on the phone (qa, Opus): the new debug build installs as `io.github.glitchvpn.debug`
+beside the old one. It connects (exit NL, the same as `curl` from the shell) and disconnects. The VPN
+leaves out its uid alone (`ownPackageIds` holds). The TV stick dropped off adb before its walk.
