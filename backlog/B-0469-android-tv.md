@@ -33,3 +33,6 @@ build is installed and started over adb, and Marionette drives it by widget, not
 The person: TV is a target, without doubt. In their own VPN service about ten of sixty users asked for
 Android TV support. It is in v1, as the milestone right after M10, ahead of B-0460 and M11 (the person). Left to decide
 with the design: the shell and the focus model.
+
+2026-11-16, the test device: a Xiaomi Mi TV Stick, Android TV 10, `leanback_only`, no touchscreen,
+1280x720 at 213 dpi, 32-bit only, 1 GB of RAM.

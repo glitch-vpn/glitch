@@ -27,3 +27,7 @@ cheap phones and TV boxes, often with a 64-bit CPU. v2rayNG and Hiddify ship for
 
 32-bit Go needs 64-bit atomics 8-byte aligned. xray, mihomo and amneziawg-go all ship armv7 builds of
 their own, and the core's code is checked for unaligned `atomic.AddInt64` on struct fields.
+
+2026-11-16: the person's Xiaomi Mi TV Stick (Android TV 10, Amlogic S805Y) runs a 32-bit userspace
+only (`armeabi-v7a,armeabi`) on a 64-bit CPU, with 1 GB of RAM and about 100 MB free at idle. It is
+the test device: the walk watches the engine's memory as well as the tunnel.
