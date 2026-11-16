@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/live_session.dart' show ConnectionPhase;
 import '../theme/glitch_colors.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
 import 'baked_svg.dart';
@@ -82,9 +83,68 @@ class ConnectButton extends StatefulWidget {
   State<ConnectButton> createState() => _ConnectButtonState();
 }
 
-class _ConnectButtonState extends State<ConnectButton> {
+class _ConnectButtonState extends State<ConnectButton>
+    with TickerProviderStateMixin {
   bool _hovered = false;
   bool _pressed = false;
+  bool _playingHover = false;
+
+  // F4's hover on a remote, which has no pointer: the frame's colour cycle
+  // while the focus stands on the mascot, and the label's glitch once as it
+  // arrives.
+  late final AnimationController _frameCycle;
+  late final AnimationController _labelGlitch;
+
+  @override
+  void initState() {
+    super.initState();
+    _frameCycle = AnimationController(
+      vsync: this,
+      duration: GlitchMotion.visorFrameCycle,
+    );
+    _labelGlitch = AnimationController(
+      vsync: this,
+      duration: GlitchMotion.visorLabelGlitch,
+    );
+    widget.remoteFocus?.addListener(_syncRemoteHover);
+  }
+
+  @override
+  void didUpdateWidget(ConnectButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.remoteFocus != widget.remoteFocus) {
+      oldWidget.remoteFocus?.removeListener(_syncRemoteHover);
+      widget.remoteFocus?.addListener(_syncRemoteHover);
+    }
+    _syncRemoteHover();
+  }
+
+  @override
+  void dispose() {
+    widget.remoteFocus?.removeListener(_syncRemoteHover);
+    _frameCycle.dispose();
+    _labelGlitch.dispose();
+    super.dispose();
+  }
+
+  // Only the television plays it, and never while the loader stands in the
+  // label's place.
+  void _syncRemoteHover() {
+    final playing =
+        widget.remoteFocus?.hasPrimaryFocus == true &&
+        !_busy &&
+        context.tokens.metrics.density == GlitchDensity.television;
+    if (playing == _playingHover) return;
+    setState(() => _playingHover = playing);
+    if (playing) {
+      _frameCycle.value = GlitchMotion.visorFrameCycleStart;
+      _frameCycle.repeat();
+      _labelGlitch.forward(from: 0);
+    } else {
+      _frameCycle.stop();
+      _labelGlitch.stop();
+    }
+  }
 
   bool get _busy =>
       widget.phase == ConnectionPhase.connecting ||
@@ -196,6 +256,9 @@ class _ConnectButtonState extends State<ConnectButton> {
                                     widget.mascotWidth /
                                     ConnectButton.defaultMascotWidth,
                                 busy: _busy,
+                                frameCycle: _playingHover ? _frameCycle : null,
+                                labelGlitch:
+                                    _playingHover ? _labelGlitch : null,
                                 hovered: _hovered,
                                 pressed: _pressed,
                               ),
@@ -227,30 +290,31 @@ class _ConnectButtonState extends State<ConnectButton> {
         child: child,
       );
     }
+    // The ring stays mounted and only its visibility follows the focus, so it
+    // is baked once and not again on every arrival.
     return ListenableBuilder(
       listenable: remote,
+      child: IgnorePointer(
+        child: VisorFocusRing(
+          frameAsset: ConnectButton.headsetOutlineAsset,
+          lensAsset: ConnectButton.headsetCoverAsset,
+          color: tokens.colors.focus,
+          // The hairline stands one outside the frame, then the ring's own
+          // clear of 2.
+          clear:
+              (ConnectButton.outlineWidth + GlitchFocusRing.offset) *
+              tokens.metrics.scale,
+          thickness: tokens.metrics.focusWidth,
+        ),
+      ),
       builder:
-          (context, _) => Stack(
+          (context, ring) => Stack(
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(child: child),
-              if (remote.hasPrimaryFocus)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: VisorFocusRing(
-                      frameAsset: ConnectButton.headsetOutlineAsset,
-                      lensAsset: ConnectButton.headsetCoverAsset,
-                      color: tokens.colors.focus,
-                      // The hairline stands one outside the frame, then the
-                      // ring's own clear of 2.
-                      clear:
-                          (ConnectButton.outlineWidth +
-                              GlitchFocusRing.offset) *
-                          tokens.metrics.scale,
-                      thickness: tokens.metrics.focusWidth,
-                    ),
-                  ),
-                ),
+              Positioned.fill(
+                child: Offstage(offstage: !remote.hasPrimaryFocus, child: ring),
+              ),
             ],
           ),
     );
@@ -370,6 +434,8 @@ class _Headset extends StatelessWidget {
     required this.label,
     required this.labelScale,
     required this.busy,
+    required this.frameCycle,
+    required this.labelGlitch,
     required this.hovered,
     required this.pressed,
   });
@@ -380,6 +446,11 @@ class _Headset extends StatelessWidget {
   /// The visor label is F4's 24 at the default width and scales with the dog.
   final double labelScale;
   final bool busy;
+
+  /// F4's hover, played on a remote's focus: the frame's colour cycle and the
+  /// label's glitch shadow, null while the mascot is not playing it.
+  final Animation<double>? frameCycle;
+  final Animation<double>? labelGlitch;
   final bool hovered;
   final bool pressed;
 
@@ -419,10 +490,13 @@ class _Headset extends StatelessWidget {
             color: tokens.colors.fg,
           ),
         ),
-        BakedSvg(
-          assetPath: ConnectButton.headsetOutlineAsset,
-          color: palette.frame,
-        ),
+        if (frameCycle case final cycle?)
+          _CyclingFrame(cycle: cycle)
+        else
+          BakedSvg(
+            assetPath: ConnectButton.headsetOutlineAsset,
+            color: palette.frame,
+          ),
         Center(
           child:
               busy
@@ -432,13 +506,21 @@ class _Headset extends StatelessWidget {
                       padding: EdgeInsets.symmetric(
                         horizontal: tokens.metrics.spacingSm,
                       ),
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: labelStyle.copyWith(
-                          fontSize: labelStyle.fontSize! * labelScale,
-                          color: tokens.colors.strongMuted,
-                        ),
+                      child: AnimatedBuilder(
+                        animation: labelGlitch ?? kAlwaysDismissedAnimation,
+                        builder:
+                            (context, _) => Text(
+                              label,
+                              textAlign: TextAlign.center,
+                              style: labelStyle.copyWith(
+                                fontSize: labelStyle.fontSize! * labelScale,
+                                color: tokens.colors.strongMuted,
+                                shadows: _glitchShadows(
+                                  labelGlitch?.value ?? 1,
+                                  tokens.metrics.scale,
+                                ),
+                              ),
+                            ),
                       ),
                     ),
                   ),
@@ -446,4 +528,61 @@ class _Headset extends StatelessWidget {
       ],
     );
   }
+}
+
+/// F4's label glitch: the three shadow sets of `gl-visor-label`, held a third
+/// of the animation each, then none.
+List<Shadow>? _glitchShadows(double progress, double scale) {
+  Shadow shadow(double dx, double dy, Color color) =>
+      Shadow(color: color, offset: Offset(dx, dy) * scale);
+  const pink = GlitchColors.brandPink;
+  const blue = GlitchColors.brandBlue;
+  const green = GlitchColors.brandGreen;
+
+  if (progress >= 1) return null;
+  return switch ((progress * 3).floor()) {
+    0 => [shadow(1, 0, pink), shadow(-1, -1, blue), shadow(-1, 1, green)],
+    1 => [shadow(-1, 0, pink), shadow(1, 1, blue), shadow(1, -1, green)],
+    _ => [shadow(2, 0, pink), shadow(-2, 0, green)],
+  };
+}
+
+/// F4's frame in the hover cycle: brand-blue, gold, pink, green and round to
+/// blue, each fading into the next. Each colour is a layer baked once, with
+/// the next one's opacity carrying the fade over the opaque one below it.
+class _CyclingFrame extends StatelessWidget {
+  const _CyclingFrame({required this.cycle});
+
+  final Animation<double> cycle;
+
+  static const _stops = [
+    GlitchColors.brandBlue,
+    GlitchColors.brandGold,
+    GlitchColors.brandPink,
+    GlitchColors.brandGreen,
+    GlitchColors.brandBlue,
+  ];
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: cycle,
+    builder: (context, _) {
+      final position = cycle.value * (_stops.length - 1);
+
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var layer = 0; layer < _stops.length; layer++)
+            Opacity(
+              opacity:
+                  layer == 0 ? 1 : (position - (layer - 1)).clamp(0.0, 1.0),
+              child: BakedSvg(
+                assetPath: ConnectButton.headsetOutlineAsset,
+                color: _stops[layer],
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }

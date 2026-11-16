@@ -92,7 +92,9 @@ components and the containers, and this file does not repeat them.
   empty state's button.
 - The F4 mascot's focus on a remote is `VisorFocusRing` (`core/ui/visor_focus_ring.dart`): the band between
   the visor's silhouette grown by the hairline and the ring's clear and grown by the ring's width, cut into an
-  image once per size like `BakedSvg`. `ConnectButton.remoteFocus` switches it on. `GlitchFocusVisibility.showAlways`
+  image once per size like `BakedSvg`. `ConnectButton.remoteFocus` shows it; it stays mounted and only its visibility follows the focus.
+  On the television (`GlitchDensity.television`, not a tablet) the same focus plays F4's hover: the frame's colour
+  cycle while it stands and the label's glitch once as it arrives, never while connecting. `GlitchFocusVisibility.showAlways`
   draws every ring from the first frame, since a remote has no pointer to turn them off.
 - Other pages (Info, Settings) show their desktop bodies in the television's main column. Logs, adding a
   config and the device link have no television layout.

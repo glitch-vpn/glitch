@@ -4,6 +4,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/glitch_motion.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/baked_svg.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
@@ -190,5 +192,100 @@ void main() {
 
     await press.up();
     await tester.pumpAndSettle();
+  });
+
+  group('the focus of a remote plays the hover of F4 (K32)', () {
+    Future<FocusNode> pumpWithRemote(
+      WidgetTester tester, {
+      ShellMode mode = ShellMode.television,
+      ConnectionPhase phase = ConnectionPhase.disconnected,
+    }) async {
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      await pumpScreen(
+        tester,
+        Center(
+          child: ConnectButton(
+            phase: phase,
+            label: 'Connect',
+            animate: false,
+            remoteFocus: node,
+            onPressed: () {},
+          ),
+        ),
+        mode: mode,
+        settle: false,
+        tickersEnabled: true,
+      );
+      return node;
+    }
+
+    int frameLayers(WidgetTester tester) =>
+        tester
+            .widgetList<BakedSvg>(find.byType(BakedSvg))
+            .where(
+              (svg) =>
+                  svg.assetPath == ConnectButton.headsetOutlineAsset &&
+                  svg.grow == 0,
+            )
+            .length;
+
+    testWidgets('the frame cycles while the focus stands, and rests after', (
+      tester,
+    ) async {
+      final node = await pumpWithRemote(tester);
+      expect(frameLayers(tester), 1);
+
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(frameLayers(tester), greaterThan(1));
+
+      node.unfocus();
+      await tester.pump();
+      expect(frameLayers(tester), 1);
+    });
+
+    testWidgets('the label glitches once as the focus arrives', (tester) async {
+      final node = await pumpWithRemote(tester);
+      List<Shadow>? shadows() =>
+          tester.widget<Text>(find.text('Connect')).style?.shadows;
+
+      expect(shadows(), isNull);
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(shadows(), isNotEmpty);
+
+      await tester.pump(GlitchMotion.visorLabelGlitch);
+      await tester.pump();
+      expect(shadows(), isNull);
+    });
+
+    testWidgets('a tablet keeps the focus ring and nothing more', (
+      tester,
+    ) async {
+      final node = await pumpWithRemote(
+        tester,
+        mode: ShellMode.desktopAdvanced,
+      );
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(frameLayers(tester), 1);
+    });
+
+    testWidgets('it never plays while connecting', (tester) async {
+      final node = await pumpWithRemote(
+        tester,
+        phase: ConnectionPhase.connecting,
+      );
+      node.requestFocus();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(frameLayers(tester), 1);
+    });
   });
 }
