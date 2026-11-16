@@ -60,5 +60,6 @@ XP.flows.T = {
     { name: 'Android TV · оболочка и Home', size: '960 × 540', note: 'K32, K33.', w: '960px', h: '540px', r: '0px', frames: tvRange(1, 7).map(tvFrame) },
     { name: 'Android TV · провайдер и сервер на Home', size: '960 × 540', note: 'K33.', w: '960px', h: '540px', r: '0px', frames: tvRange(8, 17).map(tvFrame) },
     { name: 'Android TV · связь с устройством и добавить конфиг', size: '960 × 540', note: 'K34.', w: '960px', h: '540px', r: '0px', frames: [...tvRange(18, 22), 29, 30, 33].map(tvFrame) },
+    { name: 'Android TV · Settings, диагностика и Info', size: '960 × 540', note: 'K35.', w: '960px', h: '540px', r: '0px', frames: [...tvRange(23, 28), 31, 32].map(tvFrame) },
   ],
 };
