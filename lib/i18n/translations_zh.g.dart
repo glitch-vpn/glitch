@@ -1207,6 +1207,7 @@ class _Translations$settings$about$zh extends Translations$settings$about$en {
 	@override String get core => '内核';
 	@override String get support => '支持';
 	@override String get collectDiagnostics => '收集诊断信息';
+	@override late final _Translations$settings$about$licences$zh licences = _Translations$settings$about$licences$zh._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1758,6 +1759,19 @@ class _Translations$settings$mimic$confirm$zh extends Translations$settings$mimi
 	@override String get action => '切换';
 }
 
+// Path: settings.about.licences
+class _Translations$settings$about$licences$zh extends Translations$settings$about$licences$en {
+	_Translations$settings$about$licences$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '开源许可';
+	@override String get note => '本应用整体采用 GPL-3.0 许可';
+	@override String get sourceCode => '源代码';
+	@override late final _Translations$settings$about$licences$groups$zh groups = _Translations$settings$about$licences$groups$zh._(_root);
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$zh extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$zh._(TranslationsZh root) : this._root = root, super.internal(root);
@@ -1791,6 +1805,19 @@ class _Translations$settings$routing$wizard$movesHere$zh extends Translations$se
 	@override String get bypass => '将从“绕过 VPN”移入';
 	@override String get through => '将从“通过 VPN”移入';
 	@override String get block => '将从“拦截”移入';
+}
+
+// Path: settings.about.licences.groups
+class _Translations$settings$about$licences$groups$zh extends Translations$settings$about$licences$groups$en {
+	_Translations$settings$about$licences$groups$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get app => '应用';
+	@override String get core => '内核与引擎';
+	@override String get fonts => '字体与图标';
+	@override String get packages => 'Flutter 软件包';
 }
 
 /// The flat map containing all translations for locale <zh>.
@@ -2279,6 +2306,13 @@ extension on TranslationsZh {
 			'settings.about.core' => '内核',
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
+			'settings.about.licences.title' => '开源许可',
+			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
+			'settings.about.licences.sourceCode' => '源代码',
+			'settings.about.licences.groups.app' => '应用',
+			'settings.about.licences.groups.core' => '内核与引擎',
+			'settings.about.licences.groups.fonts' => '字体与图标',
+			'settings.about.licences.groups.packages' => 'Flutter 软件包',
 			'settings.killSwitch.title' => '断网保护',
 			'settings.killSwitch.description' => '在 Android VPN 设置中设置',
 			'settings.killSwitch.on' => '开启',
@@ -2306,6 +2340,8 @@ extension on TranslationsZh {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${done} / ${n} 个服务器', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${answering} / ${n} 个服务器有响应', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已停止：${checked} / ${n} 个服务器', ), 
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => '打开提供商支持页',
 			'diagnostics.saveFailed' => '无法保存报告',
 			'diagnostics.failure.refused' => '连接被拒绝',
@@ -2313,8 +2349,6 @@ extension on TranslationsZh {
 			'diagnostics.failure.tlsHandshake' => 'TLS 握手失败',
 			'diagnostics.failure.nameNotResolved' => 'DNS 解析失败',
 			'diagnostics.failure.closed' => '连接已关闭',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.failure.notCarried' => '不支持该协议',
 			'diagnostics.failure.engineRefused' => '内核拒绝启动',
 			'diagnostics.failure.other' => '连接失败',

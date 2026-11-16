@@ -680,7 +680,18 @@
     "about": {
       "core": "Çekirdek",
       "support": "Destek",
-      "collectDiagnostics": "Tanılama topla"
+      "collectDiagnostics": "Tanılama topla",
+      "licences": {
+        "title": "Açık kaynak lisansları",
+        "note": "Uygulama bütünüyle GPL-3.0 lisansı altındadır",
+        "sourceCode": "Kaynak kodu",
+        "groups": {
+          "app": "Uygulama",
+          "core": "Çekirdek ve motorlar",
+          "fonts": "Yazı tipleri ve simgeler",
+          "packages": "Flutter paketleri"
+        }
+      }
     },
     "killSwitch": {
       "title": "Kill switch",

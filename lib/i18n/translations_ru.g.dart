@@ -1251,6 +1251,7 @@ class _Translations$settings$about$ru extends Translations$settings$about$en {
 	@override String get core => 'Ядро';
 	@override String get support => 'Поддержка';
 	@override String get collectDiagnostics => 'Собрать диагностику';
+	@override late final _Translations$settings$about$licences$ru licences = _Translations$settings$about$licences$ru._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1810,6 +1811,19 @@ class _Translations$settings$mimic$confirm$ru extends Translations$settings$mimi
 	@override String get action => 'Переключить';
 }
 
+// Path: settings.about.licences
+class _Translations$settings$about$licences$ru extends Translations$settings$about$licences$en {
+	_Translations$settings$about$licences$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Лицензии открытого ПО';
+	@override String get note => 'Приложение в целом распространяется по лицензии GPL-3.0';
+	@override String get sourceCode => 'Исходный код';
+	@override late final _Translations$settings$about$licences$groups$ru groups = _Translations$settings$about$licences$groups$ru._(_root);
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$ru extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$ru._(TranslationsRu root) : this._root = root, super.internal(root);
@@ -1843,6 +1857,19 @@ class _Translations$settings$routing$wizard$movesHere$ru extends Translations$se
 	@override String get bypass => 'Перенесётся из «В обход VPN»';
 	@override String get through => 'Перенесётся из «Через VPN»';
 	@override String get block => 'Перенесётся из «Блокировка»';
+}
+
+// Path: settings.about.licences.groups
+class _Translations$settings$about$licences$groups$ru extends Translations$settings$about$licences$groups$en {
+	_Translations$settings$about$licences$groups$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get app => 'Приложение';
+	@override String get core => 'Ядро и движки';
+	@override String get fonts => 'Шрифты и значки';
+	@override String get packages => 'Пакеты Flutter';
 }
 
 /// The flat map containing all translations for locale <ru>.
@@ -2331,6 +2358,13 @@ extension on TranslationsRu {
 			'settings.about.core' => 'Ядро',
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
+			'settings.about.licences.title' => 'Лицензии открытого ПО',
+			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
+			'settings.about.licences.sourceCode' => 'Исходный код',
+			'settings.about.licences.groups.app' => 'Приложение',
+			'settings.about.licences.groups.core' => 'Ядро и движки',
+			'settings.about.licences.groups.fonts' => 'Шрифты и значки',
+			'settings.about.licences.groups.packages' => 'Пакеты Flutter',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Включается в настройках VPN Android',
 			'settings.killSwitch.on' => 'Вкл',
@@ -2358,6 +2392,8 @@ extension on TranslationsRu {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${done} из ${n} серверов', one: '${done} из ${n} сервера', few: '${done} из ${n} серверов', many: '${done} из ${n} серверов', other: '${done} из ${n} серверов', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Доступно ${answering} из ${n} серверов', one: 'Доступно ${answering} из ${n} сервера', few: 'Доступно ${answering} из ${n} серверов', many: 'Доступно ${answering} из ${n} серверов', other: 'Доступно ${answering} из ${n} серверов', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Остановлено: ${checked} из ${n} серверов', one: 'Остановлено: ${checked} из ${n} сервера', few: 'Остановлено: ${checked} из ${n} серверов', many: 'Остановлено: ${checked} из ${n} серверов', other: 'Остановлено: ${checked} из ${n} серверов', ), 
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Открыть поддержку провайдера',
 			'diagnostics.saveFailed' => 'Не удалось сохранить отчёт',
 			'diagnostics.failure.refused' => 'Соединение отклонено',
@@ -2365,8 +2401,6 @@ extension on TranslationsRu {
 			'diagnostics.failure.tlsHandshake' => 'Сбой TLS-рукопожатия',
 			'diagnostics.failure.nameNotResolved' => 'Сбой DNS-запроса',
 			'diagnostics.failure.closed' => 'Соединение закрыто',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.failure.notCarried' => 'Протокол не поддерживается',
 			'diagnostics.failure.engineRefused' => 'Отказ движка',
 			'diagnostics.failure.other' => 'Не удалось подключиться',

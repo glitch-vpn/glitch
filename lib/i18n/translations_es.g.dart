@@ -1218,6 +1218,7 @@ class _Translations$settings$about$es extends Translations$settings$about$en {
 	@override String get core => 'Núcleo';
 	@override String get support => 'Soporte';
 	@override String get collectDiagnostics => 'Recopilar diagnóstico';
+	@override late final _Translations$settings$about$licences$es licences = _Translations$settings$about$licences$es._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1771,6 +1772,19 @@ class _Translations$settings$mimic$confirm$es extends Translations$settings$mimi
 	@override String get action => 'Cambiar';
 }
 
+// Path: settings.about.licences
+class _Translations$settings$about$licences$es extends Translations$settings$about$licences$en {
+	_Translations$settings$about$licences$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Licencias de código abierto';
+	@override String get note => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0';
+	@override String get sourceCode => 'Código fuente';
+	@override late final _Translations$settings$about$licences$groups$es groups = _Translations$settings$about$licences$groups$es._(_root);
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$es extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$es._(TranslationsEs root) : this._root = root, super.internal(root);
@@ -1804,6 +1818,19 @@ class _Translations$settings$routing$wizard$movesHere$es extends Translations$se
 	@override String get bypass => 'Se moverá desde «Omite la VPN»';
 	@override String get through => 'Se moverá desde «Por la VPN»';
 	@override String get block => 'Se moverá desde «Bloquear»';
+}
+
+// Path: settings.about.licences.groups
+class _Translations$settings$about$licences$groups$es extends Translations$settings$about$licences$groups$en {
+	_Translations$settings$about$licences$groups$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get app => 'Aplicación';
+	@override String get core => 'Núcleo y motores';
+	@override String get fonts => 'Fuentes e iconos';
+	@override String get packages => 'Paquetes de Flutter';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -2292,6 +2319,13 @@ extension on TranslationsEs {
 			'settings.about.core' => 'Núcleo',
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
+			'settings.about.licences.title' => 'Licencias de código abierto',
+			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
+			'settings.about.licences.sourceCode' => 'Código fuente',
+			'settings.about.licences.groups.app' => 'Aplicación',
+			'settings.about.licences.groups.core' => 'Núcleo y motores',
+			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
+			'settings.about.licences.groups.packages' => 'Paquetes de Flutter',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Se configura en los ajustes de VPN de Android',
 			'settings.killSwitch.on' => 'Activado',
@@ -2319,6 +2353,8 @@ extension on TranslationsEs {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${done} de ${n} servidor', other: '${done} de ${n} servidores', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${answering} de ${n} servidor responde', other: '${answering} de ${n} servidores responden', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Detenido en ${checked} de ${n} servidor', other: 'Detenido en ${checked} de ${n} servidores', ), 
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Abrir soporte del proveedor',
 			'diagnostics.saveFailed' => 'No se pudo guardar el informe',
 			'diagnostics.failure.refused' => 'Conexión rechazada',
@@ -2326,8 +2362,6 @@ extension on TranslationsEs {
 			'diagnostics.failure.tlsHandshake' => 'Error en el handshake TLS',
 			'diagnostics.failure.nameNotResolved' => 'Error de resolución DNS',
 			'diagnostics.failure.closed' => 'Conexión cerrada',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.failure.notCarried' => 'Protocolo no compatible',
 			'diagnostics.failure.engineRefused' => 'El motor lo rechazó',
 			'diagnostics.failure.other' => 'Error de conexión',

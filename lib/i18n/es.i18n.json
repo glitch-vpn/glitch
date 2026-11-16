@@ -688,7 +688,18 @@
     "about": {
       "core": "Núcleo",
       "support": "Soporte",
-      "collectDiagnostics": "Recopilar diagnóstico"
+      "collectDiagnostics": "Recopilar diagnóstico",
+      "licences": {
+        "title": "Licencias de código abierto",
+        "note": "Esta aplicación, en su conjunto, se licencia bajo GPL-3.0",
+        "sourceCode": "Código fuente",
+        "groups": {
+          "app": "Aplicación",
+          "core": "Núcleo y motores",
+          "fonts": "Fuentes e iconos",
+          "packages": "Paquetes de Flutter"
+        }
+      }
     },
     "killSwitch": {
       "title": "Kill switch",

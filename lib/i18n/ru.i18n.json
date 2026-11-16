@@ -712,7 +712,18 @@
     "about": {
       "core": "Ядро",
       "support": "Поддержка",
-      "collectDiagnostics": "Собрать диагностику"
+      "collectDiagnostics": "Собрать диагностику",
+      "licences": {
+        "title": "Лицензии открытого ПО",
+        "note": "Приложение в целом распространяется по лицензии GPL-3.0",
+        "sourceCode": "Исходный код",
+        "groups": {
+          "app": "Приложение",
+          "core": "Ядро и движки",
+          "fonts": "Шрифты и значки",
+          "packages": "Пакеты Flutter"
+        }
+      }
     },
     "killSwitch": {
       "title": "Kill switch",

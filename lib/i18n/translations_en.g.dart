@@ -2021,6 +2021,8 @@ class Translations$settings$about$en {
 
 	/// en: 'Collect diagnostics'
 	String get collectDiagnostics => 'Collect diagnostics';
+
+	late final Translations$settings$about$licences$en licences = Translations$settings$about$licences$en.internal(_root);
 }
 
 // Path: settings.killSwitch
@@ -2941,6 +2943,26 @@ class Translations$settings$mimic$confirm$en {
 	String get action => 'Switch';
 }
 
+// Path: settings.about.licences
+class Translations$settings$about$licences$en {
+	Translations$settings$about$licences$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Open-source licences'
+	String get title => 'Open-source licences';
+
+	/// en: 'This app as a whole is licensed under GPL-3.0'
+	String get note => 'This app as a whole is licensed under GPL-3.0';
+
+	/// en: 'Source code'
+	String get sourceCode => 'Source code';
+
+	late final Translations$settings$about$licences$groups$en groups = Translations$settings$about$licences$groups$en.internal(_root);
+}
+
 // Path: settings.routing.dns.hosts
 class Translations$settings$routing$dns$hosts$en {
 	Translations$settings$routing$dns$hosts$en.internal(this._root);
@@ -2990,6 +3012,27 @@ class Translations$settings$routing$wizard$movesHere$en {
 
 	/// en: 'Moves from Block'
 	String get block => 'Moves from Block';
+}
+
+// Path: settings.about.licences.groups
+class Translations$settings$about$licences$groups$en {
+	Translations$settings$about$licences$groups$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'App'
+	String get app => 'App';
+
+	/// en: 'Core and engines'
+	String get core => 'Core and engines';
+
+	/// en: 'Fonts and icons'
+	String get fonts => 'Fonts and icons';
+
+	/// en: 'Flutter packages'
+	String get packages => 'Flutter packages';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -3478,6 +3521,13 @@ extension on Translations {
 			'settings.about.core' => 'Core',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
+			'settings.about.licences.title' => 'Open-source licences',
+			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
+			'settings.about.licences.sourceCode' => 'Source code',
+			'settings.about.licences.groups.app' => 'App',
+			'settings.about.licences.groups.core' => 'Core and engines',
+			'settings.about.licences.groups.fonts' => 'Fonts and icons',
+			'settings.about.licences.groups.packages' => 'Flutter packages',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Set in Android VPN settings',
 			'settings.killSwitch.on' => 'On',
@@ -3505,6 +3555,8 @@ extension on Translations {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${done} of ${n} server', other: '${done} of ${n} servers', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${answering} of ${n} server answering', other: '${answering} of ${n} servers answering', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Stopped at ${checked} of ${n} server', other: 'Stopped at ${checked} of ${n} servers', ), 
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Open provider support',
 			'diagnostics.saveFailed' => 'The report could not be saved',
 			'diagnostics.failure.refused' => 'Connection refused',
@@ -3512,8 +3564,6 @@ extension on Translations {
 			'diagnostics.failure.tlsHandshake' => 'TLS handshake failed',
 			'diagnostics.failure.nameNotResolved' => 'DNS lookup failed',
 			'diagnostics.failure.closed' => 'Connection closed',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.failure.notCarried' => 'Protocol not supported',
 			'diagnostics.failure.engineRefused' => 'Engine refused',
 			'diagnostics.failure.other' => 'Connection failed',

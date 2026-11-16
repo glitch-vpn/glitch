@@ -680,7 +680,18 @@
     "about": {
       "core": "内核",
       "support": "支持",
-      "collectDiagnostics": "收集诊断信息"
+      "collectDiagnostics": "收集诊断信息",
+      "licences": {
+        "title": "开源许可",
+        "note": "本应用整体采用 GPL-3.0 许可",
+        "sourceCode": "源代码",
+        "groups": {
+          "app": "应用",
+          "core": "内核与引擎",
+          "fonts": "字体与图标",
+          "packages": "Flutter 软件包"
+        }
+      }
     },
     "killSwitch": {
       "title": "断网保护",

@@ -1218,6 +1218,7 @@ class _Translations$settings$about$de extends Translations$settings$about$en {
 	@override String get core => 'Kern';
 	@override String get support => 'Support';
 	@override String get collectDiagnostics => 'Diagnose sammeln';
+	@override late final _Translations$settings$about$licences$de licences = _Translations$settings$about$licences$de._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1771,6 +1772,19 @@ class _Translations$settings$mimic$confirm$de extends Translations$settings$mimi
 	@override String get action => 'Wechseln';
 }
 
+// Path: settings.about.licences
+class _Translations$settings$about$licences$de extends Translations$settings$about$licences$en {
+	_Translations$settings$about$licences$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Open-Source-Lizenzen';
+	@override String get note => 'Diese App steht als Ganzes unter der GPL-3.0';
+	@override String get sourceCode => 'Quellcode';
+	@override late final _Translations$settings$about$licences$groups$de groups = _Translations$settings$about$licences$groups$de._(_root);
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$de extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$de._(TranslationsDe root) : this._root = root, super.internal(root);
@@ -1804,6 +1818,19 @@ class _Translations$settings$routing$wizard$movesHere$de extends Translations$se
 	@override String get bypass => 'Wird aus „Am VPN vorbei“ verschoben';
 	@override String get through => 'Wird aus „Über das VPN“ verschoben';
 	@override String get block => 'Wird aus „Blockieren“ verschoben';
+}
+
+// Path: settings.about.licences.groups
+class _Translations$settings$about$licences$groups$de extends Translations$settings$about$licences$groups$en {
+	_Translations$settings$about$licences$groups$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get app => 'App';
+	@override String get core => 'Kern und Engines';
+	@override String get fonts => 'Schriften und Symbole';
+	@override String get packages => 'Flutter-Pakete';
 }
 
 /// The flat map containing all translations for locale <de>.
@@ -2292,6 +2319,13 @@ extension on TranslationsDe {
 			'settings.about.core' => 'Kern',
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
+			'settings.about.licences.title' => 'Open-Source-Lizenzen',
+			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
+			'settings.about.licences.sourceCode' => 'Quellcode',
+			'settings.about.licences.groups.app' => 'App',
+			'settings.about.licences.groups.core' => 'Kern und Engines',
+			'settings.about.licences.groups.fonts' => 'Schriften und Symbole',
+			'settings.about.licences.groups.packages' => 'Flutter-Pakete',
 			'settings.killSwitch.title' => 'Kill Switch',
 			'settings.killSwitch.description' => 'In den Android-VPN-Einstellungen festgelegt',
 			'settings.killSwitch.on' => 'An',
@@ -2319,6 +2353,8 @@ extension on TranslationsDe {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${done} von ${n} Server', other: '${done} von ${n} Server', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${answering} von ${n} Server antwortet', other: '${answering} von ${n} Server antworten', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Gestoppt bei ${checked} von ${n} Server', other: 'Gestoppt bei ${checked} von ${n} Server', ), 
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Anbieter-Support öffnen',
 			'diagnostics.saveFailed' => 'Der Bericht konnte nicht gespeichert werden',
 			'diagnostics.failure.refused' => 'Verbindung abgelehnt',
@@ -2326,8 +2362,6 @@ extension on TranslationsDe {
 			'diagnostics.failure.tlsHandshake' => 'TLS-Handshake fehlgeschlagen',
 			'diagnostics.failure.nameNotResolved' => 'DNS-Auflösung fehlgeschlagen',
 			'diagnostics.failure.closed' => 'Verbindung geschlossen',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.failure.notCarried' => 'Protokoll nicht unterstützt',
 			'diagnostics.failure.engineRefused' => 'Engine hat abgelehnt',
 			'diagnostics.failure.other' => 'Verbindung fehlgeschlagen',

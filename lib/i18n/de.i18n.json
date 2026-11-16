@@ -688,7 +688,18 @@
     "about": {
       "core": "Kern",
       "support": "Support",
-      "collectDiagnostics": "Diagnose sammeln"
+      "collectDiagnostics": "Diagnose sammeln",
+      "licences": {
+        "title": "Open-Source-Lizenzen",
+        "note": "Diese App steht als Ganzes unter der GPL-3.0",
+        "sourceCode": "Quellcode",
+        "groups": {
+          "app": "App",
+          "core": "Kern und Engines",
+          "fonts": "Schriften und Symbole",
+          "packages": "Flutter-Pakete"
+        }
+      }
     },
     "killSwitch": {
       "title": "Kill Switch",

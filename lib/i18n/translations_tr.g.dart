@@ -1207,6 +1207,7 @@ class _Translations$settings$about$tr extends Translations$settings$about$en {
 	@override String get core => 'Çekirdek';
 	@override String get support => 'Destek';
 	@override String get collectDiagnostics => 'Tanılama topla';
+	@override late final _Translations$settings$about$licences$tr licences = _Translations$settings$about$licences$tr._(_root);
 }
 
 // Path: settings.killSwitch
@@ -1758,6 +1759,19 @@ class _Translations$settings$mimic$confirm$tr extends Translations$settings$mimi
 	@override String get action => 'Geç';
 }
 
+// Path: settings.about.licences
+class _Translations$settings$about$licences$tr extends Translations$settings$about$licences$en {
+	_Translations$settings$about$licences$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Açık kaynak lisansları';
+	@override String get note => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır';
+	@override String get sourceCode => 'Kaynak kodu';
+	@override late final _Translations$settings$about$licences$groups$tr groups = _Translations$settings$about$licences$groups$tr._(_root);
+}
+
 // Path: settings.routing.dns.hosts
 class _Translations$settings$routing$dns$hosts$tr extends Translations$settings$routing$dns$hosts$en {
 	_Translations$settings$routing$dns$hosts$tr._(TranslationsTr root) : this._root = root, super.internal(root);
@@ -1791,6 +1805,19 @@ class _Translations$settings$routing$wizard$movesHere$tr extends Translations$se
 	@override String get bypass => 'VPN dışında listesinden taşınır';
 	@override String get through => 'VPN üzerinden listesinden taşınır';
 	@override String get block => 'Engelle listesinden taşınır';
+}
+
+// Path: settings.about.licences.groups
+class _Translations$settings$about$licences$groups$tr extends Translations$settings$about$licences$groups$en {
+	_Translations$settings$about$licences$groups$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get app => 'Uygulama';
+	@override String get core => 'Çekirdek ve motorlar';
+	@override String get fonts => 'Yazı tipleri ve simgeler';
+	@override String get packages => 'Flutter paketleri';
 }
 
 /// The flat map containing all translations for locale <tr>.
@@ -2279,6 +2306,13 @@ extension on TranslationsTr {
 			'settings.about.core' => 'Çekirdek',
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
+			'settings.about.licences.title' => 'Açık kaynak lisansları',
+			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
+			'settings.about.licences.sourceCode' => 'Kaynak kodu',
+			'settings.about.licences.groups.app' => 'Uygulama',
+			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
+			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',
+			'settings.about.licences.groups.packages' => 'Flutter paketleri',
 			'settings.killSwitch.title' => 'Kill switch',
 			'settings.killSwitch.description' => 'Android VPN ayarlarında belirlenir',
 			'settings.killSwitch.on' => 'Açık',
@@ -2306,6 +2340,8 @@ extension on TranslationsTr {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${done} / ${n} sunucu', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${answering} / ${n} sunucu yanıt veriyor', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Durduruldu: ${checked} / ${n} sunucu', ), 
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Sağlayıcı desteğini aç',
 			'diagnostics.saveFailed' => 'Rapor kaydedilemedi',
 			'diagnostics.failure.refused' => 'Bağlantı reddedildi',
@@ -2313,8 +2349,6 @@ extension on TranslationsTr {
 			'diagnostics.failure.tlsHandshake' => 'TLS el sıkışması başarısız',
 			'diagnostics.failure.nameNotResolved' => 'DNS sorgusu başarısız',
 			'diagnostics.failure.closed' => 'Bağlantı kapatıldı',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.failure.notCarried' => 'Protokol desteklenmiyor',
 			'diagnostics.failure.engineRefused' => 'Motor reddetti',
 			'diagnostics.failure.other' => 'Bağlanılamadı',
