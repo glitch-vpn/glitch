@@ -27,3 +27,9 @@ Then the manifest entries, the banner, and focus order and visible focus on ever
 Many TV sticks run a 32-bit Android even on a 64-bit CPU, so TV depends on B-0468 too. The person's
 Xiaomi TV stick can serve B-0468 as a 32-bit test device before any TV interface exists: the debug
 build is installed and started over adb, and Marionette drives it by widget, not by D-pad.
+
+## Decided, 2026-11-16
+
+The person: TV is a target, without doubt. In their own VPN service about ten of sixty users asked for
+Android TV support. Left to decide: where it sits against v1, then the shell and the focus model with the
+design.
