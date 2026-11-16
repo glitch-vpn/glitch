@@ -148,7 +148,9 @@ void main() {
 
     expect(reduction.bytes, source.length);
     expect(reduction.sha256, sha256.convert(source).toString());
-    expect(watch.elapsed, lessThan(const Duration(seconds: 6)));
+    // Writing and hashing each record on its own takes about eighteen seconds
+    // on a desktop; buffered, a loaded CI runner takes six.
+    expect(watch.elapsed, lessThan(const Duration(seconds: 12)));
   });
 
   test('an empty source is an empty list', () async {
