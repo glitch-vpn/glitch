@@ -229,3 +229,23 @@ The person's review, 2026-11-16, server choice on TV, queued for a fresh designe
 - with the D-pad in the servers, the countries column folds to flags (148 → 40), the country in view keeps
   its fill, and ← unfolds it.
 The tablet takes the pinned Auto, and its column never folds (K33, TB3).
+
+## Card (code, slice 1: platform)
+Goal: The app knows it runs on Android TV, and Android TV lists and launches it.
+Out of scope: the TV shell's UI (the next slice) and the tablet (B-0478).
+Domains: platform.
+- The manifest declares `android.intent.category.LEANBACK_LAUNCHER` on the launcher activity and a TV
+  banner (320×180, from the design's art). It marks `android.hardware.touchscreen` and
+  `android.software.leanback` as not required, so phones and TVs install the same APK. The launcher
+  disguise's aliases keep working.
+- The app learns it is on a TV from `UiModeManager` (`UI_MODE_TYPE_TELEVISION`) or the leanback feature,
+  over `MainActivity`'s channel, and exposes it to Dart as a provider the shell reads.
+Contract: a provider saying the device is a TV, named for the domain.
+Design: K32 (the TV stage). The banner is drawn from `design/glitch-art.js` and the mascot.
+Copy: none.
+Flows: AF-02 on the TV stick: the app appears in the TV launcher's row and opens from it.
+Done when:
+- `flutter analyze` is clean, and the platform tests that `tool/areas.dart` names pass;
+- a debug build installed on the stick (`26919800005961273`) shows in the launcher and starts from it;
+- `pm dump` shows the leanback category, and the provider reads true on the stick and false on the phone.
+Base: oss at e147678a.
