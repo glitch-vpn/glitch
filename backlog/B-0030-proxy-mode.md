@@ -28,3 +28,14 @@ The person: proxy modes are v1, in M11, with credentials the user sets. Two mode
 Authentication is on by default; the credentials are the user's to set, and unpredictable by default.
 Where the switch lives is under discussion with the person: niche, and in Happ, INCY and Hiddify it is a
 setting on the main screen.
+
+Decided with the person, 2026-11-16:
+- the mode is a connection setting: Settings › Connection, «Mode: VPN / Proxy / System proxy». System
+  proxy is on Windows only, and Android has VPN and Proxy. The port, login and password sit under it, with
+  copy and regenerate;
+- Home holds no switch, but shows the mode when it is not VPN, in the status line («Proxy ·
+  127.0.0.1:10808»). Info shows the address and the credentials with copy;
+- advanced desktop has a chip for the current mode in the bottom status bar (K4) that switches it;
+- simple, phone and TV keep it in the settings alone;
+- «Allow connections from the local network» (off by default, authentication only) is drawn as an option.
+  The person is unsure, and judges it on the frames.
