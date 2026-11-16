@@ -85,3 +85,15 @@ explained and no longer served, or shown not to be ours; the core's own liveness
 link over an IPv6 path the verdict has not carried; one echo round dials once per address it resolves
 and a transport failure ends it (B-0482); the repository's gate is green; a separate reviewer reads it.
 Then the release chain to the app's pin, and a walk on the phone through the same two servers.
+
+## Round 2: built and reviewed, 2026-11-16
+
+A domain-dev fixed the four cases on `b0481/round2` (unpushed): pending until the first verdict, a
+retried resolution failure, an IPv4 probe until IPv6 carries, and one dial per address. A separate
+reviewer (Opus, xhigh) sent it back with two blocking findings:
+- the probe's IPv4 pin resolved the ping host through mihomo's global resolver, from the device in every
+  mode but proxy-all; it now pins only the outbounds that resolve names themselves, through their own
+  tunnel;
+- a url-test or fallback pool's first round could leave IPv6 admitted through the link-up round.
+Also: the true cause of `no ip address` (mihomo's 100 ms AAAA wait), tests that fail when the fix is
+removed, and the echo bound to the session. Back with the same agent.
