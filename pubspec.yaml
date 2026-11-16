@@ -71,6 +71,13 @@ flutter:
     - assets/images/
     - assets/images/sq-flags/
     - assets/images/mimic/
+    - assets/licenses/
+    - assets/fonts/tektur/OFL.txt
+    - assets/fonts/fira_sans/OFL.txt
+    - assets/fonts/jetbrains_mono/OFL.txt
+    - assets/icons_src/LICENSE
+    - assets/icons_src/NOTICE
+    - LICENSE
     - windows/runner/resources/app_icon.ico
 
   fonts:

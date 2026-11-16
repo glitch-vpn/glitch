@@ -51,6 +51,7 @@ areas:
       - assets/LICENSE
       - assets/icons_src/LICENSE
       - assets/icons_src/NOTICE
+      - assets/licenses/**
     tests: []
     checks: []
     checklists: []

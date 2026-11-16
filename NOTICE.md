@@ -6,9 +6,10 @@ Licensed under the Mozilla Public License 2.0. See [LICENSE](LICENSE).
 
 ## Shipped binaries are a GPL-3.0 combined work
 
-A release of this app links `libglitchcore`, which embeds Xray and mihomo. Both carry copyleft
-obligations, and mihomo reaches them through `sing`, so **any binary containing those engines is a
-combined work distributed under the GNU General Public License, version 3 or later**.
+A release of this app links `libglitchcore`, which embeds the Xray, mihomo and AmneziaWG engines. Xray is
+MPL-2.0, with copyleft on its own files only. mihomo and `sing-tun` (which mihomo reaches through
+`sing`) are GPL-3.0, so **any binary containing mihomo is a combined work distributed under the GNU
+General Public License, version 3**.
 
 That applies to the APK, the Windows build and anything else shipped with the engines in it. It does
 not change the licence of the sources in this repository, which stay MPL-2.0 and can be reused under
@@ -16,6 +17,27 @@ those terms; it governs the distribution of the built artefact.
 
 If you distribute a build, you carry the GPL-3.0 obligations for it — including making the
 corresponding sources of the combined work available.
+
+## What a build carries
+
+Each text below ships inside the app (`assets/licenses/`) and is shown in Settings › About ›
+Open-source licences, with the licences of the Dart packages from Flutter's registry. The versions are
+those `libglitchcore`'s `go.mod` names at the release the plugin pins.
+
+| What | Licence |
+|---|---|
+| libglitchcore | MIT |
+| Xray-core | MPL-2.0 |
+| mihomo | GPL-3.0 |
+| sing-tun (the `glitch-vpn` fork) | GPL-3.0-or-later |
+| AmneziaWG | MIT |
+| wireguard-go | MIT |
+| tun2socks (the `glitch-vpn` fork) | MIT |
+| gVisor | Apache-2.0 |
+| Wintun, Windows only: the prebuilt `wintun.dll`, unmodified | WireGuard LLC's Prebuilt Binaries License |
+
+The Go modules these pull in carry their own licences; `libglitchcore`'s `THIRD_PARTY_NOTICES.md` lists
+the notable ones.
 
 ## Assets are not covered by the code licence
 
