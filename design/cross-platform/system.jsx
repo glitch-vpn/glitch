@@ -730,11 +730,12 @@ const LINK_COLOR = { calm: 'var(--accent-blue-fg)', hover: 'var(--fg)', pressed:
 // UI-kit F1 — link: body-s in accent-blue, 24 tall, gap 4, underlined 1px at offset 3 so the line
 // clears the descenders. `external` opens the browser and ends in arrow_outward 12; an in-app action
 // (Browse…) has no arrow. `icon` is the leading-icon form: a 12 icon before the label, the size of the
-// text it leads, in the label's colour.
+// text it leads, in the label's colour. `code` is the link · code form: a value as the link's text (an address),
+// set in code-s, the rest as the link.
 // state: calm | hover | pressed | focus | disabled.
 const LINK_LABEL = { ...T.bodyS, textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '3px', whiteSpace: 'nowrap' };
 
-function BtnLink({ label, icon, external = false, state = 'calm', style }) {
+function BtnLink({ label, icon, external = false, code = false, state = 'calm', style }) {
   return (
     <span
       style={{
@@ -750,7 +751,7 @@ function BtnLink({ label, icon, external = false, state = 'calm', style }) {
       }}
     >
       {icon && <Icon name={icon} size={12} />}
-      <span style={LINK_LABEL}>{label}</span>
+      <span style={code ? { ...LINK_LABEL, ...T.codeS } : LINK_LABEL}>{label}</span>
       {external && <Icon name="arrow_outward" size={12} />}
     </span>
   );
