@@ -116,7 +116,7 @@ class _Translations$connect$tr extends Translations$connect$en {
 	// Translations
 	@override String get connect => 'BAĞLAN';
 	@override String get disconnect => 'KES';
-	@override String get error => 'HATA';
+	@override String get error => 'TEKRAR DENE';
 }
 
 // Path: connectFailure
@@ -245,6 +245,7 @@ class _Translations$home$tr extends Translations$home$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$home$exit$tr exit = _Translations$home$exit$tr._(_root);
 	@override String get balancer => 'Dengeleyici';
 	@override String updated({required Object date}) => 'Güncellendi: ${date}';
 	@override late final _Translations$home$empty$tr empty = _Translations$home$empty$tr._(_root);
@@ -342,6 +343,7 @@ class _Translations$subscription$tr extends Translations$subscription$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get updating => 'Güncelleniyor…';
 	@override String get urlInvalid => 'Bu bir abonelik adresi değil';
 	@override String limit({required Object value}) => 'Sınır: ${value}';
 	@override String limitReached({required Object value}) => 'Sınır (doldu): ${value}';
@@ -370,6 +372,8 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get favourites => 'Favoriler';
+	@override String get update => 'Güncelle';
 	@override String get myOwnServers => 'Kendi sunucularım';
 	@override String get chooseProvider => 'Sağlayıcı seç';
 	@override late final _Translations$serverSelection$search$tr search = _Translations$serverSelection$search$tr._(_root);
@@ -586,6 +590,9 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get addFavourite => 'Favorilere ekle';
+	@override String get removeFavourite => 'Favorilerden kaldır';
+	@override String get pingServer => 'Sunucunun ping\'ini ölç';
 	@override String get add => 'Yapılandırma ekle';
 	@override String get scanQr => 'QR kodunu tara';
 	@override String get notifications => 'Bildirimler';
@@ -716,6 +723,18 @@ class _Translations$logs$levels$tr extends Translations$logs$levels$en {
 	@override String get errors => 'Hata';
 	@override String get info => 'Bilgi';
 	@override String get debug => 'Debug';
+}
+
+// Path: home.exit
+class _Translations$home$exit$tr extends Translations$home$exit$en {
+	_Translations$home$exit$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN\'den çıkılsın mı?';
+	@override String get body => 'VPN açık kalır.';
+	@override String get verb => 'Çık';
 }
 
 // Path: home.empty
@@ -867,6 +886,7 @@ class _Translations$serverSelection$auto$tr extends Translations$serverSelection
 	@override String get chip => 'Otomatik';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy}, tüm sağlayıcılarda';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde';
+	@override String get allProviders => 'Tüm sağlayıcılar';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
 		other: '${n} sunucu hariç tutuldu',
 	);
@@ -1794,7 +1814,7 @@ extension on TranslationsTr {
 			'common.unfold' => 'Katlamayı aç',
 			'connect.connect' => 'BAĞLAN',
 			'connect.disconnect' => 'KES',
-			'connect.error' => 'HATA',
+			'connect.error' => 'TEKRAR DENE',
 			'connectFailure.nothingSelected' => 'Bağlanılacak bir şey yok',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Tek bir motor ${protocols} protokollerini birlikte taşıyamıyor. Bu sürümde yalnızca ${engines} var',
 			'connectFailure.permissionDenied' => 'VPN izni reddedildi — bağlanmak için izin verin',
@@ -1860,6 +1880,9 @@ extension on TranslationsTr {
 			'record.engine' => 'Motor',
 			'record.copyJson' => 'JSON\'u kopyala',
 			'record.notReported' => ({required Object engine}) => '${engine} bildirmiyor',
+			'home.exit.title' => 'Glitch VPN\'den çıkılsın mı?',
+			'home.exit.body' => 'VPN açık kalır.',
+			'home.exit.verb' => 'Çık',
 			'home.balancer' => 'Dengeleyici',
 			'home.updated' => ({required Object date}) => 'Güncellendi: ${date}',
 			'home.empty.title' => 'Sunucu yok',
@@ -1939,6 +1962,7 @@ extension on TranslationsTr {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" geri getirilemiyor — ait olduğu grup artık yok',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" geri getirilemiyor — aynı bağlantı grupta yeniden var',
 			'providerGroup.nameManaged' => 'Sağlayıcının adını değiştiremezsiniz',
+			'subscription.updating' => 'Güncelleniyor…',
 			'subscription.urlInvalid' => 'Bu bir abonelik adresi değil',
 			'subscription.limit' => ({required Object value}) => 'Sınır: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Sınır (doldu): ${value}',
@@ -1956,6 +1980,8 @@ extension on TranslationsTr {
 			'subscription.refill' => ({required Object date}) => 'sıfırlanır ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'sıfırlanma: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
+			'serverSelection.favourites' => 'Favoriler',
+			'serverSelection.update' => 'Güncelle',
 			'serverSelection.myOwnServers' => 'Kendi sunucularım',
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
 			'serverSelection.search.all' => 'Ad, protokol veya ülkeye göre ara',
@@ -1964,6 +1990,7 @@ extension on TranslationsTr {
 			'serverSelection.auto.chip' => 'Otomatik',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy}, tüm sağlayıcılarda',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}, ${provider} içinde',
+			'serverSelection.auto.allProviders' => 'Tüm sağlayıcılar',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} sunucu hariç tutuldu', ), 
 			'serverSelection.meta.trafficEnded' => 'trafik bitti',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
@@ -2283,15 +2310,18 @@ extension on TranslationsTr {
 			'diagnostics.failure.nameNotResolved' => 'DNS sorgusu başarısız',
 			'diagnostics.failure.closed' => 'Bağlantı kapatıldı',
 			'diagnostics.failure.notCarried' => 'Protokol desteklenmiyor',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.failure.engineRefused' => 'Motor reddetti',
 			'diagnostics.failure.other' => 'Bağlanılamadı',
 			'diagnostics.discard.title' => 'Rapor silinsin mi?',
 			'diagnostics.discard.body' => 'Henüz kaydedilmedi veya paylaşılmadı.',
 			'diagnostics.discard.verb' => 'Sil',
+			'accessibility.addFavourite' => 'Favorilere ekle',
+			'accessibility.removeFavourite' => 'Favorilerden kaldır',
+			'accessibility.pingServer' => 'Sunucunun ping\'ini ölç',
 			'accessibility.add' => 'Yapılandırma ekle',
 			'accessibility.scanQr' => 'QR kodunu tara',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.notifications' => 'Bildirimler',
 			'accessibility.back' => 'Geri',
 			'accessibility.close' => 'Kapat',

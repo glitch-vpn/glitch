@@ -116,7 +116,7 @@ class _Translations$connect$de extends Translations$connect$en {
 	// Translations
 	@override String get connect => 'VERBINDEN';
 	@override String get disconnect => 'TRENNEN';
-	@override String get error => 'FEHLER';
+	@override String get error => 'WIEDERHOLEN';
 }
 
 // Path: connectFailure
@@ -245,6 +245,7 @@ class _Translations$home$de extends Translations$home$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$home$exit$de exit = _Translations$home$exit$de._(_root);
 	@override String get balancer => 'Balancer';
 	@override String updated({required Object date}) => 'Aktualisiert: ${date}';
 	@override late final _Translations$home$empty$de empty = _Translations$home$empty$de._(_root);
@@ -342,6 +343,7 @@ class _Translations$subscription$de extends Translations$subscription$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get updating => 'Wird aktualisiert…';
 	@override String get urlInvalid => 'Das ist keine Abo-Adresse';
 	@override String limit({required Object value}) => 'Limit: ${value}';
 	@override String limitReached({required Object value}) => 'Limit (erreicht): ${value}';
@@ -371,6 +373,8 @@ class _Translations$serverSelection$de extends Translations$serverSelection$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get favourites => 'Favoriten';
+	@override String get update => 'Aktualisieren';
 	@override String get myOwnServers => 'Meine Server';
 	@override String get chooseProvider => 'Anbieter wählen';
 	@override late final _Translations$serverSelection$search$de search = _Translations$serverSelection$search$de._(_root);
@@ -593,6 +597,9 @@ class _Translations$accessibility$de extends Translations$accessibility$en {
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get addFavourite => 'Zu Favoriten hinzufügen';
+	@override String get removeFavourite => 'Aus Favoriten entfernen';
+	@override String get pingServer => 'Ping des Servers messen';
 	@override String get add => 'Konfiguration hinzufügen';
 	@override String get scanQr => 'QR-Code scannen';
 	@override String get notifications => 'Benachrichtigungen';
@@ -723,6 +730,18 @@ class _Translations$logs$levels$de extends Translations$logs$levels$en {
 	@override String get errors => 'Fehler';
 	@override String get info => 'Info';
 	@override String get debug => 'Debug';
+}
+
+// Path: home.exit
+class _Translations$home$exit$de extends Translations$home$exit$en {
+	_Translations$home$exit$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Glitch VPN beenden?';
+	@override String get body => 'Das VPN bleibt aktiv.';
+	@override String get verb => 'Beenden';
 }
 
 // Path: home.empty
@@ -874,6 +893,7 @@ class _Translations$serverSelection$auto$de extends Translations$serverSelection
 	@override String get chip => 'Automatisch';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy} über alle Anbieter';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy} bei ${provider}';
+	@override String get allProviders => 'Alle Anbieter';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
 		one: '${n} Server ausgeschlossen',
 		other: '${n} Server ausgeschlossen',
@@ -1806,7 +1826,7 @@ extension on TranslationsDe {
 			'common.unfold' => 'Ausklappen',
 			'connect.connect' => 'VERBINDEN',
 			'connect.disconnect' => 'TRENNEN',
-			'connect.error' => 'FEHLER',
+			'connect.error' => 'WIEDERHOLEN',
 			'connectFailure.nothingSelected' => 'Nichts zum Verbinden',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Keine einzelne Engine trägt ${protocols} zusammen. Dieser Build enthält nur ${engines}',
 			'connectFailure.permissionDenied' => 'Die VPN-Berechtigung wurde abgelehnt — erlauben Sie sie, um zu verbinden',
@@ -1872,6 +1892,9 @@ extension on TranslationsDe {
 			'record.engine' => 'Engine',
 			'record.copyJson' => 'JSON kopieren',
 			'record.notReported' => ({required Object engine}) => 'Von ${engine} nicht gemeldet',
+			'home.exit.title' => 'Glitch VPN beenden?',
+			'home.exit.body' => 'Das VPN bleibt aktiv.',
+			'home.exit.verb' => 'Beenden',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Aktualisiert: ${date}',
 			'home.empty.title' => 'Keine Server',
@@ -1951,6 +1974,7 @@ extension on TranslationsDe {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — die Gruppe existiert nicht mehr',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '„${name}“ kann nicht wiederhergestellt werden — derselbe Link ist wieder in der Gruppe',
 			'providerGroup.nameManaged' => 'Du kannst den Namen des Anbieters nicht ändern',
+			'subscription.updating' => 'Wird aktualisiert…',
 			'subscription.urlInvalid' => 'Das ist keine Abo-Adresse',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (erreicht): ${value}',
@@ -1968,6 +1992,8 @@ extension on TranslationsDe {
 			'subscription.refill' => ({required Object date}) => 'Reset ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'Reset am: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Aktualisiert am ${date}',
+			'serverSelection.favourites' => 'Favoriten',
+			'serverSelection.update' => 'Aktualisieren',
 			'serverSelection.myOwnServers' => 'Meine Server',
 			'serverSelection.chooseProvider' => 'Anbieter wählen',
 			'serverSelection.search.all' => 'Nach Name, Protokoll oder Land suchen',
@@ -1976,6 +2002,7 @@ extension on TranslationsDe {
 			'serverSelection.auto.chip' => 'Automatisch',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} über alle Anbieter',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy} bei ${provider}',
+			'serverSelection.auto.allProviders' => 'Alle Anbieter',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Server ausgeschlossen', other: '${n} Server ausgeschlossen', ), 
 			'serverSelection.meta.trafficEnded' => 'Traffic aufgebraucht',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} von ${limit} ${unit}',
@@ -2295,15 +2322,18 @@ extension on TranslationsDe {
 			'diagnostics.failure.nameNotResolved' => 'DNS-Auflösung fehlgeschlagen',
 			'diagnostics.failure.closed' => 'Verbindung geschlossen',
 			'diagnostics.failure.notCarried' => 'Protokoll nicht unterstützt',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.failure.engineRefused' => 'Engine hat abgelehnt',
 			'diagnostics.failure.other' => 'Verbindung fehlgeschlagen',
 			'diagnostics.discard.title' => 'Bericht verwerfen?',
 			'diagnostics.discard.body' => 'Er ist noch nicht gespeichert oder geteilt.',
 			'diagnostics.discard.verb' => 'Verwerfen',
+			'accessibility.addFavourite' => 'Zu Favoriten hinzufügen',
+			'accessibility.removeFavourite' => 'Aus Favoriten entfernen',
+			'accessibility.pingServer' => 'Ping des Servers messen',
 			'accessibility.add' => 'Konfiguration hinzufügen',
 			'accessibility.scanQr' => 'QR-Code scannen',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.notifications' => 'Benachrichtigungen',
 			'accessibility.back' => 'Zurück',
 			'accessibility.close' => 'Schließen',

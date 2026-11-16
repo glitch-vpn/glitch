@@ -20,7 +20,7 @@
   "connect": {
     "connect": "BAĞLAN",
     "disconnect": "KES",
-    "error": "HATA"
+    "error": "TEKRAR DENE"
   },
   "connectFailure": {
     "nothingSelected": "Bağlanılacak bir şey yok",
@@ -110,6 +110,11 @@
     "notReported": "$engine bildirmiyor"
   },
   "home": {
+    "exit": {
+      "title": "Glitch VPN'den çıkılsın mı?",
+      "body": "VPN açık kalır.",
+      "verb": "Çık"
+    },
     "balancer": "Dengeleyici",
     "updated": "Güncellendi: $date",
     "empty": {
@@ -219,6 +224,7 @@
     "nameManaged": "Sağlayıcının adını değiştiremezsiniz"
   },
   "subscription": {
+    "updating": "Güncelleniyor…",
     "urlInvalid": "Bu bir abonelik adresi değil",
     "limit": "Sınır: $value",
     "limitReached": "Sınır (doldu): $value",
@@ -240,6 +246,8 @@
     "updatedAt": "$date tarihinde güncellendi"
   },
   "serverSelection": {
+    "favourites": "Favoriler",
+    "update": "Güncelle",
     "myOwnServers": "Kendi sunucularım",
     "chooseProvider": "Sağlayıcı seç",
     "search": {
@@ -251,6 +259,7 @@
       "chip": "Otomatik",
       "strategyAllProviders": "$strategy, tüm sağlayıcılarda",
       "strategyInProvider": "$strategy, $provider içinde",
+      "allProviders": "Tüm sağlayıcılar",
       "leftOut": {
         "other": "$n sunucu hariç tutuldu"
       }
@@ -734,6 +743,9 @@
     }
   },
   "accessibility": {
+    "addFavourite": "Favorilere ekle",
+    "removeFavourite": "Favorilerden kaldır",
+    "pingServer": "Sunucunun ping'ini ölç",
     "add": "Yapılandırma ekle",
     "scanQr": "QR kodunu tara",
     "notifications": "Bildirimler",

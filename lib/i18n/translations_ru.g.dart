@@ -116,7 +116,7 @@ class _Translations$connect$ru extends Translations$connect$en {
 	// Translations
 	@override String get connect => 'ПОДКЛЮЧИТЬ';
 	@override String get disconnect => 'ОТКЛЮЧИТЬ';
-	@override String get error => 'ОШИБКА';
+	@override String get error => 'ПОВТОРИТЬ';
 }
 
 // Path: connectFailure
@@ -245,6 +245,7 @@ class _Translations$home$ru extends Translations$home$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$home$exit$ru exit = _Translations$home$exit$ru._(_root);
 	@override String get balancer => 'Балансер';
 	@override String updated({required Object date}) => 'Обновлено: ${date}';
 	@override late final _Translations$home$empty$ru empty = _Translations$home$empty$ru._(_root);
@@ -342,6 +343,7 @@ class _Translations$subscription$ru extends Translations$subscription$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get updating => 'Обновление…';
 	@override String get urlInvalid => 'Это не адрес подписки';
 	@override String limit({required Object value}) => 'Лимит: ${value}';
 	@override String limitReached({required Object value}) => 'Лимит (исчерпан): ${value}';
@@ -374,6 +376,8 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get favourites => 'Избранное';
+	@override String get update => 'Обновить';
 	@override String get myOwnServers => 'Мои серверы';
 	@override String get chooseProvider => 'Выбор провайдера';
 	@override late final _Translations$serverSelection$search$ru search = _Translations$serverSelection$search$ru._(_root);
@@ -614,6 +618,9 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get addFavourite => 'Добавить в избранное';
+	@override String get removeFavourite => 'Убрать из избранного';
+	@override String get pingServer => 'Пинг сервера';
 	@override String get add => 'Добавить конфигурацию';
 	@override String get scanQr => 'Сканировать QR-код';
 	@override String get notifications => 'Уведомления';
@@ -744,6 +751,18 @@ class _Translations$logs$levels$ru extends Translations$logs$levels$en {
 	@override String get errors => 'Error';
 	@override String get info => 'Info';
 	@override String get debug => 'Debug';
+}
+
+// Path: home.exit
+class _Translations$home$exit$ru extends Translations$home$exit$en {
+	_Translations$home$exit$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Выйти из Glitch VPN?';
+	@override String get body => 'VPN остаётся включённым.';
+	@override String get verb => 'Выйти';
 }
 
 // Path: home.empty
@@ -895,6 +914,7 @@ class _Translations$serverSelection$auto$ru extends Translations$serverSelection
 	@override String get chip => 'Автоматически';
 	@override String strategyAllProviders({required Object strategy}) => '${strategy} по всем провайдерам';
 	@override String strategyInProvider({required Object strategy, required Object provider}) => '${strategy}: ${provider}';
+	@override String get allProviders => 'Все провайдеры';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
 		zero: 'Исключено ${n} серверов',
 		one: 'Исключён ${n} сервер',
@@ -1842,7 +1862,7 @@ extension on TranslationsRu {
 			'common.unfold' => 'Развернуть',
 			'connect.connect' => 'ПОДКЛЮЧИТЬ',
 			'connect.disconnect' => 'ОТКЛЮЧИТЬ',
-			'connect.error' => 'ОШИБКА',
+			'connect.error' => 'ПОВТОРИТЬ',
 			'connectFailure.nothingSelected' => 'Не к чему подключаться',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'Ни один движок не поддерживает ${protocols} вместе. В этой сборке только ${engines}',
 			'connectFailure.permissionDenied' => 'Разрешение на VPN отклонено — разрешите его, чтобы подключиться',
@@ -1908,6 +1928,9 @@ extension on TranslationsRu {
 			'record.engine' => 'Движок',
 			'record.copyJson' => 'Копировать JSON',
 			'record.notReported' => ({required Object engine}) => '${engine} не сообщает',
+			'home.exit.title' => 'Выйти из Glitch VPN?',
+			'home.exit.body' => 'VPN остаётся включённым.',
+			'home.exit.verb' => 'Выйти',
 			'home.balancer' => 'Балансер',
 			'home.updated' => ({required Object date}) => 'Обновлено: ${date}',
 			'home.empty.title' => 'Нет серверов',
@@ -1987,6 +2010,7 @@ extension on TranslationsRu {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '«${name}» нельзя вернуть — его группы больше нет',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '«${name}» нельзя вернуть — эта ссылка снова есть в группе',
 			'providerGroup.nameManaged' => 'Вы не можете изменить имя провайдера',
+			'subscription.updating' => 'Обновление…',
 			'subscription.urlInvalid' => 'Это не адрес подписки',
 			'subscription.limit' => ({required Object value}) => 'Лимит: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Лимит (исчерпан): ${value}',
@@ -2004,6 +2028,8 @@ extension on TranslationsRu {
 			'subscription.refill' => ({required Object date}) => 'сброс ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'лимит обновится: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
+			'serverSelection.favourites' => 'Избранное',
+			'serverSelection.update' => 'Обновить',
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
 			'serverSelection.search.all' => 'Поиск по имени, протоколу или стране',
@@ -2012,6 +2038,7 @@ extension on TranslationsRu {
 			'serverSelection.auto.chip' => 'Автоматически',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} по всем провайдерам',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy}: ${provider}',
+			'serverSelection.auto.allProviders' => 'Все провайдеры',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Исключено ${n} серверов', one: 'Исключён ${n} сервер', few: 'Исключено ${n} сервера', many: 'Исключено ${n} серверов', other: 'Исключено ${n} сервера', ), 
 			'serverSelection.meta.trafficEnded' => 'трафик исчерпан',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} из ${limit} ${unit}',
@@ -2331,15 +2358,18 @@ extension on TranslationsRu {
 			'diagnostics.failure.nameNotResolved' => 'Сбой DNS-запроса',
 			'diagnostics.failure.closed' => 'Соединение закрыто',
 			'diagnostics.failure.notCarried' => 'Протокол не поддерживается',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.failure.engineRefused' => 'Отказ движка',
 			'diagnostics.failure.other' => 'Не удалось подключиться',
 			'diagnostics.discard.title' => 'Удалить отчёт?',
 			'diagnostics.discard.body' => 'Он ещё не сохранён и не отправлен.',
 			'diagnostics.discard.verb' => 'Удалить',
+			'accessibility.addFavourite' => 'Добавить в избранное',
+			'accessibility.removeFavourite' => 'Убрать из избранного',
+			'accessibility.pingServer' => 'Пинг сервера',
 			'accessibility.add' => 'Добавить конфигурацию',
 			'accessibility.scanQr' => 'Сканировать QR-код',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.notifications' => 'Уведомления',
 			'accessibility.back' => 'Назад',
 			'accessibility.close' => 'Закрыть',

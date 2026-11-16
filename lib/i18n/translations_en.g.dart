@@ -150,8 +150,8 @@ class Translations$connect$en {
 	/// en: 'DISCONNECT'
 	String get disconnect => 'DISCONNECT';
 
-	/// en: 'ERROR'
-	String get error => 'ERROR';
+	/// en: 'RETRY'
+	String get error => 'RETRY';
 }
 
 // Path: connectFailure
@@ -387,6 +387,7 @@ class Translations$home$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+	late final Translations$home$exit$en exit = Translations$home$exit$en.internal(_root);
 
 	/// en: 'Balancer'
 	String get balancer => 'Balancer';
@@ -573,6 +574,9 @@ class Translations$subscription$en {
 
 	// Translations
 
+	/// en: 'Updating…'
+	String get updating => 'Updating…';
+
 	/// en: 'This is not a subscription address'
 	String get urlInvalid => 'This is not a subscription address';
 
@@ -635,6 +639,12 @@ class Translations$serverSelection$en {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// en: 'Favourites'
+	String get favourites => 'Favourites';
+
+	/// en: 'Update'
+	String get update => 'Update';
 
 	/// en: 'My own servers'
 	String get myOwnServers => 'My own servers';
@@ -1006,6 +1016,15 @@ class Translations$accessibility$en {
 
 	// Translations
 
+	/// en: 'Add to favourites'
+	String get addFavourite => 'Add to favourites';
+
+	/// en: 'Remove from favourites'
+	String get removeFavourite => 'Remove from favourites';
+
+	/// en: 'Ping server'
+	String get pingServer => 'Ping server';
+
 	/// en: 'Add configuration'
 	String get add => 'Add configuration';
 
@@ -1223,6 +1242,24 @@ class Translations$logs$levels$en {
 
 	/// en: 'Debug'
 	String get debug => 'Debug';
+}
+
+// Path: home.exit
+class Translations$home$exit$en {
+	Translations$home$exit$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Exit Glitch VPN?'
+	String get title => 'Exit Glitch VPN?';
+
+	/// en: 'The VPN stays on.'
+	String get body => 'The VPN stays on.';
+
+	/// en: 'Exit'
+	String get verb => 'Exit';
 }
 
 // Path: home.empty
@@ -1460,6 +1497,9 @@ class Translations$serverSelection$auto$en {
 
 	/// en: '$strategy across $provider'
 	String strategyInProvider({required Object strategy, required Object provider}) => '${strategy} across ${provider}';
+
+	/// en: 'All providers'
+	String get allProviders => 'All providers';
 
 	/// en: '(one) {$n server left out} (other) {$n servers left out}'
 	String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -2970,7 +3010,7 @@ extension on Translations {
 			'common.unfold' => 'Unfold',
 			'connect.connect' => 'CONNECT',
 			'connect.disconnect' => 'DISCONNECT',
-			'connect.error' => 'ERROR',
+			'connect.error' => 'RETRY',
 			'connectFailure.nothingSelected' => 'Nothing to connect to',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => 'No single engine carries ${protocols} together. This build ships ${engines}',
 			'connectFailure.permissionDenied' => 'VPN permission was declined — allow it to connect',
@@ -3036,6 +3076,9 @@ extension on Translations {
 			'record.engine' => 'Engine',
 			'record.copyJson' => 'Copy JSON',
 			'record.notReported' => ({required Object engine}) => 'Not reported by ${engine}',
+			'home.exit.title' => 'Exit Glitch VPN?',
+			'home.exit.body' => 'The VPN stays on.',
+			'home.exit.verb' => 'Exit',
 			'home.balancer' => 'Balancer',
 			'home.updated' => ({required Object date}) => 'Updated: ${date}',
 			'home.empty.title' => 'No servers',
@@ -3115,6 +3158,7 @@ extension on Translations {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '"${name}" cannot be brought back — its group is gone',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '"${name}" cannot be brought back — the same link is in the group again',
 			'providerGroup.nameManaged' => 'You can\'t change the provider\'s name',
+			'subscription.updating' => 'Updating…',
 			'subscription.urlInvalid' => 'This is not a subscription address',
 			'subscription.limit' => ({required Object value}) => 'Limit: ${value}',
 			'subscription.limitReached' => ({required Object value}) => 'Limit (reached): ${value}',
@@ -3132,6 +3176,8 @@ extension on Translations {
 			'subscription.refill' => ({required Object date}) => 'refill ${date}',
 			'subscription.resetsOn' => ({required Object date}) => 'resets on: ${date}',
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
+			'serverSelection.favourites' => 'Favourites',
+			'serverSelection.update' => 'Update',
 			'serverSelection.myOwnServers' => 'My own servers',
 			'serverSelection.chooseProvider' => 'Choose a provider',
 			'serverSelection.search.all' => 'Search by name, protocol or country',
@@ -3140,6 +3186,7 @@ extension on Translations {
 			'serverSelection.auto.chip' => 'Automatic',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '${strategy} across all providers',
 			'serverSelection.auto.strategyInProvider' => ({required Object strategy, required Object provider}) => '${strategy} across ${provider}',
+			'serverSelection.auto.allProviders' => 'All providers',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} server left out', other: '${n} servers left out', ), 
 			'serverSelection.meta.trafficEnded' => 'traffic ended',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} of ${limit} ${unit}',
@@ -3459,15 +3506,18 @@ extension on Translations {
 			'diagnostics.failure.nameNotResolved' => 'DNS lookup failed',
 			'diagnostics.failure.closed' => 'Connection closed',
 			'diagnostics.failure.notCarried' => 'Protocol not supported',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.failure.engineRefused' => 'Engine refused',
 			'diagnostics.failure.other' => 'Connection failed',
 			'diagnostics.discard.title' => 'Discard the report?',
 			'diagnostics.discard.body' => 'It is not saved or shared yet.',
 			'diagnostics.discard.verb' => 'Discard',
+			'accessibility.addFavourite' => 'Add to favourites',
+			'accessibility.removeFavourite' => 'Remove from favourites',
+			'accessibility.pingServer' => 'Ping server',
 			'accessibility.add' => 'Add configuration',
 			'accessibility.scanQr' => 'Scan QR code',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.notifications' => 'Notifications',
 			'accessibility.back' => 'Back',
 			'accessibility.close' => 'Close',

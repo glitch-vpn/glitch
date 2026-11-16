@@ -20,7 +20,7 @@
   "connect": {
     "connect": "VERBINDEN",
     "disconnect": "TRENNEN",
-    "error": "FEHLER"
+    "error": "WIEDERHOLEN"
   },
   "connectFailure": {
     "nothingSelected": "Nichts zum Verbinden",
@@ -110,6 +110,11 @@
     "notReported": "Von $engine nicht gemeldet"
   },
   "home": {
+    "exit": {
+      "title": "Glitch VPN beenden?",
+      "body": "Das VPN bleibt aktiv.",
+      "verb": "Beenden"
+    },
     "balancer": "Balancer",
     "updated": "Aktualisiert: $date",
     "empty": {
@@ -219,6 +224,7 @@
     "nameManaged": "Du kannst den Namen des Anbieters nicht ändern"
   },
   "subscription": {
+    "updating": "Wird aktualisiert…",
     "urlInvalid": "Das ist keine Abo-Adresse",
     "limit": "Limit: $value",
     "limitReached": "Limit (erreicht): $value",
@@ -241,6 +247,8 @@
     "updatedAt": "Aktualisiert am $date"
   },
   "serverSelection": {
+    "favourites": "Favoriten",
+    "update": "Aktualisieren",
     "myOwnServers": "Meine Server",
     "chooseProvider": "Anbieter wählen",
     "search": {
@@ -252,6 +260,7 @@
       "chip": "Automatisch",
       "strategyAllProviders": "$strategy über alle Anbieter",
       "strategyInProvider": "$strategy bei $provider",
+      "allProviders": "Alle Anbieter",
       "leftOut": {
         "one": "$n Server ausgeschlossen",
         "other": "$n Server ausgeschlossen"
@@ -745,6 +754,9 @@
     }
   },
   "accessibility": {
+    "addFavourite": "Zu Favoriten hinzufügen",
+    "removeFavourite": "Aus Favoriten entfernen",
+    "pingServer": "Ping des Servers messen",
     "add": "Konfiguration hinzufügen",
     "scanQr": "QR-Code scannen",
     "notifications": "Benachrichtigungen",

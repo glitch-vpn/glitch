@@ -36,6 +36,14 @@ The field's own words, the same everywhere: Routing mode, Bypass VPN, Domain / I
 «Reconnect» — every routing change reaches the engine on the next connect (`docs/map/vpn.md`). The
 design's annotations are not product copy.
 
+- **Favourites** («Избранное»), with the actions «Add to favourites» and «Remove from favourites»; the
+  screen-reader labels are `accessibility.addFavourite` and `removeFavourite`.
+- **Update** («Обновить») refreshes a subscription: «Update», «Update all». **Refresh**
+  (`common.refresh`) is for anything else.
+- **Exit** («Выйти») leaves the TV app, never «Quit» or «Close»; the dialog says «The VPN stays on.»
+- **Least ping across <provider>**: a provider's own Auto, written
+  `serverSelection.auto.strategyInProvider` with `balancer.leastping`; there is no per-country Auto.
+
 ### How a translation reads
 
 The person, 2026-11-11: each locale reads as an app's interface written in that language, not as a

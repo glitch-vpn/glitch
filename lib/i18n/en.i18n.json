@@ -20,7 +20,7 @@
   "connect": {
     "connect": "CONNECT",
     "disconnect": "DISCONNECT",
-    "error": "ERROR"
+    "error": "RETRY"
   },
   "connectFailure": {
     "nothingSelected": "Nothing to connect to",
@@ -110,6 +110,11 @@
     "notReported": "Not reported by $engine"
   },
   "home": {
+    "exit": {
+      "title": "Exit Glitch VPN?",
+      "body": "The VPN stays on.",
+      "verb": "Exit"
+    },
     "balancer": "Balancer",
     "updated": "Updated: $date",
     "empty": {
@@ -219,6 +224,7 @@
     "nameManaged": "You can't change the provider's name"
   },
   "subscription": {
+    "updating": "Updating…",
     "urlInvalid": "This is not a subscription address",
     "limit": "Limit: $value",
     "limitReached": "Limit (reached): $value",
@@ -241,6 +247,8 @@
     "updatedAt": "Updated at $date"
   },
   "serverSelection": {
+    "favourites": "Favourites",
+    "update": "Update",
     "myOwnServers": "My own servers",
     "chooseProvider": "Choose a provider",
     "search": {
@@ -252,6 +260,7 @@
       "chip": "Automatic",
       "strategyAllProviders": "$strategy across all providers",
       "strategyInProvider": "$strategy across $provider",
+      "allProviders": "All providers",
       "leftOut": {
         "one": "$n server left out",
         "other": "$n servers left out"
@@ -745,6 +754,9 @@
     }
   },
   "accessibility": {
+    "addFavourite": "Add to favourites",
+    "removeFavourite": "Remove from favourites",
+    "pingServer": "Ping server",
     "add": "Add configuration",
     "scanQr": "Scan QR code",
     "notifications": "Notifications",

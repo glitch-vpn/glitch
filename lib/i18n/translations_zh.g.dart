@@ -116,7 +116,7 @@ class _Translations$connect$zh extends Translations$connect$en {
 	// Translations
 	@override String get connect => '连接';
 	@override String get disconnect => '断开';
-	@override String get error => '错误';
+	@override String get error => '重试';
 }
 
 // Path: connectFailure
@@ -245,6 +245,7 @@ class _Translations$home$zh extends Translations$home$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Translations$home$exit$zh exit = _Translations$home$exit$zh._(_root);
 	@override String get balancer => '负载均衡';
 	@override String updated({required Object date}) => '更新于：${date}';
 	@override late final _Translations$home$empty$zh empty = _Translations$home$empty$zh._(_root);
@@ -342,6 +343,7 @@ class _Translations$subscription$zh extends Translations$subscription$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get updating => '正在更新…';
 	@override String get urlInvalid => '这不是订阅地址';
 	@override String limit({required Object value}) => '限额：${value}';
 	@override String limitReached({required Object value}) => '限额（已用尽）：${value}';
@@ -370,6 +372,8 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get favourites => '收藏';
+	@override String get update => '更新';
 	@override String get myOwnServers => '我的服务器';
 	@override String get chooseProvider => '选择提供商';
 	@override late final _Translations$serverSelection$search$zh search = _Translations$serverSelection$search$zh._(_root);
@@ -586,6 +590,9 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get addFavourite => '添加到收藏';
+	@override String get removeFavourite => '从收藏中移除';
+	@override String get pingServer => '测试服务器延迟';
 	@override String get add => '添加配置';
 	@override String get scanQr => '扫描二维码';
 	@override String get notifications => '通知';
@@ -716,6 +723,18 @@ class _Translations$logs$levels$zh extends Translations$logs$levels$en {
 	@override String get errors => '错误';
 	@override String get info => '信息';
 	@override String get debug => '调试';
+}
+
+// Path: home.exit
+class _Translations$home$exit$zh extends Translations$home$exit$en {
+	_Translations$home$exit$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '退出 Glitch VPN？';
+	@override String get body => 'VPN 保持开启。';
+	@override String get verb => '退出';
 }
 
 // Path: home.empty
@@ -867,6 +886,7 @@ class _Translations$serverSelection$auto$zh extends Translations$serverSelection
 	@override String get chip => '自动';
 	@override String strategyAllProviders({required Object strategy}) => '所有提供商：${strategy}';
 	@override String strategyInProvider({required Object provider, required Object strategy}) => '${provider}：${strategy}';
+	@override String get allProviders => '所有提供商';
 	@override String leftOut({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
 		other: '已排除 ${n} 个服务器',
 	);
@@ -1794,7 +1814,7 @@ extension on TranslationsZh {
 			'common.unfold' => '展开',
 			'connect.connect' => '连接',
 			'connect.disconnect' => '断开',
-			'connect.error' => '错误',
+			'connect.error' => '重试',
 			'connectFailure.nothingSelected' => '没有可连接的服务器',
 			'connectFailure.noEngineCarriesGroup' => ({required Object protocols, required Object engines}) => '没有单个内核能同时支持 ${protocols}。此版本仅包含 ${engines}',
 			'connectFailure.permissionDenied' => 'VPN 权限被拒绝 — 请允许后再连接',
@@ -1860,6 +1880,9 @@ extension on TranslationsZh {
 			'record.engine' => '引擎',
 			'record.copyJson' => '复制 JSON',
 			'record.notReported' => ({required Object engine}) => '${engine} 未提供',
+			'home.exit.title' => '退出 Glitch VPN？',
+			'home.exit.body' => 'VPN 保持开启。',
+			'home.exit.verb' => '退出',
 			'home.balancer' => '负载均衡',
 			'home.updated' => ({required Object date}) => '更新于：${date}',
 			'home.empty.title' => '没有服务器',
@@ -1939,6 +1962,7 @@ extension on TranslationsZh {
 			'providerGroup.serverGroupMissing' => ({required Object name}) => '「${name}」无法恢复，它所属的分组已不存在',
 			'providerGroup.serverAlreadyInGroup' => ({required Object name}) => '「${name}」无法恢复，相同的链接已再次存在于该分组中',
 			'providerGroup.nameManaged' => '你无法更改提供商的名称',
+			'subscription.updating' => '正在更新…',
 			'subscription.urlInvalid' => '这不是订阅地址',
 			'subscription.limit' => ({required Object value}) => '限额：${value}',
 			'subscription.limitReached' => ({required Object value}) => '限额（已用尽）：${value}',
@@ -1956,6 +1980,8 @@ extension on TranslationsZh {
 			'subscription.refill' => ({required Object date}) => '${date} 重置',
 			'subscription.resetsOn' => ({required Object date}) => '重置于：${date}',
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
+			'serverSelection.favourites' => '收藏',
+			'serverSelection.update' => '更新',
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
 			'serverSelection.search.all' => '按名称、协议或国家搜索',
@@ -1964,6 +1990,7 @@ extension on TranslationsZh {
 			'serverSelection.auto.chip' => '自动',
 			'serverSelection.auto.strategyAllProviders' => ({required Object strategy}) => '所有提供商：${strategy}',
 			'serverSelection.auto.strategyInProvider' => ({required Object provider, required Object strategy}) => '${provider}：${strategy}',
+			'serverSelection.auto.allProviders' => '所有提供商',
 			'serverSelection.auto.leftOut' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已排除 ${n} 个服务器', ), 
 			'serverSelection.meta.trafficEnded' => '流量已用尽',
 			'serverSelection.meta.traffic' => ({required Object used, required Object limit, required Object unit}) => '${used} / ${limit} ${unit}',
@@ -2283,15 +2310,18 @@ extension on TranslationsZh {
 			'diagnostics.failure.nameNotResolved' => 'DNS 解析失败',
 			'diagnostics.failure.closed' => '连接已关闭',
 			'diagnostics.failure.notCarried' => '不支持该协议',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.failure.engineRefused' => '内核拒绝启动',
 			'diagnostics.failure.other' => '连接失败',
 			'diagnostics.discard.title' => '放弃报告？',
 			'diagnostics.discard.body' => '报告尚未保存或分享。',
 			'diagnostics.discard.verb' => '放弃',
+			'accessibility.addFavourite' => '添加到收藏',
+			'accessibility.removeFavourite' => '从收藏中移除',
+			'accessibility.pingServer' => '测试服务器延迟',
 			'accessibility.add' => '添加配置',
 			'accessibility.scanQr' => '扫描二维码',
-			_ => null,
-		} ?? switch (path) {
 			'accessibility.notifications' => '通知',
 			'accessibility.back' => '返回',
 			'accessibility.close' => '关闭',

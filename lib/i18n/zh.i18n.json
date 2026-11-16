@@ -20,7 +20,7 @@
   "connect": {
     "connect": "连接",
     "disconnect": "断开",
-    "error": "错误"
+    "error": "重试"
   },
   "connectFailure": {
     "nothingSelected": "没有可连接的服务器",
@@ -110,6 +110,11 @@
     "notReported": "$engine 未提供"
   },
   "home": {
+    "exit": {
+      "title": "退出 Glitch VPN？",
+      "body": "VPN 保持开启。",
+      "verb": "退出"
+    },
     "balancer": "负载均衡",
     "updated": "更新于：$date",
     "empty": {
@@ -219,6 +224,7 @@
     "nameManaged": "你无法更改提供商的名称"
   },
   "subscription": {
+    "updating": "正在更新…",
     "urlInvalid": "这不是订阅地址",
     "limit": "限额：$value",
     "limitReached": "限额（已用尽）：$value",
@@ -240,6 +246,8 @@
     "updatedAt": "更新于 $date"
   },
   "serverSelection": {
+    "favourites": "收藏",
+    "update": "更新",
     "myOwnServers": "我的服务器",
     "chooseProvider": "选择提供商",
     "search": {
@@ -251,6 +259,7 @@
       "chip": "自动",
       "strategyAllProviders": "所有提供商：$strategy",
       "strategyInProvider": "$provider：$strategy",
+      "allProviders": "所有提供商",
       "leftOut": {
         "other": "已排除 $n 个服务器"
       }
@@ -734,6 +743,9 @@
     }
   },
   "accessibility": {
+    "addFavourite": "添加到收藏",
+    "removeFavourite": "从收藏中移除",
+    "pingServer": "测试服务器延迟",
     "add": "添加配置",
     "scanQr": "扫描二维码",
     "notifications": "通知",
