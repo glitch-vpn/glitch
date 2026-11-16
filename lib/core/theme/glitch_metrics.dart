@@ -22,8 +22,6 @@ class GlitchMetrics {
 
   bool get isDesktopScope => density != GlitchDensity.touch;
 
-  bool get _desktop => isDesktopScope;
-
   /// `--focus-width`: F1's ring is 2 thick, and the television's stage widens
   /// it to 3 (K32).
   double get focusWidth =>
@@ -32,16 +30,16 @@ class GlitchMetrics {
   /// The per-platform block of the pages: control heights and paddings, the
   /// icon buttons, the segmented control, the search field and the chrome
   /// strips. A control reads its height here, never as a literal.
-  double get control => (_desktop ? 32 : 40) * scale;
-  double get controlCompact => (_desktop ? 24 : 32) * scale;
-  double get controlPad => (_desktop ? 12 : 16) * scale;
-  double get controlPadCompact => (_desktop ? 8 : 12) * scale;
-  double get iconButton => (_desktop ? 28 : 32) * scale;
+  double get control => (isDesktopScope ? 32 : 40) * scale;
+  double get controlCompact => (isDesktopScope ? 24 : 32) * scale;
+  double get controlPad => (isDesktopScope ? 12 : 16) * scale;
+  double get controlPadCompact => (isDesktopScope ? 8 : 12) * scale;
+  double get iconButton => (isDesktopScope ? 28 : 32) * scale;
   double get iconButtonDense => 24 * scale;
   double get iconButtonTonal => 32 * scale;
-  double get iconButtonHit => (_desktop ? 28 : 48) * scale;
-  double get segment => (_desktop ? 28 : 32) * scale;
-  double get search => (_desktop ? 32 : 40) * scale;
+  double get iconButtonHit => (isDesktopScope ? 28 : 48) * scale;
+  double get segment => (isDesktopScope ? 28 : 32) * scale;
+  double get search => (isDesktopScope ? 32 : 40) * scale;
   double get searchCompact => 32 * scale;
 
   /// A list row of one line, and of two: `--control` + 8 and + 16.
@@ -53,7 +51,7 @@ class GlitchMetrics {
   double get listGap => control - 32 * scale;
 
   /// An F18 menu item, `2 × --control` − 32: 48 on the phone, 32 on the desktop.
-  double get menuItem => (_desktop ? 32 : 48) * scale;
+  double get menuItem => (isDesktopScope ? 32 : 48) * scale;
 
   /// The F8 toast, one line: `--control` + 8.
   double get toast => control + 8 * scale;
@@ -83,7 +81,7 @@ class GlitchMetrics {
   /// rows, the dialog, the sheet's top corners, and the full pill.
   double get roundXs => 4 * scale;
   double get roundControl => 8 * scale;
-  double get roundCard => (_desktop ? 8 : 12) * scale;
+  double get roundCard => (isDesktopScope ? 8 : 12) * scale;
   double get roundDialog => 16 * scale;
   double get roundSheet => 24 * scale;
 

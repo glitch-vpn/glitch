@@ -512,7 +512,7 @@ class _StripTab extends StatelessWidget {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final ink = here ? colors.fg : colors.strongMuted;
+    final tileContent = here ? colors.fg : colors.strongMuted;
 
     return Container(
       height: TvLayout.stripHeight * metrics.scale,
@@ -527,13 +527,17 @@ class _StripTab extends StatelessWidget {
         spacing: metrics.spacingXs,
         children: [
           if (tile.icon != null)
-            GlyphSlot(icon: tile.icon!, size: TvLayout.glyph, color: ink),
+            GlyphSlot(
+              icon: tile.icon!,
+              size: TvLayout.glyph,
+              color: tileContent,
+            ),
           Flexible(
             child: Text(
               tile.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: tokens.typography.rowTitle.copyWith(color: ink),
+              style: tokens.typography.rowTitle.copyWith(color: tileContent),
             ),
           ),
         ],

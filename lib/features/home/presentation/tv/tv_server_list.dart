@@ -200,14 +200,14 @@ class TvServerRow extends StatelessWidget {
         current != null && current.onServerRow && current.key == server.id;
     final onRow = hub.isCurrent(rowSpot);
 
-    final ink =
+    final rowFill =
         selected
             ? colors.surface3
             : here
             ? colors.surface2
             : null;
 
-    final sub =
+    final subLine =
         live
             ? Row(
               mainAxisSize: MainAxisSize.min,
@@ -261,7 +261,7 @@ class TvServerRow extends StatelessWidget {
             right: metrics.spacingXs,
           ),
           decoration: BoxDecoration(
-            color: ink,
+            color: rowFill,
             borderRadius: BorderRadius.circular(
               TvLayout.rowRadius * metrics.scale,
             ),
@@ -297,7 +297,7 @@ class TvServerRow extends StatelessWidget {
                                 color: colors.fg,
                               ),
                             ),
-                            sub,
+                            subLine,
                           ],
                         ),
                       ),

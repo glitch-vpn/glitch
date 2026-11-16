@@ -335,7 +335,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
         model.hasAuto = servers.length > 1;
         model.hasUpdate = model.subscriptions[providerId] != null;
         model.hasColumn =
-            layout.countries.where((c) => c.code.isNotEmpty).length > 1;
+            layout.countries
+                .where((country) => country.code.isNotEmpty)
+                .length >
+            1;
     }
   }
 
@@ -471,7 +474,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
           _ => null,
         };
       case TvZone.country:
-        final codes = [for (final c in model.namedCountries) c.code];
+        final codes = [
+          for (final country in model.namedCountries) country.code,
+        ];
         final index = codes.indexOf(from.key! as String);
         return switch (direction) {
           TvDirection.up when index > 0 => TvSpot(
@@ -597,7 +602,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   void _stepCountry(int step) {
     final model = _model!;
     if (!model.hasColumn || !_hub.current!.inList) return;
-    final codes = [for (final c in model.namedCountries) c.code];
+    final codes = [for (final country in model.namedCountries) country.code];
     final index = codes.indexOf(_countryInView ?? '');
     final next = (index + step).clamp(0, codes.length - 1);
     _go(TvSpot(TvZone.country, codes[next]));
@@ -747,7 +752,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (!_countryScroll.hasClients) return;
     final scale = context.tokens.metrics.scale;
     final room = TvLayout.focusRoom * scale;
-    final index = _model!.namedCountries.indexWhere((c) => c.code == code);
+    final index = _model!.namedCountries.indexWhere(
+      (country) => country.code == code,
+    );
     if (index < 0) return;
     final extent = (TvLayout.countryRow + TvLayout.countryGap) * scale;
     final position = _countryScroll.position;
@@ -1205,8 +1212,8 @@ class _ListArea extends ConsumerWidget {
             : null;
     final folded = hub.current?.onServerRow ?? false;
     final providerNames = {
-      for (final g in model.groups)
-        g.provider.id: providerDisplayName(translations, g.provider),
+      for (final group in model.groups)
+        group.provider.id: providerDisplayName(translations, group.provider),
     };
 
     Widget row(BuildContext context, SavedServer server) => TvServerRow(
