@@ -54,7 +54,9 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
 - The external IP is the core's: `connect()` takes `resolveExternalIp` (on by default) and
   `ipv4EchoUrl` / `ipv6EchoUrl` (`api.ipify.org` / `api6.ipify.org` by default), and the answer
   arrives on `onExternalIpChanged`. It is dialled through the tunnel, so the echo host learns the exit
-  node's address and never the user's. It is not a setting; the plugin's defaults stand. On Android
+  node's address and never the user's. It asks once per family when the exit is chosen, again when the
+  server changes or the link comes back, and asks IPv6 only until the exit's answer is known. Its
+  answer also decides IPv6 at the TUN (*IPv6 through an exit without it*). It is not a setting; the plugin's defaults stand. On Android
   the whole app package is excluded from the tunnel, so in-app HTTP would not traverse it — which is
   why the lookup lives in the core.
 - `measurePings(links)` needs no connection, no TUN and no administrator; the ping badges use it. A
@@ -218,6 +220,21 @@ The core's liveness probe through the tunnel, a balancer's health check (xray's 
 keeps measuring through its own list's first address. The core takes it in `internal/core/xray.go`,
 `engine_mihomo.go` (liveness and balancer) and `internal/pinger/pinger.go`; it ignores an address that is
 not http or https, and the app validates with `isValidCheckAddress` first. AmneziaWG has no probe.
+
+### IPv6 through an exit without it
+
+When the session's exit has no IPv6, both TUN stacks (sing-tun and tun2socks) refuse an IPv6 connection
+before its handshake, with a reset, so an app falls back to IPv4 at once instead of meeting a connection
+that opens and closes. Through an exit that carries IPv6 nothing is refused, so IPv6-only sites work.
+The exit echo decides it, per exit:
+- «absent» needs the IPv6 echo to fail on the way while the same round's IPv4 echo reached its host;
+- while the answer is pending, at most 12 s from when the exit is chosen, an IPv6 SYN is dropped
+  unanswered, so Happy Eyeballs moves to IPv4 and a retransmit is judged again;
+- link-local, loopback and multicast addresses always pass, and unique local addresses pass when local
+  networks go direct;
+- a balancer that picks a server per connection (round-robin, random, consistent-hashing) is never
+  judged, by the person's decision.
+A direct-routed IPv6 destination is refused too while the proxy exit has no IPv6 (B-0484).
 
 ### An echo request inside the tunnel is not answered
 
