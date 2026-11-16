@@ -29,6 +29,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
+  - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it
+  - [B-0475](backlog/B-0475-android-quick-actions.md) `platform` `vpn` `app-ui` `copy` `design` Android's quick actions connect and disconnect without opening the app
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
   - [B-0042](backlog/B-0042-tray-autostart-update-check.md) `platform` `release` The tray, autostart and the update check are not built
   - [B-0148](backlog/B-0148-app-starts-at-sign.md) `platform` The app starts at sign-in
