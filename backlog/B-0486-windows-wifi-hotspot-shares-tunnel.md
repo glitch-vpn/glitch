@@ -50,4 +50,5 @@ mode; the screen is a settings page with the state row, name, password and band,
 
 - HS1: the name and password fields lie open down the screen again. The screen keeps them, but as the
   proxy's settings do: rows with their values, and a drawer that slides out to change them.
-- A QR code to join the network is missing.
+- A QR code to join the network is missing. It slides out in a drawer from a button named like «Share
+  Wi-Fi», with the network's name and password below it, each copyable there.
