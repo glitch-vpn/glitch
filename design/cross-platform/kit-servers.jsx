@@ -261,8 +261,9 @@ function TrailingSlot({ children }) {
 
 // K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the
 // servers' flags), «Auto» over the app's strategy and its pool, the ping, the empty trailing slot where
-// the list has one (`trailing`).
-function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false }) {
+// the list has one (`trailing`). TV (K33): `mark` — a check or nothing — takes a 16 slot after the ping in
+// place of the trailing slot, so Auto's ping stands where the servers' do.
+function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false, mark }) {
   return (
     <ListRow state={state} selected={selected}>
       <span style={{ width: lead, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
@@ -270,7 +271,7 @@ function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine
       </span>
       <TwoLines title="Auto" sub={<span style={ROW_META}>{caption}</span>} />
       <Ping ms={ping} />
-      {trailing && <TrailingSlot />}
+      {mark !== undefined ? <span style={{ width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{mark}</span> : trailing && <TrailingSlot />}
     </ListRow>
   );
 }
@@ -1216,6 +1217,8 @@ Object.assign(window, {
   ListHeadActions,
   SubscriptionSummary,
   ServerRow,
+  ROW_META,
+  autoAcross,
   ServerListRow: ListRow,
   ServerTwoLines: TwoLines,
   ServerList,

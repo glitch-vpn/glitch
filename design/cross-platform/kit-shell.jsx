@@ -323,17 +323,18 @@ function MobileNav({ active = 'home', floating = false }) {
 // ── Empty state "No servers" ──
 // layout: desktop (simple body) · advanced (servers-table, text-to-button gap 16) · mobile (full-width button).
 // actions=false hides the button under an open drawer but keeps its room, so the home does not shift.
-// TV (K32): `focus` draws the button as the one the D-pad holds.
-function EmptyState({ layout = 'desktop', actions = true, focus = false }) {
+// TV (K32, K33): `focus` draws the button as the one the D-pad holds; `title`, `body` and `label` are the
+// words of an empty provider's list, which is the same state with another cause.
+function EmptyState({ layout = 'desktop', actions = true, focus = false, title = 'No servers', body = 'Add your VPN subscription or your own config', label = 'Add configuration' }) {
   const mobile = layout === 'mobile';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: layout === 'advanced' ? 'var(--spacing-md)' : 'var(--spacing-lg)', width: mobile ? 300 : undefined, maxWidth: '100%' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-sm)', width: 300, maxWidth: '100%', color: 'var(--strong-muted)', textAlign: 'center' }}>
-        <span style={T.headline}>No servers</span>
-        <span style={{ ...T.body, textWrap: 'balance' }}>Add your VPN subscription or your own config</span>
+        <span style={T.headline}>{title}</span>
+        <span style={{ ...T.body, textWrap: 'balance' }}>{body}</span>
       </div>
       <div style={{ display: 'flex', width: mobile ? '100%' : undefined, visibility: actions ? 'visible' : 'hidden' }}>
-        <BtnPrimary label="Add configuration" block={mobile} state={focus ? 'focus' : 'calm'} />
+        <BtnPrimary label={label} block={mobile} state={focus ? 'focus' : 'calm'} />
       </div>
     </div>
   );
