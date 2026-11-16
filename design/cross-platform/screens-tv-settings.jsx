@@ -1,5 +1,6 @@
-// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32). Built from
-// kit-tv.jsx (K35); what leaves the TV goes through the device link (K34, TV29, TV33).
+// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32, TV36–TV39).
+// Built from kit-tv.jsx (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info
+// are pages with the navigation; what opens from them is a screen whose band names the page Back returns to (K32).
 
 // TV23 Interface, the D-pad on Language.
 XP.screens.TV23 = () => (
@@ -8,11 +9,25 @@ XP.screens.TV23 = () => (
   </TvSettingsPage>
 );
 
-// TV24 the language choice replaces the main column; the current language is marked and holds the D-pad.
+// TV24 the language choice, a screen of its own under Settings; the current language is marked and holds the D-pad.
 XP.screens.TV24 = () => (
-  <TvSettingsPage active="interface">
+  <TvScreen back="Settings" title="Language" main>
     <TvLanguageChoices focus="English" />
-  </TvSettingsPage>
+  </TvScreen>
+);
+
+// TV39 the DNS server, from Routing: the ready resolvers only (an address of one's own needs a keyboard); the D-pad
+// on Cloudflare, Automatic in force.
+const TV_DNS_CHOICES = [
+  { id: 'auto', label: 'Automatic' },
+  { id: 'provider', label: 'Provider' },
+  ...DNS_PRESETS.map((p) => ({ id: p.id, label: p.label, hint: p.server })),
+];
+
+XP.screens.TV39 = () => (
+  <TvScreen back="Settings" title="DNS server" main>
+    <TvChoiceGroup options={TV_DNS_CHOICES} selected="auto" focus="cloudflare" />
+  </TvScreen>
 );
 
 // TV25 Routing (Standard), the D-pad on the ads preset.
@@ -36,12 +51,47 @@ XP.screens.TV27 = () => (
   </TvSettingsPage>
 );
 
+// TV37 the diagnostics, step 1: the providers as K10 choice rows and the check addresses, Run under them where the
+// D-pad ends; the D-pad on SecureNet VPN, Glitch VPN picked.
+XP.screens.TV37 = () => (
+  <TvScreen back="Settings" title="Diagnostics" main>
+    <StepSegments step={1} steps={3} />
+    <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      {DIAGNOSTICS_PROVIDERS.map((p) => {
+        const focused = p.name === 'SecureNet VPN';
+        return (
+          <div key={p.name} style={focused ? { ...TV_FOCUS, borderRadius: 12, position: 'relative', zIndex: 2 } : undefined}>
+            <ProviderRow {...p} choice selected={p.name === 'Glitch VPN'} state={focused ? 'hover' : 'default'} />
+          </div>
+        );
+      })}
+    </div>
+    <CheckAddressesSection />
+    <BtnPrimary label="Run" icon="play_arrow" block style={{ width: 'calc(100% - 6px)', margin: '0 3px' }} />
+  </TvScreen>
+);
+
+// TV38 the run: the progress and the servers, the one being checked kept in view; Stop at the band's right holds the
+// D-pad, and the way up stops the run too and leads to the result.
+const TV_RUNNING = sampleRun({ count: 30, done: 12, failures: RUN_FAILURES });
+
+XP.screens.TV38 = () => (
+  <TvScreen back="Settings" title="Diagnostics" actions={<BtnSecondary label="Stop" state="focus" />}>
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <StepSegments step={2} steps={3} />
+      <DiagnosticsProgress done={12} total={30} />
+      <DiagnosticsList rows={TV_RUNNING} follow />
+    </div>
+  </TvScreen>
+);
+
 const TV_RUN = sampleRun({ count: 30, done: 30, failures: RUN_FAILURES });
 
-// TV28 the diagnostics' result: the one way out in the title's line, the summary and the servers under it.
+// TV28 the diagnostics' result: Send at the band's right, the summary and the servers under it.
 XP.screens.TV28 = () => (
-  <TvScreen title="Diagnostics" actions={<BtnPrimary label="Send to phone or computer" icon="send" state="focus" />}>
-    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16, position: 'relative' }}>
+  <TvScreen back="Settings" title="Diagnostics" actions={<BtnPrimary label="Send to phone or computer" icon="send" state="focus" />}>
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
+      <StepSegments step={3} steps={3} />
       <DiagnosticsSummary answering={28} checked={30} failures={failureCounts(TV_RUN)} />
       <DiagnosticsList rows={TV_RUN} />
       <MoreBelow />
@@ -63,9 +113,9 @@ XP.screens.TV31 = () => (
   </TvPage>
 );
 
-// TV32 the logs: the level and Send in the head, the K23 rows under it; the D-pad on Send.
+// TV32 the logs, the D-pad gone up from the level to the band: on «Info», the way up; → Send.
 XP.screens.TV32 = () => (
-  <TvScreen title="Logs" actions={<BtnSecondary label="Send" icon="send" state="focus" />}>
+  <TvScreen back="Info" backFocus title="Logs" actions={<BtnSecondary label="Send" icon="send" />}>
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <span style={{ ...T.label, color: 'var(--muted-fg)' }}>Log level</span>
@@ -76,6 +126,22 @@ XP.screens.TV32 = () => (
         {SAMPLE_LOGS.map((r, i) => (
           <LogRow key={i} {...r} />
         ))}
+      </div>
+      <MoreBelow />
+    </div>
+  </TvScreen>
+);
+
+// TV36 the Routing Inspector, as the logs: the outcome tabs in the level's place, the K24 rows of an Xray-Core
+// session (no Rule column), Send at the band's right; the screen opens with the D-pad on the tab in force.
+XP.screens.TV36 = () => (
+  <TvScreen back="Info" title="Routing Inspector" actions={<BtnSecondary label="Send" icon="send" />}>
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
+      <TvSegmentFocus index={0} width={72}>
+        <OutcomeFilter selected="all" />
+      </TvSegmentFocus>
+      <div style={{ margin: '0 -8px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <InspectorTable rule={false} />
       </div>
       <MoreBelow />
     </div>

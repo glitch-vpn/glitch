@@ -97,17 +97,39 @@ function TvPage({ active, navFocus = null, lead, children, overlay }) {
   );
 }
 
-// A screen opened from a page (adding a config, the link, the logs): no navigation, a title in the display role
-// at the top of the safe area, Back returns.
-function TvScreen({ title, actions, children, overlay }) {
+// The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the
+// band where a page has its logo. It is a button the D-pad lands on — ↑ from the top of the screen's content, ← from
+// the band's first action — and it does what the remote's Back does; the screen opens with the focus on its content,
+// not here. The name is the parent's short name, about 16 Cyrillic characters, so the button stays inside the lead
+// column.
+function TvBack({ to, focus = false }) {
+  return <BtnSecondary label={to} icon="arrow_back" state={focus ? 'focus' : 'calm'} style={{ maxWidth: TV_LEAD }} />;
+}
+// A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no
+// navigation; its band keeps the page's places — the way up (TvBack) where the logo stands, the title in the
+// display role where the navigation stands, the screen's own actions at the band's right end — so going down a
+// level changes what the band says, not where it says it. The band does not scroll away: it is the only thing that
+// tells the user where they are. `main` sets the content in the main column, under the title, for a list that
+// would leave the screen's right half empty; without it the content takes the safe area's width.
+function TvScreenBand({ back, backFocus = false, title, actions }) {
+  return (
+    <div style={{ height: TV_BAND, display: 'flex', alignItems: 'center', gap: TV_GUTTER, flexShrink: 0 }}>
+      <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', alignItems: 'center' }}>
+        <TvBack to={back} focus={backFocus} />
+      </div>
+      <span style={{ ...T.display, flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
+      {actions}
+    </div>
+  );
+}
+function TvScreen({ back, backFocus = false, title, actions, main = false, children, overlay }) {
   return (
     <TvStage overlay={overlay}>
-      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ height: 40, display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
-          <span style={{ ...T.display, flex: 1, minWidth: 0 }}>{title}</span>
-          {actions}
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
+        <TvScreenBand back={back} backFocus={backFocus} title={title} actions={actions} />
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TV_GUTTER, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+          {main ? <div style={{ marginLeft: TV_LEAD + TV_GUTTER, width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>{children}</div> : children}
         </div>
-        <div style={{ flex: 1, minHeight: 0, display: 'flex', gap: TV_GUTTER, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>{children}</div>
       </div>
     </TvStage>
   );
@@ -563,6 +585,8 @@ XP.specs.K32 = () => (
           tvCell('строка · focus на ★', <TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" />),
           tvCell('строка · выбрано и подключено', <TvServerRow flag="nl" name="Amsterdam 1" protocol={{ transport: 'vless', network: 'xhttp' }} ping={87} selected connected />),
           tvCell('кнопка · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
+          tvCell('полоса экрана · назад, покой', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),
+          tvCell('полоса экрана · назад, focus', <TvScreenBand back="Settings" backFocus title="Language" />, TV_BOX.width + 16),
         ]}
       />
     </div>
@@ -593,9 +617,17 @@ XP.specs.K32 = () => (
           ],
         },
         {
+          t: 'Выход с экрана',
+          items: [
+            'Выбрано: кнопка назад в полосе экрана. Страницы (Home, Info, Settings) — вкладки навигации; всё, что открывается с них (способы добавить, связь, логи, Inspector, выбор языка и DNS, шаги диагностики), — экран, и его полоса держит места страницы: где на странице логотип — кнопка назад, F1 secondary с arrow_back и именем страницы, куда ведёт Back («Info», «Settings», «Home»); где навигация — заголовок экрана в display; справа — действия экрана (Send, Stop). Спускаясь на уровень, полоса меняет, что говорит, а не где: «где я» — заголовок, «как вверх» — слово на кнопке. Полоса не уезжает со списком: больше ничто не говорит, где ты.',
+            'Пульт: экран открывается с фокусом на содержимом, не на кнопке назад; ↑ с верха содержимого — в полосу на кнопку назад, → по действиям. OK на ней — то же, что Back пульта (и так же спрашивает «Stop adding?» или «Discard the report?»). Своей Cancel у экранов связи нет: её место — кнопка назад, и когда на экране больше нечего выбрать, фокус стоит на ней (TV19, TV29, TV30). Имя — короткое имя страницы, влезает в lead 200, около 16 знаков кириллицы: копирайтер даёт короткую форму («Добавление» вместо «Добавить конфигурацию»).',
+            'Отвергнуто: хлебные крошки, где фокус встаёт на каждую крошку, — глубина TV не больше трёх, каждая крошка — лишняя остановка D-pad по пути к содержимому, а «Settings › About › Diagnostics» не влезает по-немецки; навигация F5, оставленная на экранах, — она отвечает «какая вкладка», а не «куда вверх»: на Logs активным был бы Info, выход читался бы как переход по вкладке, и 56 высоты ушли бы у списка; одна icon-btn ← без слова — с трёх метров значок без подписи не читается (то же, что у навигации); подсказка «Back» внизу экрана — не фокусируется и говорит о кнопке пульта, которую человек и так не нашёл.',
+          ],
+        },
+        {
           t: 'Back и пульт',
           items: [
-            'Back — на один уровень вверх, всегда: со списка на полку, с полки и навигации — на маскота; с экрана — туда, откуда открыли, с фокусом на том, что открыло. С маскота на Home Back открывает F13 «Exit Glitch VPN?»: Cancel (фокус по умолчанию) и Exit; тело «The VPN stays on.», когда туннель поднят. Второй Back подряд — это Cancel.',
+            'Back — на один уровень вверх, всегда: со списка на полку, с полки и навигации — на маскота; с экрана — туда, откуда открыли, с фокусом на том, что открыло; кнопка назад в полосе экрана делает то же. С маскота на Home Back открывает F13 «Exit Glitch VPN?»: Cancel (фокус по умолчанию) и Exit; тело «The VPN stays on.», когда туннель поднят. Второй Back подряд — это Cancel.',
             'OK — основное действие. Play/Pause — Ping all открытой плитки; CH+ и CH− (⏩ ⏪) — следующая и предыдущая страна. Долгого OK и меню ⋮ нет: всё, что делается со строкой, стоит в ней кнопками. D-pad-порядок написан над каждым кадром.',
           ],
         },
@@ -708,8 +740,8 @@ function TvLinkClosed({ reason = 'The code has expired' }) {
 }
 
 // The left of a link screen: what goes where, in a few lines, then what the user can still change (the Hide app
-// names row for logs), then Cancel.
-function TvLinkText({ lines, what, children, cancelFocus = true }) {
+// names row for logs). The band's way up closes the link, as Back does.
+function TvLinkText({ lines, what, children }) {
   return (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
       {what}
@@ -719,9 +751,6 @@ function TvLinkText({ lines, what, children, cancelFocus = true }) {
         ))}
       </div>
       {children}
-      <div style={{ marginTop: 'auto', display: 'flex' }}>
-        <BtnSecondary label="Cancel" state={cancelFocus ? 'focus' : 'calm'} />
-      </div>
     </div>
   );
 }
@@ -797,7 +826,7 @@ XP.specs.K34 = () => (
           t: 'Одна связь в обе стороны',
           items: [
             'У TV нет клавиатуры, камеры, буфера обмена и цели Share, а у телефона и компьютера с Glitch VPN — есть. Связь одна (B-0473): TV показывает код, другое устройство его читает и подключается к TV по локальной сети. Дальше по ней идёт одно из двух: конфиг на TV («Receive from phone», K7 шаг 2.2 на TV) или с TV — отчёт диагностики (About), логи или соединения Routing Inspector («Send to phone or computer»).',
-            'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона и под ним адрес и код из 8 знаков для компьютера, который их наберёт. Ниже — сколько осталось: «Closes in 1:42». Экран TV держит фокус на Cancel; Back = Cancel. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …» с Done.',
+            'Код — QR (K29, 200 → 250 dp, читается через комнату) для камеры телефона и под ним адрес и код из 8 знаков для компьютера, который их наберёт. Ниже — сколько осталось: «Closes in 1:42». Своей Cancel нет: связь закрывает кнопка назад в полосе экрана (K32) — как Back; пока на экране выбирать нечего, фокус стоит на ней. Получил — сам идёт дальше: конфиг — к шагу 2.2 K7, отправка — к «Sent to …», фокус на кнопке назад.',
             'Время вышло или три неверных кода — код гаснет: на месте QR timer_off, причина и «New code» в фокусе. Новый код — новые порт и ключ.',
           ],
         },
@@ -833,8 +862,8 @@ XP.specs.K34 = () => (
 
 // Settings stand on the TV's grid: the sections in the lead column, the one under the D-pad in the main column as
 // the F19 blocks every other shell draws. ↑↓ walk the sections and the main column follows at once; → goes into it,
-// ← and Back come back. A row that opens a choice replaces the main column with the choice; a pick applies and
-// returns to the row.
+// ← and Back come back. A row that opens a choice opens it as a screen (TvScreen, «Settings» as its way up) with the
+// list in the main column; a pick applies and returns to the row.
 const TV_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
   { id: 'routing', icon: 'route', label: 'Routing' },
@@ -893,6 +922,29 @@ function TvFocusRow({ on, children }) {
   return <div style={on ? { ...TV_FOCUS, borderRadius: 'var(--round-card)', overflow: 'hidden', position: 'relative', zIndex: 2 } : undefined}>{React.cloneElement(children, { state: on ? 'hover' : 'calm' })}</div>;
 }
 
+// A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the
+// radio alone marking the one in force; the row under the D-pad takes the hover fill and the ring outside it.
+function TvChoiceGroup({ options, selected, focus }) {
+  return (
+    <TvGroup>
+      {options.map((o) => (
+        <div key={o.id} style={o.id === focus ? { ...TV_FOCUS, borderRadius: 'var(--round-card)', background: 'var(--surface2)', position: 'relative', zIndex: 2 } : undefined}>
+          <ChoiceRow grouped label={o.label} lead={o.lead} selected={o.id === selected} disabled={o.disabled} hint={o.hint} />
+        </div>
+      ))}
+    </TvGroup>
+  );
+}
+// The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the
+// tab's box, `index` tabs of `width` from its start.
+function TvSegmentFocus({ index, width, height = 32, children }) {
+  return (
+    <div style={{ position: 'relative', display: 'inline-flex', alignSelf: 'flex-start' }}>
+      {children}
+      <span aria-hidden="true" style={{ position: 'absolute', top: 0, left: index * width, width, height, borderRadius: 8, ...TV_FOCUS }} />
+    </div>
+  );
+}
 function TvInterfaceBody({ focus = null }) {
   return (
     <TvGroup>
@@ -943,8 +995,8 @@ function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }
   );
 }
 
-// The language choice replaces the main column: the six names as F18 items, the current one marked, the one under
-// the D-pad ringed; a pick applies and returns to the row.
+// The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick
+// applies and returns to the row.
 function TvLanguageChoices({ focus = 'English' }) {
   return (
     <div style={{ background: 'var(--surface)', borderRadius: 'var(--round-card)', padding: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -1014,15 +1066,15 @@ XP.specs.K35 = () => (
         {
           t: 'Две колонки, как на Home',
           items: [
-            'Разделы — в колонке lead, под логотипом; раздел — в main, под навигацией, F19-блоками строк 40 (×1.25). ↑↓ по разделам меняют main сразу, → входит в него; на переключателе OK переключает, на строке с › выбор заменяет main списком с фокусом на текущем; выбор применяется и возвращает на строку. Back: выбор → строка → раздел → навигация.',
+            'Разделы — в колонке lead, под логотипом; раздел — в main, под навигацией, F19-блоками строк 40 (×1.25). ↑↓ по разделам меняют main сразу, → входит в него; на переключателе OK переключает, строка с › открывает экран выбора (K32: «Settings» на месте логотипа, заголовок на месте навигации, список в main) с фокусом на текущем — Language (TV24), DNS server (TV39, только готовые: свой адрес на TV не набрать); выбор применяется и возвращает на строку. Back: выбор → строка → раздел → навигация.',
             'Кольцо строки — снаружи блока F19, поверх его края: блок не режет кольцо; строка под фокусом — hover-заливка.',
           ],
         },
         {
           t: 'Диагностика, логи, Inspector',
           items: [
-            'About › Support › Collect diagnostics запускает мастер K26–K28 экраном TV: шаги 1 и 2 — как в ящике desktop, строки ×1.25; результат (TV28) вместо Save и Share — одна F1 primary «Send to phone or computer», она открывает связь K34. Back с неотправленным результатом — F13 «Discard the report?».',
-            'Info: карточка соединения K22 и рядом две строки — Logs и Routing Inspector. Экран логов: уровень K23 и «Send» справа в шапке, строки K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не показывается). Inspector — так же, с вкладками исхода K24 вместо уровня; работает, пока экран открыт. «Send» открывает связь K34 с «Hide app names» (K31) над кодом.',
+            'About › Support › Collect diagnostics запускает мастер K26–K28 тремя экранами TV под «Settings», с индикатором шагов: шаг 1 (TV37) — провайдеры строками выбора K10 и Check addresses в main, Run под ними, там, где кончается D-pad; OK на провайдере ставит радио и переводит фокус на Run. Шаг 2 (TV38) — прогон по ширине экрана, Stop справа в полосе и в фокусе; кнопка назад и Back тоже останавливают и ведут к результату. Результат (TV28) вместо Save и Share — одна F1 primary «Send to phone or computer» справа в полосе, она открывает связь K34. Back или «Settings» с неотправленным результатом — F13 «Discard the report?».',
+            'Info: карточка соединения K22 и рядом две строки — Logs и Routing Inspector. Экран логов (TV32): «Info» слева в полосе, «Send» справа, уровень K23 над строками K23 по 32 (code-s ×1.25 = 15 dp: прочитать можно, искать нечем — поиск на TV не показывается). Inspector (TV36) — так же, вкладки исхода K24 вместо уровня, сеанс Xray-Core без колонки Rule; работает, пока экран открыт. «Send» открывает связь K34 с «Hide app names» (K31) над кодом.',
           ],
         },
       ]}
@@ -1068,6 +1120,11 @@ Object.assign(window, {
   TvInfoLinks,
   TvFocusRow,
   TvGroup,
+  TvChoiceGroup,
+  TvSegmentFocus,
+  TV_FOCUS,
+  TV_BAND,
+  TV_MANY_TILES,
   MoreBelow,
   FOCUS_ROOM,
 });
