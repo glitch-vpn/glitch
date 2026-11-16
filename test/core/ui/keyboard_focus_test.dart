@@ -290,7 +290,21 @@ void main() {
         await press(tester, LogicalKeyboardKey.tab);
         expect(ringsOnControl(), 1);
 
-        await clickAt(tester, tester.getCenter(control.target));
+        final at = tester.getCenter(control.target);
+        if (name == 'ConnectButton') {
+          // Not clickAt: it settles, and a hovered ConnectButton cycles for as
+          // long as the pointer stays.
+          final mouse = await tester.createGesture(
+            kind: PointerDeviceKind.mouse,
+          );
+          addTearDown(mouse.removePointer);
+          await mouse.addPointer(location: at);
+          await mouse.down(at);
+          await mouse.up();
+          await tester.pump(const Duration(milliseconds: 300));
+        } else {
+          await clickAt(tester, at);
+        }
 
         expect(ringsOnControl(), 0);
       });
