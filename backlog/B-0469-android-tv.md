@@ -104,3 +104,24 @@ is left out on TV.
 Decided, 2026-11-16 (the person): «Receive from phone» (K34 C2) ships in v1. The TV milestone takes it
 with its security review. It is a two-minute LAN listener with a one-time key in a QR, and a «Send to TV»
 action on the phone. The TV density waits until the person has seen the pages.
+
+## The person's review of the first draft, 2026-11-16
+
+It looks bad: it has to be pleasant as well as usable.
+1. The focus on the mascot for connect and disconnect outlines the visor, in the visor's shape, not a
+   rectangle.
+2. A rail that expands into labels is overkill.
+3. Logs and the Inspector: the TV needs a way to get them off the box, by serving a page on the Wi-Fi or
+   something like it.
+4. The focus on a server or provider row hugs the text with no padding, which looks odd.
+5. Home: a Change-server button is a wasted click on TV, and half the screen stands empty. Consider a
+   bento of providers, or rows like a film or channel app, whose provider and group tiles open on focus.
+   That is more TV-like than extra screens.
+6. TV4: the provider's subscription line breaks onto two lines with room to spare.
+7. TV4: the ISO country-code switcher reads as nothing.
+8. Favourites: good, but the phone and desktop have none yet; add them there too. On TV, adding a
+   favourite must be easy, not buried in a menu.
+9. Pinging one server: good, and the phone and desktop get it in a server's options. On TV, it and the
+   favourite are two icon buttons (`icon-btn`) in the server row.
+10. Diagnostics, with the logs and the Inspector, can be sent to the phone or the desktop app (About's
+    diagnostics included).
