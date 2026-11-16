@@ -61,3 +61,9 @@ Done when:
 - `flutter analyze` is clean, and the tests that `tool/areas.dart` names for the changed files pass;
 - `flutter build apk --debug` installs on the phone as a new app.
 Base: oss at the commit the agent starts from.
+
+2026-11-16, the package id moved in e57938e7. The Windows data folder `%APPDATA%\app.glitch.vpn\Glitch\`
+stays as it is: it comes from `windows/runner/Runner.rc` (CompanyName), not from the Android id, and
+moving it would strand the database of anyone running the Windows app today. B-0449 decides the Windows
+debug and release folders. The new debug build still has to be installed and walked on the phone (AF-02),
+where it arrives as a new app beside `app.glitch.vpn.debug`.
