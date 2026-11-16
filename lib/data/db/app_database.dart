@@ -755,6 +755,14 @@ class AppDatabase extends _$AppDatabase {
   );
 }
 
+/// Longer than a first keystore read on the slowest hardware the app runs on
+/// (a 1 GB Android TV stick took over 10 s), because drift's `LazyDatabase`
+/// keeps a failed open for the life of the process: a read abandoned here
+/// leaves every query failing until a restart, although the key was written.
+/// A platform channel that never answers still ends in
+/// [DatabaseKeyUnavailable].
+const databaseKeyReadTimeout = Duration(seconds: 60);
+
 QueryExecutor openEncryptedDatabase({
   FlutterSecureStorage storage = const FlutterSecureStorage(),
 }) {
@@ -764,7 +772,7 @@ QueryExecutor openEncryptedDatabase({
     // A platform channel that never answers would otherwise leave every query
     // pending forever, which reads as a spinner that never resolves.
     final key = await DatabaseKey(storage).obtain().timeout(
-      const Duration(seconds: 10),
+      databaseKeyReadTimeout,
       onTimeout: () => throw const DatabaseKeyUnavailable(),
     );
 

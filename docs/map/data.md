@@ -588,6 +588,11 @@ refresh added afterwards is not in the tunnel.
   `DatabaseKeyRejected` — and no raw store error is logged or shown: only a type name and sqlite's
   result code (`_describe` in `lib/data/repositories/store_failure.dart`). `debugPrint` survives a
   release build and lands in logcat. `test/data/repositories/store_failure_test.dart` holds both.
+- **The key read waits `databaseKeyReadTimeout` (60 s), because a failed open is never retried.** drift's
+  `LazyDatabase` keeps the first open's failed future for the life of the process, so a read abandoned at 10 s
+  on a 1 GB Android TV stick's first launch failed every query until a restart, although the key had been
+  written. The bound stays only so that a platform channel that never answers ends in `DatabaseKeyUnavailable`.
+  `test/data/db/open_slow_keystore_test.dart` holds both.
 - The cipher is asserted on open (`PRAGMA cipher`), not assumed: an unknown pragma is ignored
   silently, so a build that lost sqlite3mc would write every config in plaintext and say nothing.
 - A schema step sqlite refuses fails with the same generic code as every other, and the exception that
