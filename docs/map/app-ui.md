@@ -646,6 +646,19 @@ Settings switch per provider with a subscription is in General's Notifications s
 a block after INTERFACE on the phone, and writes `announceEnabled`. The cards' times are counted from
 `announcementMomentProvider`, which a test overrides.
 
+### Open-source licences
+
+K20's About ends in a row that opens the licences (`showLicencesPanel`, `features/licences/presentation`): the
+F12 drawer on the desktop, the F6 sheet on the phone, and a row replaces the list with its text under ←. The
+list is `licenceCatalogueProvider` over Flutter's `LicenseRegistry`, which `main.dart` fills before the first
+frame with the texts the registry lacks (`registerComponentLicences`; `data/component_licences.dart` names each
+component, its licence, its files and whether only Windows carries it). A package that is not in that manifest
+is a Flutter package, named by `identifyLicence` from its text and sorted by name; a text it cannot name leaves
+the row without a licence. A component or an engine added to a build goes into the manifest, `assets/licenses/`
+and `pubspec.yaml`'s assets in the same change; `component_licences_test.dart` holds the list of what each
+platform ships. «Source code» opens the repository at the running version's tag (`licencesSourceUrlProvider`)
+on a tap and nowhere else.
+
 ### Connection info, logs and the inspector
 
 The Routing Inspector holds the core's inspector only while it is open (`docs/map/vpn.md`, *Reattach,
@@ -718,6 +731,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
   `lib/app/refresh_lifecycle.dart` — the subscription refresh on the foreground lifecycle.
 - `lib/features/home/` — the main screen, the provider and server choice and the add-config flow;
   `application/home_notifier.dart` holds the connect wiring.
+- `lib/features/licences/` — the open-source licences: the registry of the texts Flutter lacks, the catalogue and the panel.
 - `lib/features/notifications/` — the notification centre; `lib/core/ui/glitch_inbox_card.dart` is F8's inbox card.
 - `lib/features/connection_info/` — K22: `ConnectionStrip` (advanced; the server's name takes the width the other slots leave, the slots beside it are held to the strip's width and the two address slots shrink in proportion to their text) and `ConnectionSummaryCard` (phone) over `connectionInfoProvider`, which reads `lib/data/live_session.dart`. The provider takes the home's selection as an argument, since a feature never imports the home. K24, the Routing Inspector: `InspectorView` (the advanced Info tab's body) and `PhoneInspectorScreen` (the pushed screen) over `InspectorController`, an auto-disposed provider whose first listener switches the core's inspector on (once `vpnInitializationProvider` is Ok) and whose disposal, or the app's hiding, switches it off, so every way out of the screen — a tab change, a pop, the simple shell — is its widget leaving the tree. It keeps the newest `inspectorCapacity` events of the screen's own life and does not seed from `recentConnections`, so Clear stays cleared. A row draws the `VpnConnEvent` as it is. The toolbar's outcome tabs (`InspectorFilter`: All, direct, proxy, reject; the words the engine writes, only All translated, through the rules filter's key) and the search narrow `InspectorState.visible` together, and Share hands over exactly that; the tab is not kept, so a reopened screen starts at All. A reject is `BlockOutcome`, a proxy is the pool or any named server, group or chain, and the core's own plumbing (`InternalOutcome`) shows under All only. A tab nothing falls under keeps the table's head over one line, `inspector.noConnections`. Share goes through `VpnService.recordRedactor`. A rule's named outcome is read back through `InspectorTargets` into `RouteTargetLine(dense: true)`. Details of a selected row are the caller's: both screens take `onSelect` and `selected`.
   K25, `record_details.dart`: `LogDetailsColumn` and `ConnectionDetailsColumn` (the advanced 344 column, Esc and × close it) and `showLogDetails` and `showConnectionDetails` (the phone's F6 sheet) take the record itself; Copy JSON copies only `copyJson` of the `recordRedactor` record, and a connection's outcome is worked out again from the event. `ConnectionInfoPage` is the Info destination: on the advanced desktop the strip over the Logs and Routing Inspector tabs, each view in the tree only while its tab is open, so the inspector is on only then; on the phone the Info screen (the card and two link rows) with Logs and the inspector as in-body pushed screens, as the settings' Routing is, and the sheet on a tap. `lib/app/home_shell.dart` reads the home's selection into the `ConnectionSelection` the page takes. The simple desktop has no Info.

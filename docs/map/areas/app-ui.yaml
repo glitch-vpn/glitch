@@ -293,6 +293,19 @@ areas:
     checks: [AF-01/shells]
     checklists: [UC-01]
 
+  - id: app-ui/licences
+    what: The open-source licences, About's row, the list and a licence's text in the drawer or the sheet
+    paths:
+      - lib/features/licences/**
+      - test/features/licences/**
+      - test/support/licence_registry.dart
+      - test/golden/licences_golden_test.dart
+      - test/golden/goldens/licences_*
+    tests:
+      - flutter test test/features/licences test/golden/licences_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: [UC-01]
+
   - id: app-ui/notification-centre
     what: The notification centre — a provider's announcement in an inbox card, opened from the header's bell, with its unread dot
     paths:

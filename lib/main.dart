@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,10 +17,12 @@ import 'core/layout/shell_mode.dart';
 import 'core/result.dart';
 import 'data/data_providers.dart';
 import 'features/diagnostics/application/report_files.dart';
+import 'features/licences/data/component_licences.dart';
 import 'i18n/translations.g.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerComponentLicences(windows: Platform.isWindows);
   await applyPluralResolvers();
   await LocaleSettings.useDeviceLocale();
   await showDesktopWindow(ShellMode.desktopBeforeSettings);
