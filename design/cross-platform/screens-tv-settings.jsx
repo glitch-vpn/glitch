@@ -1,4 +1,4 @@
-// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32, TV36–TV39).
+// Cross-platform app — Android TV frames, Settings, the diagnostics and Info (TV23–TV28, TV31, TV32, TV36–TV41).
 // Built from kit-tv.jsx (K35); what leaves the TV goes through the device link (K34, TV29, TV33). Settings and Info
 // are pages with the navigation; what opens from them is a screen whose band names the page Back returns to (K32).
 
@@ -49,6 +49,24 @@ XP.screens.TV27 = () => (
   <TvSettingsPage active="about">
     <TvAboutBody focus="diagnostics" />
   </TvSettingsPage>
+);
+
+// TV40 the open-source licences (K20), a screen under Settings from About's row: the note with the source's address,
+// the groups in the main column; the D-pad on Mihomo. TV41 its text, a screen under the licences, the D-pad on the
+// text, which ↑↓ scroll.
+XP.screens.TV40 = () => (
+  <TvScreen back="Settings" title="Open-source licences" main>
+    <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: 6, margin: -6, overflow: 'hidden' }}>
+      <TvLicencesList focus="Mihomo" />
+      <MoreBelow />
+    </div>
+  </TvScreen>
+);
+
+XP.screens.TV41 = () => (
+  <TvScreen back="Licences" title="Mihomo" main>
+    <TvLicenceText />
+  </TvScreen>
 );
 
 // TV37 the diagnostics, step 1: the providers as K10 choice rows and the check addresses, Run under them where the

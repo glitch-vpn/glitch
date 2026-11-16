@@ -37,7 +37,7 @@ const tvLabels = {
   24: 'Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений',
   25: 'Settings, Routing — D-pad: ↑↓ Routing mode (←→ сегменты), Ads and trackers (OK переключает), Split tunneling ›, DNS server › (TV39); ← разделы',
   26: 'Settings, Announcements — D-pad: ↑↓ провайдеры, OK переключает; ← разделы',
-  27: 'Settings, About — D-pad: версии не фокусируются; фокус на «Collect diagnostics», OK — диагностика (TV37); ← разделы',
+  27: 'Settings, About — D-pad: версии не фокусируются; фокус на «Collect diagnostics», OK — диагностика (TV37); ↓ — Open-source licences, OK — их экран (TV40, флоу N); ← разделы',
   28: 'Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to phone or computer» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»',
   29: 'Отправка отчёта — D-pad: выбирать нечего, фокус на «Diagnostics» в полосе (OK = Back, связь закрывается); телефон или компьютер принял — сам к TV30',
   30: 'Отправлено — D-pad: фокус на «Diagnostics» в полосе; OK и Back — к результату диагностики',

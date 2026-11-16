@@ -498,6 +498,22 @@ Object.assign(XP.screens, {
 
   NM1: () => <MobileSettings />,
   NM2: () => <MobileSettings scrollTo="connection" />,
+
+  // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
+  // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.
+  NS10: () => (
+    <SettingsWindow tab="about" drawer={<LicencesDrawer />}>
+      <AboutPage />
+    </SettingsWindow>
+  ),
+  NS11: () => (
+    <SettingsWindow tab="about" drawer={<LicencesDrawer open="Mihomo" />}>
+      <AboutPage />
+    </SettingsWindow>
+  ),
+  NM44: () => <MobileSettings scrollTo="connection" sheet={<LicencesSheet />} />,
+  NM45: () => <MobileSettings scrollTo="connection" sheet={<LicencesSheet scrolledTo="flutter" />} />,
+  NM46: () => <MobileSettings scrollTo="connection" sheet={<LicencesSheet open="Mihomo" />} />,
   NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
   NM3: () => <PhoneRouting />,
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,

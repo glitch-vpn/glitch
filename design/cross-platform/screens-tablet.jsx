@@ -1,4 +1,4 @@
-// Cross-platform app — the tablet's frames (TB1–TB17), built from kit-tablet.jsx (K36) and Home's parts of
+// Cross-platform app — the tablet's frames (TB1–TB18), built from kit-tablet.jsx (K36) and Home's parts of
 // kit-tv.jsx at touch density. As on the TV, the choice in force is Glitch VPN's Auto; connected, the tunnel runs
 // through its node Amsterdam 1.
 
@@ -172,6 +172,14 @@ XP.screens.TB17 = () => (
   <TabletHome width={TABLET_COMPACT.width} state="connected">
     <TabletHomeList connected="Amsterdam 1" />
   </TabletHome>
+);
+
+// TB18 Settings › About, the open-source licences (K20): About's blocks in the 640 column, the licences' list in
+// the right drawer at touch density — rows 56, the overlines over F19 blocks, Wintun absent on Android.
+XP.screens.TB18 = () => (
+  <TabletSettings section="about" overlay={<LicencesDrawer touch platform="android" />}>
+    <AboutPhone />
+  </TabletSettings>
 );
 
 Object.assign(window, { TabletHomeList });

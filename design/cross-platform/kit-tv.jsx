@@ -1234,7 +1234,8 @@ function TvLanguageChoices({ focus = 'English' }) {
   );
 }
 
-// About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics».
+// About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then
+// the licences' row (K20), which opens their screen under Settings (TvLicencesList).
 function TvAboutBody({ focus = null }) {
   return (
     <>
@@ -1242,7 +1243,36 @@ function TvAboutBody({ focus = null }) {
       <SettingsGroup>
         <SettingsGroupRow density="desktop" icon="support_agent" label="Support" control={<BtnSecondary label="Collect diagnostics" state={focus === 'diagnostics' ? 'focus' : 'calm'} />} />
       </SettingsGroup>
+      <TvGroup>
+        <TvFocusRow on={focus === 'licences'}>
+          <SettingsGroupRow density="desktop" icon="description" label="Open-source licences" trail="link" />
+        </TvFocusRow>
+      </TvGroup>
     </>
+  );
+}
+
+// The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19
+// blocks the D-pad walks; the row under the D-pad takes the hover fill and the ring outside it.
+function TvLicencesList({ focus = null }) {
+  return (
+    <LicencesList
+      density="desktop"
+      tv
+      group={(children) => <TvGroup>{children}</TvGroup>}
+      row={(item, node) => <TvFocusRow on={item.name === focus}>{node}</TvFocusRow>}
+    />
+  );
+}
+
+// One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill
+// and the ring outside it — ↑↓ scrolling it; the block's end fades where the text goes on.
+function TvLicenceText() {
+  return (
+    <div style={{ ...TV_FOCUS, position: 'relative', flex: 1, minHeight: 0, borderRadius: 'var(--round-card)', background: 'var(--surface2)', padding: 12, overflow: 'hidden' }}>
+      <LicenceText />
+      <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 36, background: 'linear-gradient(to bottom, transparent, var(--surface2))' }} />
+    </div>
   );
 }
 
@@ -1350,6 +1380,8 @@ Object.assign(window, {
   TvNotificationsBody,
   TvLanguageChoices,
   TvAboutBody,
+  TvLicencesList,
+  TvLicenceText,
   TvInfoLinks,
   TvFocusRow,
   TvGroup,
