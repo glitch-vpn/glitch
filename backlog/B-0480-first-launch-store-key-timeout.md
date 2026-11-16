@@ -24,3 +24,17 @@ the user so.
 ## How to see it
 
 Fresh install on the stick (Android TV 10, 1 GB), start, add a config.
+
+## Done, 2026-11-16
+
+b81e3c5e: the key read waits `databaseKeyReadTimeout`, 60 s, because drift's `LazyDatabase` keeps a failed
+open for the life of the process. A channel that never answers still ends in `DatabaseKeyUnavailable`.
+A fake keystore answering after 15 s reproduced the failure first, under `fakeAsync`. `test/data/db` passes
+149 tests. Read from the code, a failed save is not silent: configs show «N could not be saved» and
+subscriptions the store-failure message. Neither was walked. The fresh install on the stick is walked
+with the TV milestone. Not taken: a retry wrapper around `LazyDatabase`, which would be its own card if
+60 s ever proves too long.
+
+## Cost
+
+fullstack (Sonnet): 91k tokens, 24 calls, 4 min. No separate review: the coordinator read the diff whole.

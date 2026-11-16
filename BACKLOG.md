@@ -27,7 +27,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
-  - [B-0480](backlog/B-0480-first-launch-store-key-timeout.md) `data` On a slow device the first launch leaves the store unavailable until a restart
   - [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` Through a server with no IPv6 exit, browsers fail on most sites
   - [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit-address echo for IPv6 retries several times a second
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
@@ -112,6 +111,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0480](backlog/B-0480-first-launch-store-key-timeout.md) `data` On a slow device the first launch leaves the store unavailable until a restart
 - [B-0468](backlog/B-0468-android-32-bit-arm.md) `vpn` `release` The app runs on 32-bit ARM phones
 - [B-0016](backlog/B-0016-no-ci-workflow.md) `release` `repo` No CI workflow checks a change
 - [B-0014](backlog/B-0014-release-workflow-proprietary-layout.md) `release` The release workflow still builds the proprietary app's layout
