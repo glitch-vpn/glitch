@@ -13,6 +13,7 @@ import '../../../../core/ui/connect_button.dart';
 import '../../../../core/ui/connection_status.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glyph_slot.dart';
+import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/live_session.dart';
 import '../../../../i18n/translations.g.dart';
@@ -66,10 +67,8 @@ class TvHero extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: context.tokens.metrics.spacing2xs,
       children: [
-        Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onKeyEvent: (_, event) => onKeyEvent(event),
+        TvKeyRelay(
+          onKeyEvent: onKeyEvent,
           child: ConnectButton(
             phase: phase,
             dimmed: dimmed,

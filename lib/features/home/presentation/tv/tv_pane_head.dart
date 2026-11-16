@@ -13,6 +13,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/traffic_bar.dart';
+import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/utils/timestamp_format.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
@@ -89,10 +90,8 @@ class TvPaneHead extends StatelessWidget {
                 ),
               ),
               if (updateLabel != null)
-                Focus(
-                  canRequestFocus: false,
-                  skipTraversal: true,
-                  onKeyEvent: (_, event) => onUpdateKeyEvent(event),
+                TvKeyRelay(
+                  onKeyEvent: onUpdateKeyEvent,
                   child: GlitchButton.secondary(
                     label: updateLabel!,
                     icon: tokens.icons.refresh,
@@ -102,10 +101,8 @@ class TvPaneHead extends StatelessWidget {
                   ),
                 ),
               if (pingLabel != null)
-                Focus(
-                  canRequestFocus: false,
-                  skipTraversal: true,
-                  onKeyEvent: (_, event) => onPingKeyEvent(event),
+                TvKeyRelay(
+                  onKeyEvent: onPingKeyEvent,
                   child: GlitchButton.secondary(
                     label: pingLabel!,
                     icon: tokens.icons.measurePing,

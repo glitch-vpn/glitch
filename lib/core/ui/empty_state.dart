@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'tv_focus.dart';
 
 /// K3, «Nothing to connect»: a title, one line of what to do and the one way
 /// to add a subscription. The shell mode is handed in; this widget never reads it.
@@ -74,13 +75,8 @@ class EmptyState extends StatelessWidget {
           ),
           if (actionLabel case final actionLabel?)
             Center(
-              child: Focus(
-                canRequestFocus: false,
-                skipTraversal: true,
-                onKeyEvent:
-                    onActionKeyEvent == null
-                        ? null
-                        : (_, event) => onActionKeyEvent!(event),
+              child: TvKeyRelay(
+                onKeyEvent: onActionKeyEvent,
                 child: GlitchButton.primary(
                   label: actionLabel,
                   block: mobile,

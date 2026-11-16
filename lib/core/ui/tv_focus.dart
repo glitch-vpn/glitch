@@ -34,6 +34,28 @@ bool isTvSelect(KeyEvent event) {
       key == LogicalKeyboardKey.gameButtonA;
 }
 
+/// Hands the keys that reach [child] to [onKeyEvent] and takes no focus of its
+/// own: the D-pad's order lives in a `TvFocusHub`, and the keys of the button
+/// under this widget are the hub's to route. Without a handler it is not there.
+class TvKeyRelay extends StatelessWidget {
+  const TvKeyRelay({required this.onKeyEvent, required this.child, super.key});
+
+  final KeyEventResult Function(KeyEvent event)? onKeyEvent;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final handler = onKeyEvent;
+
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: handler == null ? null : (_, event) => handler(event),
+      child: child,
+    );
+  }
+}
+
 /// A focus node with the ring of K32 round [child] while [ringed]. A D-pad has
 /// no pointer, so the ring shows whenever the element holds the focus, not
 /// only after a key.

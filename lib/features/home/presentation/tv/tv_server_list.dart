@@ -337,11 +337,9 @@ class TvServerRow extends StatelessWidget {
                 children: [
                   _RowButton(
                     show: here || server.favourite,
-                    child: Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
+                    child: TvKeyRelay(
                       onKeyEvent:
-                          (_, event) => actions.onKeyEvent(starSpot, event),
+                          (event) => actions.onKeyEvent(starSpot, event),
                       child: GlitchButton.icon(
                         icon:
                             server.favourite
@@ -355,11 +353,9 @@ class TvServerRow extends StatelessWidget {
                   ),
                   _RowButton(
                     show: here || pinging,
-                    child: Focus(
-                      canRequestFocus: false,
-                      skipTraversal: true,
+                    child: TvKeyRelay(
                       onKeyEvent:
-                          (_, event) => actions.onKeyEvent(pingSpot, event),
+                          (event) => actions.onKeyEvent(pingSpot, event),
                       child: GlitchButton.icon(
                         icon: tokens.icons.measurePing,
                         semanticLabel: translations.accessibility.pingServer,
