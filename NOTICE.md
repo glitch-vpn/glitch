@@ -7,9 +7,9 @@ Licensed under the Mozilla Public License 2.0. See [LICENSE](LICENSE).
 ## Shipped binaries are a GPL-3.0 combined work
 
 A release of this app links `libglitchcore`, which embeds the Xray, mihomo and AmneziaWG engines. Xray is
-MPL-2.0, with copyleft on its own files only. mihomo and `sing-tun` (which mihomo reaches through
-`sing`) are GPL-3.0, so **any binary containing mihomo is a combined work distributed under the GNU
-General Public License, version 3**.
+MPL-2.0, with copyleft on its own files only. mihomo, `sing` and `sing-tun` are GPL-3.0, and
+`libglitchcore` imports `sing-tun` itself as well as through mihomo, so **any binary containing mihomo
+is a combined work distributed under the GNU General Public License, version 3**.
 
 That applies to the APK, the Windows build and anything else shipped with the engines in it. It does
 not change the licence of the sources in this repository, which stay MPL-2.0 and can be reused under
@@ -29,6 +29,7 @@ those `libglitchcore`'s `go.mod` names at the release the plugin pins.
 | libglitchcore | MIT |
 | Xray-core | MPL-2.0 |
 | mihomo | GPL-3.0 |
+| sing | GPL-3.0-or-later |
 | sing-tun (the `glitch-vpn` fork) | GPL-3.0-or-later |
 | AmneziaWG | MIT |
 | wireguard-go | MIT |

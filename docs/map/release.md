@@ -22,9 +22,9 @@ Cutting a release on a machine: the `release` skill.
 ### What a shipped build is
 
 - The Dart sources are MPL-2.0; the header a new file opens with: CLAUDE.md, *Before every commit*.
-- A shipped binary links `libglitchcore`, and whenever that carries xray or mihomo (through `sing`) the
-  binary is a GPL-3.0 combined work. `NOTICE.md` says so and stays accurate: a change to the engines
-  a build carries changes it in the same release.
+- A shipped binary links `libglitchcore`. Xray is MPL-2.0; the GPL comes from mihomo, `sing` and
+  `sing-tun`, and whenever the core carries them the binary is a GPL-3.0 combined work. `NOTICE.md` says
+  so and stays accurate: a change to the engines a build carries changes it in the same release.
 - The licence of each component a build carries is shown in the app: `assets/licenses/` holds the texts of the
   core and its engines and of Wintun, each the upstream project's file at the version `libglitchcore`'s
   `go.mod` names, and `features/licences/data/component_licences.dart` registers them with the fonts' and

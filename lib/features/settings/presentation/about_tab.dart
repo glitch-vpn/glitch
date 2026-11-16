@@ -18,7 +18,8 @@ import '../../licences/presentation/licences_panel.dart';
 import 'rule_labels.dart';
 
 /// K20's About tab: the app's version and each engine's in one list, copyable,
-/// and under it the Support row, in the page's column.
+/// and under it the Support row and the open-source licences' row, in the
+/// page's column.
 class AboutTab extends ConsumerWidget {
   const AboutTab({this.onCollectDiagnostics, super.key});
 
