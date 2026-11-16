@@ -18,7 +18,7 @@ function SettingsWindow({ advanced = false, tab, drawer, dialog, children }) {
       <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
         <Rail active="settings" mode={advanced ? 'advanced' : 'simple'} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-          <SettingsTabStrip tabs={advanced ? SETTINGS_TABS : SIMPLE_TABS} active={tab} clear />
+          <SettingsTabStrip active={tab} clear />
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>{children}</div>
         </div>
         {drawer && <div style={DRAWER_BOX}>{drawer}</div>}
@@ -166,10 +166,10 @@ const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--
 // scrolls to the end, where all of CONNECTION and ABOUT stand above the nav. sheet: the F6 sheet at
 // MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
 // advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates, killSwitch and probe:
-// what CONNECTION's rows read (K15). `scrollTo` shows the page at its end (ABOUT), or `short` px before it
+// what CONNECTION's rows read (K15); mode and proxy: the connection mode's block (K15). `scrollTo` shows the page at its end (ABOUT), or `short` px before it
 // so a row above the sheet shows with the top cut between rows; `section` instead starts it at that
 // section. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX.
-function MobileSettings({ scrollTo = null, short = 0, section = null, sheet, dialog, toast, advanced = false, updates, killSwitch, probe }) {
+function MobileSettings({ scrollTo = null, short = 0, section = null, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy }) {
   const toEnd = useScrollToEnd(Boolean(scrollTo), short);
   const toSection = useScrollToSection(section);
   const scroller = section ? toSection : toEnd;
@@ -184,7 +184,7 @@ function MobileSettings({ scrollTo = null, short = 0, section = null, sheet, dia
               <InterfaceGroup mode={advanced ? 'advanced' : 'standard'} />
             </Section>
             <PhoneAnnouncementSwitches />
-            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} />
+            <PhoneConnection advanced={advanced} updates={updates} killSwitch={killSwitch} probe={probe} mode={mode} proxy={proxy} />
             <Section title="About">
               <AboutPhone />
             </Section>
@@ -332,56 +332,56 @@ Object.assign(XP.screens, {
   NP2: () => (
     <SettingsWindow advanced tab="connection">
       <SettingsPage>
-        <ConnectionRows />
+        <ConnectionTab advanced />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP15: () => (
     <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="proxy" />}>
       <SettingsPage>
-        <ConnectionRows updates="proxy" />
+        <ConnectionTab advanced updates="proxy" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP16: () => (
     <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="server" />}>
       <SettingsPage>
-        <ConnectionRows updates="server" />
+        <ConnectionTab advanced updates="server" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP17: () => (
     <SettingsWindow advanced tab="connection" drawer={<UpdatesDrawer route="server" picker />}>
       <SettingsPage>
-        <ConnectionRows updates="server" />
+        <ConnectionTab advanced updates="server" />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP19: () => (
     <SettingsWindow advanced tab="connection">
       <SettingsPage>
-        <ConnectionRows fingerprint={{ value: 'chrome', state: 'open' }} />
+        <ConnectionTab advanced fingerprint={{ value: 'chrome', state: 'open' }} />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP27: () => (
     <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer />}>
       <SettingsPage>
-        <ConnectionRows />
+        <ConnectionTab advanced />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP28: () => (
     <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.own} />}>
       <SettingsPage>
-        <ConnectionRows probe={PROBE_SAMPLES.own} />
+        <ConnectionTab advanced probe={PROBE_SAMPLES.own} />
       </SettingsPage>
     </SettingsWindow>
   ),
   NP29: () => (
     <SettingsWindow advanced tab="connection" drawer={<ProbeAddressDrawer custom={PROBE_SAMPLES.unreadable} error />}>
       <SettingsPage>
-        <ConnectionRows />
+        <ConnectionTab advanced />
       </SettingsPage>
     </SettingsWindow>
   ),
@@ -552,6 +552,25 @@ Object.assign(XP.screens, {
   NM20: () => <MobileSettings scrollTo="connection" advanced updates="server" sheet={<UpdatesSheet route="server" picker />} />,
   NM21: () => <MobileSettings scrollTo="connection" advanced updates="server" toast={<Toast tone="warning" title={UPDATES_RESET.provider} width={MOBILE_TOAST_WIDTH} />} />,
   NM22: () => <MobileSettings scrollTo="connection" advanced toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
+
+  // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
+  // under it; the phone's CONNECTION starts with it.
+  NS12: () => (
+    <SettingsWindow tab="connection">
+      <SettingsPage>
+        <ConnectionTab mode="proxy" proxy={{ copied: 'password' }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NP35: () => (
+    <SettingsWindow advanced tab="connection">
+      <SettingsPage>
+        <ConnectionTab advanced mode="system" proxy={{ lan: true }} />
+      </SettingsPage>
+    </SettingsWindow>
+  ),
+  NM47: () => <MobileSettings section="Connection" mode="proxy" />,
+  NM48: () => <MobileSettings section="Connection" mode="proxy" dialog={<AuthOffDialog />} />,
 });
 
 // The diagnostics flow (screens-support.jsx) opens its wizard over these.

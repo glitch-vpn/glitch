@@ -1087,6 +1087,7 @@ XP.specs.K34 = () => (
 // list in the main column; a pick applies and returns to the row.
 const TV_SECTIONS = [
   { id: 'interface', icon: 'palette', label: 'Interface' },
+  { id: 'connection', icon: 'globe', label: 'Connection' },
   { id: 'routing', icon: 'route', label: 'Routing' },
   { id: 'notifications', icon: 'notifications', label: 'Announcements' },
   { id: 'about', icon: 'info', label: 'About' },
@@ -1208,6 +1209,37 @@ function TvRoutingBody({ focus = null }) {
   );
 }
 
+// Connection on a TV holds the connection mode alone (K15): VPN and Proxy, Android's two. A remote has no keyboard
+// to type with and no clipboard to copy to, so in Proxy the port, the login and the password are values to read —
+// another device's app is set by them — with no copy; the password's row carries «New password», an F1 secondary
+// compact with reset, a word beside the glyph as everything a remote reaches (K32). Authentication and the local
+// network stay togglers; switching Authentication off asks with K15's dialog.
+const TV_NEW_PASSWORD = 'New password';
+
+function TvConnectionBody({ mode = 'proxy', focus = null, lan = false }) {
+  const value = (v) => <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v}</span>;
+  return (
+    <TvGroup>
+      <TvFocusRow on={focus === 'mode'}>
+        <SettingsGroupRow density="desktop" icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={connectionModes('android')} selected={mode} plate />} />
+      </TvFocusRow>
+      {mode !== 'vpn' && [
+        <SettingsGroupValueRow key="port" label={PROXY.port}>{value(PROXY_SAMPLE.port)}</SettingsGroupValueRow>,
+        <TvFocusRow key="auth" on={focus === 'auth'}>
+          <SettingsGroupRow density="desktop" icon={PROXY.auth.icon} label={PROXY.auth.label} control={<Toggle on />} />
+        </TvFocusRow>,
+        <SettingsGroupValueRow key="login" label={PROXY.login}>{value(PROXY_SAMPLE.login)}</SettingsGroupValueRow>,
+        <SettingsGroupValueRow key="password" label={PROXY.password} actions={<div style={focus === 'password' ? { ...TV_FOCUS, borderRadius: 8 } : undefined}><BtnSecondary label={TV_NEW_PASSWORD} icon="reset" size="compact" /></div>}>
+          {value(PROXY_SAMPLE.password)}
+        </SettingsGroupValueRow>,
+        <TvFocusRow key="lan" on={focus === 'lan'}>
+          <SettingsGroupRow density="desktop" icon={PROXY.lan.icon} label={PROXY.lan.label} description={lan ? PROXY.lan.address(proxyAddress(PROXY_SAMPLE.lan)) : undefined} control={<Toggle on={lan} />} />
+        </TvFocusRow>,
+      ]}
+    </TvGroup>
+  );
+}
+
 function TvNotificationsBody({ focus = null, providers = ANNOUNCEMENT_SWITCHES }) {
   return (
     <TvGroup>
@@ -1304,6 +1336,7 @@ XP.specs.K35 = () => (
         rows={[
           tvSettingsCell('sections', <TvSectionList active="routing" focus="interface" />, 216),
           tvSettingsCell('interface · focus language', <TvInterfaceBody focus="language" />),
+          tvSettingsCell('connection · Proxy, focus mode', <TvConnectionBody focus="mode" />),
           tvSettingsCell('about · focus diagnostics', <TvAboutBody focus="diagnostics" />),
           tvSettingsCell('info · focus logs', <TvInfoLinks focus="logs" />),
         ]}
@@ -1315,7 +1348,8 @@ XP.specs.K35 = () => (
         {
           t: 'Что остаётся на TV',
           items: [
-            'Разделы: Interface (Language, App theme), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server из готовых), Announcements (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без копирования и Support). Раздела Connection нет: Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
+            'Разделы: Interface (Language, App theme), Connection (режим подключения), Routing в Standard (Routing mode, Ads and trackers, Split tunneling, DNS server из готовых), Announcements (переключатели K30; так называется раздел в приложении, settings.announcementsSection), About (версии K20 без копирования и Support). Connection — только режим подключения (ниже): Kill switch на TV не открыть (на палке нет ACTION_VPN_SETTINGS), остальное в нём — Advanced.',
+            'Connection (B-0030, ЧЕРНОВИК) — только режим подключения K15: VPN и Proxy, как на Android. В Proxy порт, логин и пароль — значения для чтения, без копирования (буфера на TV нет) и без набора (клавиатуры нет): их вписывают в приложение, которое пойдёт через прокси; у пароля F1 secondary compact «New password» с reset — у пульта глиф всегда со словом (K32). Authentication и локальная сеть — тоглеры, выключение аутентификации спрашивает диалогом K15. Остальное Connection на TV не попадает: Kill switch на приставке не открыть, прочее — Advanced. Отвергнуто: поле порта с системной клавиатурой — набор с пульта дорог, а свой порт на TV почти не нужен.',
             'Отвергнуто на TV: Mode Advanced и всё его (правила, Geo files, Ping address, Download updates: всё набирается), масштаб (TV задан, K32), Mimic (приложение телефона).',
           ],
         },
@@ -1376,6 +1410,7 @@ Object.assign(window, {
   TV_TYPED,
   TvSettingsPage,
   TvInterfaceBody,
+  TvConnectionBody,
   TvRoutingBody,
   TvNotificationsBody,
   TvLanguageChoices,

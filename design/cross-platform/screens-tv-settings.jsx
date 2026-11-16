@@ -30,6 +30,13 @@ XP.screens.TV39 = () => (
   </TvScreen>
 );
 
+// TV42 Connection (K15, B-0030): the connection mode alone, in Proxy; the D-pad on the mode's row.
+XP.screens.TV42 = () => (
+  <TvSettingsPage active="connection">
+    <TvConnectionBody focus="mode" />
+  </TvSettingsPage>
+);
+
 // TV25 Routing (Standard), the D-pad on the ads preset.
 XP.screens.TV25 = () => (
   <TvSettingsPage active="routing">

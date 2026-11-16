@@ -114,6 +114,15 @@ XP.screens.TB11 = () => (
   </TabletSettings>
 );
 
+// TB19 Settings › Connection in Proxy (K15, B-0030): the phone's CONNECTION — the mode's block, then 24 under it the
+// connection's group — in the 640 column at touch density; the column scrolls on its own.
+XP.screens.TB19 = () => (
+  <TabletSettings section="connection" more>
+    <ConnectionModeGroup mode="proxy" copied="login" wide />
+    <ConnectionGroup />
+  </TabletSettings>
+);
+
 // TB12 Settings › Routing, Standard: the phone's Routing screen as a section, the column scrolling on its own.
 XP.screens.TB12 = () => (
   <TabletSettings section="routing" more>

@@ -11,15 +11,12 @@ const SETTINGS_TABS = [
   { id: 'about', icon: 'info', label: 'About' },
 ];
 
-// Simple has no Connection tab: its three rows are advanced-only.
-const SIMPLE_TABS = SETTINGS_TABS.filter((tab) => tab.id !== 'connection');
-
 // The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3
 // ring, radius 8, each tab 32 (--tab) with its icon 16 and its label in label (Tektur stays on tabs), the
 // chosen one the picked green, hover surface2 — hugging its labels at the left, between the page's side
 // padding 24. The strip is 40 (--tab-strip), the row centred in it. `clear` (the settings pages) stands it
 // clear of the window header by the page's own 12 (--spacing-sm); the Info page's strip sits under its own
-// connection strip and has none. `tabs`: SETTINGS_TABS on advanced, SIMPLE_TABS on simple. `hover` names a
+// connection strip and has none. `tabs`: SETTINGS_TABS on both desktop modes; simple's Connection holds the connection mode alone (K15). `hover` names a
 // tab under the pointer. `iconsOnly`: the body is too narrow for the labels whole (a drawer open on the simple
 // desktop), so the tabs show their icons alone, each label its tooltip and accessible name; the labels come
 // back as soon as they fit.
@@ -95,14 +92,14 @@ XP.specs.K13 = () => (
         <SettingsTabStrip active="general" hover="routing" clear />
       </Stage>
     </Specimen>
-    <Specimen caption="tab strip · simple — тело 824, без Connection">
+    <Specimen caption="tab strip · simple — тело 824; Connection — только режим подключения (K15)">
       <Stage width={DESKTOP_SIMPLE_BODY + 32}>
-        <SettingsTabStrip tabs={SIMPLE_TABS} active="routing" clear />
+        <SettingsTabStrip active="routing" clear />
       </Stage>
     </Specimen>
     <Specimen caption="tab strip · подписи не помещаются целиком (simple с открытой панелью, тело 370–440) — только иконки, подпись в tooltip и aria-label">
       <Stage width={440 + 32}>
-        <SettingsTabStrip tabs={SIMPLE_TABS} active="routing" clear iconsOnly />
+        <SettingsTabStrip active="routing" clear iconsOnly />
       </Stage>
     </Specimen>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
@@ -179,7 +176,6 @@ XP.specs.K13 = () => (
 
 Object.assign(window, {
   SETTINGS_TABS,
-  SIMPLE_TABS,
   SettingsTabStrip,
   DESCRIBED_LABEL_COLUMN,
   FieldRow,

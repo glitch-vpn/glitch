@@ -327,6 +327,116 @@ function ConnectionGroup({ advanced = false, values = CONNECTION_DEFAULTS, wifiO
   );
 }
 
+// ── K15: the connection mode ──
+
+// How the app carries traffic (B-0030): VPN, the tunnel; Proxy, a local SOCKS and HTTP port through the chosen
+// server with no tunnel; System proxy, the same port written into Windows' proxy settings. Android has no system
+// proxy, so it offers VPN and Proxy alone. The mode is a setting of both depths, the first block of Connection:
+// the desktop's Connection tab in simple and advanced alike, the phone's CONNECTION section. The strings are drafts.
+const CONNECTION_MODES = [
+  { id: 'vpn', label: 'VPN' },
+  { id: 'proxy', label: 'Proxy' },
+  { id: 'system', label: 'System proxy', windowsOnly: true },
+];
+const connectionModes = (platform = 'android') => CONNECTION_MODES.filter((m) => platform === 'windows' || !m.windowsOnly);
+const connectionModeWord = (mode) => CONNECTION_MODES.find((m) => m.id === mode).label;
+const CONNECTION_MODE = { icon: 'lan', label: 'Connection mode' };
+
+// A sample of the proxy's settings: the port, and credentials made unpredictable on the first run.
+const PROXY_SAMPLE = { host: '127.0.0.1', port: '10808', lan: '192.168.1.20', login: 'u5k2m9qd', password: 'Xr7pQ2vLm9KdT4wz' };
+const proxyAddress = (host = PROXY_SAMPLE.host) => `${host}:${PROXY_SAMPLE.port}`;
+const PROXY = {
+  port: 'Port',
+  auth: { icon: 'key', label: 'Authentication' },
+  // Windows' system proxy holds no credentials, so an app that goes through it asks for them itself, once.
+  systemAsks: 'Apps ask for the login once',
+  login: 'Login',
+  password: 'Password',
+  lan: { icon: 'devices', label: 'Allow connections from the local network', address: (a) => `Devices connect to ${a}` },
+  portInUse: 'Port in use by another app',
+};
+
+// The mode row. The phone's is a tall row (F19): the label line, the segments 12 under it across the row, since
+// «Connection mode» and two segments of 88 do not share the phone's 310. The desktop's ends in the segments, 28, at
+// the row's right padding, as Engine does. `wide`: the phone's block in a wider column (a tablet's 640, K36), where
+// the segments fit at the row's end, as the theme swatches do there (K14).
+function ConnectionModeRow({ mode = 'vpn', platform = 'android', density = 'phone', wide = false }) {
+  const options = connectionModes(platform);
+  if (density === 'desktop' || wide) {
+    return <SettingsGroupRow density={density} icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label} control={<Segmented options={options} selected={mode} plate />} />;
+  }
+  return (
+    <SettingsGroupRow icon={CONNECTION_MODE.icon} label={CONNECTION_MODE.label}>
+      <Segmented options={options} selected={mode} plate fill />
+    </SettingsGroupRow>
+  );
+}
+
+// A value the user types and an app is given: an F19 value row, the label on its line with the row's actions at the
+// right end, 8 under it the F2 one-line field in code across the row with its message line. One content on the
+// phone and the desktop, as the subscription details are.
+function ProxyValueRow({ label, value, actions, message = '' }) {
+  return (
+    <SettingsGroupValueRow label={label} actions={actions} control>
+      <Field type="config" singleLine state={message ? 'error' : 'filled'} value={value} message={message} />
+    </SettingsGroupValueRow>
+  );
+}
+
+// The proxy's rows, under the mode row in its block, only in a proxy mode: the port; Authentication, on by default;
+// with it on, the login (copy) and the password (regenerate, copy), and last «Allow connections from the local
+// network», off by default — the last row, so it can go without moving anything above it. `auth` false: the dialog
+// was confirmed, and the login, the password and the local network leave with it. `copied`: 'login' or 'password'.
+// `lan` on: its line says the address other devices reach. `portError`: the port's message.
+function ProxyRows({ mode, density = 'phone', auth = true, lan = false, copied = null, portError = '' }) {
+  const host = lan ? PROXY_SAMPLE.lan : PROXY_SAMPLE.host;
+  return [
+    <ProxyValueRow key="port" label={PROXY.port} value={PROXY_SAMPLE.port} message={portError} />,
+    <SettingsGroupRow key="auth" density={density} icon={PROXY.auth.icon} label={PROXY.auth.label} description={mode === 'system' && auth ? PROXY.systemAsks : undefined} control={<Toggle on={auth} />} />,
+    auth && <ProxyValueRow key="login" label={PROXY.login} value={PROXY_SAMPLE.login} actions={<IconBtn icon="copy" copied={copied === 'login'} />} />,
+    auth && (
+      <ProxyValueRow
+        key="password"
+        label={PROXY.password}
+        value={PROXY_SAMPLE.password}
+        actions={
+          <>
+            <IconBtn icon="reset" />
+            <IconBtn icon="copy" copied={copied === 'password'} />
+          </>
+        }
+      />
+    ),
+    auth && <SettingsGroupRow key="lan" density={density} icon={PROXY.lan.icon} label={PROXY.lan.label} description={lan ? PROXY.lan.address(proxyAddress(host)) : undefined} control={<Toggle on={lan} />} />,
+  ].filter(Boolean);
+}
+
+// The mode's block: the mode row and, in a proxy mode, the proxy's rows. `platform`: windows offers System proxy.
+function ConnectionModeGroup({ mode = 'vpn', platform = 'android', density = 'phone', wide = false, ...proxy }) {
+  return (
+    <SettingsGroup>
+      <ConnectionModeRow mode={mode} platform={platform} density={density} wide={wide} />
+      {mode !== 'vpn' && ProxyRows({ mode, density, ...proxy })}
+    </SettingsGroup>
+  );
+}
+
+// Switching Authentication off asks first: nothing is lost and it switches back, so the F13 dialog is the neutral
+// one, but any app on the device could use the proxy then. The local network leaves with it.
+const AUTH_OFF = { icon: 'key', title: 'Turn off authentication?', body: 'Any app on this device can use the proxy.', verb: 'Turn off' };
+const AuthOffDialog = ({ desktop = false }) => <Dialog tone="neutral" icon={AUTH_OFF.icon} title={AUTH_OFF.title} body={AUTH_OFF.body} verb={AUTH_OFF.verb} desktop={desktop} />;
+
+// The desktop's Connection tab: the mode's block, and in advanced 24 under it the connection's rows (ConnectionRows).
+// Simple has the tab for the mode alone; what advanced set below it stays in force there (B-0368).
+function ConnectionTab({ advanced = false, mode = 'vpn', proxy = {}, ...rows }) {
+  return (
+    <Sections>
+      <ConnectionModeGroup mode={mode} platform="windows" density="desktop" {...proxy} />
+      {advanced && <ConnectionRows {...rows} />}
+    </Sections>
+  );
+}
+
 XP.specs.K15 = () => (
   <Spec>
     <Specimen caption="F3 toggler и чекбокс — реплики system.jsx: calm / hover / focus / disabled, выкл и вкл">
@@ -349,6 +459,30 @@ XP.specs.K15 = () => (
         <ConnectionRows />
       </Stage>
     </Specimen>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="Connection mode · телефон (ЧЕРНОВИК) — VPN: одна строка / Proxy: порт, аутентификация, логин и пароль / аутентификация выключена">
+        <Stage width={PHONE_COLUMN * 3 + 80} padding={16}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup /></div>
+            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup mode="proxy" copied="password" /></div>
+            <div style={{ width: PHONE_COLUMN }}><ConnectionModeGroup mode="proxy" auth={false} /></div>
+          </div>
+        </Stage>
+      </Specimen>
+      <Specimen caption="Connection mode · desktop (ЧЕРНОВИК) — System proxy: под аутентификацией строка «Apps ask for the login once»; локальная сеть включена — её адрес; порт занят">
+        <Stage platform="desktop" width={SETTINGS_COLUMN * 2 + 56} padding={16}>
+          <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="system" platform="windows" density="desktop" lan /></div>
+            <div style={{ width: SETTINGS_COLUMN }}><ConnectionModeGroup mode="proxy" platform="windows" density="desktop" portError={PROXY.portInUse} /></div>
+          </div>
+        </Stage>
+      </Specimen>
+      <Specimen caption="Выключение аутентификации — нейтральный диалог F13: Cancel и Turn off">
+        <Stage width={390} padding={0} style={{ position: 'relative', height: 330, overflow: 'hidden' }}>
+          <AuthOffDialog />
+        </Stage>
+      </Specimen>
+    </div>
     <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="TLS fingerprint · desktop — селект открыт (Engine Auto: имена, общие для обоих движков) / Engine Xray-Core: выбран chrome / Engine AmneziaWG: недоступен">
         <Stage platform="desktop" width={SETTINGS_COLUMN + 32} padding={16}>
@@ -479,13 +613,25 @@ XP.specs.K15 = () => (
       columns={3}
       rules={[
         {
+          t: 'Режим подключения (B-0030, ЧЕРНОВИК)',
+          items: [
+            'Как приложение ведёт трафик: VPN — туннель; Proxy — локальный порт SOCKS и HTTP через выбранный сервер, без туннеля; System proxy — тот же порт, записанный в системный прокси Windows. На Android системного прокси нет — только VPN и Proxy; на Windows все три. Режим — настройка обеих глубин: первый блок Connection — вкладки desktop в simple и в advanced, секции CONNECTION телефона, раздела Connection планшета и TV. Свой блок F19, через 24 над остальными настройками подключения.',
+            'Строка «Connection mode» (иконка lan) с сегментами K14 на плашке surface2 (F19 — контейнер с заливкой). На desktop сегменты 28 в конце строки, как Engine. На телефоне строка высокая F19: подпись на строке 24, через 12 сегменты во всю ширину — подпись и два сегмента по 88 в 310 строки не помещаются. Выбор применяется сразу; при подключении — переподключение в новом режиме, без диалога. Отвергнуто: подпись «Mode» — на главной телефона уже есть Mode (Standard / Advanced) в INTERFACE, две строки «Mode» на одной странице читаются как одна настройка; строка со значением и шторкой — три варианта видны и меняются одним касанием.',
+            'В режиме прокси под строкой режима в том же блоке: Port; Authentication (иконка key, тоглер, по умолчанию включена); при включённой — Login с копированием и Password с «сгенерировать заново» (reset) и копированием; последней — «Allow connections from the local network» (иконка devices, по умолчанию выключена). Порт, логин и пароль — строки-значения F19: подпись label-s, действия справа на её строке, под ней поле F2 одной строкой в code со своей строкой сообщения (порт занят — «Port in use by another app» в danger). Одно содержимое на телефоне и desktop, как детали подписки. Отвергнуто: поле в конце строки на desktop (FieldRow K13) — у пароля две кнопки, а рядом с полем F2 допускает одну.',
+            'Логин и пароль по умолчанию случайные, их задаёт пользователь; пароль виден целиком — его вводят в настройки другого приложения, а защищает он только локальный порт. Отвергнуто: пароль под точками с кнопкой «показать» — лишнее касание на каждый ввод; ключа к удалённому серверу он не открывает.',
+            'System proxy: у Authentication строка описания «Apps ask for the login once» — системный прокси Windows не хранит учётных данных, каждое приложение спрашивает их само, один раз.',
+            'Выключение аутентификации спрашивает один раз — нейтральный диалог F13 (иконка key): «Turn off authentication?», «Any app on this device can use the proxy.», Cancel и Turn off. Нейтральный, а не destructive: ничего не теряется и включается обратно. После подтверждения строки логина, пароля и локальной сети уходят из блока, локальная сеть выключается. Повторное включение возвращает прежние логин и пароль.',
+            'ВАРИАНТ на суд: «Allow connections from the local network» — только при включённой аутентификации, по умолчанию выключена; включена — строка описания «Devices connect to 192.168.1.20:10808», адрес в сети. Это последняя строка блока: если её убрать, выше ничего не сдвинется.',
+          ],
+        },
+        {
           t: 'Desktop',
           items: [
-            'Вкладка Connection — только advanced. Один блок F19 (K13): три строки с описанием — иконка, подпись, под ней описание body-s muted-fg, тоглер F3 в конце; строка 48. В simple вкладки нет, а значения, заданные в advanced, остаются в силе (B-0368).',
+            'Вкладка Connection — в обоих режимах: первым блоком режим подключения (выше), в advanced через 24 под ним блок F19 (K13) настроек подключения: три строки с описанием — иконка, подпись, под ней описание body-s muted-fg, тоглер F3 в конце; строка 48. В simple на вкладке только режим; остальные значения, заданные в advanced, остаются в силе (B-0368). Отвергнуто: режим во вкладке General simple — при смене Standard / Advanced настройка переезжала бы между вкладками.',
             'Описание — одна короткая строка: HWID «Lets providers enforce device limits», IPv6 «Prevents IPv6 leaks». У Disable UDP описания нет, только строка в danger — «Breaks QUIC, DoH and WebRTC».',
             'По умолчанию HWID включён, IPv6 и UDP не отключены.',
             'Под Disable UDP — «TLS fingerprint» (B-0132, ЧЕРНОВИК): строка с описанием «Replaces the one each server sets» и в конце селект K14 200 × 32. По умолчанию «From the server» — каждый сервер берёт отпечаток из своей ссылки; дальше — имена uTLS движка (fingerprintsFor): при Engine Auto — общие для Xray-Core и Mihomo (chrome, firefox, safari, ios, android, edge, 360, qq, random, randomized), чтобы выбор держался на любом движке; при закреплённом движке — его список (у Xray ещё randomizednoalpn, unsafe; у Mihomo chrome120, firefox120, safari16). Открыт — панель F18 под полем по его ширине, пункты 32, текущий с check accent-green. При Engine AmneziaWG отпечатков нет: селект 0.4, описание «Not used by AmneziaWG».',
-            'Выбор провайдера в деталях подписки (CONNECTION, «From the settings» по умолчанию) перекрывает настройку для серверов этого провайдера (B-0133). Имя, которого движок подключения не знает, не передаётся: сервер берёт отпечаток из ссылки. В simple вкладки Connection нет — отпечаток из ссылки или от провайдера.',
+            'Выбор провайдера в деталях подписки (CONNECTION, «From the settings» по умолчанию) перекрывает настройку для серверов этого провайдера (B-0133). Имя, которого движок подключения не знает, не передаётся: сервер берёт отпечаток из ссылки. В simple на вкладке Connection только режим подключения — отпечаток из ссылки или от провайдера.',
             'Под TLS fingerprint — «Ping address» (B-0391, B-0421, ЧЕРНОВИК): адрес, который ядро проверяет через туннель, — каждый пинг, а с ним проверка живости соединения и проверка здоровья балансировщика. Строка блока F19, как Download updates: подпись, второй строкой адрес в силе в code-s muted-fg — он переносится по краю токена и не обрезается, — под ним описание «Also used to check the connection» (ЧЕРНОВИК) и › 12 в конце. Пока свой адрес не задан, в силе адрес по умолчанию https://www.google.com/generate_204 — первый из адресов проверки диагностики (K26). Значение по умолчанию на строке ничем не помечено: на страницах значение по умолчанию отличает только тон плейсхолдера в поле (K17), а значение строки и так muted-fg; что в силе — по умолчанию или своё, — говорит выбор в дровере. Вся строка открывает дровер F12 «Ping address» (ниже). В simple строки нет, значение из advanced действует и там.',
             'Последняя строка, под Ping address, — «Download updates» (B-0315, ЧЕРНОВИК): текущее значение второй строкой body-s muted-fg, под ним описание «Subscriptions and geo files», › 12 в конце: вся строка открывает дровер F12 «Download updates» с теми же вариантами, что шторка телефона, — строки выбора 40 без зазора, поле прокси и кнопка сервера с «Change» под выбранным вариантом с отступом до подписи; строки описания в дровере нет — она на строке. «Change» заменяет содержимое дровера выбором провайдера с ← (SS3, SS4).',
           ],
@@ -538,6 +684,19 @@ Object.assign(window, {
   ConnectionRows,
   ConnectionRow,
   ConnectionGroup,
+  CONNECTION_MODES,
+  connectionModes,
+  connectionModeWord,
+  CONNECTION_MODE,
+  PROXY_SAMPLE,
+  proxyAddress,
+  PROXY,
+  ConnectionModeRow,
+  ProxyValueRow,
+  ConnectionModeGroup,
+  AUTH_OFF,
+  AuthOffDialog,
+  ConnectionTab,
   PROBE_ADDRESS,
   PROBE_SAMPLES,
   ProbeAddressDesktopRow,
