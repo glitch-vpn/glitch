@@ -48,9 +48,15 @@ stand in a lookalike from the font.
    ```
    The filename becomes the constant: `dns.svg` → `GlitchIcons.dns`,
    `globe_2_question.svg` → `GlitchIcons.globe2Question`.
-4. **Map the role.** Add the glyph's `AppIcons` entry in `lib/core/ui/app_icons.dart`; how roles and
+4. **Carry the font to the design pages.** They draw the same font from their own copy: copy the rebuilt
+   `GlitchIcons.otf` over `design/assets/fonts/glitch-icons/GlitchIcons.otf`, and set every codepoint in
+   `design/glitch-icons.js`'s `GLYPHS` to the one in `lib/core/theme/glitch_icons.g.dart`, adding the new
+   name. The generator numbers glyphs alphabetically, so a new glyph moves each later one by one, and a
+   map left behind draws the wrong icon without a warning. Render a page that uses a glyph after the new
+   one and look.
+5. **Map the role.** Add the glyph's `AppIcons` entry in `lib/core/ui/app_icons.dart`; how roles and
    glyphs relate: `docs/map/app-ui.md`, *Icons*.
-5. **Verify.** `flutter analyze`; `flutter test test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart`
+6. **Verify.** `flutter analyze`; `flutter test test/core/ui/icon_ink_test.dart test/core/ui/app_icons_test.dart`
    — the ink test rasterises every glyph in the font and fails when one stops filling the
    em box by the same fraction; then the goldens.
 
