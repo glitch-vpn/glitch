@@ -240,7 +240,7 @@ class _ConnectButtonState extends State<ConnectButton> {
                       // The hairline stands one outside the frame, then the
                       // ring's own clear of 2.
                       clear:
-                          (ConnectButton.outlineWidth + TvFocusFrame.clear) *
+                          (ConnectButton.outlineWidth + TvFocusRing.clear) *
                           tokens.metrics.scale,
                       thickness: tokens.metrics.focusWidth,
                     ),

@@ -1,0 +1,219 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/app/shell/tv_shell.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/active_connection.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/subscription_status.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
+
+import 'fake_vpn_service.dart';
+import 'fixtures.dart';
+import 'home_harness.dart';
+import 'pump_screen.dart';
+
+/// The moment K33's sample is drawn at, so a deadline reads the same on every
+/// run.
+final tvMoment = DateTime(2026, 7, 20, 13, 4);
+
+SavedServer _server(
+  int id,
+  String name,
+  String country,
+  int providerId,
+  int ping, {
+  String transport = 'xhttp',
+  bool favourite = false,
+}) => savedServer(
+  id,
+  name,
+  countryCode: country,
+  providerId: providerId,
+  favourite: favourite,
+).copyWith(
+  rawLink: xrayCarriedLink('vless', name),
+  lastPingMs: Value(ping),
+  transport: Value(transport),
+);
+
+/// Glitch VPN: Amsterdam 1 to 3 and Rotterdam in the Netherlands, Frankfurt and
+/// Berlin in Germany, Helsinki in Finland, by best ping inside a country.
+List<SavedServer> glitchServers() => [
+  _server(11, 'Amsterdam 1', 'nl', 2, 87),
+  _server(12, 'Amsterdam 2', 'nl', 2, 94, favourite: true),
+  _server(13, 'Amsterdam 3', 'nl', 2, 112),
+  _server(14, 'Rotterdam 1', 'nl', 2, 131),
+  _server(15, 'Frankfurt 1', 'de', 2, 112, favourite: true),
+  _server(16, 'Frankfurt 2', 'de', 2, 130),
+  _server(17, 'Berlin 1', 'de', 2, 341),
+  _server(18, 'Helsinki 1', 'fi', 2, 220),
+  _server(19, 'Helsinki 2', 'fi', 2, 245),
+];
+
+ConfigProvider _provider(int id, String name, DateTime lastUsed) =>
+    subscriptionProvider(id, name, lastUsedAt: lastUsed);
+
+/// The shelf K33 draws: Glitch VPN, the one the choice is in, then SecureNet,
+/// a provider with nothing in it, and the user's own servers. [many] is the
+/// ten of TV34 and TV35.
+List<ProviderWithServers> tvGroups({bool many = false}) => [
+  ProviderWithServers(
+    provider: _provider(2, 'Glitch VPN', DateTime(2026, 7, 19)),
+    servers: glitchServers(),
+  ),
+  ProviderWithServers(
+    provider: _provider(3, 'SecureNet VPN', DateTime(2026, 7, 18)),
+    servers: const [],
+  ),
+  ProviderWithServers(
+    provider: manualProvider.copyWith(lastUsedAt: Value(DateTime(2026, 7, 17))),
+    servers: [
+      savedServer(31, 'Home router', providerId: 1),
+      savedServer(32, 'Office', providerId: 1),
+    ],
+  ),
+  if (many) ...[
+    for (final (index, name)
+        in [
+          'Mug VPN',
+          'StreamGuard VPN',
+          'SpeedyVPN',
+          'NotAVPN',
+          'Northern Lights Secure Network',
+        ].indexed)
+      ProviderWithServers(
+        provider: _provider(
+          4 + index,
+          name,
+          DateTime(2026, 7, 16).subtract(Duration(days: index)),
+        ),
+        servers: [
+          for (var n = 1; n <= 3; n++)
+            _server(
+              100 + index * 10 + n,
+              '$name $n',
+              n == 1 ? 'fi' : 'gb',
+              4 + index,
+              150 + n * 10,
+            ),
+        ],
+      ),
+  ],
+];
+
+Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
+  2: meteredSubscription(
+    2,
+    'Glitch VPN',
+    12,
+    expiresAt: DateTime(2026, 8, 1),
+    lastSuccessAt: DateTime(2026, 7, 20, 13, 4),
+  ),
+  3: subscriptionWithProvider(
+    providerId: 3,
+    providerName: 'SecureNet VPN',
+    expiresAt: DateTime(2026, 9, 14),
+    lastSuccessAt: DateTime(2026, 7, 20, 9, 12),
+  ),
+  if (many)
+    for (var index = 0; index < 5; index++)
+      4 + index: meteredSubscription(
+        4 + index,
+        'Provider',
+        index + 2,
+        expiresAt: DateTime(2026, 9, 14),
+        lastSuccessAt: DateTime(2026, 7, 20, 9, 12),
+      ),
+};
+
+/// Pumps the television's Home at 960×540 over [groups]. [connected] brings
+/// the tunnel up on [liveServerId]'s node; the choice in force is [selection]
+/// (Glitch VPN's Auto when left out).
+Future<FakeVpnService> pumpTvHome(
+  WidgetTester tester, {
+  List<ProviderWithServers>? groups,
+  Map<int, SubscriptionWithProvider>? subscriptions,
+  ServerSelection? selection = const SelectedBalancer(2),
+  ThemeVariant variant = ThemeVariant.dark,
+  bool connected = false,
+  int? liveServerId,
+  FakeVpnService? vpn,
+}) async {
+  final service = vpn ?? FakeVpnService();
+  final shown = groups ?? tvGroups();
+  final live =
+      liveServerId == null
+          ? null
+          : [
+            for (final group in shown)
+              for (final server in group.servers)
+                if (server.id == liveServerId)
+                  LiveSavedServer(provider: group.provider, server: server),
+          ].firstOrNull;
+
+  await pumpHome(
+    tester,
+    // The live mascot is held at one seed's frame, so an image is the same on
+    // every run.
+    root: TvShell(
+      destinations: ShellDestination.of(ShellMode.television),
+      selected: ShellDestination.home,
+      onSelected: (_) {},
+      onAddConfig: () {},
+      body: const SizedBox.shrink(),
+      animateMascot: false,
+      mascotSeed: 11,
+    ),
+    mode: ShellMode.television,
+    variant: variant,
+    overrides: [
+      ...homeOverrides(
+        db: inMemoryStore(),
+        vpn: service,
+        groups: shown,
+        subscriptions: subscriptions ?? tvSubscriptions(),
+      ),
+      statusBarMomentProvider.overrideWithValue(tvMoment),
+      if (selection != null)
+        homeControllerProvider.overrideWith(
+          () => SelectedHomeController(selection),
+        ),
+      if (live != null) liveConnectionProvider.overrideWithValue(live),
+    ],
+  );
+  if (connected) {
+    service.emit(VpnStatus.connected);
+    await pumpFrames(tester);
+    service.emitStats(VpnStats.now(4404019, 439398, 1438000));
+    await pumpFrames(tester);
+  }
+  return service;
+}
+
+/// Sends [keys] one after another, a few frames between.
+Future<void> pressKeys(
+  WidgetTester tester,
+  List<LogicalKeyboardKey> keys,
+) async {
+  for (final key in keys) {
+    await tester.sendKeyEvent(key);
+    await pumpFrames(tester, frames: 2);
+  }
+}
+
+/// Lets the shelf's 300 ms settle and the list's scroll land.
+Future<void> settleTv(WidgetTester tester) => pumpFrames(tester, frames: 10);

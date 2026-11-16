@@ -70,22 +70,23 @@ void main() {
     expect(_focusedLabel(), const TvSpot(TvZone.mascot).toString());
   });
 
-  testWidgets('walks along the items of the pill and stops at its ends', (
-    tester,
-  ) async {
-    await _pumpTv(tester);
-    await _press(tester, LogicalKeyboardKey.arrowUp);
+  testWidgets(
+    'walks along the items of the pill, and the last goes on into the shelf',
+    (tester) async {
+      await _pumpTv(tester);
+      await _press(tester, LogicalKeyboardKey.arrowUp);
 
-    await _press(tester, LogicalKeyboardKey.arrowLeft);
-    expect(_focusedLabel(), _pill(ShellDestination.home));
+      await _press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(_focusedLabel(), _pill(ShellDestination.home));
 
-    await _press(tester, LogicalKeyboardKey.arrowRight);
-    expect(_focusedLabel(), _pill(ShellDestination.info));
-    await _press(tester, LogicalKeyboardKey.arrowRight);
-    expect(_focusedLabel(), _pill(ShellDestination.settings));
-    await _press(tester, LogicalKeyboardKey.arrowRight);
-    expect(_focusedLabel(), _pill(ShellDestination.settings));
-  });
+      await _press(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focusedLabel(), _pill(ShellDestination.info));
+      await _press(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focusedLabel(), _pill(ShellDestination.settings));
+      await _press(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focusedLabel(), TvSpot(TvZone.tile, 1).toString());
+    },
+  );
 
   testWidgets('names only the item the D-pad holds while it is in the pill', (
     tester,

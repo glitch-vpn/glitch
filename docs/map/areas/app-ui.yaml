@@ -437,6 +437,7 @@ areas:
       - test/app/shell/tv_*
       - test/core/ui/tv_*
       - test/features/home/tv/**
+      - test/support/tv_harness.dart
       - test/golden/tv_*
       - test/golden/goldens/tv_*
     tests:

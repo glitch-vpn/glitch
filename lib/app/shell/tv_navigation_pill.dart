@@ -123,6 +123,7 @@ class _Item extends StatelessWidget {
           decoration: BoxDecoration(
             color:
                 active
+                    // F5 fills the active item in accent-blue-fg.
                     ? colors.accentBlueFg
                     : focused
                     ? colors.surface2

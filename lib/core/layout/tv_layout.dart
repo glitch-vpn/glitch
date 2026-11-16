@@ -2,10 +2,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-/// The grid of K32 and K33, in the pages' own pixels: every number is
-/// multiplied by the stage's scale (`ShellMode.televisionScale`) where it is
-/// drawn, as the tokens are. Nothing here is a design token; these are the
-/// layout of the television's one page.
+/// The grid of K32 and K33, in the pages' own pixels: a size is multiplied by
+/// the stage's scale (`ShellMode.televisionScale`) where it is drawn, as the
+/// tokens are; the safe inset is in screen dp and is not. The gaps equal spacing
+/// tokens but belong to the grid, which K32 fixes apart from them. Nothing here
+/// is a design token.
 abstract final class TvLayout {
   /// The title-safe inset in screen dp: 48 at the sides, 27 above and below.
   static const safeHorizontal = 48.0;
@@ -36,6 +37,9 @@ abstract final class TvLayout {
   static const pillGap = 8.0;
   static const pillItem = 32.0;
   static const pillIcon = 20.0;
+
+  /// The corner radius of a tile and of a row, in the pages' pixels.
+  static const rowRadius = 12.0;
 
   /// A provider's tile on the shelf, and the add tile beside the last one.
   static const tileWidth = 140.0;

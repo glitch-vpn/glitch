@@ -10,6 +10,7 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/connect_button.dart';
+import '../../../../core/ui/connection_status.dart';
 import '../../../../core/ui/country_flag.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../data/data_providers.dart';
@@ -29,6 +30,8 @@ class TvHero extends ConsumerWidget {
     required this.onAddConfig,
     required this.onKeyEvent,
     this.dimmed = false,
+    this.animateMascot = true,
+    this.mascotSeed,
     super.key,
   });
 
@@ -44,6 +47,10 @@ class TvHero extends ConsumerWidget {
 
   /// The no-servers Home: the mascot rests at 60 % and takes no focus.
   final bool dimmed;
+
+  /// A golden holds the live mascot still at a seed's frame.
+  final bool animateMascot;
+  final int? mascotSeed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,6 +75,8 @@ class TvHero extends ConsumerWidget {
             dimmed: dimmed,
             label: visorLabel(translations, phase),
             mascotWidth: TvLayout.mascotWidth,
+            animate: animateMascot,
+            mascotSeed: mascotSeed,
             remoteFocus: dimmed || collecting ? null : mascotFocus,
             onPressed:
                 dimmed || collecting
@@ -204,7 +213,7 @@ class _Status extends ConsumerWidget {
             ],
           ),
         SizedBox(
-          height: 16 * metrics.scale,
+          height: ConnectionStatus.trafficHeight * metrics.scale,
           child:
               stats == null
                   ? null

@@ -2,43 +2,70 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../../../../app/shell/shell_destination.dart';
 import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
+import '../../../../core/l10n/balancer_text.dart';
+import '../../../../core/l10n/provider_fact_text.dart';
+import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
+import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_container_route.dart';
+import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_dialog.dart';
 import '../../../../core/ui/keyboard_focus.dart';
+import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/data_providers.dart';
+import '../../../../data/db/app_database.dart';
 import '../../../../data/live_session.dart';
+import '../../../../data/repositories/active_connection.dart';
+import '../../../../data/repositories/config_repository.dart';
+import '../../../../data/repositories/subscription_repository.dart';
+import '../../../../data/server_choice.dart';
+import '../../../../data/vpn/engine_support.dart';
 import '../../../../i18n/translations.g.dart';
+import '../../application/auto_left_out.dart';
+import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
+import '../../application/subscription_status.dart';
+import '../left_out_line.dart';
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
+import 'tv_pane_head.dart';
+import 'tv_server_list.dart';
+import 'tv_shelf.dart';
 
 /// K32 and K33: Android TV's Home, one page. At the left the lead column (the
 /// logo, the navigation, the mascot and what it connects); at the right the
-/// main column.
+/// shelf of providers and, under it, the open tile's head and servers.
 ///
 /// The D-pad is moved by spot, never by position: [_move] holds the order the
-/// design writes on K32, and Back climbs the chain one level at a time.
+/// design writes on K32 and K33, and Back climbs the chain one level at a time.
 class TvHome extends ConsumerStatefulWidget {
   const TvHome({
     required this.destinations,
     required this.selected,
     required this.onSelected,
     required this.onAddConfig,
+    this.animateMascot = true,
+    this.mascotSeed,
     super.key,
   });
 
+  final bool animateMascot;
+  final int? mascotSeed;
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
@@ -48,13 +75,73 @@ class TvHome extends ConsumerStatefulWidget {
   ConsumerState<TvHome> createState() => _TvHomeState();
 }
 
+/// The Auto tile's id on the shelf; a provider's tile is its numeric id.
+const _autoTile = 'auto';
+const _favouritesTile = 'favourites';
+
+/// What the page draws and the D-pad walks, worked out once per build.
+class _Model {
+  _Model({
+    required this.tiles,
+    required this.chosenId,
+    required this.groups,
+    required this.favourites,
+    required this.subscriptions,
+    required this.allServers,
+  });
+
+  final List<TvTile> tiles;
+  final Object chosenId;
+  final List<ProviderWithServers> groups;
+  final List<SavedServer> favourites;
+  final Map<int, SubscriptionWithProvider> subscriptions;
+  final List<SavedServer> allServers;
+
+  // What the listed tile holds; set by `_describe`.
+  Object listId = _autoTile;
+  ProviderWithServers? group;
+  TvListLayout? layout;
+  List<SavedServer> rows = const [];
+  bool hasAuto = false;
+  bool hasColumn = false;
+  bool hasUpdate = false;
+  bool hasServers = false;
+
+  /// Favourites has no Update: it is a list across providers.
+  bool get hasUpdateButton => listId != _favouritesTile && hasUpdate;
+
+  List<TvCountry> get countries => layout?.countries ?? const [];
+
+  List<TvCountry> get namedCountries => [
+    for (final country in countries)
+      if (country.code.isNotEmpty) country,
+  ];
+}
+
 class _TvHomeState extends ConsumerState<TvHome> {
   final _hub = TvFocusHub();
+  final _listScroll = ScrollController();
+  final _countryScroll = ScrollController();
+
+  /// The tile the D-pad opened, null while the page follows the choice in
+  /// force; and the tile whose servers are listed, which waits for the D-pad
+  /// to stand still so a tile passed over loads nothing.
+  Object? _openId;
+  Object? _listedId;
+  Timer? _settle;
+
+  /// The tile the shelf's row stands at while the focus is elsewhere.
+  int _holdIndex = 0;
+  String? _countryInView;
+
+  /// The tile whose last Update failed; the warning stays under its head.
+  Object? _failedUpdateId;
+  _Model? _model;
 
   @override
   void initState() {
     super.initState();
-    _hub.addListener(_rebuild);
+    _hub.addListener(_onFocusMoved);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) GlitchFocusVisibility.instance.showAlways();
     });
@@ -62,28 +149,154 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   @override
   void dispose() {
+    _settle?.cancel();
     _hub
-      ..removeListener(_rebuild)
+      ..removeListener(_onFocusMoved)
       ..dispose();
+    _listScroll.dispose();
+    _countryScroll.dispose();
     super.dispose();
   }
 
-  void _rebuild() {
-    if (mounted) setState(() {});
+  // ───────────────────────── what the page holds ─────────────────────────
+
+  _Model _build(BuildContext context) {
+    final translations = context.t;
+    final colors = context.tokens.colors;
+    final groups = ref.watch(providersByLastUseProvider).value ?? const [];
+    final subscriptions =
+        ref.watch(subscriptionsProvider).value ??
+        const <int, SubscriptionWithProvider>{};
+    final favourites = ref.watch(favouriteServersProvider).servers;
+    final home = ref.watch(homeControllerProvider);
+    final now = ref.watch(statusBarMomentProvider);
+    final every = allServers(groups);
+    final chosenGroup = selectionIn(groups, home).group;
+
+    final tiles = [
+      if (every.length > 1)
+        TvTile(
+          id: _autoTile,
+          icon: context.tokens.icons.vpnLock,
+          name: translations.serverSelection.auto.title,
+          meta: translations.serverSelection.auto.allProviders,
+          metaColor: colors.mutedFg,
+          pingMilliseconds: bestPingOf(every),
+          chosen: home.selectedAllProviders,
+        ),
+      TvTile(
+        id: _favouritesTile,
+        icon: context.tokens.icons.favourite,
+        name: translations.serverSelection.favourites,
+        meta: translations.serverSelection.serverCount(n: favourites.length),
+        metaColor: colors.mutedFg,
+        pingMilliseconds: bestPingOf(favourites),
+      ),
+      for (final group in groups)
+        _providerTile(
+          context,
+          group,
+          subscriptions[group.provider.id],
+          now,
+          chosen: group.provider.id == chosenGroup?.provider.id,
+        ),
+    ];
+
+    final Object chosenId =
+        home.selectedAllProviders
+            ? _autoTile
+            : chosenGroup?.provider.id ??
+                (groups.isEmpty ? _autoTile : groups.first.provider.id);
+
+    final model = _Model(
+      tiles: tiles,
+      chosenId:
+          tiles.any((tile) => tile.id == chosenId) ? chosenId : tiles.first.id,
+      groups: groups,
+      favourites: favourites,
+      subscriptions: subscriptions,
+      allServers: every,
+    );
+    final listed = _listedId ?? model.chosenId;
+    _describe(
+      model,
+      tiles.any((tile) => tile.id == listed) ? listed : model.chosenId,
+    );
+    return model;
   }
 
-  /// Focus is never lost (K32): where it stands nowhere on Home and nothing
-  /// else holds it, it returns to the entry. The mascot is not focusable until
-  /// the core has answered, so the first landing may come a few frames in.
-  void _keepFocus() {
-    if (!mounted || _hub.current != null) return;
-    if (ModalRoute.of(context)?.isCurrent != true) return;
-    final entry = _entry;
-    if (_hub.isMounted(entry)) _hub.go(entry);
+  TvTile _providerTile(
+    BuildContext context,
+    ProviderWithServers group,
+    SubscriptionWithProvider? subscription,
+    DateTime now, {
+    required bool chosen,
+  }) {
+    final translations = context.t;
+    final colors = context.tokens.colors;
+    final fact = providerFactText(
+      translations,
+      group: group,
+      subscription: subscription,
+      now: now,
+    );
+
+    return TvTile(
+      id: group.provider.id,
+      name: providerDisplayName(translations, group.provider),
+      meta: fact.text,
+      metaColor: deadlineToneColor(colors, fact.tone),
+      pingMilliseconds: bestPingOf(group.servers),
+      chosen: chosen,
+    );
   }
 
-  bool get _hasServers =>
-      anyServers(ref.read(configGroupsProvider).value ?? const []);
+  /// Fills [model] with what the tile [id] lists.
+  void _describe(_Model model, Object id) {
+    model.listId = id;
+    final scale = context.tokens.metrics.scale;
+    final rowHeight = context.tokens.metrics.listRowTall;
+    final locale = Localizations.localeOf(context);
+
+    switch (id) {
+      case _autoTile:
+        model.hasAuto = true;
+        model.hasUpdate = true;
+        model.hasServers = model.allServers.isNotEmpty;
+      case _favouritesTile:
+        model.rows = model.favourites;
+        model.hasServers = model.favourites.isNotEmpty;
+      case final int providerId:
+        final group =
+            model.groups
+                .where((group) => group.provider.id == providerId)
+                .firstOrNull;
+        model.group = group;
+        if (group == null) return;
+        final servers = serversByPing(group.servers);
+        final layout = TvListLayout(
+          countries: countriesOf(servers, locale),
+          scale: scale,
+          rowHeight: rowHeight,
+        );
+        model.layout = layout;
+        model.rows = layout.servers;
+        model.hasServers = servers.isNotEmpty;
+        model.hasAuto = servers.length > 1;
+        model.hasUpdate = model.subscriptions[providerId] != null;
+        model.hasColumn =
+            layout.countries.where((c) => c.code.isNotEmpty).length > 1;
+    }
+  }
+
+  Object get _openTileId =>
+      _openId != null && _model!.tiles.any((t) => t.id == _openId)
+          ? _openId!
+          : _model!.chosenId;
+
+  bool get _hasServers => _model?.allServers.isNotEmpty ?? false;
+
+  // ───────────────────────────── the D-pad ──────────────────────────────
 
   /// Where Home opens: the mascot, or the one button of the empty state.
   TvSpot get _entry =>
@@ -91,10 +304,37 @@ class _TvHomeState extends ConsumerState<TvHome> {
           ? const TvSpot(TvZone.mascot)
           : const TvSpot(TvZone.addConfig);
 
-  /// The spot the shelf's open tile stands on, null while there is no shelf.
-  TvSpot? get _shelf => null;
+  /// The shelf's open tile, or the add tile on a shelf with nothing on it.
+  TvSpot get _shelf => TvSpot(TvZone.tile, _openTileId);
+
+  TvSpot get _head {
+    final model = _model!;
+    return model.hasUpdateButton
+        ? const TvSpot(TvZone.update)
+        : const TvSpot(TvZone.ping);
+  }
+
+  /// Where ↓ lands in the open tile's list: the row in force, else the first
+  /// row, else the head's button.
+  TvSpot _listEntry() {
+    final model = _model!;
+    final home = ref.read(homeControllerProvider);
+    if (model.hasAuto && _autoInForce(model, home)) return TvAutoRow.spot;
+    final inForce = model.rows.where((s) => s.id == home.selectedServerId);
+    if (inForce.isNotEmpty) return TvSpot(TvZone.server, inForce.first.id);
+    if (model.hasAuto) return TvAutoRow.spot;
+    final first = model.rows.firstOrNull;
+    return first == null ? _head : TvSpot(TvZone.server, first.id);
+  }
+
+  bool _autoInForce(_Model model, HomeState home) => switch (model.listId) {
+    _autoTile => home.selectedAllProviders,
+    final int providerId => home.selectedBalancerProviderId == providerId,
+    _ => false,
+  };
 
   TvSpot? _move(TvSpot from, TvDirection direction) {
+    final model = _model!;
     switch (from.zone) {
       case TvZone.pill:
         final destinations = widget.destinations;
@@ -108,7 +348,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             TvZone.pill,
             destinations[index + 1],
           ),
-          TvDirection.right => _shelf,
+          TvDirection.right => _hasServers ? _shelf : null,
           TvDirection.down => _entry,
           _ => null,
         };
@@ -116,25 +356,290 @@ class _TvHomeState extends ConsumerState<TvHome> {
         return switch (direction) {
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
           TvDirection.right => _shelf,
+          TvDirection.down => _listEntry(),
           _ => null,
         };
       case TvZone.addConfig:
         return direction == TvDirection.up
             ? TvSpot(TvZone.pill, widget.selected)
             : null;
-      default:
-        return null;
+      case TvZone.tile || TvZone.addTile:
+        final ids = [for (final tile in model.tiles) tile.id];
+        final index =
+            from.zone == TvZone.addTile ? ids.length : ids.indexOf(from.key!);
+        return switch (direction) {
+          TvDirection.left when index > 0 => TvSpot(
+            TvZone.tile,
+            ids[index - 1],
+          ),
+          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.right when index < ids.length - 1 => TvSpot(
+            TvZone.tile,
+            ids[index + 1],
+          ),
+          TvDirection.right when index == ids.length - 1 => const TvSpot(
+            TvZone.addTile,
+          ),
+          TvDirection.up => TvSpot(TvZone.pill, widget.selected),
+          TvDirection.down => from.zone == TvZone.addTile ? null : _listEntry(),
+          _ => null,
+        };
+      case TvZone.update:
+        return switch (direction) {
+          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.right => const TvSpot(TvZone.ping),
+          TvDirection.up => _shelf,
+          TvDirection.down => _belowHead(),
+        };
+      case TvZone.ping:
+        return switch (direction) {
+          TvDirection.left when model.hasUpdateButton => const TvSpot(
+            TvZone.update,
+          ),
+          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.up => _shelf,
+          TvDirection.down => _belowHead(),
+          _ => null,
+        };
+      case TvZone.auto:
+        return switch (direction) {
+          TvDirection.left => const TvSpot(TvZone.mascot),
+          TvDirection.up => _head,
+          TvDirection.down => _firstRowInView(),
+          _ => null,
+        };
+      case TvZone.country:
+        final codes = [for (final c in model.namedCountries) c.code];
+        final index = codes.indexOf(from.key! as String);
+        return switch (direction) {
+          TvDirection.up when index > 0 => TvSpot(
+            TvZone.country,
+            codes[index - 1],
+          ),
+          TvDirection.up => model.hasAuto ? TvAutoRow.spot : _head,
+          TvDirection.down when index < codes.length - 1 => TvSpot(
+            TvZone.country,
+            codes[index + 1],
+          ),
+          TvDirection.right => _firstServerOf(from.key! as String),
+          TvDirection.left => const TvSpot(TvZone.mascot),
+          _ => null,
+        };
+      case TvZone.server || TvZone.favourite || TvZone.serverPing:
+        final rows = model.rows;
+        final index = rows.indexWhere((s) => s.id == from.key);
+        if (index < 0) return null;
+        return switch (direction) {
+          TvDirection.up when index > 0 => TvSpot(
+            from.zone,
+            rows[index - 1].id,
+          ),
+          TvDirection.up => model.hasAuto ? TvAutoRow.spot : _head,
+          TvDirection.down when index < rows.length - 1 => TvSpot(
+            from.zone,
+            rows[index + 1].id,
+          ),
+          TvDirection.left when from.zone == TvZone.favourite => TvSpot(
+            TvZone.server,
+            from.key,
+          ),
+          TvDirection.left when from.zone == TvZone.serverPing => TvSpot(
+            TvZone.favourite,
+            from.key,
+          ),
+          TvDirection.left => _countryOf(rows[index]),
+          TvDirection.right when from.zone == TvZone.server => TvSpot(
+            TvZone.favourite,
+            from.key,
+          ),
+          TvDirection.right when from.zone == TvZone.favourite => TvSpot(
+            TvZone.serverPing,
+            from.key,
+          ),
+          _ => null,
+        };
     }
   }
 
+  /// ← from a row: the column, on the country in view, or the mascot where the
+  /// list has none.
+  TvSpot _countryOf(SavedServer server) {
+    final model = _model!;
+    if (!model.hasColumn) return const TvSpot(TvZone.mascot);
+    final code = model.layout?.countryOfServer(server.id);
+    return code == null || code.isEmpty
+        ? const TvSpot(TvZone.mascot)
+        : TvSpot(TvZone.country, code);
+  }
+
+  TvSpot? _belowHead() {
+    final model = _model!;
+    if (model.hasAuto) return TvAutoRow.spot;
+    final first = model.rows.firstOrNull;
+    return first == null ? null : TvSpot(TvZone.server, first.id);
+  }
+
+  TvSpot? _firstRowInView() {
+    final model = _model!;
+    final code = _countryInView;
+    if (model.hasColumn && code != null) {
+      final spot = _firstServerOf(code);
+      if (spot != null) return spot;
+    }
+    return model.rows.isEmpty
+        ? null
+        : TvSpot(TvZone.server, model.rows.first.id);
+  }
+
+  TvSpot? _firstServerOf(String code) {
+    final country =
+        _model!.countries.where((country) => country.code == code).firstOrNull;
+    final first = country?.servers.firstOrNull;
+    return first == null ? null : TvSpot(TvZone.server, first.id);
+  }
+
   KeyEventResult _onKeyEvent(TvSpot spot, KeyEvent event) {
+    if (event is KeyDownEvent) {
+      final key = event.logicalKey;
+      if (key == LogicalKeyboardKey.mediaPlayPause) {
+        unawaited(_pingAll());
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.channelUp ||
+          key == LogicalKeyboardKey.channelDown) {
+        _stepCountry(key == LogicalKeyboardKey.channelUp ? 1 : -1);
+        return KeyEventResult.handled;
+      }
+    }
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
     final next = _move(spot, direction);
-    if (next != null) _hub.go(next);
+    if (next != null) _go(next);
     // An arrow with nowhere to go stays: the default traversal would wander
     // to whatever lies nearest.
     return KeyEventResult.handled;
+  }
+
+  /// CH+ and CH−: the next and the previous country.
+  void _stepCountry(int step) {
+    final model = _model!;
+    if (!model.hasColumn || !_hub.current!.inList) return;
+    final codes = [for (final c in model.namedCountries) c.code];
+    final index = codes.indexOf(_countryInView ?? '');
+    final next = (index + step).clamp(0, codes.length - 1);
+    _go(TvSpot(TvZone.country, codes[next]));
+  }
+
+  /// Whether the shelf stands folded into its strip: while the D-pad is in the
+  /// list. A move up unfolds it before the focus can land on a tile.
+  bool _folded = false;
+
+  /// Puts the focus on [spot], first building what it stands on: the shelf
+  /// when it is folded, and a row that the lazy list has not built. A node
+  /// whose widget is not in the tree cannot take the focus.
+  void _go(TvSpot spot) {
+    final unfolds = _folded && !spot.inList;
+    if (unfolds) setState(() => _folded = false);
+    if (spot.onServerRow && !_hub.isMounted(spot)) {
+      final layout = _model?.layout;
+      if (layout != null && _listScroll.hasClients) {
+        final position = _listScroll.position;
+        final offset = layout.offsetOfServer(spot.key! as int);
+        _listScroll.jumpTo(
+          (offset - position.viewportDimension / 2).clamp(
+            0,
+            position.maxScrollExtent,
+          ),
+        );
+      }
+    } else if (!unfolds || _hub.isMounted(spot)) {
+      _hub.go(spot);
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _hub.go(spot);
+    });
+  }
+
+  /// Focus is never lost (K32): where it stands nowhere on Home and nothing
+  /// else holds it, it returns to the entry. The mascot is not focusable until
+  /// the core has answered, so the first landing may come a few frames in.
+  void _keepFocus() {
+    if (!mounted || _hub.current != null) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final entry = _entry;
+    if (_hub.isMounted(entry)) _hub.go(entry);
+  }
+
+  void _onFocusMoved() {
+    final spot = _hub.current;
+    if (spot != null && _model != null) {
+      _followFocus(spot);
+      _folded = spot.inList;
+    }
+    if (mounted) setState(() {});
+  }
+
+  /// What the page does as the focus arrives: a tile opens its servers, a
+  /// country turns the list to it, a row names its country.
+  void _followFocus(TvSpot spot) {
+    final model = _model!;
+    switch (spot.zone) {
+      case TvZone.tile:
+        _openId = spot.key;
+        _holdIndex = model.tiles.indexWhere((tile) => tile.id == spot.key);
+        _settle?.cancel();
+        _settle = Timer(TvLayout.shelfSettle, () {
+          if (!mounted) return;
+          setState(() {
+            _listedId = _openId;
+            _countryInView = null;
+            _failedUpdateId =
+                _failedUpdateId == _openId ? _failedUpdateId : null;
+          });
+        });
+      case TvZone.country:
+        _countryInView = spot.key! as String;
+        _scrollListToCountry(_countryInView!);
+        _listedNow();
+      case TvZone.server || TvZone.favourite || TvZone.serverPing:
+        _countryInView = model.layout?.countryOfServer(spot.key! as int);
+        _listedNow();
+      case TvZone.mascot ||
+          TvZone.pill ||
+          TvZone.addTile ||
+          TvZone.update ||
+          TvZone.ping ||
+          TvZone.auto ||
+          TvZone.addConfig:
+        _listedNow();
+    }
+  }
+
+  /// A move to anything but another tile settles the list at once.
+  void _listedNow() {
+    _settle?.cancel();
+    _listedId = _openId ?? _listedId;
+  }
+
+  void _scrollListToCountry(String code) {
+    final layout = _model?.layout;
+    if (layout == null || !_listScroll.hasClients) return;
+    final position = _listScroll.position;
+    final offset = layout
+        .offsetOfCountry(code)
+        .clamp(0.0, position.maxScrollExtent);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _listScroll.jumpTo(offset);
+    } else {
+      unawaited(
+        _listScroll.animateTo(
+          offset,
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
   }
 
   /// Back climbs one level: the list to the shelf, the shelf to the mascot,
@@ -147,12 +652,20 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.pill:
       case TvZone.tile:
       case TvZone.addTile:
-        _hub.go(_entry);
+        _go(_entry);
       case TvZone.mascot:
       case TvZone.addConfig:
-        _askToExit();
-      default:
-        _hub.go(_shelf ?? _entry);
+        unawaited(_askToExit());
+      case TvZone.update ||
+          TvZone.ping ||
+          TvZone.auto ||
+          TvZone.country ||
+          TvZone.server ||
+          TvZone.favourite ||
+          TvZone.serverPing:
+        _countryInView = null;
+        if (_listScroll.hasClients) _listScroll.jumpTo(0);
+        _go(_shelf);
     }
   }
 
@@ -173,14 +686,92 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (exit) await SystemNavigator.pop();
   }
 
+  // ───────────────────────────── what OK does ─────────────────────────────
+
+  HomeController get _controller => ref.read(homeControllerProvider.notifier);
+
+  Future<void> _pickServer(SavedServer server) async {
+    final report = connectFailureReporter(context);
+    report(await _controller.selectServer(server.id));
+  }
+
+  Future<void> _pickAuto() async {
+    final report = connectFailureReporter(context);
+    final model = _model!;
+    report(switch (model.listId) {
+      final int providerId => await _controller.selectBalancer(providerId),
+      _ => await _controller.selectAllProviders(),
+    });
+  }
+
+  Future<void> _toggleFavourite(SavedServer server) async {
+    final report = repositoryFailureReporter(context);
+    report(
+      await ref.read(configRepositoryProvider).toggleServerFavourite(server.id),
+    );
+  }
+
+  Future<void> _pingServer(SavedServer server) async {
+    final report = repositoryFailureReporter(context);
+    report(await _controller.measureServerPing(server));
+  }
+
+  Future<void> _update() async {
+    final model = _model!;
+    final id = model.listId;
+    final report = repositoryFailureReporter(context);
+    var failed = false;
+    switch (id) {
+      case _autoTile:
+        final result = await _controller.refreshEverySubscription();
+        report(result);
+        failed = switch (result) {
+          Ok(:final value) => value > 0,
+          Err() => false,
+        };
+      case final int providerId:
+        final result = await _controller.refreshSubscription(providerId);
+        report(result);
+        failed = switch (result) {
+          Ok(:final value) => value.fetchFailed,
+          Err() => false,
+        };
+    }
+    if (mounted) setState(() => _failedUpdateId = failed ? id : null);
+  }
+
+  Future<void> _pingAll() async {
+    final model = _model!;
+    final report = repositoryFailureReporter(context);
+    switch (model.listId) {
+      case _autoTile:
+        report(await _controller.measureEveryProviderPings());
+      case _favouritesTile:
+        final providers = {
+          for (final server in model.favourites) server.providerId,
+        };
+        for (final providerId in providers) {
+          if (!mounted) return;
+          final result = await _controller.measurePings(providerId);
+          report(result);
+          if (result case Err()) return;
+        }
+      case final int providerId:
+        report(await _controller.measurePings(providerId));
+    }
+  }
+
+  // ───────────────────────────── what it draws ────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
     final groups = ref.watch(configGroupsProvider);
     final empty = groups.hasValue && !anyServers(groups.requireValue);
-    final current = _hub.current;
+    _model = _build(context);
     WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
+    final current = _hub.current;
     final focusedItem =
         current?.zone == TvZone.pill ? current!.key! as ShellDestination : null;
 
@@ -217,13 +808,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
                     child: TvHero(
                       mascotFocus: _hub.node(const TvSpot(TvZone.mascot)),
                       dimmed: empty,
+                      animateMascot: widget.animateMascot,
+                      mascotSeed: widget.mascotSeed,
                       onKeyEvent:
                           (event) =>
                               _onKeyEvent(const TvSpot(TvZone.mascot), event),
-                      onChooseServer: () {
-                        final shelf = _shelf;
-                        if (shelf != null) _hub.go(shelf);
-                      },
+                      onChooseServer: () => _go(_shelf),
                       onAddConfig: widget.onAddConfig,
                     ),
                   ),
@@ -250,10 +840,365 @@ class _TvHomeState extends ConsumerState<TvHome> {
                             ),
                       ),
                     )
-                    : const SizedBox.shrink(),
+                    : _MainColumn(state: this),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The shelf, or its strip once the D-pad is in the list, and under it the
+/// open tile's head and servers.
+class _MainColumn extends ConsumerWidget {
+  const _MainColumn({required this.state});
+
+  final _TvHomeState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+    final model = state._model!;
+    final hub = state._hub;
+    final folded = state._folded;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final metrics = TvShelfMetrics(scale: scale, width: width);
+        final openId = state._openTileId;
+        final longShelf = metrics.length(model.tiles.length) > width;
+        final focused = hub.current;
+        final focusIndex = switch (focused?.zone) {
+          TvZone.tile => model.tiles.indexWhere((t) => t.id == focused!.key),
+          TvZone.addTile => model.tiles.length,
+          _ => state._holdIndex,
+        };
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: TvLayout.leadHeadGap * scale,
+          children: [
+            if (folded)
+              TvShelfStrip(tiles: model.tiles, openId: openId, width: width)
+            else
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: tokens.metrics.spacingXs,
+                children: [
+                  TvShelf(
+                    tiles: model.tiles,
+                    hub: hub,
+                    width: width,
+                    openId: openId,
+                    holdIndex: state._holdIndex,
+                    addLabel: context.t.accessibility.add,
+                    onKeyEvent: state._onKeyEvent,
+                    onSelect: (spot) {
+                      if (spot.zone == TvZone.addTile) {
+                        state.widget.onAddConfig();
+                      } else {
+                        state._go(state._listEntry());
+                      }
+                    },
+                  ),
+                  if (longShelf)
+                    TvShelfThumb(
+                      metrics: metrics,
+                      tileCount: model.tiles.length,
+                      offset: metrics.offsetFor(model.tiles.length, focusIndex),
+                    ),
+                ],
+              ),
+            Expanded(child: _Pane(state: state)),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The open tile's head, its warning and its list.
+class _Pane extends ConsumerWidget {
+  const _Pane({required this.state});
+
+  final _TvHomeState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final model = state._model!;
+    final hub = state._hub;
+    final home = ref.watch(homeControllerProvider);
+    final now = ref.watch(statusBarMomentProvider);
+    final id = model.listId;
+    final group = model.group;
+    final subscription =
+        group == null ? null : model.subscriptions[group.provider.id];
+
+    final updating = switch (id) {
+      _autoTile => home.refreshing.isNotEmpty,
+      final int providerId => home.refreshing.contains(providerId),
+      _ => false,
+    };
+    final pinging = switch (id) {
+      _autoTile => home.pingingEveryProvider,
+      _favouritesTile => model.favourites.any(
+        (server) => home.pinging.contains(server.providerId),
+      ),
+      final int providerId => home.pinging.contains(providerId),
+      _ => false,
+    };
+
+    final name = switch (id) {
+      _autoTile => translations.serverSelection.auto.title,
+      _favouritesTile => translations.serverSelection.favourites,
+      _ => providerDisplayName(translations, group!.provider),
+    };
+    final facts = switch (id) {
+      _autoTile => [
+        plainFact(
+          context,
+          translations.serverSelection.serverCount(n: model.allServers.length),
+        ),
+      ],
+      _favouritesTile => [
+        plainFact(
+          context,
+          translations.serverSelection.serverCount(n: model.favourites.length),
+        ),
+      ],
+      _ when subscription != null => subscriptionFacts(
+        context,
+        subscription,
+        now: now,
+        updating: updating,
+      ),
+      _ => [
+        plainFact(
+          context,
+          translations.serverSelection.serverCount(
+            n: group?.servers.length ?? 0,
+          ),
+        ),
+      ],
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        TvPaneHead(
+          name: name,
+          facts: facts,
+          updateLabel:
+              model.hasUpdateButton
+                  ? (id == _autoTile
+                      ? translations.serverSelection.updateAll
+                      : translations.serverSelection.update)
+                  : null,
+          pingLabel: translations.serverSelection.pingAll,
+          onUpdate: state._update,
+          onPing: model.hasServers ? state._pingAll : null,
+          updating: updating,
+          pinging: pinging,
+          updateFocus: hub.node(const TvSpot(TvZone.update)),
+          pingFocus: hub.node(const TvSpot(TvZone.ping)),
+          onUpdateKeyEvent:
+              (event) => state._onKeyEvent(const TvSpot(TvZone.update), event),
+          onPingKeyEvent:
+              (event) => state._onKeyEvent(const TvSpot(TvZone.ping), event),
+        ),
+        if (state._failedUpdateId == id)
+          GlitchContentWarning(text: translations.subscription.updateFailed),
+        Expanded(child: _ListArea(state: state, pinging: pinging)),
+      ],
+    );
+  }
+}
+
+/// Auto pinned across the width, then the countries beside the servers.
+class _ListArea extends ConsumerWidget {
+  const _ListArea({required this.state, required this.pinging});
+
+  final _TvHomeState state;
+  final bool pinging;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final scale = tokens.metrics.scale;
+    final translations = context.t;
+    final model = state._model!;
+    final hub = state._hub;
+    final home = ref.watch(homeControllerProvider);
+    final live = ref.watch(liveConnectionProvider);
+    final phase = ref.watch(connectionPhaseProvider);
+    final preferences = ref.watch(preferencesProvider).value;
+    final engines =
+        ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
+    final id = model.listId;
+    final group = model.group;
+
+    if (id is int && group != null && !model.hasServers) {
+      return Center(
+        child: EmptyState(
+          title: translations.home.empty.title,
+          mode: ShellMode.television,
+        ),
+      );
+    }
+    if (id == _favouritesTile && model.favourites.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final actions = TvListActions(
+      onKeyEvent: state._onKeyEvent,
+      onPickServer: state._pickServer,
+      onPickAuto: state._pickAuto,
+      onToggleFavourite: state._toggleFavourite,
+      onPingServer: state._pingServer,
+      onEnterCountry: (code) {
+        final spot = state._firstServerOf(code);
+        if (spot != null) state._go(spot);
+      },
+    );
+
+    final liveServerId =
+        phase == ConnectionPhase.connected && live is LiveSavedServer
+            ? live.server.id
+            : null;
+    final folded = hub.current?.onServerRow ?? false;
+    final providerNames = {
+      for (final g in model.groups)
+        g.provider.id: providerDisplayName(translations, g.provider),
+    };
+
+    Widget row(BuildContext context, SavedServer server) => TvServerRow(
+      key: ValueKey(server.id),
+      server: server,
+      hub: hub,
+      actions: actions,
+      selected: home.selectedServerId == server.id,
+      live: liveServerId == server.id,
+      pinging: home.pingingServers.contains(server.id),
+      pendingPing:
+          pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
+      providerName:
+          id == _favouritesTile ? providerNames[server.providerId] : null,
+    );
+
+    final autoPool =
+        id == _autoTile ? model.allServers : group?.servers ?? const [];
+    final autoCaption = switch (id) {
+      _autoTile => translations.serverSelection.auto.strategyAllProviders(
+        strategy: autoStrategyText(
+          translations,
+          preferences,
+          autoPoolEngine(
+            autoPool,
+            preferences?.engineMode ?? EngineMode.auto,
+            available: engines,
+          ),
+        ),
+      ),
+      _ when group != null => translations.serverSelection.auto
+          .strategyInProvider(
+            strategy: autoStrategyText(
+              translations,
+              preferences,
+              autoPoolEngine(
+                autoPool,
+                preferences?.engineMode ?? EngineMode.auto,
+                available: engines,
+              ),
+            ),
+            provider: providerNames[group.provider.id] ?? '',
+          ),
+      _ => '',
+    };
+
+    final list = switch (id) {
+      _autoTile => LeftOutLine(servers: ref.watch(autoLeftOutProvider).servers),
+      _favouritesTile => ListView(
+        padding: EdgeInsets.all(TvLayout.focusRoom * scale),
+        children: [
+          for (final server in model.favourites)
+            Padding(
+              padding: EdgeInsets.only(bottom: TvLayout.rowGap * scale),
+              child: row(context, server),
+            ),
+        ],
+      ),
+      _ => TvServerList(
+        layout: model.layout!,
+        controller: state._listScroll,
+        rowBuilder: row,
+      ),
+    };
+
+    return Stack(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: TvLayout.rowGap * scale,
+          children: [
+            if (model.hasAuto)
+              TvAutoRow(
+                hub: hub,
+                caption: autoCaption,
+                pingMilliseconds: bestPingOf(autoPool),
+                selected:
+                    id == _autoTile
+                        ? home.selectedAllProviders
+                        : home.selectedBalancerProviderId == group?.provider.id,
+                onKeyEvent: state._onKeyEvent,
+                onPick: state._pickAuto,
+              ),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: TvLayout.columnGap * scale,
+                children: [
+                  if (model.hasColumn)
+                    TvCountryColumn(
+                      countries: model.countries,
+                      inView:
+                          state._countryInView ??
+                          model.namedCountries.firstOrNull?.code,
+                      folded: folded,
+                      hub: hub,
+                      onKeyEvent: state._onKeyEvent,
+                      onEnter: actions.onEnterCountry,
+                      controller: state._countryScroll,
+                    ),
+                  Expanded(child: TvFocusRoom(child: list)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: TvLayout.shelfFade * scale,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [colors.bg.withValues(alpha: 0), colors.bg],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

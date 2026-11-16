@@ -70,6 +70,31 @@ components and the containers, and this file does not repeat them.
 | Mobile | 390×844 | the 120 bottom `app-bar` | a sheet |
 | Desktop, simple | 744×730 | the 56 left rail | a drawer |
 | Desktop, advanced | 1180×730 | the 56 left rail | the same drawer, beside inline tables and detail panels |
+| Television | 960×540 | the compact F5 pill in the lead column | Home itself: the shelf of providers and the open tile's servers |
+
+- **The television** (`ShellMode.television`, chosen when `isTelevisionProvider` is true and read before the
+  first frame in `main()`) is the desktop's scope of the tokens at a fixed `ShellMode.televisionScale` 1.25,
+  whatever «Interface scale» says (`ShellMode.scaleFor`), with `GlitchDensity.television`, whose
+  `focusWidth` is 3 where the others' is 2 (`GlitchMetrics.focusWidth`; `GlitchFocusRing` and the visor's
+  ring read it). `isDesktop` is true for it, so a container (a drawer, a dialog) takes the desktop's
+  form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
+  pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
+- Its pages are `lib/app/shell/tv_shell.dart` (the title-safe area, 48 and 27) and, on Home,
+  `lib/features/home/presentation/tv/`: `TvHome` holds the order of the D-pad and Back, `TvFocusHub` one
+  `FocusNode` per `TvSpot`, `TvShelf`, `TvPaneHead`, `TvServerList` the pieces. **The D-pad moves by spot,
+  never by position** (`_move`; K32 and K33 write the order); an arrow with nowhere to go is still
+  consumed, or Flutter's traversal wanders to the nearest widget. A node whose widget is not built cannot take
+  the focus, so `_go` first unfolds the shelf (folded into its strip while the focus is in the list) or
+  scrolls the lazy list to the row (`TvListLayout` knows every offset). Back is the root route's `PopScope`
+  (the system's pop reaches it however the key arrives): list → shelf → mascot → the exit dialog, and the
+  navigation is not a level of Home. Focus is never lost: `_keepFocus` returns it to the mascot, or to the
+  empty state's button.
+- The F4 mascot's focus on a remote is `VisorFocusRing` (`core/ui/visor_focus_ring.dart`): the band between
+  the visor's silhouette grown by the hairline and the ring's clear and grown by the ring's width, cut into an
+  image once per size like `BakedSvg`. `ConnectButton.remoteFocus` switches it on. `GlitchFocusVisibility.showAlways`
+  draws every ring from the first frame, since a remote has no pointer to turn them off.
+- Other pages (Info, Settings) show their desktop bodies in the television's main column. Logs, adding a
+  config and the device link have no television layout.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

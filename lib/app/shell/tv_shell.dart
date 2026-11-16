@@ -23,8 +23,14 @@ class TvShell extends StatelessWidget {
     required this.onSelected,
     required this.onAddConfig,
     required this.body,
+    this.animateMascot = true,
+    this.mascotSeed,
     super.key,
   });
+
+  /// A golden holds the live mascot still at a seed's frame.
+  final bool animateMascot;
+  final int? mascotSeed;
 
   final List<ShellDestination> destinations;
   final ShellDestination selected;
@@ -50,6 +56,8 @@ class TvShell extends StatelessWidget {
                   selected: selected,
                   onSelected: onSelected,
                   onAddConfig: onAddConfig,
+                  animateMascot: animateMascot,
+                  mascotSeed: mascotSeed,
                 )
                 : _TvPage(
                   destinations: destinations,

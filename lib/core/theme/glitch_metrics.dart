@@ -20,10 +20,9 @@ class GlitchMetrics {
   final double scale;
   final GlitchDensity density;
 
-  bool get _desktop => density != GlitchDensity.touch;
+  bool get isDesktopScope => density != GlitchDensity.touch;
 
-  /// Whether the controls take the desktop's block of the pages.
-  bool get isDesktopScope => _desktop;
+  bool get _desktop => isDesktopScope;
 
   /// `--focus-width`: F1's ring is 2 thick, and the television's stage widens
   /// it to 3 (K32).
