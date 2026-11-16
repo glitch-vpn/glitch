@@ -31,3 +31,24 @@ beside the docs address. On TV the address is written out, since there is no bro
 - the core's own licence;
 - Wintun's licence, against what ships;
 - the Flutter packages' licences, from the registry and NOTICE.md rather than the drawing.
+
+## Card
+Goal: About ends in «Open-source licences», which opens the list: one line saying the app as a whole is
+GPL-3.0 with a link to its source at the running version's tag, then the components in four groups (the
+app, the core and its engines, the fonts and icons, the Flutter packages), each naming its licence; a row
+opens the licence's text as the next step of the same container.
+Out of scope: TV (TV40, TV41 land with the TV Settings slice of B-0469) and the tablet (TB18, with
+B-0478); the release's source archive (B-0157); the dependency audit (B-0159).
+Domains: app-ui (the About row, the list and the text in the F12 drawer on the desktop and the F6 sheet
+on the phone); release (the licence texts the registry lacks: the core, xray, mihomo, AmneziaWG and
+wireguard-go, sing-tun and tun2socks, Wintun on Windows, the fonts and the icons, as assets registered
+in Flutter's `LicenseRegistry` at start, checked against what ships and against `NOTICE.md`).
+Contract: none; the list reads `LicenseRegistry`.
+Design: K20 and NS10, NS11 (desktop drawer), NM44–NM46 (phone sheet); the pages win.
+Copy: the About row, the GPL line and its «Source code» link, the four group titles, and the empty and
+loading states if the frames draw them; the person approved the drawn strings (2026-11-16).
+Flows: About on Windows and on the phone.
+Done when: goldens of NS10, NS11 and NM44–NM46 in the four themes; a test that every engine shipped on a
+platform has its licence in the registry; `flutter analyze` clean and the tests `tool/areas.dart` names
+pass; the source link opens the tag of the running version in the browser on an explicit tap only.
+Base: oss at e47a2615.
