@@ -131,6 +131,51 @@ function ConnectionStrip({ state = 'connected', connection = CONNECTION_SAMPLE, 
   );
 }
 
+// ── K22: the proxy, in a proxy mode (K15, B-0030) ──
+
+// What an app needs to reach the proxy, each with copy: the address, and with Authentication on the login and the
+// password. `auth` false leaves the address alone; `copied` names the value just copied.
+const proxyAccessValues = (auth) => [
+  { id: 'address', label: 'Address', value: proxyAddress() },
+  ...(auth ? [{ id: 'login', label: PROXY.login, value: PROXY_SAMPLE.login }, { id: 'password', label: PROXY.password, value: PROXY_SAMPLE.password }] : []),
+];
+
+// Advanced: a second strip under the connection's, the same anatomy — 40, padding 0 24, slots 24 apart, a border
+// line under it — led by the mode's word in label-s strong-muted; each value a slot of its label (label-s muted-fg),
+// the value in code-s fg and copy, an F1 ghost icon-btn 28, 4 after it.
+function ProxyStrip({ mode = 'proxy', auth = true, copied = null }) {
+  return (
+    <div style={{ height: STRIP_HEIGHT, boxSizing: 'border-box', padding: '0 24px', display: 'flex', alignItems: 'center', gap: 24, boxShadow: STRIP_LINE, flexShrink: 0, minWidth: 0 }}>
+      <span style={{ ...T.labelS, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>{connectionModeWord(mode)}</span>
+      {proxyAccessValues(auth).map((v) => (
+        <StripSlot key={v.id}>
+          <span style={INFO_LABEL}>{v.label}</span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+            <span style={{ ...INFO_CODE, whiteSpace: 'nowrap' }}>{v.value}</span>
+            <IconBtn icon="copy" copied={copied === v.id} />
+          </span>
+        </StripSlot>
+      ))}
+    </div>
+  );
+}
+
+// The phone: a section under the connection card, titled with the mode's word — one F19 block of value rows, the
+// value in code-s fg and copy at the end of its label's line (F19 value row).
+function ProxyAccess({ mode = 'proxy', auth = true, copied = null }) {
+  return (
+    <Section title={connectionModeWord(mode)}>
+      <SettingsGroup>
+        {proxyAccessValues(auth).map((v) => (
+          <SettingsGroupValueRow key={v.id} label={v.label} actions={<IconBtn icon="copy" copied={copied === v.id} />}>
+            <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{v.value}</span>
+          </SettingsGroupValueRow>
+        ))}
+      </SettingsGroup>
+    </Section>
+  );
+}
+
 const SUMMARY_NAME = { ...T.bodyS, color: 'var(--fg)', ...INFO_ONE_LINE };
 
 // The phone's Info screen: K13's setting card with mobiledata_arrows and the status word in its colour;
@@ -883,6 +928,18 @@ XP.specs.K22 = () => (
       <Specimen caption="без подключения — значения сессии «-»">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" />)}</Specimen>
       <Specimen caption="сервер не выбран">{infoPhoneStage(<ConnectionSummaryCard state="disconnected" selected={false} />)}</Specimen>
     </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <Specimen caption="режим Proxy (ЧЕРНОВИК) — вторая полоса advanced: адрес, логин и пароль с копированием; пароль только что скопирован">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ConnectionStrip /><ProxyStrip copied="password" /></Stage>
+      </Specimen>
+      <Specimen caption="System proxy, аутентификация выключена — только адрес">
+        <Stage platform="desktop" width={ADVANCED_BODY}><ProxyStrip mode="system" auth={false} /></Stage>
+      </Specimen>
+    </div>
+    <div style={{ display: 'flex', gap: 32, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон, режим Proxy — секция под карточкой: адрес, логин, пароль с копированием">{infoPhoneStage(<ProxyAccess copied="login" />)}</Specimen>
+      <Specimen caption="аутентификация выключена — только адрес">{infoPhoneStage(<ProxyAccess auth={false} />)}</Specimen>
+    </div>
     <SpecRules
       columns={3}
       rules={[
@@ -899,6 +956,14 @@ XP.specs.K22 = () => (
           items: [
             'Каждое семейство ядро сообщает отдельно (onExternalIpChanged). Пока адреса нет, на месте значения фраза connectionInfo.address body-s muted-fg: «Not reported yet», «Not available on this engine», «Off for this session», «Could not be checked»; подпись IPv4 / IPv6 говорит, чья это фраза.',
             'Статус — connectionInfo.state: Connected accent-green, Connecting и Disconnecting accent-yellow, Error danger, Disconnected muted-fg.',
+          ],
+        },
+        {
+          t: 'Режим прокси (K15, B-0030, ЧЕРНОВИК)',
+          items: [
+            'Когда режим не VPN, Info показывает, как до прокси дотянуться: адрес («127.0.0.1:10808»; при разрешённой локальной сети — адрес в сети) и, при включённой аутентификации, логин и пароль — каждый с копированием (F1 «скопировано», без тоста). Значения не правятся — их задают в Connection (K15).',
+            'Advanced: вторая полоса под полосой подключения, та же анатомия — 40, padding 0 24, слоты через 24, линия border под ней; впереди слово режима label-s strong-muted («Proxy», «System proxy»), дальше слоты «Address», «Login», «Password»: подпись label-s muted-fg, через 8 значение code-s fg и через 4 icon-btn copy 28. Таблица ниже уступает 40. Отвергнуто: слоты в той же полосе — она и так занята сервером, временем, адресами и трафиком, три значения с кнопками не помещаются в 1124.',
+            'Телефон: секция под карточкой подключения, через 24, заголовок — слово режима (overline): один блок F19 из строк-значений, подпись label-s и copy справа на её строке, значение code-s fg под ней, переносится по краю токена. Выше ссылок Logs и Routing Inspector.',
           ],
         },
         {
@@ -1200,6 +1265,8 @@ XP.specs.K31 = () => (
 );
 
 Object.assign(window, {
+  ProxyStrip,
+  ProxyAccess,
   INFO_TABS,
   ConnectionStrip,
   ConnectionSummaryCard,
