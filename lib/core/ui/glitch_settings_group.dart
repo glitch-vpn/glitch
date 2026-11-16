@@ -42,54 +42,119 @@ class GlitchSettingsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final colors = tokens.colors;
     final scale = tokens.metrics.scale;
     final radius = BorderRadius.circular(tokens.metrics.roundCard);
 
     return GlitchFocusGroup(
-      child: Material(
-        type: MaterialType.transparency,
-        child: ClipRRect(
-          borderRadius: radius,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border:
-                  ring == null ? null : Border.all(color: ring!, width: scale),
-            ),
-            child: ColoredBox(
-              color: colors.surface,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (index, row) in children.indexed)
-                    // The divider lies over the row's top edge, where the
-                    // row's own ring is drawn: it gives way while the ring shows.
-                    GlitchKeyboardFocus(
-                      includeSemantics: false,
-                      builder:
-                          (context, ringed) => Stack(
-                            fit: StackFit.passthrough,
-                            children: [
-                              row,
-                              if (index > 0 && !ringed)
-                                Positioned(
-                                  left: tokens.metrics.spacingSm,
-                                  right: 0,
-                                  top: 0,
-                                  height: scale,
-                                  child: ColoredBox(color: colors.border),
-                                ),
-                            ],
-                          ),
-                    ),
-                ],
-              ),
-            ),
+      child: _BlockFill(
+        borderRadius: radius,
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border:
+                ring == null ? null : Border.all(color: ring!, width: scale),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (index, row) in children.indexed)
+                _DividedRow(divided: index > 0, child: row),
+            ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// F19's block fill: `surface` under a transparent Material, clipped to
+/// [borderRadius].
+class _BlockFill extends StatelessWidget {
+  const _BlockFill({required this.borderRadius, required this.child});
+
+  final BorderRadius borderRadius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: ClipRRect(
+      borderRadius: borderRadius,
+      child: ColoredBox(color: context.tokens.colors.surface, child: child),
+    ),
+  );
+}
+
+/// One row of a block, with the `border` line over its top edge when it is not
+/// the block's first.
+class _DividedRow extends StatelessWidget {
+  const _DividedRow({required this.divided, required this.child});
+
+  final bool divided;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    // The divider lies over the row's top edge, where the row's own ring is
+    // drawn: it gives way while the ring shows.
+    return GlitchKeyboardFocus(
+      includeSemantics: false,
+      builder:
+          (context, ringed) => Stack(
+            fit: StackFit.passthrough,
+            children: [
+              child,
+              if (divided && !ringed)
+                Positioned(
+                  left: tokens.metrics.spacingSm,
+                  right: 0,
+                  top: 0,
+                  height: tokens.metrics.scale,
+                  child: ColoredBox(color: tokens.colors.border),
+                ),
+            ],
+          ),
+    );
+  }
+}
+
+/// F19's block as a sliver, for a list long enough that only the rows in view
+/// should be built: the same fill, radius and dividers as
+/// [GlitchSettingsGroup], the radius cut on the first row's top and the last's
+/// bottom.
+class GlitchSettingsGroupSliver extends StatelessWidget {
+  const GlitchSettingsGroupSliver({
+    required this.itemCount,
+    required this.itemBuilder,
+    super.key,
+  });
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final round = Radius.circular(tokens.metrics.roundCard);
+
+    return GlitchFocusGroup(
+      child: SliverList.builder(
+        itemCount: itemCount,
+        itemBuilder:
+            (context, index) => _BlockFill(
+              borderRadius: BorderRadius.vertical(
+                top: index == 0 ? round : Radius.zero,
+                bottom: index == itemCount - 1 ? round : Radius.zero,
+              ),
+              child: _DividedRow(
+                divided: index > 0,
+                child: itemBuilder(context, index),
+              ),
+            ),
       ),
     );
   }

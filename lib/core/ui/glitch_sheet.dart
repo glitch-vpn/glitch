@@ -60,6 +60,7 @@ class GlitchSheet extends StatelessWidget {
     this.focusesField = true,
     this.onRefresh,
     this.actions,
+    this.scrollController,
     super.key,
   }) : assert(
          (body == null) != (slivers == null),
@@ -101,6 +102,9 @@ class GlitchSheet extends StatelessWidget {
 
   /// See `GlitchPanelContent.onRefresh`.
   final Future<void> Function()? onRefresh;
+
+  /// See `GlitchPanelContent.scrollController`.
+  final ScrollController? scrollController;
 
   /// See `GlitchPanelContent.actions`.
   final Widget? actions;
@@ -208,6 +212,7 @@ class GlitchSheet extends StatelessWidget {
                                   child: _FadingBody(
                                     bodyKey: bodyKey,
                                     onRefresh: onRefresh,
+                                    scrollController: scrollController,
                                     slivers: GlitchFocusRing.roomForSlivers(
                                       slivers ??
                                           [SliverToBoxAdapter(child: body)],
@@ -257,11 +262,13 @@ class _FadingBody extends StatefulWidget {
     required this.slivers,
     required this.bodyKey,
     required this.onRefresh,
+    required this.scrollController,
   });
 
   final List<Widget> slivers;
   final Object? bodyKey;
   final Future<void> Function()? onRefresh;
+  final ScrollController? scrollController;
 
   @override
   State<_FadingBody> createState() => _FadingBodyState();
@@ -316,6 +323,7 @@ class _FadingBodyState extends State<_FadingBody> {
         reduced ? GlitchMotion.reducedDuration : GlitchContainerMotion.step;
 
     final scrolling = CustomScrollView(
+      controller: widget.scrollController,
       primary: false,
       shrinkWrap: true,
       // A body that fits does not scroll, and a pull needs a drag to start.

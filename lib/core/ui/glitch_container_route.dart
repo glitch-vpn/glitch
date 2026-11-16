@@ -31,6 +31,7 @@ class GlitchPanelContent {
     this.focusesField = true,
     this.onRefresh,
     this.actions,
+    this.scrollController,
   }) : slivers = null;
 
   /// A panel whose body builds lazily, such as a long list: [slivers] scroll
@@ -46,6 +47,7 @@ class GlitchPanelContent {
     this.focusesField = true,
     this.onRefresh,
     this.actions,
+    this.scrollController,
   }) : body = null;
 
   final String title;
@@ -60,7 +62,8 @@ class GlitchPanelContent {
   final VoidCallback? onBack;
   final Widget? footer;
 
-  /// A sheet crossfades when this changes; a drawer swaps at once.
+  /// A sheet crossfades when this changes; a drawer swaps at once. Either
+  /// starts the new body's scroll over.
   final Object? bodyKey;
 
   /// Whether focus starts on the body's first field. False for a panel whose
@@ -70,6 +73,11 @@ class GlitchPanelContent {
   /// What a pull down from the top of a sheet's body does; the drawer is
   /// not pulled, and a panel with no such action leaves this null.
   final Future<void> Function()? onRefresh;
+
+  /// Where the body's scroll position lives, for a caller that returns to this
+  /// body after a step of its own and wants it at the same place. The caller
+  /// owns and disposes it; null leaves the container's own.
+  final ScrollController? scrollController;
 
   /// Icon buttons the content puts in the header, before the close button.
   final Widget? actions;
@@ -462,6 +470,7 @@ class _SheetPageState extends State<_SheetPage>
                       focusesField: content.focusesField,
                       onRefresh: content.onRefresh,
                       actions: content.actions,
+                      scrollController: content.scrollController,
                     ),
               ),
             ),
@@ -639,6 +648,8 @@ class _DrawerRoute<T> extends _PanelRoute<T> {
                             footer: content.footer,
                             focusesField: content.focusesField,
                             actions: content.actions,
+                            scrollController: content.scrollController,
+                            bodyKey: content.bodyKey,
                           ),
                     ),
                   ),

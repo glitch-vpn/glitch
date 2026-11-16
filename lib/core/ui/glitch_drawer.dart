@@ -21,6 +21,8 @@ class GlitchDrawer extends StatefulWidget {
     this.footer,
     this.focusesField = true,
     this.actions,
+    this.scrollController,
+    this.bodyKey,
     super.key,
   }) : assert(
          (body == null) != (slivers == null),
@@ -53,16 +55,24 @@ class GlitchDrawer extends StatefulWidget {
   /// See `GlitchPanelContent.focusesField`.
   final bool focusesField;
 
+  /// See `GlitchPanelContent.scrollController`.
+  final ScrollController? scrollController;
+
+  /// See `GlitchPanelContent.bodyKey`.
+  final Object? bodyKey;
+
   @override
   State<GlitchDrawer> createState() => _GlitchDrawerState();
 }
 
 class _GlitchDrawerState extends State<GlitchDrawer> {
-  final _scroll = ScrollController();
+  final _ownScroll = ScrollController();
+
+  ScrollController get _scroll => widget.scrollController ?? _ownScroll;
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _ownScroll.dispose();
     super.dispose();
   }
 
@@ -158,6 +168,7 @@ class _GlitchDrawerState extends State<GlitchDrawer> {
                                             context,
                                           ).copyWith(scrollbars: false),
                                           child: CustomScrollView(
+                                            key: ValueKey(widget.bodyKey),
                                             controller: _scroll,
                                             slivers:
                                                 GlitchFocusRing.roomForSlivers(

@@ -34,6 +34,13 @@ const goldenVariants = <String, ThemeVariant>{
   'light': ThemeVariant.lightNeutral,
 };
 
+/// All four themes, for a golden that is asked to show each palette.
+const allThemeVariants = <String, ThemeVariant>{
+  ...goldenVariants,
+  'rose': ThemeVariant.lightRose,
+  'cyan': ThemeVariant.lightCyan,
+};
+
 /// `flutter test` loads no fonts at all — not the ones declared in pubspec and
 /// not the icon fonts Flutter itself bundles. Without this, text renders as
 /// boxes and every golden silently compares nothing meaningful.
