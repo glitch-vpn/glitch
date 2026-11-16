@@ -42,3 +42,19 @@ qa (Opus), a debug build with the locally built armv7 core (cd87733, unstripped,
 - With the phone off adb, the only server was a documentation address, so no real round trip, exit IP or
   load figure has been taken yet. Those wait for the release build with a real server.
 - Android TV's VPN consent dialog opens with nothing focused: DPAD_DOWN, DPAD_RIGHT, CENTER accepts.
+
+## Released, 2026-11-16
+
+- Core v0.2.20 (cd87733, reviewed separately, CI green) ships `armeabi-v7a` (71 MB).
+- Plugin v0.2.22, app pin 0de27163.
+- 663f30b8: the release builds `android-arm`, `-arm64` and `-x64`, with one APK per ABI. The app's own ABI
+  split block, which turned Flutter's split off, is gone.
+- b1fc5f15: the Gradle heap is cut to 4 GB, so the private repository's 7 GB runner
+  holds the build.
+
+Test tag `v0.0.0-ci.6` built three APKs of about 40 MB each, the installer and the sums; the release and
+the tag are deleted. The CI-built `armeabi-v7a` APK installs and draws on the stick, seen through scrcpy:
+`adb screencap` shows white there.
+
+Left: a real round trip through a server on the stick, with the exit IP and memory under traffic. The
+phone, which holds the configs, was off adb.
