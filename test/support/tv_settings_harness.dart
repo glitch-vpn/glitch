@@ -6,13 +6,17 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/vpn/vpn_service.dart' show ConnectFailure;
+import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_sections.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
+import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
@@ -55,12 +59,16 @@ const tvVersions = CoreVersions(
 /// in its lead and the page's rows in main. Every provider and subscription of
 /// the television's Home is there, so Announcements has its rows.
 ///
-/// [chosen] is told each destination the navigation is asked for.
+/// [chosen] is told each destination the navigation is asked for. With
+/// [sessionUp] the tunnel is connected, so a routing change raises K16's toast,
+/// and [reconnect] is what its action runs.
 Future<void> pumpTvSettings(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   StandardDns standardDns = StandardDns.automatic,
   ValueChanged<ShellDestination>? chosen,
+  bool sessionUp = false,
+  Future<Result<void, ConnectFailure>> Function()? reconnect,
 }) async {
   final licences = await licenceCatalogueOverrides(tester, windows: false);
   final preferencesInForce = preferences(
@@ -82,13 +90,18 @@ Future<void> pumpTvSettings(
     overrides: [
       ...homeOverrides(
         db: inMemoryStore(),
-        vpn: FakeVpnService(),
+        vpn:
+            FakeVpnService()
+              ..emit(sessionUp ? VpnStatus.connected : VpnStatus.disconnected),
         groups: tvGroups(),
         subscriptions: tvSubscriptions(),
         preferences: preferencesInForce,
       ),
       standardRoutingProvider.overrideWith(
         (ref) => Stream.value(tvRoutingProjection),
+      ),
+      routingReconnectProvider.overrideWithValue(
+        reconnect ?? () async => const Ok(null),
       ),
       coreVersionsProvider.overrideWith((ref) async => tvVersions),
       ...licences,

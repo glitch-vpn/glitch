@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -34,11 +35,6 @@ const _select = LogicalKeyboardKey.select;
 final _t = AppLocale.en.translations.settings;
 
 String _section(String name) => 'tv section TvSettingsSection.$name';
-
-Future<void> _back(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await pumpFrames(tester, frames: 3);
-}
 
 /// Walks the lead from the section the D-pad stands on, the first when it
 /// stands elsewhere, to [name].
@@ -196,8 +192,8 @@ void main() {
       await pumpTvSettings(tester);
       await _toSection(tester, 'routing');
       await pressKeys(tester, [_right]);
-      await _back(tester);
-      await _back(tester);
+      await pressBack(tester);
+      await pressBack(tester);
       expect(focusedSpot(), 'pill ShellDestination.settings');
 
       await pressKeys(tester, [_down]);
@@ -217,14 +213,14 @@ void main() {
       await pressKeys(tester, [_right, _down]);
       expect(focusedSpot(), _t.theme.title);
 
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), _section('interface'));
 
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), 'pill ShellDestination.settings');
       expect(chosen, isEmpty);
 
-      await _back(tester);
+      await pressBack(tester);
       expect(chosen, [ShellDestination.home]);
     });
   });
@@ -249,7 +245,7 @@ void main() {
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), isNot(_t.language.en));
 
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), _t.language.title);
     });
 
@@ -410,7 +406,7 @@ void main() {
       expect(focusedSpot(), 'Cloudflare');
       expect(find.text(_t.routing.dnsServer.custom), findsNothing);
 
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), _t.routing.dnsServer.title);
     });
 
@@ -444,6 +440,106 @@ void main() {
 
       expect(find.text(_t.routing.dnsServer.title), findsOneWidget);
       expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+  });
+
+  group('The Reconnect toast', () {
+    const toastAction = 'toast action';
+
+    Future<List<String>> pumpWithSession(WidgetTester tester) async {
+      final reconnects = <String>[];
+      await pumpTvSettings(
+        tester,
+        sessionUp: true,
+        reconnect: () async {
+          reconnects.add('reconnect');
+          return const Ok(null);
+        },
+      );
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right]);
+      return reconnects;
+    }
+
+    testWidgets('the ads switch raises it with the D-pad on Reconnect', (
+      tester,
+    ) async {
+      await pumpWithSession(tester);
+      await pressKeys(tester, [_down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(find.text(_t.routing.appliesOnNextConnection), findsOneWidget);
+      expect(find.text(_t.routing.reconnect), findsOneWidget);
+      expect(focusedSpot(), toastAction);
+
+      await pressKeys(tester, [_down, _left, _up]);
+      expect(focusedSpot(), toastAction);
+    });
+
+    testWidgets('OK reconnects and the D-pad is back on the ads row', (
+      tester,
+    ) async {
+      final reconnects = await pumpWithSession(tester);
+      await pressKeys(tester, [_down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      await pressKeys(tester, [_select]);
+
+      expect(reconnects, ['reconnect']);
+      expect(find.text(_t.routing.reconnect), findsNothing);
+      expect(focusedSpot(), _t.routing.adsPreset);
+    });
+
+    testWidgets('Back closes it with no reconnect, and the mode row has the '
+        'D-pad again', (tester) async {
+      final reconnects = await pumpWithSession(tester);
+      await pressKeys(tester, [_right]);
+      await pumpFrames(tester, frames: 3);
+      expect(focusedSpot(), toastAction);
+
+      await pressBack(tester);
+
+      expect(find.text(_t.routing.reconnect), findsNothing);
+      expect(reconnects, isEmpty);
+      expect(focusedSpot(), _t.routing.mode.title);
+      expect(find.text(_t.routing.mode.title), findsOneWidget);
+    });
+
+    testWidgets('a resolver raises it over the page the screen returned to', (
+      tester,
+    ) async {
+      final reconnects = await pumpWithSession(tester);
+      await pressKeys(tester, [_down, _down, _down, _select, _down, _select]);
+      await pumpFrames(tester, frames: 8);
+
+      expect(find.text(_t.routing.reconnect), findsOneWidget);
+      expect(focusedSpot(), toastAction);
+
+      await pressBack(tester);
+
+      expect(reconnects, isEmpty);
+      expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+
+    testWidgets('a second change replaces the toast', (tester) async {
+      await pumpWithSession(tester);
+      await pressKeys(tester, [_right]);
+      await pressBack(tester);
+      await pressKeys(tester, [_down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(find.text(_t.routing.reconnect), findsOneWidget);
+      expect(focusedSpot(), toastAction);
+    });
+
+    testWidgets('with no session up nothing is raised', (tester) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(find.text(_t.routing.reconnect), findsNothing);
+      expect(focusedSpot(), _t.routing.adsPreset);
     });
   });
 
@@ -535,10 +631,10 @@ void main() {
 
       expect(find.text(_t.about.licences.backLabel), findsOneWidget);
 
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), row, reason: 'the list returns to its row');
 
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), _t.about.licences.title);
     });
   });

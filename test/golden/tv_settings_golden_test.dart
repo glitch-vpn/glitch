@@ -71,6 +71,13 @@ void main() {
     await pressKeys(tester, [_down, _right, _down]);
   });
 
+  // TV44: Routing, the ads preset just changed with the tunnel up: K16's toast
+  // at the foot of the main column holds the D-pad on Reconnect.
+  _frames('tv44', 'the Reconnect toast', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant, sessionUp: true);
+    await pressKeys(tester, [_down, _right, _down, _select]);
+  });
+
   // TV26: Announcements, the D-pad on the second provider.
   _frames('tv26', 'Announcements', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
