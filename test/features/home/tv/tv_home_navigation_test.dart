@@ -394,19 +394,20 @@ void main() {
       groupsStream: Stream<List<ProviderWithServers>>.error(StateError('gone')),
     );
 
-    testWidgets('down from the mascot reaches Retry, and up returns', (
-      tester,
-    ) async {
-      await pumpFailed(tester);
-      expect(focusedSpot(), _at(TvZone.mascot));
+    testWidgets(
+      'down from the mascot reaches Retry, left returns, up reaches the bar',
+      (tester) async {
+        await pumpFailed(tester);
+        expect(focusedSpot(), _at(TvZone.mascot));
 
-      await pressKeys(tester, [_down]);
-      expect(focusedSpot(), _at(TvZone.retry));
+        await pressKeys(tester, [_down]);
+        expect(focusedSpot(), _at(TvZone.retry));
 
-      await pressKeys(tester, [_left]);
-      expect(focusedSpot(), _at(TvZone.mascot));
-      await pressKeys(tester, [_down, _up]);
-      expect(focusedSpot(), _at(TvZone.pill, ShellDestination.home));
-    });
+        await pressKeys(tester, [_left]);
+        expect(focusedSpot(), _at(TvZone.mascot));
+        await pressKeys(tester, [_down, _up]);
+        expect(focusedSpot(), _at(TvZone.pill, ShellDestination.home));
+      },
+    );
   });
 }

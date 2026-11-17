@@ -569,7 +569,7 @@ List<Override> advancedRoutingOverrides({
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       AppPreferences(
-        themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
+        themeMode: variant.mode,
         lightPalette: LightPalette.neutral,
         interfaceScale: 1,
         engineMode: engineMode,

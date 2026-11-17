@@ -38,8 +38,7 @@ class TvLanguageScreen extends ConsumerWidget {
       child: TvFocusRoom(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-          child: GlitchSettingsGroup(
-            unclipped: true,
+          child: GlitchSettingsGroup.unclipped(
             children: [
               Padding(
                 padding: EdgeInsets.all(tokens.metrics.spacing2xs),

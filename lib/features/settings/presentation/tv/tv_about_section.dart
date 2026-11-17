@@ -44,8 +44,7 @@ class TvAboutSection extends ConsumerWidget {
           ),
         ),
         if (collect != null)
-          GlitchSettingsGroup(
-            unclipped: true,
+          GlitchSettingsGroup.unclipped(
             children: [
               GlitchSettingsRow(
                 icon: tokens.icons.supportAgent,
@@ -65,8 +64,7 @@ class TvAboutSection extends ConsumerWidget {
               ),
             ],
           ),
-        GlitchSettingsGroup(
-          unclipped: true,
+        GlitchSettingsGroup.unclipped(
           children: [
             TvSettingsRow(
               icon: tokens.icons.description,

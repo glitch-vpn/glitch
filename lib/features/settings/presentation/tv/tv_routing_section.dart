@@ -100,8 +100,7 @@ class _Routing extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: TvLayout.bandGap * tokens.metrics.scale,
       children: [
-        GlitchSettingsGroup(
-          unclipped: true,
+        GlitchSettingsGroup.unclipped(
           children: [
             TvSettingsRow(
               icon: tokens.icons.routing,
@@ -131,8 +130,7 @@ class _Routing extends ConsumerWidget {
         GlitchSection(
           title: t.list.block,
           children: [
-            GlitchSettingsGroup(
-              unclipped: true,
+            GlitchSettingsGroup.unclipped(
               children: [
                 TvSettingsRow(
                   icon: tokens.icons.blocked,
@@ -144,8 +142,7 @@ class _Routing extends ConsumerWidget {
             ),
           ],
         ),
-        GlitchSettingsGroup(
-          unclipped: true,
+        GlitchSettingsGroup.unclipped(
           children: [
             TvSettingsRow(
               icon: tokens.icons.selectApp,
@@ -215,8 +212,7 @@ class TvDnsServerScreen extends ConsumerWidget {
       child: TvFocusRoom(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-          child: GlitchSettingsGroup(
-            unclipped: true,
+          child: GlitchSettingsGroup.unclipped(
             children: [
               _ChoiceRow(
                 label: t.dnsServer.automatic,

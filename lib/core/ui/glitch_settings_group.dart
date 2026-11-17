@@ -31,20 +31,19 @@ enum GlitchRowTrail {
 /// fill and no ring (one cue per container). Rows are divided by a `border`
 /// line inset by the rows' own padding, not by a gap.
 ///
-/// With [unclipped] the block clips nothing, so the ring of a row under a
+/// [GlitchSettingsGroup.unclipped] clips nothing, so the ring of a row under a
 /// remote's D-pad stands over the block's edge, and the dividers do not step
 /// aside for it: the rows own their focus and fill.
 class GlitchSettingsGroup extends StatelessWidget {
-  const GlitchSettingsGroup({
-    required this.children,
-    this.ring,
-    this.unclipped = false,
-    super.key,
-  }) : assert(!unclipped || ring == null, 'A toned block is clipped');
+  const GlitchSettingsGroup({required this.children, this.ring, super.key})
+    : unclipped = false;
+
+  const GlitchSettingsGroup.unclipped({required this.children, super.key})
+    : ring = null,
+      unclipped = true;
 
   final List<Widget> children;
 
-  /// The block lets a row's ring out over its edge.
   final bool unclipped;
 
   /// A ring only where the block carries a tone, such as a warning's; none
@@ -128,7 +127,6 @@ class _DividedRow extends StatelessWidget {
   final bool divided;
   final Widget child;
 
-  /// The line gives way while a row of the block shows its ring.
   final bool stepsAside;
 
   @override
@@ -164,15 +162,20 @@ class _DividedRow extends StatelessWidget {
 /// F19's block as a sliver, for a list long enough that only the rows in view
 /// should be built: the same fill, radius and dividers as
 /// [GlitchSettingsGroup], the radius cut on the first row's top and the last's
-/// bottom. [unclipped] is [GlitchSettingsGroup]'s: one decorated block with no
-/// cut at all.
+/// bottom. The [GlitchSettingsGroupSliver.unclipped] one is
+/// [GlitchSettingsGroup.unclipped]'s: one decorated block with no cut at all.
 class GlitchSettingsGroupSliver extends StatelessWidget {
   const GlitchSettingsGroupSliver({
     required this.itemCount,
     required this.itemBuilder,
-    this.unclipped = false,
     super.key,
-  });
+  }) : unclipped = false;
+
+  const GlitchSettingsGroupSliver.unclipped({
+    required this.itemCount,
+    required this.itemBuilder,
+    super.key,
+  }) : unclipped = true;
 
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;

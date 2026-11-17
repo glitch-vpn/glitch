@@ -21,7 +21,7 @@ List<Override> _overrides(ThemeVariant variant, {required bool advanced}) => [
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
       preferences(
-        themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
+        themeMode: variant.mode,
         lightPalette: LightPalette.neutral,
         desktopAdvanced: advanced,
       ),

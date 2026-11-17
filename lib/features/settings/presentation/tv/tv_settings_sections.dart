@@ -163,12 +163,11 @@ class _SectionRow extends StatelessWidget {
           height: metrics.listRow,
           padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
           decoration: BoxDecoration(
-            color:
-                focused
-                    ? colors.surface2
-                    : active
-                    ? colors.surface3
-                    : null,
+            color: switch ((focused, active)) {
+              (true, _) => colors.surface2,
+              (_, true) => colors.surface3,
+              _ => null,
+            },
             borderRadius: BorderRadius.circular(radius),
           ),
           child: Row(

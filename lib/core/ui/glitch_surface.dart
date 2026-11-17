@@ -65,8 +65,6 @@ class GlitchSurface extends StatefulWidget {
 
   /// Where this control sits when nothing is happening to it. The other two
   /// rungs are derived from it unless [hovered] and [pressed] say otherwise.
-  /// A fully transparent calm paints nothing and is read as [hovered]'s hue at
-  /// alpha 0.
   final Color calm;
 
   /// Read the resolved fill and state into the control's own box — its radius,
