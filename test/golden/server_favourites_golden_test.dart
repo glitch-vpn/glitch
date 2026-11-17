@@ -2,23 +2,21 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'dart:async';
-
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
 
 import '../support/advanced_home_harness.dart' show storeWithGroups;
 import '../support/fake_vpn_service.dart';
+import '../support/favourites_harness.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
 import '../support/panel_host.dart';
@@ -102,151 +100,170 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final variant in goldenVariants.entries) {
-    Future<void> frame(
-      WidgetTester tester,
-      String name, {
-      required Widget Function(BuildContext) body,
-      required String title,
-      bool favourites = true,
-      bool settles = true,
-      HomeController Function()? controller,
-      Future<void> Function()? act,
-      Stream<List<ProviderWithServers>>? stream,
-      AppDatabase? db,
-    }) async {
-      await pumpPanelHost(
-        tester,
-        variant: variant.value,
-        overrides: [
-          ...homeOverrides(
-            vpn: FakeVpnService(),
-            db: db,
-            groups: _groups(favourites: favourites),
-            groupsStream: stream,
-          ),
-          if (controller != null)
-            homeControllerProvider.overrideWith(controller),
-        ],
-      );
-      await showPanelOverHost(
-        tester,
-        settle: settles,
-        builder:
-            (panelContext) => GlitchPanelContent(
-              title: title,
-              onBack: () {},
-              body: body(panelContext),
+    for (final shell in goldenShells.entries) {
+      final phone = !shell.value.isDesktop;
+
+      Future<void> frame(
+        WidgetTester tester,
+        String name, {
+        required Widget Function(BuildContext) body,
+        required String title,
+        bool favourites = true,
+        bool settles = true,
+        HomeController Function()? controller,
+        Future<void> Function()? act,
+        LiveGroups? live,
+        AppDatabase? db,
+      }) async {
+        await pumpPanelHost(
+          tester,
+          mode: shell.value,
+          variant: variant.value,
+          overrides: [
+            ...homeOverrides(
+              vpn: FakeVpnService(),
+              db: db,
+              groups: _groups(favourites: favourites),
+              groupsStream: live?.stream.stream,
             ),
-      );
-      await _settle(tester);
-      if (act != null) {
-        await act();
-        await _settle(tester);
-      }
-      await expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile(
-          'goldens/server_favourites_${name}_${variant.key}.png',
-        ),
-      );
-    }
-
-    testWidgets('providers with favourites ${variant.key}', (tester) async {
-      await frame(
-        tester,
-        'providers',
-        title: 'Choose a provider',
-        body: (_) => _providers(),
-      );
-    });
-
-    testWidgets('favourites ${variant.key}', (tester) async {
-      await frame(
-        tester,
-        'list',
-        title: 'Favourites',
-        body: (_) => _favourites(),
-      );
-    });
-
-    testWidgets('options of an own server ${variant.key}', (tester) async {
-      await frame(
-        tester,
-        'options',
-        title: 'My own servers',
-        favourites: false,
-        body: (_) => _own(),
-        act: () async {
-          await tester.longPress(find.text('Office'));
-          await tester.pump(const Duration(milliseconds: 400));
-        },
-      );
-    });
-
-    testWidgets('ping of one server ${variant.key}', (tester) async {
-      await frame(
-        tester,
-        'pinging',
-        title: 'My own servers',
-        favourites: false,
-        // The ping's loader animates for as long as the frame is held.
-        settles: false,
-        controller: () => _PingingOne(11),
-        body: (_) => _own(),
-      );
-    });
-
-    testWidgets('the last star removed ${variant.key}', (tester) async {
-      final store = await storeWithGroups(names: ['Alpha', 'Beta']);
-      await (store.db.update(store.db.servers)..where(
-        (table) => table.name.equals('Beta'),
-      )).write(const ServersCompanion(favourite: Value(true)));
-      final live = StreamController<List<ProviderWithServers>>();
-      addTearDown(live.close);
-      await frame(
-        tester,
-        'unstarred',
-        title: 'Favourites',
-        // The body shows a loader until the first push of the groups.
-        settles: false,
-        db: store.db,
-        stream: live.stream,
-        body: (_) => _favourites(),
-        act: () async {
-          final container = ProviderScope.containerOf(
-            tester.element(find.byType(FavouritesChoiceBody)),
-          );
-          Future<void> push() async {
-            live.add(
-              await container.read(configRepositoryProvider).loadProviders(),
-            );
-            await tester.pump(const Duration(milliseconds: 500));
-          }
-
-          await push();
-          await tester.pumpAndSettle();
-          await tester.tap(
-            find.descendant(
-              of: find.byType(ServerChoiceRow),
-              matching: find.byWidgetPredicate(
-                (widget) => widget is GlitchButton && widget.on != null,
+            if (controller != null)
+              homeControllerProvider.overrideWith(controller),
+          ],
+        );
+        await showPanelOverHost(
+          tester,
+          settle: settles,
+          builder:
+              (panelContext) => GlitchPanelContent(
+                title: title,
+                onBack: () {},
+                body: body(panelContext),
               ),
-            ),
-          );
-          await pumpFrames(tester);
-          await push();
-        },
-      );
-    });
+        );
+        await _settle(tester);
+        if (act != null) {
+          await act();
+          await _settle(tester);
+        }
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'goldens/server_favourites_${name}_${shell.key}_${variant.key}.png',
+          ),
+        );
+      }
 
-    testWidgets('no favourites ${variant.key}', (tester) async {
-      await frame(
-        tester,
-        'empty',
-        title: 'Choose a provider',
-        favourites: false,
-        body: (_) => _providers(),
-      );
-    });
+      String label(String subject) => '$subject ${shell.key} ${variant.key}';
+
+      testWidgets(label('providers with favourites'), (tester) async {
+        await frame(
+          tester,
+          'providers',
+          title: 'Choose a provider',
+          body: (_) => _providers(),
+        );
+      });
+
+      testWidgets(label('favourites'), (tester) async {
+        await frame(
+          tester,
+          'list',
+          title: 'Favourites',
+          body: (_) => _favourites(),
+        );
+      });
+
+      // The phone opens the options by a long press, the desktop by a right
+      // click; both leave the row where it stood.
+      testWidgets(label('options of an own server'), (tester) async {
+        await frame(
+          tester,
+          'options',
+          title: 'My own servers',
+          favourites: false,
+          body: (_) => _own(),
+          act: () async {
+            if (phone) {
+              await tester.longPress(find.text('Office'));
+            } else {
+              await tester.tap(
+                find.text('Office'),
+                buttons: kSecondaryMouseButton,
+              );
+            }
+            await tester.pump(const Duration(milliseconds: 400));
+          },
+        );
+      });
+
+      // The desktop's star and ⋮ show under the pointer; the phone has none.
+      if (!phone) {
+        testWidgets(label('a row under the pointer'), (tester) async {
+          await frame(
+            tester,
+            'hover',
+            title: 'My own servers',
+            favourites: false,
+            body: (_) => _own(),
+            act: () async {
+              await hoverOver(tester, find.text('Office'));
+            },
+          );
+        });
+      }
+
+      testWidgets(label('ping of one server'), (tester) async {
+        await frame(
+          tester,
+          'pinging',
+          title: 'My own servers',
+          favourites: false,
+          // The ping's loader animates for as long as the frame is held.
+          settles: false,
+          controller: () => _PingingOne(11),
+          body: (_) => _own(),
+        );
+      });
+
+      testWidgets(label('the last star removed'), (tester) async {
+        final store = await storeWithGroups(names: ['Alpha', 'Beta']);
+        await markFavourite(store.db, 'Beta');
+        final live = LiveGroups(
+          (tester) => ProviderScope.containerOf(
+            tester.element(find.byType(FavouritesChoiceBody)),
+          ),
+        );
+        addTearDown(live.stream.close);
+        await frame(
+          tester,
+          'unstarred',
+          title: 'Favourites',
+          // The body shows a loader until the first push of the groups.
+          settles: false,
+          db: store.db,
+          live: live,
+          body: (_) => _favourites(),
+          act: () async {
+            await live.push(tester);
+            await tester.pumpAndSettle();
+            await tester.tap(favouriteStarIn(find.byType(ServerChoiceRow)));
+            await pumpFrames(tester);
+            await live.push(tester);
+            // The pointer that pressed the star is still over the row.
+            if (!phone) await hoverOver(tester, find.text('Beta'));
+          },
+        );
+      });
+
+      testWidgets(label('no favourites'), (tester) async {
+        await frame(
+          tester,
+          'empty',
+          title: 'Choose a provider',
+          favourites: false,
+          body: (_) => _providers(),
+        );
+      });
+    }
   }
 }
