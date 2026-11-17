@@ -274,7 +274,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final colors = tokens.colors;
     final fact = switch (group.kind) {
       ServerGroupKind.favourites => (
-        text: translations.serverSelection.serverCount(n: group.members.length),
+        text:
+            group.members.isEmpty
+                ? translations.serverSelection.noFavourites
+                : translations.serverSelection.serverCount(
+                  n: group.members.length,
+                ),
         tone: DeadlineTone.calm,
       ),
       ServerGroupKind.subscription || ServerGroupKind.user => providerFactText(

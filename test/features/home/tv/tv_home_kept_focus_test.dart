@@ -66,7 +66,7 @@ void main() {
       focusedSpot(),
       const TvSpot(TvZone.tile, GroupKey.favourites).toString(),
     );
-    expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+    expect(find.text(_labels.serverSelection.noFavourites), findsNWidgets(2));
   });
 
   testWidgets('a cold start draws no open tile before the groups arrive', (

@@ -41,7 +41,29 @@ void main() {
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
 
+    // The tile's meta and the list's line.
+    expect(find.text(_labels.serverSelection.noFavourites), findsNWidgets(2));
+  });
+
+  testWidgets('the empty Favourites tile reads as the other shells do', (
+    tester,
+  ) async {
+    await pumpTvHome(
+      tester,
+      groups: [
+        ProviderWithServers(
+          provider: tvGroups().first.provider,
+          servers: [
+            for (final server in glitchServers())
+              server.copyWith(favourite: false),
+          ],
+        ),
+      ],
+      subscriptions: const {},
+    );
+
     expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+    expect(find.text(_labels.serverSelection.serverCount(n: 0)), findsNothing);
   });
 
   for (final count in [1, 30]) {
