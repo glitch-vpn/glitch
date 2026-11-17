@@ -229,7 +229,6 @@ class HomeState {
     null => null,
   };
 
-  /// The group whose Auto is the choice: a provider's, or Favourites'.
   GroupKey? get selectedGroupAuto => switch (selection) {
     SelectedBalancer(:final group) => group,
     SelectedServer() || SelectedAllProviders() || null => null,

@@ -19,8 +19,6 @@ String providerDisplayName(
         ? translations.serverSelection.myOwnServers
         : displayedText(provider.name);
 
-/// The name a group of servers is shown under: its provider's, or the words of
-/// the built-in group.
 String serverGroupTitle(Translations translations, ServerGroup group) =>
     switch (group.provider) {
       final provider? => providerDisplayName(translations, provider),

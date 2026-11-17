@@ -434,11 +434,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     if (stored case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
     }
-    final group =
-        ref
-            .watch(serverGroupsProvider)
-            .where((candidate) => candidate.key == widget.group)
-            .firstOrNull;
+    final group = serverGroupFor(widget.group, stored.value ?? const []);
     if (stored.value == null || group == null) {
       return const Center(child: GlitchLoader());
     }

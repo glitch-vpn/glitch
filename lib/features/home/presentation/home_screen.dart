@@ -245,11 +245,10 @@ class _SelectionColumn extends ConsumerWidget {
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(configGroupsProvider).value ?? const [];
     final (group: selectedGroup, server: selected) = selectionIn(groups, home);
-    final balancerGroup =
-        ref
-            .watch(serverGroupsProvider)
-            .where((candidate) => candidate.key == home.selectedGroupAuto)
-            .firstOrNull;
+    final balancerGroup = switch (home.selectedGroupAuto) {
+      final key? => serverGroupFor(key, groups),
+      null => null,
+    };
 
     return _SelectServer(
       now: ref.watch(statusBarMomentProvider),
@@ -303,13 +302,14 @@ class _SelectServer extends StatelessWidget {
       LiveSavedServer(:final provider) when balancer => provider,
       _ => group?.provider,
     };
-    final builtIn = balancerGroup;
-    final providerName =
-        builtIn != null && builtIn.provider == null
-            ? serverGroupTitle(translations, builtIn)
-            : provider == null
-            ? null
-            : providerDisplayName(translations, provider);
+    final providerName = switch ((balancerGroup, provider)) {
+      (final pool?, _) when pool.kind.poolsAcrossProviders => serverGroupTitle(
+        translations,
+        pool,
+      ),
+      (_, final provider?) => providerDisplayName(translations, provider),
+      _ => null,
+    };
 
     // The live node of a balanced session is the one Auto chose.
     final liveNode = switch (live) {

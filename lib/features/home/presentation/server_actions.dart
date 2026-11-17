@@ -303,7 +303,6 @@ Future<void> measureGroupPings(
   null => measureServersPings(context, ref, group.servers),
 };
 
-/// Whether a run over [group] is open.
 bool groupMeasuring(HomeState home, ServerGroup group) => switch (group
     .provider) {
   final provider? => home.pinging.contains(provider.id),

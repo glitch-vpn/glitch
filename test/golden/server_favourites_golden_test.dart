@@ -72,15 +72,6 @@ class _PingingOne extends HomeController {
   HomeState build() => HomeState(pingingServers: {id});
 }
 
-class _Choosing extends HomeController {
-  _Choosing(this.selection);
-
-  final ServerSelection selection;
-
-  @override
-  HomeState build() => HomeState(selection: selection);
-}
-
 Widget _providers() => ProviderChoiceBody(
   now: _now,
   onOpen: (_) {},
@@ -187,7 +178,9 @@ void main() {
           'providers_auto',
           title: 'Choose a provider',
           controller:
-              () => _Choosing(const SelectedBalancer(GroupKey.favourites)),
+              () => SelectedHomeController(
+                const SelectedBalancer(GroupKey.favourites),
+              ),
           body: (_) => _providers(),
         );
         await frame(
@@ -195,7 +188,9 @@ void main() {
           'list_auto',
           title: 'Favourites',
           controller:
-              () => _Choosing(const SelectedBalancer(GroupKey.favourites)),
+              () => SelectedHomeController(
+                const SelectedBalancer(GroupKey.favourites),
+              ),
           body: (_) => _favourites(),
         );
       });
@@ -211,7 +206,7 @@ void main() {
           tester,
           'providers_picked',
           title: 'Choose a provider',
-          controller: () => _Choosing(picked),
+          controller: () => SelectedHomeController(picked),
           body: (_) => _providers(),
         );
       });
@@ -224,7 +219,7 @@ void main() {
           tester,
           'list_picked',
           title: 'Favourites',
-          controller: () => _Choosing(picked),
+          controller: () => SelectedHomeController(picked),
           body: (_) => _favourites(),
         );
       });
