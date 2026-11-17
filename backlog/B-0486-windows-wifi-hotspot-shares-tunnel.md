@@ -126,3 +126,18 @@ The draft rules for `docs/map/vpn.md` wait until the tunnel path is measured. Ev
 the spike's scratch folder (`B-0486-spike`).
 
 - Cost: general-purpose (Opus), about 540k tokens over three rounds.
+
+## Decided after the spike, 2026-11-17 (the person)
+
+1. While the hotspot's switch is on, the app turns off Windows' no-connections timeout, and puts it back
+   when the switch goes off.
+2. The user's own Mobile hotspot settings are put back when the switch goes off.
+3. The hotspot stops when the app quits, and comes up again after a reboot when the switch is on.
+4. Repair, do not only report: users with WSL and Docker Desktop are much the same people as those who
+   want a hotspot with a VPN. The person had once shared the VPN's adapter by hand in the adapter's
+   «Sharing» tab; the phase 1 probe found ICS's `PreferredPublicInterface` naming an adapter that no
+   longer exists, which may be why the hotspot had no public side here. A third spike run resets ICS
+   (sharing off on every connection through `INetSharingManager`, the stale preference cleared,
+   `SharedAccess` restarted) with Docker running, measures DHCP and a client's internet, and then the
+   tunnel path and the block; the reset becomes the service's repair before a start.
+5. The interface does not call the hotspot's passphrase secret.
