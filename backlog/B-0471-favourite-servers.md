@@ -359,3 +359,26 @@ Done when:
   under Auto across all, shown when that group's Auto is the choice and its pool is narrowed);
 - the tests and goldens that move, read; `flutter analyze` clean; the areas' tests; the style-reviewer.
 Base: oss at dc5a6601.
+
+## Last paths merged and walked, 2026-11-17
+
+3b8b28d8: `selectBalancer(int)`, `HomeState.selectedBalancerProviderId`, `providersByLastUseProvider`,
+`favouriteServersProvider` and `isFavouriteServerProvider` gone; every home surface reads
+`serverGroupsProvider` (the last-use order a parameter of it); the TV hero names «Favourites» under its
+Auto; one rule for the left-out line. c969c6a4: three generated files brought in line. The whole suite
+passed (5577, 1 skipped).
+
+qa on Windows (unelevated), the phone and the stick: passed — Favourites first with its count, its Auto
+heading the opened list (the caption follows the engine's strategy: «Резервный: Избранное» under
+Fallback), choosing it highlights Favourites and Home names «Favourites» with `vpn_lock`; connected on it,
+the session runs on a starred server; a server picked from Favourites keeps Favourites highlighted, the
+same server under its provider highlights the provider with no reconnect; every star removed while
+connected keeps the session, and disconnecting falls back to Auto across all; Ping all in one run. Not
+run: connecting on Windows (no administrator); Favourites' Auto on the stick (one server; a group's Auto
+needs two). Found and in a fix run: the empty TV tile reads «0 servers»; the table's held line shows its
+outline star only under the pointer. For the design: with Favourites' Auto in force and every star
+removed during a live session, the opened list has no Auto row though the choice is still Favourites'
+Auto — the pages draw no such state.
+
+- Cost: the last-paths run, fullstack (Sonnet), about 225k tokens, 104 calls, 25 minutes; qa (Opus,
+  medium) about 268k, 175 calls, 25 minutes.
