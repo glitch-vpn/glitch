@@ -695,3 +695,12 @@ had no listener there, so a one-off read found nothing); `showSplitTunneling` ta
 Not yet walked on the stick.
 
 - Cost: fullstack (Sonnet), about 206k tokens, 164 tool calls, 27 minutes.
+
+## Slice 8 walked, 2026-11-17
+
+qa, 2180c394 on the stick. Passed: Settings › Routing's rings whole, Split tunnelling opens with «Мои
+серверы». Failed: on Logs the ring's left and right sides are cut at the table's edges (the overlay ring
+is clipped to the scroll view's rect, `_ViewportClipper` in `keyboard_focus.dart`, from 4631397c; the
+committed `tv_info_tv32_row` and `tv36_row` goldens show it); the focused last visible row sits under the
+bottom fade. Both go to a fix run. Seen in passing: an awg session read connected with rx barely moving
+(ICMP is dropped by design; not looked into).

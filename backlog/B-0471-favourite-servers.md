@@ -161,3 +161,13 @@ Failed, for a fix run:
    navigation bar.
 
 - Cost: qa (Opus, medium).
+
+## Fixes walked, 2026-11-17
+
+qa, 2180c394: on the phone Check ping holds the order (76 ms crossing two neighbours, the row stayed),
+and a long-press menu on the last row stays above the navigation bar; on Windows the K12 ⋮ opens under
+the row with its right edge on the ⋮. Passed.
+
+The person, 2026-11-17: asked where Favourites' Auto is, and why Favourites pings one server after
+another. The pages had left Auto out («favourites are not a pool», the designer's call); a design round
+adds it. Ping all on Favourites becomes one run over the favourites' links, as a provider's is.
