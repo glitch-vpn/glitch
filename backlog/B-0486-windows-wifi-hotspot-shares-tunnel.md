@@ -79,3 +79,21 @@ switch is no longer locked in the proxy modes, since there the tunnel is simply 
 
 The person: the block while the VPN is off is on by default, and the hotspot's switch is unlocked in the
 proxy modes.
+
+## Spike, phase 1, 2026-11-17
+
+Unelevated, through WinRT: the hotspot is configured, started and stopped without administrator rights;
+the PC stays on its own Wi-Fi meanwhile (station on channel 36, access point on 149); the hotspot outlives
+the process that started it; the shared connection is chosen by the profile handed to the manager; at most
+8 clients; no WPA3 and no session-only configuration on Windows 11 23H2, so ours overwrites the system's
+Mobile hotspot settings. Only WFP needs an administrator. The plugin's old branch shared the tunnel's
+adapter, which sing-tun deletes on every disconnect and server switch: its premise does not hold; its
+WinRT calls and the SSID and passphrase checks do.
+
+On this machine the hotspot's clients get no address: ICS's DHCP serves only Hyper-V's Default Switch
+(172.26.128.1) and never binds 192.168.137.1, likely for Windows' own Mobile hotspot too. The person:
+solve it in the product rather than leave it to the machine. Proposed: after a start, check that DHCP
+serves the hotspot's address, and if not, restart ICS (`SharedAccess`) or enable sharing on the pair of
+connections through `INetSharingManager`, from the elevated service; a DHCP responder of our own in the
+service only if that fails on some machines; and the app says when clients get no address. A third spike
+run tests the restart.
