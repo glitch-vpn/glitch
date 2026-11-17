@@ -461,3 +461,32 @@ strings with the copywriter.
 
 - Cost: domain-dev (Sonnet), about 609k tokens, 201 tool calls, 106 minutes: eight frames and three
   extra fixes in one run, still too much for one run.
+
+## Review of slice 4, 2026-11-17
+
+A domain-reviewer (Opus) measured the branch by probes and mutations.
+
+Blocking:
+- two OKs on the DNS screen pop twice and remove the root route.
+
+Should fix:
+- a screen's ↑/↓ walk by geometry and skip rows in the lazy licences list;
+- no test presses ←/→ on the theme and routing-mode rows;
+- the focus fill fades from transparent and flashes grey in the light themes;
+- the kit's settings group, sliver, divided row and block fill are copied for the TV;
+- the theme-to-palette mapping exists three times;
+- TV25 lacks its label and the apps count (strings now on oss, 1fcaa32a), and TV40 lacks the bottom fade.
+
+Nits:
+- the main column stays empty if the groups stream fails at a cold start;
+- theme steps are not serialised;
+- the band swallows →;
+- `shelfFade` is named for a shelf.
+
+Decided by the coordinator, 2026-11-17: on the TV a focus fill changes at once, as Home's tiles, rows
+and the pill already do; a remote steps faster than a 200 ms fade, so the fill would lag behind the
+focus.
+
+For the design: a change of routing mode, the ads switch or the DNS server while connected shows K16's
+toast with «Reconnect», which a remote cannot reach (K33 already says a toast is unreachable on a TV,
+and K35 draws nothing for this).
