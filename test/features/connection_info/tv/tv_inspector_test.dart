@@ -3,7 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
 
@@ -47,6 +49,17 @@ void main() {
 
       expect(focusedSpot(), _tabs);
       expect(find.byType(InspectorRow), findsWidgets);
+    });
+  });
+
+  testWidgets('the table spans the safe area as the band does', (tester) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+
+      final head = tester.getRect(find.byType(InspectorTableHead));
+      final screen = tester.getRect(find.byType(Scaffold).last);
+      expect(head.left, TvLayout.safeHorizontal);
+      expect(head.right, screen.right - TvLayout.safeHorizontal);
     });
   });
 

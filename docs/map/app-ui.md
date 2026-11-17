@@ -120,14 +120,21 @@ components and the containers, and this file does not repeat them.
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
   a row's focus node when it is built. On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
-  arrive before the write returns. The Connection section waits for the proxy modes, and diagnostics and the Routing Inspector have no television
+  arrive before the write returns. The Connection section waits for the proxy modes, and diagnostics have no television
   layout yet; adding a config and the device link have none either.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
   Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
   `ConnectionInfoPage` draws when the shell is the television (K22's card, no focus). `info_toolbar.dart` is not
   used there: it overflows at 1280x720. The Logs row opens `pushTvLogs` (TV32): the level (one stop, ← and →
   step it) over K23's rows, each row a stop that does nothing, since a record's details and Share are not on
-  the television; the rows are the desktop's `LogRow`, `LogsTableHead` and `LogList`.
+  the television; the rows are the desktop's `LogRow`, `LogsTableHead` and `LogList`. Both screens pass
+  `TvScreen(main: false)`, so their table spans the safe area as the band does and the lead column's indent is
+  not taken; `TvFocusRoom` gives the ring its room without narrowing the table. Logs leaves the Component
+  column out (`withComponent: false` on the head and the rows). The Inspector row opens `pushTvInspector`
+  (TV36): `InspectorOutcomeTabs` in one focus stop that ← and → step through `InspectorFilter`, over
+  `InspectorTableHead` and `InspectorRow` (`lifted` is the remote's focus, no `onTap`), with the Rule column
+  only while `InspectorState.reportsRule`. The screen watches `inspectorControllerProvider`, so the core's
+  inspector is on while TV36 is open and off when it is left by Back or the way back, or the app is hidden.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

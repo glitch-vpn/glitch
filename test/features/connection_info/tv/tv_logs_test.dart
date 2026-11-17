@@ -2,7 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
@@ -76,8 +78,9 @@ void main() {
       await _openLogs(tester);
 
       final head = tester.getRect(find.byType(LogsTableHead));
-      final title = tester.getRect(find.text('Logs').last);
-      expect(head.left, lessThan(title.left), reason: 'under the back button');
+      final screen = tester.getRect(find.byType(Scaffold).last);
+      expect(head.left, TvLayout.safeHorizontal);
+      expect(head.right, screen.right - TvLayout.safeHorizontal);
       expect(
         tester.widget<LogsTableHead>(find.byType(LogsTableHead)).withComponent,
         isFalse,
