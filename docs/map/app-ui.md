@@ -704,8 +704,8 @@ components and the containers, and this file does not repeat them.
   `GlitchButton.toggle`, F1's two-position icon-btn, and the ⋮ the F18 `serverMenu` (`server_actions.dart`:
   the favourite in words, «Check ping», and for an own server Rename, Share, Delete). Both stay mounted and
   focusable while hidden, so Tab reaches them; they show while the line is lit (the pointer, keyboard focus
-  read by `GlitchKeyboardFocus`, the menu open) and a favourite's filled star stays. A right click opens the
-  same menu through `GlitchMenuController`, the panel's right edge on the ⋮, and selects nothing. «Check
+  read by `GlitchKeyboardFocus`, the menu open) and a favourite's filled star stays. The ⋮ and a right click (through
+  `GlitchMenuController`) open the same menu with the panel's right edge on the ⋮ (`GlitchOptionsMenu.endAligned`), and select nothing. «Check
   ping» puts the loader in that line's ping slot (`HomeState.pingingServers`) and the table keeps the order it
   drew (`HeldServerOrder`, shared with the choice bodies below) until a whole group is measured or the search changes. Favourites is the group after
   Auto: the starred servers of every group by ping, the provider after each name, a head with no refresh,

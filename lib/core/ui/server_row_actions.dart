@@ -122,6 +122,7 @@ class _ServerRowActionsState extends State<ServerRowActions> {
               child: GlitchOptionsMenu(
                 items: widget.menuItems,
                 controller: widget.menu,
+                endAligned: true,
                 onOpenChanged: (open) => setState(() => _menuOpen = open),
               ),
             ),

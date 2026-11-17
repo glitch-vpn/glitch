@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_loader.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
@@ -159,6 +160,25 @@ void main() {
           tester,
         ).read(homeControllerProvider).selectedServerId,
         isNull,
+      );
+    });
+
+    testWidgets('opens the menu from the ⋮ with its right edge on the ⋮, as '
+        'a right click does', (tester) async {
+      final store = await _store();
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      await hoverOver(tester, find.text('Beta'));
+      final trigger = find.descendant(
+        of: _line('Beta').last,
+        matching: find.byType(GlitchOptionsMenu),
+      );
+
+      await tester.tap(trigger);
+      await pumpFrames(tester);
+
+      expect(
+        tester.getTopRight(find.byType(GlitchMenuPanel)).dx,
+        tester.getTopRight(trigger).dx,
       );
     });
 

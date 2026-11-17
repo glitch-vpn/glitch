@@ -276,6 +276,7 @@ class GlitchOptionsMenu extends StatelessWidget {
     this.iconSize = triggerIconSize,
     this.controller,
     this.onOpenChanged,
+    this.endAligned = false,
     super.key,
   });
 
@@ -290,6 +291,11 @@ class GlitchOptionsMenu extends StatelessWidget {
   final GlitchMenuController? controller;
   final ValueChanged<bool>? onOpenChanged;
 
+  /// The panel's right edge lands on the ⋮'s, as it does when [controller]
+  /// opens it: a server row's menu stands under the row whichever way it was
+  /// asked for.
+  final bool endAligned;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -298,6 +304,7 @@ class GlitchOptionsMenu extends StatelessWidget {
     return GlitchMenuAnchor(
       controller: controller,
       onOpenChanged: onOpenChanged,
+      endAligned: endAligned,
       panelBuilder: _panelBuilder(items),
       triggerBuilder:
           (context, open, toggle) => GlitchKeyboardFocus(
@@ -417,6 +424,7 @@ class GlitchMenuAnchor extends StatefulWidget {
     required this.panelBuilder,
     this.controller,
     this.onOpenChanged,
+    this.endAligned = false,
     super.key,
   });
 
@@ -436,6 +444,9 @@ class GlitchMenuAnchor extends StatefulWidget {
 
   /// Told when the panel opens and again when it has closed.
   final ValueChanged<bool>? onOpenChanged;
+
+  /// The panel's right edge on the trigger's, though it would fit from the left.
+  final bool endAligned;
 
   @override
   State<GlitchMenuAnchor> createState() => _GlitchMenuAnchorState();
@@ -526,7 +537,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     _opensByKeyboard = _activationKeys.any(
       HardwareKeyboard.instance.isLogicalKeyPressed,
     );
-    _endAligned = endAligned;
+    _endAligned = endAligned || widget.endAligned;
     _portal.show();
     if (TickerMode.valuesOf(context).enabled) {
       _controller.forward(from: 0);
