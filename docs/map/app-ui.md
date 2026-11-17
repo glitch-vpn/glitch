@@ -105,8 +105,20 @@ components and the containers, and this file does not repeat them.
   D-pad centre as `ActivateIntent`. A node's own handler runs first, so Home's order wins. ↑ and ↓ leave a text
   field (`ignoreTextFields: false`); ← and → stay with its caret. A screen with an order of its own (Home) keeps
   it in node handlers (`TvKeyRelay`, `TvFocusHub`); every other screen takes this layer and adds no key code.
-- Other pages (Info, Settings) show their desktop bodies in the television's main column. Logs, adding a
-  config and the device link have no television layout.
+- **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
+  (`TvSettingsSections`: Interface, Routing, Announcements while a provider has a subscription, About), and
+  `body`, the section's rows (`TvSettingsMain`, chosen by `SettingsScreen` when `isTelevision`). The shown
+  section is `shownTvSettingsSectionProvider`, set by a section's focus arriving, so ↑↓ in the lead turn the
+  rows at once. A page and its shell talk through `TvPageScope`: the lead registers `leadEntry`, the node ↓ and OK
+  in the navigation enter and Back from the body returns to, and the body's first control is read when → is
+  pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home
+  (`_TvPageState._back`). The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
+  focus node a row, the ring outside over the block's edge (`TvSettingsGroup` does not clip), the controls inside
+  drawn for the eye and excluded from focus. The order inside main is by position (`traversalDescendants`), never
+  by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
+  (the band: the way back, the title, actions), with no transition; popping returns the focus to the row that
+  opened it. The Connection section waits for the proxy modes, and diagnostics, Info and Logs have no television
+  layout yet; adding a config and the device link have none either.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep
@@ -680,7 +692,8 @@ switched off whose card they have not removed, newest first; a link in a text is
 stay on the cards while the centre is open and the bell's dot (`hasUnreadAnnouncementProvider`, drawn by the
 top bar) goes out when it closes, which writes `read` for what it showed; × writes `dismissed`. A
 Settings switch per provider with a subscription is in General's Notifications section on the desktop and in
-a block after INTERFACE on the phone, and writes `announceEnabled`. The cards' times are counted from
+a block after INTERFACE on the phone and the Announcements section on the television, and writes
+`announceEnabled`. The cards' times are counted from
 `announcementMomentProvider`, which a test overrides.
 
 ### Open-source licences
@@ -694,7 +707,9 @@ is a Flutter package, named by `identifyLicence` from its text and sorted by nam
 the row without a licence. A component or an engine added to a build goes into the manifest, `assets/licenses/`
 and `pubspec.yaml`'s assets in the same change; `component_licences_test.dart` holds the list of what each
 platform ships. «Source code» opens the repository at the running version's tag (`licencesSourceUrlProvider`)
-on a tap and nowhere else.
+on a tap and nowhere else. On the television (`pushTvLicences`, TV40, TV41) the list and a licence's text are
+screens under Settings over the same catalogue; a television has no browser, so the note writes the source's
+address out (host and the first two segments of that URL) in place of the link.
 
 ### Connection info, logs and the inspector
 

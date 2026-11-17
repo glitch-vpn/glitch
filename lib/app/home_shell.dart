@@ -25,6 +25,7 @@ import '../features/home/presentation/tv/tv_home.dart';
 import '../features/notifications/application/announcements.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
 import 'launcher_disguise.dart';
@@ -92,6 +93,10 @@ class HomeShell extends ConsumerWidget {
             onSelected: controller.select,
             onAddConfig: () => showAddConfig(context, ref),
           ),
+          lead:
+              destination == ShellDestination.settings
+                  ? const TvSettingsSections()
+                  : null,
           body: _body(context, ref, destination, disguise),
         ),
       );

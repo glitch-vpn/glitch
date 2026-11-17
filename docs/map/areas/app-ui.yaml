@@ -429,22 +429,29 @@ areas:
     checklists: [UC-02]
 
   - id: app-ui/television
-    what: The Android TV shell and Home — the lead column, the shelf, the list, the D-pad focus and its Back chain
+    what: The Android TV shell, Home and Settings — the lead column, the shelf, the list, the sections and their rows, the screens under Settings, the D-pad focus and its Back chain
     paths:
       - lib/app/shell/tv_*.dart
       - lib/core/layout/tv_layout.dart
       - lib/core/ui/tv_focus.dart
+      - lib/core/ui/tv_screen.dart
+      - lib/core/ui/tv_settings_rows.dart
       - lib/core/ui/visor_focus_ring.dart
       - lib/features/home/presentation/tv/**
+      - lib/features/licences/presentation/tv_licences_screen.dart
+      - lib/features/settings/application/tv_settings_section*.dart
+      - lib/features/settings/presentation/tv/**
       - test/app/shell/tv_*
       - test/core/ui/tv_*
       - test/features/home/tv/**
+      - test/features/settings/tv/**
       - test/support/tv_harness.dart
+      - test/support/tv_settings_harness.dart
       - test/golden/tv_*
       - test/golden/goldens/tv_*
     tests:
-      - flutter test test/app/shell/tv_shell_test.dart test/core/ui/tv_focus_test.dart test/features/home/tv
-      - flutter test test/golden/tv_home_golden_test.dart
+      - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/core/ui/tv_focus_test.dart test/features/home/tv test/features/settings/tv
+      - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart
     checks: [AF-02/connect]
     checklists: []
 

@@ -289,6 +289,7 @@ class StandardChoiceRow extends StatelessWidget {
     this.enabled = true,
     this.checkbox = false,
     this.grouped = false,
+    this.lifted = false,
     super.key,
   });
 
@@ -324,6 +325,9 @@ class StandardChoiceRow extends StatelessWidget {
   /// A row of an F19 block: square, the block draws the fill and the lines.
   final bool grouped;
 
+  /// The row holds the television's D-pad: the fill the pointer gives it.
+  final bool lifted;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -337,7 +341,7 @@ class StandardChoiceRow extends StatelessWidget {
       label: label,
       child: ExcludeSemantics(
         child: GlitchSurface(
-          calm: Colors.transparent,
+          calm: lifted ? colors.surface2 : Colors.transparent,
           hovered: colors.surface2,
           pressed: colors.surface3,
           enabled: enabled,

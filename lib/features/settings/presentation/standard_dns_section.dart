@@ -17,12 +17,28 @@ import 'standard_routing_rows.dart';
 
 /// The well-known resolvers Standard offers (K19, `DNS_PRESETS`), their
 /// addresses shown at the end of the rows. The names are the resolvers' own.
-const _presets = [
+const standardDnsPresets = [
   (StandardDns.cloudflare, 'Cloudflare', '1.1.1.1'),
   (StandardDns.quad9, 'Quad9', '9.9.9.9'),
   (StandardDns.adguard, 'AdGuard', '94.140.14.14'),
   (StandardDns.google, 'Google', '8.8.8.8'),
 ];
+
+/// The words of the choice in force, for a row that shows it as its value.
+String standardDnsName(Translations translations, StandardDns choice) {
+  final t = translations.settings.routing.dnsServer;
+
+  return switch (choice) {
+    StandardDns.automatic => t.automatic,
+    StandardDns.provider => t.provider,
+    StandardDns.custom => t.custom,
+    StandardDns.cloudflare ||
+    StandardDns.quad9 ||
+    StandardDns.adguard ||
+    StandardDns.google =>
+      standardDnsPresets.firstWhere((preset) => preset.$1 == choice).$2,
+  };
+}
 
 /// Standard's DNS (K19, NS6, NM6): the last section of Routing, one list of
 /// choices. Only Custom opens the server field, which keeps what was typed
@@ -104,7 +120,7 @@ class _StandardDnsSectionState extends ConsumerState<StandardDnsSection> {
               hint: providerSet ? null : t.dnsServer.notSetByProvider,
               onTap: () => choose(StandardDns.provider),
             ),
-            for (final (choice, name, address) in _presets)
+            for (final (choice, name, address) in standardDnsPresets)
               StandardChoiceRow(
                 grouped: true,
                 label: name,

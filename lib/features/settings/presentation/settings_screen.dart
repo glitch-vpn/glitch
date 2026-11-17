@@ -13,9 +13,11 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import 'desktop_settings.dart';
 import 'phone_settings.dart';
+import 'tv/tv_settings_main.dart';
 
 /// Settings: K13's tabs and columns on the desktop shells, its home of F19
-/// blocks on the phone.
+/// blocks on the phone, and K35's rows for a remote on the television, whose
+/// sections stand in the shell's lead column.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     this.readLauncherIdentity,
@@ -43,6 +45,11 @@ class SettingsScreen extends ConsumerWidget {
         padding: EdgeInsets.all(context.tokens.metrics.spacingMd),
         child: StoreFailureCard(error: error),
       ),
+      AsyncValue(:final value?) when context.shellMode.isTelevision =>
+        TvSettingsMain(
+          preferences: value,
+          onCollectDiagnostics: onCollectDiagnostics,
+        ),
       AsyncValue(:final value?) =>
         context.shellMode == ShellMode.mobile
             ? PhoneSettings(

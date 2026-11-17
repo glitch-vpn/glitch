@@ -72,24 +72,41 @@ List<({String name, String? version})> aboutVersionEntries({
 /// The versions as one F19 block of value rows. A version that is null reads
 /// «—» and has nothing to copy.
 class AboutVersions extends StatelessWidget {
-  const AboutVersions({required this.versions, super.key});
+  const AboutVersions({
+    required this.versions,
+    this.copyable = true,
+    super.key,
+  });
 
   final List<({String name, String? version})> versions;
+
+  /// False on the television, where a remote has nothing to paste a version
+  /// into (K35).
+  final bool copyable;
 
   @override
   Widget build(BuildContext context) => GlitchSettingsGroup(
     children: [
       for (final entry in versions)
-        _VersionRow(name: entry.name, version: entry.version),
+        _VersionRow(
+          name: entry.name,
+          version: entry.version,
+          copyable: copyable,
+        ),
     ],
   );
 }
 
 class _VersionRow extends StatelessWidget {
-  const _VersionRow({required this.name, required this.version});
+  const _VersionRow({
+    required this.name,
+    required this.version,
+    required this.copyable,
+  });
 
   final String name;
   final String? version;
+  final bool copyable;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +119,7 @@ class _VersionRow extends StatelessWidget {
     return GlitchSettingsValueRow(
       label: name,
       actions: [
-        if (known != null)
+        if (known != null && copyable)
           GlitchButton.icon(
             icon: tokens.icons.copy,
             semanticLabel: context.t.accessibility.copy,

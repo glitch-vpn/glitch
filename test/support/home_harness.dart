@@ -16,6 +16,7 @@ import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -49,6 +50,7 @@ List<Override> homeOverrides({
   Map<int, SubscriptionWithProvider> subscriptions = const {},
   ActiveConnection? active,
   ServersTableColumnWidths columnWidths = const ServersTableColumnWidths(),
+  AppPreferences? preferences,
 }) => [
   appDatabaseProvider.overrideWithValue(db ?? inMemoryStore()),
   vpnServiceProvider.overrideWithValue(vpn),
@@ -57,7 +59,7 @@ List<Override> homeOverrides({
   // Like the groups, a plain stream: the settings row's query stream would
   // outlive the tree.
   preferencesProvider.overrideWith(
-    (ref) => Stream.value(fixtures.preferences()),
+    (ref) => Stream.value(preferences ?? fixtures.preferences()),
   ),
   configGroupsProvider.overrideWith(
     (ref) => groupsStream ?? Stream.value(groups),

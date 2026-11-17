@@ -145,7 +145,7 @@ class LicencesSlivers extends ConsumerWidget {
                             bottom: metrics.spacingSm,
                           ),
                           child: GlitchSectionTitle(
-                            _groupTitle(context.t, group),
+                            licenceGroupTitle(context.t, group),
                           ),
                         ),
                       ),
@@ -166,7 +166,8 @@ class LicencesSlivers extends ConsumerWidget {
   }
 }
 
-String _groupTitle(Translations t, LicenceGroup group) {
+/// The title of a group's block in the list.
+String licenceGroupTitle(Translations t, LicenceGroup group) {
   final titles = t.settings.about.licences.groups;
   return switch (group) {
     LicenceGroup.app => titles.app,

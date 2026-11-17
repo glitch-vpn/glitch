@@ -317,7 +317,7 @@ Future<void> showTlsFingerprintPanel(
 }
 
 /// The order the design lists the languages in: endonyms, not the code order.
-const _localeOrder = <AppLocale>[
+const localeOrder = <AppLocale>[
   AppLocale.ru,
   AppLocale.en,
   AppLocale.de,
@@ -357,7 +357,7 @@ Future<void> showLanguagePanel(BuildContext context, WidgetRef ref) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final locale in _localeOrder)
+              for (final locale in localeOrder)
                 GlitchChoiceItem(
                   label: endonym(panel.t, locale),
                   checked: locale == current,
@@ -373,6 +373,32 @@ Future<void> showLanguagePanel(BuildContext context, WidgetRef ref) {
   );
 }
 
+/// Applies [variant]: dark is the theme mode alone, a light one also picks its
+/// palette.
+Future<void> selectThemeVariant(
+  BuildContext context,
+  WidgetRef ref,
+  ThemeVariant variant,
+) async {
+  final report = repositoryFailureReporter(context);
+  final repository = ref.read(settingsRepositoryProvider);
+  if (variant == ThemeVariant.dark) {
+    report(await repository.setThemeMode(AppThemeMode.dark));
+    return;
+  }
+  final palette = switch (variant) {
+    ThemeVariant.lightRose => LightPalette.rose,
+    ThemeVariant.lightCyan => LightPalette.cyan,
+    _ => LightPalette.neutral,
+  };
+  final result = await repository.setLightPalette(palette);
+  if (result case Err()) {
+    report(result);
+    return;
+  }
+  report(await repository.setThemeMode(AppThemeMode.light));
+}
+
 /// K14's theme swatches: four, `--control` tall, each its own colour with no
 /// ring at rest; the one in use is ringed `accent-green`, the one under the
 /// pointer `fg`. [spread] shares the row's width between them, as the phone's
@@ -383,7 +409,7 @@ class ThemePicker extends ConsumerWidget {
   final ThemeVariant selected;
   final bool spread;
 
-  static const _variants = <ThemeVariant>[
+  static const variants = <ThemeVariant>[
     ThemeVariant.dark,
     ThemeVariant.lightNeutral,
     ThemeVariant.lightRose,
@@ -407,30 +433,6 @@ class ThemePicker extends ConsumerWidget {
         ThemeVariant.lightCyan => translations.settings.theme.lightCyan,
       };
 
-  Future<void> _select(
-    BuildContext context,
-    WidgetRef ref,
-    ThemeVariant variant,
-  ) async {
-    final report = repositoryFailureReporter(context);
-    final repository = ref.read(settingsRepositoryProvider);
-    if (variant == ThemeVariant.dark) {
-      report(await repository.setThemeMode(AppThemeMode.dark));
-      return;
-    }
-    final palette = switch (variant) {
-      ThemeVariant.lightRose => LightPalette.rose,
-      ThemeVariant.lightCyan => LightPalette.cyan,
-      _ => LightPalette.neutral,
-    };
-    final result = await repository.setLightPalette(palette);
-    if (result case Err()) {
-      report(result);
-      return;
-    }
-    report(await repository.setThemeMode(AppThemeMode.light));
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
@@ -442,7 +444,7 @@ class ThemePicker extends ConsumerWidget {
       spacing: tokens.metrics.spacingSm,
       runSpacing: tokens.metrics.spacingSm,
       children: [
-        for (final variant in _variants)
+        for (final variant in variants)
           _ThemeSwatch(
             name: _name(translations, variant),
             fill: _swatch(variant),
@@ -455,7 +457,7 @@ class ThemePicker extends ConsumerWidget {
                     ? GlitchColors.themeSwatchLight
                     : GlitchColors.themeSwatchDark,
             selected: variant == selected,
-            onTap: () => _select(context, ref, variant),
+            onTap: () => selectThemeVariant(context, ref, variant),
           ),
       ],
     );

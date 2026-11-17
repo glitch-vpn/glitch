@@ -1,0 +1,337 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
+import '../../../support/tv_settings_harness.dart';
+
+// K35: the sections in the lead, a section's rows in main, the choices and the
+// licences on screens under Settings, and Back one level at a time.
+
+const _up = LogicalKeyboardKey.arrowUp;
+const _down = LogicalKeyboardKey.arrowDown;
+const _left = LogicalKeyboardKey.arrowLeft;
+const _right = LogicalKeyboardKey.arrowRight;
+const _select = LogicalKeyboardKey.select;
+
+final _t = AppLocale.en.translations.settings;
+
+String _section(String name) => 'tv section TvSettingsSection.$name';
+
+Future<void> _back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await pumpFrames(tester, frames: 3);
+}
+
+/// Walks the lead from the section the D-pad stands on, the first when it
+/// stands elsewhere, to [name].
+Future<void> _toSection(WidgetTester tester, String name) async {
+  const order = ['interface', 'routing', 'announcements', 'about'];
+  final from = order.indexWhere(
+    (section) => focusedSpot() == _section(section),
+  );
+  final steps = order.indexOf(name) - (from < 0 ? 0 : from);
+  await pressKeys(tester, [
+    for (var i = 0; i < steps.abs(); i++) steps > 0 ? _down : _up,
+  ]);
+  expect(focusedSpot(), _section(name));
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('opens on the first section with its rows in main', (
+    tester,
+  ) async {
+    await pumpTvSettings(tester);
+
+    expect(focusedSpot(), _section('interface'));
+    expect(find.text(_t.language.title), findsOneWidget);
+    expect(find.text(_t.theme.title), findsOneWidget);
+  });
+
+  testWidgets('the sections, with Announcements, are walked by up and down', (
+    tester,
+  ) async {
+    await pumpTvSettings(tester);
+
+    await pressKeys(tester, [_down]);
+    expect(focusedSpot(), _section('routing'));
+    expect(find.text(_t.routing.adsPreset), findsOneWidget);
+
+    await pressKeys(tester, [_down]);
+    expect(focusedSpot(), _section('announcements'));
+    expect(find.text('Glitch VPN'), findsOneWidget);
+    expect(find.text('SecureNet VPN'), findsOneWidget);
+
+    await pressKeys(tester, [_down, _down]);
+    expect(focusedSpot(), _section('about'), reason: 'the last one holds');
+  });
+
+  testWidgets('every row of every section is reached by arrows alone', (
+    tester,
+  ) async {
+    await pumpTvSettings(tester);
+    final rows = <String, List<String>>{};
+
+    for (final (name, count) in [
+      ('interface', 2),
+      ('routing', 4),
+      ('announcements', 2),
+      ('about', 2),
+    ]) {
+      await _toSection(tester, name);
+      await pressKeys(tester, [_right]);
+      final seen = [focusedSpot()!];
+      for (var step = 1; step < count + 2; step++) {
+        await pressKeys(tester, [_down]);
+        if (seen.last != focusedSpot()) seen.add(focusedSpot()!);
+      }
+      rows[name] = seen;
+      await pressKeys(tester, [_left]);
+      expect(focusedSpot(), _section(name));
+    }
+
+    expect(
+      {for (final entry in rows.entries) entry.key: entry.value.length},
+      {'interface': 2, 'routing': 4, 'announcements': 2, 'about': 2},
+    );
+  });
+
+  group('into the rows and out', () {
+    testWidgets('right goes into the first row, left back to the section', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+
+      await pressKeys(tester, [_right]);
+      expect(focusedSpot(), _t.language.title);
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.theme.title);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.theme.title, reason: 'the last row holds');
+
+      await pressKeys(tester, [_left]);
+      expect(focusedSpot(), _section('interface'));
+    });
+
+    testWidgets('left returns to the section the rows belong to', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+
+      await pressKeys(tester, [_right, _down, _left]);
+
+      expect(focusedSpot(), _section('routing'));
+    });
+
+    testWidgets('up from the first row goes to the navigation', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _up]);
+
+      expect(focusedSpot(), 'pill ShellDestination.settings');
+    });
+
+    testWidgets('up from the first section goes to the navigation', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_up]);
+
+      expect(focusedSpot(), 'pill ShellDestination.settings');
+    });
+
+    testWidgets('down and OK in the navigation enter the shown section', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right]);
+      await _back(tester);
+      await _back(tester);
+      expect(focusedSpot(), 'pill ShellDestination.settings');
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _section('routing'));
+
+      await pressKeys(tester, [_select]);
+      expect(focusedSpot(), _t.routing.title, reason: 'the mode row');
+    });
+  });
+
+  group('Back', () {
+    testWidgets('climbs from a row to the section, the navigation, Home', (
+      tester,
+    ) async {
+      final chosen = <ShellDestination>[];
+      await pumpTvSettings(tester, chosen: chosen.add);
+      await pressKeys(tester, [_right, _down]);
+      expect(focusedSpot(), _t.theme.title);
+
+      await _back(tester);
+      expect(focusedSpot(), _section('interface'));
+
+      await _back(tester);
+      expect(focusedSpot(), 'pill ShellDestination.settings');
+      expect(chosen, isEmpty);
+
+      await _back(tester);
+      expect(chosen, [ShellDestination.home]);
+    });
+  });
+
+  group('Interface', () {
+    testWidgets('Language opens its screen and Back returns to its row', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select]);
+
+      // The screen's band says where Back leads and names the choice, and the
+      // current language holds the D-pad on arrival.
+      expect(find.text(_t.language.title), findsOneWidget);
+      expect(
+        find.text(AppLocale.en.translations.navigation.settings),
+        findsWidgets,
+      );
+      expect(find.text(_t.language.en), findsOneWidget);
+      expect(focusedSpot(), _t.language.en);
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), isNot(_t.language.en));
+
+      await _back(tester);
+      expect(focusedSpot(), _t.language.title);
+    });
+
+    testWidgets('OK on the current language returns to the row', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(focusedSpot(), _t.language.title);
+      expect(find.text(_t.language.de), findsNothing);
+    });
+
+    testWidgets('up from the first language goes to the way back', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select]);
+      // English is the second name of the list: up reaches Russian, then the
+      // band.
+      await pressKeys(tester, [_up, _up]);
+
+      expect(focusedSpot(), 'tv screen back');
+
+      await pressKeys(tester, [_select]);
+      await pumpFrames(tester, frames: 3);
+      expect(focusedSpot(), _t.language.title);
+    });
+  });
+
+  group('Routing', () {
+    testWidgets('the rows are walked in order', (tester) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right]);
+      expect(focusedSpot(), _t.routing.title, reason: 'the mode row');
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.routing.adsPreset);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.routing.splitTunneling);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+
+    testWidgets('the DNS server opens its screen on the choice in force', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _down, _down, _select]);
+
+      expect(focusedSpot(), _t.routing.dnsServer.automatic);
+
+      // Provider sets no DNS here, so the D-pad passes it.
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), 'Cloudflare');
+      expect(find.text(_t.routing.dnsServer.custom), findsNothing);
+
+      await _back(tester);
+      expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+
+    testWidgets('OK on a resolver applies it and returns to the row', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _down, _down, _select]);
+
+      await pressKeys(tester, [_down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+  });
+
+  group('About', () {
+    testWidgets('the versions are no stops and carry no copy button', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'about');
+      await pressKeys(tester, [_right]);
+
+      expect(find.text(tvVersions.core!), findsOneWidget);
+      expect(
+        find.byTooltip(AppLocale.en.translations.accessibility.copy),
+        findsNothing,
+      );
+      expect(focusedSpot(), _t.about.collectDiagnostics);
+
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _t.about.licences.title);
+    });
+
+    testWidgets('the licences open as a screen and Back walks up through two', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'about');
+      await pressKeys(tester, [_right, _down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      // The note writes the source's address out: a television has no browser.
+      expect(find.text(_t.about.licences.note), findsOneWidget);
+      expect(find.text('github.com/glitch-vpn/glitch-client'), findsOneWidget);
+      expect(find.text(_t.about.licences.sourceCode), findsNothing);
+
+      // OK on a row opens its text under the list.
+      await pressKeys(tester, [_down]);
+      final row = focusedSpot();
+      expect(row, isNotNull);
+      await pressKeys(tester, [_select]);
+      await pumpFrames(tester, frames: 3);
+      expect(find.text(_t.about.licences.title), findsWidgets);
+
+      await _back(tester);
+      expect(focusedSpot(), row, reason: 'the list returns to its row');
+
+      await _back(tester);
+      expect(focusedSpot(), _t.about.licences.title);
+    });
+  });
+}
