@@ -16,8 +16,8 @@ import '../../../../i18n/translations.g.dart';
 import '../../application/logs_controller.dart';
 import '../logs_view.dart';
 
-/// K35's Logs under Info (TV32): the level above K23's rows, read with the
-/// remote. The screen opens on the level, whose ← and → step Off to Debug; ↓
+/// K35's Logs under Info (TV32): the level above K23's rows across the safe
+/// area with no Component column, read with the remote. The screen opens on the level, whose ← and → step Off to Debug; ↓
 /// walks the rows and ↑ from the level goes to the way back.
 Future<void> pushTvLogs(BuildContext context) =>
     pushTvScreen<void>(context, (_) => const _TvLogsScreen());
@@ -37,6 +37,7 @@ class _TvLogsScreen extends ConsumerWidget {
     return TvScreen(
       backLabel: context.t.navigation.info,
       title: context.t.logs.title,
+      main: false,
       child: Stack(
         children: [
           TvFocusRoom(
@@ -78,7 +79,7 @@ class _TvLogsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const LogsTableHead(),
+                  const LogsTableHead(withComponent: false),
                   Expanded(
                     child: LogList(
                       lines: state.visible,
@@ -87,8 +88,11 @@ class _TvLogsScreen extends ConsumerWidget {
                           (context, line) => TvFocusBox(
                             radius: metrics.roundCard,
                             builder:
-                                (context, focused) =>
-                                    LogRow(line: line, lifted: focused),
+                                (context, focused) => LogRow(
+                                  line: line,
+                                  lifted: focused,
+                                  withComponent: false,
+                                ),
                           ),
                     ),
                   ),

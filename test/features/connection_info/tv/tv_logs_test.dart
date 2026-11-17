@@ -69,6 +69,26 @@ void main() {
     });
   });
 
+  testWidgets('the table spans the safe area and has no Component column', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _openLogs(tester);
+
+      final head = tester.getRect(find.byType(LogsTableHead));
+      final title = tester.getRect(find.text('Logs').last);
+      expect(head.left, lessThan(title.left), reason: 'under the back button');
+      expect(
+        tester.widget<LogsTableHead>(find.byType(LogsTableHead)).withComponent,
+        isFalse,
+      );
+      expect(
+        tester.widget<LogRow>(find.byType(LogRow).first).withComponent,
+        isFalse,
+      );
+    });
+  });
+
   testWidgets('left and right step the level and stop at its ends', (
     tester,
   ) async {

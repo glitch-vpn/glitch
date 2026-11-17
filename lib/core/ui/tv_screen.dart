@@ -41,6 +41,7 @@ class TvScreen extends StatefulWidget {
     required this.title,
     required this.child,
     this.actions = const [],
+    this.main = true,
     super.key,
   });
 
@@ -49,6 +50,10 @@ class TvScreen extends StatefulWidget {
   final String title;
   final Widget child;
   final List<Widget> actions;
+
+  /// Whether [child] stands in the main column; false spans the safe area, as
+  /// the band does, for a table that needs the width.
+  final bool main;
 
   @override
   State<TvScreen> createState() => _TvScreenState();
@@ -204,7 +209,10 @@ class _TvScreenState extends State<TvScreen> {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                  left: (TvLayout.leadWidth + TvLayout.gutter) * scale,
+                  left:
+                      widget.main
+                          ? (TvLayout.leadWidth + TvLayout.gutter) * scale
+                          : 0,
                 ),
                 child: Focus(
                   focusNode: _content,

@@ -329,9 +329,12 @@ class _LogsTable extends StatelessWidget {
 }
 
 /// K23's table head: TIME, LEVEL, COMPONENT, MESSAGE over the rows, on the
-/// columns [LogRow] keeps.
+/// columns [LogRow] keeps. The television's table leaves the component out
+/// ([withComponent] false): its width goes to the message.
 class LogsTableHead extends StatelessWidget {
-  const LogsTableHead({super.key});
+  const LogsTableHead({this.withComponent = true, super.key});
+
+  final bool withComponent;
 
   static const timeWidth = 88.0;
   static const levelWidth = 56.0;
@@ -367,10 +370,11 @@ class LogsTableHead extends StatelessWidget {
                 width: levelWidth * metrics.scale,
                 child: heading(translations.logs.levelHead),
               ),
-              SizedBox(
-                width: componentWidth * metrics.scale,
-                child: heading(translations.record.component),
-              ),
+              if (withComponent)
+                SizedBox(
+                  width: componentWidth * metrics.scale,
+                  child: heading(translations.record.component),
+                ),
               Expanded(child: heading(translations.record.message)),
             ],
           ),
@@ -468,6 +472,7 @@ class LogRow extends StatelessWidget {
     required this.line,
     this.selected = false,
     this.lifted = false,
+    this.withComponent = true,
     this.onTap,
     super.key,
   });
@@ -475,6 +480,9 @@ class LogRow extends StatelessWidget {
   final VpnLog line;
   final bool selected;
   final bool lifted;
+
+  /// False on the television, whose table has no Component column.
+  final bool withComponent;
   final VoidCallback? onTap;
 
   @override
@@ -512,10 +520,11 @@ class LogRow extends StatelessWidget {
               width: LogsTableHead.levelWidth * metrics.scale,
               child: cell(line.level.name, logLevelColor(colors, line.level)),
             ),
-            SizedBox(
-              width: LogsTableHead.componentWidth * metrics.scale,
-              child: cell(line.component, colors.strongMuted),
-            ),
+            if (withComponent)
+              SizedBox(
+                width: LogsTableHead.componentWidth * metrics.scale,
+                child: cell(line.component, colors.strongMuted),
+              ),
             Expanded(child: cell(line.message, colors.fg)),
           ],
         ),
