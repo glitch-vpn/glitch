@@ -579,3 +579,23 @@ Component column; the Routing Inspector row opens TV36; TV44's toast.
 
 - Cost: fullstack (Sonnet), about 328k tokens, 80 tool calls, 20 minutes; the TV design round after it,
   designer (Opus), about 319k, 105 calls, 12 minutes; the focus round, about 286k, 80 calls, 11 minutes.
+
+## Card (code, slice 6: Logs across the screen and the Routing Inspector on the TV)
+Goal: TV32 as the pages now draw it, and TV36: the Routing Inspector under Info, read with the remote.
+Out of scope: «Send» (B-0473); TV44's toast (its own run); search, which a TV does not show.
+Domains: app-ui. `tv_logs_screen.dart` takes TV32's table across the safe area with no Component column;
+a `tv_inspector_screen.dart` beside it, opened from TV31's Routing Inspector row.
+Contract: none; the inspector's providers as they are (`inspector_view.dart`, `inspector_rows.dart`).
+Design: TV32 and TV36 (`design/cross-platform/screens-tv-settings.jsx`), K35, K24, digest e4109438 (K35
+Info and Logs). TV32: the table spans the safe area as the band does; Time 88, Level 56, Message the
+rest; no Component column. TV36: `TvScreen` back «Info», title «Routing Inspector»; K24's outcome tabs
+(All | direct | proxy | reject) in the level's place, the screen opening with the focus on the tab in
+force; K24's rows of an Xray-Core session with no Rule column; the inspector works while the screen is
+open and stops when it is left, as on the other shells; `TvMoreBelow` at the foot. The pages win.
+Copy: none expected; a builder that needs a string stops.
+Flows: on the stick, Info › Routing Inspector by OK, the tabs by ←/→, the rows by ↓, Back to Info; Logs
+read across the screen.
+Done when: goldens of TV32 and TV36 in the four themes; widget tests of the D-pad order, the tabs and the
+Back chain, and that leaving TV36 stops the inspector; `flutter analyze` clean; the tests
+`tool/areas.dart` names pass; the style-reviewer run.
+Base: oss at d2bcbc8b.
