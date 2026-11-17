@@ -264,3 +264,13 @@ old views until the UI run); `flutter analyze` clean; the data and vpn tests `to
 Base: oss at cc52454f.
 Then: the UI run moves every surface onto `ServerGroup` and deletes `FavouritesChoiceBody`, the group
 head's flags, `FavouritesPing` and the separate held order and ping.
+
+## Decided on Favourites' Auto, 2026-11-17
+
+The person, on the designer's four decisions:
+1. K12 chooses Favourites' Auto by its Automatic chip, as a provider group's: yes.
+2. No: a server picked from Favourites keeps Favourites highlighted. Highlighting a row the user did not
+   choose is bad UX. The choice of one server carries the group it was picked from.
+3. With Favourites' Auto connected and every favourite removed while the tunnel is up, the engine keeps
+   the servers it was given; once the session ends, the choice falls back to Auto across all servers.
+4. Home under Favourites' Auto: the person looks at the frames (SM19, SM20, SS14, SP11) before deciding.
