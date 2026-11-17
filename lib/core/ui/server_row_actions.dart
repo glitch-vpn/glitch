@@ -51,7 +51,9 @@ class FavouriteToggle extends StatelessWidget {
 /// keyboard stands on it or on one of the two, and while the menu is open; the
 /// star then shows, and the ⋮, and a favourite's filled star stays. Both stay in
 /// the tree and focusable while hidden, so Tab reaches them and shows them.
-/// [dense] is the table's 24 star, off it the drawer's icon-btn.
+/// [dense] is the table's 24 star, off it the drawer's icon-btn. [outlineAtRest]
+/// keeps the outline star showing on a line that was just unstarred and stays
+/// in place, so the same star can put the mark back.
 class ServerRowActions extends StatefulWidget {
   const ServerRowActions({
     required this.favourite,
@@ -59,6 +61,7 @@ class ServerRowActions extends StatefulWidget {
     required this.menu,
     required this.onToggleFavourite,
     this.dense = false,
+    this.outlineAtRest = false,
     super.key,
   });
 
@@ -69,6 +72,7 @@ class ServerRowActions extends StatefulWidget {
   final GlitchMenuController menu;
   final VoidCallback onToggleFavourite;
   final bool dense;
+  final bool outlineAtRest;
 
   /// The width a list's rows give their actions, so that Auto's empty slot
   /// holds the pings at the servers' edge.
@@ -105,7 +109,8 @@ class _ServerRowActionsState extends State<ServerRowActions> {
                 duration: GlitchMotion.stateDuration,
                 curve: GlitchMotion.stateCurve,
                 alwaysIncludeSemantics: true,
-                opacity: lit || widget.favourite ? 1 : 0,
+                opacity:
+                    lit || widget.favourite || widget.outlineAtRest ? 1 : 0,
                 child: FavouriteToggle(
                   on: widget.favourite,
                   lit: lit,

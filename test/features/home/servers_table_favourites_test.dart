@@ -404,6 +404,23 @@ void main() {
       expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
     });
 
+    testWidgets(
+      'draws the outline star at rest on a held unstarred line only',
+      (tester) async {
+        final store = await _store(favourites: ['Beta']);
+        final live = await _pumpLive(tester, store);
+
+        await tester.tap(favouriteStarIn(_line('Beta').first));
+        await pumpFrames(tester);
+        await live.push(tester);
+        await hoverOver(tester, find.text('Alpha'));
+
+        expect(starOpacity(tester, favouriteStarIn(_line('Beta').first)), 1);
+        expect(starOpacity(tester, favouriteStarIn(_line('Beta').last)), 0);
+        expect(starOpacity(tester, favouriteStarIn(_line('Gamma').last)), 0);
+      },
+    );
+
     testWidgets('keeps a line unmarked here, with the outline, until the '
         'group is folded', (tester) async {
       final store = await _store(favourites: ['Beta']);

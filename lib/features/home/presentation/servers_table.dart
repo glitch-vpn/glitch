@@ -823,6 +823,7 @@ class _ServerRow extends ConsumerWidget {
       ),
       onTap: () => onPickServer(server.id),
       onToggleFavourite: toggleFavourite,
+      heldUnstarred: onUnmarking != null && !server.favourite,
       onRenamed: (renamed) => onRenameServer(server.id, renamed),
       onRenameCancelled: onCancelRename,
     );
@@ -1099,6 +1100,7 @@ class _ServerLine extends StatefulWidget {
     required this.menuItems,
     required this.onTap,
     required this.onToggleFavourite,
+    required this.heldUnstarred,
     required this.onRenamed,
     required this.onRenameCancelled,
     super.key,
@@ -1120,6 +1122,10 @@ class _ServerLine extends StatefulWidget {
   final List<GlitchMenuItem> menuItems;
   final VoidCallback onTap;
   final VoidCallback onToggleFavourite;
+
+  /// The line stays in Favourites after its star was removed, until the list
+  /// is left: its outline shows at rest.
+  final bool heldUnstarred;
   final ValueChanged<String> onRenamed;
   final VoidCallback onRenameCancelled;
 
@@ -1195,6 +1201,7 @@ class _ServerLineState extends State<_ServerLine> {
       actions: ServerRowActions(
         favourite: server.favourite,
         dense: true,
+        outlineAtRest: widget.heldUnstarred,
         menuItems: widget.menuItems,
         menu: _menu,
         onToggleFavourite: widget.onToggleFavourite,
