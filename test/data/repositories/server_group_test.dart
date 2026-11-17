@@ -36,7 +36,6 @@ void main() {
       [for (final g in groups) g.kind],
       [ServerGroupKind.user, ServerGroupKind.subscription],
     );
-    expect(groups.first.title, manualProvider.name);
     expect(groups.first.members.every((m) => !m.isReference), isTrue);
     expect([for (final s in groups.last.servers) s.id], [3]);
   });

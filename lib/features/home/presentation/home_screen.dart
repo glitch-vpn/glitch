@@ -303,7 +303,7 @@ class _SelectServer extends StatelessWidget {
       _ => group?.provider,
     };
     final providerName = switch ((balancerGroup, provider)) {
-      (final pool?, _) when pool.kind.isBuiltIn => serverGroupTitle(
+      (final pool?, _) when pool.kind.poolsAcrossProviders => serverGroupTitle(
         translations,
         pool,
       ),

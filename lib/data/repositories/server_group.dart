@@ -67,10 +67,6 @@ enum ServerGroupKind {
 
   bool get hasSubscription => this == subscription;
 
-  /// Whether the group is the app's own rather than a provider's row, which
-  /// names it itself and has no provider to name.
-  bool get isBuiltIn => this == favourites;
-
   /// Whether the pulse of the group's head reads «Ping all», its members being
   /// several providers' servers, rather than «Check ping».
   bool get labelsPingAll => this == favourites;
@@ -133,17 +129,12 @@ class ServerGroup {
   const ServerGroup({
     required this.key,
     required this.kind,
-    required this.title,
     required this.members,
     this.provider,
   });
 
   final GroupKey key;
   final ServerGroupKind kind;
-
-  /// The provider's name; null for Favourites, whose name is a string of the
-  /// interface.
-  final String? title;
   final List<GroupMember> members;
 
   /// The row of a group that has one, which is every group but Favourites.
@@ -195,7 +186,6 @@ List<ServerGroup> serverGroupsOf(
     ServerGroup(
       key: GroupKey.favourites,
       kind: ServerGroupKind.favourites,
-      title: null,
       members: favourites.referencesIn(sources),
     ),
     for (final source in sources)
@@ -205,7 +195,6 @@ List<ServerGroup> serverGroupsOf(
             source.provider.kind == ProviderKind.subscription
                 ? ServerGroupKind.subscription
                 : ServerGroupKind.user,
-        title: source.provider.name,
         provider: source.provider,
         members: [
           for (final server in source.servers)

@@ -232,10 +232,11 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           children: [
             if (searching)
               for (final group in loaded)
-                for (final server in rankedByPing(group.provider.id, [
-                  for (final server in group.servers)
-                    if (serverMatchesQuery(server, _query)) server,
-                ]))
+                for (final server
+                    in rankedByPing(ProviderGroupKey(group.provider.id), [
+                      for (final server in group.servers)
+                        if (serverMatchesQuery(server, _query)) server,
+                    ]))
                   ServerChoiceTile(
                     key: ValueKey(server.id),
                     server: server,
@@ -423,7 +424,7 @@ class _ProviderRow extends StatelessWidget {
 }
 
 /// K11: a group's head, the search inside it, then its Auto and its servers by
-/// ping. A provider's group and Favourites are the same body; the group's kind
+/// ping. The group's kind
 /// says whether it has a subscription's summary, whose pool is narrowed to an
 /// engine, and whose rows name their provider.
 class ServerChoiceBody extends ConsumerStatefulWidget {
@@ -465,8 +466,9 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     if (stored case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
     }
-    final group = serverGroupFor(widget.group, stored.value ?? const []);
-    if (stored.value == null || group == null) {
+    final loaded = stored.value;
+    final group = serverGroupFor(widget.group, loaded ?? const []);
+    if (loaded == null || group == null) {
       return const Center(child: GlitchLoader());
     }
 
@@ -478,7 +480,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
             : ref.watch(subscriptionsProvider).value?[provider.id];
     final home = ref.watch(homeControllerProvider);
     final searching = _query.trim().isNotEmpty;
-    final members = _membersWithUnmarked(group, stored.value!);
+    final members = _membersWithUnmarked(group, loaded);
     final memberOf = {for (final member in members) member.server.id: member};
     final servers = rankedByPing(group.key, [
       for (final member in members)

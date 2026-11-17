@@ -14,6 +14,7 @@ import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/select_server_button.dart';
 import '../../../data/data_providers.dart';
+import '../../../core/l10n/provider_name.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/server_display_name.dart';
 import '../../../data/repositories/rule_repository.dart'
@@ -130,21 +131,13 @@ final class _Servers extends _Step {
         flag: null,
         auto: true,
       );
-    case SelectedBalancer(group: ProviderGroupKey(:final providerId)):
-      final provider =
-          providers.where((p) => p.provider.id == providerId).firstOrNull;
-      if (provider == null) return null;
+    case SelectedBalancer(:final group):
+      final named = serverGroupFor(group, providers);
+      if (named == null) return null;
+      final name = serverGroupTitle(t, named);
       return (
-        title: t.settings.routing.route.group(provider: provider.provider.name),
-        provider: provider.provider.name,
-        flag: null,
-        auto: true,
-      );
-    case SelectedBalancer(group: FavouritesGroupKey()):
-      final favourites = t.serverSelection.favourites;
-      return (
-        title: t.settings.routing.route.group(provider: favourites),
-        provider: favourites,
+        title: t.settings.routing.route.group(provider: name),
+        provider: name,
         flag: null,
         auto: true,
       );

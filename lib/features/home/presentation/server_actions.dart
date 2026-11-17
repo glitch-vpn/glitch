@@ -265,7 +265,6 @@ Future<void> measureServerPing(
   report(await controller.measureServerPing(server));
 }
 
-/// «Ping all» of one group.
 Future<void> measureGroupPings(
   BuildContext context,
   WidgetRef ref,
