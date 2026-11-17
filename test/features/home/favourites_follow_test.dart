@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -80,6 +82,54 @@ void main() {
     expect(home(), const SelectedAllProviders());
     expect(await controller.connect(), isA<Ok<void, ConnectFailure>>());
   });
+
+  test("keeps a live Favourites' Auto with no star left when home starts "
+      'before the core has replayed the session', () async {
+    final id = await idOf('A');
+    final settings = container.read(settingsRepositoryProvider);
+    await settings.setSelection(_favourites);
+    await settings.setConnectedServerIds([id]);
+    final replaying = FakeVpnService()..initializing = Completer<void>();
+    final launched = makeContainer(
+      db,
+      overrides: [vpnServiceProvider.overrideWithValue(replaying)],
+    );
+    addTearDown(launched.dispose);
+
+    launched.read(homeControllerProvider.notifier);
+    await pumpEventQueue();
+    replaying.emit(VpnStatus.connected);
+    replaying.initializing!.complete();
+    await pumpEventQueue();
+
+    expect(launched.read(homeControllerProvider).selection, _favourites);
+    expect(await settings.readSelection(), _favourites);
+  });
+
+  test(
+    "keeps a live Favourites' Auto when its last favourite is deleted",
+    () async {
+      final first = await idOf('A');
+      final second = await idOf('B');
+      await star('A');
+      final controller = await startHome(_favourites);
+      vpn.emit(VpnStatus.connected);
+      await pumpEventQueue();
+      await container.read(activeConnectionProvider).started([first]);
+      await star('B');
+      await star('A');
+      await pumpEventQueue();
+
+      valueOf(await controller.deleteServer(second));
+      await pumpEventQueue();
+
+      expect(home(), _favourites);
+      expect(
+        await container.read(settingsRepositoryProvider).readSelection(),
+        _favourites,
+      );
+    },
+  );
 
   test('follows the server picked from Favourites to its own group when '
       'it loses its star', () async {

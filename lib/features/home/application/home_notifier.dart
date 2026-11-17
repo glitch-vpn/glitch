@@ -878,7 +878,7 @@ class HomeController extends _$HomeController {
       return;
     }
     if (!ref.mounted) return;
-    if (!_isConnectable(selection, groups)) {
+    if (!_storeMayKeep(selection, groups)) {
       await _select(null);
       await _settleDefault();
     }
@@ -910,12 +910,12 @@ class HomeController extends _$HomeController {
   Future<void> _followStoredSelection() async {
     final pinned = state.selection;
     if (pinned == null) return _settleDefault();
-    final backed = switch (pinned) {
+    final storeMayMoveIt = switch (pinned) {
       SelectedServer() => true,
-      SelectedBalancer(:final group) => group.builtInKind != null,
-      SelectedAllProviders() => false,
+      SelectedBalancer(group: FavouritesGroupKey()) => true,
+      SelectedBalancer() || SelectedAllProviders() => false,
     };
-    if (!backed) return;
+    if (!storeMayMoveIt) return;
 
     final ServerSelection? stored;
     final List<ProviderWithServers> groups;
@@ -983,15 +983,34 @@ class HomeController extends _$HomeController {
   /// Takes the stored selection into state if something still backs it, and
   /// clears it from the store if not.
   Future<void> _adopt(ServerSelection stored) async {
+    if (stored case SelectedBalancer(group: FavouritesGroupKey())) {
+      // Whether a session still runs on the pool is known once the record an
+      // earlier process left is read back, as the repository's writes wait for.
+      await ref.read(activeConnectionProvider).restored;
+    }
     final groups = await ref.read(configRepositoryProvider).loadProviders();
     if (!ref.mounted || state.selection != null) return;
 
-    if (_isConnectable(stored, groups)) {
+    if (_storeMayKeep(stored, groups)) {
       state = state.withSelection(stored);
     } else {
       await ref.read(settingsRepositoryProvider).setSelection(null);
     }
   }
+
+  /// What the store may keep: a choice that [_isConnectable] reaches, and
+  /// Favourites' Auto with no server left while a session runs on its pool,
+  /// which the store holds until the session ends.
+  bool _storeMayKeep(
+    ServerSelection selection,
+    List<ProviderWithServers> groups,
+  ) =>
+      _isConnectable(selection, groups) ||
+      switch (selection) {
+        SelectedBalancer(group: FavouritesGroupKey()) =>
+          ref.read(activeConnectionProvider).isLive,
+        _ => false,
+      };
 
   bool _isConnectable(
     ServerSelection selection,

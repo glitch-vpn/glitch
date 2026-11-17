@@ -61,7 +61,7 @@ areas:
       - test/features/home/favourites_follow_test.dart
       - test/features/home/server_choice_test.dart
     tests:
-      - flutter test test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart
+      - flutter test test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart test/features/home/favourites_follow_test.dart
     checks: [AF-01/connect, AF-01/disconnect, AF-01/reattach, AF-02/connect, AF-03]
     checklists: [UC-07]
     risk: high
