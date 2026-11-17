@@ -1,0 +1,174 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import '../db/app_database.dart';
+import '../db/tables.dart';
+import 'config_repository.dart';
+
+/// What names a group: a provider's row, or the built-in Favourites. A group's
+/// Auto is chosen by this key, so the key is what the choice stores.
+sealed class GroupKey {
+  const GroupKey();
+
+  static const favourites = FavouritesGroupKey();
+}
+
+final class ProviderGroupKey extends GroupKey {
+  const ProviderGroupKey(this.providerId);
+
+  final int providerId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ProviderGroupKey && other.providerId == providerId;
+
+  @override
+  int get hashCode => Object.hash(ProviderGroupKey, providerId);
+}
+
+final class FavouritesGroupKey extends GroupKey {
+  const FavouritesGroupKey();
+
+  @override
+  bool operator ==(Object other) => other is FavouritesGroupKey;
+
+  @override
+  int get hashCode => (FavouritesGroupKey).hashCode;
+}
+
+/// Sets a group's parameters; the rest of what a group does is the same code.
+enum ServerGroupKind {
+  /// A subscription's group: refreshed, with details, renamable, deletable.
+  subscription,
+
+  /// The user's own servers («Мои серверы»): no subscription.
+  user,
+
+  /// The built-in group of the starred servers of every provider.
+  favourites;
+
+  bool get hasSubscription => this == subscription;
+
+  /// Whether each row names the provider that owns its server.
+  bool get namesOwnerOnRows => this == favourites;
+
+  bool get isRenamable => this == subscription;
+
+  /// Whether Route to and Download updates offer the group.
+  bool get isOfferedAsRouteTarget => this != favourites;
+}
+
+/// A server in a group: one the group owns, or a reference to one another group
+/// owns. Either way [owner] is the provider whose row holds the server.
+sealed class GroupMember {
+  const GroupMember({required this.server, required this.owner});
+
+  final SavedServer server;
+  final ConfigProvider owner;
+
+  bool get isReference => this is ReferencedMember;
+}
+
+/// Pasted into the group, or synced from its subscription.
+final class OwnMember extends GroupMember {
+  const OwnMember({required super.server, required super.owner});
+}
+
+/// Held by the server's key and gone when its owner drops the server.
+final class ReferencedMember extends GroupMember {
+  const ReferencedMember({required super.server, required super.owner});
+}
+
+/// Reads which servers a group holds by reference. One place reads the mark, so
+/// a later table of memberships replaces it without the groups noticing.
+abstract interface class ReferenceMembership {
+  List<ReferencedMember> referencesIn(List<ProviderWithServers> sources);
+}
+
+/// The starred servers of every provider, in the store's order.
+final class FavouriteMarks implements ReferenceMembership {
+  const FavouriteMarks();
+
+  @override
+  List<ReferencedMember> referencesIn(List<ProviderWithServers> sources) => [
+    for (final source in sources)
+      for (final server in source.servers)
+        if (server.favourite)
+          ReferencedMember(server: server, owner: source.provider),
+  ];
+}
+
+/// One group of servers as the interface reads it.
+class ServerGroup {
+  const ServerGroup({
+    required this.key,
+    required this.kind,
+    required this.title,
+    required this.members,
+    this.provider,
+  });
+
+  final GroupKey key;
+  final ServerGroupKind kind;
+
+  /// The provider's name; null for Favourites, whose name is a string of the
+  /// interface.
+  final String? title;
+  final List<GroupMember> members;
+
+  /// The row of a group that has one, which is every group but Favourites.
+  final ConfigProvider? provider;
+
+  List<SavedServer> get servers => [for (final m in members) m.server];
+
+  /// The members as each owner's slice, in the shape the connect's pool takes:
+  /// what a group's Auto and Ping all send to the engine.
+  List<ProviderWithServers> get poolSources {
+    final byOwner = <int, List<SavedServer>>{};
+    final owners = <int, ConfigProvider>{};
+    for (final member in members) {
+      owners.putIfAbsent(member.owner.id, () => member.owner);
+      byOwner.putIfAbsent(member.owner.id, () => []).add(member.server);
+    }
+    return [
+      for (final entry in owners.entries)
+        ProviderWithServers(
+          provider: entry.value,
+          servers: byOwner[entry.key]!,
+        ),
+    ];
+  }
+}
+
+/// Every provider's group in the store's order, then Favourites when a server is
+/// starred. Auto across all is not a group.
+List<ServerGroup> serverGroupsOf(
+  List<ProviderWithServers> sources, {
+  ReferenceMembership favourites = const FavouriteMarks(),
+}) {
+  final references = favourites.referencesIn(sources);
+  return [
+    for (final source in sources)
+      ServerGroup(
+        key: ProviderGroupKey(source.provider.id),
+        kind:
+            source.provider.kind == ProviderKind.subscription
+                ? ServerGroupKind.subscription
+                : ServerGroupKind.user,
+        title: source.provider.name,
+        provider: source.provider,
+        members: [
+          for (final server in source.servers)
+            OwnMember(server: server, owner: source.provider),
+        ],
+      ),
+    if (references.isNotEmpty)
+      ServerGroup(
+        key: GroupKey.favourites,
+        kind: ServerGroupKind.favourites,
+        title: null,
+        members: references,
+      ),
+  ];
+}

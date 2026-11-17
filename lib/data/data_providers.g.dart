@@ -1529,6 +1529,61 @@ final class FavouriteServersProvider
 
 String _$favouriteServersHash() => r'9c584a82feff8cab1bcf85e14e05e9eb5ce27ed0';
 
+/// The groups in order, then Favourites: what the interface reads for every
+/// group of servers. Empty while the stored groups load.
+
+@ProviderFor(serverGroups)
+final serverGroupsProvider = ServerGroupsProvider._();
+
+/// The groups in order, then Favourites: what the interface reads for every
+/// group of servers. Empty while the stored groups load.
+
+final class ServerGroupsProvider
+    extends
+        $FunctionalProvider<
+          List<ServerGroup>,
+          List<ServerGroup>,
+          List<ServerGroup>
+        >
+    with $Provider<List<ServerGroup>> {
+  /// The groups in order, then Favourites: what the interface reads for every
+  /// group of servers. Empty while the stored groups load.
+  ServerGroupsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'serverGroupsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$serverGroupsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<ServerGroup>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<ServerGroup> create(Ref ref) {
+    return serverGroups(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<ServerGroup> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<ServerGroup>>(value),
+    );
+  }
+}
+
+String _$serverGroupsHash() => r'7c04aae6e8edc62be6e022f42cd9a38382d41def';
+
 @ProviderFor(isFavouriteServer)
 final isFavouriteServerProvider = IsFavouriteServerFamily._();
 

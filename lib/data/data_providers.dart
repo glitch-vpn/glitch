@@ -25,6 +25,7 @@ import 'net/subscription_refresher.dart';
 import 'net/update_routes.dart';
 import 'repositories/active_connection.dart';
 import 'repositories/config_repository.dart';
+import 'repositories/server_group.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
 import 'repositories/settings_repository.dart';
@@ -315,6 +316,13 @@ FavouriteServers favouriteServers(Ref ref) => FavouriteServers([
       in ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[])
     ...group.servers.where((server) => server.favourite),
 ]);
+
+/// The groups in order, then Favourites: what the interface reads for every
+/// group of servers. Empty while the stored groups load.
+@riverpod
+List<ServerGroup> serverGroups(Ref ref) => serverGroupsOf(
+  ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[],
+);
 
 @riverpod
 bool isFavouriteServer(Ref ref, int serverId) => ref
