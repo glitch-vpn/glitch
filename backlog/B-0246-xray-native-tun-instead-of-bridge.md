@@ -178,3 +178,26 @@ Measured:
   so nothing outside reaches it.
 
 - Cost: domain-dev (Sonnet), about 436k tokens, 194 tool calls, 54 minutes.
+
+## Review, 2026-11-17
+
+A domain-reviewer (Opus, xhigh) measured both repositories by probes, mutations and benchmarks.
+
+Blocking:
+- one stalled UDP flow freezes the stack: `NewPacket` writes into xray's pipe on the delivery goroutine
+  (6 datagrams on the phone, 380 on amd64; 32-bit ARM's pipe holds none);
+- native mihomo's DIRECT looks a direct app's name up again and can dial a blocked address the rule
+  never checked.
+
+Should fix:
+- three mutations leave the suite green (xray's process rules, the force-proxy inbound, the native
+  guard's wiring);
+- native mihomo keeps local networks on the Windows TUN;
+- the fork's strict route blocks all IPv6, link-local and loopback included, when the TUN has none
+  (mihomo's on an IPv4-only host);
+- a failed adapter setup leaves the WFP session and DNS blocked machine-wide;
+- the download gain comes from the send buffer and the upload loss from the receive buffer, so only
+  the send side is raised;
+- the docs (the bridge's role, sing-tun's source in the notices).
+
+For the person: the main Windows binary links two Wintun bindings, while one drives the adapter.
