@@ -97,6 +97,11 @@ components and the containers, and this file does not repeat them.
   connecting. A pointer's hover plays it on every shell; on the television (`GlitchDensity.television`, not a
   tablet) the remote's focus on the mascot plays it too, since a remote has no hover. `GlitchFocusVisibility.showAlways`
   draws every ring from the first frame, since a remote has no pointer to turn them off.
+- `TvKeyMap` (`lib/app/shell/tv_key_map.dart`) stands above the navigator in `MaterialApp.builder`, so every
+  route (drawer, sheet, dialog, pushed screen) has the arrows as `DirectionalFocusIntent` and OK, Enter and the
+  D-pad centre as `ActivateIntent`. A node's own handler runs first, so Home's order wins. ↑ and ↓ leave a text
+  field (`ignoreTextFields: false`); ← and → stay with its caret. A screen with an order of its own (Home) keeps
+  it in node handlers (`TvKeyRelay`, `TvFocusHub`); every other screen takes this layer and adds no key code.
 - Other pages (Info, Settings) show their desktop bodies in the television's main column. Logs, adding a
   config and the device link have no television layout.
 

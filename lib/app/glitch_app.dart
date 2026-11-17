@@ -22,6 +22,7 @@ import 'os_link_listener.dart';
 import 'route_observer.dart';
 import 'refresh_lifecycle.dart';
 import 'shell/shell_mode_provider.dart';
+import 'shell/tv_key_map.dart';
 import 'system_bars.dart';
 import 'update_route_reset_listener.dart';
 import 'window_sizer.dart';
@@ -88,7 +89,12 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
           navigatorObservers: [ref.watch(appRouteObserverProvider)],
           builder:
               (context, navigator) => GlitchNavigationBar(
-                child: GlitchToastLayer(child: navigator!),
+                child: GlitchToastLayer(
+                  child: TvKeyMap(
+                    enabled: shellMode.isTelevision,
+                    child: navigator!,
+                  ),
+                ),
               ),
           home: const OsLinkListener(
             child: UpdateRouteResetListener(child: HomeShell()),

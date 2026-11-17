@@ -24,15 +24,17 @@ TvDirection? tvDirectionOf(KeyEvent event) {
   return null;
 }
 
+/// The keys a remote's OK sends.
+const tvSelectKeys = [
+  LogicalKeyboardKey.select,
+  LogicalKeyboardKey.enter,
+  LogicalKeyboardKey.numpadEnter,
+  LogicalKeyboardKey.gameButtonA,
+];
+
 /// Whether the event is the remote's OK going down.
-bool isTvSelect(KeyEvent event) {
-  if (event is! KeyDownEvent) return false;
-  final key = event.logicalKey;
-  return key == LogicalKeyboardKey.select ||
-      key == LogicalKeyboardKey.enter ||
-      key == LogicalKeyboardKey.numpadEnter ||
-      key == LogicalKeyboardKey.gameButtonA;
-}
+bool isTvSelect(KeyEvent event) =>
+    event is KeyDownEvent && tvSelectKeys.contains(event.logicalKey);
 
 /// Hands the keys that reach [child] to [onKeyEvent] and takes no focus of its
 /// own: the D-pad's order lives in a `TvFocusHub`, and the keys of the button
