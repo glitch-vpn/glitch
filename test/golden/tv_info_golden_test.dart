@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 
@@ -39,5 +40,15 @@ void main() {
   // TV31: the D-pad on Logs.
   _frames('tv31', 'Info', (tester, variant) async {
     await pumpTvInfo(tester, variant: variant);
+  });
+
+  // TV32: Logs opened from Info, the D-pad gone up from the level to the way
+  // back.
+  _frames('tv32', 'Logs', (tester, variant) async {
+    await pumpTvInfo(tester, variant: variant);
+    await pressKeys(tester, [
+      LogicalKeyboardKey.select,
+      LogicalKeyboardKey.arrowUp,
+    ]);
   });
 }

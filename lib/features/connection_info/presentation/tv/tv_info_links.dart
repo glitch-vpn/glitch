@@ -10,6 +10,7 @@ import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
+import 'tv_logs_screen.dart';
 
 /// K35's Info lead (TV31): the Logs and Routing Inspector rows under the
 /// navigation, where Settings keeps its sections. The page opens on Logs; ↑
@@ -71,6 +72,7 @@ class _TvInfoLinksState extends State<TvInfoLinks> {
             label: t.logs.title,
             trail: GlitchRowTrail.link,
             focusNode: _logs,
+            onSelect: () => pushTvLogs(context),
             onKeyEvent: (event) => _walk(event, first: true),
           ),
           TvSettingsRow(

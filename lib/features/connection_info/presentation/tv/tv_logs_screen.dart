@@ -1,0 +1,104 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_more_below.dart';
+import '../../../../core/ui/tv_screen.dart';
+import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../data/vpn/session_records.dart';
+import '../../../../i18n/translations.g.dart';
+import '../../application/logs_controller.dart';
+import '../logs_view.dart';
+
+/// K35's Logs under Info (TV32): the level above K23's rows, read with the
+/// remote. The screen opens on the level, whose ← and → step Off to Debug; ↓
+/// walks the rows and ↑ from the level goes to the way back.
+Future<void> pushTvLogs(BuildContext context) =>
+    pushTvScreen<void>(context, (_) => const _TvLogsScreen());
+
+class _TvLogsScreen extends ConsumerWidget {
+  const _TvLogsScreen();
+
+  static const _levels = LogLevelChoice.values;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final state = ref.watch(logsControllerProvider);
+    final controller = ref.read(logsControllerProvider.notifier);
+
+    return TvScreen(
+      backLabel: context.t.navigation.info,
+      title: context.t.logs.title,
+      child: Stack(
+        children: [
+          TvFocusRoom(
+            child: Padding(
+              padding: EdgeInsets.all(TvLayout.focusRoom * metrics.scale),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: metrics.spacingSm,
+                children: [
+                  Row(
+                    spacing: metrics.spacingSm,
+                    children: [
+                      Text(
+                        context.t.logs.level,
+                        maxLines: 1,
+                        style: tokens.typography.label.copyWith(
+                          color: tokens.colors.mutedFg,
+                        ),
+                      ),
+                      TvFocusBox(
+                        label: context.t.logs.level,
+                        radius: metrics.roundControl,
+                        autofocus: true,
+                        onKeyEvent:
+                            (event) => tvStepThrough(
+                              event,
+                              current: _levels.indexOf(state.level),
+                              count: _levels.length,
+                              onStep:
+                                  (next) => controller.setLevel(_levels[next]),
+                            ),
+                        builder:
+                            (context, focused) => IgnorePointer(
+                              child: LogLevelSegmented(
+                                selected: state.level,
+                                onSelected: (_) {},
+                              ),
+                            ),
+                      ),
+                    ],
+                  ),
+                  const LogsTableHead(),
+                  Expanded(
+                    child: LogList(
+                      lines: state.visible,
+                      rowHeight: 32,
+                      rowBuilder:
+                          (context, line) => TvFocusBox(
+                            radius: metrics.roundCard,
+                            builder:
+                                (context, focused) =>
+                                    LogRow(line: line, lifted: focused),
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const TvMoreBelow(),
+        ],
+      ),
+    );
+  }
+}

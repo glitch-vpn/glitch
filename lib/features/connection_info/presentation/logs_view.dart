@@ -62,12 +62,19 @@ class LogsView extends ConsumerWidget {
         Expanded(
           child:
               phone
-                  ? _LogList(
+                  ? LogList(
                     lines: lines,
-                    selected: selected,
-                    onSelected: onSelected,
-                    phone: true,
+                    rowHeight: _PhoneLogRow.height,
                     bottomInset: bottomInset,
+                    rowBuilder:
+                        (context, line) => _PhoneLogRow(
+                          line: line,
+                          selected: identical(line, selected),
+                          onTap:
+                              onSelected == null
+                                  ? null
+                                  : () => onSelected!(line),
+                        ),
                   )
                   : _LogsTable(
                     lines: lines,
@@ -134,6 +141,40 @@ class LogsScreen extends ConsumerWidget {
   }
 }
 
+/// K23's level choice.
+class LogLevelSegmented extends StatelessWidget {
+  const LogLevelSegmented({
+    required this.selected,
+    required this.onSelected,
+    this.fill = false,
+    super.key,
+  });
+
+  static const itemWidth = 64.0;
+
+  final LogLevelChoice selected;
+  final ValueChanged<LogLevelChoice> onSelected;
+  final bool fill;
+
+  @override
+  Widget build(BuildContext context) {
+    final levels = context.t.logs.levels;
+    return GlitchSegmented<LogLevelChoice>(
+      options: [
+        GlitchSegment(value: LogLevelChoice.off, label: levels.off),
+        GlitchSegment(value: LogLevelChoice.errors, label: levels.errors),
+        GlitchSegment(value: LogLevelChoice.info, label: levels.info),
+        GlitchSegment(value: LogLevelChoice.debug, label: levels.debug),
+      ],
+      selected: selected,
+      onSelected: onSelected,
+      itemWidth: itemWidth,
+      height: InfoToolbar.controlHeight,
+      fill: fill,
+    );
+  }
+}
+
 /// The one toolbar line (48) on the desktop, the two lines of the phone (12 / 16
 /// padding): «Log level» and the level, then the search.
 class _LogsToolbar extends ConsumerWidget {
@@ -141,8 +182,6 @@ class _LogsToolbar extends ConsumerWidget {
 
   final LogsState state;
   final bool phone;
-
-  static const levelItemWidth = 64.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -152,22 +191,11 @@ class _LogsToolbar extends ConsumerWidget {
     final controller = ref.read(logsControllerProvider.notifier);
     final box = InfoToolbar.controlHeight * metrics.scale;
 
-    Widget level({required bool fill}) {
-      final levels = translations.logs.levels;
-      return GlitchSegmented<LogLevelChoice>(
-        options: [
-          GlitchSegment(value: LogLevelChoice.off, label: levels.off),
-          GlitchSegment(value: LogLevelChoice.errors, label: levels.errors),
-          GlitchSegment(value: LogLevelChoice.info, label: levels.info),
-          GlitchSegment(value: LogLevelChoice.debug, label: levels.debug),
-        ],
-        selected: state.level,
-        onSelected: controller.setLevel,
-        itemWidth: levelItemWidth,
-        height: InfoToolbar.controlHeight,
-        fill: fill,
-      );
-    }
+    Widget level({required bool fill}) => LogLevelSegmented(
+      selected: state.level,
+      onSelected: controller.setLevel,
+      fill: fill,
+    );
 
     final levelLabel = Text(
       translations.logs.level,
@@ -267,6 +295,44 @@ class _LogsTable extends StatelessWidget {
   final VpnLog? selected;
   final ValueChanged<VpnLog>? onSelected;
 
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        metrics.spacingXs,
+        metrics.spacingXs,
+        metrics.spacingXs,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: metrics.spacingXs,
+        children: [
+          const LogsTableHead(),
+          Expanded(
+            child: LogList(
+              lines: lines,
+              rowHeight: LogRow.height,
+              rowBuilder:
+                  (context, line) => LogRow(
+                    line: line,
+                    selected: identical(line, selected),
+                    onTap: onSelected == null ? null : () => onSelected!(line),
+                  ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// K23's table head: TIME, LEVEL, COMPONENT, MESSAGE over the rows, on the
+/// columns [LogRow] keeps.
+class LogsTableHead extends StatelessWidget {
+  const LogsTableHead({super.key});
+
   static const timeWidth = 88.0;
   static const levelWidth = 56.0;
   static const componentWidth = 136.0;
@@ -280,61 +346,35 @@ class _LogsTable extends StatelessWidget {
     Widget heading(String text) =>
         GlitchTableHeadLabel(text, overflow: TextOverflow.clip);
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        metrics.spacingXs,
-        metrics.spacingXs,
-        metrics.spacingXs,
-        0,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: tokens.colors.border, width: metrics.scale),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: metrics.spacingXs,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: tokens.colors.border,
-                  width: metrics.scale,
-                ),
+      child: SizedBox(
+        height: headHeight * metrics.scale,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
+          child: Row(
+            spacing: metrics.spacingLg,
+            children: [
+              SizedBox(
+                width: timeWidth * metrics.scale,
+                child: heading(translations.record.time),
               ),
-            ),
-            child: SizedBox(
-              height: headHeight * metrics.scale,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: metrics.spacingMd),
-                child: Row(
-                  spacing: metrics.spacingLg,
-                  children: [
-                    SizedBox(
-                      width: timeWidth * metrics.scale,
-                      child: heading(translations.record.time),
-                    ),
-                    SizedBox(
-                      width: levelWidth * metrics.scale,
-                      child: heading(translations.logs.levelHead),
-                    ),
-                    SizedBox(
-                      width: componentWidth * metrics.scale,
-                      child: heading(translations.record.component),
-                    ),
-                    Expanded(child: heading(translations.record.message)),
-                  ],
-                ),
+              SizedBox(
+                width: levelWidth * metrics.scale,
+                child: heading(translations.logs.levelHead),
               ),
-            ),
+              SizedBox(
+                width: componentWidth * metrics.scale,
+                child: heading(translations.record.component),
+              ),
+              Expanded(child: heading(translations.record.message)),
+            ],
           ),
-          Expanded(
-            child: _LogList(
-              lines: lines,
-              selected: selected,
-              onSelected: onSelected,
-              phone: false,
-              bottomInset: 0,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -342,26 +382,29 @@ class _LogsTable extends StatelessWidget {
 
 /// The lines, built lazily; it follows the newest line while the user is at the
 /// end and stays where they scrolled to otherwise.
-class _LogList extends StatefulWidget {
-  const _LogList({
+class LogList extends StatefulWidget {
+  const LogList({
     required this.lines,
-    required this.selected,
-    required this.onSelected,
-    required this.phone,
-    required this.bottomInset,
+    required this.rowHeight,
+    required this.rowBuilder,
+    this.bottomInset = 0,
+    this.padding = EdgeInsets.zero,
+    super.key,
   });
 
   final List<VpnLog> lines;
-  final VpnLog? selected;
-  final ValueChanged<VpnLog>? onSelected;
-  final bool phone;
+
+  /// A row's height, in design pixels.
+  final double rowHeight;
+  final Widget Function(BuildContext context, VpnLog line) rowBuilder;
   final double bottomInset;
+  final EdgeInsets padding;
 
   @override
-  State<_LogList> createState() => _LogListState();
+  State<LogList> createState() => _LogListState();
 }
 
-class _LogListState extends State<_LogList> {
+class _LogListState extends State<LogList> {
   final _scroll = ScrollController();
   bool _following = true;
 
@@ -390,7 +433,7 @@ class _LogListState extends State<_LogList> {
   }
 
   @override
-  void didUpdateWidget(_LogList oldWidget) {
+  void didUpdateWidget(LogList oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_following && widget.lines.length != oldWidget.lines.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToNewest());
@@ -399,24 +442,14 @@ class _LogListState extends State<_LogList> {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
-    final extent = (widget.phone ? 48 : 32) * metrics.scale;
     final lines = widget.lines;
 
     return ListView.builder(
       controller: _scroll,
-      itemExtent: extent,
+      itemExtent: widget.rowHeight * context.tokens.metrics.scale,
       itemCount: lines.length,
-      padding: EdgeInsets.only(bottom: widget.bottomInset),
-      itemBuilder: (context, index) {
-        final line = lines[index];
-        final chosen = identical(line, widget.selected);
-        final onTap =
-            widget.onSelected == null ? null : () => widget.onSelected!(line);
-        return widget.phone
-            ? _PhoneLogRow(line: line, selected: chosen, onTap: onTap)
-            : _LogRow(line: line, selected: chosen, onTap: onTap);
-      },
+      padding: widget.padding + EdgeInsets.only(bottom: widget.bottomInset),
+      itemBuilder: (context, index) => widget.rowBuilder(context, lines[index]),
     );
   }
 }
@@ -427,15 +460,21 @@ BoxDecoration _rowFill(BuildContext context, Color fill) => BoxDecoration(
 );
 
 /// A table line: 32, padding 0 16, code-s on one line each with an ellipsis.
-class _LogRow extends StatelessWidget {
-  const _LogRow({
+/// [lifted] is the remote's focus, which takes the `surface2` fill.
+class LogRow extends StatelessWidget {
+  static const height = 32.0;
+
+  const LogRow({
     required this.line,
-    required this.selected,
-    required this.onTap,
+    this.selected = false,
+    this.lifted = false,
+    this.onTap,
+    super.key,
   });
 
   final VpnLog line;
   final bool selected;
+  final bool lifted;
   final VoidCallback? onTap;
 
   @override
@@ -453,7 +492,7 @@ class _LogRow extends StatelessWidget {
     );
 
     return GlitchSurface(
-      calm: colors.bg,
+      calm: lifted ? colors.surface2 : colors.bg,
       selected: selected,
       onTap: onTap,
       decoration: (fill, _) => _rowFill(context, fill),
@@ -463,18 +502,18 @@ class _LogRow extends StatelessWidget {
           spacing: metrics.spacingLg,
           children: [
             SizedBox(
-              width: _LogsTable.timeWidth * metrics.scale,
+              width: LogsTableHead.timeWidth * metrics.scale,
               child: cell(
                 formatTimeWithMilliseconds(line.at.toLocal()),
                 colors.mutedFg,
               ),
             ),
             SizedBox(
-              width: _LogsTable.levelWidth * metrics.scale,
+              width: LogsTableHead.levelWidth * metrics.scale,
               child: cell(line.level.name, logLevelColor(colors, line.level)),
             ),
             SizedBox(
-              width: _LogsTable.componentWidth * metrics.scale,
+              width: LogsTableHead.componentWidth * metrics.scale,
               child: cell(line.component, colors.strongMuted),
             ),
             Expanded(child: cell(line.message, colors.fg)),
@@ -487,6 +526,8 @@ class _LogRow extends StatelessWidget {
 
 /// The phone's line: 48, padding 8 12, the time and the level over the message.
 class _PhoneLogRow extends StatelessWidget {
+  static const height = 48.0;
+
   const _PhoneLogRow({
     required this.line,
     required this.selected,

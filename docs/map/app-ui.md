@@ -125,7 +125,9 @@ components and the containers, and this file does not repeat them.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
   Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
   `ConnectionInfoPage` draws when the shell is the television (K22's card, no focus). `info_toolbar.dart` is not
-  used there: it overflows at 1280x720.
+  used there: it overflows at 1280x720. The Logs row opens `pushTvLogs` (TV32): the level (one stop, ← and →
+  step it) over K23's rows, each row a stop that does nothing, since a record's details and Share are not on
+  the television; the rows are the desktop's `LogRow`, `LogsTableHead` and `LogList`.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

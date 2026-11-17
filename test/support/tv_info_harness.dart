@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_links.dart';
@@ -52,6 +53,12 @@ final tvLogLines = [
   _line(3, VpnLogLevel.info, 'proxy', 'Xtls Unpadding new block, content 2848'),
   _line(4, VpnLogLevel.info, 'dns', 'lookup example.com via 1.1.1.1'),
   _line(5, VpnLogLevel.warn, 'proxy', 'retrying handshake with the server'),
+  _line(6, VpnLogLevel.info, 'proxy', 'XtlsPadding 59 1254 2'),
+  _line(7, VpnLogLevel.info, 'dns', 'lookup example.org via 1.1.1.1'),
+  _line(8, VpnLogLevel.warn, 'Xray/Inbound', 'connection reset by peer'),
+  _line(9, VpnLogLevel.info, 'proxy', 'Xtls Unpadding new block, content 2848'),
+  _line(10, VpnLogLevel.info, 'dns', 'lookup example.net via 1.1.1.1'),
+  _line(11, VpnLogLevel.info, 'proxy', 'connection to the server is ready'),
 ];
 
 /// The television's Info at 960x540: the shell on Info with the Logs and
@@ -59,10 +66,12 @@ final tvLogLines = [
 Future<FakeVpnService> pumpTvInfo(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
-  List<VpnLog>? lines,
+  LogLevelChoice level = LogLevelChoice.info,
   ValueChanged<ShellDestination>? chosen,
 }) async {
-  final vpn = FakeVpnService()..loggedLines.addAll(lines ?? tvLogLines);
+  final vpn = FakeVpnService();
+  await vpn.setLogLevel(level);
+  vpn.loggedLines.addAll(tvLogLines);
 
   await pumpHome(
     tester,
