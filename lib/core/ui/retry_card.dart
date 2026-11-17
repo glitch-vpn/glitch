@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'tv_focus.dart';
 
 /// The design draws no failure state for a list that will not load, so this is
 /// a card with one retry — a failure reads as part of the product rather than
@@ -16,6 +17,8 @@ class RetryCard extends StatelessWidget {
     required this.message,
     required this.actionLabel,
     required this.onRetry,
+    this.retryFocus,
+    this.onRetryKeyEvent,
     super.key,
   });
 
@@ -25,6 +28,10 @@ class RetryCard extends StatelessWidget {
   final String message;
   final String actionLabel;
   final VoidCallback onRetry;
+
+  /// A remote's D-pad: the button's node, and what the arrows do on it.
+  final FocusNode? retryFocus;
+  final KeyEventResult Function(KeyEvent event)? onRetryKeyEvent;
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +68,14 @@ class RetryCard extends StatelessWidget {
               style: tokens.typography.body.copyWith(color: tokens.colors.fg),
             ),
             SizedBox(height: tokens.metrics.spacingLg),
-            GlitchButton.primary(
-              label: actionLabel,
-              icon: tokens.icons.refresh,
-              onPressed: onRetry,
+            TvKeyRelay(
+              onKeyEvent: onRetryKeyEvent,
+              child: GlitchButton.primary(
+                label: actionLabel,
+                icon: tokens.icons.refresh,
+                focusNode: retryFocus,
+                onPressed: onRetry,
+              ),
             ),
           ],
         ),

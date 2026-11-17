@@ -35,6 +35,9 @@ enum TvZone {
 
   /// The empty state's one button.
   addConfig,
+
+  /// The failure card's one button, shown where the groups could not be read.
+  retry,
 }
 
 @immutable

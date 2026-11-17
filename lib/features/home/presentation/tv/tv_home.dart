@@ -361,9 +361,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   // ───────────────────────────── the D-pad ──────────────────────────────
 
+  /// Whether the groups could not be read, so the main column holds the
+  /// failure card.
+  bool _loadFailed = false;
+
   /// Where Home opens: the mascot, or the one button of the empty state.
   TvSpot get _entry =>
-      _hasServers
+      _hasServers || _loadFailed
           ? const TvSpot(TvZone.mascot)
           : const TvSpot(TvZone.addConfig);
 
@@ -424,8 +428,16 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case TvZone.mascot:
         return switch (direction) {
           TvDirection.up => TvSpot(TvZone.pill, widget.selected),
-          TvDirection.right => _shelf,
-          TvDirection.down => _listEntry(),
+          TvDirection.right =>
+            _loadFailed ? const TvSpot(TvZone.retry) : _shelf,
+          TvDirection.down =>
+            _loadFailed ? const TvSpot(TvZone.retry) : _listEntry(),
+          _ => null,
+        };
+      case TvZone.retry:
+        return switch (direction) {
+          TvDirection.up => TvSpot(TvZone.pill, widget.selected),
+          TvDirection.left => const TvSpot(TvZone.mascot),
           _ => null,
         };
       case TvZone.addConfig:
@@ -704,7 +716,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
           TvZone.ping ||
           TvZone.auto ||
           TvZone.leftOut ||
-          TvZone.addConfig:
+          TvZone.addConfig ||
+          TvZone.retry:
         _listedNow();
     }
   }
@@ -802,6 +815,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         _go(_entry);
       case TvZone.mascot:
       case TvZone.addConfig:
+      case TvZone.retry:
         unawaited(_askToExit());
       case TvZone.update ||
           TvZone.ping ||
@@ -922,6 +936,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     // A tile is drawn as open only once the groups are known: before them the
     // shelf would open Favourites for a frame.
     final settled = groups.hasValue;
+    _loadFailed = !settled && groups.hasError;
     _model = _build(context);
     WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
     final current = _hub.current;
@@ -998,7 +1013,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
                     ? _MainColumn(state: this)
                     : switch (groups.error) {
                       final Object error => Center(
-                        child: StoreFailureCard(error: error),
+                        child: StoreFailureCard(
+                          error: error,
+                          retryFocus: _hub.node(const TvSpot(TvZone.retry)),
+                          onRetryKeyEvent:
+                              (event) => _onKeyEvent(
+                                const TvSpot(TvZone.retry),
+                                event,
+                              ),
+                        ),
                       ),
                       null => const SizedBox.shrink(),
                     },
