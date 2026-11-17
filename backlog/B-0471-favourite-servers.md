@@ -382,3 +382,15 @@ Auto — the pages draw no such state.
 
 - Cost: the last-paths run, fullstack (Sonnet), about 225k tokens, 104 calls, 25 minutes; qa (Opus,
   medium) about 268k, 175 calls, 25 minutes.
+
+## Done, 2026-11-17
+
+A server is a favourite on every platform, from its row in one step, and Favourites is a group like any
+other: first after Auto, its list by ping, Ping all in one run, its Auto, a held order, the choice — one
+`ServerGroup` with own and referenced members, one body, head, ping and held order on every shell.
+Commits: f4d3313f..69f0ef04 (design), 96d893fc (desktop), 35fa2579 (phone), 2180c394 (fixes), bf1dae6d
+(the group contract), 7fe39b93, dc5a6601, 3e17bc95, 3b8b28d8 (the UI on groups), c969c6a4, 644631de. The
+whole suite passed at the end (5580, 1 skipped); walked on Windows, the phone and the stick.
+
+Open after it: B-0501 (the user's own groups, after the release); for the design, the opened Favourites
+with no member while its Auto still runs a live session.
