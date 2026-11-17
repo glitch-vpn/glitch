@@ -1,0 +1,30 @@
+# B-0499: A build started through a link to the checkout stops with a message
+
+Domain: repo, platform
+Kind: idea
+Weight: gets in the way
+Found: 2026-11-17, the person's debug install on a Pixel 9
+Related: none
+
+## What happens
+A build started from a second path to the checkout (here `C:\Users\user\projects\Glitch-VPN\mobile`, a
+junction to `F:\projects\Glitch-VPN\mobile`) after builds from the first reports success with an APK
+that holds three `flutter_assets` entries: no fonts, no shaders, no `NativeAssetsManifest.json`. The app
+then fails at its first database open, since `sqlite3` cannot find `libsqlite3mc.so` without the
+manifest: «local store unavailable: ArgumentError» from `sqlite3_initialize`.
+
+## What should happen
+The build stops at once and names the path to build from, instead of producing an APK that installs and
+fails.
+
+## How to see it
+On this machine: build from `F:`, then `flutter build apk --debug` from `C:\Users\user\projects\…`;
+`unzip -l build/app/outputs/flutter-apk/app-debug.apk | grep -c flutter_assets` answers 3 (about 300
+from `F:`). The build's `dart_build.d` names the `C:` path.
+
+## Notes
+The trap is described in the `windows-host` skill (*One path to the checkout*) and the `android-device`
+skill, and still caught the person through an editor opened on the link. A check in
+`android/app/build.gradle.kts` comparing the project directory with its real path
+(`toPath().toRealPath()`, which resolves junctions and symlinks) would stop it on any machine; the
+Windows build's CMake could do the same. Fixed for the person by `flutter clean` and a build from `F:`.
