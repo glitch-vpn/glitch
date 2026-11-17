@@ -1124,7 +1124,7 @@ class _ServerLine extends StatefulWidget {
   final VoidCallback onToggleFavourite;
 
   /// The line stays in Favourites after its star was removed, until the list
-  /// is left: its outline shows at rest.
+  /// is left.
   final bool heldUnstarred;
   final ValueChanged<String> onRenamed;
   final VoidCallback onRenameCancelled;

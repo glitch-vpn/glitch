@@ -45,26 +45,30 @@ void main() {
     expect(find.text(_labels.serverSelection.noFavourites), findsNWidgets(2));
   });
 
-  testWidgets('the empty Favourites tile reads as the other shells do', (
-    tester,
-  ) async {
-    await pumpTvHome(
-      tester,
-      groups: [
-        ProviderWithServers(
-          provider: tvGroups().first.provider,
-          servers: [
-            for (final server in glitchServers())
-              server.copyWith(favourite: false),
-          ],
-        ),
-      ],
-      subscriptions: const {},
-    );
+  testWidgets(
+    'an empty Favourites tile reads No favourites, not a zero count',
+    (tester) async {
+      await pumpTvHome(
+        tester,
+        groups: [
+          ProviderWithServers(
+            provider: tvGroups().first.provider,
+            servers: [
+              for (final server in glitchServers())
+                server.copyWith(favourite: false),
+            ],
+          ),
+        ],
+        subscriptions: const {},
+      );
 
-    expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
-    expect(find.text(_labels.serverSelection.serverCount(n: 0)), findsNothing);
-  });
+      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+      expect(
+        find.text(_labels.serverSelection.serverCount(n: 0)),
+        findsNothing,
+      );
+    },
+  );
 
   for (final count in [1, 30]) {
     testWidgets('Auto names a pool of $count as the plural says', (
