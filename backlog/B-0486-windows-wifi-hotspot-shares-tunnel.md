@@ -266,3 +266,23 @@ in mirrored mode (phase 4) are judged first, with WSL's mirrored mode off, befor
 Done when: each repository's gate and CI green, released and pinned; the app's analyzer, the areas' tests
 and the whole suite at the merge; the goldens of the frames read; the walk passes.
 Base: the core at B-0503's release; the plugin at 06ae637; oss at 9ab15a47.
+
+## Contract, fixed 2026-11-17
+
+Between the core and the plugin, so that runs 1 and 2 build side by side:
+- `PrepareHotspot()` (an export, synchronous, elevated side): repairs ICS when phase 3's stale state is
+  there, and only while no hotspot runs; returns 0, or an error code the plugin maps to a failure reason.
+- `SetHotspotSharing(json)` (an export; the whole wanted state on each call, idempotent):
+  `{"on": bool, "blockWhileTunnelDown": bool, "blockedClients": ["<IPv4>", …]}`. The core finds the
+  hotspot's interface itself (ICS's private index after a start) and applies phase 4's order on its own
+  tunnel events from then on. `on: false` stops any sharing pair and lifts the block.
+- Event 600, `HotspotSharingEvent`: `{"shared": "tunnel" | "wifi" | "none", "blocked": bool, "error": "",
+  "restartOn": "" | "tunnel" | "wifi"}`. `restartOn` is phase 4's step 8: the live switch is unavailable,
+  and the plugin restarts the hotspot on that connection's profile.
+- In service mode both calls go over the service's pipe as the other exports do, and the event comes back
+  on the event pipe.
+- The hotspot's lifecycle, configuration, clients and timeout stay WinRT calls in the plugin, unelevated.
+The plugin's Dart surface for the app: a hotspot channel with the state (off, starting, on, failed with a
+reason), the clients (name, MAC, IPv4, blocked), the bands the adapter offers and why it cannot host one;
+calls to configure (name, passphrase, band), start, stop, set the block while the tunnel is down, and block
+or unblock a client.
