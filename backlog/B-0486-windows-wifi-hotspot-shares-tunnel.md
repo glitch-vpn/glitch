@@ -319,3 +319,7 @@ The core's review (two reviewers, 2026-11-17) found three ways clients went out 
 up — the hotspot turned on with the tunnel already up, a refused share turning forwarding back on, and a
 Windows without the live-switch exports skipping the block and the fallback — and sharing the Wi-Fi before
 the tunnel was gone; all went back to the builder.
+- When the core cannot find the hotspot's interface or read ICS's pair (event 600 with `shared: "none"` and an
+  `error` while the hotspot should be on), the plugin stops the hotspot and reports it failed: a hotspot the
+  core cannot block is not left running. `PrepareHotspot` stays synchronous for the plugin; over the service's
+  pipe the core runs the repair off the command's lock and the client waits for it (at most two minutes).
