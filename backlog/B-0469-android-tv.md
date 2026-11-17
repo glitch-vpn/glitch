@@ -599,3 +599,35 @@ Done when: goldens of TV32 and TV36 in the four themes; widget tests of the D-pa
 Back chain, and that leaving TV36 stops the inspector; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass; the style-reviewer run.
 Base: oss at d2bcbc8b.
+
+## Slice 6 merged, 2026-11-17
+
+5593cf9f: TV32's table across the safe area without the Component column; TV36, the Routing Inspector
+under Info, its outcome tabs one focus stop stepped by ←/→, the inspector on while the screen is open
+and off when it is left or the app goes to the background; one `InspectorTable` body shared by the
+shells. 872 tests over the slice's areas, the goldens and the TV arrows passed.
+
+- Cost: fullstack (Sonnet), about 294k tokens, 64 tool calls, 10 minutes over two rounds.
+
+## Card (code, slice 7: the Reconnect toast on the TV)
+Goal: On the TV, K16's toast «Applies on next connection» takes the focus on «Reconnect» at once and
+stays until OK reconnects or Back dismisses it; the focus then returns to the row that raised it (TV44).
+Out of scope: the toast on the phone and the desktop, which stay as they are.
+Domains: app-ui (F8's `remote` toast and a TV toast layer; the routing-mode, ads and DNS rows that raise
+it, `lib/features/settings/presentation/routing_changes.dart`).
+Contract: none.
+Design: TV44 (`design/cross-platform/screens-tv-settings.jsx`), F8 `remote` (`design/ui-kit/
+notification-components.jsx`, `system.jsx` `Toast({ remote })`), K35's toast rule and `TvToastLayer` /
+`TV_TOAST_BOX` in `kit-tv.jsx`; the digest e4109438 (F8 «TV toast», K35 «toast with an action»). The
+desktop's one-line toast with its action in focus (the F1 ring), no × and no timer bar, padding 0 12;
+at the foot of the safe area on the main column's left edge, under the section's rows; no scrim; the
+arrows do not leave it. The pages win.
+Copy: none; the strings exist.
+Flows: on the stick, connected: Settings › Routing, change the routing mode, the ads switch and the DNS
+server; each raises the toast with the focus on «Reconnect»; OK reconnects, Back dismisses; the focus is
+back on the row each time.
+Done when: goldens of TV44 in the four themes; widget tests: the focus lands on «Reconnect», the arrows
+stay, OK reconnects, Back dismisses without reconnecting, the focus returns to the raising row, no timer
+ends it; `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the
+style-reviewer run.
+Base: oss at 5593cf9f.
