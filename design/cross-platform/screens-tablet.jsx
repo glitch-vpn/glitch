@@ -64,7 +64,7 @@ XP.screens.TB5 = () => (
 
 // TB6 a long press on Amsterdam 2: the row stays pressed under the finger and its F18 menu opens under it.
 function PressedList() {
-  const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => (r.name === 'Amsterdam 2' ? { ...r, state: 'pressed', menu: <TabletServerMenu favourite /> } : r)) }));
+  const countries = TV_COUNTRIES.map((c) => ({ ...c, rows: c.rows.map((r) => (r.name === 'Amsterdam 2' ? { ...r, state: 'pressed', menu: <ServerMenu favourite /> } : r)) }));
   return <TabletHomeList connected="Amsterdam 1" list={{ countries }} />;
 }
 

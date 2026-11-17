@@ -37,18 +37,18 @@ and run `apply.py`, never the card's file.
 
 ## Cards
 
-- **K1** `design/cross-platform/kit-shell.jsx:822` — Окно и шапка — win-header simple / advanced / под диалогом, шапка мобильного
-- **K2** `design/cross-platform/kit-shell.jsx:888` — Rail — 56 в advanced и simple, quick-theme-toggler
-- **K3** `design/cross-platform/kit-shell.jsx:952` — Пустое состояние — No servers
-- **K4** `design/cross-platform/kit-shell.jsx:998` — bottom-status-bar — статус подписки и футер advanced
-- **K5** `design/cross-platform/kit-shell.jsx:1084` — Advanced — шапка таблицы серверов и детали подключения
+- **K1** `design/cross-platform/kit-shell.jsx:826` — Окно и шапка — win-header simple / advanced / под диалогом, шапка мобильного
+- **K2** `design/cross-platform/kit-shell.jsx:892` — Rail — 56 в advanced и simple, quick-theme-toggler
+- **K3** `design/cross-platform/kit-shell.jsx:956` — Пустое состояние — No servers
+- **K4** `design/cross-platform/kit-shell.jsx:1002` — bottom-status-bar — статус подписки и футер advanced
+- **K5** `design/cross-platform/kit-shell.jsx:1088` — Advanced — шапка таблицы серверов и детали подключения
 - **K6** `design/cross-platform/kit-controls.jsx:322` — Supported formats — список форматов
 - **K7** `design/cross-platform/kit-controls.jsx:388` — add-config-stepper — 7 шагов добавления
-- **K8** `design/cross-platform/kit-servers.jsx:774` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера
-- **K9** `design/cross-platform/kit-servers.jsx:869` — Статус под маскотом — desktop simple и mobile, четыре состояния
-- **K10** `design/cross-platform/kit-servers.jsx:948` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка
-- **K11** `design/cross-platform/kit-servers.jsx:1038` — Выбор сервера — choose-server: сводка подписки, серверы
-- **K12** `design/cross-platform/kit-servers.jsx:1128` — Таблица серверов advanced — строки, группы, чип Automatic
+- **K8** `design/cross-platform/kit-servers.jsx:943` — Пинг и протокол — пороги пинга, цвета протоколов, метка незашифрованного сервера
+- **K9** `design/cross-platform/kit-servers.jsx:1038` — Статус под маскотом — desktop simple и mobile, четыре состояния
+- **K10** `design/cross-platform/kit-servers.jsx:1117` — Выбор провайдера — choose-provider: Auto, провайдеры, мета-строка
+- **K11** `design/cross-platform/kit-servers.jsx:1217` — Выбор сервера — choose-server: сводка подписки, серверы
+- **K12** `design/cross-platform/kit-servers.jsx:1336` — Таблица серверов advanced — строки, группы, чип Automatic
 - **K13** `design/cross-platform/kit-settings-page.jsx:76` — Страница настроек — вкладки, строки настроек desktop, группа настроек телефона (F19)
 - **K14** `design/cross-platform/kit-settings-interface.jsx:484` — Интерфейс — режим, движок и стратегии балансировщика, язык, тема, масштаб, Mimic to app
 - **K15** `design/cross-platform/kit-settings-connection.jsx:556` — Подключение — HWID, IPv6, UDP, TLS fingerprint и Ping address (строка и дровер или шторка) на desktop и телефоне, Download updates (напрямую, свой прокси, сервер) в шторке и дровере; на телефоне Kill switch, движок и его стратегии балансировщика, фоновые загрузки только по Wi-Fi
@@ -65,19 +65,19 @@ and run `apply.py`, never the card's file.
 - **K26** `design/cross-platform/kit-support.jsx:399` — Диагностика, шаг 1 — провайдер строками K10 choice, адреса проверки, Run
 - **K27** `design/cross-platform/kit-support.jsx:462` — Диагностика, шаг 2 — прогресс, шапка и строка сервера: ждёт, проверяется, готов, отказ
 - **K28** `design/cross-platform/kit-support.jsx:513` — Диагностика, шаг 3 — сводка, Save и Share, ссылка поддержки провайдера
-- **K29** `design/cross-platform/kit-servers.jsx:1366` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
+- **K29** `design/cross-platform/kit-servers.jsx:1595` — Поделиться своим сервером — QR-код, ссылка с копированием, системное «Поделиться»
 - **K30** `design/cross-platform/kit-notifications.jsx:117` — Центр уведомлений — объявление провайдера в карточке F8, бюджет 300 символов, пустой центр, переключатели провайдеров в Настройках
 - **K31** `design/cross-platform/kit-info.jsx:1236` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка
 - **K32** `design/cross-platform/kit-tv.jsx:766` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back
 - **K33** `design/cross-platform/kit-tv.jsx:846` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
 - **K34** `design/cross-platform/kit-tv.jsx:1031` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить
 - **K35** `design/cross-platform/kit-tv.jsx:1355` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
-- **K36** `design/cross-platform/kit-tablet.jsx:349` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
+- **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 - **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
 
 ## Frames
 
-- **AS0** `design/cross-platform/kit-shell.jsx:1131` — A Добавление конфига · Desktop · simple · Нет серверов
+- **AS0** `design/cross-platform/kit-shell.jsx:1135` — A Добавление конфига · Desktop · simple · Нет серверов
 - **AS1** `design/cross-platform/screens-add-config.jsx:45` — A Добавление конфига · Desktop · simple · Шаг 1 · пустое поле
 - **AS2** `design/cross-platform/screens-add-config.jsx:46` — A Добавление конфига · Desktop · simple · Шаг 2.1 · вставлен конфиг
 - **AS3** `design/cross-platform/screens-add-config.jsx:47` — A Добавление конфига · Desktop · simple · Шаг 2.2 · вставлена подписка
@@ -87,14 +87,14 @@ and run `apply.py`, never the card's file.
 - **AS16** `design/cross-platform/screens-add-config.jsx:53` — A Добавление конфига · Desktop · simple · Шаг 3.1 → закрыть · диалог
 - **AS6** `design/cross-platform/screens-add-config.jsx:50` — A Добавление конфига · Desktop · simple · Шаг 4 · подписка добавлена
 - **AS7** `design/cross-platform/screens-add-config.jsx:51` — A Добавление конфига · Desktop · simple · Шаг 2.2 → закрыть · диалог
-- **AP0** `design/cross-platform/kit-shell.jsx:1132` — A Добавление конфига · Desktop · advanced · Нет серверов
+- **AP0** `design/cross-platform/kit-shell.jsx:1136` — A Добавление конфига · Desktop · advanced · Нет серверов
 - **AP1** `design/cross-platform/screens-add-config.jsx:55` — A Добавление конфига · Desktop · advanced · Шаг 1 · пустое поле
 - **AP2** `design/cross-platform/screens-add-config.jsx:56` — A Добавление конфига · Desktop · advanced · Шаг 2.1 · вставлен конфиг
 - **AP3** `design/cross-platform/screens-add-config.jsx:57` — A Добавление конфига · Desktop · advanced · Шаг 2.2 · вставлена подписка
 - **AP5** `design/cross-platform/screens-add-config.jsx:58` — A Добавление конфига · Desktop · advanced · Шаг 3 · загрузка
 - **AP11** `design/cross-platform/screens-add-config.jsx:60` — A Добавление конфига · Desktop · advanced · Шаг 3.1 · загрузка не удалась
 - **AP6** `design/cross-platform/screens-add-config.jsx:59` — A Добавление конфига · Desktop · advanced · Шаг 4 · подписка добавлена
-- **AM0** `design/cross-platform/kit-shell.jsx:1133` — A Добавление конфига · Mobile · Нет серверов
+- **AM0** `design/cross-platform/kit-shell.jsx:1137` — A Добавление конфига · Mobile · Нет серверов
 - **AM1** `design/cross-platform/screens-add-config.jsx:62` — A Добавление конфига · Mobile · Шаг 1 · пустое поле
 - **AM2** `design/cross-platform/screens-add-config.jsx:63` — A Добавление конфига · Mobile · Шаг 2.1 · вставлен конфиг
 - **AM3** `design/cross-platform/screens-add-config.jsx:64` — A Добавление конфига · Mobile · Шаг 2.2 · вставлена подписка
@@ -501,41 +501,49 @@ and run `apply.py`, never the card's file.
 - `ProtocolLine` :73 — K8 — `protocol transport` in code-s: the protocol in its colour, one space, the transport in muted-fg; the transport is optional. — used by K8, K10, K11, K12, K15, K16, K21, K22, K29, K32, K33, K36 and 83 more (12 cards, 83 frames)
 - `StatusDots` :100 — used by K9, AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22, AM23, SS1 and 26 more (1 cards, 37 frames)
 - `ConnectionStatus` :124 — used by K9, AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22, AM23, SS1 and 26 more (1 cards, 37 frames)
-- `autoAcross` :185 — used by K10, K11, K12, K15, K16, K21, K33, AS11, AP9, AP10, AP13, AP14 and 57 more (7 cards, 62 frames)
-- `rowLook` :197 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by no card or frame
-- `ListRow` :208 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radius 1… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 31 more (7 cards, 36 frames)
-- `TwoLines` :230 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 44 more (8 cards, 48 frames)
-- `RowRename` :242 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 44 more (8 cards, 48 frames)
-- `providerFact` :259 — K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry under 4 days (danger) or under a week (warning-fg); the tr… — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 59 more (8 cards, 63 frames)
-- `MetaLine` :268 — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 59 more (8 cards, 63 frames)
-- `TrailingSlot` :276 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6, SM3 and 30 more (6 cards, 36 frames)
-- `AutoRow` :283 — K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the servers' flags), «Auto» over the app's strategy and it… — used by K10, K11, K15, K16, K21, AS11, AM13, SS3, SS4, SS6, SM3, SM4 and 15 more (5 cards, 22 frames)
-- `leftOutCount` :309 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 25 more (5 cards, 32 frames)
-- `LeftOutLines` :313 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 25 more (5 cards, 32 frames)
-- `LeftOut` :333 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 25 more (5 cards, 32 frames)
-- `ProviderRow` :361 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS6, SM3, SM8, NP15 and 25 more (5 cards, 32 frames)
-- `ServerRow` :392 — K11 — a server: flag 16, the name over its protocol line, the ping; ⋮ only on my own servers, and no trailing slot on a provider's, where no row has one. — used by K8, K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31 and 1 more (4 cards, 9 frames)
-- `ListHeadActions` :428 — The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the header row beside the title, before the close, 16 apart on t… — used by AS11, AM13, SS3, SS6, SM3, SM8
-- `ProviderList` :441 — K10 — choose-provider: the search, 12, the Auto row and the providers. — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SM3, SM8, NP15, NP16 and 10 more (4 cards, 18 frames)
-- `SUMMARY_TEXT` :476 — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
-- `SubscriptionSummary` :497 — K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar and value · status and refill · F1 ghost icon-btns (Accou… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
-- `OwnServersHead` :536 — K11 — My own servers' head, in the summary's place: they have no subscription, so only its last facts stay — the server count in body-s muted-fg at the left… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
-- `ServerList` :548 — K11 — choose-server, sorted by ping: the summary (My own servers have their head in its place; none where a server is picked for something other than Home: `… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
-- `TableLine` :579 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
-- `TableRow` :617 — K12 — a server line, 32: flag 16, gap 8, the name in row-title. — used by K8, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
-- `TableAutoRow` :639 — K12 — the Auto line, 48: «Auto» over «<strategy> across all providers», the ping, the protocol, «-», the empty ⋮ slot. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
-- `AutoChip` :658 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
-- `GroupHeader` :670 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
-- `TableGroup` :689 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
-- `ServersTableBody` :747 — K12 — the table under ServersTableHead: the Auto line, then the groups, gap 8. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
-- `row` :772 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 187 more (20 cards, 179 frames)
-- `drawerStage` :935 — used by K10
-- `sheetStage` :936 — used by K10
-- `tableStage` :1126 — used by K8, K12
-- `ServerNameRow` :1276 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20, SS5, SP3 and 1 more (2 cards, 11 frames)
-- `qrModules` :1294 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, K34, K37, SS5, SP3, SM5, TV19, TV29, TV33, HS7
-- `QrCode` :1327 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, K34, K37, SS5, SP3, SM5, TV19, TV29, TV33, HS7
-- `ShareServer` :1345 — Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by name and protocol, and the text it was added from in full… — used by K29, SS5, SP3, SM5
+- `serverMenu` :185 — The options of one server (F18, B-0471, B-0472), the same on the phone, the desktop and the tablet: the favourite in words, Check ping, and for a server of t… — used by K8, K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, SS4, SP1 and 15 more (5 cards, 22 frames)
+- `ServerMenu` :195 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31 and 2 more (4 cards, 10 frames)
+- `autoAcross` :208 — used by K10, K11, K12, K15, K16, K21, K33, AS11, AP9, AP10, AP13, AP14 and 57 more (7 cards, 62 frames)
+- `rowLook` :220 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by no card or frame
+- `ListRow` :231 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radius 1… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 31 more (7 cards, 36 frames)
+- `TwoLines` :254 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 44 more (8 cards, 48 frames)
+- `RowRename` :266 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 44 more (8 cards, 48 frames)
+- `providerFact` :283 — K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry under 4 days (danger) or under a week (warning-fg); the tr… — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 59 more (8 cards, 63 frames)
+- `MetaLine` :292 — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 59 more (8 cards, 63 frames)
+- `TrailingSlot` :300 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6, SM3 and 30 more (6 cards, 36 frames)
+- `AutoRow` :307 — K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the servers' flags), «Auto» over the app's strategy and it… — used by K10, K11, K15, K16, K21, AS11, AM13, SS3, SS4, SS6, SM3, SM4 and 15 more (5 cards, 22 frames)
+- `leftOutCount` :333 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 25 more (5 cards, 32 frames)
+- `LeftOutLines` :337 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 25 more (5 cards, 32 frames)
+- `LeftOut` :357 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AM13 and 25 more (5 cards, 32 frames)
+- `ProviderRow` :385 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS6, SM3, SM8, NP15 and 25 more (5 cards, 32 frames)
+- `rowActionsWidth` :426 — The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the desktop's star 28 and ⋮ 32 (the F18 anchor);… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
+- `RowActions` :429 — used by K8, K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31 and 1 more (4 cards, 9 frames)
+- `ServerRow` :447 — K11 — a server: flag 16, the name over its protocol line, the ping. — used by K8, K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31 and 1 more (4 cards, 9 frames)
+- `FavouritesRow` :478 — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SM3, SM8, NP15, NP16 and 10 more (4 cards, 18 frames)
+- `ListHeadActions` :508 — The provider choice's two F1 ghost icon-btns (K10), the `actions` of its sheet or drawer: in the header row beside the title, before the close, 16 apart on t… — used by AS11, AM13, SS3, SS6, SM3, SM8
+- `ProviderList` :522 — K10 — choose-provider: the search, 12, the Auto row and the providers. — used by K10, K15, K16, K21, AS11, AM13, SS3, SS6, SM3, SM8, NP15, NP16 and 10 more (4 cards, 18 frames)
+- `SUMMARY_TEXT` :558 — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
+- `SubscriptionSummary` :579 — K11 — the subscription summary at the top of choose-server, gap 8: [insecure warning] · traffic bar and value · status and refill · F1 ghost icon-btns (Accou… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
+- `ServerCountHead` :618 — K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its last facts stay — the server count in body… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
+- `serverCount` :636 — used by K11, K12, K16, K21, AP9, AP10, AP13, AP14, AP15, SS4, SP1, SP2 and 13 more (4 cards, 21 frames)
+- `ServerList` :646 — K11 — choose-server, sorted by ping: the summary (My own servers and Favourites have their count head in its place; none where a server is picked for somethi… — used by K11, K16, K21, SS4, SM4, SM10, SM11, NP21, NP22, NP23, NM31, NM32
+- `TableActions` :695 — The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move: the favourite, a dense F1 icon-btn · toggle 2… — used by K8, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
+- `TableLine` :711 — One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. — used by K8, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
+- `TableRow` :757 — K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions). — used by K8, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
+- `TableAutoRow` :780 — K12 — the Auto line, 48: «Auto» over «<strategy> across all providers», the ping, the protocol, «-», the empty ⋮ slot. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
+- `AutoChip` :799 — K12 — the «Automatic» chip: 24, radius 8, padding 0 8, label-s. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
+- `GroupHeader` :811 — K12 — a group header, 40: the chevron 12 in 32, the name (label, strong-muted) and its count (body-s), a 1px border rule over the rest, reset (refresh the su… — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
+- `FavouritesGroup` :834 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
+- `TableGroup` :853 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
+- `ServersTableBody` :915 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6 and 1 more (1 cards, 12 frames)
+- `row` :941 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 187 more (20 cards, 179 frames)
+- `drawerStage` :1104 — used by K10, K11
+- `sheetStage` :1105 — used by K10, K11
+- `tableStage` :1334 — used by K8, K12
+- `ServerNameRow` :1505 — A server as one F19 value row: its name in body-s fg and its K8 protocol, 8 apart. — used by K8, K29, AS8, AS14, AS17, AP7, AP12, AM10, AM16, AM20, SS5, SP3 and 1 more (2 cards, 11 frames)
+- `qrModules` :1523 — A version-2 code's fixed patterns — three finders, their separators, the timing lines, the alignment square — over modules drawn from `seed`: a stand-in for… — used by K29, K34, K37, SS5, SP3, SM5, TV19, TV29, TV33, HS7
+- `QrCode` :1556 — The link's QR code, 240: the ink on its paper — dark on light in every theme (--qr-ink, --qr-paper) — with a 20 quiet zone, radius 12 and a border ring. — used by K29, K34, K37, SS5, SP3, SM5, TV19, TV29, TV33, HS7
+- `ShareServer` :1574 — Share — a server of the user's own: its QR code centred, 24 under it one F19 block — the server by name and protocol, and the text it was added from in full… — used by K29, SS5, SP3, SM5
 
 ### `design/cross-platform/kit-settings-about.jsx`
 
@@ -824,15 +832,15 @@ and run `apply.py`, never the card's file.
 - `SubscriptionsFooter` :499 — The advanced footer under the details column, as drawn with no subscriptions (73:16021). — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
 - `ModeChip` :521 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 11 more (1 cards, 22 frames)
 - `ModeLine` :539 — used by K4, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 11 more (1 cards, 22 frames)
-- `ServersToolbar` :569 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
-- `ColumnHandle` :588 — used by K5, K12, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8 and 12 more (2 cards, 22 frames)
-- `ServersTableHead` :609 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8 and 12 more (2 cards, 22 frames)
-- `AdvancedDetails` :654 — connected (29:10305): a green dot and the server's place, values in fg and the protocol in its K8 colour. — used by K5, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 11 more (1 cards, 22 frames)
-- `ScrolledToEnd` :713 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (0 cards, 14 frames)
-- `SimpleHome` :733 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
-- `AdvancedHome` :765 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
-- `MobileHome` :795 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 7 more (0 cards, 19 frames)
-- `Stage` :814 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 18 more (30 cards, 0 frames)
+- `ServersToolbar` :573 — K5 — the table's toolbar: the F2 search and, 8 after it, two F1 ghost icon-btns 28 — reset refreshes every subscription, pulse pings every server; tooltips «… — used by K5, K12, AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5 and 2 more (2 cards, 12 frames)
+- `ColumnHandle` :592 — used by K5, K12, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8 and 12 more (2 cards, 22 frames)
+- `ServersTableHead` :613 — `handle` draws one handle in a state, to show it: { column: 'Protocol', state: 'hover' }. — used by K5, K12, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8 and 12 more (2 cards, 22 frames)
+- `AdvancedDetails` :658 — connected (29:10305): a green dot and the server's place, values in fg and the protocol in its K8 colour. — used by K5, AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8, AP9 and 11 more (1 cards, 22 frames)
+- `ScrolledToEnd` :717 — A frame of a scrolled state: the nearest scrolling box around it shows its end, or `short` px before it so the top cut falls between rows; again once the fon… — used by AM14, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (0 cards, 14 frames)
+- `SimpleHome` :737 — No subscription yet, so no bottom-status-bar: the body takes the window under the top bar and centres the mascot and the empty state in it. — used by AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AS8, AS14 and 4 more (0 cards, 16 frames)
+- `AdvancedHome` :769 — drawer: the same F12 drawer as simple, at DRAWER_BOX; its scrim lies over the servers table, and the details column stays drawn under the panel. — used by AP0, AP1, AP2, AP3, AP5, AP11, AP6, AP7, AP12, AP8
+- `MobileHome` :799 — sheet: the F6 sheet at MOBILE_OVERLAY_BOX. — used by AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7, AM8, AM9 and 7 more (0 cards, 19 frames)
+- `Stage` :818 — The card is surface; components are shown on the app background they sit on. — used by K1, K2, K3, K4, K5, K8, K9, K10, K11, K12, K13, K14 and 18 more (30 cards, 0 frames)
 
 ### `design/cross-platform/kit-support.jsx`
 
@@ -867,18 +875,17 @@ and run `apply.py`, never the card's file.
 - `TabletHome` :128 — Home is the TV's one page at touch density: the hero (TvHero, no logo — the band holds it) in the lead, the shelf and the open tile's head and servers in the… — used by TB1, TB2, TB3, TB4, TB5, TB6, TB7, TB8, TB9, TB10, TB15, TB17
 - `TabletHead` :146 — The open tile's head on a tablet: the TV's, with the provider's ⋮ after Update and Ping all. — used by K36, TB1, TB2, TB3, TB6, TB7, TB8, TB10, TB15, TB17
 - `TabletProviderMenu` :151 — The F18 menu of the open provider, under the head's ⋮ and right-aligned on it (the column's right edge). — used by TB10
-- `TabletServerMenu` :163 — A server's long press: the F18 menu under the row, right-aligned on its buttons. — used by TB6
-- `TabletPage` :182 — A page with the band: the lead and the main column under it. — used by TB19, TB18, TB11, TB12, TB13, TB14
-- `TabletLead` :198 — used by TB19, TB18, TB11, TB12, TB13, TB14
-- `TabletScroll` :204 — A column that scrolls on its own, ending in a fade where it goes on. — used by TB19, TB18, TB11, TB12, TB13
-- `TabletSettings` :224 — used by TB19, TB18, TB11, TB12, TB13
-- `TabletInfo` :235 — Info: the K22 card in the lead, beside the hero's place on Home; in the main the K13 tabs Logs and Routing Inspector with the stream's actions at the line's… — used by TB14
-- `TabletLogsToolbar` :253 — The Logs toolbar on one line: «Log level» and the level, then the search across the rest — every control 32. — used by TB14
-- `TabletPortraitHome` :270 — used by TB16
-- `TabletPortraitStage` :295 — used by TB16
-- `TabletDiagram` :307 — used by K36
-- `TabletCell` :337 — A specimen stands on the page's bg in the phone scope, inside the tablet's geometry. — used by K36
-- `tabletCell` :345 — used by K36
+- `TabletPage` :165 — A page with the band: the lead and the main column under it. — used by TB19, TB18, TB11, TB12, TB13, TB14
+- `TabletLead` :181 — used by TB19, TB18, TB11, TB12, TB13, TB14
+- `TabletScroll` :187 — A column that scrolls on its own, ending in a fade where it goes on. — used by TB19, TB18, TB11, TB12, TB13
+- `TabletSettings` :207 — used by TB19, TB18, TB11, TB12, TB13
+- `TabletInfo` :218 — Info: the K22 card in the lead, beside the hero's place on Home; in the main the K13 tabs Logs and Routing Inspector with the stream's actions at the line's… — used by TB14
+- `TabletLogsToolbar` :236 — The Logs toolbar on one line: «Log level» and the level, then the search across the rest — every control 32. — used by TB14
+- `TabletPortraitHome` :253 — used by TB16
+- `TabletPortraitStage` :278 — used by TB16
+- `TabletDiagram` :290 — used by K36
+- `TabletCell` :320 — A specimen stands on the page's bg in the phone scope, inside the tablet's geometry. — used by K36
+- `tabletCell` :328 — used by K36
 
 ### `design/cross-platform/kit-tv.jsx`
 
@@ -1053,7 +1060,7 @@ and run `apply.py`, never the card's file.
 - `BtnSecondaryIcon` :127 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 22 more (1 cards, 33 frames)
 - `BtnDanger` :143 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 22 more (4 cards, 30 frames)
 - `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 290 more (28 cards, 274 frames)
-- `IconBtnToggle` :209 — used by no card or frame
+- `IconBtnToggle` :209 — used by K8, K11, K12, K16, K21, K32, K33, K36, AP9, AP10, AP13, AP14 and 43 more (8 cards, 47 frames)
 - `RenameActions` :285 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
 - `RenameTouchActions` :303 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
 - `Caret` :312 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 165 more (17 cards, 160 frames)

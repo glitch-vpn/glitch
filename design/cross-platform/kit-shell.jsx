@@ -554,9 +554,13 @@ const ADVANCED_COLUMN = 392;
 // The table column's right rule is inset, so the column keeps 648 inside its padding 12.
 const TABLE_RULE = 'inset -1px 0 0 0 var(--border)';
 
-// Server 240 leaves room on the right for the rows' gap 24, ⋮ slot 32 and padding 16 (K12): 648 inside.
+// The actions cell every server line keeps at its end (K12): the favourite, a dense icon-btn 24, and 8 after it the
+// ⋮ of the server's options, the F18 anchor 32.
+const TABLE_ACTIONS = 24 + 8 + 32;
+
+// Server 208 leaves room on the right for the rows' gap 24, the actions cell and padding 16 (K12): 648 inside.
 const TABLE_COLUMNS = [
-  { label: 'Server', width: 240 },
+  { label: 'Server', width: 208 },
   { label: 'ping', width: 56, align: 'right' },
   { label: 'Protocol', width: 120 },
   { label: 'Updated', width: 80, align: 'right' },
@@ -613,7 +617,7 @@ function ServersTableHead({ handle = null }) {
         width: '100%',
         height: 24,
         boxSizing: 'border-box',
-        padding: '0 72px 0 8px',
+        padding: `0 ${TABLE_HEAD_GAP + TABLE_ACTIONS + 16}px 0 8px`,
         display: 'flex',
         alignItems: 'center',
         gap: 'var(--spacing-lg)',
@@ -1105,7 +1109,7 @@ XP.specs.K5 = () => (
           items: [
             'Колонка 672 с правой границей border, padding 12, gap 16: поиск, шапка таблицы, содержимое. От rail её отделяет 8.',
             'Поиск — поле F2 search (UI-kit) десктопа, 32: заливка surface2 без кольца, радиус 8; плейсхолдер «Search by name, protocol or country». За ним через 8 два F1 ghost icon-btn 28 на одной оси: reset — обновить все подписки, pulse — замерить пинг всех серверов, подсказки «Update all» и «Ping all»; работающий показывает лоадер на месте иконки. F2 допускает у поля один icon-btn; два в тулбаре таблицы — исключение. Без серверов пары нет — одно поле.',
-            'Шапка 24, нижняя граница border, overline (Tektur 500 12/16, +8 %, верхний регистр), muted-fg: Server 240 · ping 56 вправо · Protocol 120 · Updated 80 вправо, gap 24, отступы 8 / 72 — справа gap 24, слот ⋮ 32 и 16 строк K12.',
+            'Шапка 24, нижняя граница border, overline (Tektur 500 12/16, +8 %, верхний регистр), muted-fg: Server 208 · ping 56 вправо · Protocol 120 · Updated 80 вправо, gap 24, отступы 8 / 104 — справа gap 24, ячейка действий строк K12 (звезда 24, через 8 ⋮ 32) и 16.',
           ],
         },
         {
@@ -1153,6 +1157,7 @@ Object.assign(window, {
   ModeLine,
   TABLE_COLUMNS,
   TABLE_COLUMN_MINIMUMS,
+  TABLE_ACTIONS,
   ServersTableHead,
   ServersToolbar,
   AdvancedDetails,

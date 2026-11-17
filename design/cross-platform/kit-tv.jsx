@@ -533,7 +533,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
       <span style={{ display: 'flex', gap: d.buttonGap, flexShrink: 0 }}>
         {live ? (
           <>
-            <IconBtn icon={favourite ? 'star' : 'star_outline'} state={focus === 'star' ? 'focus' : 'calm'} style={{ color: favourite ? 'var(--fg)' : quiet }} />
+            <IconBtnToggle on={favourite} state={focus === 'star' ? 'focus' : 'calm'} lit={!d.touch} />
             <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
           </>
         ) : (

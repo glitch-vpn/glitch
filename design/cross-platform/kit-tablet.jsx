@@ -158,23 +158,6 @@ function TabletProviderMenu() {
   );
 }
 
-// A server's long press: the F18 menu under the row, right-aligned on its buttons. It holds what the row's buttons
-// do, in words, and for a server of the user's own its options (Rename, Share).
-function TabletServerMenu({ favourite = false, own = false }) {
-  const items = [
-    { icon: favourite ? 'star' : 'star_outline', label: favourite ? 'Remove from favourites' : 'Add to favourites' },
-    { icon: 'pulse', label: 'Check ping' },
-    ...(own ? MENUS.myConfig : []),
-  ];
-  return (
-    <MenuPanel style={{ position: 'absolute', zIndex: 10, top: 'calc(100% + 4px)', right: 8 }}>
-      {items.map((item) => (
-        <MenuItem key={item.label} {...item} />
-      ))}
-    </MenuPanel>
-  );
-}
-
 // ── K36: the pages ──
 
 // A page with the band: the lead and the main column under it. `main` is the main column's content; `column` holds
@@ -451,7 +434,6 @@ Object.assign(window, {
   TabletHome,
   TabletHead,
   TabletProviderMenu,
-  TabletServerMenu,
   TabletPage,
   TabletSettings,
   TabletInfo,

@@ -179,6 +179,29 @@ const MENUS = {
   ],
 };
 
+// The options of one server (F18, B-0471, B-0472), the same on the phone, the desktop and the tablet: the favourite in
+// words, Check ping, and for a server of the user's own its own options. The row's star does the first in one step;
+// the menu says it in words, for a screen reader and for whoever does not read the glyph.
+function serverMenu({ favourite = false, own = false } = {}) {
+  return [
+    { icon: favourite ? 'star' : 'star_outline', label: favourite ? 'Remove from favourites' : 'Add to favourites' },
+    { icon: 'pulse', label: 'Check ping' },
+    ...(own ? MENUS.myConfig : []),
+  ];
+}
+
+// The same options opened from the row itself — a long press on the phone and the tablet, a right click on the
+// desktop — rather than from a ⋮: the F18 panel 4 under the row, right-aligned on its buttons.
+function ServerMenu({ favourite = false, own = false }) {
+  return (
+    <MenuPanel style={{ position: 'absolute', zIndex: 10, top: 'calc(100% + 4px)', right: 8, transformOrigin: 'top right' }}>
+      {serverMenu({ favourite, own }).map((item) => (
+        <MenuItem key={item.label} {...item} />
+      ))}
+    </MenuPanel>
+  );
+}
+
 // The balancer strategy of the engine the pool runs on (Settings, K14 and K15), named in every Auto row's caption:
 // Least ping on xray, URL test on mihomo.
 const STRATEGY = { xray: 'Least ping', mihomo: 'URL test' };
@@ -209,6 +232,7 @@ function ListRow({ state = 'default', selected = false, children }) {
   return (
     <div
       style={{
+        position: 'relative',
         height: LIST_ROW_TALL,
         boxSizing: 'border-box',
         padding: '0 12px',
@@ -279,7 +303,7 @@ function TrailingSlot({ children }) {
 
 // K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the
 // servers' flags), «Auto» over the app's strategy and its pool, the ping, the empty trailing slot where
-// the list has one (`trailing`).
+// the list has one (`trailing`: true for the 32 slot, or the width of the servers' actions in Home's choice).
 function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine), ping = 87, lead = 32, trailing = true, state, selected = false }) {
   return (
     <ListRow state={state} selected={selected}>
@@ -288,7 +312,7 @@ function AutoRow({ engine = 'xray', caption = autoAcross('all providers', engine
       </span>
       <TwoLines title="Auto" sub={<span style={ROW_META}>{caption}</span>} />
       <Ping ms={ping} />
-      {trailing && <TrailingSlot />}
+      {trailing === true ? <TrailingSlot /> : trailing ? <span style={{ width: trailing, flexShrink: 0 }} /> : null}
     </ListRow>
   );
 }
@@ -325,7 +349,7 @@ function LeftOutLines({ servers, variant }) {
         <ProtocolLine {...s.protocol} />
       </span>
       {!table && <span style={{ width: 32, flexShrink: 0 }} />}
-      {table && <span style={{ width: UPDATED_COLUMN + TABLE_GAP + MENU_SLOT, flexShrink: 0 }} />}
+      {table && <span style={{ width: UPDATED_COLUMN + TABLE_GAP + TABLE_ACTIONS, flexShrink: 0 }} />}
     </div>
   ));
 }
@@ -386,10 +410,41 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
   );
 }
 
-// K11 — a server: flag 16, the name over its protocol line, the ping; ⋮ only on my own servers, and no
-// trailing slot on a provider's, where no row has one.
-// On the phone (`touch`) a rename keeps the flag and takes the rest of the row: the ping and ⋮ step aside.
-function ServerRow({ flag, name, protocol, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false }) {
+// K11 — a server's actions in Home's choice (B-0471, B-0472): the favourite, an F1 icon-btn · toggle (`star_outline`
+// off, `star` on), and the ⋮ of the server's options (serverMenu), so a server is starred or unstarred in one step.
+// The phone shows them always, since a finger has no hover: the star on every row, muted-fg until it is on, and the ⋮
+// only on a server of the user's own, 16 after the star so the 48 hit areas meet; a provider's server opens the same
+// options by a long press (ServerMenu). `menuSlot` keeps the ⋮'s 32 empty on the rows that have none, in a list
+// that holds a server of the user's own, so the pings stand at one edge. The desktop keeps both slots on every row,
+// 8 apart, and fills them while the row is lit — under the pointer, in keyboard focus, while its menu is open; a
+// favourite's filled star stays at rest. A right click opens the menu too.
+const ROW_ACTION_GAP = { phone: 16, desktop: 8 };
+const MENU_ANCHOR_BOX = 32;
+
+// The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the
+// desktop's star 28 and ⋮ 32 (the F18 anchor); the phone's star 32, and the ⋮ where the list has its slot.
+const rowActionsWidth = (desktop, menuSlot) =>
+  desktop ? 28 + ROW_ACTION_GAP.desktop + MENU_ANCHOR_BOX : menuSlot ? 32 + ROW_ACTION_GAP.phone + MENU_ANCHOR_BOX : 32;
+
+function RowActions({ favourite = false, own = false, menuSlot = false, desktop = false, lit = false, menuOpen = false }) {
+  const shown = !desktop || lit || menuOpen;
+  const empty = (size) => <span style={{ width: size, height: size, flexShrink: 0 }} />;
+  return (
+    <span style={{ display: 'flex', alignItems: 'center', gap: desktop ? ROW_ACTION_GAP.desktop : ROW_ACTION_GAP.phone, flexShrink: 0 }}>
+      {shown || favourite ? <IconBtnToggle on={favourite} lit={desktop && (lit || menuOpen)} /> : empty('var(--icon-btn)')}
+      {menuSlot && (shown && (desktop || own) ? <Menu items={serverMenu({ favourite, own })} open={menuOpen} anchor={RIGHT_EDGE} /> : empty(MENU_ANCHOR_BOX))}
+    </span>
+  );
+}
+
+// K11 — a server: flag 16, the name over its protocol line, the ping. Outside Home's choice (the Route to choice,
+// K16) ⋮ only on my own servers, and no trailing slot on a provider's, where no row has one; in Home's choice
+// (`home`) every row ends in its actions (RowActions).
+// On the phone (`touch`) a rename keeps the flag and takes the rest of the row: the ping and the actions step aside.
+// `provider` stands in the protocol line's place in Favourites, which gathers several providers' servers. `pinging`:
+// the one-server ping chosen from the options runs, and the F1 loader holds the ping's slot until its number comes.
+// `longPress`: the phone's long press, the row pressed and the server's options under it.
+function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, home = false, desktop = false, favourite = false, menuSlot = false, pinging = false, longPress = false }) {
   if (rename && touch) {
     return (
       <ListRow state={state} selected={selected}>
@@ -398,12 +453,37 @@ function ServerRow({ flag, name, protocol, ping, mine = false, state, selected =
       </ListRow>
     );
   }
+  const sub = provider ? <span style={ROW_META}>{provider}</span> : <ProtocolLine {...protocol} />;
   return (
-    <ListRow state={state} selected={selected}>
+    <ListRow state={longPress ? 'pressed' : state} selected={selected}>
       <Flag code={flag} />
-      {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={<ProtocolLine {...protocol} />} />}
-      <Ping ms={ping} />
-      {mine && <Menu items={MENUS.myConfig} open={menuOpen} anchor={RIGHT_EDGE} />}
+      {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={sub} />}
+      {pinging ? <Loader bars={3} /> : <Ping ms={ping} />}
+      {home ? (
+        <RowActions favourite={favourite} own={mine} menuSlot={menuSlot} desktop={desktop} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} />
+      ) : (
+        mine && <Menu items={MENUS.myConfig} open={menuOpen} anchor={RIGHT_EDGE} />
+      )}
+      {longPress && <ServerMenu favourite={favourite} own={mine} />}
+    </ListRow>
+  );
+}
+
+// K10 — Favourites (B-0471), the row after Auto in Home's choice: `star` 16 centred in the lead column, as Auto's
+// vpn_lock, «Favourites» over the count, the best ping and the chevron that opens them (K11). With none it stays in
+// its place, «No favourites» in the count's, with no ping and no chevron: there is nothing to open, so the row takes
+// no hover or press either.
+const FAVOURITES_FACTS = { count: '4 servers', ping: 24 };
+
+function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS.ping, empty = false, state }) {
+  return (
+    <ListRow state={empty ? 'default' : state}>
+      <span style={{ width: 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
+        <Icon name="star" size={16} />
+      </span>
+      <TwoLines title="Favourites" sub={<span style={ROW_META}>{empty ? 'No favourites' : count}</span>} />
+      {!empty && <Ping ms={ping} />}
+      <TrailingSlot>{!empty && <Icon name="arrow_forward_ios" size={12} />}</TrailingSlot>
     </ListRow>
   );
 }
@@ -438,7 +518,8 @@ function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_AC
 // of the current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto`
 // false leaves out Auto across all providers, which a routing rule's target cannot be (K16). The
 // container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
-function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false }) {
+// `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none.
+function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
       <Field type="search" placeholder="Search by name, protocol or country" />
@@ -451,6 +532,7 @@ function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = n
         ) : (
           <AutoRow selected={selected === 'Auto'} />
         )}
+        {favourites && <FavouritesRow empty={favourites === 'empty'} />}
         {providers.map((p) => (
           <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} touch={touch} />
         ))}
@@ -530,10 +612,10 @@ function SubscriptionSummary({ state = 'refill', count = '30 servers', updated =
   );
 }
 
-// K11 — My own servers' head, in the summary's place: they have no subscription, so only its last facts
-// stay — the server count in body-s muted-fg at the left and pulse (measure ping) at the right, an F1
-// ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre.
-function OwnServersHead({ count = '5 servers' }) {
+// K11 — the head of My own servers and of Favourites, in the summary's place: they have no subscription, so only its
+// last facts stay — the server count in body-s muted-fg at the left and pulse (measure ping; Ping all for Favourites)
+// at the right, an F1 ghost icon-btn (32 on the phone, 28 in the drawer) on the line's centre.
+function ServerCountHead({ count = '5 servers' }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minWidth: 0, flexShrink: 0 }}>
       <span style={SUMMARY_TEXT('var(--muted-fg)')}>{count}</span>
@@ -542,18 +624,52 @@ function OwnServersHead({ count = '5 servers' }) {
   );
 }
 
-// K11 — choose-server, sorted by ping: the summary (My own servers have their head in its place; none
-// where a server is picked for something other than Home: `summary` null), the search, then the Auto row
-// and the servers, LIST_GAP apart; the three blocks gap 12.
-function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null, touch = false }) {
+// Favourites (B-0471): the servers a user starred, from every provider and from My own servers, by ping like any
+// server list; `provider` names where each comes from, `own` marks a server of the user's own.
+const FAVOURITE_SERVERS = [
+  { flag: null, name: 'Home router', provider: 'My own servers', own: true, ping: 24 },
+  { flag: 'nl', name: 'Amsterdam 1 Amsterdam 2', provider: 'Glitch VPN', ping: 87 },
+  { flag: 'tr', name: 'Mira Istanbul', provider: 'SecureNet VPN', ping: 410 },
+  { flag: 'fi', name: 'Ragadas Helsinki 4', provider: 'Glitch VPN', ping: 720 },
+];
+const FAVOURITE_NAMES = FAVOURITE_SERVERS.map((s) => s.name);
+const serverCount = (n) => `${n} ${n === 1 ? 'server' : 'servers'}`;
+const FAVOURITES = 'Favourites';
+
+// K11 — choose-server, sorted by ping: the summary (My own servers and Favourites have their count head in its place;
+// none where a server is picked for something other than Home: `summary` null), the search, then the Auto row and the
+// servers, LIST_GAP apart; the three blocks gap 12. `home`: Home's choice, where every row carries its actions — the
+// favourite and the options (RowActions) — always on the phone, under the pointer on the `desktop`; `favourites` names
+// the starred servers. The Favourites list (`provider` 'Favourites') has no Auto: favourites are not a pool. A row
+// unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
+// finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state.
+function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
+  const favouriteList = provider === FAVOURITES;
+  const own = (s) => mine || Boolean(s.own);
+  const menuSlot = desktop || servers.some(own);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      {summary && (mine ? <OwnServersHead count={`${servers.length} servers`} /> : <SubscriptionSummary state={summary} />)}
+      {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} /> : <SubscriptionSummary state={summary} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={mine} selected={selected === 'Auto'} />
+        {!favouriteList && <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={home ? rowActionsWidth(desktop, menuSlot) : mine} selected={selected === 'Auto'} />}
         {servers.map((s) => (
-          <ServerRow key={s.name} {...s} mine={mine} selected={selected === s.name} menuOpen={menu === s.name} rename={renaming === s.name} touch={touch} />
+          <ServerRow
+            key={s.name}
+            {...s}
+            mine={own(s)}
+            state={hover === s.name ? 'hover' : s.state}
+            selected={selected === s.name}
+            menuOpen={menu === s.name}
+            rename={renaming === s.name}
+            touch={touch}
+            home={home}
+            desktop={desktop}
+            menuSlot={home && menuSlot}
+            favourite={home && (favouriteList ? !s.unmarked : favourites.includes(s.name))}
+            pinging={pinging === s.name}
+            longPress={longPress === s.name}
+          />
         ))}
       </div>
     </div>
@@ -563,7 +679,6 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
 // ── K12 ──
 
 const TABLE_GAP = 24;
-const MENU_SLOT = 32;
 // The desktop's 32 grid: a server line 32, the Auto line 48 (two lines), a group's head 40.
 const TABLE_ROW = 32;
 const TABLE_AUTO_ROW = 48;
@@ -573,15 +688,32 @@ const [SERVER_COLUMN, PING_COLUMN, PROTOCOL_COLUMN, UPDATED_COLUMN] = TABLE_COLU
 // The Server through Updated columns as one cell, for the rename field.
 const RENAME_SPAN = SERVER_COLUMN + PING_COLUMN + PROTOCOL_COLUMN + UPDATED_COLUMN + 3 * TABLE_GAP;
 
+// The actions cell of a server line (B-0471, B-0472), TABLE_ACTIONS wide on every line so the columns never move:
+// the favourite, a dense F1 icon-btn · toggle 24, and 8 after it the ⋮ of the server's options (serverMenu). Both show
+// while the line is lit — under the pointer, in keyboard focus, while its menu is open — and a favourite's filled star
+// stays at rest. A right click on the line opens the same menu. Auto's cell is empty.
+function TableActions({ favourite = false, own = false, lit = false, menuOpen = false }) {
+  const shown = lit || menuOpen;
+  return (
+    <span style={{ width: TABLE_ACTIONS, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+      {shown || favourite ? <IconBtnToggle dense on={favourite} lit={shown} /> : <span style={{ width: 'var(--icon-btn-dense)', flexShrink: 0 }} />}
+      {shown && <Menu items={serverMenu({ favourite, own })} open={menuOpen} anchor={RIGHT_EDGE} />}
+    </span>
+  );
+}
+
+const EMPTY_ACTIONS = <span style={{ width: TABLE_ACTIONS, flexShrink: 0 }} />;
+
 // One line of the servers table: padding 0 16 0 8, gap 24, radius 12, no ring at rest. Every column,
-// the ⋮ slot that every line keeps included, holds the head's width; the server cell gives way only
+// the actions cell that every line keeps included, holds the head's width; the server cell gives way only
 // where the head's does. `spanned` takes the Server through Updated columns in their place (rename).
-function TableLine({ height, state = 'default', selected = false, server, ping, protocol, updated, spanned, menu, menuOpen = false }) {
+// `pinging`: the one-server ping runs, the F1 loader at the ping column's right edge.
+function TableLine({ height, state = 'default', selected = false, server, ping, pinging = false, protocol, updated, spanned, actions = EMPTY_ACTIONS }) {
   if (spanned) {
     return (
       <div style={{ height, boxSizing: 'border-box', padding: '0 16px 0 8px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: TABLE_GAP, flexShrink: 0, color: 'var(--fg)', ...rowLook(state, selected, TABLE_TINT) }}>
         <div style={{ flex: `0 1 ${RENAME_SPAN}px`, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>{spanned}</div>
-        <span style={{ width: MENU_SLOT, flexShrink: 0, display: 'flex' }}>{menu && <Menu items={menu} open={menuOpen} anchor={RIGHT_EDGE} />}</span>
+        {actions}
       </div>
     );
   }
@@ -601,21 +733,29 @@ function TableLine({ height, state = 'default', selected = false, server, ping, 
       }}
     >
       <div style={{ flex: `0 1 ${SERVER_COLUMN}px`, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>{server}</div>
-      <Ping ms={ping} unit={false} style={{ width: PING_COLUMN, textAlign: 'right' }} />
+      {pinging ? (
+        <span style={{ width: PING_COLUMN, flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}>
+          <Loader bars={3} />
+        </span>
+      ) : (
+        <Ping ms={ping} unit={false} style={{ width: PING_COLUMN, textAlign: 'right' }} />
+      )}
       <span style={{ width: PROTOCOL_COLUMN, flexShrink: 0, display: 'flex', minWidth: 0 }}>
         <ProtocolLine {...protocol} compact />
       </span>
       <span style={{ ...T.codeS, width: UPDATED_COLUMN, flexShrink: 0, textAlign: 'right', color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{updated}</span>
-      <span style={{ width: MENU_SLOT, flexShrink: 0, display: 'flex' }}>{menu && <Menu items={menu} open={menuOpen} anchor={RIGHT_EDGE} />}</span>
+      {actions}
     </div>
   );
 }
 
-// K12 — a server line, 32: flag 16, gap 8, the name in row-title. `options` adds ⋮ (my own servers). `rename`:
-// the F2 rename field after the flag spans the Server through Updated columns, so a long name is never
-// edited in the 240 column.
-function TableRow({ flag = 'nl', name, ping, protocol, updated, state, selected, options = false, rename = false, menuOpen }) {
-  const menu = options ? MENUS.myConfig : null;
+// K12 — a server line, 32: flag 16, gap 8, the name in row-title, and at the end its actions (TableActions).
+// `options` marks a server of the user's own, whose menu adds Rename and Share. `provider` follows the name, 8 after
+// it in body-s muted-fg, in Favourites, which gathers several providers' servers; it gives way before the name.
+// `rename`: the F2 rename field after the flag spans the Server through Updated columns, so a long name is never
+// edited in the narrow Server column.
+function TableRow({ flag = 'nl', name, provider, ping, protocol, updated, state, selected, options = false, rename = false, menuOpen = false, favourite = false, pinging = false }) {
+  const actions = <TableActions favourite={favourite} own={options} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} />;
   if (rename) {
     const spanned = (
       <>
@@ -623,15 +763,16 @@ function TableRow({ flag = 'nl', name, ping, protocol, updated, state, selected,
         <RowRename value={name} />
       </>
     );
-    return <TableLine height={TABLE_ROW} state={state} selected={selected} spanned={spanned} menu={menu} menuOpen={menuOpen} />;
+    return <TableLine height={TABLE_ROW} state={state} selected={selected} spanned={spanned} actions={actions} />;
   }
   const server = (
     <>
       <Flag code={flag} />
       <span style={ROW_TITLE}>{name}</span>
+      {provider && <span style={{ ...ROW_META, flexShrink: 100 }}>{provider}</span>}
     </>
   );
-  return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} protocol={protocol} updated={updated} menu={menu} menuOpen={menuOpen} />;
+  return <TableLine height={TABLE_ROW} state={state} selected={selected} server={server} ping={ping} pinging={pinging} protocol={protocol} updated={updated} actions={actions} />;
 }
 
 // K12 — the Auto line, 48: «Auto» over «<strategy> across all providers», the ping, the protocol, «-»,
@@ -684,6 +825,29 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
   );
 }
 
+// K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name,
+// since they come from several. Its head is a group's without what belongs to a provider: no reset (nothing to
+// refresh), no Automatic chip (favourites are not a pool, so nothing balances across them) and no ⋮; pulse pings them,
+// tooltip «Ping all». With none the head stands alone, «No favourites» in the count's place, with no chevron and no
+// pulse. A line unstarred here (`unmarked`) keeps its place with the outline star until Home is left or the group is
+// folded, so the lines under the pointer do not move and the same star undoes it.
+function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty = false }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
+        <span style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          {!empty && <Icon name={expanded ? 'keyboard_arrow_down' : 'arrow_forward_ios'} size={12} />}
+        </span>
+        <span style={{ ...T.label, color: 'var(--strong-muted)', whiteSpace: 'nowrap' }}>Favourites</span>
+        <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{empty ? 'No favourites' : serverCount(rows.length)}</span>
+        <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
+        {!empty && <IconBtn icon="pulse" />}
+      </div>
+      {!empty && expanded && rows.map((r) => <TableRow key={r.name} {...r} favourite={!r.unmarked} />)}
+    </div>
+  );
+}
+
 // K12 — a provider group: the header and, expanded, its 32 lines. The group the connection runs
 // through is told by its selected chip alone: the group itself takes no fill or ring.
 function TableGroup({ name, count, expanded = true, chip = 'default', mine = false, rows = [], menuOpen = false, refreshing = false }) {
@@ -703,7 +867,7 @@ const TABLE_GROUPS = [
     count: '30 servers',
     rows: [
       { name: 'Drexel', ping: 1400, protocol: { transport: 'vless', network: 'ws' }, updated: '01.11.2026' },
-      { name: 'NordShield', ping: 1600, protocol: { transport: 'vmess', network: 'h2' }, updated: '05.12.2026' },
+      { name: 'NordShield', ping: 1600, protocol: { transport: 'vmess', network: 'h2' }, updated: '05.12.2026', favourite: true },
       { name: 'QuantumGuard', ping: 2000, protocol: { transport: 'trojan', network: 'ws' }, updated: '12.01.2027' },
     ],
   },
@@ -712,7 +876,7 @@ const TABLE_GROUPS = [
     count: '50 servers',
     rows: [
       { name: 'BrightWave', ping: 1800, protocol: { transport: 'vmess', network: 'ws' }, updated: '15.03.2026' },
-      { name: 'SecureWeb', ping: 1700, protocol: { transport: 'trojan', network: 'h2' }, updated: '20.06.2026' },
+      { name: 'SecureWeb', ping: 1700, protocol: { transport: 'trojan', network: 'h2' }, updated: '20.06.2026', favourite: true },
       { name: 'DataShield', ping: 2100, protocol: { transport: 'vless', network: 'ws' }, updated: '10.09.2027' },
     ],
   },
@@ -720,7 +884,7 @@ const TABLE_GROUPS = [
     name: 'PrivacyLink',
     count: '35 servers',
     rows: [
-      { name: 'CyberGuard', ping: 1500, protocol: { transport: 'vmess', network: 'tcp' }, updated: '22.04.2026' },
+      { name: 'CyberGuard', ping: 1500, protocol: { transport: 'vmess', network: 'tcp' }, updated: '22.04.2026', favourite: true },
       { flag: 'gb', name: 'Kestrel', ping: 1900, protocol: { transport: 'socks', unencrypted: true }, updated: '22.04.2026' },
     ],
   },
@@ -738,13 +902,17 @@ const OWN_TABLE_GROUP = {
   ],
 };
 
+// The starred lines of TABLE_GROUPS, gathered in Favourites with their providers, by ping.
+const FAVOURITE_TABLE_ROWS = TABLE_GROUPS.flatMap((g) => g.rows.filter((r) => r.favourite).map((r) => ({ ...r, provider: g.name }))).sort((a, b) => a.ping - b.ping);
+
 const UNENCRYPTED_ROW = TABLE_GROUPS.flatMap((g) => g.rows).find((r) => r.protocol.unencrypted);
 
 const GROUP_GAP = 8;
 
-// K12 — the table under ServersTableHead: the Auto line, then the groups, gap 8. `inUse` names the
-// group the connection runs through; `collapsed` lists the groups drawn as their header only.
-function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [], autoSelected = false, leftOut = null }) {
+// K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. `inUse` names the
+// group the connection runs through; `collapsed` lists the groups drawn as their header only. `favourites`: the
+// Favourites group's lines, 'empty' for its head alone, null to leave it out of a specimen.
+function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [], autoSelected = false, leftOut = null, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_GAP, minWidth: 0 }}>
       {leftOut ? (
@@ -755,6 +923,7 @@ function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [],
       ) : (
         <TableAutoRow selected={autoSelected} />
       )}
+      {favourites && <FavouritesGroup empty={favourites === 'empty'} rows={favourites === 'empty' ? [] : favourites} expanded={!collapsed.includes(FAVOURITES)} />}
       {groups.map((g) => (
         <TableGroup key={g.name} {...g} chip={inUse === g.name ? 'selected' : 'default'} expanded={!collapsed.includes(g.name)} />
       ))}
@@ -955,6 +1124,8 @@ XP.specs.K10 = () => (
           ...LIST_STATES.map((s) => row(`Auto · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow state={s} /></Stage>)),
           row('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow selected /></Stage>),
           row('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow engine="mihomo" /></Stage>),
+          ...LIST_STATES.map((s) => row(`Favourites · ${s}`, drawerStage(<FavouritesRow state={s} />))),
+          row('Favourites · пусто', drawerStage(<FavouritesRow empty />)),
           ...LIST_STATES.map((s) => row(`provider · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} state={s} /></Stage>)),
           row('provider · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected /></Stage>),
           row('selected · hover', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected state="hover" /></Stage>),
@@ -972,8 +1143,8 @@ XP.specs.K10 = () => (
       />
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`choose-provider · тело drawer ${DRAWER_BODY} · выбран Glitch VPN`}>
-        <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ProviderList /></Stage>
+      <Specimen caption={`choose-provider · тело drawer ${DRAWER_BODY} · выбран Glitch VPN, после Auto — Favourites`}>
+        <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ProviderList favourites="some" /></Stage>
       </Specimen>
       <Specimen caption={`choose-provider · тело шторки ${SHEET_BODY} · ⋮ My own servers открыт`}>
         <Stage width={SHEET_BODY + 32} padding={16} height={448} style={SURFACE_STAGE}><ProviderList menu="My own servers" /></Stage>
@@ -1000,6 +1171,14 @@ XP.specs.K10 = () => (
             'Опции провайдера (F18): Account и Support — только если подписка дала ссылку; Details — всегда, открывает детали подписки (AS12, AP10, AM14); Delete — последним.',
             'За пингом у каждой строки слот 32: шеврон 12 у провайдеров, пустой у Auto и у серверов провайдера (K11) — пинги стоят по одному правому краю.',
             'choice — та же строка в одиночном выборе провайдера (диагностика, K26): без ⋮, пинга и шеврона; радио F3 на месте ⋮, и выбор отмечает только оно — без заливки выбора. Мета — тот же один факт.',
+          ],
+        },
+        {
+          t: 'Favourites (B-0471)',
+          items: [
+            'Строка сразу после Auto (и после строки исключённых под ним), до провайдеров — только в выборе для Home; в Route to (K16) и Download updates (K15) её нет. Порядок тот же, что у плиток TV и планшета (K33, K36): Auto, Favourites, провайдеры.',
+            'star 16 по центру колонки 32 — как vpn_lock у Auto; «Favourites» над числом серверов body-s muted-fg; лучший пинг избранного; шеврон 12 в слоте 32 открывает избранное в том же контейнере (K11, ←). Выбранной не бывает: выбранная строка — провайдер сервера, через который идёт выбор.',
+            'Пусто — строка остаётся на своём месте: «No favourites» на месте числа, без пинга и шеврона; открывать нечего, поэтому строка не нажимается и не подсвечивается. Отвергнуто: прятать строку, пока пусто (место провайдеров прыгает с первой звездой, а TV и планшет держат плитку всегда); открывать пустой список (тап ради строки, которую уже говорит мета).',
           ],
         },
         {
@@ -1060,16 +1239,33 @@ XP.specs.K11 = () => (
           row('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow caption={autoAcross('SecureNet VPN', 'mihomo')} lead={16} trailing={false} /></Stage>),
         ]}
       />
+      <SpecGrid
+        columns={[`Home · телефон ${SHEET_BODY}`, `Home · десктоп ${DRAWER_BODY}`]}
+        labelWidth={120}
+        rows={[
+          { label: 'rest', cells: [sheetStage(<ServerRow {...SERVERS[1]} home />), drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot />)] },
+          { label: 'favourite', cells: [sheetStage(<ServerRow {...SERVERS[0]} home favourite />), drawerStage(<ServerRow {...SERVERS[0]} home desktop menuSlot favourite />)] },
+          { label: 'hover', cells: [null, drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot state="hover" />)] },
+          { label: 'favourite · hover', cells: [null, drawerStage(<ServerRow {...SERVERS[0]} home desktop menuSlot favourite state="hover" />)] },
+          { label: 'свой', cells: [sheetStage(<ServerRow {...SERVERS[1]} home mine menuSlot />), drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot mine state="hover" />)] },
+          { label: 'Check ping', cells: [sheetStage(<ServerRow {...SERVERS[1]} home pinging />), drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot pinging />)] },
+          { label: 'Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home favourite />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop menuSlot favourite />)] },
+          { label: 'снята в Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop menuSlot state="hover" />)] },
+        ]}
+      />
     </div>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption={`choose-server · тело drawer ${DRAWER_BODY} · limit reached with refill, выбран Amsterdam 1 Amsterdam 2`}>
-        <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList selected="Amsterdam 1 Amsterdam 2" /></Stage>
+      <Specimen caption={`choose-server · тело drawer ${DRAWER_BODY} · limit reached with refill, выбран Amsterdam 1 Amsterdam 2, Sindre Germany под указателем`}>
+        <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList selected="Amsterdam 1 Amsterdam 2" home desktop hover="Sindre Germany" /></Stage>
       </Specimen>
       <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, ⋮ открыт`}>
-        <Stage width={SHEET_BODY + 32} padding={16} height={448} style={SURFACE_STAGE}><ServerList provider="My own servers" mine menu="Sindre Germany" /></Stage>
+        <Stage width={SHEET_BODY + 32} padding={16} height={528} style={SURFACE_STAGE}><ServerList provider="My own servers" mine menu="Sindre Germany" home favourites={['Abred New York']} /></Stage>
       </Specimen>
-      <Specimen caption={`шапка своих серверов · тело drawer ${DRAWER_BODY} · вместо сводки`}>
-        <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><OwnServersHead /></Stage>
+      <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · без Auto, провайдер вторым рядом`}>
+        <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList provider="Favourites" servers={FAVOURITE_SERVERS} home /></Stage>
+      </Specimen>
+      <Specimen caption={`шапка своих серверов и Favourites · тело drawer ${DRAWER_BODY} · вместо сводки`}>
+        <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ServerCountHead /></Stage>
       </Specimen>
     </div>
     <SpecRules
@@ -1111,9 +1307,21 @@ XP.specs.K11 = () => (
         {
           t: 'Строка сервера',
           items: [
-            'Флаг 16, имя row-title над строкой протокола K8, пинг K8; у сервера без страны (свой конфиг, имя без флага) на месте флага глиф public 12 в muted-fg, слот той же ширины; у серверов провайдера ⋮ нет, и слота 32 за пингом нет ни у одной строки, у Auto тоже — пинги стоят по одному правому краю. Слот 32 есть только в списке своих серверов (My own servers): там ⋮ у каждого сервера, а у Auto слот пустой.',
-            'Свой сервер — ⋮ справа → опции своих конфигов (F18) и состояние rename с полем F2. На телефоне rename занимает строку: флаг остаётся, пинг и ⋮ уходят, × и ✓ — icon-btn 32 с зоной касания 48 рядом с полем (F2, rename · телефон); так же у провайдера в K10.',
+            'Флаг 16, имя row-title над строкой протокола K8, пинг K8; у сервера без страны (свой конфиг, имя без флага) на месте флага глиф public 12 в muted-fg, слот той же ширины. За пингом — действия строки (ниже); у Auto на их месте пустой слот той же ширины, и пинги стоят по одному правому краю.',
+            'В выборе сервера не для Home (Route to, K16) действий нет: у серверов провайдера ничего за пингом, у своего — ⋮ с опциями своих конфигов.',
+            'Свой сервер — состояние rename с полем F2. На телефоне rename занимает строку: флаг остаётся, пинг и действия уходят, × и ✓ — icon-btn 32 с зоной касания 48 рядом с полем (F2, rename · телефон); так же у провайдера в K10.',
             'Состояния — как в K10: default без кольца и заливки, hover surface2, pressed surface3 (на ступень выше surface контейнера), selected — заливка surface3 без кольца.',
+          ],
+        },
+        {
+          t: 'Избранное и опции (B-0471, B-0472)',
+          items: [
+            'Звезда — F1 icon-btn · toggle: контур star_outline — не в избранном, заливка star — в избранном; одно нажатие отмечает и снимает, без тоста. Положение несёт глиф, не цвет, как на TV и планшете (K33, K36).',
+            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; у своего сервера через 16 за ней ⋮, в списке, где свой есть, у остальных строк его слот пуст. Опции сервера провайдера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете.',
+            'Десктоп: слоты звезды 28 и ⋮ 32 через 8 в каждой строке; заполняются под указателем, в фокусе клавиатуры и пока меню открыто — тогда и контур в fg; заливка избранного стоит всегда. Правый клик по строке открывает те же опции.',
+            'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename и Share. Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
+            'Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in Favourites», серверы всех провайдеров и свои по пингу, вторым рядом — провайдер на месте протокола; Auto нет — избранное не пул. Снятая здесь звезда оставляет строку на месте с контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.',
+            'Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки телефона (десятки глифов ради редкого действия); видимый pulse в строке телефона, как на планшете (третий глиф в 334, пинг одного — редкое действие).',
           ],
         },
       ]}
@@ -1128,11 +1336,11 @@ const tableStage = (child) => <Stage platform="desktop" width={TABLE_INNER + 24}
 XP.specs.K12 = () => (
   <Spec>
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-      <Specimen caption="servers-table · 672 · сверху My own servers, ниже по порядку добавления; StreamGuard подключена">
+      <Specimen caption="servers-table · 672 · после Auto — Favourites, затем My own servers и группы по порядку добавления; StreamGuard подключена">
         <Stage platform="desktop" width={672} padding={12} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <ServersToolbar />
           <ServersTableHead />
-          <ServersTableBody groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} inUse="StreamGuard VPN" collapsed={['PrivacyLink']} />
+          <ServersTableBody groups={[OWN_TABLE_GROUP, ...TABLE_GROUPS]} inUse="StreamGuard VPN" collapsed={['PrivacyLink']} favourites={FAVOURITE_TABLE_ROWS} />
         </Stage>
       </Specimen>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
@@ -1145,6 +1353,8 @@ XP.specs.K12 = () => (
           columns={['шапка группы · 648']}
           labelWidth={80}
           rows={[
+            row('Favourites', tableStage(<FavouritesGroup expanded={false} />)),
+            row('Favourites · пусто', tableStage(<FavouritesGroup empty />)),
             row('expanded', tableStage(<GroupHeader name="SecureNet Pro" count="30 servers" />)),
             row('collapsed', tableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
             row('in use', tableStage(<GroupHeader name="StreamGuard VPN" count="50 servers" chip="selected" />)),
@@ -1161,7 +1371,10 @@ XP.specs.K12 = () => (
         rows={[
           ...TABLE_STATES.map((s) => row(s, tableStage(<TableRow {...SAMPLE_ROW} state={s} />))),
           row('selected', tableStage(<TableRow {...SAMPLE_ROW} selected />)),
-          row('with options', tableStage(<TableRow {...SAMPLE_ROW} options />)),
+          row('favourite', tableStage(<TableRow {...SAMPLE_ROW} favourite />)),
+          row('favourite · hover', tableStage(<TableRow {...SAMPLE_ROW} favourite state="hover" />)),
+          row('Check ping', tableStage(<TableRow {...SAMPLE_ROW} pinging />)),
+          row('in Favourites', tableStage(<TableRow {...FAVOURITE_TABLE_ROWS[0]} favourite />)),
           row('unencrypted', tableStage(<TableRow {...UNENCRYPTED_ROW} />)),
           row('rename', tableStage(<TableRow {...SAMPLE_ROW} options rename />)),
         ]}
@@ -1187,9 +1400,9 @@ XP.specs.K12 = () => (
         {
           t: 'Колонки',
           items: [
-            'Над таблицей — поиск с двумя icon-btn и шапка K5. Колонки: Server 240 (флаг 16, gap 8, имя row-title), ping 56 вправо, Protocol 120, Updated 80 вправо code-s muted-fg, слот ⋮ 32; gap 24, padding 0 16 0 8.',
-            'Figma даёт Server 264 — сужено до 240, чтобы слот ⋮ с gap 24 влез в 648 внутри колонки 672: 8 + 240 + 56 + 120 + 80 + 32 + 4 × 24 + 16 = 648.',
-            'Слот ⋮ есть у каждой строки, даже без меню, — колонки не сдвигаются.',
+            'Над таблицей — поиск с двумя icon-btn и шапка K5. Колонки: Server 208 (флаг 16, gap 8, имя row-title), ping 56 вправо, Protocol 120, Updated 80 вправо code-s muted-fg, ячейка действий 64 (звезда 24, через 8 ⋮ 32); gap 24, padding 0 16 0 8.',
+            'Server 208 — то, что остаётся в 648 внутри колонки 672: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.',
+            'Ячейка действий есть у каждой строки, у Auto пустая, — колонки не сдвигаются.',
             'Ширина колонок (B-0436): край ping, Protocol и Updated можно тянуть в шапке; ручка — в gap 24 перед колонкой, зона 24 × 24 шапки, волосок 1 × 12 по центру линии: border, под курсором muted-fg, при перетаскивании fg. Курсор на ней — resize-колонки (col-resize). Тянуть влево — колонка шире, и ширину отдаёт Server: он берёт то, что оставили остальные. Минимум: Server 80, ping 48, Protocol 96, Updated 76 — метка шапки и содержимое строки целы; таблица не прокручивается вбок, колонка шире остатка не растёт. Двойной щелчок по ручке возвращает колонке ширину по умолчанию (56, 120, 80). Ширины хранятся на устройстве между запусками, в пикселях макета, и не зависят от масштаба интерфейса.',
           ],
         },
@@ -1197,7 +1410,8 @@ XP.specs.K12 = () => (
           t: 'Строки',
           items: [
             'Строка 32 — сетка 32 десктопа, радиус 12, без кольца. Таблица лежит на bg, поэтому hover — surface, pressed — surface2, на ступень выше; selected — surface3 без кольца (surface2 в тёмной теме не отличить от hover), под курсором не меняется.',
-            'with options — ⋮ у своих серверов → опции своих конфигов (F18); rename — поле F2 rename после флага на месте колонок Server…Updated (568), слот ⋮ остаётся: имя правится не в колонке 240 (F2, «Ширина и перенос»: имя — от 200).',
+            'Действия (B-0471, B-0472): звезда — F1 icon-btn · toggle dense 24, контур — не в избранном, заливка — в избранном; ⋮ — опции сервера F18: «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename и Share. Обе видны под указателем, в фокусе клавиатуры и пока меню открыто (тогда и контур в fg); заливка избранного стоит всегда. Правый клик по строке открывает то же меню. Check ping — лоадер F1 из 3 полос у правого края колонки ping, пока не придёт число; таблица не пересортировывается. Отвергнуто: ⋮ у своих серверов в покое (одно правило для всех строк: десятки ⋮ в покое шумят, а hover у мыши есть).',
+            'rename — поле F2 rename после флага на месте колонок Server…Updated (536), ячейка действий остаётся: имя правится не в колонке Server (F2, «Ширина и перенос»: имя — от 200).',
             'Auto 48: «Auto» над фразой «Least ping across all providers» body-s muted-fg — стратегия движка пула из Settings (на mihomo «URL test across all providers»), — пинг, протокол, «-», пустой слот ⋮: своего меню у Auto нет. Состояния те же, что в K10.',
           ],
         },
@@ -1208,6 +1422,15 @@ XP.specs.K12 = () => (
             'Свёрнутая — только шапка. Между группами 8.',
             'Порядок групп (B-0395) — порядок добавления: подписка, добавленная позже, встаёт ниже. My own servers встаёт на самый верх, когда пользователь добавляет в неё сервер. Выбор ничего не двигает: ни выбор сервера, ни чип Automatic, ни подключение не меняют места группы — таблица не прыгает под курсором. По последнему использованию упорядочен только выбор провайдера в Standard (K10), не таблица.',
             'in use — группа, через которую идёт подключение: её показывает только чип в selected. Сама группа без заливки и кольца, как остальные, и стоит на своём месте.',
+          ],
+        },
+        {
+          t: 'Favourites (B-0471)',
+          items: [
+            'Группа сразу после Auto, до групп провайдеров, — порядок TV и планшета. Шапка — как у группы, без того, что принадлежит провайдеру: без reset (обновлять нечего), без чипа Automatic (избранное не пул, балансировать в нём нечем) и без ⋮; pulse — Ping all, у правого края.',
+            'Строки — серверы всех групп со звездой, по пингу; после имени через 8 — провайдер body-s muted-fg, он уступает место первым. Тот же сервер стоит и в своей группе, с заливкой звезды.',
+            'Звезда, снятая в Favourites, оставляет строку на месте с контуром, пока не ушли с главной или не свернули группу: строки под курсором не прыгают, та же звезда возвращает.',
+            'Пусто — одна шапка: «Favourites» и «No favourites» на месте числа, без шеврона и pulse; группа не прячется, её место после Auto остаётся.',
           ],
         },
         {
@@ -1239,6 +1462,12 @@ Object.assign(window, {
   ListHeadActions,
   SubscriptionSummary,
   ServerRow,
+  ServerMenu,
+  serverMenu,
+  FavouritesRow,
+  FavouritesGroup,
+  FAVOURITE_SERVERS,
+  FAVOURITE_TABLE_ROWS,
   ROW_META,
   MetaLine,
   autoAcross,
