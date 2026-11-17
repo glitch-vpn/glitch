@@ -97,3 +97,27 @@ reviewer (Opus, xhigh) sent it back with two blocking findings:
 - a url-test or fallback pool's first round could leave IPv6 admitted through the link-up round.
 Also: the true cause of `no ip address` (mihomo's 100 ms AAAA wait), tests that fail when the fix is
 removed, and the echo bound to the session. Back with the same agent.
+
+## Done
+
+Core v0.2.21 and v0.2.22, plugin v0.2.23 and v0.2.24, app pins 2026-11-16 and 04fe533e. Through an exit
+without IPv6 an IPv6 connection is refused before its handshake; until the exit's first verdict it is
+dropped unanswered, so an app falls back to IPv4 and nothing opens and then breaks. Walked on the phone
+at 04fe533e (qa):
+- five fresh connects on awg, with link-up at +10 to +17 s, held every IPv6 attempt (8 to 15 dropped)
+  and refused each one after the verdict in 6–14 ms;
+- none was accepted and then broken;
+- Chrome drew youtube, wikipedia and example.com in 0.8–1.9 s from the first second of a session;
+- through the vless exit IPv6 carries (5 MB in 2.1 s) and Info shows its address;
+- switches settle in 1.3–2.4 s, once in 20 s, when awg's link-up was late (B-0487).
+The stick, where the defect was first seen, is walked with the TV slice's qa.
+
+## Cost
+
+Round 2:
+- domain-dev (Sonnet): about 199k tokens, 57 tool calls, 22 minutes, then about 282k, 42 calls, 16
+  minutes after the review;
+- domain-reviewer (Opus, xhigh): about 252k, 78 calls, 25 minutes, two blocking findings (a DNS lookup
+  from the device, IPv6 admitted in a pool's link-up round); the re-check about 315k, 33 calls, 18
+  minutes, clear;
+- qa (Opus, medium): about 180k, 127 calls, 27 minutes for the first walk, and the second walk.

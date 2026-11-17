@@ -25,8 +25,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
-  - [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` Through a server with no IPv6 exit, browsers fail on most sites
-  - [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit-address echo for IPv6 retries several times a second
   - [B-0487](backlog/B-0487-awg-first-link-up-late.md) `vpn` On awg, the tunnel reads as up about eleven seconds after the start
   - [B-0488](backlog/B-0488-info-shows-ipv6-refused.md) `vpn` `app-ui` `copy` Info cannot say that the exit has no IPv6
   - [B-0477](backlog/B-0477-tablet-layout-design.md) `design` The pages draw the app on a tablet
@@ -114,6 +112,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit echo dials each address once
+- [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` IPv6 through an exit without it falls back at once, from a session's first second
 - [B-0158](backlog/B-0158-app-shows-open-source-licences.md) `release` `app-ui` The app shows its open-source licences, from About
 - [B-0483](backlog/B-0483-first-server-not-selected.md) `app-ui` `data` Home selects Auto across every provider once a server exists
 - [B-0155](backlog/B-0155-android-builds-signed-for-play.md) `release` Android builds are signed for Play

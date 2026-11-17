@@ -27,3 +27,10 @@ tunnel is up`.
 
 The order of the first DNS and the handshake is older than B-0481; B-0481 made it visible, because the
 first IPv6 verdict waits for link-up.
+
+## Evidence, 2026-11-16 (qa, core v0.2.22 on the phone)
+
+Fresh connects on awg came up at +16.7 s, +10.2 s and +10.2 s. After a switch from vless to awg, link-up
+took +11.3 s once and 0.23 s once. The late one also left the echo's first AAAA query for
+`api6.ipify.org` unanswered, retried 5 s later, so the IPv6 verdict came about 20 s after the switch.
+IPv6 stayed held throughout, as B-0481 now does.
