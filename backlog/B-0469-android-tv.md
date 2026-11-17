@@ -397,3 +397,14 @@ Done when: widget tests that arrows reach every control of the desktop Settings,
 bodies shown on TV, and that Home's own handling is unchanged; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass.
 Base: oss at 3df5125d.
+
+## Slice 3 merged, 2026-11-17
+
+4f9adb8b: `TvKeyMap` above the navigator maps the arrows to directional focus and OK to activate on the
+TV, so every route, drawer, sheet and dialog takes the remote; a text field gives up ↑ and ↓ and keeps ←
+and → for its caret. On Flutter 3.44 the platform already maps the arrows on Android, so Settings and Info
+traversed without it in tests; the layer is what lets the D-pad leave a text field, which is where the
+stick stuck. Found for the Info slice: `info_toolbar.dart`'s row overflows by 183 px in the TV main
+column. A multi-line field on TV gives ↑ and ↓ to the focus, not the caret.
+
+- Cost: fullstack (Sonnet), about 240k tokens, 99 tool calls, 24 minutes.
