@@ -685,3 +685,13 @@ Done when: goldens of a focused row mid-list on Logs, the Inspector and a settin
 test that OK on Split tunnelling with own servers only opens it; `flutter analyze` clean; the tests
 `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
 Base: oss at 35fa2579.
+
+## Slice 8 merged, 2026-11-17
+
+4631397c: `TvFocusFrame` draws its ring in the overlay (`GlitchFocusRing.above`), so no later row paints
+over it and the row keeps its tight slot: every TV list's ring is whole and hugs its row. 8ff9bfd4: OK on
+Split tunnelling opens it on the TV whatever groups the session has (the autoDispose routing controller
+had no listener there, so a one-off read found nothing); `showSplitTunneling` takes the group's id.
+Not yet walked on the stick.
+
+- Cost: fullstack (Sonnet), about 206k tokens, 164 tool calls, 27 minutes.
