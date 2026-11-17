@@ -852,5 +852,52 @@
     "keep": "保留当前地址",
     "refused": "无法迁移到本地地址",
     "insecureOffer": "通过不安全的 http 链接提供"
+  },
+  "hotspot": {
+    "title": "Wi-Fi 热点",
+    "state": {
+      "running": "运行中",
+      "runningNoInternet": "运行中，无网络",
+      "runningNoVpn": "运行中，未使用 VPN",
+      "starting": "正在启动…",
+      "failed": "无法启动",
+      "failedWith": "无法启动：$reason"
+    },
+    "reason": {
+      "wifiOff": "Wi-Fi 已关闭",
+      "busy": "Wi-Fi 适配器正忙",
+      "noAdapter": "没有 Wi-Fi 适配器",
+      "cannotHost": "适配器不支持热点",
+      "bandUnavailable": "该频段无法与当前 Wi-Fi 同时使用",
+      "sharingBroken": "Windows 共享服务已损坏",
+      "timedOut": "超时"
+    },
+    "unavailable": {
+      "noAdapter": "没有 Wi-Fi 适配器",
+      "hardware": "Wi-Fi 适配器不支持",
+      "policy": "已被你的组织关闭",
+      "edition": "此版本的 Windows 不可用"
+    },
+    "retry": "重试",
+    "share": "分享 Wi-Fi",
+    "network": "Wi-Fi 网络",
+    "name": "网络名称",
+    "password": "密码",
+    "passwordShort": "至少 8 个字符",
+    "band": "频段",
+    "bandAuto": "自动",
+    "band24": "2.4 GHz",
+    "band5": "5 GHz",
+    "blockWithoutVpn": "无 VPN 时阻止连接",
+    "devices": "设备",
+    "deviceCount": "$count / $max",
+    "noDevices": "没有已连接的设备",
+    "unnamedDevice": "未命名设备",
+    "block": "阻止",
+    "unblock": "取消阻止",
+    "blocked": "已阻止",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "newPassword": "新密码"
   }
 }

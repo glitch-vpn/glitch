@@ -866,5 +866,52 @@
     "keep": "Aktuelle Adresse behalten",
     "refused": "Verschieben auf eine lokale Adresse nicht möglich",
     "insecureOffer": "über einen unsicheren http-Link angeboten"
+  },
+  "hotspot": {
+    "title": "WLAN-Hotspot",
+    "state": {
+      "running": "Läuft",
+      "runningNoInternet": "Läuft ohne Internet",
+      "runningNoVpn": "Läuft ohne VPN",
+      "starting": "Wird gestartet…",
+      "failed": "Start fehlgeschlagen",
+      "failedWith": "Start fehlgeschlagen: $reason"
+    },
+    "reason": {
+      "wifiOff": "WLAN ist aus",
+      "busy": "WLAN-Adapter ist belegt",
+      "noAdapter": "Kein WLAN-Adapter",
+      "cannotHost": "Adapter kann keinen Hotspot hosten",
+      "bandUnavailable": "Band neben deinem WLAN nicht verfügbar",
+      "sharingBroken": "Windows-Freigabedienst defekt",
+      "timedOut": "Zeitüberschreitung"
+    },
+    "unavailable": {
+      "noAdapter": "Kein WLAN-Adapter",
+      "hardware": "Vom WLAN-Adapter nicht unterstützt",
+      "policy": "Von deiner Organisation deaktiviert",
+      "edition": "In dieser Windows-Edition nicht verfügbar"
+    },
+    "retry": "Erneut versuchen",
+    "share": "WLAN teilen",
+    "network": "WLAN-Netzwerk",
+    "name": "Netzwerkname",
+    "password": "Passwort",
+    "passwordShort": "Mindestens 8 Zeichen",
+    "band": "Band",
+    "bandAuto": "Auto",
+    "band24": "2,4 GHz",
+    "band5": "5 GHz",
+    "blockWithoutVpn": "Verbindungen ohne VPN blockieren",
+    "devices": "Geräte",
+    "deviceCount": "$count von $max",
+    "noDevices": "Keine Geräte verbunden",
+    "unnamedDevice": "Unbenanntes Gerät",
+    "block": "Blockieren",
+    "unblock": "Entblocken",
+    "blocked": "Blockiert",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort ausblenden",
+    "newPassword": "Neues Passwort"
   }
 }

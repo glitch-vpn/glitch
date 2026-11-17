@@ -853,5 +853,52 @@
     "keep": "Mevcut adresi koru",
     "refused": "Yerel adrese taşınamaz",
     "insecureOffer": "güvensiz bir http bağlantısı üzerinden sunuldu"
+  },
+  "hotspot": {
+    "title": "Wi-Fi erişim noktası",
+    "state": {
+      "running": "Çalışıyor",
+      "runningNoInternet": "İnternet olmadan çalışıyor",
+      "runningNoVpn": "VPN olmadan çalışıyor",
+      "starting": "Başlatılıyor…",
+      "failed": "Başlatılamadı",
+      "failedWith": "Başlatılamadı: $reason"
+    },
+    "reason": {
+      "wifiOff": "Wi-Fi kapalı",
+      "busy": "Wi-Fi bağdaştırıcısı meşgul",
+      "noAdapter": "Wi-Fi bağdaştırıcısı yok",
+      "cannotHost": "Bağdaştırıcı erişim noktası barındıramıyor",
+      "bandUnavailable": "Bant, Wi-Fi bağlantınızın yanında kullanılamıyor",
+      "sharingBroken": "Windows paylaşım hizmeti bozuk",
+      "timedOut": "Zaman aşımı"
+    },
+    "unavailable": {
+      "noAdapter": "Wi-Fi bağdaştırıcısı yok",
+      "hardware": "Wi-Fi bağdaştırıcısı desteklemiyor",
+      "policy": "Kuruluşunuz tarafından kapatıldı",
+      "edition": "Bu Windows sürümünde kullanılamaz"
+    },
+    "retry": "Yeniden dene",
+    "share": "Wi-Fi'yi paylaş",
+    "network": "Wi-Fi ağı",
+    "name": "Ağ adı",
+    "password": "Parola",
+    "passwordShort": "En az 8 karakter",
+    "band": "Bant",
+    "bandAuto": "Otomatik",
+    "band24": "2,4 GHz",
+    "band5": "5 GHz",
+    "blockWithoutVpn": "VPN olmadan bağlantıları engelle",
+    "devices": "Cihazlar",
+    "deviceCount": "$count / $max",
+    "noDevices": "Bağlı cihaz yok",
+    "unnamedDevice": "Adsız cihaz",
+    "block": "Engelle",
+    "unblock": "Engeli kaldır",
+    "blocked": "Engellendi",
+    "showPassword": "Parolayı göster",
+    "hidePassword": "Parolayı gizle",
+    "newPassword": "Yeni parola"
   }
 }

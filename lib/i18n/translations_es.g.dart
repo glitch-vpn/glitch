@@ -73,6 +73,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionDetails$es subscriptionDetails = _Translations$subscriptionDetails$es._(_root);
 	@override late final _Translations$linkConfirm$es linkConfirm = _Translations$linkConfirm$es._(_root);
 	@override late final _Translations$subscriptionMove$es subscriptionMove = _Translations$subscriptionMove$es._(_root);
+	@override late final _Translations$hotspot$es hotspot = _Translations$hotspot$es._(_root);
 }
 
 // Path: navigation
@@ -683,6 +684,40 @@ class _Translations$subscriptionMove$es extends Translations$subscriptionMove$en
 	@override String get keep => 'Mantener la dirección actual';
 	@override String get refused => 'No se puede mover a una dirección local';
 	@override String get insecureOffer => 'ofrecido por un enlace http inseguro';
+}
+
+// Path: hotspot
+class _Translations$hotspot$es extends Translations$hotspot$en {
+	_Translations$hotspot$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Punto de acceso Wi-Fi';
+	@override late final _Translations$hotspot$state$es state = _Translations$hotspot$state$es._(_root);
+	@override late final _Translations$hotspot$reason$es reason = _Translations$hotspot$reason$es._(_root);
+	@override late final _Translations$hotspot$unavailable$es unavailable = _Translations$hotspot$unavailable$es._(_root);
+	@override String get retry => 'Reintentar';
+	@override String get share => 'Compartir Wi-Fi';
+	@override String get network => 'Red Wi-Fi';
+	@override String get name => 'Nombre de red';
+	@override String get password => 'Contraseña';
+	@override String get passwordShort => 'Al menos 8 caracteres';
+	@override String get band => 'Banda';
+	@override String get bandAuto => 'Auto';
+	@override String get band24 => '2,4 GHz';
+	@override String get band5 => '5 GHz';
+	@override String get blockWithoutVpn => 'Bloquear conexiones sin VPN';
+	@override String get devices => 'Dispositivos';
+	@override String deviceCount({required Object count, required Object max}) => '${count} de ${max}';
+	@override String get noDevices => 'Ningún dispositivo conectado';
+	@override String get unnamedDevice => 'Dispositivo sin nombre';
+	@override String get block => 'Bloquear';
+	@override String get unblock => 'Desbloquear';
+	@override String get blocked => 'Bloqueado';
+	@override String get showPassword => 'Mostrar contraseña';
+	@override String get hidePassword => 'Ocultar contraseña';
+	@override String get newPassword => 'Nueva contraseña';
 }
 
 // Path: connectionInfo.address
@@ -1383,6 +1418,50 @@ class _Translations$subscriptionMove$row$es extends Translations$subscriptionMov
 	// Translations
 	@override String get current => 'Actual';
 	@override String get proposed => 'Nueva';
+}
+
+// Path: hotspot.state
+class _Translations$hotspot$state$es extends Translations$hotspot$state$en {
+	_Translations$hotspot$state$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get running => 'Activo';
+	@override String get runningNoInternet => 'Activo sin internet';
+	@override String get runningNoVpn => 'Activo sin VPN';
+	@override String get starting => 'Iniciando…';
+	@override String get failed => 'No se pudo iniciar';
+	@override String failedWith({required Object reason}) => 'No se pudo iniciar: ${reason}';
+}
+
+// Path: hotspot.reason
+class _Translations$hotspot$reason$es extends Translations$hotspot$reason$en {
+	_Translations$hotspot$reason$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get wifiOff => 'Wi-Fi desactivado';
+	@override String get busy => 'Adaptador Wi-Fi ocupado';
+	@override String get noAdapter => 'Sin adaptador Wi-Fi';
+	@override String get cannotHost => 'El adaptador no admite punto de acceso';
+	@override String get bandUnavailable => 'Banda no disponible junto a tu Wi-Fi';
+	@override String get sharingBroken => 'El servicio de uso compartido de Windows falla';
+	@override String get timedOut => 'Tiempo agotado';
+}
+
+// Path: hotspot.unavailable
+class _Translations$hotspot$unavailable$es extends Translations$hotspot$unavailable$en {
+	_Translations$hotspot$unavailable$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get noAdapter => 'Sin adaptador Wi-Fi';
+	@override String get hardware => 'No compatible con el adaptador Wi-Fi';
+	@override String get policy => 'Desactivado por tu organización';
+	@override String get edition => 'No disponible en esta edición de Windows';
 }
 
 // Path: settings.routing.catchAll
@@ -2453,6 +2532,45 @@ extension on TranslationsEs {
 			'subscriptionMove.keep' => 'Mantener la dirección actual',
 			'subscriptionMove.refused' => 'No se puede mover a una dirección local',
 			'subscriptionMove.insecureOffer' => 'ofrecido por un enlace http inseguro',
+			'hotspot.title' => 'Punto de acceso Wi-Fi',
+			'hotspot.state.running' => 'Activo',
+			'hotspot.state.runningNoInternet' => 'Activo sin internet',
+			'hotspot.state.runningNoVpn' => 'Activo sin VPN',
+			'hotspot.state.starting' => 'Iniciando…',
+			'hotspot.state.failed' => 'No se pudo iniciar',
+			'hotspot.state.failedWith' => ({required Object reason}) => 'No se pudo iniciar: ${reason}',
+			'hotspot.reason.wifiOff' => 'Wi-Fi desactivado',
+			'hotspot.reason.busy' => 'Adaptador Wi-Fi ocupado',
+			'hotspot.reason.noAdapter' => 'Sin adaptador Wi-Fi',
+			'hotspot.reason.cannotHost' => 'El adaptador no admite punto de acceso',
+			'hotspot.reason.bandUnavailable' => 'Banda no disponible junto a tu Wi-Fi',
+			'hotspot.reason.sharingBroken' => 'El servicio de uso compartido de Windows falla',
+			'hotspot.reason.timedOut' => 'Tiempo agotado',
+			'hotspot.unavailable.noAdapter' => 'Sin adaptador Wi-Fi',
+			'hotspot.unavailable.hardware' => 'No compatible con el adaptador Wi-Fi',
+			'hotspot.unavailable.policy' => 'Desactivado por tu organización',
+			'hotspot.unavailable.edition' => 'No disponible en esta edición de Windows',
+			'hotspot.retry' => 'Reintentar',
+			'hotspot.share' => 'Compartir Wi-Fi',
+			'hotspot.network' => 'Red Wi-Fi',
+			'hotspot.name' => 'Nombre de red',
+			'hotspot.password' => 'Contraseña',
+			'hotspot.passwordShort' => 'Al menos 8 caracteres',
+			'hotspot.band' => 'Banda',
+			'hotspot.bandAuto' => 'Auto',
+			'hotspot.band24' => '2,4 GHz',
+			'hotspot.band5' => '5 GHz',
+			'hotspot.blockWithoutVpn' => 'Bloquear conexiones sin VPN',
+			'hotspot.devices' => 'Dispositivos',
+			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} de ${max}',
+			'hotspot.noDevices' => 'Ningún dispositivo conectado',
+			'hotspot.unnamedDevice' => 'Dispositivo sin nombre',
+			'hotspot.block' => 'Bloquear',
+			'hotspot.unblock' => 'Desbloquear',
+			'hotspot.blocked' => 'Bloqueado',
+			'hotspot.showPassword' => 'Mostrar contraseña',
+			'hotspot.hidePassword' => 'Ocultar contraseña',
+			'hotspot.newPassword' => 'Nueva contraseña',
 			_ => null,
 		};
 	}

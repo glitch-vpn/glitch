@@ -74,6 +74,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$subscriptionDetails$en subscriptionDetails = Translations$subscriptionDetails$en.internal(_root);
 	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
 	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
+	late final Translations$hotspot$en hotspot = Translations$hotspot$en.internal(_root);
 }
 
 // Path: navigation
@@ -1172,6 +1173,85 @@ class Translations$subscriptionMove$en {
 
 	/// en: 'offered over an insecure http link'
 	String get insecureOffer => 'offered over an insecure http link';
+}
+
+// Path: hotspot
+class Translations$hotspot$en {
+	Translations$hotspot$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Wi-Fi hotspot'
+	String get title => 'Wi-Fi hotspot';
+
+	late final Translations$hotspot$state$en state = Translations$hotspot$state$en.internal(_root);
+	late final Translations$hotspot$reason$en reason = Translations$hotspot$reason$en.internal(_root);
+	late final Translations$hotspot$unavailable$en unavailable = Translations$hotspot$unavailable$en.internal(_root);
+
+	/// en: 'Retry'
+	String get retry => 'Retry';
+
+	/// en: 'Share Wi-Fi'
+	String get share => 'Share Wi-Fi';
+
+	/// en: 'Wi-Fi network'
+	String get network => 'Wi-Fi network';
+
+	/// en: 'Network name'
+	String get name => 'Network name';
+
+	/// en: 'Password'
+	String get password => 'Password';
+
+	/// en: 'At least 8 characters'
+	String get passwordShort => 'At least 8 characters';
+
+	/// en: 'Band'
+	String get band => 'Band';
+
+	/// en: 'Auto'
+	String get bandAuto => 'Auto';
+
+	/// en: '2.4 GHz'
+	String get band24 => '2.4 GHz';
+
+	/// en: '5 GHz'
+	String get band5 => '5 GHz';
+
+	/// en: 'Block connections without VPN'
+	String get blockWithoutVpn => 'Block connections without VPN';
+
+	/// en: 'Devices'
+	String get devices => 'Devices';
+
+	/// en: '$count of $max'
+	String deviceCount({required Object count, required Object max}) => '${count} of ${max}';
+
+	/// en: 'No devices connected'
+	String get noDevices => 'No devices connected';
+
+	/// en: 'Unnamed device'
+	String get unnamedDevice => 'Unnamed device';
+
+	/// en: 'Block'
+	String get block => 'Block';
+
+	/// en: 'Unblock'
+	String get unblock => 'Unblock';
+
+	/// en: 'Blocked'
+	String get blocked => 'Blocked';
+
+	/// en: 'Show password'
+	String get showPassword => 'Show password';
+
+	/// en: 'Hide password'
+	String get hidePassword => 'Hide password';
+
+	/// en: 'New password'
+	String get newPassword => 'New password';
 }
 
 // Path: connectionInfo.address
@@ -2286,6 +2366,84 @@ class Translations$subscriptionMove$row$en {
 
 	/// en: 'New'
 	String get proposed => 'New';
+}
+
+// Path: hotspot.state
+class Translations$hotspot$state$en {
+	Translations$hotspot$state$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Running'
+	String get running => 'Running';
+
+	/// en: 'Running without internet'
+	String get runningNoInternet => 'Running without internet';
+
+	/// en: 'Running without VPN'
+	String get runningNoVpn => 'Running without VPN';
+
+	/// en: 'Starting…'
+	String get starting => 'Starting…';
+
+	/// en: 'Couldn't start'
+	String get failed => 'Couldn\'t start';
+
+	/// en: 'Couldn't start: $reason'
+	String failedWith({required Object reason}) => 'Couldn\'t start: ${reason}';
+}
+
+// Path: hotspot.reason
+class Translations$hotspot$reason$en {
+	Translations$hotspot$reason$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Wi-Fi is off'
+	String get wifiOff => 'Wi-Fi is off';
+
+	/// en: 'Wi-Fi adapter is busy'
+	String get busy => 'Wi-Fi adapter is busy';
+
+	/// en: 'No Wi-Fi adapter'
+	String get noAdapter => 'No Wi-Fi adapter';
+
+	/// en: 'Adapter can't host a hotspot'
+	String get cannotHost => 'Adapter can\'t host a hotspot';
+
+	/// en: 'Band unavailable beside your Wi-Fi'
+	String get bandUnavailable => 'Band unavailable beside your Wi-Fi';
+
+	/// en: 'Windows sharing service is broken'
+	String get sharingBroken => 'Windows sharing service is broken';
+
+	/// en: 'Timed out'
+	String get timedOut => 'Timed out';
+}
+
+// Path: hotspot.unavailable
+class Translations$hotspot$unavailable$en {
+	Translations$hotspot$unavailable$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'No Wi-Fi adapter'
+	String get noAdapter => 'No Wi-Fi adapter';
+
+	/// en: 'Not supported by the Wi-Fi adapter'
+	String get hardware => 'Not supported by the Wi-Fi adapter';
+
+	/// en: 'Turned off by your organization'
+	String get policy => 'Turned off by your organization';
+
+	/// en: 'Not available in this edition of Windows'
+	String get edition => 'Not available in this edition of Windows';
 }
 
 // Path: settings.routing.catchAll
@@ -3670,6 +3828,45 @@ extension on Translations {
 			'subscriptionMove.keep' => 'Keep current address',
 			'subscriptionMove.refused' => 'Can\'t move to a local address',
 			'subscriptionMove.insecureOffer' => 'offered over an insecure http link',
+			'hotspot.title' => 'Wi-Fi hotspot',
+			'hotspot.state.running' => 'Running',
+			'hotspot.state.runningNoInternet' => 'Running without internet',
+			'hotspot.state.runningNoVpn' => 'Running without VPN',
+			'hotspot.state.starting' => 'Starting…',
+			'hotspot.state.failed' => 'Couldn\'t start',
+			'hotspot.state.failedWith' => ({required Object reason}) => 'Couldn\'t start: ${reason}',
+			'hotspot.reason.wifiOff' => 'Wi-Fi is off',
+			'hotspot.reason.busy' => 'Wi-Fi adapter is busy',
+			'hotspot.reason.noAdapter' => 'No Wi-Fi adapter',
+			'hotspot.reason.cannotHost' => 'Adapter can\'t host a hotspot',
+			'hotspot.reason.bandUnavailable' => 'Band unavailable beside your Wi-Fi',
+			'hotspot.reason.sharingBroken' => 'Windows sharing service is broken',
+			'hotspot.reason.timedOut' => 'Timed out',
+			'hotspot.unavailable.noAdapter' => 'No Wi-Fi adapter',
+			'hotspot.unavailable.hardware' => 'Not supported by the Wi-Fi adapter',
+			'hotspot.unavailable.policy' => 'Turned off by your organization',
+			'hotspot.unavailable.edition' => 'Not available in this edition of Windows',
+			'hotspot.retry' => 'Retry',
+			'hotspot.share' => 'Share Wi-Fi',
+			'hotspot.network' => 'Wi-Fi network',
+			'hotspot.name' => 'Network name',
+			'hotspot.password' => 'Password',
+			'hotspot.passwordShort' => 'At least 8 characters',
+			'hotspot.band' => 'Band',
+			'hotspot.bandAuto' => 'Auto',
+			'hotspot.band24' => '2.4 GHz',
+			'hotspot.band5' => '5 GHz',
+			'hotspot.blockWithoutVpn' => 'Block connections without VPN',
+			'hotspot.devices' => 'Devices',
+			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'hotspot.noDevices' => 'No devices connected',
+			'hotspot.unnamedDevice' => 'Unnamed device',
+			'hotspot.block' => 'Block',
+			'hotspot.unblock' => 'Unblock',
+			'hotspot.blocked' => 'Blocked',
+			'hotspot.showPassword' => 'Show password',
+			'hotspot.hidePassword' => 'Hide password',
+			'hotspot.newPassword' => 'New password',
 			_ => null,
 		};
 	}

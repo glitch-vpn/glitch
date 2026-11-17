@@ -866,5 +866,52 @@
     "keep": "Mantener la dirección actual",
     "refused": "No se puede mover a una dirección local",
     "insecureOffer": "ofrecido por un enlace http inseguro"
+  },
+  "hotspot": {
+    "title": "Punto de acceso Wi-Fi",
+    "state": {
+      "running": "Activo",
+      "runningNoInternet": "Activo sin internet",
+      "runningNoVpn": "Activo sin VPN",
+      "starting": "Iniciando…",
+      "failed": "No se pudo iniciar",
+      "failedWith": "No se pudo iniciar: $reason"
+    },
+    "reason": {
+      "wifiOff": "Wi-Fi desactivado",
+      "busy": "Adaptador Wi-Fi ocupado",
+      "noAdapter": "Sin adaptador Wi-Fi",
+      "cannotHost": "El adaptador no admite punto de acceso",
+      "bandUnavailable": "Banda no disponible junto a tu Wi-Fi",
+      "sharingBroken": "El servicio de uso compartido de Windows falla",
+      "timedOut": "Tiempo agotado"
+    },
+    "unavailable": {
+      "noAdapter": "Sin adaptador Wi-Fi",
+      "hardware": "No compatible con el adaptador Wi-Fi",
+      "policy": "Desactivado por tu organización",
+      "edition": "No disponible en esta edición de Windows"
+    },
+    "retry": "Reintentar",
+    "share": "Compartir Wi-Fi",
+    "network": "Red Wi-Fi",
+    "name": "Nombre de red",
+    "password": "Contraseña",
+    "passwordShort": "Al menos 8 caracteres",
+    "band": "Banda",
+    "bandAuto": "Auto",
+    "band24": "2,4 GHz",
+    "band5": "5 GHz",
+    "blockWithoutVpn": "Bloquear conexiones sin VPN",
+    "devices": "Dispositivos",
+    "deviceCount": "$count de $max",
+    "noDevices": "Ningún dispositivo conectado",
+    "unnamedDevice": "Dispositivo sin nombre",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blocked": "Bloqueado",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "newPassword": "Nueva contraseña"
   }
 }

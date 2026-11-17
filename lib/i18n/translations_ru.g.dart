@@ -73,6 +73,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionDetails$ru subscriptionDetails = _Translations$subscriptionDetails$ru._(_root);
 	@override late final _Translations$linkConfirm$ru linkConfirm = _Translations$linkConfirm$ru._(_root);
 	@override late final _Translations$subscriptionMove$ru subscriptionMove = _Translations$subscriptionMove$ru._(_root);
+	@override late final _Translations$hotspot$ru hotspot = _Translations$hotspot$ru._(_root);
 }
 
 // Path: navigation
@@ -704,6 +705,40 @@ class _Translations$subscriptionMove$ru extends Translations$subscriptionMove$en
 	@override String get keep => 'Оставить текущий адрес';
 	@override String get refused => 'Нельзя перенести на локальный адрес';
 	@override String get insecureOffer => 'предложено по небезопасной http-ссылке';
+}
+
+// Path: hotspot
+class _Translations$hotspot$ru extends Translations$hotspot$en {
+	_Translations$hotspot$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Точка доступа Wi-Fi';
+	@override late final _Translations$hotspot$state$ru state = _Translations$hotspot$state$ru._(_root);
+	@override late final _Translations$hotspot$reason$ru reason = _Translations$hotspot$reason$ru._(_root);
+	@override late final _Translations$hotspot$unavailable$ru unavailable = _Translations$hotspot$unavailable$ru._(_root);
+	@override String get retry => 'Повторить';
+	@override String get share => 'Поделиться Wi-Fi';
+	@override String get network => 'Сеть Wi-Fi';
+	@override String get name => 'Имя сети';
+	@override String get password => 'Пароль';
+	@override String get passwordShort => 'Не короче 8 символов';
+	@override String get band => 'Диапазон';
+	@override String get bandAuto => 'Авто';
+	@override String get band24 => '2,4 ГГц';
+	@override String get band5 => '5 ГГц';
+	@override String get blockWithoutVpn => 'Блокировать подключения без VPN';
+	@override String get devices => 'Устройства';
+	@override String deviceCount({required Object count, required Object max}) => '${count} из ${max}';
+	@override String get noDevices => 'Нет подключённых устройств';
+	@override String get unnamedDevice => 'Устройство без имени';
+	@override String get block => 'Заблокировать';
+	@override String get unblock => 'Разблокировать';
+	@override String get blocked => 'Заблокировано';
+	@override String get showPassword => 'Показать пароль';
+	@override String get hidePassword => 'Скрыть пароль';
+	@override String get newPassword => 'Новый пароль';
 }
 
 // Path: connectionInfo.address
@@ -1422,6 +1457,50 @@ class _Translations$subscriptionMove$row$ru extends Translations$subscriptionMov
 	// Translations
 	@override String get current => 'Текущий';
 	@override String get proposed => 'Новый';
+}
+
+// Path: hotspot.state
+class _Translations$hotspot$state$ru extends Translations$hotspot$state$en {
+	_Translations$hotspot$state$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get running => 'Работает';
+	@override String get runningNoInternet => 'Работает без интернета';
+	@override String get runningNoVpn => 'Работает без VPN';
+	@override String get starting => 'Запускается…';
+	@override String get failed => 'Не удалось запустить';
+	@override String failedWith({required Object reason}) => 'Не удалось запустить: ${reason}';
+}
+
+// Path: hotspot.reason
+class _Translations$hotspot$reason$ru extends Translations$hotspot$reason$en {
+	_Translations$hotspot$reason$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get wifiOff => 'Wi-Fi выключен';
+	@override String get busy => 'Адаптер Wi-Fi занят';
+	@override String get noAdapter => 'Нет адаптера Wi-Fi';
+	@override String get cannotHost => 'Адаптер не поддерживает точку доступа';
+	@override String get bandUnavailable => 'Диапазон недоступен рядом с вашим Wi-Fi';
+	@override String get sharingBroken => 'Служба общего доступа Windows не работает';
+	@override String get timedOut => 'Время ожидания истекло';
+}
+
+// Path: hotspot.unavailable
+class _Translations$hotspot$unavailable$ru extends Translations$hotspot$unavailable$en {
+	_Translations$hotspot$unavailable$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get noAdapter => 'Нет адаптера Wi-Fi';
+	@override String get hardware => 'Не поддерживается адаптером Wi-Fi';
+	@override String get policy => 'Отключено вашей организацией';
+	@override String get edition => 'Недоступно в этой редакции Windows';
 }
 
 // Path: settings.routing.catchAll
@@ -2495,6 +2574,45 @@ extension on TranslationsRu {
 			'subscriptionMove.keep' => 'Оставить текущий адрес',
 			'subscriptionMove.refused' => 'Нельзя перенести на локальный адрес',
 			'subscriptionMove.insecureOffer' => 'предложено по небезопасной http-ссылке',
+			'hotspot.title' => 'Точка доступа Wi-Fi',
+			'hotspot.state.running' => 'Работает',
+			'hotspot.state.runningNoInternet' => 'Работает без интернета',
+			'hotspot.state.runningNoVpn' => 'Работает без VPN',
+			'hotspot.state.starting' => 'Запускается…',
+			'hotspot.state.failed' => 'Не удалось запустить',
+			'hotspot.state.failedWith' => ({required Object reason}) => 'Не удалось запустить: ${reason}',
+			'hotspot.reason.wifiOff' => 'Wi-Fi выключен',
+			'hotspot.reason.busy' => 'Адаптер Wi-Fi занят',
+			'hotspot.reason.noAdapter' => 'Нет адаптера Wi-Fi',
+			'hotspot.reason.cannotHost' => 'Адаптер не поддерживает точку доступа',
+			'hotspot.reason.bandUnavailable' => 'Диапазон недоступен рядом с вашим Wi-Fi',
+			'hotspot.reason.sharingBroken' => 'Служба общего доступа Windows не работает',
+			'hotspot.reason.timedOut' => 'Время ожидания истекло',
+			'hotspot.unavailable.noAdapter' => 'Нет адаптера Wi-Fi',
+			'hotspot.unavailable.hardware' => 'Не поддерживается адаптером Wi-Fi',
+			'hotspot.unavailable.policy' => 'Отключено вашей организацией',
+			'hotspot.unavailable.edition' => 'Недоступно в этой редакции Windows',
+			'hotspot.retry' => 'Повторить',
+			'hotspot.share' => 'Поделиться Wi-Fi',
+			'hotspot.network' => 'Сеть Wi-Fi',
+			'hotspot.name' => 'Имя сети',
+			'hotspot.password' => 'Пароль',
+			'hotspot.passwordShort' => 'Не короче 8 символов',
+			'hotspot.band' => 'Диапазон',
+			'hotspot.bandAuto' => 'Авто',
+			'hotspot.band24' => '2,4 ГГц',
+			'hotspot.band5' => '5 ГГц',
+			'hotspot.blockWithoutVpn' => 'Блокировать подключения без VPN',
+			'hotspot.devices' => 'Устройства',
+			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} из ${max}',
+			'hotspot.noDevices' => 'Нет подключённых устройств',
+			'hotspot.unnamedDevice' => 'Устройство без имени',
+			'hotspot.block' => 'Заблокировать',
+			'hotspot.unblock' => 'Разблокировать',
+			'hotspot.blocked' => 'Заблокировано',
+			'hotspot.showPassword' => 'Показать пароль',
+			'hotspot.hidePassword' => 'Скрыть пароль',
+			'hotspot.newPassword' => 'Новый пароль',
 			_ => null,
 		};
 	}

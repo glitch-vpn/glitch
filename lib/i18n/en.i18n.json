@@ -866,5 +866,52 @@
     "keep": "Keep current address",
     "refused": "Can't move to a local address",
     "insecureOffer": "offered over an insecure http link"
+  },
+  "hotspot": {
+    "title": "Wi-Fi hotspot",
+    "state": {
+      "running": "Running",
+      "runningNoInternet": "Running without internet",
+      "runningNoVpn": "Running without VPN",
+      "starting": "Starting…",
+      "failed": "Couldn't start",
+      "failedWith": "Couldn't start: $reason"
+    },
+    "reason": {
+      "wifiOff": "Wi-Fi is off",
+      "busy": "Wi-Fi adapter is busy",
+      "noAdapter": "No Wi-Fi adapter",
+      "cannotHost": "Adapter can't host a hotspot",
+      "bandUnavailable": "Band unavailable beside your Wi-Fi",
+      "sharingBroken": "Windows sharing service is broken",
+      "timedOut": "Timed out"
+    },
+    "unavailable": {
+      "noAdapter": "No Wi-Fi adapter",
+      "hardware": "Not supported by the Wi-Fi adapter",
+      "policy": "Turned off by your organization",
+      "edition": "Not available in this edition of Windows"
+    },
+    "retry": "Retry",
+    "share": "Share Wi-Fi",
+    "network": "Wi-Fi network",
+    "name": "Network name",
+    "password": "Password",
+    "passwordShort": "At least 8 characters",
+    "band": "Band",
+    "bandAuto": "Auto",
+    "band24": "2.4 GHz",
+    "band5": "5 GHz",
+    "blockWithoutVpn": "Block connections without VPN",
+    "devices": "Devices",
+    "deviceCount": "$count of $max",
+    "noDevices": "No devices connected",
+    "unnamedDevice": "Unnamed device",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blocked": "Blocked",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "newPassword": "New password"
   }
 }

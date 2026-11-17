@@ -73,6 +73,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionDetails$tr subscriptionDetails = _Translations$subscriptionDetails$tr._(_root);
 	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
 	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
+	@override late final _Translations$hotspot$tr hotspot = _Translations$hotspot$tr._(_root);
 }
 
 // Path: navigation
@@ -676,6 +677,40 @@ class _Translations$subscriptionMove$tr extends Translations$subscriptionMove$en
 	@override String get keep => 'Mevcut adresi koru';
 	@override String get refused => 'Yerel adrese taşınamaz';
 	@override String get insecureOffer => 'güvensiz bir http bağlantısı üzerinden sunuldu';
+}
+
+// Path: hotspot
+class _Translations$hotspot$tr extends Translations$hotspot$en {
+	_Translations$hotspot$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Wi-Fi erişim noktası';
+	@override late final _Translations$hotspot$state$tr state = _Translations$hotspot$state$tr._(_root);
+	@override late final _Translations$hotspot$reason$tr reason = _Translations$hotspot$reason$tr._(_root);
+	@override late final _Translations$hotspot$unavailable$tr unavailable = _Translations$hotspot$unavailable$tr._(_root);
+	@override String get retry => 'Yeniden dene';
+	@override String get share => 'Wi-Fi\'yi paylaş';
+	@override String get network => 'Wi-Fi ağı';
+	@override String get name => 'Ağ adı';
+	@override String get password => 'Parola';
+	@override String get passwordShort => 'En az 8 karakter';
+	@override String get band => 'Bant';
+	@override String get bandAuto => 'Otomatik';
+	@override String get band24 => '2,4 GHz';
+	@override String get band5 => '5 GHz';
+	@override String get blockWithoutVpn => 'VPN olmadan bağlantıları engelle';
+	@override String get devices => 'Cihazlar';
+	@override String deviceCount({required Object count, required Object max}) => '${count} / ${max}';
+	@override String get noDevices => 'Bağlı cihaz yok';
+	@override String get unnamedDevice => 'Adsız cihaz';
+	@override String get block => 'Engelle';
+	@override String get unblock => 'Engeli kaldır';
+	@override String get blocked => 'Engellendi';
+	@override String get showPassword => 'Parolayı göster';
+	@override String get hidePassword => 'Parolayı gizle';
+	@override String get newPassword => 'Yeni parola';
 }
 
 // Path: connectionInfo.address
@@ -1371,6 +1406,50 @@ class _Translations$subscriptionMove$row$tr extends Translations$subscriptionMov
 	// Translations
 	@override String get current => 'Mevcut';
 	@override String get proposed => 'Yeni';
+}
+
+// Path: hotspot.state
+class _Translations$hotspot$state$tr extends Translations$hotspot$state$en {
+	_Translations$hotspot$state$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get running => 'Çalışıyor';
+	@override String get runningNoInternet => 'İnternet olmadan çalışıyor';
+	@override String get runningNoVpn => 'VPN olmadan çalışıyor';
+	@override String get starting => 'Başlatılıyor…';
+	@override String get failed => 'Başlatılamadı';
+	@override String failedWith({required Object reason}) => 'Başlatılamadı: ${reason}';
+}
+
+// Path: hotspot.reason
+class _Translations$hotspot$reason$tr extends Translations$hotspot$reason$en {
+	_Translations$hotspot$reason$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get wifiOff => 'Wi-Fi kapalı';
+	@override String get busy => 'Wi-Fi bağdaştırıcısı meşgul';
+	@override String get noAdapter => 'Wi-Fi bağdaştırıcısı yok';
+	@override String get cannotHost => 'Bağdaştırıcı erişim noktası barındıramıyor';
+	@override String get bandUnavailable => 'Bant, Wi-Fi bağlantınızın yanında kullanılamıyor';
+	@override String get sharingBroken => 'Windows paylaşım hizmeti bozuk';
+	@override String get timedOut => 'Zaman aşımı';
+}
+
+// Path: hotspot.unavailable
+class _Translations$hotspot$unavailable$tr extends Translations$hotspot$unavailable$en {
+	_Translations$hotspot$unavailable$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get noAdapter => 'Wi-Fi bağdaştırıcısı yok';
+	@override String get hardware => 'Wi-Fi bağdaştırıcısı desteklemiyor';
+	@override String get policy => 'Kuruluşunuz tarafından kapatıldı';
+	@override String get edition => 'Bu Windows sürümünde kullanılamaz';
 }
 
 // Path: settings.routing.catchAll
@@ -2440,6 +2519,45 @@ extension on TranslationsTr {
 			'subscriptionMove.keep' => 'Mevcut adresi koru',
 			'subscriptionMove.refused' => 'Yerel adrese taşınamaz',
 			'subscriptionMove.insecureOffer' => 'güvensiz bir http bağlantısı üzerinden sunuldu',
+			'hotspot.title' => 'Wi-Fi erişim noktası',
+			'hotspot.state.running' => 'Çalışıyor',
+			'hotspot.state.runningNoInternet' => 'İnternet olmadan çalışıyor',
+			'hotspot.state.runningNoVpn' => 'VPN olmadan çalışıyor',
+			'hotspot.state.starting' => 'Başlatılıyor…',
+			'hotspot.state.failed' => 'Başlatılamadı',
+			'hotspot.state.failedWith' => ({required Object reason}) => 'Başlatılamadı: ${reason}',
+			'hotspot.reason.wifiOff' => 'Wi-Fi kapalı',
+			'hotspot.reason.busy' => 'Wi-Fi bağdaştırıcısı meşgul',
+			'hotspot.reason.noAdapter' => 'Wi-Fi bağdaştırıcısı yok',
+			'hotspot.reason.cannotHost' => 'Bağdaştırıcı erişim noktası barındıramıyor',
+			'hotspot.reason.bandUnavailable' => 'Bant, Wi-Fi bağlantınızın yanında kullanılamıyor',
+			'hotspot.reason.sharingBroken' => 'Windows paylaşım hizmeti bozuk',
+			'hotspot.reason.timedOut' => 'Zaman aşımı',
+			'hotspot.unavailable.noAdapter' => 'Wi-Fi bağdaştırıcısı yok',
+			'hotspot.unavailable.hardware' => 'Wi-Fi bağdaştırıcısı desteklemiyor',
+			'hotspot.unavailable.policy' => 'Kuruluşunuz tarafından kapatıldı',
+			'hotspot.unavailable.edition' => 'Bu Windows sürümünde kullanılamaz',
+			'hotspot.retry' => 'Yeniden dene',
+			'hotspot.share' => 'Wi-Fi\'yi paylaş',
+			'hotspot.network' => 'Wi-Fi ağı',
+			'hotspot.name' => 'Ağ adı',
+			'hotspot.password' => 'Parola',
+			'hotspot.passwordShort' => 'En az 8 karakter',
+			'hotspot.band' => 'Bant',
+			'hotspot.bandAuto' => 'Otomatik',
+			'hotspot.band24' => '2,4 GHz',
+			'hotspot.band5' => '5 GHz',
+			'hotspot.blockWithoutVpn' => 'VPN olmadan bağlantıları engelle',
+			'hotspot.devices' => 'Cihazlar',
+			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} / ${max}',
+			'hotspot.noDevices' => 'Bağlı cihaz yok',
+			'hotspot.unnamedDevice' => 'Adsız cihaz',
+			'hotspot.block' => 'Engelle',
+			'hotspot.unblock' => 'Engeli kaldır',
+			'hotspot.blocked' => 'Engellendi',
+			'hotspot.showPassword' => 'Parolayı göster',
+			'hotspot.hidePassword' => 'Parolayı gizle',
+			'hotspot.newPassword' => 'Yeni parola',
 			_ => null,
 		};
 	}

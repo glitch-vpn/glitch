@@ -73,6 +73,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$subscriptionDetails$zh subscriptionDetails = _Translations$subscriptionDetails$zh._(_root);
 	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
 	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
+	@override late final _Translations$hotspot$zh hotspot = _Translations$hotspot$zh._(_root);
 }
 
 // Path: navigation
@@ -676,6 +677,40 @@ class _Translations$subscriptionMove$zh extends Translations$subscriptionMove$en
 	@override String get keep => '保留当前地址';
 	@override String get refused => '无法迁移到本地地址';
 	@override String get insecureOffer => '通过不安全的 http 链接提供';
+}
+
+// Path: hotspot
+class _Translations$hotspot$zh extends Translations$hotspot$en {
+	_Translations$hotspot$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Wi-Fi 热点';
+	@override late final _Translations$hotspot$state$zh state = _Translations$hotspot$state$zh._(_root);
+	@override late final _Translations$hotspot$reason$zh reason = _Translations$hotspot$reason$zh._(_root);
+	@override late final _Translations$hotspot$unavailable$zh unavailable = _Translations$hotspot$unavailable$zh._(_root);
+	@override String get retry => '重试';
+	@override String get share => '分享 Wi-Fi';
+	@override String get network => 'Wi-Fi 网络';
+	@override String get name => '网络名称';
+	@override String get password => '密码';
+	@override String get passwordShort => '至少 8 个字符';
+	@override String get band => '频段';
+	@override String get bandAuto => '自动';
+	@override String get band24 => '2.4 GHz';
+	@override String get band5 => '5 GHz';
+	@override String get blockWithoutVpn => '无 VPN 时阻止连接';
+	@override String get devices => '设备';
+	@override String deviceCount({required Object count, required Object max}) => '${count} / ${max}';
+	@override String get noDevices => '没有已连接的设备';
+	@override String get unnamedDevice => '未命名设备';
+	@override String get block => '阻止';
+	@override String get unblock => '取消阻止';
+	@override String get blocked => '已阻止';
+	@override String get showPassword => '显示密码';
+	@override String get hidePassword => '隐藏密码';
+	@override String get newPassword => '新密码';
 }
 
 // Path: connectionInfo.address
@@ -1370,6 +1405,50 @@ class _Translations$subscriptionMove$row$zh extends Translations$subscriptionMov
 	// Translations
 	@override String get current => '当前';
 	@override String get proposed => '新';
+}
+
+// Path: hotspot.state
+class _Translations$hotspot$state$zh extends Translations$hotspot$state$en {
+	_Translations$hotspot$state$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get running => '运行中';
+	@override String get runningNoInternet => '运行中，无网络';
+	@override String get runningNoVpn => '运行中，未使用 VPN';
+	@override String get starting => '正在启动…';
+	@override String get failed => '无法启动';
+	@override String failedWith({required Object reason}) => '无法启动：${reason}';
+}
+
+// Path: hotspot.reason
+class _Translations$hotspot$reason$zh extends Translations$hotspot$reason$en {
+	_Translations$hotspot$reason$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get wifiOff => 'Wi-Fi 已关闭';
+	@override String get busy => 'Wi-Fi 适配器正忙';
+	@override String get noAdapter => '没有 Wi-Fi 适配器';
+	@override String get cannotHost => '适配器不支持热点';
+	@override String get bandUnavailable => '该频段无法与当前 Wi-Fi 同时使用';
+	@override String get sharingBroken => 'Windows 共享服务已损坏';
+	@override String get timedOut => '超时';
+}
+
+// Path: hotspot.unavailable
+class _Translations$hotspot$unavailable$zh extends Translations$hotspot$unavailable$en {
+	_Translations$hotspot$unavailable$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get noAdapter => '没有 Wi-Fi 适配器';
+	@override String get hardware => 'Wi-Fi 适配器不支持';
+	@override String get policy => '已被你的组织关闭';
+	@override String get edition => '此版本的 Windows 不可用';
 }
 
 // Path: settings.routing.catchAll
@@ -2439,6 +2518,45 @@ extension on TranslationsZh {
 			'subscriptionMove.keep' => '保留当前地址',
 			'subscriptionMove.refused' => '无法迁移到本地地址',
 			'subscriptionMove.insecureOffer' => '通过不安全的 http 链接提供',
+			'hotspot.title' => 'Wi-Fi 热点',
+			'hotspot.state.running' => '运行中',
+			'hotspot.state.runningNoInternet' => '运行中，无网络',
+			'hotspot.state.runningNoVpn' => '运行中，未使用 VPN',
+			'hotspot.state.starting' => '正在启动…',
+			'hotspot.state.failed' => '无法启动',
+			'hotspot.state.failedWith' => ({required Object reason}) => '无法启动：${reason}',
+			'hotspot.reason.wifiOff' => 'Wi-Fi 已关闭',
+			'hotspot.reason.busy' => 'Wi-Fi 适配器正忙',
+			'hotspot.reason.noAdapter' => '没有 Wi-Fi 适配器',
+			'hotspot.reason.cannotHost' => '适配器不支持热点',
+			'hotspot.reason.bandUnavailable' => '该频段无法与当前 Wi-Fi 同时使用',
+			'hotspot.reason.sharingBroken' => 'Windows 共享服务已损坏',
+			'hotspot.reason.timedOut' => '超时',
+			'hotspot.unavailable.noAdapter' => '没有 Wi-Fi 适配器',
+			'hotspot.unavailable.hardware' => 'Wi-Fi 适配器不支持',
+			'hotspot.unavailable.policy' => '已被你的组织关闭',
+			'hotspot.unavailable.edition' => '此版本的 Windows 不可用',
+			'hotspot.retry' => '重试',
+			'hotspot.share' => '分享 Wi-Fi',
+			'hotspot.network' => 'Wi-Fi 网络',
+			'hotspot.name' => '网络名称',
+			'hotspot.password' => '密码',
+			'hotspot.passwordShort' => '至少 8 个字符',
+			'hotspot.band' => '频段',
+			'hotspot.bandAuto' => '自动',
+			'hotspot.band24' => '2.4 GHz',
+			'hotspot.band5' => '5 GHz',
+			'hotspot.blockWithoutVpn' => '无 VPN 时阻止连接',
+			'hotspot.devices' => '设备',
+			'hotspot.deviceCount' => ({required Object count, required Object max}) => '${count} / ${max}',
+			'hotspot.noDevices' => '没有已连接的设备',
+			'hotspot.unnamedDevice' => '未命名设备',
+			'hotspot.block' => '阻止',
+			'hotspot.unblock' => '取消阻止',
+			'hotspot.blocked' => '已阻止',
+			'hotspot.showPassword' => '显示密码',
+			'hotspot.hidePassword' => '隐藏密码',
+			'hotspot.newPassword' => '新密码',
 			_ => null,
 		};
 	}
