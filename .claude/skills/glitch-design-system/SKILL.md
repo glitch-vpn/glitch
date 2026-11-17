@@ -48,7 +48,7 @@ colour token blocks.
 | `strong-muted` | `#d5d5c9` | `#3d3d3d` | `#433535` | `#2e3c40` | location, secondary text, mascot label |
 | `muted-fg` | `#b4b2ab` | `#616161` | `#685857` | `#4f5f65` | captions, statuses, disabled text |
 | `accent-blue` | `#27c8f7` | `#1f9cea` | `#1f9cea` | `#1f9cea` | active tab, links, aberration |
-| `focus` | `#fefef1` | `#1c1c1c` | `#1c1212` | `#0b171b` | the keyboard and D-pad ring: F1's, the visor's (F4), the sheet's, drawer's, field's and menu's, the TV's; in every theme the value of `fg` (`--focus: var(--fg)`). Rejected `accent-blue-fg`: a blue ring merged with the idle visor's blue frame and with the blue fills (the active navigation item, the direct segment, primary in dark); `fg` stands off every accent fill and all four visor states, as Windows draws its own focus in black and white |
+| `focus` | `#d5d5c9` | `#3d3d3d` | `#433535` | `#2e3c40` | the keyboard and D-pad ring: F1's, the visor's (F4), the sheet's, drawer's, field's and menu's, the TV's; in every theme the value of `strong-muted` (`--focus: var(--strong-muted)`), a tone lighter than `fg` (the person, 2026-11-17); at the visor the `bg` band holds it (F4). Rejected `accent-blue-fg`: it merged with the idle visor's blue frame and with the blue fills |
 | `accent-green` | `#54fb43` | `#36b366` | `#36b366` | `#36b366` | connected, selected card, success, aberration |
 | `accent-yellow` | `#ffc43d` | `#edb935` | `#edb935` | `#c98300` | warning — ring, icon, toast edge, scale; connecting; the words of a warning are `warning-fg` |
 | `warning-fg` | `#ffc43d` | `#77580b` | `#77580b` | `#825400` | warning text: a field's message, the unencrypted word, urgent subscription meta, the content warning's words; in dark `accent-yellow`'s value, in the light themes a darker shade of the same hue, 4.5:1 or more on `bg`, `surface`, `surface2`, `surface3` and `accent-bg-yellow` |
@@ -145,7 +145,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   engine, domain strategy) is `accent-bg-green` with its label in `accent-green` (K14); an outbound
   choice takes its outbound's colour (K16).
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
-- **Focus** — 2px `focus` outline (`fg` in every theme), offset 2, keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: it stands off every accent fill and every visor state; The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the dark theme's connected dog is drawn in `fg` (F4). On the TV the mascot's focus also plays F4's hover (K32).
+- **Focus** — 2px `focus` outline (`strong-muted` in every theme), offset 2, keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: neutral, so it stands off every accent fill and every visor state, and a tone lighter than the text it rings (the person, 2026-11-17). The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the dark theme's connected dog is drawn in `fg`, a tone beside the ring, and stays `fg` (F4). On the TV the mascot's focus also plays F4's hover (K32).
 - **Field tones** (F2, F15) — a ring carries a hue only for a warning (`accent-yellow`) or an error
   (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`
@@ -447,7 +447,7 @@ and 24.
   drawer or the sheet with the address and the credentials (K22).
 - **compact** — the same primary, secondary and danger at height 32 with label-s text; for the CTAs in
   toasts and the inbox (F8), and for the Edit / Done button of a phone list's header.
-- **focus** (Tab): 2px `focus` ring (a token valued `fg` in every theme), offset 2. The mouse shows no ring. Rejected `accent-blue-fg`: the blue ring got lost against blue fills (primary's aberration, the active tab, the direct segment) and the visor's blue frame; `fg` separates the ring from any accent fill. The ring's width is
+- **focus** (Tab): 2px `focus` ring (a token valued `strong-muted` in every theme), offset 2. The mouse shows no ring. Rejected `accent-blue-fg`: the blue ring got lost against blue fills (primary's aberration, the active tab, the direct segment) and the visor's blue frame; the neutral ring is set apart from any accent fill. `strong-muted`, not `fg`: the ring is a tone lighter than the button's text and does not argue with it (the person, 2026-11-17), and on `bg` and the surfaces up to `surface3` it is at least 8:1 in every theme. The ring's width is
   `--focus-width` (`FOCUS_OUTLINE`, and the F19 row's inset ring): 2px on every shell; the Android TV
   stage widens it to 3px (K32). On a tablet with a keyboard the ring is the desktop's 2, not 3 (K36).
 - **loading:** the loader replaces the text, the width does not change, clicks are blocked. Loader:
@@ -501,7 +501,7 @@ state but warning).
   locales, for example a DNS address «tls://1.1.1.1»; it never gets an ellipsis (see Width and wrap).
   Codes of 16 and 6 digits are F15, not F2.
 - **States:** default — 1px `strong-muted` ring, placeholder `muted-fg`. hover — ring `fg`. focused — 1px
-  `fg` ring plus the 2px `focus` (`fg`) ring, offset 2: a double ring of one tone with a gap, not to be taken for hover (a single `fg` ring) or for a warning or error tone. filled — `strong-muted` for every type,
+  `fg` ring plus the 2px `focus` (`strong-muted`) ring, offset 2: a double neutral ring with a gap, not to be taken for hover (a single `fg` ring) or for a warning or error tone. filled — `strong-muted` for every type,
   config and code once verified too; no text under the field. warning — `accent-yellow` ring, `warning-fg` message:
   the http link in config, the character limit in rename, a site already in the other list in app-input
   («Already in another list»); a warning, not a block — the action stays available. error — `danger` ring
@@ -602,8 +602,8 @@ only.
   a `muted-fg` knob at the left. On — an `fg` track, a `bg` knob at the right. Togglers stand stacked in
   the settings and the routing, so a low, mono one does not pull the eye off the rows. No stripes, no
   `brand-*`.
-- hover — the off ring and knob, or the on track, one step to `strong-muted`. focus — 2px `focus` (`fg`)
-  ring, offset 2: on a toggler that is on the track is `fg` too, with a 2 gap of the background colour between. disabled — 0.4.
+- hover — the off ring and knob, or the on track, one step to `strong-muted`. focus — 2px `focus` (`strong-muted`)
+  ring, offset 2: on a toggler that is on the track is `fg`, the ring a tone lighter, with a 2 gap of the background colour between. disabled — 0.4.
 - Checkbox 16, radius 4, no fill: off — 1px `fg` ring; on — ring and `check` 12 in `accent-green`.
 - Radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off — 1px `fg` ring, on
   — the ring and a dot 8 in `accent-green`. It leads every choice row, so a choice nobody has picked
@@ -647,13 +647,13 @@ focusWidth, focusHover })`; the card's states are idle, connecting, connected, e
   `brand-green`, 0.5s. **hover** — the frame cycles `brand-blue` → gold → pink → green over 3s; the
   text gets a glitch shadow 0.3s.
 - **focus** (keyboard, D-pad): the F1 ring in the visor's own shape, not a box round the dog —
-  the `focus` token (valued `fg`), 2px (3 on the TV, K32), 2 clear of the hairline; in any state, over it. A filter
+  the `focus` token (valued `strong-muted`), 2px (3 on the TV, K32), 2 clear of the hairline; in any state, over it. A filter
   dilates the visor's silhouette (frame and lens) twice and keeps the band between, so the ring's
-  thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness). `fg`, not
+  thickness is even at every D (`VisorFocusRing`; the replica's `focusWidth` is the thickness). A neutral colour, not
   `accent-blue-fg`: a blue ring beside the idle visor's `brand-blue` frame merged with it, and focus on a VPN that is off
-  did not read on the TV (the person's review, 2026-11-16); `fg` stands off all four frames (`brand-blue`,
-  `brand-gold`, `brand-green`, `danger`) in the dark and the light themes.
-- **focus, the `bg` band:** the ring stands in two tones, as Windows draws its focus: the 2 gap between the hairline and the ring and a 2 band outside the ring are painted `bg` over the dog, in any state and theme, on the TV (ring 3, band the same 2, 2.5 dp) and with a keyboard on the desktop. The band stops at the visor's silhouette; the hairline and the frame paint over it (`VisorFocusRing({ halo = 2 })`, drawn by the ring itself). Why: in the dark theme the connected dog is the live glitch-art layer in `fg`, the ring's colour, and the white ring merged with the white stripes around the visor; on the stick only the frame's colour cycle gave the focus away (B-0469, 2026-11-17). Rejected: a mask of the art under the ring (the live layer would have to know of the focus and cut the ring's silhouette on every frame); a band outside only (white stripes stay in the gap, the ring's inner edge merges the same); a band only on the connected dog in the dark theme (two looks of one ring, a branch on theme and state for one case); dimming the art under focus (changes the look of «connected», and the art is the sign of it); a thicker ring or another colour on the connected dog (focus is one colour, decided 2026-11-16, and thick white on white still merges). Only the mascot has the band: F1's ring elsewhere stands on a container's surface, never on art in `fg`.
+  did not read on the TV (the person's review, 2026-11-16); the neutral ring stands off all four frames (`brand-blue`,
+  `brand-gold`, `brand-green`, `danger`) in the dark and the light themes. `strong-muted`, not `fg` — the person, 2026-11-17: the ring is a tone lighter than the text it rings, and at the visor the `bg` band (below) holds it.
+- **focus, the `bg` band:** the ring stands in two tones, as Windows draws its focus: the 2 gap between the hairline and the ring and a 2 band outside the ring are painted `bg` over the dog, in any state and theme, on the TV (ring 3, band the same 2, 2.5 dp) and with a keyboard on the desktop. The band stops at the visor's silhouette; the hairline and the frame paint over it (`VisorFocusRing({ halo = 2 })`, drawn by the ring itself). Why: in the dark theme the connected dog is the live glitch-art layer in `fg`, and `strong-muted` is a tone beside it (1.5:1), so without the band the light ring merges with the light stripes around the visor (it was `fg` when the band was decided, 2026-11-17, and merged the same); on the stick only the frame's colour cycle gave the focus away (B-0469, 2026-11-17). Rejected: a mask of the art under the ring (the live layer would have to know of the focus and cut the ring's silhouette on every frame); a band outside only (white stripes stay in the gap, the ring's inner edge merges the same); a band only on the connected dog in the dark theme (two looks of one ring, a branch on theme and state for one case); dimming the art under focus (changes the look of «connected», and the art is the sign of it); a thicker ring or another colour on the connected dog (focus is one colour, decided 2026-11-16, and light on light still merges); the connected art in the ring's colour (`strong-muted`: it changes the look of «connected» on every frame, not only under focus). The art stays `fg` and does not follow the ring: it is the sign of «connected» and is always seen. Only the mascot has the band: F1's ring elsewhere stands on a container's surface, never on art in `fg`.
 - **focus · TV:** a remote has no hover, so the mascot's focus on the TV takes the hover's behaviour with the
   ring: the frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on the mascot, and the label
   gives a glitch shadow, 0.3s, once, as the focus arrives. The card's cell is a frame of that motion (replica
@@ -734,7 +734,7 @@ platforms in Containers.
 
 ### F8 — Notifications: components
 
-Replica: `Toast({ title, action, tone: success | warning | error, progress, width })` — the app toast;
+Replica: `Toast({ title, action, tone: success | warning | error, progress, width, remote })` — the app toast;
 `TOAST_TONE` holds those three kinds and no other.
 
 - **Push toast** (extension): `surface`, 1px `accent-yellow` ring, 8px `accent-yellow` left edge,
@@ -764,6 +764,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   bottom edge at scale .95 and .9. The stack hangs from the front toast's bottom edge, whatever its
   height; when the front one leaves, the next takes its own height over 200ms (`ToastStack({ toasts,
   width })`, the newest first).
+- **TV toast (`remote`, K35):** the desktop's line. A toast with an action takes the D-pad on the action at once (the F1 ring) and stays until OK presses the action or Back dismisses it: no ×, since its place is the remote's Back, and no timer bar, since the toast does not leave by itself. Padding 0 12, so the ring (2 clear, 3 wide on the TV) keeps air inside the toast's edge. The arrows do not take focus out of the toast. Replica: `Toast({ …, remote })`; the card draws it as a third specimen of the app toast: action in focus, no × and no timer.
 - **App toast specimens:** success — «Rule removed» with Undo, «Profile imported»; warning — «Applies
   on next connection» with Reconnect, «Subscription not updated»; error — «Could not connect» with
   Retry, «Network error».
@@ -780,7 +781,7 @@ Replica: `Toast({ title, action, tone: success | warning | error, progress, widt
   underlined 1px at offset 3 (the F1 link's look) and opens the browser; one that is not live is plain
   text.
 - **Bell:** `notifications` 24 in a round 32 button before the status dot; hover `surface2`, focus the F1 ring, 2px
-  `focus` (`fg`); unread — an 8 `accent-pink` dot ringed in the top-bar colour, and a sway (the app's bell
+  `focus` (`strong-muted`); unread — an 8 `accent-pink` dot ringed in the top-bar colour, and a sway (the app's bell
   keeps the dot and does not sway, K1). **Badge** on
   the toolbar icon = unread_count while the popup is closed, `accent-pink`, above 9 → «9+». **System
   notification** — rendered by the OS.
@@ -867,15 +868,14 @@ checked, state })`.
 
 - **when:** actions on the row the ⋮ belongs to: a provider, my own configs, a server, an
   extension device. Auto rows (K10–K12) have no ⋮ and no menu (K10, K12 cards): the balancer strategies
-  are set in Settings, one per engine (K14, K15). A server's menu is also opened by a long press on its row
-  (phone, tablet) and a right click (desktop): the panel then stands under the row, right edge on its buttons.
+  are set in Settings, one per engine (K14, K15). On the phone no row has a ⋮: any server's menu opens by a long press on its row (phone, tablet), and by a right click on the desktop, where the ⋮ is in the row: the panel then stands under the row, right edge on its buttons.
 - **anchor:** `more_vert` 16 in a 32 box; `muted-fg` while the menu is open.
 - **place:** under the anchor, 4 from it, left edge on the anchor. No room below — upward, 4 above the
   anchor. Would cross the container's right edge — right edge on the anchor.
 - **panel:** `surface2`, 1px `border` ring, radius 12, padding 4. No shadow: only the nav pill and
   toasts cast one. Width hugs the content, 160 to 280.
 - **item:** 48, padding 0 12, radius 8; icon 16, gap 12, label 14/20. hover `surface3`, pressed
-  `border`, focus the F1 ring (2px `focus` = `fg`, offset 2). The card draws 48 only; the replica
+  `border`, focus the F1 ring (2px `focus` = `strong-muted`, offset 2). The card draws 48 only; the replica
   (`MENU_ITEM_HEIGHT`) sets `2 × --control` − 32, so 48 on the phone and 32 on the desktop's grid.
 - **destructive:** always last; icon and label `danger`. It opens dialog F13: nothing is deleted from
   the menu itself.
@@ -917,7 +917,7 @@ control, trail, state, danger, density, children })` — `density` `phone` (defa
   is a taller row of the same block: padding 12, the label line 24, the control 12 under it across the
   row. Never a card of its own.
 - **states:** hover `surface2`, pressed `surface3` — only on a row that navigates or acts (a toggle row
-  toggles on the whole row); focus the F1 ring inside the row (offset −2); disabled 0.4, no hover.
+  toggles on the whole row); focus the F1 ring (`strong-muted`) inside the row (offset −2); disabled 0.4, no hover.
 - **destructive:** icon and label `danger` («Выйти»), the block's last row; it opens F13.
 - **stand-alone card:** only for a thing with its own content and state, never for a single setting —
   the authorisation code (E1), the subscription summary (K11), Geo files with its download (K17), a
@@ -1214,7 +1214,7 @@ App-only components on `design/Cross-platform app.dc.html`, registered as `XP.sp
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
 info), D (Diagnostics for support), H (Wi-Fi hotspot), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
-two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV39`, B (the tablet) `TB1`–`TB17`.
+two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV44`, B (the tablet) `TB1`–`TB17`.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
@@ -1278,7 +1278,7 @@ K16 exports, by the file's sections:
   `STANDARD_ENTRIES`, `STANDARD_PROVIDERS`;
 - the Add rule wizard (F12 drawer on desktop, F6 sheet on the phone): `AddRuleWizard`,
   `StepSegments`, `WizardTypeStep`, `WizardTextStep`, `WizardCountryStep`, `WizardFooter`,
-  `COUNTRIES`; `ReconnectToast` (warning, Reconnect) and `UndoToast({ title, width })` (success, Undo:
+  `COUNTRIES`; `ReconnectToast({ remote })` (warning, Reconnect) and `UndoToast({ title, width })` (success, Undo:
   «Rule removed», or what a phone list's Edit mode removed), the two F8 app toasts, both with an
   action, so 5s, drawn with the `Toast` replica from `design/cross-platform/system.jsx`;
 - the named outcome: `ROUTE_TARGETS`, `ROUTE_MISSING`, `NAMED_RULES`, `RuleOutcome`, `TargetLine({ target, text,
@@ -1354,7 +1354,7 @@ UI-kit component goes into its card and its replica together.
 | D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
 | H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS7 | HP1, HP2 | — |
 
-The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV39` at 960 × 540,
+The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV44` at 960 × 540,
 and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). The
 frames of the licences and the proxy panel on those two platforms — `TV40`–`TV43`, `TB18`, `TB19` — are drawn in
 flow N's own rows «Android TV» and «Планшет» (`flow-N.js`), not in `flow-T.js` or `flow-B.js`. Both are
@@ -1500,8 +1500,8 @@ Step rules:
 4. **Server choice.** A provider's chevron changes the content of the same container: ← and the
    provider's name, choose-server (K11). The summary; the search; Auto «Least ping across Glitch VPN»
    — the strategy of the engine that runs the pool, no menu — selected as on the home; the servers by
-   ping, the pings at one right edge. At the end of a server row stand its favourite star and its options (steps 16, 17): on the phone the star in every row, on the desktop under the pointer.
-5. **Share your own server.** Share in the ⋮ of one's own server (K11, K12) shows K29. In simple and
+   ping, the pings at one right edge. At the end of a server row stand its favourite star and its options (steps 16, 17): on the phone the star in every row and no ⋮, on the desktop both under the pointer.
+5. **Share your own server.** Share in the options of one's own server (K11, K12; on the desktop in the row's ⋮, on the phone by a long press on the row) shows K29. In simple and
    on the phone Share replaces the My own servers list with «Share» and ← in the same drawer or sheet
    (SS5, SM5; on the phone the link has just been copied); in advanced the ⋮ of a table row opens a
    «Share» drawer without ← (SP3); My own servers is the table's first group there: a server was added
@@ -1539,9 +1539,10 @@ Step rules:
     measured as a provider's: by the pulse button and by itself right after a server is added; the result
     stands in the rows, for My own servers in K10, on the home's button (SM6) and in the K12 table, where
     every group's head has a pulse (SP1). Auto of one's own servers picks by it. A server without a
-    country holds `public` in the flag's slot.
-11. **Own server, rename** (SM11, phone only). ⋮ of an own server › Rename: the row becomes an F2 rename
-    field — the flag stays, the ping and ⋮ leave — with × and ✓ at the right of the field, F1 icon-btns
+    country holds `public` in the flag's slot. The rows have only the star, no ⋮ (step 17), and Auto's
+    caption «Least ping across My own servers» stands whole.
+11. **Own server, rename** (SM11, phone only). A long press on an own server › Rename: the row becomes an F2 rename
+    field — the flag stays, the ping and the star leave — with × and ✓ at the right of the field, F1 icon-btns
     32 with a 48 hit area, 16 from each other and from the field (F2, rename · phone); the field is 210
     of 334. ✓, the keyboard's Done and a loss of focus save; × and «back» cancel. With the keyboard open
     the sheet scrolls the row above it. A provider is renamed the same way in K10.
@@ -1569,7 +1570,7 @@ Step rules:
     unmarked the same way: F1 icon-btn · toggle, the outline `star_outline` — not a favourite, the filled
     `star` — a favourite; the position is the glyph, not colour (as K33 and K36). Phone (SM4, SM14): a star
     in every server row, the outline `muted-fg` — the column stands quieter than the names — the fill `fg`;
-    on one's own server a ⋮ 16 after it. Desktop simple (SS4, SS9) and advanced (SP1): the star and ⋮ slots
+    no ⋮ in any row, one's own server's too (step 17). Desktop simple (SS4, SS9) and advanced (SP1): the star and ⋮ slots
     are in every row and fill under the pointer, in keyboard focus and while the menu is open; a favourite's
     fill always stands. Favourites is the row straight after Auto in the provider choice (K10: `star` 16,
     «Favourites», the count, the best ping, the chevron) and the group straight after Auto in the table (K12:
@@ -1586,12 +1587,12 @@ Step rules:
     options»): «Add to favourites» or «Remove from favourites», «Check ping», for one's own server also
     Rename and Share. The favourite item repeats the star in words — for TalkBack and for whoever does not
     recognise the glyph, as on the tablet (K36). Desktop: the ⋮ at the end of the row under the pointer
-    (SS10, SP7); a right click on the row opens the same menu. Phone: the ⋮ is visible only on one's own
-    server; a provider's server has the same options by a long press on the row: the row pressed, the panel
+    (SS10, SP7); a right click on the row opens the same menu. Phone: no row has a ⋮; the options of any
+    server, one's own too, open by a long press on the row: the row pressed, the panel
     under it, right edge on its buttons (SM15), as on the tablet. The strings are existing ones: «Add to
     favourites» and «Remove from favourites» (`accessibility.addFavourite`, `removeFavourite`), «Check ping»
     (`serverSelection.summary.checkPing`). Rejected: ⋮ in every phone row (dozens of glyphs for a rare
-    action; the tablet rejected the same); a separate options sheet (two items are not worth a container).
+    action; the tablet rejected the same); ⋮ only on one's own server on the phone (the person, 2026-11-17: its slot took 48 from every row of the list, and Auto's caption in SM10 was cut; one gesture for every server is simpler than two); a separate options sheet (two items are not worth a container).
 18. **Ping of one server** (SS11, SP8, SM16; B-0472). «Check ping» closes the menu and measures one server at
     once: the F1 loader (3 bars) stands in the ping slot of that row until the number comes, then the number
     in the K8 colour. The list is not re-sorted, during or after: the row under the finger does not leave,
@@ -1733,10 +1734,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   (F2, rename · phone; the field is 210 of 334); so in K10 for a provider. **Favourites and options**
   (B-0471, B-0472): the star is an F1 icon-btn · toggle, outline — not a favourite, filled — a favourite;
   one press marks and unmarks, no toast; the position is the glyph, not colour, as on the TV and tablet
-  (K33, K36). Phone: a star in every row, the outline `muted-fg`, the fill `fg`; on one's own server a ⋮
-  16 after it (in a list that has one's own, the other rows leave its slot empty). A provider's server
-  has its options by a long press on the row: the row pressed, the F18 panel under it, right edge on
-  its buttons, as on the tablet. Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
+  (K33, K36). Phone: a star in every row, the outline `muted-fg`, the fill `fg`; no ⋮ in any row, one's own server's
+  too. The options of any server open by a long press on the row: the row pressed, the F18 panel under it, right edge on
+  its buttons, as on the tablet; one's own server's has Rename and Share besides. Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
   they fill under the pointer, in keyboard focus and while the menu is open (the outline is then `fg`);
   a favourite's fill always stands. A right click on the row opens the same options. The options (F18):
   «Add to favourites» / «Remove from favourites», «Check ping», and for one's own server also Rename and
@@ -1747,7 +1747,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   protocol's place; no Auto — favourites are not a pool. A star removed here leaves the row in its place
   with the outline until the list is left: the rows do not jump, the same star restores it. Rejected: the
   outline at rest on the desktop (a column of outlines by the pings is noise, and a mouse has hover); ⋮ in
-  every phone row (dozens of glyphs for a rare action); a visible `pulse` in the phone row, as on the
+  every phone row (dozens of glyphs for a rare action); ⋮ only on one's own server on the phone (the person, 2026-11-17: its slot took 48 from every row, and Auto's caption in My own servers was cut; one gesture for every server is simpler than two); a visible `pulse` in the phone row, as on the
   tablet (a third glyph in 334, and pinging one server is rare). States as
   in K10, the selected row a neutral `surface3` fill. **My own servers' and Favourites' head** (SM10): they have no
   subscription, so in the summary's place stands one line with its last facts only — the server count in
@@ -1800,8 +1800,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   8, padding 0 8, label-s; default `bg` and a `strong-muted` ring and text; hover `surface`; pressed
   `accent-bg-green` fill with the `strong-muted` ring; selected `accent-bg-green`, ring and text
   `accent-green` — the tunnel runs through the group's balancer. The caption is always «Automatic».
-- **K29 share:** Share is in the ⋮ of one's own server (F18; K11, K12) and only there: a provider's
-  servers have no ⋮, and the app does not hand out their links. Contents: the QR code, 240, centred in
+- **K29 share:** Share is in the options of one's own server (F18; K11, K12: the row's ⋮ on the desktop, a long press on the row on the phone) and only there: a provider's
+  servers have no Share, and the app does not hand out their links. Contents: the QR code, 240, centred in
   the column — dark modules on a light backing in every theme (`--qr-ink`, `--qr-paper`, see Colour
   tokens), quiet zone 20, radius 12, a `border` ring. 24 under it one F19 block: the value row
   «Server» (the name in body-s `fg`, 8 on its K8 protocol) and under it the value row of the text the
@@ -1963,7 +1963,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   leaves, «Hide app names», Copy and Share. The search narrows rows by component and message; it has no
   warning or error.
 - **K23 table:** head 24, overline `muted-fg`, a `border` line under it: Time 88, Level 56, Component
-  136, Message the rest; gap 24, padding 0 16 like the rows. The table is inset 8 from the edges so a
+  136, Message the rest; gap 24, padding 0 16 like the rows. On the TV there is no Component column (K35, TV32): the width is for the message, and the component leaves with «Send». The table is inset 8 from the edges so a
   selected row's ring does not touch the edge. Row 32, padding 0 16, radius 12, code-s, each value one
   line with an ellipsis: time `muted-fg`, the level as the core writes it, lower case, in its colour;
   component `strong-muted`, message `fg`. Rows stacked with no gap on `bg`, no zebra; hover `surface`;
@@ -2349,7 +2349,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   one under the pointer. **Scale:** a 4 track in the four accents, 12 inset, points 12 → 18 with a ring in their accent;
   the selected one an `accent-green` fill 14 with its value in `accent-green`; the values in code 14/20
   under the points. Keyboard focus is on a point, not on the column of a point and its value: the F1 ring, 2px
-  `focus` (`fg`), offset 2, round, round the point alone, the value under it unringed; the arrows move the
+  `focus` (`strong-muted`), offset 2, round, round the point alone, the value under it unringed; the arrows move the
   choice from point to point and the focus goes with it. **Mimic to app** (phone only): tiles 96 wide, radius 8, padding 8, gap 8, an app icon
   32 over the name in label-s; no fill or ring, only the selected tile has the `accent-green` ring, as
   the swatch. On the phone the themes, the scale and Mimic are tall rows of the INTERFACE group (F19):
@@ -2672,9 +2672,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   that route to a server are in Table» (draft). Outbound selectors are 24 (32 beside a 32 field), padding
   0 8, label 14/20, radius 8; an unselected segment is tinted its outbound's accent-bg with `fg` text, the
   selected one filled with its accent and set in `bg`. **Keyboard focus** on a segment is the F1 ring, 2px
-  `focus` (`fg`) at offset 2, outside the segment and over its neighbours, with the 2px gap between ring and
+  `focus` (`strong-muted`) at offset 2, outside the segment and over its neighbours, with the 2px gap between ring and
   segment painted `bg` — so the ring is set apart from the filled selected segment and from the tinted one
-  beside it. `fg`, not `accent-blue-fg`: a blue ring on the selected direct, filled with the same blue, held only on the gap. The arrows move the selection from segment to segment, and the focus goes with it.
+  beside it. The colour is neutral, not `accent-blue-fg`: a blue ring on the selected direct, filled with the same blue, held only on the gap. The arrows move the selection from segment to segment, and the focus goes with it.
 - **K16 named outcome — a server, a group, a chain (B-0182):** besides reject, direct and proxy, a rule may name
   where its traffic goes: a server (a provider's or the user's own), a group — a provider's balancer, its
   Auto — or a chain of 2–3 servers, the last of which exits (B-0177). Auto across providers, groups inside a
@@ -3042,7 +3042,7 @@ Step rules:
    it; 24 under it one F19 block — Network name (body) and Password whole (code 14/20, typed with a remote), each with
    copy; the button itself confirms the copy, no toast. HS7 — the password just copied.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV39` in
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV44` in
 `screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flow-T.js`. TV is a v1 target (B-0469). Everything is
 drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
@@ -3058,7 +3058,7 @@ named in the rules of K32–K35.
 | shell and Home | TV1–TV7 | K32, K33 |
 | provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more) | K33 |
 | link with a device and adding a config | TV18–TV22, TV29, TV30, TV33 | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39 | K35 (the back band: K32) |
+| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44 | K35 (the back band: K32) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -3072,16 +3072,15 @@ named in the rules of K32–K35.
   page; ← from main always lands in the lead. Not drawn, for the build: Flutter on a TV takes the system's
   `devicePixelRatio` (2.0 at 1080p, 1.33 on a stick), `TV_SCALE` is a logical enlargement over it.
 - **K32 focus:** one on screen, never lost: after any action it is on a live element of the same screen
-  (a closed screen — on the element that opened it). The ring is the F1 ring (the `focus` token, `fg` in every theme, 2 clear of
+  (a closed screen — on the element that opened it). The ring is the F1 ring (the `focus` token, `strong-muted` in every theme, 2 clear of
   the element) `--focus-width` = 3 thick, 3.75 dp, always outside: between the ring and the text lie the 2
   gap and the row's or tile's own padding, 12. A row or tile in focus also lifts its fill one step
-  (`surface2`), so focus reads twice. The ring is `fg`, not `accent-blue-fg` (decided with the person after a
+  (`surface2`), so focus reads twice. The ring is `strong-muted`, neutral, not `accent-blue-fg` (decided with the person after a
   review on the stick, 2026-11-16): with the VPN off the blue ring lay round the visor's blue frame (`brand-blue`) and the
-  focus did not read — the first thing seen on opening the TV app. An `fg` ring stands off all four visor frames,
-  the blue fill of the active navigation item, a filled segment and primary, in dark and light; so Windows draws
-  its focus, in black and white. Rejected: a blue ring with a `bg` gap (visible, but blue on blue stays one patch from
+  focus did not read — the first thing seen on opening the TV app. The neutral ring stands off all four visor frames,
+  the blue fill of the active navigation item, a filled segment and primary, in dark and light. `strong-muted`, not `fg` — the person, 2026-11-17: the ring is a tone lighter than the text of a row or tile and does not argue with it, and on the focused row's `surface2` and an open tile's `surface3` it is at least 8:1 in every theme; at the visor the `bg` band holds it (below). Rejected: a blue ring with a `bg` gap (visible, but blue on blue stays one patch from
   three metres); a ring in the colour of the current state's frame (each state its own focus, and green and pink
-  already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus) and stands in F4's `bg` band, 2 inside and 2 outside (2.5 dp), so it reads on the dark theme's connected dog, whose live art is `fg` (TV4); the visor
+  already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus) and stands in F4's `bg` band, 2 inside and 2 outside (2.5 dp), so it reads on the dark theme's connected dog, whose live art is `fg` (TV4) and stays `fg`: it is the sign of «connected» on every screen, not only under focus; the visor
   is the button. A remote has no hover, so the mascot's focus on the TV takes F4's hover with the ring: the
   frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on it, and the label gives a glitch
   shadow, 0.3s, as the focus arrives. The cycle is the only motion on Home at rest, so the eye finds the focus at
@@ -3228,8 +3227,8 @@ named in the rules of K32–K35.
   provider's pinned Auto is the tablet's too (TB3). **Ping all** (and Play/Pause) measures every server of
   the tile: a loader in the button, a loader in the ping slot of those not yet measured. The list is not
   re-sorted during or after: the row under focus does not move. **Update** — a loader in the button,
-  «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast on a TV
-  goes before it can be reached), focus stays on Update. An empty provider is K3's empty state with no
+  «Updating…» in the head's second line; an error is a permanent F5 warning under the head (a toast without an action has nothing to press, and
+  would go while the person looks for it; a toast with an action on a TV takes the focus and stays until OK or Back, K35, TV44), focus stays on Update. An empty provider is K3's empty state with no
   button of its own: Update is already in the head and holds the focus. **Where am I in a long list.**
   Chosen: the shelf does not disappear, it folds into a strip of names (`TvShelfStrip`): 32, a tab is the
   tile's name (Auto and Favourites their glyph), the open one `surface3` and `fg`, the others `surface` and
@@ -3315,18 +3314,19 @@ named in the rules of K32–K35.
   Save and Share, one F1 primary «Send» at the right of the band, which opens the K34 link — the screen
   «Send to phone or computer» (TV29). Back or «Settings» with an unsent result — F13 «Discard the report?».
   Info: the Logs and Routing Inspector rows in the lead under the navigation, where Settings has its
-  sections; K22's connection card in main. The Logs screen (TV32): «Info» at the left of the band, «Send» at
+  sections, with the glyphs of Info on the phone and the desktop (`INFO_TABS`: `clarify`, `category_search`): one role, one glyph; `route` is the glyph of the Routing section in Settings' lead; K22's connection card in main. The Logs screen (TV32): «Info» at the left of the band, «Send» at
   the right, K23's level above K23's rows of 32 (code-s ×1.25 = 15 dp: readable, nothing to search with —
-  search is not shown on a TV). Inspector (TV36) the same, K24's outcome tabs in place of the level, an
+  search is not shown on a TV). The table spans the safe area's width, as the band does, and has no Component column: Time 88, Level 56, Message the rest, 467 of the 691 (584 dp, about 64 code-s characters). With Component (136 and its gap 24) the message kept 307, and 39 in the main column alone: a line cannot be read; without it the message would keep 199 in main (249 dp). The component is not lost: it leaves with «Send» (K31). Rejected: the component as a prefix in the message cell (it eats the width of what is read); two lines per entry, as on the phone (5 entries on screen instead of 8); the table in main only, under a heading (199 for the message instead of 467, and an empty space at the left under the back button). Inspector (TV36) the same, K24's outcome tabs in place of the level, an
   Xray-Core session with no Rule column; it works while the screen is open. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
-- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `fg` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
+- **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode, Ads and trackers, DNS server — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
+- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
   with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35 (K33):
   a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
   above the head (the open one `surface3`), ↑ or Back unfold it; the navigation in the lead stands; each
   frame says where it is entered from and where Back and ↑ lead — these are states of Home, not screens;
   4 link with a device, TV18–TV22, TV29, TV30, TV33 (K34); 5 Settings, diagnostics and Info, TV23–TV28,
-  TV31, TV32, TV36–TV39 (K35).
+  TV31, TV32, TV36–TV39, TV44 (K35); a change that applies on the next connection raises K16's toast, the focus on «Reconnect» (TV44).
 
 **Flow B — the tablet.** Card K36 in `design/cross-platform/kit-tablet.jsx`; frames `TB1`–`TB17` in
 `screens-tablet.jsx`; the step rules and frame labels are `design/cross-platform/flow-B.js`. The tablet
