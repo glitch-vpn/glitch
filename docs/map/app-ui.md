@@ -727,11 +727,16 @@ components and the containers, and this file does not repeat them.
   read by `GlitchKeyboardFocus`, the menu open) and a favourite's filled star stays. The ⋮ and a right click (through
   `GlitchMenuController`) open the same menu with the panel's right edge on the ⋮ (`GlitchOptionsMenu.endAligned`), and select nothing. «Check
   ping» puts the loader in that line's ping slot (`HomeState.pingingServers`) and the table keeps the order it
-  drew (`HeldServerOrder`, shared with the choice bodies below) until a whole group is measured or the search changes. Favourites is the group after
-  Auto: the starred servers of every group by ping, the provider after each name, a head with no refresh,
-  chip or ⋮ whose pulse pings them in one run over all their links (`HomeController.measureServersPings`, shared with the TV); empty, the
-  head alone and inert. A server unmarked there keeps its line with the outline star until the group is
-  folded or Home is left (`_keptFavouriteIds`); that fold is in memory, not stored.
+  drew (`HeldServerOrder`, shared with the choice bodies below) until a whole group is measured or the search changes. The table walks
+  `serverGroupsProvider` and draws every group, a provider's and Favourites, with one `_GroupTable`: what differs is asked of the
+  group's kind (`hasSubscription` gives the refresh, `labelsPingAll` the pulse's name, `namesOwnerOnRows` the provider after each name, a
+  group with a provider's row the ⋮ and the stored fold). Favourites is the group after Auto: the starred servers of every group by
+  ping; its head has no refresh or ⋮, its pulse pings them in one run (`HomeController.measureGroupPings`), and it carries the Automatic
+  chip, lit while `selectedGroupAuto` is Favourites, like a provider's (two members or more); empty, the head alone and inert. A chip
+  chooses by `selectGroupAuto(group.key)`, a line by `selectServer(id, pickedFrom: pickedFromOf(group.key))`, and a line is selected
+  only in the list it was picked from (`HomeState.choosesServerIn`). A server unmarked in a group of references keeps its line with
+  the outline star until the group is folded or Home is left (`_unmarkedIds`, `membersKeepingUnmarked`); Favourites' fold is in
+  memory, not stored.
   Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed
   by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
   a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's

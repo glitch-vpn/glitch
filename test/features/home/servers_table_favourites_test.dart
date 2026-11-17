@@ -4,7 +4,6 @@
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
@@ -14,6 +13,8 @@ import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -48,6 +49,9 @@ Finder _line(String name) => find.ancestor(
   of: find.textContaining(name),
   matching: find.byType(GlitchSurface),
 );
+
+bool _selected(WidgetTester tester, Finder line) =>
+    tester.widget<GlitchSurface>(line).selected;
 
 Future<({AppDatabase db, List<ProviderWithServers> groups})> _store({
   List<String> favourites = const [],
@@ -266,6 +270,41 @@ void main() {
     });
   });
 
+  group('the selection of a server in two lists', () {
+    testWidgets('is selected only in Favourites', (tester) async {
+      final store = await _store(favourites: ['Beta']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      await tester.tap(find.textContaining('Beta').first);
+      await pumpFrames(tester);
+
+      final home = advancedHomeContainer(tester).read(homeControllerProvider);
+      expect(
+        home.selection,
+        isA<SelectedServer>().having(
+          (pick) => pick.pickedFrom,
+          'pickedFrom',
+          GroupKey.favourites,
+        ),
+      );
+      expect(_selected(tester, _line('Beta').first), isTrue);
+      expect(_selected(tester, _line('Beta').last), isFalse);
+    });
+
+    testWidgets('picked under its provider selects that list alone', (
+      tester,
+    ) async {
+      final store = await _store(favourites: ['Beta']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+
+      await tester.tap(find.textContaining('Beta').last);
+      await pumpFrames(tester);
+
+      expect(_selected(tester, _line('Beta').first), isFalse);
+      expect(_selected(tester, _line('Beta').last), isTrue);
+    });
+  });
+
   group('the Favourites group', () {
     testWidgets('stands after Auto and before the providers, with the '
         'provider after each name', (tester) async {
@@ -291,23 +330,39 @@ void main() {
       expect(_line('Beta'), findsNWidgets(2));
     });
 
-    testWidgets('has no refresh, chip or menu, and its pulse is Ping all', (
-      tester,
-    ) async {
+    testWidgets('has no refresh or menu, its pulse is Ping all and a lone '
+        'favourite has no chip', (tester) async {
       final store = await _store(favourites: ['Beta']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
       expect(find.byTooltip(_labels.serverSelection.pingAll), findsNWidgets(2));
-      final head = find.ancestor(
-        of: find.text(_labels.serverSelection.favourites),
-        matching: find.byType(SizedBox),
+      expect(
+        find.text(_labels.serverSelection.auto.chip),
+        findsOneWidget,
+        reason: 'only the provider with two servers has a chip',
+      );
+    });
+
+    testWidgets('chooses its Auto by the Automatic chip, as a provider group '
+        'does', (tester) async {
+      final store = await _store(favourites: ['Beta', 'Gamma']);
+      await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
+      expect(find.text(_labels.serverSelection.auto.chip), findsNWidgets(2));
+
+      await tester.tap(find.text(_labels.serverSelection.auto.chip).first);
+      await pumpFrames(tester);
+
+      final home = advancedHomeContainer(tester).read(homeControllerProvider);
+      expect(home.selectedGroupAuto, GroupKey.favourites);
+      expect(home.selectedBalancerProviderId, isNull);
+      final chips = find.ancestor(
+        of: find.text(_labels.serverSelection.auto.chip),
+        matching: find.byType(GlitchSurface),
       );
       expect(
-        find.descendant(
-          of: head.first,
-          matching: find.text(_labels.serverSelection.auto.chip),
-        ),
-        findsNothing,
+        tester.widget<GlitchSurface>(chips.first).ring,
+        isNot(tester.widget<GlitchSurface>(chips.last).ring),
+        reason: "the chip of Favourites is lit and the provider's is not",
       );
     });
 

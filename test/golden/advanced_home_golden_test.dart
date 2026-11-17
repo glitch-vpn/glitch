@@ -7,12 +7,14 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show MaterialApp;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -268,9 +270,18 @@ void main() {
     }
   }
 
-  // SP1, SP7 and SP8: the lit line, the server's options, one server's ping.
+  // SP1, SP7 and SP8: the lit line, the server's options, one server's ping;
+  // SP11 and SP12: Favourites' Automatic chip in use, a server picked in
+  // Favourites and selected only there.
   for (final variant in goldenVariants.entries) {
-    for (final name in ['favourites', 'options', 'pinging', 'empty']) {
+    for (final name in [
+      'favourites',
+      'options',
+      'pinging',
+      'empty',
+      'favourites_auto',
+      'favourites_picked',
+    ]) {
       testWidgets('advanced home $name ${variant.key}', (tester) async {
         final vpn = FakeVpnService();
         final gate = vpn.pingGate = Completer<void>();
@@ -303,6 +314,26 @@ void main() {
               subscriptions: _subscriptions,
             ),
             statusBarMomentProvider.overrideWithValue(_moment),
+            ...switch (name) {
+              'favourites_auto' => [
+                homeControllerProvider.overrideWith(
+                  () => SelectedHomeController(
+                    const SelectedBalancer(GroupKey.favourites),
+                  ),
+                ),
+              ],
+              'favourites_picked' => [
+                homeControllerProvider.overrideWith(
+                  () => SelectedHomeController(
+                    SelectedServer(
+                      _secureNet[1].id,
+                      pickedFrom: GroupKey.favourites,
+                    ),
+                  ),
+                ),
+              ],
+              _ => const <Override>[],
+            },
           ],
         );
         await pumpFrames(tester);
@@ -323,7 +354,7 @@ void main() {
                   .read(homeControllerProvider.notifier)
                   .measureServerPing(_secureNet.last),
             );
-          case 'empty':
+          case 'empty' || 'favourites_auto' || 'favourites_picked':
             break;
         }
         await pumpFrames(tester);

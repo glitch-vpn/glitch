@@ -449,9 +449,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
     with HeldServerOrder<ServerChoiceBody> {
   String _query = '';
 
-  /// Servers whose star was removed here. A group of references keeps them in
-  /// their place, outlined, until the list is left: the rows under a finger do
-  /// not jump, and the same star puts the mark back.
+  /// Servers whose star was removed here, kept by [membersKeepingUnmarked].
   final _unmarkedIds = <int>{};
 
   @override
@@ -480,12 +478,8 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
             : ref.watch(subscriptionsProvider).value?[provider.id];
     final home = ref.watch(homeControllerProvider);
     final searching = _query.trim().isNotEmpty;
-    final members = _membersWithUnmarked(group, loaded);
-    final memberOf = {for (final member in members) member.server.id: member};
-    final servers = rankedByPing(group.key, [
-      for (final member in members)
-        if (serverMatchesQuery(member.server, _query)) member.server,
-    ]);
+    final members = membersKeepingUnmarked(group, loaded, _unmarkedIds);
+    final ranked = rankedMembers(group.key, members, _query);
     final autoSelected = home.selectedGroupAuto == group.key;
 
     return Column(
@@ -558,43 +552,25 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                       (controller) => controller.selectGroupAuto(group.key),
                     ),
               ),
-            for (final server in servers)
+            for (final member in ranked)
               ServerChoiceTile(
-                key: ValueKey(server.id),
-                server: server,
+                key: ValueKey(member.server.id),
+                server: member.server,
                 groupKey: group.key,
-                own: memberOf[server.id]!.owner.kind == ProviderKind.manual,
+                own: member.owner.kind == ProviderKind.manual,
                 providerName:
                     group.kind.namesOwnerOnRows
-                        ? providerDisplayName(
-                          translations,
-                          memberOf[server.id]!.owner,
-                        )
+                        ? providerDisplayName(translations, member.owner)
                         : null,
                 onShare: widget.onShare,
                 onPicked: widget.onPicked,
-                onUnmarking: () => setState(() => _unmarkedIds.add(server.id)),
+                onUnmarking:
+                    () => setState(() => _unmarkedIds.add(member.server.id)),
               ),
           ],
         ),
       ],
     );
-  }
-
-  /// The group's members and the servers unstarred in this list, which a group
-  /// of references no longer holds.
-  List<GroupMember> _membersWithUnmarked(
-    ServerGroup group,
-    List<ProviderWithServers> stored,
-  ) {
-    final held = {for (final member in group.members) member.server.id};
-    return [
-      ...group.members,
-      for (final source in stored)
-        for (final server in source.servers)
-          if (_unmarkedIds.contains(server.id) && !held.contains(server.id))
-            ReferencedMember(server: server, owner: source.provider),
-    ];
   }
 
   VoidCallback? _opener(String? url) =>

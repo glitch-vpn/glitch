@@ -5,6 +5,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/server_choice.dart';
 import '../application/home_notifier.dart';
 
@@ -57,4 +59,40 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       ...byId.values,
     ];
   }
+
+  /// The members of [group] that match [query], ranked as [rankedByPing] ranks
+  /// the list drawn from [group].
+  List<GroupMember> rankedMembers(
+    GroupKey group,
+    List<GroupMember> members,
+    String query,
+  ) {
+    final memberOf = {for (final member in members) member.server.id: member};
+    return [
+      for (final server in rankedByPing(group, [
+        for (final member in members)
+          if (serverMatchesQuery(member.server, query)) member.server,
+      ]))
+        memberOf[server.id]!,
+    ];
+  }
+}
+
+/// The members of [group] and the servers unstarred in the list drawn from it,
+/// which a group of references no longer holds. They keep their place, with
+/// the outline, until the list is left: the rows under a finger or a pointer do
+/// not jump, and the same star puts the mark back.
+List<GroupMember> membersKeepingUnmarked(
+  ServerGroup group,
+  List<ProviderWithServers> stored,
+  Set<int> unmarkedIds,
+) {
+  final held = {for (final member in group.members) member.server.id};
+  return [
+    ...group.members,
+    for (final source in stored)
+      for (final server in source.servers)
+        if (unmarkedIds.contains(server.id) && !held.contains(server.id))
+          ReferencedMember(server: server, owner: source.provider),
+  ];
 }
