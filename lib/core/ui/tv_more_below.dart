@@ -9,12 +9,12 @@ import '../theme/glitch_tokens.dart';
 
 /// K33's `MoreBelow`: a fade into [ground], the page's colour unless the list
 /// stands on another, along the bottom of a stack where the list under it goes
-/// on. It is gone once [scroll] has reached the end. Place it as a child of a
-/// `Stack`.
+/// on. It is gone once [scroll] has reached the end; without a [scroll] it is
+/// always there. Place it as a child of a `Stack`.
 class TvMoreBelow extends StatelessWidget {
-  const TvMoreBelow({required this.scroll, this.ground, super.key});
+  const TvMoreBelow({this.scroll, this.ground, super.key});
 
-  final ScrollController scroll;
+  final ScrollController? scroll;
   final Color? ground;
 
   @override
@@ -29,7 +29,7 @@ class TvMoreBelow extends StatelessWidget {
       height: TvLayout.moreBelowFade * tokens.metrics.scale,
       child: IgnorePointer(
         child: ListenableBuilder(
-          listenable: scroll,
+          listenable: scroll ?? const AlwaysStoppedAnimation<double>(0),
           builder:
               (context, _) => DecoratedBox(
                 decoration: BoxDecoration(
@@ -49,7 +49,8 @@ class TvMoreBelow extends StatelessWidget {
   }
 
   bool get _atEnd =>
-      scroll.hasClients &&
-      scroll.position.hasContentDimensions &&
-      scroll.position.extentAfter == 0;
+      scroll != null &&
+      scroll!.hasClients &&
+      scroll!.position.hasContentDimensions &&
+      scroll!.position.extentAfter == 0;
 }

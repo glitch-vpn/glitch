@@ -281,6 +281,7 @@ void main() {
     });
   });
 
+  // A golden shows the settled frame, so only these see a fade in progress.
   group('the focus fill', () {
     testWidgets('a row takes the fill at once, with no fade', (tester) async {
       await pumpTvSettings(tester);

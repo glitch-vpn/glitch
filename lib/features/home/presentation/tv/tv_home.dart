@@ -21,6 +21,7 @@ import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
 import '../../../../core/ui/store_failure_card.dart';
+import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
@@ -1352,23 +1353,7 @@ class _ListArea extends ConsumerWidget {
             ),
           ],
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: TvLayout.moreBelowFade * scale,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [colors.bg.withValues(alpha: 0), colors.bg],
-                ),
-              ),
-            ),
-          ),
-        ),
+        const TvMoreBelow(),
       ],
     );
   }

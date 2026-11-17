@@ -34,8 +34,7 @@ Future<T?> pushTvScreen<T>(BuildContext context, WidgetBuilder builder) =>
 /// from the way back to the content; → walks the band's way back and actions
 /// and ← walks back, and neither leaves the band, so the default traversal
 /// never wanders into it. The order inside the content is by position in the
-/// tree, not by geometry, as `TvSettingsMain`'s is, so a lazy list loses no
-/// row.
+/// tree, not by geometry, so a lazy list loses no row.
 class TvScreen extends StatefulWidget {
   const TvScreen({
     required this.backLabel,

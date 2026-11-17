@@ -261,6 +261,8 @@ Anything that paints state fills animates them; a fill that snaps between rungs 
 flicker next to one that does not. A control reads the state duration and curve from
 `GlitchMotion` rather than declaring a second one. A layout duration is a `static const` on
 the widget whose layout moves. Neither is a literal at the use site.
+The television is the exception: a remote steps faster than the fade runs, so `GlitchSurface` changes
+its fill at once there (`GlitchDensity.television`).
 
 ```dart
 // Bad

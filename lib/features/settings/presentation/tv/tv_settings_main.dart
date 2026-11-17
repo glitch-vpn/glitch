@@ -138,12 +138,21 @@ class _InterfaceSectionState extends ConsumerState<_InterfaceSection> {
     count: ThemePicker.variants.length,
     onStep: (next) {
       _pendingIndex = next;
-      _writes = _writes.then((_) async {
-        if (mounted) {
-          await selectThemeVariant(context, ref, ThemePicker.variants[next]);
-        }
-        if (_pendingIndex == next) _pendingIndex = null;
-      });
+      _writes = _writes
+          .then((_) async {
+            try {
+              if (mounted) {
+                await selectThemeVariant(
+                  context,
+                  ref,
+                  ThemePicker.variants[next],
+                );
+              }
+            } finally {
+              if (_pendingIndex == next) _pendingIndex = null;
+            }
+          })
+          .catchError((Object _) {});
     },
   );
 

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_segmented.dart';
@@ -187,16 +188,13 @@ class TvDnsServerScreen extends ConsumerWidget {
     final providerSet =
         ref.watch(standardRoutingProvider).value?.providerSetsDns ?? false;
 
-    // A second OK before the write returns finds the screen already closed by
-    // the first, so only the route still current is popped.
-    final route = ModalRoute.of(context);
     Future<void> choose(StandardDns choice) async {
       final result = await ref
           .read(settingsRepositoryProvider)
           .setStandardDns(choice);
       if (!context.mounted) return;
       reportRoutingWrite(context, ref, result);
-      if (route?.isCurrent ?? false) Navigator.of(context).pop();
+      closeGlitchPanel(context);
     }
 
     final scale = context.tokens.metrics.scale;
