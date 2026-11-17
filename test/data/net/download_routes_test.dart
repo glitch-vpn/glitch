@@ -340,7 +340,7 @@ void main() {
         'alpha-2.example.com': 30,
         'beta-1.example.com': 5,
       });
-      await chooseServer(SelectedBalancer(alphaId));
+      await chooseServer(SelectedBalancer.ofProvider(alphaId));
 
       final attempts = await tried(const UserOwner());
 
@@ -374,7 +374,7 @@ void main() {
     );
 
     test('tries the next server up to three times', () async {
-      await chooseServer(SelectedBalancer(alphaId));
+      await chooseServer(SelectedBalancer.ofProvider(alphaId));
 
       final attempts = await tried(ProviderOwner(alphaId));
 
@@ -382,7 +382,7 @@ void main() {
     });
 
     test('stops at the first server that carries the download', () async {
-      await chooseServer(SelectedBalancer(alphaId));
+      await chooseServer(SelectedBalancer.ofProvider(alphaId));
 
       await routes.attempts(ProviderOwner(alphaId), _subscription).first;
 
@@ -391,7 +391,7 @@ void main() {
 
     test('is no route when no server answers the ping', () async {
       answerWith({});
-      await chooseServer(SelectedBalancer(alphaId));
+      await chooseServer(SelectedBalancer.ofProvider(alphaId));
 
       expect(await tried(ProviderOwner(alphaId)), [
         const UnusableUpdateRoute(),
@@ -421,7 +421,10 @@ void main() {
 
         expect(attempts, everyElement(isA<RelayedUpdates>()));
         expect(hostsRelayed(), everyElement(startsWith('alpha-')));
-        expect((await settings.read()).updateServer, SelectedBalancer(alphaId));
+        expect(
+          (await settings.read()).updateServer,
+          SelectedBalancer.ofProvider(alphaId),
+        );
       },
     );
 
@@ -568,7 +571,7 @@ void main() {
       'is refused for a provider\'s Auto and Auto across providers too',
       () async {
         for (final selection in [
-          SelectedBalancer(alphaId),
+          SelectedBalancer.ofProvider(alphaId),
           const SelectedAllProviders(),
         ]) {
           await chooseServer(selection);

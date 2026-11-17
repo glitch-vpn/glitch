@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 
 part 'diagnostics_provider_choice.g.dart';
@@ -40,8 +41,10 @@ int? pickedDiagnosticsProvider(Ref ref) {
           .firstOrNull
           ?.provider
           .id,
-    SelectedBalancer(:final providerId) => providerId,
-    SelectedAllProviders() || null => null,
+    SelectedBalancer(group: ProviderGroupKey(:final providerId)) => providerId,
+    SelectedBalancer(group: FavouritesGroupKey()) ||
+    SelectedAllProviders() ||
+    null => null,
   };
   if (inUse != null && listed(inUse)) return inUse;
   return providers.firstOrNull?.provider.id;

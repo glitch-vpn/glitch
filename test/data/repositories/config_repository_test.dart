@@ -96,7 +96,9 @@ void main() {
       await repository.addConfigs(_vless);
       final providerId = await repository.manualProviderId();
 
-      await repository.markSelectionUsed(SelectedBalancer(providerId));
+      await repository.markSelectionUsed(
+        SelectedBalancer.ofProvider(providerId),
+      );
 
       expect(await lastUsedOf(providerId), stampedNearPick());
     });

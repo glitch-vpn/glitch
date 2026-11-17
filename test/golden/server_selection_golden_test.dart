@@ -153,7 +153,7 @@ void main() {
               homeControllerProvider.overrideWith(
                 () => SelectedHomeController(
                   servers
-                      ? const SelectedBalancer(2)
+                      ? SelectedBalancer.ofProvider(2)
                       : SelectedServer(_groups[1].servers.first.id),
                 ),
               ),

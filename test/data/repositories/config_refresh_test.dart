@@ -74,7 +74,10 @@ void main() {
         a,
       ], isConnected: isNotConnected);
 
-      expect(await settings.readSelection(), SelectedBalancer(providerId));
+      expect(
+        await settings.readSelection(),
+        SelectedBalancer.ofProvider(providerId),
+      );
     });
 
     test('keeps the selection while the server stays', () async {
@@ -123,7 +126,10 @@ void main() {
 
       await repository.dropPendingRemovals();
 
-      expect(await settings.readSelection(), SelectedBalancer(providerId));
+      expect(
+        await settings.readSelection(),
+        SelectedBalancer.ofProvider(providerId),
+      );
     });
   });
 
@@ -348,7 +354,10 @@ void main() {
       final after = await remoteRows();
       expect(after.single.rawLink, 'vless://u2@h:443#S');
       expect(after.single.id, isNot(before.id));
-      expect(await settings.readSelection(), SelectedBalancer(remote));
+      expect(
+        await settings.readSelection(),
+        SelectedBalancer.ofProvider(remote),
+      );
     });
 
     test('treats a reordered query as another server', () async {

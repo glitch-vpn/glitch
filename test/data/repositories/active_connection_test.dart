@@ -184,7 +184,7 @@ void main() {
         savedServer(3, 'B'),
       ];
       final pool =
-          connectPoolFor(SelectedBalancer(manualProvider.id), [
+          connectPoolFor(SelectedBalancer.ofProvider(manualProvider.id), [
             ProviderWithServers(provider: manualProvider, servers: servers),
           ])!;
 
@@ -345,7 +345,9 @@ void main() {
           'trojan://pass@other.example.com:443#Other',
         ].join('\n'),
       );
-      final selection = SelectedBalancer(await configs.manualProviderId());
+      final selection = SelectedBalancer.ofProvider(
+        await configs.manualProviderId(),
+      );
       final connected =
           connectPoolFor(selection, await configs.loadProviders())!;
       await connecting.started(connected.serverIds);
@@ -392,7 +394,7 @@ void main() {
       providerId = await configs.manualProviderId();
       connected =
           connectPoolFor(
-            SelectedBalancer(providerId),
+            SelectedBalancer.ofProvider(providerId),
             await configs.loadProviders(),
           )!;
     });
@@ -424,7 +426,7 @@ void main() {
       );
       final withoutX =
           connectPoolFor(
-            SelectedBalancer(providerId),
+            SelectedBalancer.ofProvider(providerId),
             await configs.loadProviders(),
           )!;
       await connecting.started(withoutX.serverIds);
@@ -517,7 +519,7 @@ void main() {
       providerId = await configs.manualProviderId();
       connected =
           connectPoolFor(
-            SelectedBalancer(providerId),
+            SelectedBalancer.ofProvider(providerId),
             await configs.loadProviders(),
           )!;
       await connecting.started(connected.serverIds);
@@ -768,7 +770,7 @@ void main() {
     test('a pinned server or provider is not narrowed to the engine', () {
       final pool =
           sessionPoolFor(
-            const SelectedBalancer(2),
+            SelectedBalancer.ofProvider(2),
             groups,
             available: {VpnEngine.xray},
             mode: EngineMode.xray,
@@ -776,7 +778,7 @@ void main() {
 
       expect(pool.serverIds, [2, 3]);
       expect(
-        serverScopeOf(const SelectedBalancer(2), pool),
+        serverScopeOf(SelectedBalancer.ofProvider(2), pool),
         isA<ProviderServers>(),
       );
     });

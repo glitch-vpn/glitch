@@ -585,7 +585,7 @@ void main() {
       );
       expect(
         container.read(homeControllerProvider).selection,
-        const SelectedBalancer(2),
+        SelectedBalancer.ofProvider(2),
       );
       expect(find.byType(GlitchSheet), findsNothing);
     });

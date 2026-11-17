@@ -16,6 +16,7 @@ import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/live_session.dart';
@@ -152,7 +153,7 @@ Future<FakeVpnService> pumpTvHome(
   List<ProviderWithServers>? groups,
   Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider>? subscriptions,
-  ServerSelection? selection = const SelectedBalancer(2),
+  ServerSelection? selection = const SelectedBalancer(ProviderGroupKey(2)),
   ThemeVariant variant = ThemeVariant.dark,
   bool connected = false,
   int? liveServerId,

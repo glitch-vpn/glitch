@@ -169,6 +169,17 @@ class AppSettings extends Table {
   BoolColumn get selectedAllProviders =>
       boolean().withDefault(const Constant(false))();
 
+  /// Favourites' Auto names no row either: the group is not a provider. Set
+  /// with neither id column and not [selectedAllProviders]; the selection type
+  /// holds that, as the table cannot gain a check on an existing database.
+  BoolColumn get selectedFavourites =>
+      boolean().withDefault(const Constant(false))();
+
+  /// The server in [selectedServerId] was picked from Favourites rather than
+  /// from its own provider's group. Meaningful only with a selected server.
+  BoolColumn get selectedServerFromFavourites =>
+      boolean().withDefault(const Constant(false))();
+
   /// The balancer strategy of every Auto that runs on xray, across all
   /// providers or inside one; null is the engine's own. Its SQL name is
   /// `balancer_strategy`, as existing databases hold it.

@@ -468,7 +468,7 @@ void main() {
               updateRoute: route,
               updateServer:
                   route == UpdateRouteChoice.server
-                      ? const SelectedBalancer(42)
+                      ? SelectedBalancer.ofProvider(42)
                       : null,
               resets: resets.stream,
             );

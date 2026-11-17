@@ -16,6 +16,7 @@ import '../sources/parsed_server.dart';
 import '../sources/payload_limit.dart';
 import 'active_connection.dart';
 import 'repository_failure.dart';
+import 'server_group.dart';
 import 'server_selection.dart';
 import 'store_failure.dart';
 import 'update_route_resetter.dart';
@@ -262,9 +263,58 @@ class ConfigRepository {
           await (_db.delete(_db.servers)
             ..where((s) => s.pendingRemoval.equals(true))).go();
           await _moveUpdateRoute();
+          await _settleFavouritesChoice();
           return const Ok(null);
         }),
       );
+
+  /// Moves a choice that names Favourites on once Favourites has lost what it
+  /// stood on. Called at launch and at a session's end, since the engine keeps
+  /// the pool it was given while a session is live.
+  Future<Result<void, RepositoryFailure>> settleFavouritesChoice() =>
+      _announcingMoves(
+        () => _db.transaction<Result<void, RepositoryFailure>>(() async {
+          await _settleFavouritesChoice();
+          return const Ok(null);
+        }),
+      );
+
+  /// A server picked from Favourites that lost its star stays chosen and is
+  /// read as picked from its own provider's group at once: it is the same
+  /// server, so the running session is untouched. Favourites' Auto with nothing
+  /// starred becomes Auto across all servers only when [autoMoves], which a
+  /// live session withholds since it changes the pool the engine was given.
+  Future<void> _settleFavouritesChoice({bool autoMoves = true}) async {
+    final settings =
+        await (_db.select(_db.appSettings)
+          ..where((s) => s.id.equals(settingsRowId))).getSingleOrNull();
+    if (settings == null) return;
+
+    if (settings.selectedFavourites) {
+      if (!autoMoves) return;
+      final starred =
+          await (_db.select(_db.servers)
+            ..where((s) => s.favourite.equals(true))).get();
+      if (starred.isNotEmpty) return;
+      await (_db.update(_db.appSettings)
+        ..where((s) => s.id.equals(settingsRowId))).write(
+        const AppSettingsCompanion(
+          selectedFavourites: Value(false),
+          selectedAllProviders: Value(true),
+        ),
+      );
+      _selectionInputChanged = true;
+    } else if (settings.selectedServerFromFavourites) {
+      final id = settings.selectedServerId;
+      final server = id == null ? null : await _findServer(id);
+      if (server != null && server.favourite) return;
+      await (_db.update(_db.appSettings)
+        ..where((s) => s.id.equals(settingsRowId))).write(
+        const AppSettingsCompanion(selectedServerFromFavourites: Value(false)),
+      );
+      _selectionInputChanged = true;
+    }
+  }
 
   Future<Result<void, RepositoryFailure>> _replaceServers(
     int providerId,
@@ -406,6 +456,7 @@ class ConfigRepository {
     )).write(
       AppSettingsCompanion(
         selectedServerId: const Value(null),
+        selectedServerFromFavourites: const Value(false),
         selectedBalancerProviderId: Value(row.providerId),
       ),
     );
@@ -421,7 +472,9 @@ class ConfigRepository {
     ServerSelection selection,
   ) => guardedWrite(() async {
     final providerId = switch (selection) {
-      SelectedBalancer(:final providerId) => providerId,
+      SelectedBalancer(group: ProviderGroupKey(:final providerId)) =>
+        providerId,
+      SelectedBalancer(group: FavouritesGroupKey()) => null,
       SelectedServer(:final serverId) =>
         (await _findServer(serverId))?.providerId,
       SelectedAllProviders() => null,
@@ -534,8 +587,12 @@ class ConfigRepository {
   /// Flips the server's mark in the store and returns the mark it now has, so
   /// quick taps made before the screen redrew all hold: each one reads the
   /// stored value, not the one the screen last drew.
+  ///
+  /// A server picked from Favourites that lost its star is picked from its own
+  /// group at once; Favourites' Auto follows when no session is live, and at
+  /// the session's end otherwise ([settleFavouritesChoice]).
   Future<Result<bool, RepositoryFailure>> toggleServerFavourite(int serverId) =>
-      guardedWrite(
+      _announcingMoves(
         () => _db.transaction<Result<bool, RepositoryFailure>>(() async {
           final touched = await _db.customUpdate(
             'UPDATE servers SET favourite = NOT favourite WHERE id = ?',
@@ -543,6 +600,7 @@ class ConfigRepository {
             updates: {_db.servers},
           );
           if (touched == 0) return Err(ServerMissing(serverId));
+          await _settleFavouritesChoice(autoMoves: !_active.isLive);
           return Ok((await _findServer(serverId))!.favourite);
         }),
       );

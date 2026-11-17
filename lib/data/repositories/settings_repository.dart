@@ -14,6 +14,7 @@ import '../db/tables.dart';
 import '../net/check_addresses.dart';
 import '../vpn/engine_support.dart';
 import 'repository_failure.dart';
+import 'server_group.dart';
 import 'server_selection.dart';
 import 'servers_table_column_widths.dart';
 import 'store_failure.dart';
@@ -156,8 +157,17 @@ class SettingsRepository {
         _ => null,
       }),
       selectedBalancerProviderId: Value(switch (selection) {
-        SelectedBalancer(:final providerId) => providerId,
+        SelectedBalancer(group: ProviderGroupKey(:final providerId)) =>
+          providerId,
         _ => null,
+      }),
+      selectedFavourites: Value(switch (selection) {
+        SelectedBalancer(group: FavouritesGroupKey()) => true,
+        _ => false,
+      }),
+      selectedServerFromFavourites: Value(switch (selection) {
+        SelectedServer(:final pickedFromFavourites) => pickedFromFavourites,
+        _ => false,
       }),
       selectedAllProviders: Value(selection?.choosesEveryProvider ?? false),
     ),
@@ -209,7 +219,23 @@ class SettingsRepository {
   /// Goes through [selection] for every download, in one write, so the choice is
   /// never stored without a server to go through. A server or a provider the
   /// store does not hold is refused and nothing changes.
+  ///
+  /// Throws [ArgumentError] for Favourites' Auto, which downloads are not
+  /// offered.
   Future<Result<void, RepositoryFailure>> setUpdateServer(
+    ServerSelection selection,
+  ) {
+    if (selection case SelectedBalancer(group: FavouritesGroupKey())) {
+      throw ArgumentError.value(
+        selection,
+        'selection',
+        'Favourites is not offered as a route',
+      );
+    }
+    return _setUpdateServer(selection);
+  }
+
+  Future<Result<void, RepositoryFailure>> _setUpdateServer(
     ServerSelection selection,
   ) => guardedWrite(
     () => _db.transaction<Result<void, RepositoryFailure>>(() async {
@@ -221,7 +247,9 @@ class SettingsRepository {
                 ..where((s) => s.id.equals(serverId))).getSingleOrNull();
           if (server == null) return Err(ServerMissing(serverId));
           serverProviderId = server.providerId;
-        case SelectedBalancer(:final providerId):
+        case SelectedBalancer(group: FavouritesGroupKey()):
+          throw StateError('setUpdateServer refuses Favourites before this');
+        case SelectedBalancer(group: ProviderGroupKey(:final providerId)):
           final provider =
               await (_db.select(_db.providers)
                 ..where((p) => p.id.equals(providerId))).getSingleOrNull();
@@ -237,7 +265,8 @@ class SettingsRepository {
             _ => null,
           }),
           updateBalancerProviderId: Value(switch (selection) {
-            SelectedBalancer(:final providerId) => providerId,
+            SelectedBalancer(group: ProviderGroupKey(:final providerId)) =>
+              providerId,
             _ => null,
           }),
           updateAllProviders: Value(selection.choosesEveryProvider),
@@ -401,8 +430,15 @@ class SettingsRepository {
   }
 
   ServerSelection? _selection(Settings row) => switch (row) {
-    Settings(selectedServerId: final id?) => SelectedServer(id),
-    Settings(selectedBalancerProviderId: final id?) => SelectedBalancer(id),
+    Settings(selectedServerId: final id?) => SelectedServer(
+      id,
+      pickedFrom: row.selectedServerFromFavourites ? GroupKey.favourites : null,
+    ),
+    Settings(selectedBalancerProviderId: final id?) =>
+      SelectedBalancer.ofProvider(id),
+    Settings(selectedFavourites: true) => const SelectedBalancer(
+      GroupKey.favourites,
+    ),
     Settings(selectedAllProviders: true) => const SelectedAllProviders(),
     _ => null,
   };
@@ -412,7 +448,8 @@ class SettingsRepository {
   /// `UpdateRouteResetter`.
   static ServerSelection? updateSelectionOf(Settings row) => switch (row) {
     Settings(updateServerId: final id?) => SelectedServer(id),
-    Settings(updateBalancerProviderId: final id?) => SelectedBalancer(id),
+    Settings(updateBalancerProviderId: final id?) =>
+      SelectedBalancer.ofProvider(id),
     Settings(updateAllProviders: true) => const SelectedAllProviders(),
     _ => null,
   };

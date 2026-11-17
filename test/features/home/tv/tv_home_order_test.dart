@@ -44,7 +44,7 @@ void main() {
           subscriptions: tvSubscriptions(),
         ),
         homeControllerProvider.overrideWith(
-          () => SelectedHomeController(const SelectedBalancer(2)),
+          () => SelectedHomeController(SelectedBalancer.ofProvider(2)),
         ),
       ],
     );

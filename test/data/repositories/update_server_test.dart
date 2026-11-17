@@ -87,11 +87,13 @@ void main() {
     });
 
     test('stores one provider\'s Auto', () async {
-      valueOf(await settings.setUpdateServer(SelectedBalancer(providerId)));
+      valueOf(
+        await settings.setUpdateServer(SelectedBalancer.ofProvider(providerId)),
+      );
 
       final preferences = await settings.read();
       expect(preferences.updateRoute, UpdateRouteChoice.server);
-      expect(preferences.updateServer, SelectedBalancer(providerId));
+      expect(preferences.updateServer, SelectedBalancer.ofProvider(providerId));
       expect((await row()).updateServerProviderId, isNull);
     });
 
@@ -106,7 +108,9 @@ void main() {
 
     test('a later choice replaces the one before it', () async {
       valueOf(await settings.setUpdateServer(SelectedServer(providerServerId)));
-      valueOf(await settings.setUpdateServer(SelectedBalancer(providerId)));
+      valueOf(
+        await settings.setUpdateServer(SelectedBalancer.ofProvider(providerId)),
+      );
 
       var stored = await row();
       expect(stored.updateServerId, isNull);
@@ -140,7 +144,7 @@ void main() {
 
     test('refuses a provider the store does not hold', () async {
       final failure = failureOf(
-        await settings.setUpdateServer(const SelectedBalancer(999)),
+        await settings.setUpdateServer(SelectedBalancer.ofProvider(999)),
       );
 
       expect(failure, isA<ProviderMissing>());
@@ -227,7 +231,10 @@ void main() {
 
         final preferences = await settings.read();
         expect(preferences.updateRoute, UpdateRouteChoice.server);
-        expect(preferences.updateServer, SelectedBalancer(providerId));
+        expect(
+          preferences.updateServer,
+          SelectedBalancer.ofProvider(providerId),
+        );
         expect((await row()).updateServerProviderId, isNull);
         expect(events, [_providerAuto('Remote')]);
       },
@@ -248,7 +255,7 @@ void main() {
 
         expect(
           (await settings.read()).updateServer,
-          SelectedBalancer(providerId),
+          SelectedBalancer.ofProvider(providerId),
         );
         expect(events, [_providerAuto('Remote')]);
       },
@@ -268,7 +275,7 @@ void main() {
 
         expect(
           (await settings.read()).updateServer,
-          SelectedBalancer(providerId),
+          SelectedBalancer.ofProvider(providerId),
         );
         expect(events, [_providerAuto('Remote')]);
       },
@@ -293,7 +300,11 @@ void main() {
     test(
       'moves to downloading directly when the provider of its Auto is deleted',
       () async {
-        valueOf(await settings.setUpdateServer(SelectedBalancer(providerId)));
+        valueOf(
+          await settings.setUpdateServer(
+            SelectedBalancer.ofProvider(providerId),
+          ),
+        );
 
         final events = await eventsOf(
           () async => valueOf(await configs.deleteProvider(providerId)),
@@ -337,7 +348,11 @@ void main() {
           );
           valueOf(await settings.setUpdateServer(SelectedServer(ownServerId)));
           valueOf(await configs.deleteServer(ownServerId));
-          valueOf(await settings.setUpdateServer(SelectedBalancer(providerId)));
+          valueOf(
+            await settings.setUpdateServer(
+              SelectedBalancer.ofProvider(providerId),
+            ),
+          );
           valueOf(await configs.deleteProvider(providerId));
         });
 
@@ -440,7 +455,7 @@ void main() {
 
       expect(
         (await settings.read()).updateServer,
-        SelectedBalancer(providerId),
+        SelectedBalancer.ofProvider(providerId),
       );
       expect(events, [_providerAuto('Remote')]);
     });

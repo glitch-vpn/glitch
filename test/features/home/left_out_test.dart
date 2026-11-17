@@ -183,7 +183,11 @@ void main() {
     });
 
     testWidgets('is absent when another choice is selected', (tester) async {
-      await _pumpPicker(tester, _pool(), selection: const SelectedBalancer(2));
+      await _pumpPicker(
+        tester,
+        _pool(),
+        selection: SelectedBalancer.ofProvider(2),
+      );
 
       expect(find.byType(LeftOutLine), findsNothing);
     });

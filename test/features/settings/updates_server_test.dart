@@ -220,7 +220,7 @@ void main() {
         await tester.tap(find.text(_labels.serverSelection.auto.title).last);
         await pumpFrames(tester);
 
-        expect(settings.selections, [const SelectedBalancer(42)]);
+        expect(settings.selections, [SelectedBalancer.ofProvider(42)]);
         expect(
           find.descendant(
             of: find.byType(SelectServerButton),

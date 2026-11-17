@@ -21,6 +21,7 @@ import '../../../data/repositories/rule_repository.dart'
 import '../../../data/repositories/active_connection.dart'
     show serverScopeOf, sessionPoolFor;
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/vpn/routing_plan.dart';
@@ -129,7 +130,7 @@ final class _Servers extends _Step {
         flag: null,
         auto: true,
       );
-    case SelectedBalancer(:final providerId):
+    case SelectedBalancer(group: ProviderGroupKey(:final providerId)):
       final provider =
           providers.where((p) => p.provider.id == providerId).firstOrNull;
       if (provider == null) return null;
@@ -139,6 +140,8 @@ final class _Servers extends _Step {
         flag: null,
         auto: true,
       );
+    case SelectedBalancer(group: FavouritesGroupKey()):
+      return null;
     case SelectedServer(:final serverId):
       for (final provider in providers) {
         final server =

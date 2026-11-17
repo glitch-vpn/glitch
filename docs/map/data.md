@@ -530,10 +530,26 @@ A rule matcher is held to what the core refuses and no more (`isWellFormedMatche
 matcher*): a user's rule is refused as it is entered and a provider's profile carrying one has that entry
 left out and counted (a routing link carrying one is refused whole, the entry named, `RuleEntryInvalid`), while a `{2,5}` quantifier is taken.
 
+A group (`ServerGroup`, `server_group.dart`) is the one type the interface reads for a group of servers: a
+`GroupKey` (a provider's id, or Favourites), a kind that sets what it offers, and members that are its own
+servers or references to servers another group owns. Favourites is the group of references, read through
+`ReferenceMembership` from the server's favourite mark, and is present only while a server is starred;
+`serverGroupsProvider` lists the providers' groups in order, then Favourites.
+
 A selection (`ServerSelection`) is one of three, stored in `app_settings` and never two at once: a
-server (`selected_server_id`), one provider's balancer (`selected_balancer_provider_id`), or Auto across
-every provider (`selected_all_providers`, a flag, since it names no row and both id columns are foreign
-keys). The last pools every group's servers, the user's own included. The balancer strategy is one
+server (`selected_server_id`), a group's balancer (`SelectedBalancer(GroupKey)`: a provider's,
+`selected_balancer_provider_id`, or Favourites', `selected_favourites`, a flag since it names no row), or
+Auto across every provider (`selected_all_providers`, a flag, since it names no row and both id columns
+are foreign keys). A chosen server also carries the group it was picked from (`SelectedServer.pickedFrom`,
+`selected_server_from_favourites`): null is its own provider's group, Favourites is the only other. Schema
+37 adds both columns, false for every stored choice, so one stored earlier restores as it was.
+A server picked from Favourites that loses its star stays chosen and is read at once as picked from its own
+group (the same server, so nothing reconnects). Favourites' Auto outlives its last star while a session is live,
+since the engine keeps the pool it was given (`ActiveConnection.isLive`); when no session is live, at launch and
+at the session's end, `ConfigRepository.settleFavouritesChoice` moves it to Auto across all and fires
+`selectionInputChanges`. A refresh that drops the chosen
+server leaves its provider's Auto and clears the Favourites mark with it. Route to and Download updates do not
+take Favourites: `setUpdateServer` throws `ArgumentError` for it. The last pools every group's servers, the user's own included. The balancer strategy is one
 per engine for the app, `app_settings.balancer_strategy` (xray's) and
 `mihomo_balancer_strategy` (null is the engine's own): every Auto, one provider's or the pool's,
 connects under the one of the engine it starts, and a pinned server under none. The schema-18 step adds

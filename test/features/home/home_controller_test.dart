@@ -547,7 +547,7 @@ void main() {
 
     expect(
       container.read(homeControllerProvider).selection,
-      SelectedBalancer(providerId),
+      SelectedBalancer.ofProvider(providerId),
     );
   });
 
@@ -1564,7 +1564,7 @@ void main() {
       );
       expect(
         container.read(homeControllerProvider).selection,
-        SelectedBalancer(server.providerId),
+        SelectedBalancer.ofProvider(server.providerId),
       );
     });
 
@@ -1578,7 +1578,7 @@ void main() {
       await controller().deleteServer(servers.first.id);
       expect(
         container.read(homeControllerProvider).selection,
-        SelectedBalancer(servers.first.providerId),
+        SelectedBalancer.ofProvider(servers.first.providerId),
       );
 
       await controller().deleteServer(servers.last.id);
@@ -1651,7 +1651,10 @@ void main() {
       final providerId = (await db.select(db.servers).get()).single.providerId;
       await controller().selectBalancer(providerId);
 
-      expect((await restored()).selection, SelectedBalancer(providerId));
+      expect(
+        (await restored()).selection,
+        SelectedBalancer.ofProvider(providerId),
+      );
     });
 
     test('a server deleted meanwhile comes back as nothing', () async {

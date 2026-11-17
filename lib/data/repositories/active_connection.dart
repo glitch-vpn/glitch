@@ -17,6 +17,7 @@ import '../vpn/routing_plan.dart'
     show EveryProviderServers, ProviderServers, ServerScope;
 import '../vpn/vpn_service.dart';
 import 'config_repository.dart';
+import 'server_group.dart';
 import 'server_selection.dart';
 import 'settings_repository.dart';
 import 'store_failure.dart';
@@ -133,8 +134,8 @@ ConnectPool? connectPoolFor(
           ),
       ];
       balances = false;
-    case SelectedBalancer(:final providerId):
-      chosen = groups.where((g) => g.provider.id == providerId).toList();
+    case SelectedBalancer(:final group):
+      chosen = serverGroupFor(group, groups)?.poolSources ?? const [];
       balances = true;
     case SelectedAllProviders():
       chosen = groups;
@@ -174,13 +175,13 @@ ConnectPool? sessionPoolFor(
   required EngineMode mode,
 }) {
   final pool = connectPoolFor(selection, groups);
-  if (pool == null || !selection.choosesEveryProvider) return pool;
+  if (pool == null || !selection.poolsAcrossProviders) return pool;
   return narrowToEngine(pool, available: available, mode: mode);
 }
 
 /// The servers the routing groups are read against for a session on [pool].
 ServerScope serverScopeOf(ServerSelection selection, ConnectPool pool) =>
-    selection.choosesEveryProvider
+    selection.poolsAcrossProviders
         ? EveryProviderServers({
           for (final provider in pool.providers) provider.id,
         })
@@ -479,6 +480,10 @@ class ActiveConnection {
       _pending = _pending.then((_) async {
         await _settings.setConnectedServerIds(serverIds);
       });
+
+  /// Whether a session is up or being started, so what the store holds may
+  /// change but the pool the engine was given may not.
+  bool get isLive => _handedOver != null || _tunnelIsUp;
 
   bool carries(SavedServer server) =>
       (_handedOver?.contains(server.id) ?? false) || _reported(server);

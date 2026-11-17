@@ -261,13 +261,16 @@ void main() {
     });
 
     test('a balancer round-trips', () async {
-      await repository.setSelection(SelectedBalancer(providerId));
+      await repository.setSelection(SelectedBalancer.ofProvider(providerId));
 
-      expect(await repository.readSelection(), SelectedBalancer(providerId));
+      expect(
+        await repository.readSelection(),
+        SelectedBalancer.ofProvider(providerId),
+      );
     });
 
     test('auto across providers round-trips and drops the others', () async {
-      await repository.setSelection(SelectedBalancer(providerId));
+      await repository.setSelection(SelectedBalancer.ofProvider(providerId));
       await repository.setSelection(const SelectedAllProviders());
 
       expect(await repository.readSelection(), const SelectedAllProviders());
@@ -302,7 +305,7 @@ void main() {
 
     test('choosing one drops the other', () async {
       await repository.setSelection(SelectedServer(serverId));
-      await repository.setSelection(SelectedBalancer(providerId));
+      await repository.setSelection(SelectedBalancer.ofProvider(providerId));
 
       final row = await db.select(db.appSettings).getSingle();
       expect(row.selectedServerId, isNull);
@@ -316,7 +319,7 @@ void main() {
     });
 
     test('clearing writes nothing selected', () async {
-      await repository.setSelection(SelectedBalancer(providerId));
+      await repository.setSelection(SelectedBalancer.ofProvider(providerId));
       await repository.setSelection(null);
 
       expect(await repository.readSelection(), isNull);

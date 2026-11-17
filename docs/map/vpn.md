@@ -200,7 +200,7 @@ neither. `auto` therefore counts an engine only when it carries every link of th
 link neither carries runs on neither. A pinned engine is left as the user chose it, and a pool across
 providers leaves such a link out, as below.
 
-Auto across every provider pools links of any protocol, so the group-wide rule above cannot hold:
+Auto across every provider, and Favourites' Auto (its members' links, across providers), pool links of any protocol, so the group-wide rule above cannot hold:
 `narrowToEngine` (`lib/data/repositories/active_connection.dart`) settles the engine first, as `auto`
 does over the pool's links, or the available one carrying the most links when none carries them
 all, and leaves out the links it cannot carry. A pinned engine keeps what it carries, by the same checks

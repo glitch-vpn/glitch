@@ -18,6 +18,7 @@ import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/net/update_route.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/server_choice.dart';
@@ -388,7 +389,7 @@ _Shown _describe(
                 (server: server, group: group, balancer: false, autoPing: null),
         ].firstOrNull ??
         _nothingChosen,
-  SelectedBalancer(:final providerId) =>
+  SelectedBalancer(group: ProviderGroupKey(:final providerId)) =>
     [
           for (final group in groups)
             if (group.provider.id == providerId)
@@ -400,6 +401,7 @@ _Shown _describe(
               ),
         ].firstOrNull ??
         _nothingChosen,
+  SelectedBalancer(group: FavouritesGroupKey()) => _nothingChosen,
   SelectedAllProviders() => (
     server: null,
     group: null,

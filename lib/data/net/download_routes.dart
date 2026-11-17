@@ -6,6 +6,7 @@ import '../../core/result.dart';
 import '../../core/utils/untrusted_input.dart' show isLocalHost;
 import '../db/tables.dart' show ProviderKind, UpdateRouteChoice;
 import '../repositories/config_repository.dart';
+import '../repositories/server_group.dart';
 import '../repositories/server_selection.dart';
 import '../repositories/settings_repository.dart';
 import '../repositories/store_failure.dart';
@@ -101,11 +102,11 @@ class DownloadRoutes implements UpdateRoutes {
             for (final server in group.servers)
               if (server.id == serverId) server.rawLink,
         ];
-      case SelectedBalancer(:final providerId):
+      case SelectedBalancer(:final group):
         links = await _ranked([
-          for (final group in groups)
-            if (group.provider.id == providerId)
-              for (final server in group.servers) server.rawLink,
+          for (final server
+              in serverGroupFor(group, groups)?.servers ?? const [])
+            server.rawLink,
         ], preferences);
       case SelectedAllProviders():
         links = await _ranked([

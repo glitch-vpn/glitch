@@ -141,6 +141,11 @@ class ServerGroup {
   }
 }
 
+/// The group [key] names among [sources], or null when none: a provider that
+/// is gone, or Favourites with nothing starred.
+ServerGroup? serverGroupFor(GroupKey key, List<ProviderWithServers> sources) =>
+    serverGroupsOf(sources).where((group) => group.key == key).firstOrNull;
+
 /// Every provider's group in the store's order, then Favourites when a server is
 /// starred. Auto across all is not a group.
 List<ServerGroup> serverGroupsOf(

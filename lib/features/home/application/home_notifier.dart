@@ -19,6 +19,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/repositories/rule_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/store_failure.dart';
@@ -215,8 +216,11 @@ class HomeState {
   };
 
   int? get selectedBalancerProviderId => switch (selection) {
-    SelectedBalancer(:final providerId) => providerId,
-    SelectedServer() || SelectedAllProviders() || null => null,
+    SelectedBalancer(group: ProviderGroupKey(:final providerId)) => providerId,
+    SelectedBalancer(group: FavouritesGroupKey()) ||
+    SelectedServer() ||
+    SelectedAllProviders() ||
+    null => null,
   };
 
   bool get selectedAllProviders => selection?.choosesEveryProvider ?? false;
@@ -292,7 +296,7 @@ class HomeController extends _$HomeController {
       _choose(SelectedServer(serverId));
 
   Future<Result<void, ConnectFailure>> selectBalancer(int providerId) =>
-      _choose(SelectedBalancer(providerId));
+      _choose(SelectedBalancer.ofProvider(providerId));
 
   Future<Result<void, ConnectFailure>> selectAllProviders() =>
       _choose(const SelectedAllProviders());
@@ -770,7 +774,7 @@ class HomeController extends _$HomeController {
       mihomoBalancerStrategy: preferences.mihomoBalancerStrategy,
     );
     if (pool == null) return const Err(NothingSelected());
-    if (selection.choosesEveryProvider) {
+    if (selection.poolsAcrossProviders) {
       final available = await ref.read(vpnServiceProvider).availableEngines();
       final protocols = {
         for (final pooled in pool.servers) pooled.parsed.protocol,
@@ -971,9 +975,8 @@ class HomeController extends _$HomeController {
     SelectedServer(:final serverId) => groups
         .expand((group) => group.servers)
         .any((server) => server.id == serverId),
-    SelectedBalancer(:final providerId) => groups.any(
-      (group) => group.provider.id == providerId && group.servers.isNotEmpty,
-    ),
+    SelectedBalancer(:final group) =>
+      serverGroupFor(group, groups)?.members.isNotEmpty ?? false,
     SelectedAllProviders() => anyServers(groups),
   };
 }

@@ -116,7 +116,7 @@ void main() {
     testWidgets('opens with the provider of a selected balancer picked', (
       tester,
     ) async {
-      settings.selection = const SelectedBalancer(2);
+      settings.selection = SelectedBalancer.ofProvider(2);
       await pump(tester);
 
       expect(picked(tester), [false, true, false]);

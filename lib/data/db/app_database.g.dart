@@ -1674,6 +1674,35 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _selectedFavouritesMeta =
+      const VerificationMeta('selectedFavourites');
+  @override
+  late final GeneratedColumn<bool> selectedFavourites = GeneratedColumn<bool>(
+    'selected_favourites',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("selected_favourites" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _selectedServerFromFavouritesMeta =
+      const VerificationMeta('selectedServerFromFavourites');
+  @override
+  late final GeneratedColumn<bool> selectedServerFromFavourites =
+      GeneratedColumn<bool>(
+        'selected_server_from_favourites',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("selected_server_from_favourites" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _xrayBalancerStrategyMeta =
       const VerificationMeta('xrayBalancerStrategy');
   @override
@@ -1954,6 +1983,8 @@ class $AppSettingsTable extends AppSettings
     selectedServerId,
     selectedBalancerProviderId,
     selectedAllProviders,
+    selectedFavourites,
+    selectedServerFromFavourites,
     xrayBalancerStrategy,
     mihomoBalancerStrategy,
     catchAll,
@@ -2031,6 +2062,24 @@ class $AppSettingsTable extends AppSettings
         selectedAllProviders.isAcceptableOrUnknown(
           data['selected_all_providers']!,
           _selectedAllProvidersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('selected_favourites')) {
+      context.handle(
+        _selectedFavouritesMeta,
+        selectedFavourites.isAcceptableOrUnknown(
+          data['selected_favourites']!,
+          _selectedFavouritesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('selected_server_from_favourites')) {
+      context.handle(
+        _selectedServerFromFavouritesMeta,
+        selectedServerFromFavourites.isAcceptableOrUnknown(
+          data['selected_server_from_favourites']!,
+          _selectedServerFromFavouritesMeta,
         ),
       );
     }
@@ -2247,6 +2296,16 @@ class $AppSettingsTable extends AppSettings
             DriftSqlType.bool,
             data['${effectivePrefix}selected_all_providers'],
           )!,
+      selectedFavourites:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}selected_favourites'],
+          )!,
+      selectedServerFromFavourites:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}selected_server_from_favourites'],
+          )!,
       xrayBalancerStrategy: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}balancer_strategy'],
@@ -2389,6 +2448,15 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// foreign keys. At most one of the three selection columns is set.
   final bool selectedAllProviders;
 
+  /// Favourites' Auto names no row either: the group is not a provider. Set
+  /// with neither id column and not [selectedAllProviders]; the selection type
+  /// holds that, as the table cannot gain a check on an existing database.
+  final bool selectedFavourites;
+
+  /// The server in [selectedServerId] was picked from Favourites rather than
+  /// from its own provider's group. Meaningful only with a selected server.
+  final bool selectedServerFromFavourites;
+
   /// The balancer strategy of every Auto that runs on xray, across all
   /// providers or inside one; null is the engine's own. Its SQL name is
   /// `balancer_strategy`, as existing databases hold it.
@@ -2469,6 +2537,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     this.selectedServerId,
     this.selectedBalancerProviderId,
     required this.selectedAllProviders,
+    required this.selectedFavourites,
+    required this.selectedServerFromFavourites,
     this.xrayBalancerStrategy,
     this.mihomoBalancerStrategy,
     required this.catchAll,
@@ -2524,6 +2594,10 @@ class Settings extends DataClass implements Insertable<Settings> {
       );
     }
     map['selected_all_providers'] = Variable<bool>(selectedAllProviders);
+    map['selected_favourites'] = Variable<bool>(selectedFavourites);
+    map['selected_server_from_favourites'] = Variable<bool>(
+      selectedServerFromFavourites,
+    );
     if (!nullToAbsent || xrayBalancerStrategy != null) {
       map['balancer_strategy'] = Variable<String>(xrayBalancerStrategy);
     }
@@ -2611,6 +2685,8 @@ class Settings extends DataClass implements Insertable<Settings> {
               ? const Value.absent()
               : Value(selectedBalancerProviderId),
       selectedAllProviders: Value(selectedAllProviders),
+      selectedFavourites: Value(selectedFavourites),
+      selectedServerFromFavourites: Value(selectedServerFromFavourites),
       xrayBalancerStrategy:
           xrayBalancerStrategy == null && nullToAbsent
               ? const Value.absent()
@@ -2694,6 +2770,10 @@ class Settings extends DataClass implements Insertable<Settings> {
       selectedAllProviders: serializer.fromJson<bool>(
         json['selectedAllProviders'],
       ),
+      selectedFavourites: serializer.fromJson<bool>(json['selectedFavourites']),
+      selectedServerFromFavourites: serializer.fromJson<bool>(
+        json['selectedServerFromFavourites'],
+      ),
       xrayBalancerStrategy: serializer.fromJson<String?>(
         json['xrayBalancerStrategy'],
       ),
@@ -2757,6 +2837,10 @@ class Settings extends DataClass implements Insertable<Settings> {
         selectedBalancerProviderId,
       ),
       'selectedAllProviders': serializer.toJson<bool>(selectedAllProviders),
+      'selectedFavourites': serializer.toJson<bool>(selectedFavourites),
+      'selectedServerFromFavourites': serializer.toJson<bool>(
+        selectedServerFromFavourites,
+      ),
       'xrayBalancerStrategy': serializer.toJson<String?>(xrayBalancerStrategy),
       'mihomoBalancerStrategy': serializer.toJson<String?>(
         mihomoBalancerStrategy,
@@ -2804,6 +2888,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     Value<int?> selectedServerId = const Value.absent(),
     Value<int?> selectedBalancerProviderId = const Value.absent(),
     bool? selectedAllProviders,
+    bool? selectedFavourites,
+    bool? selectedServerFromFavourites,
     Value<String?> xrayBalancerStrategy = const Value.absent(),
     Value<String?> mihomoBalancerStrategy = const Value.absent(),
     CatchAll? catchAll,
@@ -2842,6 +2928,9 @@ class Settings extends DataClass implements Insertable<Settings> {
             ? selectedBalancerProviderId.value
             : this.selectedBalancerProviderId,
     selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
+    selectedFavourites: selectedFavourites ?? this.selectedFavourites,
+    selectedServerFromFavourites:
+        selectedServerFromFavourites ?? this.selectedServerFromFavourites,
     xrayBalancerStrategy:
         xrayBalancerStrategy.present
             ? xrayBalancerStrategy.value
@@ -2914,6 +3003,14 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.selectedAllProviders.present
               ? data.selectedAllProviders.value
               : this.selectedAllProviders,
+      selectedFavourites:
+          data.selectedFavourites.present
+              ? data.selectedFavourites.value
+              : this.selectedFavourites,
+      selectedServerFromFavourites:
+          data.selectedServerFromFavourites.present
+              ? data.selectedServerFromFavourites.value
+              : this.selectedServerFromFavourites,
       xrayBalancerStrategy:
           data.xrayBalancerStrategy.present
               ? data.xrayBalancerStrategy.value
@@ -2995,6 +3092,10 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
           ..write('selectedAllProviders: $selectedAllProviders, ')
+          ..write('selectedFavourites: $selectedFavourites, ')
+          ..write(
+            'selectedServerFromFavourites: $selectedServerFromFavourites, ',
+          )
           ..write('xrayBalancerStrategy: $xrayBalancerStrategy, ')
           ..write('mihomoBalancerStrategy: $mihomoBalancerStrategy, ')
           ..write('catchAll: $catchAll, ')
@@ -3032,6 +3133,8 @@ class Settings extends DataClass implements Insertable<Settings> {
     selectedServerId,
     selectedBalancerProviderId,
     selectedAllProviders,
+    selectedFavourites,
+    selectedServerFromFavourites,
     xrayBalancerStrategy,
     mihomoBalancerStrategy,
     catchAll,
@@ -3068,6 +3171,9 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.selectedServerId == this.selectedServerId &&
           other.selectedBalancerProviderId == this.selectedBalancerProviderId &&
           other.selectedAllProviders == this.selectedAllProviders &&
+          other.selectedFavourites == this.selectedFavourites &&
+          other.selectedServerFromFavourites ==
+              this.selectedServerFromFavourites &&
           other.xrayBalancerStrategy == this.xrayBalancerStrategy &&
           other.mihomoBalancerStrategy == this.mihomoBalancerStrategy &&
           other.catchAll == this.catchAll &&
@@ -3102,6 +3208,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<int?> selectedServerId;
   final Value<int?> selectedBalancerProviderId;
   final Value<bool> selectedAllProviders;
+  final Value<bool> selectedFavourites;
+  final Value<bool> selectedServerFromFavourites;
   final Value<String?> xrayBalancerStrategy;
   final Value<String?> mihomoBalancerStrategy;
   final Value<CatchAll> catchAll;
@@ -3134,6 +3242,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
     this.selectedAllProviders = const Value.absent(),
+    this.selectedFavourites = const Value.absent(),
+    this.selectedServerFromFavourites = const Value.absent(),
     this.xrayBalancerStrategy = const Value.absent(),
     this.mihomoBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
@@ -3167,6 +3277,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.selectedServerId = const Value.absent(),
     this.selectedBalancerProviderId = const Value.absent(),
     this.selectedAllProviders = const Value.absent(),
+    this.selectedFavourites = const Value.absent(),
+    this.selectedServerFromFavourites = const Value.absent(),
     this.xrayBalancerStrategy = const Value.absent(),
     this.mihomoBalancerStrategy = const Value.absent(),
     this.catchAll = const Value.absent(),
@@ -3200,6 +3312,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<int>? selectedServerId,
     Expression<int>? selectedBalancerProviderId,
     Expression<bool>? selectedAllProviders,
+    Expression<bool>? selectedFavourites,
+    Expression<bool>? selectedServerFromFavourites,
     Expression<String>? xrayBalancerStrategy,
     Expression<String>? mihomoBalancerStrategy,
     Expression<String>? catchAll,
@@ -3235,6 +3349,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         'selected_balancer_provider_id': selectedBalancerProviderId,
       if (selectedAllProviders != null)
         'selected_all_providers': selectedAllProviders,
+      if (selectedFavourites != null) 'selected_favourites': selectedFavourites,
+      if (selectedServerFromFavourites != null)
+        'selected_server_from_favourites': selectedServerFromFavourites,
       if (xrayBalancerStrategy != null)
         'balancer_strategy': xrayBalancerStrategy,
       if (mihomoBalancerStrategy != null)
@@ -3278,6 +3395,8 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<int?>? selectedServerId,
     Value<int?>? selectedBalancerProviderId,
     Value<bool>? selectedAllProviders,
+    Value<bool>? selectedFavourites,
+    Value<bool>? selectedServerFromFavourites,
     Value<String?>? xrayBalancerStrategy,
     Value<String?>? mihomoBalancerStrategy,
     Value<CatchAll>? catchAll,
@@ -3312,6 +3431,9 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       selectedBalancerProviderId:
           selectedBalancerProviderId ?? this.selectedBalancerProviderId,
       selectedAllProviders: selectedAllProviders ?? this.selectedAllProviders,
+      selectedFavourites: selectedFavourites ?? this.selectedFavourites,
+      selectedServerFromFavourites:
+          selectedServerFromFavourites ?? this.selectedServerFromFavourites,
       xrayBalancerStrategy: xrayBalancerStrategy ?? this.xrayBalancerStrategy,
       mihomoBalancerStrategy:
           mihomoBalancerStrategy ?? this.mihomoBalancerStrategy,
@@ -3379,6 +3501,14 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     if (selectedAllProviders.present) {
       map['selected_all_providers'] = Variable<bool>(
         selectedAllProviders.value,
+      );
+    }
+    if (selectedFavourites.present) {
+      map['selected_favourites'] = Variable<bool>(selectedFavourites.value);
+    }
+    if (selectedServerFromFavourites.present) {
+      map['selected_server_from_favourites'] = Variable<bool>(
+        selectedServerFromFavourites.value,
       );
     }
     if (xrayBalancerStrategy.present) {
@@ -3476,6 +3606,10 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('selectedServerId: $selectedServerId, ')
           ..write('selectedBalancerProviderId: $selectedBalancerProviderId, ')
           ..write('selectedAllProviders: $selectedAllProviders, ')
+          ..write('selectedFavourites: $selectedFavourites, ')
+          ..write(
+            'selectedServerFromFavourites: $selectedServerFromFavourites, ',
+          )
           ..write('xrayBalancerStrategy: $xrayBalancerStrategy, ')
           ..write('mihomoBalancerStrategy: $mihomoBalancerStrategy, ')
           ..write('catchAll: $catchAll, ')
@@ -10537,6 +10671,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
       Value<bool> selectedAllProviders,
+      Value<bool> selectedFavourites,
+      Value<bool> selectedServerFromFavourites,
       Value<String?> xrayBalancerStrategy,
       Value<String?> mihomoBalancerStrategy,
       Value<CatchAll> catchAll,
@@ -10571,6 +10707,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int?> selectedServerId,
       Value<int?> selectedBalancerProviderId,
       Value<bool> selectedAllProviders,
+      Value<bool> selectedFavourites,
+      Value<bool> selectedServerFromFavourites,
       Value<String?> xrayBalancerStrategy,
       Value<String?> mihomoBalancerStrategy,
       Value<CatchAll> catchAll,
@@ -10739,6 +10877,16 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get selectedAllProviders => $composableBuilder(
     column: $table.selectedAllProviders,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get selectedFavourites => $composableBuilder(
+    column: $table.selectedFavourites,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get selectedServerFromFavourites => $composableBuilder(
+    column: $table.selectedServerFromFavourites,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11000,6 +11148,16 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get selectedFavourites => $composableBuilder(
+    column: $table.selectedFavourites,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get selectedServerFromFavourites => $composableBuilder(
+    column: $table.selectedServerFromFavourites,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get xrayBalancerStrategy => $composableBuilder(
     column: $table.xrayBalancerStrategy,
     builder: (column) => ColumnOrderings(column),
@@ -11253,6 +11411,16 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get selectedFavourites => $composableBuilder(
+    column: $table.selectedFavourites,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get selectedServerFromFavourites => $composableBuilder(
+    column: $table.selectedServerFromFavourites,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get xrayBalancerStrategy => $composableBuilder(
     column: $table.xrayBalancerStrategy,
     builder: (column) => column,
@@ -11502,6 +11670,8 @@ class $$AppSettingsTableTableManager
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
                 Value<bool> selectedAllProviders = const Value.absent(),
+                Value<bool> selectedFavourites = const Value.absent(),
+                Value<bool> selectedServerFromFavourites = const Value.absent(),
                 Value<String?> xrayBalancerStrategy = const Value.absent(),
                 Value<String?> mihomoBalancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
@@ -11534,6 +11704,8 @@ class $$AppSettingsTableTableManager
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
                 selectedAllProviders: selectedAllProviders,
+                selectedFavourites: selectedFavourites,
+                selectedServerFromFavourites: selectedServerFromFavourites,
                 xrayBalancerStrategy: xrayBalancerStrategy,
                 mihomoBalancerStrategy: mihomoBalancerStrategy,
                 catchAll: catchAll,
@@ -11568,6 +11740,8 @@ class $$AppSettingsTableTableManager
                 Value<int?> selectedServerId = const Value.absent(),
                 Value<int?> selectedBalancerProviderId = const Value.absent(),
                 Value<bool> selectedAllProviders = const Value.absent(),
+                Value<bool> selectedFavourites = const Value.absent(),
+                Value<bool> selectedServerFromFavourites = const Value.absent(),
                 Value<String?> xrayBalancerStrategy = const Value.absent(),
                 Value<String?> mihomoBalancerStrategy = const Value.absent(),
                 Value<CatchAll> catchAll = const Value.absent(),
@@ -11600,6 +11774,8 @@ class $$AppSettingsTableTableManager
                 selectedServerId: selectedServerId,
                 selectedBalancerProviderId: selectedBalancerProviderId,
                 selectedAllProviders: selectedAllProviders,
+                selectedFavourites: selectedFavourites,
+                selectedServerFromFavourites: selectedServerFromFavourites,
                 xrayBalancerStrategy: xrayBalancerStrategy,
                 mihomoBalancerStrategy: mihomoBalancerStrategy,
                 catchAll: catchAll,

@@ -92,7 +92,7 @@ void main() {
             manualGroupOf([savedServer(1, 'Only one')]),
           ],
           subscriptions: const {},
-          selection: SelectedBalancer(tvGroups().last.provider.id),
+          selection: SelectedBalancer.ofProvider(tvGroups().last.provider.id),
         );
 
         expect(

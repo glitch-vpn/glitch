@@ -16,6 +16,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/tables.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/route_target.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_display_name.dart';
 import '../../../i18n/translations.g.dart';
@@ -171,7 +172,7 @@ void _picked(
           return;
         }
       }
-    case SelectedBalancer(:final providerId):
+    case SelectedBalancer(group: ProviderGroupKey(:final providerId)):
       for (final entry in providers) {
         if (entry.provider.id != providerId) continue;
         choose(
@@ -182,7 +183,8 @@ void _picked(
         );
         return;
       }
-    case SelectedAllProviders():
+    case SelectedAllProviders() ||
+        SelectedBalancer(group: FavouritesGroupKey()):
       return;
   }
 }

@@ -15,6 +15,7 @@ import '../../../core/ui/glitch_search_field.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/active_connection.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/server_choice.dart';
 import '../../../data/server_display_name.dart';
@@ -112,7 +113,9 @@ class ProviderPickBodyState extends ConsumerState<ProviderPickBody> {
                   pingMilliseconds: bestPingOf(entry.servers),
                   menuItems: const [],
                   selected: switch (current) {
-                    SelectedBalancer(:final providerId) =>
+                    SelectedBalancer(
+                      group: ProviderGroupKey(:final providerId),
+                    ) =>
                       providerId == entry.provider.id,
                     SelectedServer(:final serverId) => entry.servers.any(
                       (server) => server.id == serverId,
@@ -219,9 +222,11 @@ class ServerPickBodyState extends ConsumerState<ServerPickBody> {
                 pingMilliseconds: bestPingOf(entry.servers),
                 selected:
                     current is SelectedBalancer &&
-                    current.providerId == entry.provider.id,
+                    current.group == ProviderGroupKey(entry.provider.id),
                 onTap:
-                    () => widget.onPicked(SelectedBalancer(entry.provider.id)),
+                    () => widget.onPicked(
+                      SelectedBalancer.ofProvider(entry.provider.id),
+                    ),
               ),
             for (final server in serversByPing([
               for (final server in entry.servers)

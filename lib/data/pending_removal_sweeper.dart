@@ -19,6 +19,7 @@ void pendingRemovalSweeper(Ref ref) {
   final configs = ref.watch(configRepositoryProvider);
 
   var live = _sessionLive(service.status.status);
+  if (!live) unawaited(configs.settleFavouritesChoice());
   final subscription = service.onStatusChanged.listen((update) {
     final nowLive = _sessionLive(update.status);
     // A store that will not answer is not surfaced out of a status listener;
