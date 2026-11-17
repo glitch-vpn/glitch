@@ -13,7 +13,7 @@ import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
 import 'tv_focus_hub.dart';
 
-/// One tile of K33's shelf: Auto across every provider, Favourites, a provider.
+/// One tile of K33's shelf: Auto across every provider, or a group.
 @immutable
 class TvTile {
   const TvTile({
@@ -26,7 +26,7 @@ class TvTile {
     this.chosen = false,
   });
 
-  /// `'auto'`, `'favourites'` or a provider's id.
+  /// `'auto'` or a group's key.
   final Object id;
   final String name;
   final String meta;
@@ -36,7 +36,7 @@ class TvTile {
   final IconData? icon;
   final int? pingMilliseconds;
 
-  /// The provider of the choice in force: a check at the end of its name.
+  /// The group the choice in force stands in: a check at the end of its name.
   final bool chosen;
 }
 

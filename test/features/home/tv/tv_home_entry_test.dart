@@ -35,10 +35,8 @@ void main() {
       await pumpTvHome(tester);
       await pressKeysQuickly(tester, [_right, _left, _down]);
 
-      expect(
-        focusedSpot(),
-        anyOf(_at(TvZone.server, 12), _at(TvZone.server, 15)),
-      );
+      // Favourites has its Auto, pinned under the head as a provider's is.
+      expect(focusedSpot(), _at(TvZone.auto));
     });
 
     testWidgets('OK 100 ms after reaching Favourites enters it too', (
@@ -47,10 +45,8 @@ void main() {
       await pumpTvHome(tester);
       await pressKeysQuickly(tester, [_right, _left, _select]);
 
-      expect(
-        focusedSpot(),
-        anyOf(_at(TvZone.server, 12), _at(TvZone.server, 15)),
-      );
+      // Favourites has its Auto, pinned under the head as a provider's is.
+      expect(focusedSpot(), _at(TvZone.auto));
     });
 
     testWidgets('down 100 ms after reaching Auto enters Auto', (tester) async {

@@ -39,6 +39,9 @@ final class ProviderGroupKey extends GroupKey {
 
   @override
   int get hashCode => Object.hash(ProviderGroupKey, providerId);
+
+  @override
+  String toString() => 'ProviderGroupKey($providerId)';
 }
 
 final class FavouritesGroupKey extends GroupKey {
@@ -52,6 +55,9 @@ final class FavouritesGroupKey extends GroupKey {
 
   @override
   int get hashCode => (FavouritesGroupKey).hashCode;
+
+  @override
+  String toString() => 'GroupKey.favourites';
 }
 
 /// Sets a group's parameters; the rest of what a group does is the same code.

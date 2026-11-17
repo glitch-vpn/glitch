@@ -44,7 +44,8 @@ class TvPaneHead extends StatelessWidget {
   final String name;
   final List<Widget> facts;
 
-  /// A null label leaves the button out: Favourites has no Update.
+  /// A null label leaves the button out: a group with no subscription has no
+  /// Update.
   final String? updateLabel;
   final String? pingLabel;
   final VoidCallback? onUpdate;

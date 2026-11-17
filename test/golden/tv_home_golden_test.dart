@@ -96,6 +96,24 @@ void main() {
     await settleTv(tester);
   });
 
+  // TV14: Favourites with the D-pad on its second server: its Auto pinned under
+  // the head as a provider's is, then the starred servers, each with its
+  // provider.
+  _frames('tv14', 'Favourites, on its second server', (tester, variant) async {
+    await pumpTvHome(
+      tester,
+      variant: variant,
+      connected: true,
+      liveServerId: 11,
+    );
+    await pressKeys(tester, [_right, _left]);
+    await settleTv(tester);
+    for (var step = 0; step < 3; step++) {
+      await pressKeys(tester, [_down]);
+      await settleTv(tester);
+    }
+  });
+
   // TV35: ten subscriptions, the D-pad far right on the last tile: the row has
   // slid under the focus and stopped at its end, a cut tile fades at the left.
   _frames('tv35', 'ten subscriptions, the last tile', (tester, variant) async {

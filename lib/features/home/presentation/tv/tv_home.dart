@@ -12,6 +12,7 @@ import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 import '../../../../app/shell/shell_destination.dart';
 import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
+import '../../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../../core/l10n/balancer_text.dart';
 import '../../../../core/l10n/provider_fact_text.dart';
 import '../../../../core/l10n/provider_name.dart';
@@ -80,9 +81,8 @@ class TvHome extends ConsumerStatefulWidget {
   ConsumerState<TvHome> createState() => _TvHomeState();
 }
 
-/// The Auto tile's id on the shelf; a provider's tile is its numeric id.
+/// The Auto tile's id on the shelf; a group's tile is its [GroupKey].
 const _autoTile = 'auto';
-const _favouritesTile = 'favourites';
 
 /// What the page draws and the D-pad walks, worked out once per build.
 class _Model {
@@ -90,21 +90,30 @@ class _Model {
     required this.tiles,
     required this.chosenId,
     required this.groups,
-    required this.favourites,
+    required this.providers,
     required this.subscriptions,
     required this.allServers,
+    required this.autoLeftOut,
+    required this.groupLeftOut,
   });
 
   final List<TvTile> tiles;
   final Object chosenId;
-  final List<ProviderWithServers> groups;
-  final List<SavedServer> favourites;
+  final Map<GroupKey, ServerGroup> groups;
+
+  /// The providers by last use: the order of their tiles and of Auto's pool.
+  final List<ProviderWithServers> providers;
   final Map<int, SubscriptionWithProvider> subscriptions;
   final List<SavedServer> allServers;
 
+  /// What the engine leaves out of Auto across every provider, and of each
+  /// group whose pool is narrowed as that one is.
+  final List<SavedServer> autoLeftOut;
+  final Map<GroupKey, List<SavedServer>> groupLeftOut;
+
   // What the listed tile holds; set by `_describe`.
   Object listId = _autoTile;
-  ProviderWithServers? group;
+  ServerGroup? group;
   TvListLayout? layout;
   List<SavedServer> rows = const [];
   bool hasAuto = false;
@@ -112,8 +121,15 @@ class _Model {
   bool hasUpdate = false;
   bool hasServers = false;
 
-  /// Favourites has no Update: it is a list across providers.
-  bool get hasUpdateButton => listId != _favouritesTile && hasUpdate;
+  List<SavedServer> get leftOut => switch (listId) {
+    final GroupKey key => groupLeftOut[key] ?? const [],
+    _ => autoLeftOut,
+  };
+
+  /// The line under a group's pinned Auto; under Auto across every provider it
+  /// is the whole list.
+  bool get hasLeftOutUnderAuto =>
+      listId is GroupKey && hasAuto && leftOut.isNotEmpty;
 
   List<TvCountry> get countries => layout?.countries ?? const [];
 
@@ -178,15 +194,21 @@ class _TvHomeState extends ConsumerState<TvHome> {
   _Model _build(BuildContext context) {
     final translations = context.t;
     final colors = context.tokens.colors;
-    final groups = ref.watch(providersByLastUseProvider).value ?? const [];
+    final providers = ref.watch(providersByLastUseProvider).value ?? const [];
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final favourites = ref.watch(favouriteServersProvider).servers;
+    final groups = {
+      for (final group in ref.watch(serverGroupsProvider)) group.key: group,
+    };
     final home = ref.watch(homeControllerProvider);
     final now = ref.watch(statusBarMomentProvider);
-    final every = allServers(groups);
-    final chosenGroup = selectionIn(groups, home).group;
+    final every = allServers(providers);
+    final chosenGroup =
+        groups.values
+            .where(home.choiceIsIn)
+            .map((group) => group.key)
+            .firstOrNull;
 
     final tiles = [
       if (every.isNotEmpty)
@@ -199,21 +221,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
           pingMilliseconds: bestPingOf(every),
           chosen: home.selectedAllProviders,
         ),
-      TvTile(
-        id: _favouritesTile,
-        icon: context.tokens.icons.favourite,
-        name: translations.serverSelection.favourites,
-        meta: translations.serverSelection.serverCount(n: favourites.length),
-        metaColor: colors.mutedFg,
-        pingMilliseconds: bestPingOf(favourites),
-      ),
-      for (final group in groups)
-        _providerTile(
+      for (final group in _inShelfOrder(groups, providers))
+        _groupTile(
           context,
           group,
-          subscriptions[group.provider.id],
+          group.provider == null ? null : subscriptions[group.provider!.id],
           now,
-          chosen: group.provider.id == chosenGroup?.provider.id,
+          chosen: group.key == chosenGroup,
         ),
     ];
 
@@ -222,19 +236,24 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final Object chosenId =
         home.selectedAllProviders
             ? _autoTile
-            : chosenGroup?.provider.id ??
-                (every.isNotEmpty || groups.isEmpty
+            : chosenGroup ??
+                (every.isNotEmpty || providers.isEmpty
                     ? _autoTile
-                    : groups.first.provider.id);
+                    : ProviderGroupKey(providers.first.provider.id));
 
     final model = _Model(
       tiles: tiles,
       chosenId:
           tiles.any((tile) => tile.id == chosenId) ? chosenId : tiles.first.id,
       groups: groups,
-      favourites: favourites,
+      providers: providers,
       subscriptions: subscriptions,
       allServers: every,
+      autoLeftOut: ref.watch(autoLeftOutProvider).servers,
+      groupLeftOut: {
+        for (final key in groups.keys)
+          key: ref.watch(groupAutoLeftOutProvider(key)).servers,
+      },
     );
     final listed = _listedId ?? model.chosenId;
     _describe(
@@ -244,25 +263,51 @@ class _TvHomeState extends ConsumerState<TvHome> {
     return model;
   }
 
-  TvTile _providerTile(
+  /// K33: the built-in groups stand first, then the providers by last use.
+  List<ServerGroup> _inShelfOrder(
+    Map<GroupKey, ServerGroup> groups,
+    List<ProviderWithServers> providers,
+  ) => [
+    for (final group in groups.values)
+      if (group.key.isBuiltIn) group,
+    for (final provider in providers)
+      if (groups[ProviderGroupKey(provider.provider.id)] case final group?)
+        group,
+  ];
+
+  TvTile _groupTile(
     BuildContext context,
-    ProviderWithServers group,
+    ServerGroup group,
     SubscriptionWithProvider? subscription,
     DateTime now, {
     required bool chosen,
   }) {
     final translations = context.t;
-    final colors = context.tokens.colors;
-    final fact = providerFactText(
-      translations,
-      group: group,
-      subscription: subscription,
-      now: now,
-    );
+    final tokens = context.tokens;
+    final colors = tokens.colors;
+    final fact = switch (group.kind) {
+      ServerGroupKind.favourites => (
+        text: translations.serverSelection.serverCount(n: group.members.length),
+        tone: DeadlineTone.calm,
+      ),
+      ServerGroupKind.subscription || ServerGroupKind.user => providerFactText(
+        translations,
+        group: ProviderWithServers(
+          provider: group.provider!,
+          servers: group.servers,
+        ),
+        subscription: subscription,
+        now: now,
+      ),
+    };
 
     return TvTile(
-      id: group.provider.id,
-      name: providerDisplayName(translations, group.provider),
+      id: group.key,
+      icon:
+          group.kind == ServerGroupKind.favourites
+              ? tokens.icons.favourite
+              : null,
+      name: serverGroupTitle(translations, group),
       meta: fact.text,
       metaColor: deadlineToneColor(colors, fact.tone),
       pingMilliseconds: bestPingOf(group.servers),
@@ -309,32 +354,17 @@ class _TvHomeState extends ConsumerState<TvHome> {
         model.hasAuto = true;
         model.hasUpdate = true;
         model.hasServers = model.allServers.isNotEmpty;
-      case _favouritesTile:
-        // One flat group with no head, so the list scrolls like a provider's.
-        final layout = TvListLayout(
-          countries: [
-            TvCountry(
-              code: '',
-              name: '',
-              servers: _inHeldOrder(id, model.favourites),
-            ),
-          ],
-          scale: scale,
-          rowHeight: rowHeight,
-        );
-        model.layout = layout;
-        model.rows = layout.servers;
-        model.hasServers = model.favourites.isNotEmpty;
-      case final int providerId:
-        final group =
-            model.groups
-                .where((group) => group.provider.id == providerId)
-                .firstOrNull;
+      case final GroupKey key:
+        final group = model.groups[key];
         model.group = group;
         if (group == null) return;
         final servers = _inHeldOrder(id, serversByPing(group.servers));
+        // A group across providers is one flat list: no country to jump to.
         final layout = TvListLayout(
-          countries: countriesOf(servers, locale),
+          countries:
+              group.kind.poolsAcrossProviders
+                  ? [TvCountry(code: '', name: '', servers: servers)]
+                  : countriesOf(servers, locale),
           scale: scale,
           rowHeight: rowHeight,
         );
@@ -342,7 +372,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
         model.rows = layout.servers;
         model.hasServers = servers.isNotEmpty;
         model.hasAuto = servers.length > 1;
-        model.hasUpdate = model.subscriptions[providerId] != null;
+        model.hasUpdate =
+            group.provider != null &&
+            model.subscriptions[group.provider!.id] != null;
         model.hasColumn =
             layout.countries
                 .where((country) => country.code.isNotEmpty)
@@ -375,7 +407,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   TvSpot get _head {
     final model = _model!;
-    return model.hasUpdateButton
+    return model.hasUpdate
         ? const TvSpot(TvZone.update)
         : const TvSpot(TvZone.ping);
   }
@@ -392,7 +424,10 @@ class _TvHomeState extends ConsumerState<TvHome> {
     }
     final home = ref.read(homeControllerProvider);
     if (model.hasAuto && _autoInForce(model, home)) return TvAutoRow.spot;
-    final inForce = model.rows.where((s) => s.id == home.selectedServerId);
+    final listed = model.listId;
+    final inForce = model.rows.where(
+      (s) => listed is GroupKey && home.choosesServerIn(listed, s.id),
+    );
     if (inForce.isNotEmpty) return TvSpot(TvZone.server, inForce.first.id);
     if (model.hasAuto) return TvAutoRow.spot;
     final first = model.rows.firstOrNull;
@@ -401,7 +436,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   bool _autoInForce(_Model model, HomeState home) => switch (model.listId) {
     _autoTile => home.selectedAllProviders,
-    final int providerId => home.selectedBalancerProviderId == providerId,
+    final GroupKey key => home.selectedGroupAuto == key,
     _ => false,
   };
 
@@ -473,9 +508,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
         };
       case TvZone.ping:
         return switch (direction) {
-          TvDirection.left when model.hasUpdateButton => const TvSpot(
-            TvZone.update,
-          ),
+          TvDirection.left when model.hasUpdate => const TvSpot(TvZone.update),
           TvDirection.left => const TvSpot(TvZone.mascot),
           TvDirection.up => _shelf,
           TvDirection.down => _belowHead(),
@@ -485,13 +518,14 @@ class _TvHomeState extends ConsumerState<TvHome> {
         return switch (direction) {
           TvDirection.left => const TvSpot(TvZone.mascot),
           TvDirection.up => _head,
-          TvDirection.down => _firstRowInView(),
+          TvDirection.down => _belowAuto(),
           _ => null,
         };
       case TvZone.leftOut:
         return switch (direction) {
           TvDirection.left => const TvSpot(TvZone.mascot),
           TvDirection.up => TvAutoRow.spot,
+          TvDirection.down when model.listId != _autoTile => _rowInView(),
           _ => null,
         };
       case TvZone.country:
@@ -504,7 +538,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             TvZone.country,
             codes[index - 1],
           ),
-          TvDirection.up => model.hasAuto ? TvAutoRow.spot : _head,
+          TvDirection.up => _aboveList(),
           TvDirection.down when index < codes.length - 1 => TvSpot(
             TvZone.country,
             codes[index + 1],
@@ -522,7 +556,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
             from.zone,
             rows[index - 1].id,
           ),
-          TvDirection.up => model.hasAuto ? TvAutoRow.spot : _head,
+          TvDirection.up => _aboveList(),
           TvDirection.down when index < rows.length - 1 => TvSpot(
             from.zone,
             rows[index + 1].id,
@@ -567,12 +601,23 @@ class _TvHomeState extends ConsumerState<TvHome> {
     return first == null ? null : TvSpot(TvZone.server, first.id);
   }
 
-  TvSpot? _firstRowInView() {
+  TvSpot _aboveList() {
     final model = _model!;
-    if (model.listId == _autoTile &&
-        ref.read(autoLeftOutProvider).servers.isNotEmpty) {
+    if (model.hasLeftOutUnderAuto) return const TvSpot(TvZone.leftOut);
+    return model.hasAuto ? TvAutoRow.spot : _head;
+  }
+
+  TvSpot? _belowAuto() {
+    final model = _model!;
+    if (model.leftOut.isNotEmpty &&
+        (model.listId == _autoTile || model.hasLeftOutUnderAuto)) {
       return const TvSpot(TvZone.leftOut);
     }
+    return _rowInView();
+  }
+
+  TvSpot? _rowInView() {
+    final model = _model!;
     final code = _countryInView;
     if (model.hasColumn && code != null) {
       final spot = _firstServerOf(code);
@@ -853,14 +898,19 @@ class _TvHomeState extends ConsumerState<TvHome> {
 
   Future<void> _pickServer(SavedServer server) async {
     final report = connectFailureReporter(context);
-    report(await _controller.selectServer(server.id));
+    final listed = _model!.listId;
+    report(
+      await _controller.selectServer(
+        server.id,
+        pickedFrom: listed is GroupKey ? pickedFromOf(listed) : null,
+      ),
+    );
   }
 
   Future<void> _pickAuto() async {
     final report = connectFailureReporter(context);
-    final model = _model!;
-    report(switch (model.listId) {
-      final int providerId => await _controller.selectBalancer(providerId),
+    report(switch (_model!.listId) {
+      final GroupKey key => await _controller.selectGroupAuto(key),
       _ => await _controller.selectAllProviders(),
     });
   }
@@ -878,13 +928,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
           Ok(:final value) => value > 0,
           Err() => false,
         };
-      case final int providerId:
+      case ProviderGroupKey(:final providerId):
         final result = await _controller.refreshSubscription(providerId);
         report(result);
         failed = switch (result) {
           Ok(:final value) => value.fetchFailed,
           Err() => false,
         };
+      case FavouritesGroupKey():
+        return;
     }
     if (mounted) setState(() => _failedUpdateId = failed ? id : null);
   }
@@ -895,12 +947,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
     switch (model.listId) {
       case _autoTile:
         report(await _controller.measureEveryProviderPings());
-      case _favouritesTile:
-        await measureGroupPings(context, ref, GroupKey.favourites);
-      case final int providerId:
-        report(
-          await _controller.measureGroupPings(ProviderGroupKey(providerId)),
-        );
+      case final GroupKey key:
+        await measureGroupPings(context, ref, key);
     }
   }
 
@@ -1098,39 +1146,29 @@ class _Pane extends ConsumerWidget {
     final now = ref.watch(statusBarMomentProvider);
     final id = model.listId;
     final group = model.group;
+    final provider = group?.provider;
     final subscription =
-        group == null ? null : model.subscriptions[group.provider.id];
+        provider == null ? null : model.subscriptions[provider.id];
 
     final updating = switch (id) {
       _autoTile => home.refreshing.isNotEmpty,
-      final int providerId => home.refreshing.contains(providerId),
-      _ => false,
+      _ => provider != null && home.refreshing.contains(provider.id),
     };
     final pinging = switch (id) {
       _autoTile => home.pingingEveryProvider,
-      _favouritesTile => home.pinging.contains(GroupKey.favourites),
-      final int providerId => home.pinging.contains(
-        ProviderGroupKey(providerId),
-      ),
+      final GroupKey key => home.pinging.contains(key),
       _ => false,
     };
 
     final name = switch (id) {
       _autoTile => translations.serverSelection.auto.title,
-      _favouritesTile => translations.serverSelection.favourites,
-      _ => providerDisplayName(translations, group!.provider),
+      _ => serverGroupTitle(translations, group!),
     };
     final facts = switch (id) {
       _autoTile => [
         plainFact(
           context,
           translations.serverSelection.serverCount(n: model.allServers.length),
-        ),
-      ],
-      _favouritesTile => [
-        plainFact(
-          context,
-          translations.serverSelection.serverCount(n: model.favourites.length),
         ),
       ],
       _ when subscription != null => subscriptionFacts(
@@ -1143,7 +1181,7 @@ class _Pane extends ConsumerWidget {
         plainFact(
           context,
           translations.serverSelection.serverCount(
-            n: group?.servers.length ?? 0,
+            n: group?.members.length ?? 0,
           ),
         ),
       ],
@@ -1157,7 +1195,7 @@ class _Pane extends ConsumerWidget {
           name: name,
           facts: facts,
           updateLabel:
-              model.hasUpdateButton
+              model.hasUpdate
                   ? (id == _autoTile
                       ? translations.serverSelection.updateAll
                       : translations.serverSelection.update)
@@ -1206,7 +1244,7 @@ class _ListArea extends ConsumerWidget {
     final id = model.listId;
     final group = model.group;
 
-    if (id is int && group != null && !model.hasServers) {
+    if (group != null && !model.hasServers && !group.key.isBuiltIn) {
       return Center(
         child: EmptyState(
           title: translations.home.empty.title,
@@ -1214,7 +1252,7 @@ class _ListArea extends ConsumerWidget {
         ),
       );
     }
-    if (id == _favouritesTile && model.favourites.isEmpty) {
+    if (group != null && !model.hasServers) {
       return Padding(
         padding: EdgeInsets.only(left: tokens.metrics.spacingSm),
         child: Align(
@@ -1246,9 +1284,9 @@ class _ListArea extends ConsumerWidget {
             ? live.server.id
             : null;
     final folded = hub.current?.onServerRow ?? false;
-    final providerNames = {
-      for (final group in model.groups)
-        group.provider.id: providerDisplayName(translations, group.provider),
+    final ownerOf = {
+      for (final member in group?.members ?? const <GroupMember>[])
+        member.server.id: member.owner,
     };
 
     Widget row(BuildContext context, SavedServer server) => TvServerRow(
@@ -1256,13 +1294,15 @@ class _ListArea extends ConsumerWidget {
       server: server,
       hub: hub,
       actions: actions,
-      selected: home.selectedServerId == server.id,
+      selected: group != null && home.choosesServerIn(group.key, server.id),
       live: liveServerId == server.id,
       pinging: home.pingingServers.contains(server.id),
       pendingPing:
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
       providerName:
-          id == _favouritesTile ? providerNames[server.providerId] : null,
+          group != null && group.kind.namesOwnerOnRows
+              ? providerDisplayName(translations, ownerOf[server.id]!)
+              : null,
     );
 
     final autoPool =
@@ -1290,7 +1330,7 @@ class _ListArea extends ConsumerWidget {
                 available: engines,
               ),
             ),
-            provider: providerNames[group.provider.id] ?? '',
+            provider: serverGroupTitle(translations, group),
           ),
       _ => '',
     };
@@ -1300,7 +1340,7 @@ class _ListArea extends ConsumerWidget {
         controller: state._listScroll,
         padding: EdgeInsets.all(TvLayout.focusRoom * scale),
         child: LeftOutLine(
-          servers: ref.watch(autoLeftOutProvider).servers,
+          servers: model.autoLeftOut,
           focusNode: hub.node(const TvSpot(TvZone.leftOut)),
           ringed: hub.isCurrent(const TvSpot(TvZone.leftOut)),
           onKeyEvent:
@@ -1326,11 +1366,20 @@ class _ListArea extends ConsumerWidget {
                 caption: autoCaption,
                 pingMilliseconds: bestPingOf(autoPool),
                 selected:
-                    id == _autoTile
+                    group == null
                         ? home.selectedAllProviders
-                        : home.selectedBalancerProviderId == group?.provider.id,
+                        : home.selectedGroupAuto == group.key,
                 onKeyEvent: state._onKeyEvent,
                 onPick: state._pickAuto,
+              ),
+            if (model.hasLeftOutUnderAuto)
+              LeftOutLine(
+                servers: model.leftOut,
+                focusNode: hub.node(const TvSpot(TvZone.leftOut)),
+                ringed: hub.isCurrent(const TvSpot(TvZone.leftOut)),
+                onKeyEvent:
+                    (event) =>
+                        state._onKeyEvent(const TvSpot(TvZone.leftOut), event),
               ),
             Expanded(
               child: Row(

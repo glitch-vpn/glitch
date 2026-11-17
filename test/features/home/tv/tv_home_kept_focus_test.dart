@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_pane_head.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -61,7 +62,10 @@ void main() {
     groups.add(_withFavourites({}));
     await settleTv(tester);
 
-    expect(focusedSpot(), const TvSpot(TvZone.tile, 'favourites').toString());
+    expect(
+      focusedSpot(),
+      const TvSpot(TvZone.tile, GroupKey.favourites).toString(),
+    );
     expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
   });
 

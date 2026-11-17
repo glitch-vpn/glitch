@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
@@ -30,7 +31,7 @@ String _at(TvZone zone, [Object? key]) => TvSpot(zone, key).toString();
 // Glitch VPN is provider 2 and the tile the choice in force opens; its servers
 // are Amsterdam 1 to 3 and Rotterdam 1 (nl), Frankfurt 1 and 2 and Berlin 1
 // (de), Helsinki 1 and 2 (fi), ids 11 to 19.
-const _glitch = 2;
+const _glitch = ProviderGroupKey(2);
 
 Future<void> _back(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
@@ -52,7 +53,7 @@ void main() {
     testWidgets('walks along the tiles, and Add is last', (tester) async {
       await pumpTvHome(tester);
       await pressKeys(tester, [_right, _right, _right]);
-      expect(focusedSpot(), _at(TvZone.tile, 1));
+      expect(focusedSpot(), _at(TvZone.tile, const ProviderGroupKey(1)));
 
       await pressKeys(tester, [_right]);
       expect(focusedSpot(), _at(TvZone.addTile));

@@ -183,7 +183,7 @@ class TvServerRow extends StatelessWidget {
   /// A run over its provider is open and this server has no number yet.
   final bool pendingPing;
 
-  /// Under Favourites the provider is the second line.
+  /// Under a group of several providers' servers the owner is the second line.
   final String? providerName;
 
   @override

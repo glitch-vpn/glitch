@@ -78,7 +78,8 @@ void main() {
     await pumpTvHome(tester, groups: everyServerFavourite);
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
-    await pressKeys(tester, [_down]);
+    // Down enters Favourites on its Auto, then the first favourite.
+    await pressKeys(tester, [_down, _down]);
 
     final visited = <String?>{};
     for (var step = 0; step < 10; step++) {
