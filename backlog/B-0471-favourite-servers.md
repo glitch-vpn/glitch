@@ -182,3 +182,5 @@ differs is parameters of the group, not code of its own: no subscription refresh
 on each row's second line, no rename or delete of the group, not offered in Route to or Download updates.
 The separate paths built so far (`FavouritesChoiceBody`, the group head's flags, `FavouritesPing`, a ping
 of its own) go when the group lands: a data contract first, then the UI on it.
+The person, the same day: the pages' Favourites looks right; only its Auto is missing. The group is the
+code's model, not a redraw.
