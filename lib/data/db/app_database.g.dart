@@ -2445,12 +2445,13 @@ class Settings extends DataClass implements Insertable<Settings> {
 
   /// Auto across every provider is a selection of its own that names no row, so
   /// it is a flag rather than a value of either column above, both of which are
-  /// foreign keys. At most one of the three selection columns is set.
+  /// foreign keys. At most one of [selectedServerId],
+  /// [selectedBalancerProviderId], [selectedFavourites] and this is set.
   final bool selectedAllProviders;
 
   /// Favourites' Auto names no row either: the group is not a provider. Set
-  /// with neither id column and not [selectedAllProviders]; the selection type
-  /// holds that, as the table cannot gain a check on an existing database.
+  /// alone among the selection columns, which the selection type holds, since
+  /// the table cannot gain a check on an existing database.
   final bool selectedFavourites;
 
   /// The server in [selectedServerId] was picked from Favourites rather than
