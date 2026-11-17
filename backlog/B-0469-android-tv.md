@@ -645,3 +645,43 @@ For `docs/code-style.md`, when the next TV overlay comes: the Back observer abov
 non-focusable `Focus` that holds the arrows.
 
 - Cost: fullstack (Sonnet), about 206k tokens, 64 tool calls, 14 minutes.
+
+## Slices 5–7 walked on the stick, 2026-11-17
+
+qa, build 8f0dabe0 (debug, armeabi-v7a), remote keys only. Passed: Info with the focus on «Логи», Logs
+(the level by ←/→, the rows by ↓, across the screen with no Component column, no overflow), the Routing
+Inspector (the tabs by ←/→ filter the rows; reopened empty after it was closed), the Back chain; the
+Reconnect toast from the routing mode, the ads switch and the DNS server: the ring on «Переподключить»,
+the arrows held, OK reconnects (the VPN network id moves on), Back closes it without reconnecting or
+leaving the screen, the focus back on the row each time, still up after a minute. The pill takes OK to
+change page; → alone moves the ring.
+
+Found:
+1. The ring of a focused log or inspector row is painted over by the next row, so it looks open at its
+   foot, and on Logs it stands about 67 px tall round a 26 px fill. The same overpaint cuts the split
+   tunnelling row's ring on Settings › Routing.
+2. OK on Settings › Routing › Split tunnelling does nothing with «Мои серверы» as the only group:
+   `TvRoutingSection._openSplitTunneling` opens nothing when `groupById(projection.defaultGroupId)` is
+   null.
+3. In Russian the toast's message is cut («Применится при следующем подкл…») beside «Переподключить» at
+   1280x720: for the design.
+4. On a mihomo session the Inspector's head gains the Rule column when the first rows arrive, moving its
+   columns.
+
+- Cost: qa (Opus, medium), about 199k tokens, 146 tool calls, 24 minutes.
+
+## Card (code, slice 8: the TV's row rings and split tunnelling)
+Goal: A focused row's ring on the TV is whole and hugs its row, on Logs, the Inspector and the settings
+blocks; OK on Split tunnelling opens it whatever group the session uses.
+Out of scope: the toast's width (waits on the design), the Inspector's Rule column timing.
+Domains: app-ui.
+Contract: none.
+Design: K32's ring (2 clear, 3 wide on the TV, outside the row, never cut by a neighbour), K23 and K24
+rows at 32, F19 on the TV (the digest e4109438).
+Copy: none.
+Flows: on the stick, ↓ through Logs and Inspector rows and Settings › Routing's rows: every ring whole;
+OK on Split tunnelling with «Мои серверы» opens it.
+Done when: goldens of a focused row mid-list on Logs, the Inspector and a settings block, read; a widget
+test that OK on Split tunnelling with own servers only opens it; `flutter analyze` clean; the tests
+`tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
+Base: oss at 35fa2579.
