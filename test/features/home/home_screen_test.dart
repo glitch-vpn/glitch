@@ -872,6 +872,34 @@ void main() {
   );
 
   testWidgets(
+    'picking Favourites\' Auto names the button after the pool, not a provider',
+    (tester) async {
+      await _pumpHome(
+        tester,
+        servers: [
+          savedServer(1, 'A').copyWith(favourite: true),
+          savedServer(2, 'B').copyWith(favourite: true),
+          savedServer(3, 'C'),
+        ],
+        size: _tallMobile,
+      );
+
+      await _openProviders(tester);
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+      await tester.tap(
+        find.textContaining('across ${_labels.serverSelection.favourites}'),
+      );
+      await pumpFrames(tester);
+
+      final button = _selectButton(tester);
+      expect(button.autoPicked, isTrue);
+      expect(button.title, _labels.serverSelection.auto.title);
+      expect(button.provider, _labels.serverSelection.favourites);
+    },
+  );
+
+  testWidgets(
     'refreshing a subscription names each refused entry and a refused profile',
     (tester) async {
       final provider = manualProvider.copyWith(

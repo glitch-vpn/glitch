@@ -141,7 +141,13 @@ final class _Servers extends _Step {
         auto: true,
       );
     case SelectedBalancer(group: FavouritesGroupKey()):
-      return null;
+      final favourites = t.serverSelection.favourites;
+      return (
+        title: t.settings.routing.route.group(provider: favourites),
+        provider: favourites,
+        flag: null,
+        auto: true,
+      );
     case SelectedServer(:final serverId):
       for (final provider in providers) {
         final server =

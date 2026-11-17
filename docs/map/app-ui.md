@@ -618,13 +618,23 @@ components and the containers, and this file does not repeat them.
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
   run that fails leaves the badges as they were.
-  **Favourites on the phone and the simple drawer** (B-0471, `server_selection_panel.dart`,
-  `core/ui/choice_rows.dart`): K10's `FavouritesChoiceRow` stands after Auto and its left-out line, only in
-  Home's choice, never selected and never picked; with none it reads «No favourites» and takes no press.
-  It opens `FavouritesChoiceBody` in the same container (`favouritesOpen` beside `chosen`): the servers of
-  every provider by ping, each with its provider in the protocol line's place, `ServerListHead` with the
-  pulse as «Ping all», and an unstarred row kept, outlined, until the body is left (`_keptIds`). Every
-  server there, in a provider's list and in the search, is a `ServerChoiceTile`: `ServerChoiceRow` with the
+  **One body for every group** (B-0471, `server_selection_panel.dart`, `core/ui/choice_rows.dart`): K11's
+  `ServerChoiceBody(group: GroupKey)` serves a provider's group and Favourites alike, reading
+  `serverGroupsProvider` (`data/repositories/server_group.dart`); what differs is the group's kind, never
+  a second body. A kind without a subscription draws `ServerListHead` (the count and the pulse, «Ping all»
+  for Favourites) in the summary's place, `namesOwnerOnRows` puts each member's provider in the protocol
+  line's place, and `poolsAcrossProviders` gives the Auto row its left-out line
+  (`groupAutoLeftOutProvider`, the connect's own narrowing taken for that group). Every group has an Auto
+  row chosen by `HomeController.selectGroupAuto(key)`; Ping all is `measureGroupPings` (a provider's run
+  stays keyed by its provider, a group of several providers' servers is one run over its links). K10's
+  `FavouritesChoiceRow` stands after Auto and its left-out line, only in Home's choice; with none it reads
+  «No favourites» and takes no press. The choice remembers where it was made (`SelectedServer.pickedFrom`):
+  a row is marked by `HomeState.choiceIsIn(group)` and a server row by `choosesServerIn(group, id)`, so a
+  server picked from Favourites marks the Favourites row and its row in that list, and not its provider's;
+  `ServerChoiceTile` passes `pickedFromOf(group)` on a pick. Home under Favourites' Auto names the pool
+  (`_SelectServer.balancerGroup`), and the status bar is the live node's provider's. An unstarred row is
+  kept, outlined, until the body is left (`_unmarkedIds`). Every server there, in a group's list and in the
+  search, is a `ServerChoiceTile`: `ServerChoiceRow` with the
   star (`GlitchButton.toggle`) and no ⋮, own servers included; its options (`serverMenu`) open by a long
   press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed
   rung while the panel is open (`GlitchSurface.held`). «Check ping» puts the loader in the row's ping slot and

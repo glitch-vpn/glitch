@@ -19,6 +19,7 @@ import 'package:glitch_vpn/data/db/app_database.dart'
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart' show EngineMode;
 import 'package:glitch_vpn/data/vpn/vpn_service.dart'
     show ConnectFailure, NothingSelected;
@@ -580,6 +581,37 @@ void main() {
 
     // Back on the view, the picked server is the one it reads.
     expect(find.text('Frankfurt'), findsOneWidget);
+    expect(find.text(labels.preview.groups.toUpperCase()), findsOneWidget);
+  });
+
+  testWidgets('What applies reads Favourites\' Auto as the home chose it', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      selection: const SelectedBalancer(GroupKey.favourites),
+      providers: [
+        ProviderWithServers(
+          provider: subscriptionProvider(42, 'Glitch VPN'),
+          servers: [
+            tlsServer(101, 'Amsterdam', 42).copyWith(favourite: true),
+            tlsServer(102, 'Frankfurt', 42),
+          ],
+        ),
+      ],
+    );
+
+    await tester.tap(find.text(labels.preview.action));
+    await pumpFrames(tester, frames: 12);
+
+    expect(
+      find.text(
+        AppLocale.en.translations.settings.routing.route.group(
+          provider: AppLocale.en.translations.serverSelection.favourites,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(find.text(labels.preview.groups.toUpperCase()), findsOneWidget);
   });
 
