@@ -577,6 +577,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
                       margin: GlitchMenuAnchor.screenMargin * scale,
                       gap: tokens.metrics.spacing2xs,
                       endAligned: _endAligned,
+                      safeArea: MediaQuery.viewPaddingOf(overlayContext),
                     ),
                     child: _Reveal(
                       animation: _reveal,
@@ -602,14 +603,16 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
 
 /// The panel opens 4 under its anchor with their left edges flush. With no room
 /// below it opens upward, 4 above; where it would cross the container's right
-/// edge, its right edge lands on the anchor's. Clamping into the window is the
-/// fallback for a panel larger than the space on either side.
+/// edge, its right edge lands on the anchor's. The panel stays inside the safe
+/// area, [margin] clear of the system bars; clamping into it is the fallback for
+/// a panel larger than the space on either side.
 class _MenuLayout extends SingleChildLayoutDelegate {
   const _MenuLayout({
     required this.anchor,
     required this.margin,
     required this.gap,
     required this.endAligned,
+    required this.safeArea,
   });
 
   final Rect anchor;
@@ -619,49 +622,60 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   /// The panel's right edge on the anchor's, though it would fit from the left.
   final bool endAligned;
 
+  /// What the system bars cover of the overlay.
+  final EdgeInsets safeArea;
+
+  Rect _bounds(Size size) => Rect.fromLTRB(
+    safeArea.left + margin,
+    safeArea.top + margin,
+    size.width - safeArea.right - margin,
+    size.height - safeArea.bottom - margin,
+  );
+
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    final below = constraints.maxHeight - anchor.bottom - gap - margin;
-    final above = anchor.top - gap - margin;
+    final bounds = _bounds(constraints.biggest);
+    final below = bounds.bottom - anchor.bottom - gap;
+    final above = anchor.top - gap - bounds.top;
 
     return BoxConstraints.loose(
-      Size(constraints.maxWidth - margin * 2, below < above ? above : below),
+      Size(bounds.width, below < above ? above : below),
     );
   }
 
   @override
-  Offset getPositionForChild(Size size, Size childSize) =>
-      Offset(_left(size, childSize), _top(size, childSize));
-
-  double _top(Size size, Size childSize) {
-    final below = anchor.bottom + gap;
-    if (below + childSize.height <= size.height - margin) return below;
-    final above = anchor.top - gap - childSize.height;
-    if (above >= margin) return above;
-    return _clamp(above, size.height, childSize.height);
+  Offset getPositionForChild(Size size, Size childSize) {
+    final bounds = _bounds(size);
+    return Offset(_left(bounds, childSize), _top(bounds, childSize));
   }
 
-  double _left(Size size, Size childSize) {
-    if (!endAligned && anchor.left + childSize.width <= size.width - margin) {
+  double _top(Rect bounds, Size childSize) {
+    final below = anchor.bottom + gap;
+    if (below + childSize.height <= bounds.bottom) return below;
+    final above = anchor.top - gap - childSize.height;
+    if (above >= bounds.top) return above;
+    return _clamp(above, bounds.top, bounds.bottom - childSize.height);
+  }
+
+  double _left(Rect bounds, Size childSize) {
+    if (!endAligned && anchor.left + childSize.width <= bounds.right) {
       return anchor.left;
     }
     final alignedRight = anchor.right - childSize.width;
-    if (alignedRight >= margin) return alignedRight;
-    return _clamp(alignedRight, size.width, childSize.width);
+    if (alignedRight >= bounds.left) return alignedRight;
+    return _clamp(alignedRight, bounds.left, bounds.right - childSize.width);
   }
 
-  double _clamp(double value, double extent, double childExtent) {
-    final upper = extent - childExtent - margin;
-    if (upper <= margin) return margin;
-    return value.clamp(margin, upper);
-  }
+  double _clamp(double value, double lower, double upper) =>
+      upper <= lower ? lower : value.clamp(lower, upper);
 
   @override
   bool shouldRelayout(_MenuLayout oldDelegate) =>
       oldDelegate.anchor != anchor ||
       oldDelegate.margin != margin ||
       oldDelegate.gap != gap ||
-      oldDelegate.endAligned != endAligned;
+      oldDelegate.endAligned != endAligned ||
+      oldDelegate.safeArea != safeArea;
 }
 
 class _Menu extends StatelessWidget {

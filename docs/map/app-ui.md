@@ -846,7 +846,7 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `lib/features/settings/` — the settings: routing, DNS, geo, the app picker, the interface controls and
   the balancer strategy rows, one per engine (phone and advanced desktop; the simple desktop draws none).
 - `lib/core/ui/` — the kit: `glitch_surface`, `glitch_tap_target`, `glyph_slot`, `glitch_button`, `glitch_toggle`,
-  `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
+  `glitch_checkbox`, `glitch_select`, `glitch_field`, `glitch_options_menu` (F18, and the anchored panel `glitch_select` shares; the panel stays inside the safe area, clear of the system bars), `glitch_settings_group` (F19), `glitch_section` (the overline caption and a section of it),
   `glitch_segmented` (K14, K16's outbound selector), `glitch_step_bars`, `keyboard_focus`,
   `glitch_expandable_card`, `glitch_toast`, the containers (`glitch_sheet`, `glitch_drawer`,
   `glitch_dialog`, `glitch_container_route`), `connect_button`,

@@ -177,6 +177,32 @@ void main() {
     });
   }
 
+  testWidgets('stays clear of the system navigation bar', (tester) async {
+    const navigationBar = 48.0;
+    tester.view.viewPadding = const FakeViewPadding(bottom: navigationBar);
+    tester.view.padding = const FakeViewPadding(bottom: navigationBar);
+    addTearDown(tester.view.resetViewPadding);
+    addTearDown(tester.view.resetPadding);
+
+    // The panel fits below the trigger inside the window, but not above the bar.
+    await pumpScreen(
+      tester,
+      Padding(
+        padding: const EdgeInsets.only(bottom: 134),
+        child: at(Alignment.bottomLeft),
+      ),
+      tickersEnabled: true,
+    );
+    await tester.tap(find.byType(GlitchOptionsMenu));
+    await tester.pumpAndSettle();
+
+    final window = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(
+      panelRect(tester).bottom,
+      lessThanOrEqualTo(window.height - navigationBar),
+    );
+  });
+
   testWidgets('the anchor is muted while the menu is open', (tester) async {
     await pumpScreen(tester, at(Alignment.topLeft), tickersEnabled: true);
     Color anchorColor() =>
