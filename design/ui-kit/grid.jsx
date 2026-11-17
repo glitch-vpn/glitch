@@ -77,19 +77,31 @@ function FieldSpecimen({ c }) {
 // visor's own shape. An SVG filter dilates the visor's silhouette twice and keeps the band between; the
 // radii are in the visor's own units, so they are divided by its scale. The silhouette is painted in the focus
 // token and dilated with its colour: a filter primitive's own flood-color does not take a CSS variable.
-function VisorFocus({ scale, gap = 2, width = 2 }) {
+// The ring stands in a `halo` of bg: the gap inside it and a band of `halo` outside it are painted bg over the
+// dog, so the ring keeps its edge on the connected dog of the dark theme, whose live art is fg (two tones, as
+// Windows draws its focus). The halo stops at the visor's silhouette; the hairline paints over it.
+function VisorFocus({ scale, gap = 2, width = 2, halo = 2 }) {
   const inner = (1 + gap) / scale;
   const outer = (1 + gap + width) / scale;
+  const reach = (1 + gap + width + halo) / scale;
   const id = `kit-visor-focus-${Math.round(inner * 100)}-${Math.round(outer * 100)}`;
   return (
     <>
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+        <filter id={`${id}-halo`} x="-20%" y="-30%" width="140%" height="160%">
+          <feMorphology in="SourceGraphic" operator="dilate" radius={reach} result="reach" />
+          <feComposite in="reach" in2="SourceAlpha" operator="out" />
+        </filter>
         <filter id={id} x="-20%" y="-30%" width="140%" height="160%">
           <feMorphology in="SourceGraphic" operator="dilate" radius={outer} result="outer" />
           <feMorphology in="SourceAlpha" operator="dilate" radius={inner} result="inner" />
           <feComposite in="outer" in2="inner" operator="out" />
         </filter>
       </svg>
+      <div style={{ position: 'absolute', inset: 0, zIndex: -2, pointerEvents: 'none', filter: `url(#${id}-halo)` }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'var(--bg)', WebkitMask: VISOR, mask: VISOR }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', background: 'var(--bg)', WebkitMask: LENS, mask: LENS }} />
+      </div>
       <div style={{ position: 'absolute', inset: 0, zIndex: -2, pointerEvents: 'none', filter: `url(#${id})` }}>
         <div style={{ position: 'absolute', inset: 0, background: 'var(--focus)', WebkitMask: VISOR, mask: VISOR }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '90%', background: 'var(--focus)', WebkitMask: LENS, mask: LENS }} />

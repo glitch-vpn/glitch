@@ -891,19 +891,33 @@ const VISOR_LABEL_SIZE = 24 / 217 / VISOR_SCALE_PER_D;
 // twice and keeps the band between: a chain of drop-shadows would add their offsets up unevenly. The silhouette
 // is painted in the focus token and dilated with its colour, since a filter primitive's flood-color set inline
 // is not applied and the band would be black.
-function VisorFocusRing({ scale, gap = 2, width = 2 }) {
+// The ring stands in a `halo` of bg, two tones as Windows draws its focus: the gap inside the ring and a band of
+// `halo` outside it are painted bg over whatever lies under the visor, so the ring keeps both its edges on the
+// connected dog of the dark theme, whose live glitch art is fg as the ring is. The halo stops at the visor's
+// silhouette, and the hairline and the frame paint over it. Only the mascot has it: F1's ring elsewhere stands on a
+// container's surface, never on fg art.
+function VisorFocusRing({ scale, gap = 2, width = 2, halo = 2 }) {
   const inner = (1 + gap) / scale;
   const outer = (1 + gap + width) / scale;
+  const reach = (1 + gap + width + halo) / scale;
   const id = `visor-focus-${Math.round(inner * 100)}-${Math.round(outer * 100)}`;
   return (
     <>
       <svg aria-hidden="true" width="0" height="0" style={{ position: 'absolute' }}>
+        <filter id={`${id}-halo`} x="-20%" y="-30%" width="140%" height="160%">
+          <feMorphology in="SourceGraphic" operator="dilate" radius={reach} result="reach" />
+          <feComposite in="reach" in2="SourceAlpha" operator="out" />
+        </filter>
         <filter id={id} x="-20%" y="-30%" width="140%" height="160%">
           <feMorphology in="SourceGraphic" operator="dilate" radius={outer} result="outer" />
           <feMorphology in="SourceAlpha" operator="dilate" radius={inner} result="inner" />
           <feComposite in="outer" in2="inner" operator="out" />
         </filter>
       </svg>
+      <span aria-hidden="true" style={{ position: 'absolute', inset: 0, filter: `url(#${id}-halo)` }}>
+        <span style={{ position: 'absolute', inset: 0, background: 'var(--bg)', ...maskOf('vr_headset_outline.svg', 'cover') }} />
+        <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: 'var(--bg)', ...maskOf('vr_headset_inner.svg', 'cover') }} />
+      </span>
       <span aria-hidden="true" style={{ position: 'absolute', inset: 0, filter: `url(#${id})` }}>
         <span style={{ position: 'absolute', inset: 0, background: 'var(--focus)', ...maskOf('vr_headset_outline.svg', 'cover') }} />
         <span style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '90%', background: 'var(--focus)', ...maskOf('vr_headset_inner.svg', 'cover') }} />
