@@ -315,3 +315,16 @@ Favourites and see Favourites highlighted; unstar while connected; on the stick 
 Done when: per run, the frames' goldens in the themes their files draw, read; widget tests of the choice
 and the highlight; `flutter analyze` clean; the areas' tests; the style-reviewer run.
 Base: oss at bf1dae6d.
+
+## UI run 1 merged, 2026-11-17
+
+7fe39b93: one `ServerChoiceBody(group:)` for a provider and Favourites (`FavouritesChoiceBody` gone); one
+ping path, `HomeController.measureGroupPings(GroupKey)` with `HomeState.pinging` keyed by group; one Auto
+row; Favourites' Auto chosen by `selectGroupAuto(GroupKey)`, with its left-out line; the row and the
+server marked only in the list the pick came from; Home under Favourites' Auto; what applies reads any
+group's Auto. What differs is asked of the group's kind. The whole suite passed after the merge (5560, 1
+skipped). Left for runs 2 and 3: `selectBalancer(int)` and `HomeState.selectedBalancerProviderId`, and
+`favouriteServersProvider` read by the table and the TV; `ProviderChoiceBody` walks
+`providersByLastUseProvider` beside `serverGroupsProvider`.
+
+- Cost: fullstack (Sonnet), about 497k tokens, 189 calls, 59 minutes over two rounds.
