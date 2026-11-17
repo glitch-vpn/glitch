@@ -171,3 +171,14 @@ the row with its right edge on the ⋮. Passed.
 The person, 2026-11-17: asked where Favourites' Auto is, and why Favourites pings one server after
 another. The pages had left Auto out («favourites are not a pool», the designer's call); a design round
 adds it. Ping all on Favourites becomes one run over the favourites' links, as a provider's is.
+
+## Decided: Favourites is a group, 2026-11-17
+
+The person: «это же должен был бы быть единый механизм. Избранное разве не ведет себя просто как
+группа?» Favourites is a group in the same projection as the providers' groups, built from the starred
+servers of every provider, and takes everything a group has: the list by ping, Ping all in one run, its
+Auto (the pool of its servers, as the global Auto pools every provider), the held order, the choice. What
+differs is parameters of the group, not code of its own: no subscription refresh or details, the provider
+on each row's second line, no rename or delete of the group, not offered in Route to or Download updates.
+The separate paths built so far (`FavouritesChoiceBody`, the group head's flags, `FavouritesPing`, a ping
+of its own) go when the group lands: a data contract first, then the UI on it.
