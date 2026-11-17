@@ -299,7 +299,7 @@ class TvSettingsRow extends StatelessWidget {
               control: control,
               trail: trail,
               enabled: enabled,
-              fill: focused ? tokens.colors.surface2 : Colors.transparent,
+              fill: focused ? tokens.colors.surface2 : tokens.colors.surface,
             ),
           ),
     );

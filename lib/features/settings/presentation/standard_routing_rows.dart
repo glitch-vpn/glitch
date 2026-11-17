@@ -74,7 +74,7 @@ class StandardRow extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return GlitchSurface(
-      calm: Colors.transparent,
+      calm: grouped ? tokens.colors.surface : Colors.transparent,
       hovered: tokens.colors.surface2,
       pressed: tokens.colors.surface3,
       onTap: onTap,
@@ -341,7 +341,12 @@ class StandardChoiceRow extends StatelessWidget {
       label: label,
       child: ExcludeSemantics(
         child: GlitchSurface(
-          calm: lifted ? colors.surface2 : Colors.transparent,
+          calm:
+              lifted
+                  ? colors.surface2
+                  : grouped
+                  ? colors.surface
+                  : Colors.transparent,
           hovered: colors.surface2,
           pressed: colors.surface3,
           enabled: enabled,

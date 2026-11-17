@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../layout/shell_mode.dart';
 import '../theme/glitch_colors.dart';
 import '../theme/glitch_motion.dart';
 import '../theme/glitch_tokens.dart';
@@ -204,8 +205,14 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
     final state = _state;
     final decoration = widget.decoration(_fill(tokens.colors), state);
 
+    // A remote steps faster than the fade runs, so on the television the fill
+    // would trail the focus: it changes at once, as Home's tiles do.
+    final onTelevision =
+        context.dependOnInheritedWidgetOfExactType<ShellModeScope>()?.mode ==
+        ShellMode.television;
+
     Widget painted({required bool focused}) => AnimatedContainer(
-      duration: GlitchMotion.stateDuration,
+      duration: onTelevision ? Duration.zero : GlitchMotion.stateDuration,
       curve: GlitchMotion.stateCurve,
       decoration: decoration,
       foregroundDecoration: switch (widget.ring) {

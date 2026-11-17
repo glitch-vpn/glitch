@@ -226,9 +226,9 @@ class GlitchSettingsRow extends StatelessWidget {
   /// row's padding, for a child whose own rows carry that padding.
   final bool childBleeds;
 
-  /// The row's own fill in place of the block's `surface`, for a row of a block
-  /// that draws the fill itself and lets a ring out: transparent at rest, one
-  /// step up under the television's D-pad. The pointer's rungs stay put.
+  /// The row's own fill, for a row of a block that draws the fill itself and
+  /// lets a ring out: the block's `surface` at rest, one step up under the
+  /// television's D-pad. The pointer's rungs stay put.
   final Color? fill;
 
   /// Half of what a described row has over its two lines, so the row's own

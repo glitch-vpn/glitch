@@ -3,12 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
@@ -62,6 +64,24 @@ Future<AppPreferences> _stored(WidgetTester tester) async {
     return container.read(settingsRepositoryProvider).read();
   }))!;
 }
+
+/// The fills the element holding the D-pad paints this frame, as drawn: a fade
+/// in progress shows as a colour between two of the ladder's.
+Set<Color> _focusedFills(WidgetTester tester) {
+  final element = FocusManager.instance.primaryFocus!.context! as Element;
+  return {
+    for (final box in tester.widgetList<DecoratedBox>(
+      find.descendant(
+        of: find.byElementPredicate((candidate) => candidate == element),
+        matching: find.byType(DecoratedBox),
+      ),
+    ))
+      if (box.decoration case BoxDecoration(:final Color color)) color,
+  };
+}
+
+GlitchColors _colors(WidgetTester tester) =>
+    tester.element(find.byType(Navigator).first).tokens.colors;
 
 void main() {
   setUpAll(loadAppFonts);
@@ -257,6 +277,37 @@ void main() {
       await pressKeys(tester, [_select]);
       await pumpFrames(tester, frames: 3);
       expect(focusedSpot(), _t.language.title);
+    });
+  });
+
+  group('the focus fill', () {
+    testWidgets('a row takes the fill at once, with no fade', (tester) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down]);
+
+      expect(focusedSpot(), _t.routing.adsPreset);
+      expect(_focusedFills(tester), contains(_colors(tester).surface2));
+    });
+
+    testWidgets('a language takes the fill at once, with no fade', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _select, _down]);
+
+      expect(_focusedFills(tester), contains(_colors(tester).surface3));
+    });
+
+    testWidgets('a resolver takes the fill at once, with no fade', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _down, _down, _select, _down]);
+
+      expect(focusedSpot(), 'Cloudflare');
+      expect(_focusedFills(tester), contains(_colors(tester).surface2));
     });
   });
 
