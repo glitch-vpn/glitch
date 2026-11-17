@@ -408,3 +408,21 @@ stick stuck. Found for the Info slice: `info_toolbar.dart`'s row overflows by 18
 column. A multi-line field on TV gives ↑ and ↓ to the focus, not the caret.
 
 - Cost: fullstack (Sonnet), about 240k tokens, 99 tool calls, 24 minutes.
+
+## Card (code, slice 4: Settings on the TV)
+Goal: Settings on the TV as K35 draws it: the sections in the lead under the navigation, each section's
+rows in the main column for the remote; Interface with Language (its own screen) and App theme;
+Routing; Announcements; About with the licences; the DNS server screen.
+Out of scope: diagnostics (TV28, TV37, TV38, with the device link B-0473), Info, Logs and the Inspector
+(TV31, TV32, TV36, their own slice), the proxy modes (TV42, TV43, with B-0030).
+Domains: app-ui (a TV Settings page in the TV shell's main column, sections in the lead, the sub-screens
+under Settings with Back to their row; the existing settings controllers and providers, unchanged).
+Contract: none; the settings providers as they are.
+Design: K35 and TV23, TV24, TV25, TV26, TV27, TV39, TV40, TV41 at 960×540 with the TV insets; the
+`glitch-design-system` skill's flow T step 5; the pages win.
+Copy: in (53e8294f and the licences' keys); a string the frames draw and the locales lack is named in
+the report, not invented.
+Flows: on the stick, the pill to Settings, every section and sub-screen by arrows, Back to the pill.
+Done when: goldens of the eight frames in the four themes; widget tests of the D-pad order and the Back
+chain per K35; `flutter analyze` clean; the tests `tool/areas.dart` names pass; the style-reviewer run.
+Base: oss at c3022097.
