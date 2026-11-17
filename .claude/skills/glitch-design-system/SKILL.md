@@ -145,7 +145,7 @@ The system's value is canonical; Figma is no longer updated. `overlay` darkens i
   engine, domain strategy) is `accent-bg-green` with its label in `accent-green` (K14); an outbound
   choice takes its outbound's colour (K16).
 - **Active navigation** — `accent-blue` pill, icon and label in `bg` (F5, F17).
-- **Focus** — 2px `focus` outline (`fg` in every theme), offset 2, keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: it stands off every accent fill and every visor state; on the TV the mascot's focus also plays F4's hover (K32).
+- **Focus** — 2px `focus` outline (`fg` in every theme), offset 2, keyboard and D-pad only. A field adds the `fg` ring to it. One colour for every ring: it stands off every accent fill and every visor state; The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the dark theme's connected dog is drawn in `fg` (F4). On the TV the mascot's focus also plays F4's hover (K32).
 - **Field tones** (F2, F15) — a ring carries a hue only for a warning (`accent-yellow`) or an error
   (`danger`); the message under the field takes the tone's text colour (`warning-fg`, `danger`). A coloured ring for focus or a valid
   value is loud and does not read for a colour-blind eye. Default `strong-muted`, hover `fg`, focused `fg`
@@ -606,7 +606,7 @@ only.
 ### F4 — connect-btn (the mascot)
 
 Replica: `ConnectBtn({ state: disconnected | connecting | connected | error, width, dimmed, focus,
-focusWidth, focusHover })`; the card's states are idle, connecting, connected, error, offline, and the cells `focus` and `focus · TV`.
+focusWidth, focusHover })`; the card's states are idle, connecting, connected, error, offline, and two rows of focus cells (`focus`, `focus · TV`, each in a state; connected included), the specimens drawn on `bg`.
 
 | state | dog | visor frame | hairline | lens | label |
 |---|---|---|---|---|---|
@@ -643,6 +643,7 @@ focusWidth, focusHover })`; the card's states are idle, connecting, connected, e
   `accent-blue-fg`: a blue ring beside the idle visor's `brand-blue` frame merged with it, and focus on a VPN that is off
   did not read on the TV (the person's review, 2026-11-16); `fg` stands off all four frames (`brand-blue`,
   `brand-gold`, `brand-green`, `danger`) in the dark and the light themes.
+- **focus, the `bg` band:** the ring stands in two tones, as Windows draws its focus: the 2 gap between the hairline and the ring and a 2 band outside the ring are painted `bg` over the dog, in any state and theme, on the TV (ring 3, band the same 2, 2.5 dp) and with a keyboard on the desktop. The band stops at the visor's silhouette; the hairline and the frame paint over it (`VisorFocusRing({ halo = 2 })`, drawn by the ring itself). Why: in the dark theme the connected dog is the live glitch-art layer in `fg`, the ring's colour, and the white ring merged with the white stripes around the visor; on the stick only the frame's colour cycle gave the focus away (B-0469, 2026-11-17). Rejected: a mask of the art under the ring (the live layer would have to know of the focus and cut the ring's silhouette on every frame); a band outside only (white stripes stay in the gap, the ring's inner edge merges the same); a band only on the connected dog in the dark theme (two looks of one ring, a branch on theme and state for one case); dimming the art under focus (changes the look of «connected», and the art is the sign of it); a thicker ring or another colour on the connected dog (focus is one colour, decided 2026-11-16, and thick white on white still merges). Only the mascot has the band: F1's ring elsewhere stands on a container's surface, never on art in `fg`.
 - **focus · TV:** a remote has no hover, so the mascot's focus on the TV takes the hover's behaviour with the
   ring: the frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on the mascot, and the label
   gives a glitch shadow, 0.3s, once, as the focus arrives. The card's cell is a frame of that motion (replica
@@ -2980,7 +2981,7 @@ named in the rules of K32–K35.
   the blue fill of the active navigation item, a filled segment and primary, in dark and light; so Windows draws
   its focus, in black and white. Rejected: a blue ring with a `bg` gap (visible, but blue on blue stays one patch from
   three metres); a ring in the colour of the current state's frame (each state its own focus, and green and pink
-  already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus), the visor
+  already mean «connected» and «error»). The mascot: the ring follows the visor's shape (F4 focus) and stands in F4's `bg` band, 2 inside and 2 outside (2.5 dp), so it reads on the dark theme's connected dog, whose live art is `fg` (TV4); the visor
   is the button. A remote has no hover, so the mascot's focus on the TV takes F4's hover with the ring: the
   frame cycles `brand-blue` → gold → pink → green over 3s while the focus stands on it, and the label gives a glitch
   shadow, 0.3s, as the focus arrives. The cycle is the only motion on Home at rest, so the eye finds the focus at
@@ -3219,7 +3220,7 @@ named in the rules of K32–K35.
   search is not shown on a TV). Inspector (TV36) the same, K24's outcome tabs in place of the level, an
   Xray-Core session with no Rule column; it works while the screen is open. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
-- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `fg` ring in the visor's shape, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
+- **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `fg` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
   with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35 (K33):
   a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
   above the head (the open one `surface3`), ↑ or Back unfold it; the navigation in the lead stands; each
