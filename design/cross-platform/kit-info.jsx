@@ -398,21 +398,25 @@ function LogsToolbar({ level = 'info', paused = false, query, phone = false }) {
   );
 }
 
-const LOG_TEMPLATE = '88px 56px 136px minmax(0, 1fr)';
+// Time 88, Level 56, Component 136, Message the rest. `component` false (LogRow's `withComponent`) leaves the
+// Component column out, as the TV does (K35, TV32): the message keeps the width, and the component still leaves
+// with Send.
+const logTemplate = (component = true) => (component ? '88px 56px 136px minmax(0, 1fr)' : '88px 56px minmax(0, 1fr)');
 const LOG_GAP = 24;
 
-function LogsTableHead() {
-  return <TableHeadLine columns={['Time', 'Level', 'Component', 'Message']} gap={LOG_GAP} template={LOG_TEMPLATE} />;
+function LogsTableHead({ component = true }) {
+  const columns = component ? ['Time', 'Level', 'Component', 'Message'] : ['Time', 'Level', 'Message'];
+  return <TableHeadLine columns={columns} gap={LOG_GAP} template={logTemplate(component)} />;
 }
 
 // A log line: 32, padding 0 16, radius 12, code-s on one line each, cut with an ellipsis: the time in
 // muted-fg, the level as the core writes it in its colour, the component in strong-muted, the message in fg.
-function LogRow({ time, level, component, message, state = 'default' }) {
+function LogRow({ time, level, component, message, state = 'default', withComponent = true }) {
   return (
-    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: LOG_TEMPLATE, gap: LOG_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
+    <div style={{ height: 32, boxSizing: 'border-box', padding: '0 16px', borderRadius: 12, display: 'grid', gridTemplateColumns: logTemplate(withComponent), gap: LOG_GAP, alignItems: 'center', flexShrink: 0, ...RECORD_LOOK[state] }}>
       <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...INFO_ONE_LINE }}>{time}</span>
       <span style={{ ...T.codeS, color: LEVEL_COLOR[level], ...INFO_ONE_LINE }}>{level}</span>
-      <span style={{ ...T.codeS, color: 'var(--strong-muted)', ...INFO_ONE_LINE }}>{component}</span>
+      {withComponent && <span style={{ ...T.codeS, color: 'var(--strong-muted)', ...INFO_ONE_LINE }}>{component}</span>}
       <span style={{ ...INFO_CODE, ...INFO_ONE_LINE }}>{message}</span>
     </div>
   );
@@ -1061,7 +1065,7 @@ XP.specs.K23 = () => (
         {
           t: 'Таблица',
           items: [
-            'Шапка 24, overline muted-fg, линия border снизу: Time 88 · Level 56 · Component 136 · Message — остаток; gap 24, padding 0 16 как у строк. Таблица отступает 8 от краёв: текст строк стоит на отступе 24 тулбара, а заливка строки не упирается в край.',
+            'Шапка 24, overline muted-fg, линия border снизу: Time 88 · Level 56 · Component 136 · Message — остаток; gap 24, padding 0 16 как у строк. Таблица отступает 8 от краёв: текст строк стоит на отступе 24 тулбара, а заливка строки не упирается в край. На TV колонки Component нет (K35, TV32): ширина нужна сообщению, а компонент уходит с «Send».',
             'Строка 32, padding 0 16, радиус 12, code-s, каждое значение одной строкой с многоточием: время muted-fg, уровень как пишет ядро, в нижнем регистре и в своём цвете — error danger, warning accent-yellow, info accent-blue, debug strong-muted; компонент strong-muted, сообщение fg.',
             'Строки друг под другом без зазора на bg, без зебры; hover — surface; выбранная — заливка surface3 без кольца, под курсором не меняется, высота не меняется. Список прокручивается под шапкой, вбок ничего не едет.',
           ],

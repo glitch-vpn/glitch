@@ -140,7 +140,10 @@ XP.screens.TV31 = () => (
   </TvPage>
 );
 
-// TV32 the logs, the D-pad gone up from the level to the band: on «Info», the way up; → Send.
+// TV32 the logs, the D-pad gone up from the level to the band: on «Info», the way up; → Send. The table spans the
+// safe area, as the band does (TvScreen without `main`), and leaves the Component column out: Time 88, Level 56, the
+// message the rest — 467 of the 691 the screen gives, 584 dp; in the main column alone (423) it would still keep 199,
+// 249 dp. With Component (136 and its 24 gap) the message kept 307 here and 39 in the main column.
 XP.screens.TV32 = () => (
   <TvScreen back="Info" backFocus title="Logs" actions={<BtnSecondary label="Send" icon="send" />}>
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
@@ -149,9 +152,9 @@ XP.screens.TV32 = () => (
         <LogLevelSegmented selected="info" />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
-        <LogsTableHead />
+        <LogsTableHead component={false} />
         {SAMPLE_LOGS.map((r, i) => (
-          <LogRow key={i} {...r} />
+          <LogRow key={i} {...r} withComponent={false} />
         ))}
       </div>
       <MoreBelow />
