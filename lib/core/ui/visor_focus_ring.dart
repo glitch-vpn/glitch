@@ -12,6 +12,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// [clear] and grown by [clear] + [thickness], so it stands [clear] off the
 /// outside of the frame's hairline wherever the visor curves.
 ///
+/// The ring stands in a halo of [haloColor], as Windows draws its focus: the
+/// gap inside the ring and a band [halo] wide outside it are painted over
+/// whatever lies under the visor, so the ring keeps both its edges on art that
+/// is the ring's own colour. The halo stops at the visor's silhouette grown by
+/// [hairline], which the frame's hairline keeps.
+///
 /// Like `BakedSvg`, the band is cut into an image once per size, since a
 /// dilated vector would be tessellated again on every frame the mascot's
 /// animation redraws; until the image exists nothing is drawn.
@@ -22,8 +28,15 @@ class VisorFocusRing extends StatefulWidget {
     required this.color,
     required this.clear,
     required this.thickness,
+    required this.haloColor,
+    required this.hairline,
+    required this.halo,
     super.key,
   });
+
+  /// F4's `halo`: logical pixels of the band outside the ring, before the
+  /// stage's scale, which the caller applies as it does to every length here.
+  static const defaultHalo = 2.0;
 
   final String frameAsset;
   final String lensAsset;
@@ -34,6 +47,16 @@ class VisorFocusRing extends StatefulWidget {
 
   /// Logical pixels of the ring's own width.
   final double thickness;
+
+  /// The fill of the gap inside the ring and of the band outside it.
+  final Color haloColor;
+
+  /// Logical pixels the hairline stands outside the frame; the halo leaves it
+  /// uncovered.
+  final double hairline;
+
+  /// Logical pixels of the band outside the ring.
+  final double halo;
 
   @override
   State<VisorFocusRing> createState() => _VisorFocusRingState();
@@ -60,6 +83,9 @@ class _VisorFocusRingState extends State<VisorFocusRing> {
       widget.color,
       widget.clear,
       widget.thickness,
+      widget.haloColor,
+      widget.hairline,
+      widget.halo,
       size,
       devicePixelRatio,
     );
@@ -72,6 +98,9 @@ class _VisorFocusRingState extends State<VisorFocusRing> {
       color: widget.color,
       clear: widget.clear,
       thickness: widget.thickness,
+      haloColor: widget.haloColor,
+      hairline: widget.hairline,
+      halo: widget.halo,
       size: size,
       devicePixelRatio: devicePixelRatio,
     ).then<void>(
@@ -132,6 +161,9 @@ Future<ui.Image?> _bake({
   required Color color,
   required double clear,
   required double thickness,
+  required Color haloColor,
+  required double hairline,
+  required double halo,
   required Size size,
   required double devicePixelRatio,
 }) async {
@@ -139,7 +171,7 @@ Future<ui.Image?> _bake({
   final height = (size.height * devicePixelRatio).round();
   if (width <= 0 || height <= 0) return null;
 
-  final padding = ((clear + thickness) * devicePixelRatio).ceil();
+  final padding = ((clear + thickness + halo) * devicePixelRatio).ceil();
   final imageWidth = width + padding * 2;
   final imageHeight = height + padding * 2;
   final bounds = Rect.fromLTWH(
@@ -192,6 +224,14 @@ Future<ui.Image?> _bake({
         ..restore()
         ..restore();
     }
+
+    canvas.saveLayer(bounds, Paint());
+    grown(
+      clear + thickness + halo,
+      Paint()..colorFilter = ColorFilter.mode(haloColor, BlendMode.srcIn),
+    );
+    grown(hairline, Paint()..blendMode = BlendMode.dstOut);
+    canvas.restore();
 
     canvas.saveLayer(bounds, Paint());
     grown(

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/chevron_text_button.dart';
 import 'package:glitch_vpn/core/ui/connect_button.dart';
+import 'package:glitch_vpn/core/ui/visor_focus_ring.dart';
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
@@ -250,14 +251,17 @@ void main() {
         tester,
         Align(alignment: Alignment.topLeft, child: control.build()),
         // The menus open and the ink lands on live tickers.
-        // The menus open and the ink lands on live tickers.
         tickersEnabled: true,
       );
+
+      // The mascot's ring is F4's, in the visor's own shape.
+      final controlRing =
+          name == 'ConnectButton' ? find.byType(VisorFocusRing) : ring();
 
       // The ring layer a menu's panel carries is not the control's own.
       int ringsOnControl() =>
           find
-              .descendant(of: control.target, matching: ring())
+              .descendant(of: control.target, matching: controlRing)
               .evaluate()
               .length -
           find

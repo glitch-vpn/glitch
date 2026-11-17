@@ -90,9 +90,12 @@ components and the containers, and this file does not repeat them.
   (the system's pop reaches it however the key arrives): list → shelf → mascot → the exit dialog, and the
   navigation is not a level of Home. Focus is never lost: `_keepFocus` returns it to the mascot, or to the
   empty state's button.
-- The F4 mascot's focus on a remote is `VisorFocusRing` (`core/ui/visor_focus_ring.dart`): the band between
-  the visor's silhouette grown by the hairline and the ring's clear and grown by the ring's width, cut into an
-  image once per size like `BakedSvg`. `ConnectButton.remoteFocus` shows it; it stays mounted and only its visibility follows the focus.
+- The F4 mascot's focus, from a remote or a keyboard, is `VisorFocusRing` (`core/ui/visor_focus_ring.dart`): the
+  band between the visor's silhouette grown by the hairline and the ring's clear and grown by the ring's width, cut
+  into an image once per size like `BakedSvg`. It stands in a `bg` halo: the gap inside the ring and
+  `VisorFocusRing.defaultHalo` outside it are painted `bg` up to the hairline, so the ring reads on the connected
+  dog's fg art; F1's ring elsewhere has none. `ConnectButton.remoteFocus` keeps it mounted and only its visibility
+  follows the focus; a keyboard mounts it while it stands.
   F4's hover is the frame's colour cycle while it lasts and the label's glitch once as it begins, never while
   connecting. A pointer's hover plays it on every shell; on the television (`GlitchDensity.television`, not a
   tablet) the remote's focus on the mascot plays it too, since a remote has no hover. `GlitchFocusVisibility.showAlways`

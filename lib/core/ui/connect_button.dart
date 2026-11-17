@@ -283,37 +283,43 @@ class _ConnectButtonState extends State<ConnectButton>
     );
   }
 
-  /// F1's ring round the visor for a keyboard, F4's visor-shaped ring for a
-  /// remote.
+  /// F4's visor-shaped ring, for a keyboard and for a remote.
   Widget _headsetRing(
     GlitchTokens tokens, {
     required bool keyboardFocused,
     required Widget child,
   }) {
     final remote = widget.remoteFocus;
+    final scale = tokens.metrics.scale;
+    final visorRing = IgnorePointer(
+      child: VisorFocusRing(
+        frameAsset: ConnectButton.headsetOutlineAsset,
+        lensAsset: ConnectButton.headsetCoverAsset,
+        color: tokens.colors.focus,
+        haloColor: tokens.colors.bg,
+        hairline: ConnectButton.outlineWidth * scale,
+        clear:
+            ConnectButton.outlineWidth * scale + GlitchFocusRing.offset * scale,
+        thickness: tokens.metrics.focusWidth,
+        halo: VisorFocusRing.defaultHalo * scale,
+      ),
+    );
     if (remote == null) {
-      return GlitchFocusRing.around(
-        visible: keyboardFocused && !_busy,
-        radius: tokens.metrics.roundControl,
-        child: child,
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(child: child),
+          // Mounted only while the keyboard stands on it: most desktops
+          // never Tab here, so nothing is baked for them.
+          if (keyboardFocused && !_busy) Positioned.fill(child: visorRing),
+        ],
       );
     }
     // The ring stays mounted and only its visibility follows the focus, so it
     // is baked once and not again on every arrival.
     return ListenableBuilder(
       listenable: remote,
-      child: IgnorePointer(
-        child: VisorFocusRing(
-          frameAsset: ConnectButton.headsetOutlineAsset,
-          lensAsset: ConnectButton.headsetCoverAsset,
-          color: tokens.colors.focus,
-          // The hairline stands one outside the frame.
-          clear:
-              (ConnectButton.outlineWidth + GlitchFocusRing.offset) *
-              tokens.metrics.scale,
-          thickness: tokens.metrics.focusWidth,
-        ),
-      ),
+      child: visorRing,
       builder:
           (context, ring) => Stack(
             clipBehavior: Clip.none,
