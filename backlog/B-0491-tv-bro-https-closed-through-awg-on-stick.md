@@ -40,3 +40,23 @@ open. Between v0.2.22 and v0.2.23 mihomo's TUN on Android moved from the fork's 
 fixed TCP buffers (send 256 KiB, receive 20 KiB) and the packet handlers set before the NIC reads.
 Not yet compared: TV Bro with the VPN off, and the same walk on a v0.2.22 build. The Wi-Fi driver
 failing at the time is not ruled out either. Needs the stick back on a network.
+
+## Not reproduced, 2026-11-17
+
+qa, the same build (8d3a7461, core v0.2.23) on the stick after its cold start, mihomo through the awg
+exit, log level Debug, about 22 minutes over two sessions:
+- VPN off: TV Bro loads wikipedia, example.com and youtube over native IPv6 (wlan0 now has a global
+  address).
+- VPN on: all three load. The Private DNS goes as DoT to 1.1.1.1:853, so mihomo sees literal addresses.
+  An IPv6 connect is refused in 30–50 ms; TV Bro goes over IPv4 (`[TCP] 10.0.0.2:… --> 185.15.59.224:443
+  match DomainRegex(.)`, QUIC to youtube as UDP). No `ssl_client_socket_impl` or `net_error` line in
+  logcat.
+- The first IPv6 SYN of the first session went unanswered while the exit's IPv6 was not yet known, and
+  Chromium fell back to IPv4 after about 10 s: the wait `docs/map/vpn.md` describes (*IPv6 through an
+  exit without it*), not a defect.
+- example.com over plain HTTP closes empty with the VPN off too: the site, not the tunnel.
+
+The failure in B-0246's walk came minutes before the stick's Wi-Fi driver began to panic, and is taken
+to be that. Closed; reopen with a new card if TV Bro fails on a healthy network.
+
+- Cost: qa (Opus, medium), about 189k tokens, 112 tool calls, 37 minutes.
