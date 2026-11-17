@@ -1472,6 +1472,7 @@ ping at xray, URL test at mihomo).
 | 18 | Ping of one server | SS11, SP8, SM16 |
 | 19 | The last star removed | SS12, SP9, SM17 |
 | 20 | No favourites | SS13, SP10, SM18 |
+| 21 | Favourites' Auto | SS14, SP11, SM19, SM20 (and SS9, SM14, SP1, TV14, TB4) |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
 SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
@@ -1574,10 +1575,9 @@ Step rules:
     are in every row and fill under the pointer, in keyboard focus and while the menu is open; a favourite's
     fill always stands. Favourites is the row straight after Auto in the provider choice (K10: `star` 16,
     «Favourites», the count, the best ping, the chevron) and the group straight after Auto in the table (K12:
-    the name and count, `pulse` — Ping all; no `reset`, no Automatic chip and no ⋮ — it is not a provider and
-    not a pool). The opened favourites (SS9, SM14): ← and «Favourites», in the summary's place a count line
+    the name and count, `pulse` — Ping all, then the Automatic chip; no `reset` and no ⋮, its slot left empty — it is not a provider; step 21). The opened favourites (SS9, SM14): ← and «Favourites», in the summary's place a count line
     with `pulse`, the search «Search in Favourites», the servers by ping with a second line — the provider,
-    as in Favourites on the TV; no Auto: favourites are not a pool. In the table the provider follows the
+    as in Favourites on the TV; the list starts with its Auto, «Least ping across Favourites» (step 21). In the table the provider follows the
     name, body-s `muted-fg`, and gives way first. Rejected: the star's outline at rest on the desktop (a
     column of dozens of outlines by the pings is noise, and a mouse has hover — Spotify and mail clients do
     so); the star only in the menu (two steps instead of one); a visible `pulse` by the star on the phone, as
@@ -1611,11 +1611,31 @@ Step rules:
     the same, and it shows that favourites exist. In the provider choice — the Favourites row with «No
     favourites» in the count's place, no ping and no chevron (SS13, SM18); there is nothing to open, so
     the row takes no press and no hover. In the table — one group head: «Favourites» and «No favourites», no
-    chevron and no `pulse` (SP10). So from the first launch, until something is marked. On the TV an empty
+    chevron, no `pulse` and no chip (SP10). So from the first launch, until something is marked. On the TV an empty
     tile opens the «No favourites» line (K33): there a tile is a tab and opens by focus. Rejected: hiding
     Favourites while empty (the place of the groups jumps with the first star, and the TV and tablet keep
     the tile always); an empty list with a «Tap ☆ to add» hint (a new line retelling the star that stands in
     every row).
+21. **Favourites' Auto** (SS14, SP11, SM19, SM20; B-0471). Favourites has an Auto, as a provider does, over
+    its servers: «Least ping across Favourites» (on a mihomo pool «URL test across Favourites»), the best ping,
+    no menu. It replaces «no Auto — favourites are not a pool» and «the Favourites row is never selected»
+    (the person, 2026-11-17: «where is Auto in Favourites?»; those were the designer's decision, not the
+    person's). The opened favourites start with their Auto (SS9, SM14; on the TV and tablet a row pinned under
+    the head, TV14, TB4). While Favourites' Auto is the choice, the Favourites row in the provider choice is
+    the selected one, `surface3` (SS14), as a provider's row whose Auto is chosen; in the favourites list its
+    Auto row is selected (SM20); in the table the Automatic chip at the Favourites head is (SP11) — the table
+    chooses a group's Auto by the chip, with no Auto row in the group, as with providers' groups. A single
+    server chosen from the favourites selects its provider's row, not Favourites. Home is as under a
+    provider's Auto: the name is the node the core named, under it `vpn_lock` 12 and «Favourites» — the pool,
+    not the node's provider (SM19; desktop simple the same, SS14 under the scrim); the phone's K4 bar is the
+    node's provider's subscription; on the frames the node is one's own Home router (24 ms, the best ping of
+    the favourites), which has no subscription, so no bar, as in SM7. If the pool's engine takes not all
+    links, under Favourites' Auto stands the same left-out line as under Auto across all providers (step 8).
+    Favourites' Auto is not offered in Route to (K16) and Download updates (K15): they have no Favourites
+    row either. A star removed from the server the tunnel runs through: the pool without it, the balancer
+    leaves the node at its next check. The last star removed while Favourites' Auto is chosen: the choice
+    becomes that server itself, the tunnel stays, no reconnect (a designer's decision, awaiting the person's
+    confirmation).
 
 **Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/screens-server-selection.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
@@ -1673,8 +1693,8 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   Home; Route to (K16) and Download updates (K15) have none. The order is that of the TV and tablet tiles
   (K33, K36): Auto, Favourites, providers. `star` 16 centred in the 32 column, as Auto's `vpn_lock`;
   «Favourites» over the server count in body-s `muted-fg`; the best ping of the favourites; `arrow_forward_ios`
-  12 in a 32 slot opens the favourites in the same container (K11, ←). It is never selected: the selected row
-  is the provider of the server the choice runs through. With none it stays in its place, «No favourites» in
+  12 in a 32 slot opens the favourites in the same container (K11, ←). Favourites has an Auto like a provider's: while it is the choice the row is `selected` (`surface3`), as a
+  provider's row is while its Auto is; a single server chosen from the favourites selects its provider's row. With none it stays in its place, «No favourites» in
   the count's place, with no ping and no chevron; there is nothing to open, so the row takes no hover or
   press. Rejected: hiding the row while empty (the place of the providers jumps with the first star, and the
   TV and tablet keep the tile always); opening an empty list (a tap for a row the meta already says).
@@ -1744,7 +1764,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   number comes (K8 colour); the list is not re-sorted, during or after. **Favourites list** (from
   K10): ← and «Favourites», in the summary's place the count and `pulse` (Ping all), the search «Search in
   Favourites», the servers of every provider and one's own by ping, the provider on the second line in the
-  protocol's place; no Auto — favourites are not a pool. A star removed here leaves the row in its place
+  protocol's place; it starts with its Auto, «Least ping across Favourites», over its servers (Flow S step 21). A star removed here leaves the row in its place
   with the outline until the list is left: the rows do not jump, the same star restores it. Rejected: the
   outline at rest on the desktop (a column of outlines by the pings is noise, and a mouse has hover); ⋮ in
   every phone row (dozens of glyphs for a rare action); ⋮ only on one's own server on the phone (the person, 2026-11-17: its slot took 48 from every row, and Auto's caption in My own servers was cut; one gesture for every server is simpler than two); a visible `pulse` in the phone row, as on the
@@ -1784,7 +1804,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   own servers at rest (one rule for every row: dozens of ⋮ at rest are noise, and a mouse has hover).
   Rename — the F2 rename field after the flag, in place of the columns Server … Updated (536), the actions cell stays: a name is not edited in the Server column (F2: a name is at least 200 wide). **Auto** 48: «Auto» over «Least ping across all providers»
   in body-s `muted-fg` (the strategy of the pool's engine, from Settings; on mihomo «URL test across all providers»), the ping, the protocol, «-», an empty ⋮
-  slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Favourites** (B-0471, `FavouritesGroup`): the group straight after Auto, before the provider groups — the order of the TV and tablet. Its head is a group's without what belongs to a provider: no `reset` (nothing to refresh), no Automatic chip (favourites are not a pool, nothing to balance across), no ⋮; `pulse` is Ping all, at the right. Its lines are the starred servers of every group, by ping; 8 after the name the provider in body-s `muted-fg`, which gives way to the name first; the same server also stands in its own group with the star filled. A star removed here leaves the line in place with the outline until Home is left or the group folded: the lines under the pointer do not jump, the same star restores it. Empty — the head alone: «Favourites» and «No favourites» in the count's place, no chevron and no `pulse`; the group is not hidden, its place after Auto stays. **Group order (B-0395; Auto, then Favourites, stand above):** the order the groups were added — a subscription added later stands lower;
+  slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Favourites** (B-0471, `FavouritesGroup`): the group straight after Auto, before the provider groups — the order of the TV and tablet. Its head is a group's without what belongs to a provider: no `reset` (nothing to refresh) and no ⋮; `pulse` is Ping all. Favourites has an Auto like a provider's, over its servers, and the table chooses a group's Auto by the Automatic chip, so the head carries the chip after `pulse` (`selected` while the tunnel follows it); the ⋮'s slot stays empty, so `pulse` and the chip stand in the providers' columns. Its lines are the starred servers of every group, by ping; 8 after the name the provider in body-s `muted-fg`, which gives way to the name first; the same server also stands in its own group with the star filled. A star removed here leaves the line in place with the outline until Home is left or the group folded: the lines under the pointer do not jump, the same star restores it. Empty — the head alone: «Favourites» and «No favourites» in the count's place, no chevron, no `pulse` and no chip; the group is not hidden, its place after Auto stays. **Group order (B-0395; Auto, then Favourites, stand above):** the order the groups were added — a subscription added later stands lower;
   My own servers goes to the very top when the user adds a server to it. A pick moves nothing: not a
   server picked, not the Automatic chip, not a connection changes a group's place — the table does not jump
   under the pointer. Only the provider choice in Standard (K10) is ordered by last use, not the table
@@ -3156,8 +3176,8 @@ named in the rules of K32–K35.
   ↓. Tile states: rest `surface`; focus `surface2` and the ring; open (focus went into its list) `surface3`;
   the provider of the choice in force — a `check` 16 at the end of its name. Auto across all providers
   opens one row Auto and under it the row «N servers left out» (K10, OK expands it). Favourites is a flat
-  list of the favourites of all providers, the provider as the second line; no Auto (favourites are not a
-  pool) and no countries column. An empty Favourites is one line «No favourites» in body `muted-fg`, no
+  list of the favourites of all providers, the provider as the second line, with no countries column; its Auto,
+  «Least ping across Favourites», is pinned under the head as a provider's is (TV14, TB4), then the favourites. An empty Favourites is one line «No favourites» in body `muted-fg`, no
   illustration.
 - **K33 many subscriptions (TV34, TV35):** chosen: one shelf of full-size tiles, however many there are.
   Beyond the key line — one and a half tiles from the left edge — the focus stands still and the row moves
