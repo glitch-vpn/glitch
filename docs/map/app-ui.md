@@ -626,7 +626,7 @@ components and the containers, and this file does not repeat them.
   star (`GlitchButton.toggle`) and no ⋮, own servers included; its options (`serverMenu`) open by a long
   press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed
   rung while the panel is open (`GlitchSurface.held`). «Check ping» puts the loader in the row's ping slot and
-  the list keeps its order. The simple desktop's drawer draws the same bodies with the desktop's row:
+  the list keeps its order: every ping-ranked list of the bodies (a provider's servers, Favourites, the search across all) ranks through `HeldServerOrder.rankedByPing`, which holds what it drew when one server's ping starts until a whole group is measured or the search changes. The simple desktop's drawer draws the same bodies with the desktop's row:
   `ServerChoiceTile` hands `ServerChoiceRow` the shell's `desktop`, which ends the row in `ServerRowActions`
   (`core/ui/server_row_actions.dart`, also the K12 table's actions cell, there dense), the star and ⋮ shown
   while the row is lit, a favourite's star at rest, the options by the ⋮ or a right click; Auto's empty
@@ -707,7 +707,7 @@ components and the containers, and this file does not repeat them.
   read by `GlitchKeyboardFocus`, the menu open) and a favourite's filled star stays. A right click opens the
   same menu through `GlitchMenuController`, the panel's right edge on the ⋮, and selects nothing. «Check
   ping» puts the loader in that line's ping slot (`HomeState.pingingServers`) and the table keeps the order it
-  drew (`_heldOrders`) until a whole group is measured or the search changes. Favourites is the group after
+  drew (`HeldServerOrder`, shared with the choice bodies below) until a whole group is measured or the search changes. Favourites is the group after
   Auto: the starred servers of every group by ping, the provider after each name, a head with no refresh,
   chip or ⋮ whose pulse pings them one at a time (`measureServersOneByOne`, shared with the TV); empty, the
   head alone and inert. A server unmarked there keeps its line with the outline star until the group is

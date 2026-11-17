@@ -37,6 +37,7 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/server_row_actions.dart';
 import 'every_provider_actions.dart';
 import 'left_out_line.dart';
+import 'held_server_order.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
 import 'subscription_details_body.dart';
@@ -183,7 +184,8 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
   ConsumerState<ProviderChoiceBody> createState() => _ProviderChoiceBodyState();
 }
 
-class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
+class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
+    with HeldServerOrder<ProviderChoiceBody> {
   String _query = '';
   int? _renamingProviderId;
 
@@ -228,7 +230,11 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
       children: [
         GlitchSearchField(
           placeholder: translations.serverSelection.search.all,
-          onChanged: (query) => setState(() => _query = query),
+          onChanged:
+              (query) => setState(() {
+                _query = query;
+                releaseHeldOrder();
+              }),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,7 +242,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
           children: [
             if (searching)
               for (final group in loaded)
-                for (final server in serversByPing([
+                for (final server in rankedByPing(group.provider.id, [
                   for (final server in group.servers)
                     if (serverMatchesQuery(server, _query)) server,
                 ]))
@@ -410,7 +416,8 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
   ConsumerState<ServerChoiceBody> createState() => _ServerChoiceBodyState();
 }
 
-class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
+class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
+    with HeldServerOrder<ServerChoiceBody> {
   String _query = '';
 
   @override
@@ -436,7 +443,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
     final subscription = ref.watch(subscriptionsProvider).value?[provider.id];
     final home = ref.watch(homeControllerProvider);
     final searching = _query.trim().isNotEmpty;
-    final servers = serversByPing([
+    final servers = rankedByPing(provider.id, [
       for (final server in group.servers)
         if (serverMatchesQuery(server, _query)) server,
     ]);
@@ -471,7 +478,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
           placeholder: translations.serverSelection.search.inProvider(
             provider: name,
           ),
-          onChanged: (query) => setState(() => _query = query),
+          onChanged:
+              (query) => setState(() {
+                _query = query;
+                releaseHeldOrder();
+              }),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -544,7 +555,9 @@ class FavouritesChoiceBody extends ConsumerStatefulWidget {
 }
 
 class _FavouritesChoiceBodyState extends ConsumerState<FavouritesChoiceBody>
-    with FavouritesPing<FavouritesChoiceBody> {
+    with
+        FavouritesPing<FavouritesChoiceBody>,
+        HeldServerOrder<FavouritesChoiceBody> {
   String _query = '';
   final _keptFavouriteIds = <int>{};
 
@@ -567,7 +580,7 @@ class _FavouritesChoiceBodyState extends ConsumerState<FavouritesChoiceBody>
           if (server.favourite || _keptFavouriteIds.contains(server.id))
             (server: server, group: group),
     ];
-    final shown = serversByPing([
+    final shown = rankedByPing(null, [
       for (final entry in entries)
         if (serverMatchesQuery(entry.server, _query)) entry.server,
     ]);
@@ -589,7 +602,11 @@ class _FavouritesChoiceBodyState extends ConsumerState<FavouritesChoiceBody>
           placeholder: translations.serverSelection.search.inProvider(
             provider: translations.serverSelection.favourites,
           ),
-          onChanged: (query) => setState(() => _query = query),
+          onChanged:
+              (query) => setState(() {
+                _query = query;
+                releaseHeldOrder();
+              }),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

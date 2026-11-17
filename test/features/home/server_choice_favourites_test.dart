@@ -291,6 +291,73 @@ void main() {
     });
   });
 
+  group('Check ping on one server', () {
+    Future<void> checkLast({
+      required WidgetTester tester,
+      required Widget body,
+      required _Store store,
+      ShellMode mode = ShellMode.mobile,
+    }) async {
+      final vpn = FakeVpnService();
+      final live = await _pump(tester, store, body, vpn: vpn, mode: mode);
+      final names = ['Alpha', 'Beta', 'Gamma'];
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      final before = [for (final name in names) top(name)];
+      final gate = vpn.pingGate = Completer<void>();
+      vpn.pingDelays = {store.groups.first.servers.last.rawLink: 40};
+
+      if (mode == ShellMode.mobile) {
+        await _longPress(tester, 'Gamma');
+      } else {
+        await rightClickOn(tester, find.text('Gamma'));
+      }
+      await tester.tap(find.text(_labels.serverSelection.serverMenu.checkPing));
+      await pumpFrames(tester);
+      gate.complete();
+      await pumpFrames(tester);
+      await live.push(tester);
+
+      expect(
+        [for (final name in names) top(name)],
+        before,
+        reason: 'the measured server would rank first',
+      );
+    }
+
+    testWidgets('holds the order of a provider list on the phone', (
+      tester,
+    ) async {
+      final store = await _own();
+      await checkLast(
+        tester: tester,
+        store: store,
+        body: _servers(store.groups.first.provider.id),
+      );
+    });
+
+    testWidgets('holds the order of the simple drawer list', (tester) async {
+      final store = await _own();
+      await checkLast(
+        tester: tester,
+        store: store,
+        body: _servers(store.groups.first.provider.id),
+        mode: ShellMode.desktopSimple,
+      );
+    });
+
+    testWidgets('holds the order of Favourites', (tester) async {
+      final store = await _own();
+      for (final name in ['Alpha', 'Beta', 'Gamma']) {
+        await markFavourite(store.db, name);
+      }
+      await checkLast(
+        tester: tester,
+        store: store,
+        body: FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
+      );
+    });
+  });
+
   group('a server row in the desktop drawer', () {
     Future<_Store> open(
       WidgetTester tester, {

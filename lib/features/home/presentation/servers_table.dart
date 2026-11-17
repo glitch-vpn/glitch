@@ -53,6 +53,7 @@ import 'add_config_panel.dart';
 import '../../../core/ui/choice_rows.dart';
 import 'every_provider_actions.dart';
 import 'left_out_line.dart';
+import 'held_server_order.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
 import 'subscription_details_body.dart';
@@ -82,7 +83,7 @@ class ServersTable extends ConsumerStatefulWidget {
 }
 
 class _ServersTableState extends ConsumerState<ServersTable>
-    with FavouritesPing<ServersTable> {
+    with FavouritesPing<ServersTable>, HeldServerOrder<ServersTable> {
   String _query = '';
   int? _renamingProviderId;
   int? _renamingServerId;
@@ -94,12 +95,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
   /// outline star, until the group is folded or Home is left, so a line under
   /// the pointer does not jump and the same star puts the mark back.
   final _keptFavouriteIds = <int>{};
-
-  /// The order each group was drawn in when one server's ping started, by
-  /// provider id and null for Favourites; null while no order is held. The
-  /// lines keep it so a line under the pointer is not moved by the number that
-  /// lands. A measure of a whole group, or a search, ranks them again.
-  Map<int?, List<int>>? _heldOrders;
 
   /// The widths while a column is being dragged, and until the store holds
   /// them: the lines follow the pointer without a write for every move.
@@ -164,33 +159,6 @@ class _ServersTableState extends ConsumerState<ServersTable>
         if (server.favourite || _keptFavouriteIds.contains(server.id)) server,
   ];
 
-  /// [servers] fastest first, or in the order held for [key] (a provider's id,
-  /// null for Favourites); a server that was not there before follows.
-  List<SavedServer> _ordered(int? key, List<SavedServer> servers) {
-    final ranked = serversByPing(servers);
-    final held = _heldOrders?[key];
-    if (held == null) return ranked;
-
-    final byId = {for (final server in ranked) server.id: server};
-    return [
-      for (final id in held)
-        if (byId.remove(id) case final server?) server,
-      ...byId.values,
-    ];
-  }
-
-  /// What every group is drawn in right now, fastest first.
-  Map<int?, List<int>> _displayedOrders(List<ProviderWithServers> groups) => {
-    for (final group in groups)
-      group.provider.id: [
-        for (final server in serversByPing(_matching(group.servers))) server.id,
-      ],
-    null: [
-      for (final server in serversByPing(_favouriteCandidates(groups)))
-        server.id,
-    ],
-  };
-
   /// With no favourites left the head is inert and cannot be unfolded, so a
   /// fold is not taken then.
   void _toggleFavourites() => setState(() {
@@ -254,32 +222,12 @@ class _ServersTableState extends ConsumerState<ServersTable>
     final availableEngines =
         ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final searching = _query.trim().isNotEmpty;
-    ref.listen(
-      homeControllerProvider.select((state) => state.pingingServers.isNotEmpty),
-      (_, pinging) {
-        if (!pinging || _heldOrders != null) return;
-        final groups = ref.read(configGroupsProvider).value;
-        if (groups != null) {
-          setState(() => _heldOrders = _displayedOrders(groups));
-        }
-      },
-    );
-    ref.listen(
-      homeControllerProvider.select(
-        (state) => state.pinging.isNotEmpty || state.pingingEveryProvider,
-      ),
-      (_, measuring) {
-        if (measuring && _heldOrders != null) {
-          setState(() => _heldOrders = null);
-        }
-      },
-    );
     ref.listen(favouriteServersProvider, (_, favourites) {
       if (favourites.servers.isEmpty && _favouritesFolded) {
         setState(() => _favouritesFolded = false);
       }
     });
-    final favourites = _ordered(null, _favouriteCandidates(loaded));
+    final favourites = rankedByPing(null, _favouriteCandidates(loaded));
     final serverCount = loaded.fold(
       0,
       (sum, group) => sum + group.servers.length,
@@ -321,7 +269,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                           onChanged:
                               (query) => setState(() {
                                 _query = query;
-                                _heldOrders = null;
+                                releaseHeldOrder();
                               }),
                         ),
                       ),
@@ -463,7 +411,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                       group: group,
                                       subscription:
                                           subscriptions[group.provider.id],
-                                      servers: _ordered(
+                                      servers: rankedByPing(
                                         group.provider.id,
                                         _matching(group.servers),
                                       ),
