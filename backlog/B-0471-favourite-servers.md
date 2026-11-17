@@ -220,3 +220,47 @@ for now, only its own; Favourites holds only references and cannot be renamed or
 its owner. The `Providers` table already is the groups' table for owned servers; references are only
 Favourites' mark today, and user groups add `group_members(group_id, server_key)` with the mark moved
 into it. This replaces the source/collection split above.
+
+## Favourites' Auto drawn, 2026-11-17
+
+8ed339c2..cc52454f: K10's Favourites row is selectable and selected while its Auto is the choice; the
+opened list starts with «Least ping across Favourites»; K12's Favourites head carries the Automatic chip
+(the table chooses a group's Auto by its chip); the TV and the tablet pin Auto under the Favourites head;
+flow S step 21 (SS14, SP11, SM19, SM20). Home under it reads as under a provider's Auto: the node the core
+named, `vpn_lock` and «Favourites». A server picked from Favourites selects its own provider's row.
+Removing the last star while Favourites' Auto is the choice makes that server the choice, with no
+reconnect. Links the engine leaves out get the left-out line, as under Auto across all.
+
+- Cost: designer (Opus), about 359k tokens, 99 calls, 11 minutes.
+
+## Card (code: groups, contract first)
+Goal: One group type the app reads for every group of servers, with members that are the group's own
+servers or references to servers another group owns; Favourites is a group of references and has its
+Auto, chosen as a provider's Auto is.
+Out of scope: user-made groups (B-0501); any change to how a server or a subscription is stored.
+Domains: data (the contract: the group type, its members, the group key, the choice of a group's Auto, its
+persistence), vpn (the session's balancer pool from a group's members, as for a provider and for Auto
+across all).
+Contract: the existing mechanism is the provider's group (`ProviderWithServers`,
+`lib/data/repositories/config_repository.dart`) and its Auto (`SelectedBalancer(providerId)`,
+`lib/data/repositories/server_selection.dart`); Favourites is the same group with references for members.
+- `ServerGroup`: a key (a provider's id, or Favourites), a title, a kind that sets its parameters (a
+  subscription's, a user's — «Мои серверы» —, the built-in Favourites), its members.
+- A member is its own server or a reference to a server another group owns, with that owner; Favourites'
+  members are references, from the server's favourite mark, read through one membership interface.
+- `SelectedBalancer` takes a group key; Favourites' Auto is `SelectedBalancer(favourites)`. Stored and
+  restored as a provider's Auto is; with no favourites it falls back as the pages say.
+- The session's pool for a group's Auto is its members' links, as for a provider and for Auto across all.
+- One provider replaces `configGroupsProvider`'s and `favouriteServersProvider`'s separate views for the
+  UI: the groups in order (Auto across all is not a group), Favourites after it.
+Design: flow S steps 16–21, K10–K12, K33, K36 (digest after the sync of cc52454f).
+Copy: none.
+Flows: the UI run walks them.
+Done when: the contract with tests (a group's members, Favourites' references following the marks and a
+refresh, the choice of Favourites' Auto stored and restored, the session's pool from Favourites'
+members); a schema step only if the choice's storage needs one, with migration tests; every existing
+caller of `SelectedBalancer` and `ProviderWithServers` compiles on the contract (the UI may still read its
+old views until the UI run); `flutter analyze` clean; the data and vpn tests `tool/areas.dart` names pass.
+Base: oss at cc52454f.
+Then: the UI run moves every surface onto `ServerGroup` and deletes `FavouritesChoiceBody`, the group
+head's flags, `FavouritesPing` and the separate held order and ping.
