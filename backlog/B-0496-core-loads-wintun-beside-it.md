@@ -80,4 +80,4 @@ executable: none was loaded. CI green on every composition.
 Walked by the person, elevated, on a debug build of app f6859c2d with core v0.2.25 (fork v0.4.28-glitch.6,
 `wintun.dll` beside `libglitchcore.dll`): Windows' network profile log shows the tunnel connected on xray five
 times and on mihomo once between 22:06 and 22:09; after disconnect no Glitch adapter was left and the Wi-Fi
-had internet. The walk showed the engines bring up differently named adapters: B-0503.
+had internet. The Routing Inspector named xray's inbound `tun` (B-0497). The walk showed the engines bring up differently named adapters: B-0503.
