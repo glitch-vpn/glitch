@@ -516,3 +516,27 @@ the Routing section's failure card (`tv_routing_section.dart:41`).
   224 px, more than the 183 px slice 3 measured. For the Info slice.
 - Marionette's tap on the pill's «Инфо» does nothing, while a tap on a `GlitchSurface` lands: check a
   mouse click on the pill (an air mouse is a TV's pointer) in the Info slice's walk.
+
+## Card (code, slice 5: Info and Logs on the TV)
+Goal: Info on the TV as K35 draws it: TV31, the Logs and Routing Inspector rows in the lead under the
+navigation and K22's connection card in the main column; TV32, the Logs screen with the level above K23's
+rows, read with the remote.
+Out of scope: the Routing Inspector screen (TV36, the next run; its lead row is drawn now and opens it
+then); «Send» on Logs and the Inspector (the device link, B-0473): no Send until it has somewhere to go;
+search, which a TV does not show.
+Domains: app-ui. The TV shell's Info page in place of the shared Info page, which overflows on the TV
+(`info_toolbar.dart`, 183–224 px at 1280x720); a Logs screen under Info through `pushTvScreen`.
+Contract: none; the connection-info and logs providers as they are.
+Design: TV31 and TV32 (`design/cross-platform/screens-tv-settings.jsx`; `TvInfoLinks` in `kit-tv.jsx`),
+K35 and K32's back band. TV31: `TvPage` with the two F19 link rows («Logs» `receipt_long`, «Routing
+Inspector» `route`) in the lead as Settings keeps its sections (`tv_settings_sections.dart`,
+`tv_settings_rows.dart`), `ConnectionSummaryCard` in main. TV32: `TvScreen` back «Info», title «Logs»;
+«Log level» (label, `muted-fg`) and the level segment in a row, gap 12; the table head and K23's rows at
+32 high in code-s ×1.25 (15 dp); `TvMoreBelow` at the foot. The page opens with the focus on «Logs»; on
+TV32 the focus starts on the level, ↑ from it goes to the band's «Info». The pages win where they disagree.
+Copy: none expected; the strings exist. A builder that needs one stops and says so.
+Flows: on the stick, the pill to Info, «Logs» by OK, the level by ←/→, the rows by ↓, Back to Info and to
+the pill.
+Done when: goldens of TV31 and TV32 in the four themes; widget tests of the D-pad order and the Back
+chain; `flutter analyze` clean; the tests `tool/areas.dart` names pass; the style-reviewer run.
+Base: oss at 9d4a1c51.
