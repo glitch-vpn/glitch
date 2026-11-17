@@ -49,3 +49,13 @@ Flows: the person's elevated Windows walk: connect on both engines, the adapter 
 Done when: the fork's and the core's gates and CI green; `go version -m` of the Windows DLL shows no
 `golang.zx2c4.com/wintun`; the release zip carries `wintun.dll` beside the DLL; the elevated walk passes.
 Base: the fork at b3b8311 (v0.4.28-glitch.5), the core at 6686b87 (v0.2.24).
+
+## Amended, 2026-11-17
+
+xray-core's `infra/conf`, which the core imports everywhere, links `proxy/tun`, `proxy/wireguard` and
+`proxy/masque`, so `golang.zx2c4.com/wintun` cannot be dropped by importing fewer packages without a
+fork of xray-core. Instead the core replaces it with `third_party/wintun`: a stub that refuses in the main
+variant (only a TUN inbound would call it, and the core builds none), the upstream binding under
+`with_tun2socks`. The «Done when» line reads: `go list -deps` of the Windows targets shows the stub's
+file alone, and a CI guard holds it there. Measured by the review: xray's WireGuard outbound runs on
+gVisor on Windows and never calls the binding.
