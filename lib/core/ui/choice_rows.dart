@@ -298,12 +298,17 @@ class FavouritesChoiceRow extends StatelessWidget {
     required this.caption,
     required this.pingMilliseconds,
     required this.onTap,
+    this.selected = false,
     super.key,
   });
 
   final String title;
   final String caption;
   final int? pingMilliseconds;
+
+  /// Whether Favourites' Auto, or a server picked from the favourites, is the
+  /// choice.
+  final bool selected;
 
   /// Null while there is nothing to open.
   final VoidCallback? onTap;
@@ -314,6 +319,7 @@ class FavouritesChoiceRow extends StatelessWidget {
     final scale = tokens.metrics.scale;
 
     return ChoiceRow(
+      selected: selected,
       onTap: onTap,
       children: [
         GlyphSlot(

@@ -190,6 +190,12 @@ class RefreshRefusals {
   bool get isNotEmpty => !isEmpty;
 }
 
+/// What a server picked from the list of [group] records as its origin: the
+/// built-in group's key, and null for a provider's, whose list is the server's
+/// own.
+GroupKey? pickedFromOf(GroupKey group) =>
+    group.builtInKind == null ? null : group;
+
 class HomeState {
   const HomeState({
     this.selection,
@@ -223,7 +229,35 @@ class HomeState {
     null => null,
   };
 
+  /// The group whose Auto is the choice: a provider's, or Favourites'.
+  GroupKey? get selectedGroupAuto => switch (selection) {
+    SelectedBalancer(:final group) => group,
+    SelectedServer() || SelectedAllProviders() || null => null,
+  };
+
   bool get selectedAllProviders => selection?.choosesEveryProvider ?? false;
+
+  /// Whether [group] is the row the choice stands in: the group whose Auto is
+  /// the choice, or the group a server was picked from. A server picked from
+  /// Favourites marks Favourites alone, and one picked under its provider marks
+  /// that provider alone.
+  bool choiceIsIn(ServerGroup group) => switch (selection) {
+    SelectedBalancer(group: final key) => key == group.key,
+    SelectedServer(:final serverId, :final pickedFrom) =>
+      pickedFrom == pickedFromOf(group.key) &&
+          (pickedFrom != null ||
+              group.servers.any((server) => server.id == serverId)),
+    SelectedAllProviders() || null => false,
+  };
+
+  /// Whether the row of server [serverId] in the list of [group] is the chosen
+  /// one: the same server stands in its provider's list and in Favourites, and
+  /// only the list it was picked from marks it.
+  bool choosesServerIn(GroupKey group, int serverId) => switch (selection) {
+    SelectedServer(serverId: final chosen, :final pickedFrom) =>
+      chosen == serverId && pickedFrom == pickedFromOf(group),
+    SelectedBalancer() || SelectedAllProviders() || null => false,
+  };
 
   /// Whether the selection is one of the balancers rather than a pinned server.
   bool get balanced => switch (selection) {
@@ -297,8 +331,11 @@ class HomeController extends _$HomeController {
     GroupKey? pickedFrom,
   }) => _choose(SelectedServer(serverId, pickedFrom: pickedFrom));
 
+  Future<Result<void, ConnectFailure>> selectGroupAuto(GroupKey group) =>
+      _choose(SelectedBalancer(group));
+
   Future<Result<void, ConnectFailure>> selectBalancer(int providerId) =>
-      _choose(SelectedBalancer.ofProvider(providerId));
+      selectGroupAuto(ProviderGroupKey(providerId));
 
   Future<Result<void, ConnectFailure>> selectAllProviders() =>
       _choose(const SelectedAllProviders());

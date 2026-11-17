@@ -52,7 +52,8 @@ SubscriptionWithProvider? statusBarSubscription(Ref ref) {
   final home = ref.watch(homeControllerProvider);
 
   final providerId =
-      home.selectedAllProviders
+      home.selectedAllProviders ||
+              (home.selectedGroupAuto?.poolsAcrossProviders ?? false)
           ? liveNode(
             live: ref.watch(liveConnectionProvider),
             selectedProvider: null,

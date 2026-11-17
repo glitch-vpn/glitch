@@ -16,6 +16,9 @@ import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -57,22 +60,29 @@ Future<LiveGroups> _pump(
   return live;
 }
 
-Widget _providers({VoidCallback? onOpenFavourites, VoidCallback? onPicked}) =>
-    ProviderChoiceBody(
-      now: DateTime(2026, 8, 26),
-      onOpen: (_) {},
-      onDetails: (_) {},
-      onOpenFavourites: onOpenFavourites ?? () {},
-      onShare: (_) {},
-      onPicked: onPicked ?? () {},
-    );
+Widget _providers({
+  ValueChanged<ChosenGroup>? onOpen,
+  VoidCallback? onPicked,
+}) => ProviderChoiceBody(
+  now: DateTime(2026, 8, 26),
+  onOpen: onOpen ?? (_) {},
+  onDetails: (_) {},
+  onShare: (_) {},
+  onPicked: onPicked ?? () {},
+);
 
-Widget _servers(int providerId, {VoidCallback? onPicked}) => ServerChoiceBody(
-  providerId: providerId,
+Widget _group(GroupKey group, {VoidCallback? onPicked}) => ServerChoiceBody(
+  group: group,
   now: DateTime(2026, 8, 26),
   onShare: (_) {},
   onPicked: onPicked ?? () {},
 );
+
+Widget _servers(int providerId, {VoidCallback? onPicked}) =>
+    _group(ProviderGroupKey(providerId), onPicked: onPicked);
+
+Widget _favourites({VoidCallback? onPicked}) =>
+    _group(GroupKey.favourites, onPicked: onPicked);
 
 Finder _row(String name) =>
     find.ancestor(of: find.text(name), matching: find.byType(ServerChoiceRow));
@@ -113,16 +123,18 @@ void main() {
     testWidgets('opens the favourites on a tap', (tester) async {
       final store = await _own();
       await markFavourite(store.db, 'Beta');
-      var opened = 0;
-      await _pump(tester, store, _providers(onOpenFavourites: () => opened++));
+      final opened = <ChosenGroup>[];
+      await _pump(tester, store, _providers(onOpen: opened.add));
 
       await tester.tap(find.text(_labels.serverSelection.favourites));
       await pumpFrames(tester);
 
-      expect(opened, 1);
+      expect(opened, [
+        (key: GroupKey.favourites, name: _labels.serverSelection.favourites),
+      ]);
     });
 
-    testWidgets('is never selected and never picks', (tester) async {
+    testWidgets('only opens the list and picks nothing', (tester) async {
       final store = await _own();
       await markFavourite(store.db, 'Beta');
       var picked = 0;
@@ -136,14 +148,14 @@ void main() {
 
     testWidgets('with none says so and takes no press', (tester) async {
       final store = await _own();
-      var opened = 0;
-      await _pump(tester, store, _providers(onOpenFavourites: () => opened++));
+      final opened = <ChosenGroup>[];
+      await _pump(tester, store, _providers(onOpen: opened.add));
 
       expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
       await tester.tap(find.text(_labels.serverSelection.favourites));
       await pumpFrames(tester);
 
-      expect(opened, 0);
+      expect(opened, isEmpty);
     });
   });
 
@@ -350,11 +362,7 @@ void main() {
       for (final name in ['Alpha', 'Beta', 'Gamma']) {
         await markFavourite(store.db, name);
       }
-      await checkLast(
-        tester: tester,
-        store: store,
-        body: FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
-      );
+      await checkLast(tester: tester, store: store, body: _favourites());
     });
   });
 
@@ -436,11 +444,8 @@ void main() {
   });
 
   group('the favourites list', () {
-    Future<LiveGroups> open(WidgetTester tester, _Store store) => _pump(
-      tester,
-      store,
-      FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
-    );
+    Future<LiveGroups> open(WidgetTester tester, _Store store) =>
+        _pump(tester, store, _favourites());
 
     testWidgets('names each server\'s provider in the protocol\'s place', (
       tester,
@@ -501,18 +506,149 @@ void main() {
       final store = await _own();
       await markFavourite(store.db, 'Alpha');
       await markFavourite(store.db, 'Gamma');
-      await _pump(
-        tester,
-        store,
-        FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
-        vpn: vpn,
-      );
+      await _pump(tester, store, _favourites(), vpn: vpn);
       vpn.pingGate = null;
 
       await tester.tap(find.byTooltip(_labels.serverSelection.pingAll));
       await pumpFrames(tester);
 
       expect(vpn.pingedLinks.single.length, 2);
+    });
+  });
+
+  group('the favourites as a group', () {
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(
+          tester.element(find.byType(SingleChildScrollView)),
+        );
+
+    HomeState home(WidgetTester tester) =>
+        containerOf(tester).read(homeControllerProvider);
+
+    Finder choiceRowOf(Finder content) =>
+        find.ancestor(of: content, matching: find.byType(ChoiceRow)).first;
+
+    Finder serverChoice(String name) =>
+        find.descendant(of: _row(name), matching: find.byType(ChoiceRow));
+
+    bool selected(WidgetTester tester, Finder row) =>
+        tester.widget<ChoiceRow>(row).selected;
+
+    Future<_Store> starred() async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta', 'Gamma'],
+      );
+      await markFavourite(store.db, 'Alpha');
+      await markFavourite(store.db, 'Beta');
+      return store;
+    }
+
+    final favouritesAuto = find.textContaining(
+      'across ${_labels.serverSelection.favourites}',
+    );
+
+    testWidgets('start with their Auto, as a provider\'s list does', (
+      tester,
+    ) async {
+      await _pump(tester, await starred(), _favourites());
+
+      expect(favouritesAuto, findsOneWidget);
+    });
+
+    testWidgets('choose their Auto from that row and close', (tester) async {
+      var picked = 0;
+      await _pump(
+        tester,
+        await starred(),
+        _favourites(onPicked: () => picked++),
+      );
+
+      await tester.tap(favouritesAuto);
+      await pumpFrames(tester);
+
+      expect(home(tester).selectedGroupAuto, GroupKey.favourites);
+      expect(picked, 1);
+    });
+
+    testWidgets('mark their row while their Auto is the choice', (
+      tester,
+    ) async {
+      await _pump(tester, await starred(), _providers());
+      final row = choiceRowOf(find.text(_labels.serverSelection.favourites));
+      expect(selected(tester, row), isFalse);
+
+      await containerOf(tester)
+          .read(homeControllerProvider.notifier)
+          .selectGroupAuto(GroupKey.favourites);
+      await pumpFrames(tester);
+
+      expect(selected(tester, row), isTrue);
+    });
+
+    testWidgets('mark a server picked from them in their own list', (
+      tester,
+    ) async {
+      await _pump(tester, await starred(), _favourites());
+
+      await tester.tap(find.text('Beta'));
+      await pumpFrames(tester);
+
+      expect(
+        home(tester).selection,
+        isA<SelectedServer>().having(
+          (choice) => choice.pickedFrom,
+          'pickedFrom',
+          GroupKey.favourites,
+        ),
+      );
+      expect(selected(tester, serverChoice('Beta')), isTrue);
+    });
+
+    testWidgets('mark their row and not the provider\'s for a server picked '
+        'from them, and the provider\'s for the same server picked there', (
+      tester,
+    ) async {
+      final store = await starred();
+      await _pump(tester, store, _providers());
+      final controller = containerOf(
+        tester,
+      ).read(homeControllerProvider.notifier);
+      final beta = store.groups.last.servers.firstWhere(
+        (server) => server.name == 'Beta',
+      );
+      final favouritesRow = choiceRowOf(
+        find.text(_labels.serverSelection.favourites),
+      );
+      final providerRow = choiceRowOf(
+        find.text(store.groups.last.provider.name),
+      );
+
+      await controller.selectServer(beta.id, pickedFrom: GroupKey.favourites);
+      await pumpFrames(tester);
+      expect(selected(tester, favouritesRow), isTrue);
+      expect(selected(tester, providerRow), isFalse);
+
+      await controller.selectServer(beta.id);
+      await pumpFrames(tester);
+      expect(selected(tester, favouritesRow), isFalse);
+      expect(selected(tester, providerRow), isTrue);
+    });
+
+    testWidgets('leave the same server unmarked in its provider\'s list when '
+        'it was picked from them', (tester) async {
+      final store = await starred();
+      await _pump(tester, store, _servers(store.groups.last.provider.id));
+      final beta = store.groups.last.servers.firstWhere(
+        (server) => server.name == 'Beta',
+      );
+
+      await containerOf(tester)
+          .read(homeControllerProvider.notifier)
+          .selectServer(beta.id, pickedFrom: GroupKey.favourites);
+      await pumpFrames(tester);
+
+      expect(selected(tester, serverChoice('Beta')), isFalse);
     });
   });
 }

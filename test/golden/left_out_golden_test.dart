@@ -131,7 +131,6 @@ void main() {
                     now: _now,
                     onOpen: (_) {},
                     onDetails: (_) {},
-                    onOpenFavourites: () {},
                     onShare: (_) {},
                     onPicked: () {},
                   ),

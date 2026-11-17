@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
@@ -169,7 +170,7 @@ void main() {
                           title: manualProvider.name,
                           onBack: () {},
                           body: ServerChoiceBody(
-                            providerId: manualProvider.id,
+                            group: ProviderGroupKey(manualProvider.id),
                             now: _now,
                             onShare: (_) {},
                             onPicked: () {},
@@ -180,7 +181,7 @@ void main() {
                           title: _glitch.name,
                           onBack: () {},
                           body: ServerChoiceBody(
-                            providerId: _glitch.id,
+                            group: ProviderGroupKey(_glitch.id),
                             now: _now,
                             onShare: (_) {},
                             onPicked: () {},
@@ -193,7 +194,6 @@ void main() {
                             now: _now,
                             onOpen: (_) {},
                             onDetails: (_) {},
-                            onOpenFavourites: () {},
                             onShare: (_) {},
                             onPicked: () {},
                           ),

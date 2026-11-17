@@ -14,6 +14,7 @@ import 'package:glitch_vpn/core/ui/inline_name_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_sheet.dart';
 import 'package:glitch_vpn/core/ui/select_server_button.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -42,7 +43,7 @@ Future<void> _pumpProviders(
   WidgetTester tester, {
   required List<ProviderWithServers> groups,
   Map<int, SubscriptionWithProvider> subscriptions = const {},
-  ValueChanged<ChosenProvider>? onOpen,
+  ValueChanged<ChosenGroup>? onOpen,
   VoidCallback? onPicked,
 }) async {
   await pumpHome(
@@ -52,7 +53,6 @@ Future<void> _pumpProviders(
         now: _now,
         onOpen: onOpen ?? (_) {},
         onDetails: (_) {},
-        onOpenFavourites: () {},
         onShare: (_) {},
         onPicked: onPicked ?? () {},
       ),
@@ -239,7 +239,7 @@ void main() {
     testWidgets('opens the servers of the provider a row is tapped on', (
       tester,
     ) async {
-      ChosenProvider? opened;
+      ChosenGroup? opened;
       await _pumpProviders(
         tester,
         groups: [
@@ -254,7 +254,7 @@ void main() {
       await tester.tap(find.text('Remote'));
       await pumpFrames(tester);
 
-      expect(opened, (id: 2, name: 'Remote'));
+      expect(opened, (key: const ProviderGroupKey(2), name: 'Remote'));
     });
 
     /// K10 and K11 draw the search at rest; a focused one would raise the

@@ -11,6 +11,8 @@ import 'package:glitch_vpn/core/ui/choice_rows.dart';
 import 'package:glitch_vpn/core/ui/glitch_container_route.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
 
@@ -70,23 +72,36 @@ class _PingingOne extends HomeController {
   HomeState build() => HomeState(pingingServers: {id});
 }
 
+class _Choosing extends HomeController {
+  _Choosing(this.selection);
+
+  final ServerSelection selection;
+
+  @override
+  HomeState build() => HomeState(selection: selection);
+}
+
 Widget _providers() => ProviderChoiceBody(
   now: _now,
   onOpen: (_) {},
   onDetails: (_) {},
-  onOpenFavourites: () {},
   onShare: (_) {},
   onPicked: () {},
 );
 
 Widget _own() => ServerChoiceBody(
-  providerId: manualProvider.id,
+  group: ProviderGroupKey(manualProvider.id),
   now: _now,
   onShare: (_) {},
   onPicked: () {},
 );
 
-Widget _favourites() => FavouritesChoiceBody(onShare: (_) {}, onPicked: () {});
+Widget _favourites() => ServerChoiceBody(
+  group: GroupKey.favourites,
+  now: _now,
+  onShare: (_) {},
+  onPicked: () {},
+);
 
 Future<void> _settle(WidgetTester tester) async {
   await precacheVisibleImages(tester, settle: false);
@@ -164,6 +179,56 @@ void main() {
         );
       });
 
+      // Flow S step 21: the Favourites row stands selected while its Auto is the
+      // choice (SS14), and the opened list marks that Auto (SM20).
+      testWidgets(label('favourites\' Auto chosen'), (tester) async {
+        await frame(
+          tester,
+          'providers_auto',
+          title: 'Choose a provider',
+          controller:
+              () => _Choosing(const SelectedBalancer(GroupKey.favourites)),
+          body: (_) => _providers(),
+        );
+        await frame(
+          tester,
+          'list_auto',
+          title: 'Favourites',
+          controller:
+              () => _Choosing(const SelectedBalancer(GroupKey.favourites)),
+          body: (_) => _favourites(),
+        );
+      });
+
+      // Flow S step 22: a server picked from the favourites keeps the Favourites
+      // row and its own row there selected (SS15, SM21, SM22), and no row under
+      // its provider.
+      testWidgets(label('providers, a server picked from favourites'), (
+        tester,
+      ) async {
+        final picked = SelectedServer(40, pickedFrom: GroupKey.favourites);
+        await frame(
+          tester,
+          'providers_picked',
+          title: 'Choose a provider',
+          controller: () => _Choosing(picked),
+          body: (_) => _providers(),
+        );
+      });
+
+      testWidgets(label('favourites, a server picked from them'), (
+        tester,
+      ) async {
+        final picked = SelectedServer(40, pickedFrom: GroupKey.favourites);
+        await frame(
+          tester,
+          'list_picked',
+          title: 'Favourites',
+          controller: () => _Choosing(picked),
+          body: (_) => _favourites(),
+        );
+      });
+
       testWidgets(label('favourites'), (tester) async {
         await frame(
           tester,
@@ -230,7 +295,7 @@ void main() {
         await markFavourite(store.db, 'Beta');
         final live = LiveGroups(
           (tester) => ProviderScope.containerOf(
-            tester.element(find.byType(FavouritesChoiceBody)),
+            tester.element(find.byType(ServerChoiceBody)),
           ),
         );
         addTearDown(live.stream.close);

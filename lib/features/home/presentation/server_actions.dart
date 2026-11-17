@@ -19,6 +19,7 @@ import '../../../core/utils/open_url.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/db/tables.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/home_notifier.dart';
@@ -289,6 +290,25 @@ Future<void> measureServersPings(
 
 bool anyServerPinging(HomeState home, List<SavedServer> servers) =>
     servers.any((server) => home.pingingServers.contains(server.id));
+
+/// «Ping all» of one group: a provider's run is kept under its provider, which
+/// every list that shows the provider reads, and a group of several providers'
+/// servers is one run over its links.
+Future<void> measureGroupPings(
+  BuildContext context,
+  WidgetRef ref,
+  ServerGroup group,
+) => switch (group.provider) {
+  final provider? => measureProviderPings(context, ref, provider.id),
+  null => measureServersPings(context, ref, group.servers),
+};
+
+/// Whether a run over [group] is open.
+bool groupMeasuring(HomeState home, ServerGroup group) => switch (group
+    .provider) {
+  final provider? => home.pinging.contains(provider.id),
+  null => anyServerPinging(home, group.servers),
+};
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
 /// server the user pasted, Rename, Share and Delete. A server of a provider

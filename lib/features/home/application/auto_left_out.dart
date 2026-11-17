@@ -9,6 +9,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
 import 'home_notifier.dart';
@@ -16,8 +17,9 @@ import '../../../data/server_choice.dart';
 
 part 'auto_left_out.g.dart';
 
-/// The servers a connect under Auto across all providers would leave out of
-/// [groups]: the links the engine that runs the pool cannot carry. It is the
+/// The servers a connect under [selection], Auto across all providers by
+/// default, would leave out of [groups]: the links the engine that runs the pool
+/// cannot carry. It is the
 /// connect's own decision ([narrowToEngine]) taken ahead of it, so the picker
 /// and the table can name the servers before anyone connects. [available] is
 /// empty while the build's engines are unknown, which keeps every engine a
@@ -26,8 +28,9 @@ List<SavedServer> serversLeftOutOfAuto(
   List<ProviderWithServers> groups, {
   required Set<VpnEngine> available,
   required EngineMode mode,
+  ServerSelection selection = const SelectedAllProviders(),
 }) {
-  final pool = connectPoolFor(const SelectedAllProviders(), groups);
+  final pool = connectPoolFor(selection, groups);
   if (pool == null) return const [];
   final narrowed = narrowToEngine(pool, available: available, mode: mode);
   if (narrowed == null) return const [];
@@ -52,6 +55,24 @@ LeftOutServers autoLeftOut(Ref ref) {
       groups,
       available: ref.watch(availableEnginesProvider).value ?? const {},
       mode: ref.watch(preferencesProvider).value?.engineMode ?? EngineMode.auto,
+    ),
+  );
+}
+
+/// What a group's Auto leaves out, for a group whose pool spans providers and
+/// is narrowed to one engine as Auto across all is; empty for any other.
+@riverpod
+LeftOutServers groupAutoLeftOut(Ref ref, GroupKey group) {
+  final groups = ref.watch(configGroupsProvider).value;
+  if (groups == null || !group.poolsAcrossProviders) {
+    return const LeftOutServers([]);
+  }
+  return LeftOutServers(
+    serversLeftOutOfAuto(
+      groups,
+      available: ref.watch(availableEnginesProvider).value ?? const {},
+      mode: ref.watch(preferencesProvider).value?.engineMode ?? EngineMode.auto,
+      selection: SelectedBalancer(group),
     ),
   );
 }

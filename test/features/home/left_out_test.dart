@@ -54,7 +54,6 @@ Future<void> _pumpPicker(
       now: DateTime(2026, 8, 26),
       onOpen: (_) {},
       onDetails: (_) {},
-      onOpenFavourites: () {},
       onShare: (_) {},
       onPicked: () {},
     ),

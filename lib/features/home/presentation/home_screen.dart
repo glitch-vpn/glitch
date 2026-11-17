@@ -20,6 +20,7 @@ import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/active_connection.dart';
 import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
 import '../application/home_notifier.dart';
@@ -244,12 +245,18 @@ class _SelectionColumn extends ConsumerWidget {
     final home = ref.watch(homeControllerProvider);
     final groups = ref.watch(configGroupsProvider).value ?? const [];
     final (group: selectedGroup, server: selected) = selectionIn(groups, home);
+    final balancerGroup =
+        ref
+            .watch(serverGroupsProvider)
+            .where((candidate) => candidate.key == home.selectedGroupAuto)
+            .firstOrNull;
 
     return _SelectServer(
       now: ref.watch(statusBarMomentProvider),
       mode: context.shellMode,
       live: ref.watch(liveConnectionProvider),
       group: selectedGroup,
+      balancerGroup: balancerGroup,
       server: selected,
       balancer: home.balanced,
       pool: allServers(groups),
@@ -266,6 +273,7 @@ class _SelectServer extends StatelessWidget {
     required this.mode,
     required this.live,
     required this.group,
+    required this.balancerGroup,
     required this.server,
     required this.balancer,
     required this.pool,
@@ -275,6 +283,11 @@ class _SelectServer extends StatelessWidget {
   final ShellMode mode;
   final LiveConnection? live;
   final ProviderWithServers? group;
+
+  /// The group whose Auto is the choice. One of several providers' servers,
+  /// Favourites, is named itself, since the node's provider is only one of its
+  /// pool.
+  final ServerGroup? balancerGroup;
   final SavedServer? server;
   final bool balancer;
 
@@ -290,8 +303,13 @@ class _SelectServer extends StatelessWidget {
       LiveSavedServer(:final provider) when balancer => provider,
       _ => group?.provider,
     };
+    final builtIn = balancerGroup;
     final providerName =
-        provider == null ? null : providerDisplayName(translations, provider);
+        builtIn != null && builtIn.provider == null
+            ? serverGroupTitle(translations, builtIn)
+            : provider == null
+            ? null
+            : providerDisplayName(translations, provider);
 
     // The live node of a balanced session is the one Auto chose.
     final liveNode = switch (live) {
@@ -310,7 +328,9 @@ class _SelectServer extends StatelessWidget {
           server: shown,
           balancer: balancer,
           providerName: providerName,
-          autoPingMilliseconds: bestPingOf(group?.servers ?? pool),
+          autoPingMilliseconds: bestPingOf(
+            balancerGroup?.servers ?? group?.servers ?? pool,
+          ),
           emptyTitle: translations.connectionInfo.notSelected,
           onPressed: () => showServerSelection(context, now: now),
         ),
