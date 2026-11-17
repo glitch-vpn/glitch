@@ -955,7 +955,7 @@ and run `apply.py`, never the card's file.
 - `TvAboutBody` :1297 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
 - `TvLicencesList` :1315 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
 - `TvLicenceText` :1328 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
-- `TvInfoLinks` :1340 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
+- `TvInfoLinks` :1341 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
 - `tvSettingsCell` :1353 — used by K35
 
 ### `design/cross-platform/screens-add-config-more.jsx`

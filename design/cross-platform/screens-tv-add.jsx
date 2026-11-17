@@ -67,7 +67,7 @@ XP.screens.TV30 = () => (
 // TV33 the logs leave: «Hide app names» above, off each time, the D-pad on it first.
 XP.screens.TV33 = () => (
   <TvScreen back="Logs" title="Send to phone or computer">
-    <TvLinkText what={<TvPayload icon="receipt_long" name="Logs" facts="1,204 records" />} lines={TV_RECEIVE_FROM_TV}>
+    <TvLinkText what={<TvPayload icon="clarify" name="Logs" facts="1,204 records" />} lines={TV_RECEIVE_FROM_TV}>
       <TvGroup>
         <TvFocusRow on>
           <SettingsGroupRow density="desktop" icon="visibility_off" label="Hide app names" control={<Toggle on={false} />} />

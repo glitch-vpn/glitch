@@ -1336,16 +1336,16 @@ function TvLicenceText() {
 
 // Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its
 // sections; the K22 card stands in the main column. The logs and the connections are read on the TV and sent from
-// it (K34).
+// it (K34). The rows are the Info page's own entries (INFO_TABS, the phone's NavGroup too): one role, one glyph on
+// every shell.
 function TvInfoLinks({ focus = null }) {
   return (
     <TvGroup>
-      <TvFocusRow on={focus === 'logs'}>
-        <SettingsGroupRow density="desktop" icon="receipt_long" label="Logs" trail="link" />
-      </TvFocusRow>
-      <TvFocusRow on={focus === 'inspector'}>
-        <SettingsGroupRow density="desktop" icon="route" label="Routing Inspector" trail="link" />
-      </TvFocusRow>
+      {INFO_TABS.map((tab) => (
+        <TvFocusRow key={tab.id} on={focus === tab.id}>
+          <SettingsGroupRow density="desktop" icon={tab.icon} label={tab.label} trail="link" />
+        </TvFocusRow>
+      ))}
     </TvGroup>
   );
 }
