@@ -42,6 +42,9 @@ widget never reads the clock; the caller passes the moment, so an image does not
   loading for the whole test, so a screen that waits on one never draws its data. Run tickers for it —
   and then `pumpAndSettle` cannot be used, since the mascot and the loaders never stop: pump a
   bounded number of frames instead.
+- **A pointer left over the mascot keeps it moving.** Its hover (F4's frame cycle) repeats for as long
+  as the pointer stays, so a test that clicks or hovers the mascot and then calls `pumpAndSettle`
+  never returns: pump a bounded time after the click.
 - **A golden cannot see some properties** — a body paying the status inset twice, a label that fits
   only because its type shrank, an icon's ink. A test for one of those says so in its opening comment
   (`docs/code-style.md` §5.5).
