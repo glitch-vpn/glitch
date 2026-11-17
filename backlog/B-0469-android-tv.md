@@ -540,3 +540,13 @@ the pill.
 Done when: goldens of TV31 and TV32 in the four themes; widget tests of the D-pad order and the Back
 chain; `flutter analyze` clean; the tests `tool/areas.dart` names pass; the style-reviewer run.
 Base: oss at 9d4a1c51.
+
+## Decided, 2026-11-17
+
+- The person: the focus ring is `strong-muted`, lighter than `fg`, in every theme and on every shell; the
+  `--focus` token changes, and the mascot's ring keeps its `bg` band.
+- The person: on the TV, K16's toast takes the focus on «Reconnect» when it appears and stays until OK or
+  Back; Back returns the focus to the row that raised it.
+- The coordinator, from slice 5's build: the TV's Info rows use the phone's glyphs for Logs and the
+  Routing Inspector (one role, one glyph), and TV32's log table drops the Component column, which left
+  about 9 px for the message at 960x540.

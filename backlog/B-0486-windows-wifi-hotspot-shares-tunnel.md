@@ -74,3 +74,8 @@ they go out directly, without the VPN. While the tunnel is up their traffic goes
 This replaces «What the drawing assumes» above, where the hotspot ran only while the VPN was connected.
 Proposed with it, for the person's review of the frames: the block is on by default, and the hotspot's
 switch is no longer locked in the proxy modes, since there the tunnel is simply always down.
+
+## Decided, 2026-11-17
+
+The person: the block while the VPN is off is on by default, and the hotspot's switch is unlocked in the
+proxy modes.

@@ -94,3 +94,9 @@ Base: oss at a39af1d7.
 
 For the design: «Check ping» names one server's ping in the menu and Ping all in K12's provider group
 tooltip, while Favourites' group says «Ping all» (the digest sync, a39af1d7).
+
+## Decided, 2026-11-17
+
+The person: on the phone, own servers' rows carry no ⋮; their options open by a long press, as a
+provider's servers' do, so SM10's caption is not cut. The desktop keeps its ⋮. The pages change first;
+the phone run builds on them.
