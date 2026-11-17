@@ -201,3 +201,40 @@ Should fix:
 - the docs (the bridge's role, sing-tun's source in the notices).
 
 For the person: the main Windows binary links two Wintun bindings, while one drives the adapter.
+
+## Fixed after the review and released, 2026-11-17
+
+Core (on main through 3821b97, tagged v0.2.23):
+- a UDP flow gets its own bounded queue, so a stalled one holds no other (measured on the phone, arm and
+  arm64);
+- `DIRECT-CHECKED` dials and sends only to the addresses the blocks checked, TCP and UDP alike;
+- the process rules and the force-proxy inbound are tested through the session's own wiring;
+- local networks stay off native mihomo's routes when they go direct;
+- the xray TUN's strict route lets local IPv6 through when local networks go direct, with its DNS held;
+- a fake-ip test's xray instances no longer share a dialer across a start.
+
+Fork (v0.4.28-glitch.4 and .5):
+- TCP sends at a fixed 256 KiB and receives at 20 KiB: one download flow is 2.0–2.4× as fast as the
+  stock buffers, uploads level;
+- the WFP session closes on a failed setup;
+- local IPv6 passes on request, with port 53 still blocked by an equal-port filter above the permits;
+- the core's own IPv6 permit outweighs every block;
+- the packet handlers are set before the NIC reads, a race on an Android fd that already holds packets.
+
+Two separate reviews (Opus) cleared both. Native mihomo cannot take the local-IPv6 option without a fork
+of mihomo: B-0490.
+
+Found:
+- the fork's `TestMipsWindowsReadFailureExitsReadLoop` panics (nil `SetRXChecksumOffload`) on every base;
+- the fork's CI runs only on `main` and `dev`, so its `glitch` branch has no CI;
+- the core's smoke suite fails in single-engine compositions, as on v0.2.22;
+- `internal/linkrelay`'s `TestRelayCloseEndsLiveConnectionsAndReleasesTheLinkOnce` fails about 3 in 8
+  runs in WSL.
+
+Next: the plugin's pin, the app's pin, the walk on the phone and the stick, and the person's elevated
+Windows walk.
+
+- Cost of the fixes:
+  - core run 3: domain-dev (Sonnet), about 330k tokens over five rounds;
+  - fork: domain-dev (Sonnet), about 157k over four rounds;
+  - reviews: Opus, about 470k + 561k, then a small one of 108k.
