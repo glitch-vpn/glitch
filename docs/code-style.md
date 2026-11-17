@@ -100,7 +100,9 @@ own), `connect_button.dart` over the same pair handed to its headset.
 Keyboard focus is the one signal `GlitchFocusVisibility` (`keyboard_focus.dart`), process-wide: on at a
 navigation or activation key, off at the next pointer or touch down. A ring is drawn only through
 `GlitchKeyboardFocus`, never off `FocusManager.highlightMode` (`traditional` after a mouse click) or off
-`hasFocus` alone, so a click, a tap and focus a program moved show none.
+`hasFocus` alone, so a click, a tap and focus a program moved show none. A focus ring is a stroke
+and paints nothing else, except the mascot's: `VisorFocusRing` sets its ring in a `bg` band over the
+dog, whose connected art is drawn in the ring's own colour (F4).
 The stroke a pressed box moves to is `surface_stroke.dart`, resolved from the state the
 surface hands out, so the fill and the border cannot disagree.
 
