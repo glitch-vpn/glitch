@@ -140,7 +140,7 @@ build ships mihomo alone.
 | DNS config (`VpnDns`) | yes | yes |
 | `VpnDns.hosts` / `directServers` | yes | `hosts` ignores prefixed keys |
 | `domainStrategy` | `domainStrategiesFor(engine)` | **no equivalent** |
-| `process:` matcher | desktop only (tun2socks dialer) | Windows and Linux; **not Android**, where the core does not match a flow by its app |
+| `process:` matcher | desktop only | Windows and Linux; **not Android**, where the core does not match a flow by its app |
 | Proxy mode (`proxyPort`) | yes | yes |
 | Balancer strategies | `balancerStrategiesFor(engine)` | the same |
 | uTLS fingerprints | `fingerprintsFor(engine)` | the same |
@@ -223,7 +223,7 @@ not http or https, and the app validates with `isValidCheckAddress` first. Amnez
 
 ### IPv6 through an exit without it
 
-When the session's exit has no IPv6, both TUN stacks (sing-tun and tun2socks) refuse an IPv6 connection
+When the session's exit has no IPv6, the TUN stack (sing-tun, and tun2socks in the core's other build) refuses an IPv6 connection
 before its handshake, with a reset, so an app falls back to IPv4 at once instead of meeting a connection
 that opens and closes. Through an exit that carries IPv6 nothing is refused, so IPv6-only sites work.
 The exit echo decides it, per exit:
@@ -248,7 +248,7 @@ A direct-routed IPv6 destination is refused too while the proxy exit has no IPv6
 ### An echo request inside the tunnel is not answered
 
 An ICMP echo request that enters the tunnel is dropped without a reply, on both engines and both TUN
-paths (the tun2socks bridge and mihomo's native TUN): no proxy protocol the app speaks carries ICMP,
+TUN layers the core builds with (sing-tun, and the tun2socks bridge of its other build): no proxy protocol the app speaks carries ICMP,
 and a reply from the local stack would tell an app on the device that a local tunnel captures its
 traffic, which no real network does. A ping to an address behind the tunnel times out, as on a network
 whose firewall drops ICMP; it is not evidence of a dead server, and the app measures latency with TCP and
@@ -386,9 +386,10 @@ rather than implying it took effect.
 - **A `process:` rule sending an app through the VPN** beats `direct` but not `block`: that app's flows
   meet the kill-switches, then every tier's `block` in tier order, then local networks, then the
   proxy (B-0216).
-- **`process:` ignores tiers.** Where the desktop tun2socks dialer owns the per-process split — xray on
-  a desktop, mihomo on Windows — it takes one flat map, so a process name resolves by `block >
-  direct > proxy` whatever tier it sat in. Never promise a caller's precedence for `process:`.
+- **`process:` ignores tiers.** On the desktop the core resolves a process name from one flat map,
+  `block > direct > proxy`, whatever tier it sat in: xray's per-process split reads it, and mihomo's
+  own TUN takes the process rules ahead of every tier in that order. Never promise a caller's
+  precedence for `process:`.
 - **A process-direct flow still enters the engine** and meets every tier's `block`, by name and by
   address. On mihomo the core resolves the name through the direct resolvers, refuses the flow when any
   address is blocked or the name gets no answer, and dials only the addresses it checked. Such an app's
