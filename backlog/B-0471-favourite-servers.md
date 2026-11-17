@@ -124,3 +124,20 @@ takes about three minutes.
 - Cost: copy, copywriter (Sonnet, medium), about 67k tokens, 8 calls, 2 minutes; desktop, fullstack
   (Sonnet), about 506k, 204 calls, 48 minutes over two rounds; the phone design round, designer (Opus),
   about 280k, 61 calls, 6 minutes; the digest syncs, about 88k and 99k.
+
+## Phone merged, 2026-11-17
+
+35fa2579: K10's Favourites row after Auto and its list (favourites of every provider by ping, «Ping all»,
+an unstarred row kept until the list is left), K11's rows with the ★ alone and every server's options by
+a long press, Check ping in the row's slot; the simple desktop's drawer keeps the desktop's row (★ and ⋮
+under the pointer and in focus, options by ⋮ or a right click), from one `ServerRowActions` the K12 table
+shares. `GlitchSurface` takes the secondary tap and the long press; one `FavouriteToggle`; one
+`FavouritesPing`; `docs/code-style.md` §3.17 and §3.18 for a menu opened from code and controls hidden
+but focusable. 64 goldens redrawn or added, each read. The whole suite passed after the merge (5457, 1
+skipped).
+
+Left, from the style review: the kept-unstarred set written twice (the table and the Favourites body);
+the TV's ★ passing its glyph pair itself; `GlitchSurface.held`, the `FavouritesPing` mixin and
+`showPanelOverHost(settle:)` not yet in the guide.
+
+- Cost: fullstack (Sonnet), about 523k tokens, 237 tool calls, 67 minutes over two rounds.
