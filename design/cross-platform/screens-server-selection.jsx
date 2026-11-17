@@ -5,6 +5,9 @@
 // the F6 sheet without × on the phone. Advanced has no picker of its own — its table is the picker.
 // SS5, SP3 and SM5 share a server of the user's own (K29): in simple and on the phone Share replaces
 // My own servers' list with ←; in advanced the table's ⋮ opens it in a drawer of its own.
+// Favourites and one server's ping (B-0471, B-0472): SS9–SS13, SP7–SP10 and SM14–SM18. Every server row of Home's
+// choice carries its star and its options; Favourites is the row after Auto in the provider choice and the group
+// after Auto in the table.
 
 const FLAG_NL = './assets/images/flags/nl.png';
 
@@ -62,9 +65,10 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
   );
 }
 
-const ProviderDrawer = () => (
+// favourites: 'empty' when the last favourite has been unstarred (SS13).
+const ProviderDrawer = ({ favourites = 'some' }) => (
   <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
-    <ProviderList selected="Glitch VPN" />
+    <ProviderList selected="Glitch VPN" favourites={favourites} />
   </RightDrawer>
 );
 
@@ -72,25 +76,47 @@ const ProviderDrawer = () => (
 // the Auto row's line under it lists them (opened here).
 const LeftOutDrawer = () => (
   <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
-    <ProviderList selected="Auto" leftOut="open" />
+    <ProviderList selected="Auto" leftOut="open" favourites="some" />
   </RightDrawer>
 );
 
-const ServerDrawer = () => (
+// A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's
+// ⋮ (SS10), `pinging` runs one row's ping (SS11).
+const ServerDrawer = ({ hover = null, menu = null, pinging = null }) => (
   <RightDrawer title="Glitch VPN" back>
-    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" />
+    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" home desktop hover={hover} menu={menu} pinging={pinging} />
   </RightDrawer>
 );
+
+// The server whose options, ping and star the frames show: a Glitch VPN server that is not a favourite.
+const PICKED_SERVER = 'Sindre Germany';
+
+// Favourites opened from the provider choice: ← and «Favourites», the count head with Ping all, the search, the
+// starred servers with their providers. `servers` is the list as it was opened.
+const FAVOURITES_TITLE = 'Favourites';
+const FavouritesDrawer = ({ servers = FAVOURITE_SERVERS, hover = null }) => (
+  <RightDrawer title={FAVOURITES_TITLE} back>
+    <ServerList provider={FAVOURITES_TITLE} servers={servers} home desktop hover={hover} />
+  </RightDrawer>
+);
+
+// The last favourite, just unstarred in the list: it keeps its place with the outline star until the list is left.
+const LAST_UNMARKED = [{ ...FAVOURITE_SERVERS[1], unmarked: true }];
 
 // ── Desktop advanced: AdvancedHome's geometry with the servers in the table ──
 
 // The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a
 // connection moves none. SP3 shares a server of the user's own, so My own servers stand at the top.
-const hovering =(group, rowName) => ({ ...group, rows: group.rows.map((r) => (r.name === rowName ? { ...r, state: 'hover' } : r)) });
+const hovering = (group, rowName, extra = {}) => ({ ...group, rows: group.rows.map((r) => (r.name === rowName ? { ...r, state: 'hover', ...extra } : r)) });
+const pinging = (group, rowName) => ({ ...group, rows: group.rows.map((r) => (r.name === rowName ? { ...r, pinging: true } : r)) });
+
+// The table with no favourites left: every star unset (SP9, SP10).
+const UNSTARRED_GROUPS = TABLE_GROUPS.map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, favourite: false })) }));
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
-function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false }) {
+// favourites: the Favourites group's lines, after Auto, or 'empty' for its head alone.
+function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, leftOut = null, autoSelected = false, unread = false, mode = 'vpn', modeMenu = false, favourites = FAVOURITE_TABLE_ROWS }) {
   return (
     <div style={FILL}>
       <WinHeader unread={unread} />
@@ -101,7 +127,7 @@ function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, l
             <ServersToolbar placeholder={SEARCH_ALL} />
             <ServersTableHead />
             <div style={{ flex: 1, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', scrollbarWidth: 'none' }}>
-              <ServersTableBody groups={groups} inUse={inUse} leftOut={leftOut} autoSelected={autoSelected} />
+              <ServersTableBody groups={groups} inUse={inUse} leftOut={leftOut} autoSelected={autoSelected} favourites={favourites} />
             </div>
           </div>
           <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
@@ -159,35 +185,46 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
 
 const PHONE_SHEET_MAX = 675;
 
-const ProviderSheet = () => (
+const ProviderSheet = ({ favourites = 'some' }) => (
   <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
-    <ProviderList selected="Glitch VPN" />
+    <ProviderList selected="Glitch VPN" favourites={favourites} />
   </Sheet>
 );
 
 const LeftOutSheet = () => (
   <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
-    <ProviderList selected="Auto" leftOut="open" />
+    <ProviderList selected="Auto" leftOut="open" favourites="some" />
   </Sheet>
 );
 
-const ServerSheet = () => (
+// longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16).
+const ServerSheet = ({ longPress = null, pinging = null }) => (
   <Sheet title="Glitch VPN" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" />
+    <ServerList provider="Glitch VPN" summary="refill" selected="Auto" home longPress={longPress} pinging={pinging} />
   </Sheet>
 );
+
+const FavouritesSheet = ({ servers = FAVOURITE_SERVERS }) => (
+  <Sheet title={FAVOURITES_TITLE} back close={false} maxHeight={PHONE_SHEET_MAX}>
+    <ServerList provider={FAVOURITES_TITLE} servers={servers} home />
+  </Sheet>
+);
+
+// My own servers with Home router among them, the one of them that is a favourite.
+const OWN_SERVERS = SERVERS.map((server, i) => (i === 3 ? { ...server, flag: null, name: 'Home router' } : server));
+const OWN_FAVOURITES = ['Home router'];
 
 // SM10: My own servers: the head in the summary's place, with pulse.
 const OwnServersSheet = () => (
   <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="My own servers" mine servers={SERVERS.map((server, i) => (i === 3 ? { ...server, flag: null, name: 'Home router' } : server))} />
+    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} />
   </Sheet>
 );
 
 // SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row.
 const RenameSheet = () => (
   <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="My own servers" mine touch renaming="Sindre Germany" />
+    <ServerList provider="My own servers" mine touch renaming="Sindre Germany" home favourites={OWN_FAVOURITES} />
   </Sheet>
 );
 
@@ -216,6 +253,11 @@ Object.assign(XP.screens, {
   SS7: () => <SimpleServerHome state="connected" mode="proxy" />,
   // The status's address, a link, has opened K22's drawer with the address and the credentials; the URL just copied.
   SS8: () => <SimpleServerHome state="connected" mode="proxy" drawer={<ProxyAccessDrawer copied="url" />} />,
+  SS9: () => <SimpleServerHome drawer={<FavouritesDrawer hover="Amsterdam 1 Amsterdam 2" />} />,
+  SS10: () => <SimpleServerHome drawer={<ServerDrawer hover={PICKED_SERVER} menu={PICKED_SERVER} />} />,
+  SS11: () => <SimpleServerHome drawer={<ServerDrawer pinging={PICKED_SERVER} />} />,
+  SS12: () => <SimpleServerHome drawer={<FavouritesDrawer servers={LAST_UNMARKED} hover={LAST_UNMARKED[0].name} />} />,
+  SS13: () => <SimpleServerHome drawer={<ProviderDrawer favourites="empty" />} />,
 
   SP1: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel'))} />,
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
@@ -224,6 +266,10 @@ Object.assign(XP.screens, {
   SP4: () => <AdvancedServerHome autoSelected leftOut="open" />,
   SP5: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" />,
   SP6: () => <AdvancedServerHome connected inUse="StreamGuard VPN" mode="proxy" modeMenu />,
+  SP7: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel', { menuOpen: true }))} />,
+  SP8: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => pinging(g, 'Drexel'))} />,
+  SP9: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites={[{ ...FAVOURITE_TABLE_ROWS[0], unmarked: true, state: 'hover' }]} />,
+  SP10: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites="empty" />,
 
   SM1: () => <MobileServerHome />,
   SM2: () => <MobileServerHome state="connected" />,
@@ -239,6 +285,11 @@ Object.assign(XP.screens, {
   SM12: () => <MobileServerHome state="connected" mode="proxy" />,
   // The same on the phone: K22's sheet without ×; the password just copied.
   SM13: () => <MobileServerHome state="connected" mode="proxy" sheet={<ProxyAccessSheet copied="password" />} />,
+  SM14: () => <MobileServerHome sheet={<FavouritesSheet />} />,
+  SM15: () => <MobileServerHome sheet={<ServerSheet longPress={PICKED_SERVER} />} />,
+  SM16: () => <MobileServerHome sheet={<ServerSheet pinging={PICKED_SERVER} />} />,
+  SM17: () => <MobileServerHome sheet={<FavouritesSheet servers={LAST_UNMARKED} />} />,
+  SM18: () => <MobileServerHome sheet={<ProviderSheet favourites="empty" />} />,
 });
 
 Object.assign(window, {
