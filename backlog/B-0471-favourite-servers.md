@@ -141,3 +141,23 @@ the TV's ★ passing its glyph pair itself; `GlitchSurface.held`, the `Favourite
 `showPanelOverHost(settle:)` not yet in the guide.
 
 - Cost: fullstack (Sonnet), about 523k tokens, 237 tool calls, 67 minutes over two rounds.
+
+## Walked on the phone and Windows, 2026-11-17
+
+qa, 8b212812: the phone (MIUI, the old package with its configs) and Windows unelevated, simple and
+advanced. Passed: the Favourites row or group after Auto and «No favourites»; star and unstar from a row
+and from the menu; the last unstar keeps the rows until the list is left; Ping all; the options by a long
+press (phone) and by ⋮ and a right click (Windows), own servers with Rename, Share and Delete; neither
+selects the row; Auto's caption whole; one-server ping holds the order in the K12 table. Delete was not
+pressed.
+
+Failed, for a fix run:
+1. Check ping re-sorts the list on the phone (a provider's K11 list) and in the simple drawer: a server
+   whose new ping crosses a neighbour's moves, against flow S step 18 («not re-sorted, during or after»).
+   The K12 table holds the order.
+2. In the K12 table the ⋮ opens the server menu from the ⋮ rightwards, past the table's edge over the
+   right panel; the right click and the drawer's ⋮ right-align it under the row.
+3. Unconfirmed: on the phone a menu opened on a row near the sheet's foot draws over the system
+   navigation bar.
+
+- Cost: qa (Opus, medium).
