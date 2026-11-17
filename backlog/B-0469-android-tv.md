@@ -490,3 +490,22 @@ focus.
 For the design: a change of routing mode, the ads switch or the DNS server while connected shows K16's
 toast with «Reconnect», which a remote cannot reach (K33 already says a toast is unreachable on a TV,
 and K35 draws nothing for this).
+
+## Slice 4 merged, 2026-11-17
+
+Merged into oss through c7710702 after two fix runs:
+- the DNS double pop;
+- a screen's ↑/↓ in tree order;
+- ←/→ tested and serialised;
+- TV focus fills change at once;
+- the strings, the bottom fade and the failure state;
+- the kit's settings group and sliver unclipped for the TV instead of copies, and one theme-to-palette
+  mapping on `ThemeVariant`;
+- `GlitchSurface` fades a transparent calm from the target's hue;
+- Retry on Home's failure card is a stop.
+
+The whole suite passed after the merge (5314). For the next stick walk: whether a remote reaches Retry on
+the Routing section's failure card (`tv_routing_section.dart:41`).
+
+- Cost: fix run A, domain-dev (Sonnet), about 233k tokens, 124 tool calls, 32 minutes; fix run B,
+  about 139k, 50 calls, 12 minutes; review (Opus, high) about 409k, 99 calls, 22 minutes.
