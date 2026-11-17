@@ -1752,6 +1752,9 @@ function Dialog({ icon, title, body, scope, cancel = 'Cancel', verb, tone = 'des
 // line, and the action under the text, 8 below it, an F1 secondary compact at the left; at least 48
 // (--control + 8), so a one-line toast with no action stays 48. Left out, it is the desktop's toast, one
 // line 40 tall that hugs its content from 328: padding 0 8 0 12, the title, then the action and the ×.
+// `remote` is the toast on a TV (K35): the desktop's line, its action holding the D-pad (the F1 ring), and no ×
+// and no timer — it stays until OK presses the action or Back dismisses it, and the remote's Back is its ×. Its
+// padding is 0 12, so the ring (2 clear and 3 wide on the TV) keeps air inside the toast's edge.
 const TOAST_TONE = { success: 'var(--accent-green-fg)', warning: 'var(--warning-mark)', error: 'var(--danger-fg)' };
 const TOAST_HEIGHT = 'calc(var(--control) + 8px)';
 const TOAST_MIN_WIDTH = 328;
@@ -1766,7 +1769,7 @@ function ToastTimer({ progress }) {
   );
 }
 
-function Toast({ title, action, tone = 'warning', progress = 60, width, style }) {
+function Toast({ title, action, tone = 'warning', progress = 60, width, remote = false, style }) {
   const box = { position: 'relative', boxSizing: 'border-box', background: 'var(--surface)', border: `1px solid ${TOAST_TONE[tone]}`, borderLeftWidth: 8, borderRadius: 8, overflow: 'hidden', boxShadow: '0 8px 20px var(--overlay-inv)' };
   if (width) {
     return (
@@ -1781,11 +1784,11 @@ function Toast({ title, action, tone = 'warning', progress = 60, width, style })
     );
   }
   return (
-    <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: '100%', height: TOAST_HEIGHT, padding: '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
+    <div role="status" style={{ ...box, width: 'max-content', minWidth: TOAST_MIN_WIDTH, maxWidth: '100%', height: TOAST_HEIGHT, padding: remote ? '0 12px' : '0 8px 0 12px', display: 'flex', alignItems: 'center', gap: 8, ...style }}>
       <span style={{ ...T.label, color: 'var(--fg)', flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
-      {action && <BtnSecondary label={action} size="compact" style={{ flexShrink: 0 }} />}
-      <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />
-      <ToastTimer progress={progress} />
+      {action && <BtnSecondary label={action} size="compact" state={remote ? 'focus' : 'calm'} style={{ flexShrink: 0 }} />}
+      {!remote && <IconBtn icon="close" dense glyph={12} style={{ color: 'var(--muted-fg)' }} />}
+      {!remote && <ToastTimer progress={progress} />}
     </div>
   );
 }

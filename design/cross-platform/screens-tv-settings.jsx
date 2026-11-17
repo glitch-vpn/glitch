@@ -51,6 +51,22 @@ XP.screens.TV25 = () => (
   </TvSettingsPage>
 );
 
+// TV44 Routing, Ads and trackers just turned off with the tunnel up: K16's toast at the foot of the main column holds
+// the D-pad on «Reconnect» until OK or Back; either returns it to the Ads and trackers row.
+XP.screens.TV44 = () => (
+  <TvPage
+    active="settings"
+    lead={<TvSectionList active="routing" />}
+    overlay={
+      <TvToastLayer>
+        <ReconnectToast remote />
+      </TvToastLayer>
+    }
+  >
+    <TvRoutingBody ads={false} />
+  </TvPage>
+);
+
 // TV26 Notifications: a toggler per provider; the D-pad on the second row.
 XP.screens.TV26 = () => (
   <TvSettingsPage active="notifications">

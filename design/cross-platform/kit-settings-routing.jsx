@@ -874,7 +874,7 @@ function AddRuleWizard({ container = 'drawer', step = 'type', mode = 'proxy', va
 // While connected, every change raises the warning; disconnected, nothing is shown. A removed rule is a
 // success with Undo, and so is a row a phone list's Edit mode removes (a check address, a DNS record):
 // `title` names what went. Both carry an action, so both hide after 5s.
-const ReconnectToast = () => <Toast tone="warning" title="Applies on next connection" action="Reconnect" />;
+const ReconnectToast = ({ remote = false }) => <Toast tone="warning" title="Applies on next connection" action="Reconnect" remote={remote} />;
 const UndoToast = ({ title = 'Rule removed', width }) => <Toast tone="success" title={title} action="Undo" progress={30} width={width} />;
 
 // ── Routing · Advanced ──

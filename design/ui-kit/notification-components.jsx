@@ -310,8 +310,9 @@ UIKIT.cards.F8 = () => (
       <div data-platform="desktop" style={{ background: 'var(--bg)', borderRadius: 8, padding: 16, display: 'flex', flexWrap: 'wrap', gap: '16px 24px', alignItems: 'flex-start' }}>
         <Toast title="Applies on next connection" action="Reconnect" />
         <Toast title="Rule removed" action="Undo" tone="success" progress={30} />
+        <Toast title="Applies on next connection" action="Reconnect" remote />
       </div>
-      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>успех accent-green · внимание accent-yellow · ошибка danger · с действием 5s, без — 3s</span>
+      <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>успех accent-green · внимание accent-yellow · ошибка danger · с действием 5s, без — 3s · TV (третий): действие в фокусе, без × и таймера</span>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
       <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>inbox-карточка приложения · во всю колонку центра: телефон 358, дровер 504 (K30)</span>
@@ -336,6 +337,7 @@ UIKIT.cards.F8 = () => (
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Предел — 6 строк текста: 146 без действия, 186 с действием, меньше четверти высоты телефона (791 dp — 23.5 %). Длиннее — шестая строка кончается «…». Бюджет сообщения — 200 знаков: Tektur 500 14 в строке 297 — латиница 7.08 px на знак, кириллица 6.68; с переносом по словам 200 латинских (220 кириллических) знаков занимают 6 строк. Китайский — около 14 px на знак, 126 знаков в 6 строках.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Стопка на телефоне — до трёх: новый спереди своей высоты, два старших за ним — высотой переднего, без содержимого, выглядывают на 8 и 16 под его нижним краем, scale .95 и .9. Стопка висит от нижнего края переднего, какой бы он ни был высоты; ушёл передний — следующий принимает свою высоту за 200ms.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Desktop — одна строка 40: заголовок, справа действие, за ним ×; padding 0 8 0 12, gap 8; тост по содержимому, от 328.</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>TV (пульт, K35) — строка desktop. Тост с действием сразу забирает фокус D-pad на действие (кольцо F1) и стоит, пока OK не нажмёт действие или Back не закроет его: × нет — его место у Back пульта, полоски таймера нет — тост не уходит сам. Padding 0 12: кольцо (на TV 2 зазора и 3 толщины) не упирается в край тоста. Стрелки фокус из тоста не уводят.</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Карточка в панели</span>
