@@ -1064,6 +1064,9 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get removed => '规则已移除';
 	@override String get dragToReorder => '拖动以重新排序';
 	@override String get splitTunneling => '分流';
+	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 个应用',
+	);
 	@override late final _Translations$settings$routing$wizard$zh wizard = _Translations$settings$routing$wizard$zh._(_root);
 	@override late final _Translations$settings$routing$form$zh form = _Translations$settings$routing$form$zh._(_root);
 	@override String selected({required Object count}) => '已选 ${count} 项';
@@ -1610,6 +1613,7 @@ class _Translations$settings$routing$mode$zh extends Translations$settings$routi
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => '路由模式';
 	@override String get proxy => '全部走 VPN';
 	@override String get direct => '仅所选';
 }
@@ -1767,6 +1771,7 @@ class _Translations$settings$about$licences$zh extends Translations$settings$abo
 
 	// Translations
 	@override String get title => '开源许可';
+	@override String get backLabel => '许可';
 	@override String get note => '本应用整体采用 GPL-3.0 许可';
 	@override String get sourceCode => '源代码';
 	@override late final _Translations$settings$about$licences$groups$zh groups = _Translations$settings$about$licences$groups$zh._(_root);
@@ -2205,6 +2210,7 @@ extension on TranslationsZh {
 			'settings.routing.chooseProcesses' => '选择进程',
 			'settings.routing.appliesOnNextConnection' => '下次连接时生效',
 			'settings.routing.reconnect' => '重新连接',
+			'settings.routing.mode.title' => '路由模式',
 			'settings.routing.mode.proxy' => '全部走 VPN',
 			'settings.routing.mode.direct' => '仅所选',
 			'settings.routing.list.bypass' => '绕过 VPN',
@@ -2242,6 +2248,7 @@ extension on TranslationsZh {
 			'settings.routing.removed' => '规则已移除',
 			'settings.routing.dragToReorder' => '拖动以重新排序',
 			'settings.routing.splitTunneling' => '分流',
+			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => '第 ${step} 步，共 ${steps} 步',
 			'settings.routing.wizard.domain' => '域名',
 			'settings.routing.wizard.ipRange' => 'IP 地址或范围',
@@ -2307,6 +2314,7 @@ extension on TranslationsZh {
 			'settings.about.support' => '支持',
 			'settings.about.collectDiagnostics' => '收集诊断信息',
 			'settings.about.licences.title' => '开源许可',
+			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
 			'settings.about.licences.groups.app' => '应用',
@@ -2337,11 +2345,11 @@ extension on TranslationsZh {
 			'diagnostics.waiting' => '等待中',
 			'diagnostics.connect' => '连接',
 			'diagnostics.checks' => '检测',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${done} / ${n} 个服务器', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${answering} / ${n} 个服务器有响应', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已停止：${checked} / ${n} 个服务器', ), 
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => '打开提供商支持页',
 			'diagnostics.saveFailed' => '无法保存报告',
 			'diagnostics.failure.refused' => '连接被拒绝',

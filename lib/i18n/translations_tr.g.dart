@@ -1064,6 +1064,10 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get removed => 'Kural kaldırıldı';
 	@override String get dragToReorder => 'Sıralamak için sürükleyin';
 	@override String get splitTunneling => 'Bölünmüş tünelleme';
+	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		one: '${n} uygulama',
+		other: '${n} uygulama',
+	);
 	@override late final _Translations$settings$routing$wizard$tr wizard = _Translations$settings$routing$wizard$tr._(_root);
 	@override late final _Translations$settings$routing$form$tr form = _Translations$settings$routing$form$tr._(_root);
 	@override String selected({required Object count}) => '${count} seçili';
@@ -1610,6 +1614,7 @@ class _Translations$settings$routing$mode$tr extends Translations$settings$routi
 	final TranslationsTr _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Yönlendirme modu';
 	@override String get proxy => 'Tümü VPN üzerinden';
 	@override String get direct => 'Yalnızca seçilenler';
 }
@@ -1767,6 +1772,7 @@ class _Translations$settings$about$licences$tr extends Translations$settings$abo
 
 	// Translations
 	@override String get title => 'Açık kaynak lisansları';
+	@override String get backLabel => 'Lisanslar';
 	@override String get note => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır';
 	@override String get sourceCode => 'Kaynak kodu';
 	@override late final _Translations$settings$about$licences$groups$tr groups = _Translations$settings$about$licences$groups$tr._(_root);
@@ -2205,6 +2211,7 @@ extension on TranslationsTr {
 			'settings.routing.chooseProcesses' => 'İşlem seç',
 			'settings.routing.appliesOnNextConnection' => 'Sonraki bağlantıda uygulanır',
 			'settings.routing.reconnect' => 'Yeniden bağlan',
+			'settings.routing.mode.title' => 'Yönlendirme modu',
 			'settings.routing.mode.proxy' => 'Tümü VPN üzerinden',
 			'settings.routing.mode.direct' => 'Yalnızca seçilenler',
 			'settings.routing.list.bypass' => 'VPN dışında',
@@ -2242,6 +2249,7 @@ extension on TranslationsTr {
 			'settings.routing.removed' => 'Kural kaldırıldı',
 			'settings.routing.dragToReorder' => 'Sıralamak için sürükleyin',
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
+			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Adım ${step} / ${steps}',
 			'settings.routing.wizard.domain' => 'Alan adı',
 			'settings.routing.wizard.ipRange' => 'IP adresi veya aralığı',
@@ -2307,6 +2315,7 @@ extension on TranslationsTr {
 			'settings.about.support' => 'Destek',
 			'settings.about.collectDiagnostics' => 'Tanılama topla',
 			'settings.about.licences.title' => 'Açık kaynak lisansları',
+			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
 			'settings.about.licences.groups.app' => 'Uygulama',
@@ -2337,11 +2346,11 @@ extension on TranslationsTr {
 			'diagnostics.waiting' => 'Bekliyor',
 			'diagnostics.connect' => 'Bağlantı',
 			'diagnostics.checks' => 'Test',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${done} / ${n} sunucu', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${answering} / ${n} sunucu yanıt veriyor', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Durduruldu: ${checked} / ${n} sunucu', ), 
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Sağlayıcı desteğini aç',
 			'diagnostics.saveFailed' => 'Rapor kaydedilemedi',
 			'diagnostics.failure.refused' => 'Bağlantı reddedildi',

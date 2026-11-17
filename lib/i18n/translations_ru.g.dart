@@ -1108,6 +1108,13 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get removed => 'Правило удалено';
 	@override String get dragToReorder => 'Перетащите для сортировки';
 	@override String get splitTunneling => 'Раздельное туннелирование';
+	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} приложений',
+		one: '${n} приложение',
+		few: '${n} приложения',
+		many: '${n} приложений',
+		other: '${n} приложения',
+	);
 	@override late final _Translations$settings$routing$wizard$ru wizard = _Translations$settings$routing$wizard$ru._(_root);
 	@override late final _Translations$settings$routing$form$ru form = _Translations$settings$routing$form$ru._(_root);
 	@override String selected({required Object count}) => 'Выбрано: ${count}';
@@ -1662,6 +1669,7 @@ class _Translations$settings$routing$mode$ru extends Translations$settings$routi
 	final TranslationsRu _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Режим маршрутизации';
 	@override String get proxy => 'Всё через VPN';
 	@override String get direct => 'Только выбранное';
 }
@@ -1819,6 +1827,7 @@ class _Translations$settings$about$licences$ru extends Translations$settings$abo
 
 	// Translations
 	@override String get title => 'Лицензии открытого ПО';
+	@override String get backLabel => 'Лицензии';
 	@override String get note => 'Приложение в целом распространяется по лицензии GPL-3.0';
 	@override String get sourceCode => 'Исходный код';
 	@override late final _Translations$settings$about$licences$groups$ru groups = _Translations$settings$about$licences$groups$ru._(_root);
@@ -2257,6 +2266,7 @@ extension on TranslationsRu {
 			'settings.routing.chooseProcesses' => 'Выбор процессов',
 			'settings.routing.appliesOnNextConnection' => 'Применится при следующем подключении',
 			'settings.routing.reconnect' => 'Переподключить',
+			'settings.routing.mode.title' => 'Режим маршрутизации',
 			'settings.routing.mode.proxy' => 'Всё через VPN',
 			'settings.routing.mode.direct' => 'Только выбранное',
 			'settings.routing.list.bypass' => 'В обход VPN',
@@ -2294,6 +2304,7 @@ extension on TranslationsRu {
 			'settings.routing.removed' => 'Правило удалено',
 			'settings.routing.dragToReorder' => 'Перетащите для сортировки',
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
+			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Шаг ${step} из ${steps}',
 			'settings.routing.wizard.domain' => 'Домен',
 			'settings.routing.wizard.ipRange' => 'IP-адрес или диапазон',
@@ -2359,6 +2370,7 @@ extension on TranslationsRu {
 			'settings.about.support' => 'Поддержка',
 			'settings.about.collectDiagnostics' => 'Собрать диагностику',
 			'settings.about.licences.title' => 'Лицензии открытого ПО',
+			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
 			'settings.about.licences.groups.app' => 'Приложение',
@@ -2389,11 +2401,11 @@ extension on TranslationsRu {
 			'diagnostics.waiting' => 'Ожидание',
 			'diagnostics.connect' => 'Коннект',
 			'diagnostics.checks' => 'Тесты',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${done} из ${n} серверов', one: '${done} из ${n} сервера', few: '${done} из ${n} серверов', many: '${done} из ${n} серверов', other: '${done} из ${n} серверов', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Доступно ${answering} из ${n} серверов', one: 'Доступно ${answering} из ${n} сервера', few: 'Доступно ${answering} из ${n} серверов', many: 'Доступно ${answering} из ${n} серверов', other: 'Доступно ${answering} из ${n} серверов', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Остановлено: ${checked} из ${n} серверов', one: 'Остановлено: ${checked} из ${n} сервера', few: 'Остановлено: ${checked} из ${n} серверов', many: 'Остановлено: ${checked} из ${n} серверов', other: 'Остановлено: ${checked} из ${n} серверов', ), 
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Открыть поддержку провайдера',
 			'diagnostics.saveFailed' => 'Не удалось сохранить отчёт',
 			'diagnostics.failure.refused' => 'Соединение отклонено',

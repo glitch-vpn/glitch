@@ -1075,6 +1075,10 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	@override String get removed => 'Regla eliminada';
 	@override String get dragToReorder => 'Arrastra para reordenar';
 	@override String get splitTunneling => 'Túnel dividido';
+	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} app',
+		other: '${n} apps',
+	);
 	@override late final _Translations$settings$routing$wizard$es wizard = _Translations$settings$routing$wizard$es._(_root);
 	@override late final _Translations$settings$routing$form$es form = _Translations$settings$routing$form$es._(_root);
 	@override String selected({required Object count}) => 'Seleccionados: ${count}';
@@ -1623,6 +1627,7 @@ class _Translations$settings$routing$mode$es extends Translations$settings$routi
 	final TranslationsEs _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Modo de enrutamiento';
 	@override String get proxy => 'Todo por la VPN';
 	@override String get direct => 'Solo lo seleccionado';
 }
@@ -1780,6 +1785,7 @@ class _Translations$settings$about$licences$es extends Translations$settings$abo
 
 	// Translations
 	@override String get title => 'Licencias de código abierto';
+	@override String get backLabel => 'Licencias';
 	@override String get note => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0';
 	@override String get sourceCode => 'Código fuente';
 	@override late final _Translations$settings$about$licences$groups$es groups = _Translations$settings$about$licences$groups$es._(_root);
@@ -2218,6 +2224,7 @@ extension on TranslationsEs {
 			'settings.routing.chooseProcesses' => 'Elegir procesos',
 			'settings.routing.appliesOnNextConnection' => 'Se aplica en la próxima conexión',
 			'settings.routing.reconnect' => 'Reconectar',
+			'settings.routing.mode.title' => 'Modo de enrutamiento',
 			'settings.routing.mode.proxy' => 'Todo por la VPN',
 			'settings.routing.mode.direct' => 'Solo lo seleccionado',
 			'settings.routing.list.bypass' => 'Omite la VPN',
@@ -2255,6 +2262,7 @@ extension on TranslationsEs {
 			'settings.routing.removed' => 'Regla eliminada',
 			'settings.routing.dragToReorder' => 'Arrastra para reordenar',
 			'settings.routing.splitTunneling' => 'Túnel dividido',
+			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Paso ${step} de ${steps}',
 			'settings.routing.wizard.domain' => 'Dominio',
 			'settings.routing.wizard.ipRange' => 'Dirección IP o rango',
@@ -2320,6 +2328,7 @@ extension on TranslationsEs {
 			'settings.about.support' => 'Soporte',
 			'settings.about.collectDiagnostics' => 'Recopilar diagnóstico',
 			'settings.about.licences.title' => 'Licencias de código abierto',
+			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
 			'settings.about.licences.groups.app' => 'Aplicación',
@@ -2350,11 +2359,11 @@ extension on TranslationsEs {
 			'diagnostics.waiting' => 'En espera',
 			'diagnostics.connect' => 'Conexión',
 			'diagnostics.checks' => 'Test',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${done} de ${n} servidor', other: '${done} de ${n} servidores', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${answering} de ${n} servidor responde', other: '${answering} de ${n} servidores responden', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Detenido en ${checked} de ${n} servidor', other: 'Detenido en ${checked} de ${n} servidores', ), 
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Abrir soporte del proveedor',
 			'diagnostics.saveFailed' => 'No se pudo guardar el informe',
 			'diagnostics.failure.refused' => 'Conexión rechazada',

@@ -1797,6 +1797,12 @@ class Translations$settings$routing$en {
 	/// en: 'Split tunneling'
 	String get splitTunneling => 'Split tunneling';
 
+	/// en: '(one) {$n app} (other) {$n apps}'
+	String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} app',
+		other: '${n} apps',
+	);
+
 	late final Translations$settings$routing$wizard$en wizard = Translations$settings$routing$wizard$en.internal(_root);
 	late final Translations$settings$routing$form$en form = Translations$settings$routing$form$en.internal(_root);
 
@@ -2701,6 +2707,9 @@ class Translations$settings$routing$mode$en {
 
 	// Translations
 
+	/// en: 'Routing mode'
+	String get title => 'Routing mode';
+
 	/// en: 'All through VPN'
 	String get proxy => 'All through VPN';
 
@@ -2953,6 +2962,9 @@ class Translations$settings$about$licences$en {
 
 	/// en: 'Open-source licences'
 	String get title => 'Open-source licences';
+
+	/// en: 'Licences'
+	String get backLabel => 'Licences';
 
 	/// en: 'This app as a whole is licensed under GPL-3.0'
 	String get note => 'This app as a whole is licensed under GPL-3.0';
@@ -3420,6 +3432,7 @@ extension on Translations {
 			'settings.routing.chooseProcesses' => 'Choose processes',
 			'settings.routing.appliesOnNextConnection' => 'Applies on next connection',
 			'settings.routing.reconnect' => 'Reconnect',
+			'settings.routing.mode.title' => 'Routing mode',
 			'settings.routing.mode.proxy' => 'All through VPN',
 			'settings.routing.mode.direct' => 'Selected only',
 			'settings.routing.list.bypass' => 'Bypass VPN',
@@ -3457,6 +3470,7 @@ extension on Translations {
 			'settings.routing.removed' => 'Rule removed',
 			'settings.routing.dragToReorder' => 'Drag to reorder',
 			'settings.routing.splitTunneling' => 'Split tunneling',
+			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Step ${step} of ${steps}',
 			'settings.routing.wizard.domain' => 'Domain',
 			'settings.routing.wizard.ipRange' => 'IP address or range',
@@ -3522,6 +3536,7 @@ extension on Translations {
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Collect diagnostics',
 			'settings.about.licences.title' => 'Open-source licences',
+			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
 			'settings.about.licences.groups.app' => 'App',
@@ -3552,11 +3567,11 @@ extension on Translations {
 			'diagnostics.waiting' => 'Waiting',
 			'diagnostics.connect' => 'Connect',
 			'diagnostics.checks' => 'Checks',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${done} of ${n} server', other: '${done} of ${n} servers', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${answering} of ${n} server answering', other: '${answering} of ${n} servers answering', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Stopped at ${checked} of ${n} server', other: 'Stopped at ${checked} of ${n} servers', ), 
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Open provider support',
 			'diagnostics.saveFailed' => 'The report could not be saved',
 			'diagnostics.failure.refused' => 'Connection refused',

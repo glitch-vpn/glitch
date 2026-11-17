@@ -533,6 +533,7 @@
       "appliesOnNextConnection": "Se aplica en la próxima conexión",
       "reconnect": "Reconectar",
       "mode": {
+        "title": "Modo de enrutamiento",
         "proxy": "Todo por la VPN",
         "direct": "Solo lo seleccionado"
       },
@@ -591,6 +592,10 @@
       "removed": "Regla eliminada",
       "dragToReorder": "Arrastra para reordenar",
       "splitTunneling": "Túnel dividido",
+      "appCount": {
+        "one": "$n app",
+        "other": "$n apps"
+      },
       "wizard": {
         "step": "Paso $step de $steps",
         "domain": "Dominio",
@@ -691,6 +696,7 @@
       "collectDiagnostics": "Recopilar diagnóstico",
       "licences": {
         "title": "Licencias de código abierto",
+        "backLabel": "Licencias",
         "note": "Esta aplicación, en su conjunto, se licencia bajo GPL-3.0",
         "sourceCode": "Código fuente",
         "groups": {

@@ -527,6 +527,7 @@
       "appliesOnNextConnection": "Sonraki bağlantıda uygulanır",
       "reconnect": "Yeniden bağlan",
       "mode": {
+        "title": "Yönlendirme modu",
         "proxy": "Tümü VPN üzerinden",
         "direct": "Yalnızca seçilenler"
       },
@@ -583,6 +584,10 @@
       "removed": "Kural kaldırıldı",
       "dragToReorder": "Sıralamak için sürükleyin",
       "splitTunneling": "Bölünmüş tünelleme",
+      "appCount": {
+        "one": "$n uygulama",
+        "other": "$n uygulama"
+      },
       "wizard": {
         "step": "Adım $step / $steps",
         "domain": "Alan adı",
@@ -683,6 +688,7 @@
       "collectDiagnostics": "Tanılama topla",
       "licences": {
         "title": "Açık kaynak lisansları",
+        "backLabel": "Lisanslar",
         "note": "Uygulama bütünüyle GPL-3.0 lisansı altındadır",
         "sourceCode": "Kaynak kodu",
         "groups": {

@@ -1075,6 +1075,10 @@ class _Translations$settings$routing$de extends Translations$settings$routing$en
 	@override String get removed => 'Regel entfernt';
 	@override String get dragToReorder => 'Zum Sortieren ziehen';
 	@override String get splitTunneling => 'Split-Tunneling';
+	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n,
+		one: '${n} App',
+		other: '${n} Apps',
+	);
 	@override late final _Translations$settings$routing$wizard$de wizard = _Translations$settings$routing$wizard$de._(_root);
 	@override late final _Translations$settings$routing$form$de form = _Translations$settings$routing$form$de._(_root);
 	@override String selected({required Object count}) => '${count} ausgewählt';
@@ -1623,6 +1627,7 @@ class _Translations$settings$routing$mode$de extends Translations$settings$routi
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Routing-Modus';
 	@override String get proxy => 'Alles über das VPN';
 	@override String get direct => 'Nur Ausgewähltes';
 }
@@ -1780,6 +1785,7 @@ class _Translations$settings$about$licences$de extends Translations$settings$abo
 
 	// Translations
 	@override String get title => 'Open-Source-Lizenzen';
+	@override String get backLabel => 'Lizenzen';
 	@override String get note => 'Diese App steht als Ganzes unter der GPL-3.0';
 	@override String get sourceCode => 'Quellcode';
 	@override late final _Translations$settings$about$licences$groups$de groups = _Translations$settings$about$licences$groups$de._(_root);
@@ -2218,6 +2224,7 @@ extension on TranslationsDe {
 			'settings.routing.chooseProcesses' => 'Prozesse auswählen',
 			'settings.routing.appliesOnNextConnection' => 'Gilt ab der nächsten Verbindung',
 			'settings.routing.reconnect' => 'Neu verbinden',
+			'settings.routing.mode.title' => 'Routing-Modus',
 			'settings.routing.mode.proxy' => 'Alles über das VPN',
 			'settings.routing.mode.direct' => 'Nur Ausgewähltes',
 			'settings.routing.list.bypass' => 'Am VPN vorbei',
@@ -2255,6 +2262,7 @@ extension on TranslationsDe {
 			'settings.routing.removed' => 'Regel entfernt',
 			'settings.routing.dragToReorder' => 'Zum Sortieren ziehen',
 			'settings.routing.splitTunneling' => 'Split-Tunneling',
+			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} App', other: '${n} Apps', ), 
 			'settings.routing.wizard.step' => ({required Object step, required Object steps}) => 'Schritt ${step} von ${steps}',
 			'settings.routing.wizard.domain' => 'Domain',
 			'settings.routing.wizard.ipRange' => 'IP-Adresse oder Bereich',
@@ -2320,6 +2328,7 @@ extension on TranslationsDe {
 			'settings.about.support' => 'Support',
 			'settings.about.collectDiagnostics' => 'Diagnose sammeln',
 			'settings.about.licences.title' => 'Open-Source-Lizenzen',
+			'settings.about.licences.backLabel' => 'Lizenzen',
 			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Quellcode',
 			'settings.about.licences.groups.app' => 'App',
@@ -2350,11 +2359,11 @@ extension on TranslationsDe {
 			'diagnostics.waiting' => 'Wartet',
 			'diagnostics.connect' => 'Aufbau',
 			'diagnostics.checks' => 'Tests',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${done} von ${n} Server', other: '${done} von ${n} Server', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${answering} von ${n} Server antwortet', other: '${answering} von ${n} Server antworten', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Gestoppt bei ${checked} von ${n} Server', other: 'Gestoppt bei ${checked} von ${n} Server', ), 
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.openProviderSupport' => 'Anbieter-Support öffnen',
 			'diagnostics.saveFailed' => 'Der Bericht konnte nicht gespeichert werden',
 			'diagnostics.failure.refused' => 'Verbindung abgelehnt',

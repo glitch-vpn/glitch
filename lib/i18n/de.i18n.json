@@ -533,6 +533,7 @@
       "appliesOnNextConnection": "Gilt ab der nächsten Verbindung",
       "reconnect": "Neu verbinden",
       "mode": {
+        "title": "Routing-Modus",
         "proxy": "Alles über das VPN",
         "direct": "Nur Ausgewähltes"
       },
@@ -591,6 +592,10 @@
       "removed": "Regel entfernt",
       "dragToReorder": "Zum Sortieren ziehen",
       "splitTunneling": "Split-Tunneling",
+      "appCount": {
+        "one": "$n App",
+        "other": "$n Apps"
+      },
       "wizard": {
         "step": "Schritt $step von $steps",
         "domain": "Domain",
@@ -691,6 +696,7 @@
       "collectDiagnostics": "Diagnose sammeln",
       "licences": {
         "title": "Open-Source-Lizenzen",
+        "backLabel": "Lizenzen",
         "note": "Diese App steht als Ganzes unter der GPL-3.0",
         "sourceCode": "Quellcode",
         "groups": {

@@ -533,6 +533,7 @@
       "appliesOnNextConnection": "Applies on next connection",
       "reconnect": "Reconnect",
       "mode": {
+        "title": "Routing mode",
         "proxy": "All through VPN",
         "direct": "Selected only"
       },
@@ -591,6 +592,10 @@
       "removed": "Rule removed",
       "dragToReorder": "Drag to reorder",
       "splitTunneling": "Split tunneling",
+      "appCount": {
+        "one": "$n app",
+        "other": "$n apps"
+      },
       "wizard": {
         "step": "Step $step of $steps",
         "domain": "Domain",
@@ -691,6 +696,7 @@
       "collectDiagnostics": "Collect diagnostics",
       "licences": {
         "title": "Open-source licences",
+        "backLabel": "Licences",
         "note": "This app as a whole is licensed under GPL-3.0",
         "sourceCode": "Source code",
         "groups": {

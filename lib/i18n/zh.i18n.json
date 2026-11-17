@@ -527,6 +527,7 @@
       "appliesOnNextConnection": "下次连接时生效",
       "reconnect": "重新连接",
       "mode": {
+        "title": "路由模式",
         "proxy": "全部走 VPN",
         "direct": "仅所选"
       },
@@ -583,6 +584,9 @@
       "removed": "规则已移除",
       "dragToReorder": "拖动以重新排序",
       "splitTunneling": "分流",
+      "appCount": {
+        "other": "$n 个应用"
+      },
       "wizard": {
         "step": "第 $step 步，共 $steps 步",
         "domain": "域名",
@@ -683,6 +687,7 @@
       "collectDiagnostics": "收集诊断信息",
       "licences": {
         "title": "开源许可",
+        "backLabel": "许可",
         "note": "本应用整体采用 GPL-3.0 许可",
         "sourceCode": "源代码",
         "groups": {
