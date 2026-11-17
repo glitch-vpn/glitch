@@ -286,3 +286,19 @@ The plugin's Dart surface for the app: a hotspot channel with the state (off, st
 reason), the clients (name, MAC, IPv4, blocked), the bands the adapter offers and why it cannot host one;
 calls to configure (name, passphrase, band), start, stop, set the block while the tunnel is down, and block
 or unblock a client.
+
+## Progress, 2026-11-17
+
+- Copy: 40 keys under `hotspot.*` in six locales (90e818f7); `common.save` serves the network drawer.
+- Plugin, first round (branch `b0486-hotspot`, dfdddde, c12b381, cb0353d, on 06ae637): the WinRT lifecycle,
+  the timeout, the user's configuration saved DPAPI-encrypted under `%LOCALAPPDATA%` and put back on stop,
+  `VpnHotspotChannel` with `sharingSink` as the bridge's seam, the example and a wiki page. Live, unelevated,
+  three cycles: start in about 0.3 s, the user's configuration and the timeout back after each stop, a
+  hotspot left by an exited process adopted by the next one; the PC's Wi-Fi stayed up. Not run live:
+  `restartOn`, a real client's name and address, the failure reasons. Not reviewed yet: the review takes
+  both rounds together.
+- For the app run: the plugin's `HotspotFailureReason` (unsupported, noConnection, wifiOff,
+  operationInProgress, startFailed, configureFailed, bandUnsupported, invalidCredentials, unknown) and the
+  copy's `hotspot.reason.*` (wifiOff, busy, noAdapter, cannotHost, bandUnavailable, sharingBroken, timedOut)
+  do not match: the app maps one onto the other, `noConnection` needs a string, a reason nothing produces
+  loses its key, and `sharingBroken` is `PrepareHotspot`'s failure.
