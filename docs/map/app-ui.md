@@ -120,8 +120,12 @@ components and the containers, and this file does not repeat them.
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
   a row's focus node when it is built. On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
-  arrive before the write returns. The Connection section waits for the proxy modes, and diagnostics, Info and Logs have no television
+  arrive before the write returns. The Connection section waits for the proxy modes, and diagnostics and the Routing Inspector have no television
   layout yet; adding a config and the device link have none either.
+- **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
+  Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
+  `ConnectionInfoPage` draws when the shell is the television (K22's card, no focus). `info_toolbar.dart` is not
+  used there: it overflows at 1280x720.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

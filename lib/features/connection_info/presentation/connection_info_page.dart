@@ -18,6 +18,7 @@ import 'connection_summary_card.dart';
 import 'inspector_view.dart';
 import 'logs_view.dart';
 import 'record_details.dart';
+import 'tv/tv_info_main.dart';
 import '../../../core/ui/glitch_focus_group.dart';
 
 /// The room the floating navigation takes at the foot of a phone screen
@@ -37,10 +38,12 @@ class ConnectionInfoPage extends StatelessWidget {
   final ConnectionSelection selection;
 
   @override
-  Widget build(BuildContext context) =>
-      context.shellMode.isDesktop
-          ? _AdvancedInfo(selection: selection)
-          : _PhoneInfo(selection: selection);
+  Widget build(BuildContext context) => switch (context.shellMode) {
+    ShellMode.television => TvInfoMain(selection: selection),
+    ShellMode.desktopSimple ||
+    ShellMode.desktopAdvanced => _AdvancedInfo(selection: selection),
+    ShellMode.mobile => _PhoneInfo(selection: selection),
+  };
 }
 
 enum _InfoTab { logs, inspector }

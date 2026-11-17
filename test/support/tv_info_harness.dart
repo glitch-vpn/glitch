@@ -1,0 +1,90 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/live_session.dart';
+import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_links.dart';
+import 'package:glitch_vpn_core/vpn_logs_channel.dart';
+import 'package:glitch_vpn_core/vpn_stats_channel.dart';
+
+import 'fake_vpn_service.dart';
+import 'fixtures.dart';
+import 'home_harness.dart';
+import 'tv_harness.dart';
+
+/// K22's sample as TV31 draws it: Amsterdam 1 over xhttp, the tunnel up.
+final tvConnectionInfo = ConnectionInfo(
+  phase: ConnectionPhase.connected,
+  node: LiveNode(
+    name: 'Amsterdam 1',
+    countryCode: 'nl',
+    protocol: ServerProtocol.vless,
+    rawLink: 'vless://uuid@fasgot.example.com:443',
+    transport: 'xhttp',
+    provider: subscriptionProvider(2, 'Glitch VPN'),
+  ),
+  stats: VpnStats.now(4404019, 439398, 23 * 60000 + 58000),
+  ipv4: const AddressReported('198.51.100.43'),
+  ipv6: const AddressReported('2001:db8:381:76cb::'),
+);
+
+VpnLog _line(int second, VpnLogLevel level, String component, String text) =>
+    VpnLog(
+      at: DateTime(2026, 11, 11, 12, 47, 4 + second, 349),
+      level: level,
+      component: component,
+      message: text,
+    );
+
+/// What the core's ring holds for K23: a few lines at each level.
+final tvLogLines = [
+  _line(0, VpnLogLevel.info, 'proxy', 'XtlsPadding 59 1254 2'),
+  _line(1, VpnLogLevel.warn, 'Xray/Inbound', 'connection reset by peer'),
+  _line(2, VpnLogLevel.error, 'mihomo', 'dial tcp 192.0.2.10:443: timeout'),
+  _line(3, VpnLogLevel.info, 'proxy', 'Xtls Unpadding new block, content 2848'),
+  _line(4, VpnLogLevel.info, 'dns', 'lookup example.com via 1.1.1.1'),
+  _line(5, VpnLogLevel.warn, 'proxy', 'retrying handshake with the server'),
+];
+
+/// The television's Info at 960x540: the shell on Info with the Logs and
+/// Routing Inspector rows in its lead and the connection card in main.
+Future<FakeVpnService> pumpTvInfo(
+  WidgetTester tester, {
+  ThemeVariant variant = ThemeVariant.dark,
+  List<VpnLog>? lines,
+  ValueChanged<ShellDestination>? chosen,
+}) async {
+  final vpn = FakeVpnService()..loggedLines.addAll(lines ?? tvLogLines);
+
+  await pumpHome(
+    tester,
+    root: tvShell(
+      selected: ShellDestination.info,
+      onSelected: chosen,
+      lead: const TvInfoLinks(),
+      body: const ConnectionInfoPage(),
+    ),
+    mode: ShellMode.television,
+    variant: variant,
+    overrides: [
+      ...homeOverrides(
+        db: inMemoryStore(),
+        vpn: vpn,
+        groups: tvGroups(),
+        subscriptions: tvSubscriptions(),
+      ),
+      connectionInfoProvider(
+        ConnectionSelection.none,
+      ).overrideWithValue(tvConnectionInfo),
+    ],
+  );
+  return vpn;
+}

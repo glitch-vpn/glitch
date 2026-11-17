@@ -14,6 +14,7 @@ import '../core/ui/subscription_status_bar.dart';
 import '../data/data_providers.dart';
 import '../features/connection_info/application/connection_info.dart';
 import '../features/connection_info/presentation/connection_info_page.dart';
+import '../features/connection_info/presentation/tv/tv_info_links.dart';
 import '../features/diagnostics/presentation/diagnostics_panel.dart';
 import '../features/home/application/home_notifier.dart';
 import '../features/home/application/live_node.dart';
@@ -93,10 +94,11 @@ class HomeShell extends ConsumerWidget {
             onSelected: controller.select,
             onAddConfig: () => showAddConfig(context, ref),
           ),
-          lead:
-              destination == ShellDestination.settings
-                  ? const TvSettingsSections()
-                  : null,
+          lead: switch (destination) {
+            ShellDestination.settings => const TvSettingsSections(),
+            ShellDestination.info => const TvInfoLinks(),
+            ShellDestination.home => null,
+          },
           body: _body(context, ref, destination, disguise),
         ),
       );
