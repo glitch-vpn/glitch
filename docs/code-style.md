@@ -102,7 +102,7 @@ navigation or activation key, off at the next pointer or touch down. A ring is d
 `GlitchKeyboardFocus`, never off `FocusManager.highlightMode` (`traditional` after a mouse click) or off
 `hasFocus` alone, so a click, a tap and focus a program moved show none. A focus ring is a stroke
 and paints nothing else, except the mascot's: `VisorFocusRing` sets its ring in a `bg` band over the
-dog, whose connected art is drawn in the ring's own colour (F4).
+dog, whose connected art stays `fg`, whatever the ring's colour (F4).
 The stroke a pressed box moves to is `surface_stroke.dart`, resolved from the state the
 surface hands out, so the fill and the border cannot disagree.
 

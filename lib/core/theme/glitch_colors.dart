@@ -59,9 +59,9 @@ class GlitchColors {
   final Color strongMuted;
   final Color mutedFg;
 
-  /// The design's `--focus`, declared `var(--fg)` in every theme, so it is `fg`
-  /// itself and not a second field that could drift.
-  Color get focus => fg;
+  /// The design's `--focus`, declared `var(--strong-muted)` in every theme, so
+  /// it is `strongMuted` itself and not a second field that could drift.
+  Color get focus => strongMuted;
   final Color border;
   final Color divider;
   final Color accentBlue;
