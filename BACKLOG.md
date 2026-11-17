@@ -72,7 +72,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0493](backlog/B-0493-sing-tun-fork-mips-test-panics.md) `vpn` A test of the sing-tun fork panics on every base
 - [B-0494](backlog/B-0494-core-smoke-fails-single-engine.md) `vpn` The core's smoke suite fails when one engine is built out
 - [B-0495](backlog/B-0495-linkrelay-close-test-flaky.md) `vpn` The link relay's close test fails one run in three
-- [B-0497](backlog/B-0497-xray-tun-inbound-tagged-tun2socks.md) `vpn` xray's TUN inbound is still tagged `tun2socks`
 - [B-0498](backlog/B-0498-xray-inspector-names-no-process.md) `vpn` On Windows, xray's Inspector names no process for a process rule
 - [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
 - [B-0500](backlog/B-0500-one-ndk-version.md) `platform` `repo` The app and its plugins build with one Android NDK
@@ -119,6 +118,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0497](backlog/B-0497-xray-tun-inbound-tagged-tun2socks.md) `vpn` xray's TUN inbound is still tagged `tun2socks`
 - [B-0502](backlog/B-0502-tunnel-adapter-new-each-connect.md) `vpn` Every connect on Windows leaves a new adapter in the system's records
 - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options
 - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform

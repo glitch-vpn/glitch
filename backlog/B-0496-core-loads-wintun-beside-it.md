@@ -59,3 +59,19 @@ variant (only a TUN inbound would call it, and the core builds none), the upstre
 `with_tun2socks`. The «Done when» line reads: `go list -deps` of the Windows targets shows the stub's
 file alone, and a CI guard holds it there. Measured by the review: xray's WireGuard outbound runs on
 gVisor on Windows and never calls the binding.
+
+## Released, 2026-11-17
+
+Fork v0.4.28-glitch.6 (fe049e1): `internal/wintun` loads `wintun.dll` from the directory of the module
+that holds the code, by full path (`LoadLibraryEx` with `LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+LOAD_LIBRARY_SEARCH_SYSTEM32`); the embedded copies and `memmod` are gone; tests with a loadable decoy in the
+working directory and on PATH, and one beside the module. Core v0.2.25 (f2cc040): `golang.zx2c4.com/wintun`
+replaced by `third_party/wintun` (a refusing stub in the main variant, WireGuard's binding under
+`with_tun2socks`, listed with its licence), a CI guard holding the stub's file list; xray's inbounds tagged
+`tun` and, in proxy mode, `socks` (B-0497). Plugin v0.2.27 (06ae637), app pin f6859c2d. The review
+(Opus) planted `wintun.dll` and its dependencies in the working directory, on PATH and beside the host
+executable: none was loaded. CI green on every composition.
+
+Waits on: the person's elevated Windows walk (connect on both engines, the adapter up, disconnect).
+
+- Cost: domain-dev (Sonnet), about 191k tokens over four rounds; review (Opus, high) about 177k.

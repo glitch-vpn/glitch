@@ -19,3 +19,8 @@ In WSL, in the core: `go test -count=8 -run TestRelayCloseEndsLiveConnectionsAnd
 ## Notes
 Not looked at: whether the test waits on timing or the relay releases the link twice under a race.
 Read the failure before choosing.
+
+## Evidence, 2026-11-17
+
+Failed once more in a full parallel `go test ./internal/...` run in WSL (B-0496's core gate), with only
+`[relay] open/closed on fake` lines before FAIL; passed twice alone right after.

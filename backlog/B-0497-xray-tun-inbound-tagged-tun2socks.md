@@ -19,3 +19,9 @@ Windows, elevated, xray engine: connect, open the Routing Inspector, read the In
 ## Notes
 Only the name; routing is unaffected. The `forcedirect` and `forceproxy` inbounds are named for what
 they do and stay. Lands with the next core release (B-0496 is one).
+
+## Done, 2026-11-17
+
+Core v0.2.25: the main variant's TUN inbound is `tun`, the tun2socks variant's stays `tun2socks`, proxy
+mode's inbound is `socks`; the routing and DNS rules match both tags. The app reads no tag by value.
+Released with B-0496; seen on Windows in its elevated walk.
