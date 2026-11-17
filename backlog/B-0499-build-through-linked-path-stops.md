@@ -28,3 +28,9 @@ skill, and still caught the person through an editor opened on the link. A check
 `android/app/build.gradle.kts` comparing the project directory with its real path
 (`toPath().toRealPath()`, which resolves junctions and symlinks) would stop it on any machine; the
 Windows build's CMake could do the same. Fixed for the person by `flutter clean` and a build from `F:`.
+
+Probe, 2026-11-17: `gradlew help` started from the junction sees `settingsDir` as the `C:` path of
+`mobile\android` and its `toPath().toRealPath()` as the `F:` one, so the check belongs in
+`android/settings.gradle.kts`. A second build through the junction after a clean also packed three
+assets: any build through the link breaks, not only one after builds from `F:`. The person, the same
+day: not worth the check now.
