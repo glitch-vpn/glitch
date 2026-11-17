@@ -23,8 +23,7 @@ enum TranslatedComponentName {
 }
 
 /// A component a build carries whose licence text Flutter's registry does not
-/// hold: the app, the core and its engines, the Windows driver, the fonts and
-/// the icon set. The Dart packages are not here; the registry has them.
+/// hold. The Dart packages are not here; the registry has them.
 @immutable
 class LicensedComponent {
   const LicensedComponent({
@@ -61,7 +60,8 @@ const _gpl3Text = 'assets/licenses/gpl-3.0.txt';
 
 /// The direct requirements of `libglitchcore`'s `go.mod` at the release the
 /// plugin pins (`libglitchcore_version` in its `pubspec.yaml`) that the shipped
-/// binary links, with the Wintun binary its Makefile fetches. The modules these
+/// binary links, with the Wintun binary its Makefile fetches, the fonts, the
+/// icon set and the encrypted database's native library. The modules these
 /// pull in are the plugin's notices file, under one entry. Each text is the
 /// upstream project's own file at the version `go.mod` names; a fork carries
 /// its own, and the modules a name stands for are in the comment beside it.
@@ -173,6 +173,15 @@ const licensedComponents = <LicensedComponent>[
     licence: 'Apache-2.0',
     group: LicenceGroup.fonts,
     assets: ['assets/icons_src/NOTICE', 'assets/icons_src/LICENSE'],
+  ),
+  // libsqlite3mc.so and sqlite3mc.dll, the library the `sqlite3` package's build
+  // hook downloads for `source: sqlite3mc` in `pubspec.yaml`; the text names the
+  // release and holds the notices of the code the library carries.
+  LicensedComponent(
+    name: 'SQLite3 Multiple Ciphers',
+    licence: 'MIT',
+    group: LicenceGroup.packages,
+    assets: ['assets/licenses/sqlite3mc.txt'],
   ),
 ];
 

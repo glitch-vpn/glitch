@@ -7,9 +7,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
-import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/features/licences/data/licence_catalogue.dart';
 import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show VpnEngine, coreGoModuleNoticesAsset;
 
@@ -30,6 +30,7 @@ const _shippedEverywhere = [
   'Fira Sans',
   'JetBrains Mono',
   'Material Symbols',
+  'SQLite3 Multiple Ciphers',
 ];
 
 Future<Map<String, String>> _registeredTexts({required bool windows}) async {
@@ -42,6 +43,12 @@ Future<Map<String, String>> _registeredTexts({required bool windows}) async {
     }
   }
   return texts;
+}
+
+Future<LicenceCatalogue> _catalogue({required bool windows}) {
+  LicenseRegistry.reset();
+  registerComponentLicences(windows: windows);
+  return readLicenceCatalogue(LicenseRegistry.licenses);
 }
 
 void main() {
@@ -125,9 +132,7 @@ void main() {
   });
 
   test('the Go modules row names no licence from its text', () async {
-    LicenseRegistry.reset();
-    registerComponentLicences(windows: false);
-    final catalogue = await readLicenceCatalogue(LicenseRegistry.licenses);
+    final catalogue = await _catalogue(windows: false);
 
     final row = catalogue.groups[LicenceGroup.core]!.singleWhere(
       (item) => item.name == 'Go modules',
@@ -138,9 +143,7 @@ void main() {
   test(
     'the Go modules row draws its translated name, the rest their own',
     () async {
-      LicenseRegistry.reset();
-      registerComponentLicences(windows: false);
-      final catalogue = await readLicenceCatalogue(LicenseRegistry.licenses);
+      final catalogue = await _catalogue(windows: false);
       final core = catalogue.groups[LicenceGroup.core]!;
       final english = AppLocale.en.translations;
 
@@ -154,6 +157,20 @@ void main() {
         core.singleWhere((item) => item.name == 'Mihomo').displayName(english),
         'Mihomo',
       );
+    },
+  );
+
+  test(
+    'the encrypted database library names its release and the code it carries',
+    () async {
+      final texts = await _registeredTexts(windows: false);
+      final text = texts['SQLite3 Multiple Ciphers']!;
+
+      expect(text, contains('SQLite3 Multiple Ciphers 2.3.6'));
+      expect(text, contains('Ulrich Telle'));
+      expect(text, contains('Frank Denis'));
+      expect(text, contains('Olivier Gay'));
+      expect(text, contains('RAD Game Tools'));
     },
   );
 

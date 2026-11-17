@@ -35,6 +35,7 @@ those `libglitchcore`'s `go.mod` names at the release the plugin pins.
 | wireguard-go | MIT |
 | gVisor | Apache-2.0 |
 | Wintun, Windows only: the prebuilt `wintun.dll`, unmodified | WireGuard LLC's Prebuilt Binaries License |
+| SQLite3 Multiple Ciphers, the native database library (`libsqlite3mc.so`, `sqlite3mc.dll`), built from its 2.3.6 amalgamation (SQLite 3.53.3, public domain) | MIT, with the notices of the code it carries (MIT, BSD-3-Clause, public domain, CC0) |
 
 The other Go modules the core links carry their own licences, each named with its full text in the same
 list under *Go modules*, from the core's `THIRD_PARTY_GO_MODULES.txt` at the release the plugin pins.

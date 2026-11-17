@@ -759,7 +759,7 @@ F12 drawer on the desktop, the F6 sheet on the phone, and a row replaces the lis
 list is `licenceCatalogueProvider` over Flutter's `LicenseRegistry`, which `main.dart` fills before the first
 frame with the texts the registry lacks (`registerComponentLicences`; `data/component_licences.dart` names each
 component, its licence, its files and whether only Windows carries it; the Go modules the core links are one
-entry, read from the plugin's `coreGoModuleNoticesAsset`, and its row names no licence). A package that is not in that manifest
+entry, read from the plugin's `coreGoModuleNoticesAsset`, and its row names no licence; its row's name is the one translated name, `TranslatedComponentName`, every other name is literal; `SQLite3 Multiple Ciphers`, the database library the `sqlite3` build hook fetches, sits in the Flutter packages group with the notices of the code it carries). A package that is not in that manifest
 is a Flutter package, named by `identifyLicence` from its text and sorted by name; a text it cannot name leaves
 the row without a licence. A component or an engine added to a build goes into the manifest, `assets/licenses/`
 and `pubspec.yaml`'s assets in the same change; `component_licences_test.dart` holds the list of what each
