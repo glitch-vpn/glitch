@@ -50,3 +50,11 @@ Done when: the core's CI green with the stale check; the plugin and the app pinn
 list shows the Go modules' entry; `flutter analyze` clean; the licences tests pass; the audit table on
 the card with nothing unexplained.
 Base: core main at 3821b97 (v0.2.23); app oss at 58848a8b.
+
+## Decided, 2026-11-17
+
+The audit found `github.com/rasky/go-lzo` (GPL-2.0 only, by its `LICENSE.gpl` and README) linked on every
+target through mihomo's OpenVPN outbound (`transport/openvpn/lzo.go`), inside a GPL-3.0 combined work.
+The person: replace it with a stub. The core's `go.mod` replaces the module with a small module of the
+core's own with the same API, which refuses an LZO-compressed packet; OpenVPN without compression keeps
+working, as OpenVPN 2.6 itself refuses compression by default since VORACLE.
