@@ -426,3 +426,26 @@ Flows: on the stick, the pill to Settings, every section and sub-screen by arrow
 Done when: goldens of the eight frames in the four themes; widget tests of the D-pad order and the Back
 chain per K35; `flutter analyze` clean; the tests `tool/areas.dart` names pass; the style-reviewer run.
 Base: oss at c3022097.
+
+## Slice 2 walked on the stick, 2026-11-17
+
+qa, build 4acc85fc, debug, armeabi-v7a. Passed:
+- the first screen with the focus on the mascot: the `fg` ring reads with the VPN off, the frame cycles
+  and the label glitches once;
+- the pill, the shelf, the head and the list moves, fast keys included;
+- ★ on and off, and «Нет избранного»;
+- one-server ping and Ping all;
+- connect and disconnect with the focus on the mascot;
+- the Back chain to the exit dialog;
+- IPv6 through the awg exit (refused in 0.04 s; TV Bro loads wikipedia and example.com).
+
+Not walked, with one server on the stick: a long list, the countries, and ⏩/⏪.
+
+Found:
+- OK on Settings or Info in the pill left the focus on the pill against K32's «OK or ↓ — to the page»;
+- ★ off on the last favourite sent the focus to the mascot;
+- one cold-start frame drew an empty Favourites before the selection; these three went to slice 4.
+- **Connected, the dark theme's white mascot swallows the `fg` ring**: only the frame's cycle shows the
+  focus. A design round on the visor ring.
+- Memory, debug build (JIT): 279 MB PSS in the foreground, 193 MB of 1 GB left. A release build is
+  measured before the TV milestone closes.
