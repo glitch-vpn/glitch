@@ -4,17 +4,16 @@
 
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/choice_rows.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_loader.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
@@ -22,6 +21,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/favourites_harness.dart';
 import '../../support/home_harness.dart';
 import '../../support/pump_screen.dart';
 
@@ -30,43 +30,28 @@ const _icons = AppIcons();
 
 typedef _Store = ({AppDatabase db, List<ProviderWithServers> groups});
 
-/// The groups the bodies read, pushed again from the store after a write: the
-/// harness's groups are a plain stream, and the store's own streams would
-/// outlive the tree.
-class _Live {
-  final stream = StreamController<List<ProviderWithServers>>();
-  late ProviderContainer container;
-
-  Future<void> push(WidgetTester tester) async {
-    stream.add(await container.read(configRepositoryProvider).loadProviders());
-    await pumpFrames(tester);
-  }
-}
-
-Future<void> _star(AppDatabase db, String name) => (db.update(db.servers)
-  ..where(
-    (table) => table.name.equals(name),
-  )).write(const ServersCompanion(favourite: Value(true)));
-
-Future<_Live> _pump(
+Future<LiveGroups> _pump(
   WidgetTester tester,
   _Store store,
   Widget body, {
   FakeVpnService? vpn,
+  ShellMode mode = ShellMode.mobile,
 }) async {
-  final live = _Live();
+  final live = LiveGroups(
+    (tester) => ProviderScope.containerOf(
+      tester.element(find.byType(SingleChildScrollView)),
+    ),
+  );
   addTearDown(live.stream.close);
   await pumpHome(
     tester,
     root: SingleChildScrollView(child: body),
+    mode: mode,
     overrides: homeOverrides(
       vpn: vpn ?? FakeVpnService(),
       db: store.db,
       groupsStream: live.stream.stream,
     ),
-  );
-  live.container = ProviderScope.containerOf(
-    tester.element(find.byType(SingleChildScrollView)),
   );
   await live.push(tester);
   return live;
@@ -92,12 +77,7 @@ Widget _servers(int providerId, {VoidCallback? onPicked}) => ServerChoiceBody(
 Finder _row(String name) =>
     find.ancestor(of: find.text(name), matching: find.byType(ServerChoiceRow));
 
-Finder _starOf(String name) => find.descendant(
-  of: _row(name),
-  matching: find.byWidgetPredicate(
-    (widget) => widget is GlitchButton && widget.on != null,
-  ),
-);
+Finder _starOf(String name) => favouriteStarIn(_row(name));
 
 Future<void> _longPress(WidgetTester tester, String name) async {
   await tester.longPress(find.text(name));
@@ -115,7 +95,7 @@ void main() {
         names: ['Alpha', 'Beta'],
         remoteNames: ['Gamma'],
       );
-      await _star(store.db, 'Gamma');
+      await markFavourite(store.db, 'Gamma');
       await _pump(tester, store, _providers());
 
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -132,7 +112,7 @@ void main() {
 
     testWidgets('opens the favourites on a tap', (tester) async {
       final store = await _own();
-      await _star(store.db, 'Beta');
+      await markFavourite(store.db, 'Beta');
       var opened = 0;
       await _pump(tester, store, _providers(onOpenFavourites: () => opened++));
 
@@ -144,7 +124,7 @@ void main() {
 
     testWidgets('is never selected and never picks', (tester) async {
       final store = await _own();
-      await _star(store.db, 'Beta');
+      await markFavourite(store.db, 'Beta');
       var picked = 0;
       await _pump(tester, store, _providers(onPicked: () => picked++));
 
@@ -244,7 +224,7 @@ void main() {
       tester,
     ) async {
       final store = await _own();
-      await _star(store.db, 'Beta');
+      await markFavourite(store.db, 'Beta');
       final live = await _pump(
         tester,
         store,
@@ -311,8 +291,97 @@ void main() {
     });
   });
 
+  group('a server row in the desktop drawer', () {
+    Future<_Store> open(
+      WidgetTester tester, {
+      List<String> starred = const [],
+    }) async {
+      final store = await _own();
+      for (final name in starred) {
+        await markFavourite(store.db, name);
+      }
+      await _pump(
+        tester,
+        store,
+        _servers(store.groups.first.provider.id),
+        mode: ShellMode.desktopSimple,
+      );
+      return store;
+    }
+
+    double starOpacity(WidgetTester tester, String name) =>
+        tester
+            .widget<AnimatedOpacity>(
+              find
+                  .ancestor(
+                    of: _starOf(name),
+                    matching: find.byType(AnimatedOpacity),
+                  )
+                  .first,
+            )
+            .opacity;
+
+    testWidgets('hides the star and keeps a favourite\'s filled one at rest', (
+      tester,
+    ) async {
+      await open(tester, starred: ['Beta']);
+
+      expect(starOpacity(tester, 'Alpha'), 0);
+      expect(starOpacity(tester, 'Beta'), 1);
+    });
+
+    testWidgets('shows the star and the ⋮ under the pointer', (tester) async {
+      await open(tester);
+
+      await hoverOver(tester, find.text('Alpha'));
+
+      expect(starOpacity(tester, 'Alpha'), 1);
+      expect(starOpacity(tester, 'Gamma'), 0);
+      expect(
+        find.descendant(
+          of: _row('Alpha'),
+          matching: find.byType(GlitchOptionsMenu),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('opens the options by the ⋮ and by a right click, picking '
+        'nothing', (tester) async {
+      await open(tester);
+
+      await hoverOver(tester, find.text('Beta'));
+      await tester.tap(
+        find.descendant(
+          of: _row('Beta'),
+          matching: find.byType(GlitchOptionsMenu),
+        ),
+      );
+      await pumpFrames(tester);
+      expect(find.text(_labels.home.rename), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await pumpFrames(tester);
+      expect(find.text(_labels.home.rename), findsNothing);
+
+      await tester.tap(find.text('Beta'), buttons: kSecondaryMouseButton);
+      await pumpFrames(tester);
+      expect(find.text(_labels.home.rename), findsOneWidget);
+    });
+
+    testWidgets('marks a server from the star', (tester) async {
+      final store = await open(tester);
+
+      await hoverOver(tester, find.text('Beta'));
+      await tester.tap(_starOf('Beta'));
+      await pumpFrames(tester);
+
+      final servers = await store.db.select(store.db.servers).get();
+      expect(servers.where((s) => s.favourite).map((s) => s.name), ['Beta']);
+    });
+  });
+
   group('the favourites list', () {
-    Future<_Live> open(WidgetTester tester, _Store store) => _pump(
+    Future<LiveGroups> open(WidgetTester tester, _Store store) => _pump(
       tester,
       store,
       FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
@@ -325,8 +394,8 @@ void main() {
         names: ['Alpha'],
         remoteNames: ['Beta'],
       );
-      await _star(store.db, 'Alpha');
-      await _star(store.db, 'Beta');
+      await markFavourite(store.db, 'Alpha');
+      await markFavourite(store.db, 'Beta');
       await open(tester, store);
 
       expect(find.text('Remote'), findsOneWidget);
@@ -337,7 +406,7 @@ void main() {
     testWidgets('keeps an unstarred row, outlined, until the list is left, '
         'and the same star puts the mark back', (tester) async {
       final store = await _own();
-      await _star(store.db, 'Beta');
+      await markFavourite(store.db, 'Beta');
       final live = await open(tester, store);
       expect(find.byIcon(_icons.favourite), findsOneWidget);
 
@@ -358,7 +427,7 @@ void main() {
       tester,
     ) async {
       final store = await _own();
-      await _star(store.db, 'Beta');
+      await markFavourite(store.db, 'Beta');
       final live = await open(tester, store);
       await tester.tap(_starOf('Beta'));
       await live.push(tester);
@@ -375,8 +444,8 @@ void main() {
     ) async {
       final vpn = FakeVpnService();
       final store = await _own();
-      await _star(store.db, 'Alpha');
-      await _star(store.db, 'Gamma');
+      await markFavourite(store.db, 'Alpha');
+      await markFavourite(store.db, 'Gamma');
       await _pump(
         tester,
         store,

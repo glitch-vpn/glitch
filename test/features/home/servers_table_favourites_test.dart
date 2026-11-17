@@ -4,16 +4,13 @@
 
 import 'dart:async';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
-import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_loader.dart';
 import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
@@ -21,33 +18,18 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
 import '../../support/fake_vpn_service.dart';
+import '../../support/favourites_harness.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.translations;
 const _icons = AppIcons();
 
-/// The groups the table reads, pushed again from the store after a write: the
-/// harness's groups are a plain stream, and the store's own streams would
-/// outlive the tree.
-class _LiveGroups {
-  final stream = StreamController<List<ProviderWithServers>>();
-
-  Future<void> push(WidgetTester tester) async {
-    final groups =
-        await advancedHomeContainer(
-          tester,
-        ).read(configRepositoryProvider).loadProviders();
-    stream.add(groups);
-    await pumpFrames(tester);
-  }
-}
-
-Future<_LiveGroups> _pumpLive(
+Future<LiveGroups> _pumpLive(
   WidgetTester tester,
   ({AppDatabase db, List<ProviderWithServers> groups}) store, {
   FakeVpnService? vpn,
 }) async {
-  final live = _LiveGroups();
+  final live = LiveGroups(advancedHomeContainer);
   addTearDown(live.stream.close);
   await pumpAdvancedHome(
     tester,
@@ -64,13 +46,6 @@ Future<_LiveGroups> _pumpLive(
 Finder _line(String name) => find.ancestor(
   of: find.textContaining(name),
   matching: find.byType(GlitchSurface),
-);
-
-Finder _star(Finder line) => find.descendant(
-  of: line,
-  matching: find.byWidgetPredicate(
-    (widget) => widget is GlitchButton && widget.on != null,
-  ),
 );
 
 double _opacityOf(WidgetTester tester, Finder star) =>
@@ -90,9 +65,7 @@ Future<({AppDatabase db, List<ProviderWithServers> groups})> _store({
   for (final group in store.groups) {
     for (final server in group.servers) {
       if (favourites.contains(server.name)) {
-        await (store.db.update(store.db.servers)..where(
-          (table) => table.id.equals(server.id),
-        )).write(const ServersCompanion(favourite: Value(true)));
+        await markFavourite(store.db, server.name);
       }
     }
   }
@@ -119,9 +92,9 @@ void main() {
       final store = await _store(favourites: ['Beta']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
-      expect(_opacityOf(tester, _star(_line('Alpha').last)), 0);
-      expect(_opacityOf(tester, _star(_line('Gamma').last)), 0);
-      expect(_opacityOf(tester, _star(_line('Beta').last)), 1);
+      expect(_opacityOf(tester, favouriteStarIn(_line('Alpha').last)), 0);
+      expect(_opacityOf(tester, favouriteStarIn(_line('Gamma').last)), 0);
+      expect(_opacityOf(tester, favouriteStarIn(_line('Beta').last)), 1);
       expect(find.byIcon(_icons.favourite), findsWidgets);
     });
 
@@ -131,8 +104,8 @@ void main() {
 
       await hoverOver(tester, find.text('Alpha'));
 
-      expect(_opacityOf(tester, _star(_line('Alpha').last)), 1);
-      expect(_opacityOf(tester, _star(_line('Gamma').last)), 0);
+      expect(_opacityOf(tester, favouriteStarIn(_line('Alpha').last)), 1);
+      expect(_opacityOf(tester, favouriteStarIn(_line('Gamma').last)), 0);
     });
 
     testWidgets('shows the star while the keyboard stands on the line', (
@@ -140,7 +113,7 @@ void main() {
     ) async {
       final store = await _store();
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
-      final star = _star(_line('Alpha').last);
+      final star = favouriteStarIn(_line('Alpha').last);
       expect(_opacityOf(tester, star), 0);
 
       for (
@@ -162,7 +135,7 @@ void main() {
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
       await hoverOver(tester, find.text('Beta'));
 
-      await tester.tap(_star(_line('Beta').last));
+      await tester.tap(favouriteStarIn(_line('Beta').last));
       await pumpFrames(tester);
 
       final marked = await store.db.select(store.db.servers).get();
@@ -366,7 +339,7 @@ void main() {
       final live = await _pumpLive(tester, store);
 
       await hoverOver(tester, find.textContaining('Beta').first);
-      await tester.tap(_star(_line('Beta').first));
+      await tester.tap(favouriteStarIn(_line('Beta').first));
       await pumpFrames(tester);
       await live.push(tester);
 
@@ -384,7 +357,7 @@ void main() {
       );
 
       // The same star puts the mark back.
-      await tester.tap(_star(_line('Beta').first));
+      await tester.tap(favouriteStarIn(_line('Beta').first));
       await pumpFrames(tester);
       await live.push(tester);
       expect(
@@ -395,7 +368,7 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(_star(_line('Beta').first));
+      await tester.tap(favouriteStarIn(_line('Beta').first));
       await pumpFrames(tester);
       await live.push(tester);
       await tester.tap(find.text(_labels.serverSelection.favourites));
