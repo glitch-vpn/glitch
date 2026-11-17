@@ -5,9 +5,11 @@
 // the F6 sheet without × on the phone. Advanced has no picker of its own — its table is the picker.
 // SS5, SP3 and SM5 share a server of the user's own (K29): in simple and on the phone Share replaces
 // My own servers' list with ←; in advanced the table's ⋮ opens it in a drawer of its own.
-// Favourites and one server's ping (B-0471, B-0472): SS9–SS14, SP7–SP11 and SM14–SM20. Every server row of Home's
+// Favourites and one server's ping (B-0471, B-0472): SS9–SS15, SP7–SP12 and SM14–SM22. Every server row of Home's
 // choice carries its star and its options; Favourites is the row after Auto in the provider choice and the group
-// after Auto in the table, and has an Auto like a provider's, over its servers (SS14, SP11, SM19, SM20).
+// after Auto in the table, and has an Auto like a provider's, over its servers (SS14, SP11, SM19, SM20). A server picked
+// from the favourites keeps Favourites selected, not its provider: the choice carries the group it came from (SS15,
+// SP12, SM21, SM22).
 
 const FLAG_NL = './assets/images/flags/nl.png';
 
@@ -23,6 +25,11 @@ const SELECTION = {
 // node the core named, `vpn_lock` before the pool, here «Favourites». The phone's K4 bar is the node's subscription: the
 // least ping of the favourites is Home router, a server of the user's own, so there is none.
 const FAVOURITES_AUTO = { title: 'Home router', flag: null, auto: true, provider: 'Favourites', ping: 24 };
+
+// One server picked from the favourites (SS15, SM21, SM22): the choice remembers the group it was picked from, so the
+// provider choice selects Favourites, not Glitch VPN. The button names the server's own provider: it is one server, not a
+// pool, and the phone's K4 bar under it is that provider's subscription.
+const FROM_FAVOURITES = { title: 'Amsterdam 1 Amsterdam 2', flag: FLAG_NL, auto: false, provider: 'Glitch VPN', ping: 87 };
 
 // A server of the user's own: no country (the neutral flag slot), no subscription behind it.
 const OWN_SERVER = { flag: null, auto: false, provider: 'My own servers' };
@@ -70,7 +77,8 @@ function SimpleServerHome({ state = 'disconnected', drawer, unread = false, mode
   );
 }
 
-// favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14).
+// favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14)
+// or a server picked from them (SS15).
 const ProviderDrawer = ({ favourites = 'some', selected = 'Glitch VPN' }) => (
   <RightDrawer title="Choose a provider" actions={<ListHeadActions gap={8} />}>
     <ProviderList selected={selected} favourites={favourites} />
@@ -117,6 +125,9 @@ const pinging = (group, rowName) => ({ ...group, rows: group.rows.map((r) => (r.
 
 // The table with no favourites left: every star unset (SP9, SP10).
 const UNSTARRED_GROUPS = TABLE_GROUPS.map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, favourite: false })) }));
+
+// NordShield picked in the Favourites group (SP12): its line is selected there and not in SecureNet Pro, where it also stands.
+const PICKED_IN_FAVOURITES = FAVOURITE_TABLE_ROWS.map((r) => (r.name === 'NordShield' ? { ...r, selected: true } : r));
 
 // The table runs to the window's bottom edge and scrolls under it. drawer: the F12 drawer at
 // DRAWER_BOX, its scrim over the table, as AdvancedHome places it.
@@ -191,9 +202,9 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
 
 const PHONE_SHEET_MAX = 675;
 
-const ProviderSheet = ({ favourites = 'some' }) => (
+const ProviderSheet = ({ favourites = 'some', selected = 'Glitch VPN' }) => (
   <Sheet title="Choose a provider" close={false} maxHeight={PHONE_SHEET_MAX} actions={<ListHeadActions />}>
-    <ProviderList selected="Glitch VPN" favourites={favourites} />
+    <ProviderList selected={selected} favourites={favourites} />
   </Sheet>
 );
 
@@ -210,7 +221,7 @@ const ServerSheet = ({ longPress = null, pinging = null }) => (
   </Sheet>
 );
 
-// selected 'Auto': Favourites' own Auto is the choice (SM20).
+// selected 'Auto': Favourites' own Auto is the choice (SM20); a server's name: that server was picked here (SM22).
 const FavouritesSheet = ({ servers = FAVOURITE_SERVERS, selected = null }) => (
   <Sheet title={FAVOURITES_TITLE} back close={false} maxHeight={PHONE_SHEET_MAX}>
     <ServerList provider={FAVOURITES_TITLE} servers={servers} home selected={selected} />
@@ -266,6 +277,7 @@ Object.assign(XP.screens, {
   SS12: () => <SimpleServerHome drawer={<FavouritesDrawer servers={LAST_UNMARKED} hover={LAST_UNMARKED[0].name} />} />,
   SS13: () => <SimpleServerHome drawer={<ProviderDrawer favourites="empty" />} />,
   SS14: () => <SimpleServerHome state="connected" selection={FAVOURITES_AUTO} drawer={<ProviderDrawer selected={FAVOURITES_TITLE} />} />,
+  SS15: () => <SimpleServerHome state="connected" selection={FROM_FAVOURITES} drawer={<ProviderDrawer selected={FAVOURITES_TITLE} />} />,
 
   SP1: () => <AdvancedServerHome groups={TABLE_GROUPS.map((g) => hovering(g, 'Drexel'))} />,
   SP2: () => <AdvancedServerHome connected inUse="StreamGuard VPN" />,
@@ -279,6 +291,7 @@ Object.assign(XP.screens, {
   SP9: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites={[{ ...FAVOURITE_TABLE_ROWS[0], unmarked: true, state: 'hover' }]} />,
   SP10: () => <AdvancedServerHome groups={UNSTARRED_GROUPS} favourites="empty" />,
   SP11: () => <AdvancedServerHome connected inUse={FAVOURITES_TITLE} />,
+  SP12: () => <AdvancedServerHome favourites={PICKED_IN_FAVOURITES} />,
 
   SM1: () => <MobileServerHome />,
   SM2: () => <MobileServerHome state="connected" />,
@@ -301,6 +314,8 @@ Object.assign(XP.screens, {
   SM18: () => <MobileServerHome sheet={<ProviderSheet favourites="empty" />} />,
   SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} />,
   SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} sheet={<FavouritesSheet selected="Auto" />} />,
+  SM21: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<ProviderSheet selected={FAVOURITES_TITLE} />} />,
+  SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
 });
 
 Object.assign(window, {

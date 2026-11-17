@@ -470,7 +470,7 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
 // K10 — Favourites (B-0471), the row after Auto in Home's choice: `star` 16 centred in the lead column, as Auto's
 // vpn_lock, «Favourites» over the count, the best ping and the chevron that opens them (K11). Favourites has an Auto
 // like a provider's, over its servers: while that Auto is the choice the row is `selected`, as a provider's row is
-// while its Auto is. With none it stays in its place, «No favourites» in the count's, with no ping and no chevron:
+// while its Auto is, and so it is while the choice is a server picked from the favourites. With none it stays in its place, «No favourites» in the count's, with no ping and no chevron:
 // there is nothing to open, so the row takes no hover or press either.
 const FAVOURITES_FACTS = { count: '4 servers', ping: 24 };
 
@@ -518,7 +518,7 @@ function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_AC
 // false leaves out Auto across all providers, which a routing rule's target cannot be (K16). The
 // container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
 // `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none; `selected`
-// 'Favourites' is its Auto chosen.
+// 'Favourites' is its Auto chosen, or a server picked from them: the choice carries the group it was picked from.
 function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
@@ -1180,7 +1180,8 @@ XP.specs.K10 = () => (
           items: [
             'Строка сразу после Auto (и после строки исключённых под ним), до провайдеров — только в выборе для Home; в Route to (K16) и Download updates (K15) её нет. Порядок тот же, что у плиток TV и планшета (K33, K36): Auto, Favourites, провайдеры.',
             'star 16 по центру колонки 32 — как vpn_lock у Auto; «Favourites» над числом серверов body-s muted-fg; лучший пинг избранного; шеврон 12 в слоте 32 открывает избранное в том же контейнере (K11, ←).',
-            'У избранного есть Auto, как у провайдера, — по его серверам. Пока выбран Auto избранного, строка Favourites — выбранная (surface3), как строка провайдера, чей Auto выбран; выбран отдельный сервер из избранного — выбрана строка его провайдера. Заменено (просьба человека, 2026-11-17: «где Auto в избранном?»): «выбранной не бывает» и «без Auto: избранное не пул» — решение дизайнера, не человека.',
+            'У избранного есть Auto, как у провайдера, — по его серверам. Пока выбран Auto избранного, строка Favourites — выбранная (surface3), как строка провайдера, чей Auto выбран. Заменено (просьба человека, 2026-11-17: «где Auto в избранном?»): «выбранной не бывает» и «без Auto: избранное не пул» — решение дизайнера, не человека.',
+            'Выбор помнит, откуда сделан: сервер, выбранный из избранного, оставляет выбранной строку Favourites, а не строку своего провайдера (SS15, SM21; решение человека, 2026-11-17: подсвечивать строку, которую человек не выбирал, — плохой UX). В открытом избранном выбрана строка этого сервера (SM22); у его провайдера ни строка провайдера, ни строка сервера не выбраны — у одного выбора один путь. Тот же сервер, выбранный под своим провайдером, выбирает провайдера, как прежде.',
             'Пусто — строка остаётся на своём месте: «No favourites» на месте числа, без пинга и шеврона; открывать нечего, поэтому строка не нажимается и не подсвечивается. Отвергнуто: прятать строку, пока пусто (место провайдеров прыгает с первой звездой, а TV и планшет держат плитку всегда); открывать пустой список (тап ради строки, которую уже говорит мета).',
           ],
         },
@@ -1358,6 +1359,7 @@ XP.specs.K12 = () => (
           rows={[
             row('Favourites', tableStage(<FavouritesGroup expanded={false} />)),
             row('Favourites · in use', tableStage(<FavouritesGroup expanded={false} chip="selected" />)),
+            row('Favourites · сервер выбран здесь', tableStage(<FavouritesGroup rows={FAVOURITE_TABLE_ROWS.slice(0, 2).map((r, i) => (i === 1 ? { ...r, selected: true } : r))} />)),
             row('Favourites · пусто', tableStage(<FavouritesGroup empty />)),
             row('expanded', tableStage(<GroupHeader name="SecureNet Pro" count="30 servers" />)),
             row('collapsed', tableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
@@ -1433,7 +1435,7 @@ XP.specs.K12 = () => (
           items: [
             'Группа сразу после Auto, до групп провайдеров, — порядок TV и планшета. Шапка — как у группы, без того, что принадлежит провайдеру: без reset (обновлять нечего) и без ⋮; pulse — Ping all.',
             'У избранного есть Auto, как у провайдера, — по его серверам. В таблице Auto группы выбирают чипом Automatic, поэтому у шапки Favourites — тот же чип после pulse; selected — туннель идёт через Auto избранного. Отдельной строки Auto в группе нет: у групп провайдеров её нет, и второй способ выбрать то же самое — лишний. Заменено (просьба человека, 2026-11-17): «без чипа Automatic — избранное не пул».',
-            'Строки — серверы всех групп со звездой, по пингу; после имени через 8 — провайдер body-s muted-fg, он уступает место первым. Тот же сервер стоит и в своей группе, с заливкой звезды.',
+            'Строки — серверы всех групп со звездой, по пингу; после имени через 8 — провайдер body-s muted-fg, он уступает место первым. Тот же сервер стоит и в своей группе, с заливкой звезды. Выбор помнит, где сделан: строка, выбранная в Favourites, выбрана (surface3) только здесь, а та же строка в группе провайдера — нет (SP12); выбранная в группе провайдера — только там.',
             'Звезда, снятая в Favourites, оставляет строку на месте с контуром, пока не ушли с главной или не свернули группу: строки под курсором не прыгают, та же звезда возвращает.',
             'Пусто — одна шапка: «Favourites» и «No favourites» на месте числа, без шеврона, pulse и чипа; группа не прячется, её место после Auto остаётся.',
           ],
