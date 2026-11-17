@@ -348,7 +348,7 @@ UIKIT.cards.F8 = () => (
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Колокольчик и бейдж</span>
-        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Иконка notifications 24, кнопка 32 круглая. Hover — surface2, focus — кольцо F1 2px focus (fg).</span>
+        <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Иконка notifications 24, кнопка 32 круглая. Hover — surface2, focus — кольцо F1 2px focus (strong-muted).</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Есть непрочитанные — точка accent-pink с обводкой цвета top-bar и покачивание.</span>
         <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Бейдж на иконке в тулбаре браузера = unread_count, только когда попап закрыт.</span>
       </div>

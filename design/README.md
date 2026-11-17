@@ -48,9 +48,10 @@ of the project. Compared with the project as it was downloaded:
   between data; different data take different slots, parts of one value differ by colour or
   weight, and a phrase is written in words.
 - **Focus is one colour.** Every keyboard and D-pad ring — F1's, the visor's (F4), the sheet's, drawer's,
-  field's and menu's, the TV's — is the kit's `focus` token, valued as `fg` in each theme, so it stands off
-  every accent fill and every visor state. The visor's ring alone stands in a `bg` halo, 2 inside and 2
-  outside it, because the dark theme's connected dog is drawn in `fg` (F4). On the TV the mascot's focus also
+  field's and menu's, the TV's — is the kit's `focus` token, valued as `strong-muted` in each theme: neutral,
+  so it stands off every accent fill and every visor state, and a tone lighter than the text it rings (the
+  person, 2026-11-17). The visor's ring alone stands in a `bg` halo, 2 inside and 2 outside it, because the
+  dark theme's connected dog is drawn in `fg`, a tone beside the ring, and stays `fg` (F4). On the TV the mascot's focus also
   plays F4's hover (K32).
 - **Motion has its own cards.** F11 covers notifications, F14 containers, F16 the toggler (the knob
   stretches into a pill and settles on a spring) and F17 the bottom navigation (the active pill

@@ -88,7 +88,7 @@ def constraints():
         ('panel', ['surface2, кольцо 1px border, радиус 12, padding 4. Без тени: тень только у нав-пилюли и тостов.',
                    'Ширина по содержимому, от 160 до 280.']),
         ('item', ['48 на телефоне, 32 на десктопе. padding 0 12, радиус 8. Иконка 16, gap 12, подпись label 14/20.',
-                  'hover — surface3, pressed — border, focus — кольцо F1 (2px focus = fg, offset 2).']),
+                  'hover — surface3, pressed — border, focus — кольцо F1 (2px focus = strong-muted, offset 2).']),
         ('destructive', ['Всегда последний. Иконка и подпись danger.',
                          'Открывает диалог F13: из самого меню ничего не удаляется.']),
         ('choice', ['Панель открытого селекта K14 (язык, отпечаток TLS): у текущего пункта справа check 16 accent-green.',

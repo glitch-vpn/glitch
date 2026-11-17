@@ -38,8 +38,8 @@ function Loader({ bars = 4 }) {
 const aberration = (n) =>
   `${n}px ${n}px 0 0 var(--accent-green), 0 ${-n}px 0 0 var(--accent-blue), ${-n}px 0 0 0 var(--accent-pink)`;
 
-// The keyboard and D-pad ring, in the kit's `focus` token (fg in every theme), so it stands off every accent fill
-// and every visor state alike. Its width is --focus-width, 2px on every shell; the TV's stage widens it to 3px (K32).
+// The keyboard and D-pad ring, in the kit's `focus` token (strong-muted in every theme): neutral, so it stands off
+// every accent fill and every visor state alike, and a tone lighter than the text it rings. Its width is --focus-width, 2px on every shell; the TV's stage widens it to 3px (K32).
 const FOCUS_OUTLINE = { outline: 'var(--focus-width, 2px) solid var(--focus)', outlineOffset: 2 };
 const MUTED_LABEL = { color: 'var(--muted-fg)' };
 const DISABLED = { opacity: 0.4, ...MUTED_LABEL };
