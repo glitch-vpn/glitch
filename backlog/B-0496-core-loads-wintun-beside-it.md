@@ -26,3 +26,26 @@ with a load by full path (the directory of the core's own module); the core's te
 elevated walk show the adapter comes up. Dropping xray's binding means importing xray's packages the
 core uses instead of `main/distro/all`, with the licence guard in CI extended to refuse
 `golang.zx2c4.com/wintun`.
+
+## Card
+Goal: On Windows one Wintun: the `wintun.dll` beside the core, loaded by full path; no copy built into a
+binary and no second binding linked; and xray's TUN inbound named for what it is (B-0497).
+Out of scope: keeping the adapter across a server switch (waits on the hotspot spike, B-0486); the
+adapter's identity (B-0502: the fork already derives its GUID from its name — being checked).
+Domains: vpn (the fork `glitch-vpn/sing-tun`, the core `glitch-vpn/libglitchcore`), release (where
+`wintun.dll` ships: the release zip, the installer, a portable build).
+Contract: the existing mechanism is the core's Windows TUN through the fork's `internal/wintun`; the
+change is where its DLL comes from.
+Runs:
+1. Fork (`glitch` branch): `internal/wintun` loads `wintun.dll` from the directory of the module that
+   holds the core (the DLL in the app, the service's executable) by full path (`LoadLibraryEx` with
+   `LOAD_WITH_ALTERED_SEARCH_PATH` or the search-path flags), never from the search path; the embedded
+   copies (`internal/wintun/{amd64,arm,arm64,x86}/wintun.dll`, `memmod`) go; a test of the path rule.
+2. Core: takes the fork's tag; imports the xray packages it uses instead of `main/distro/all`, so
+   `golang.zx2c4.com/wintun` is not linked, and the CI licence guard refuses it; the xray TUN inbound's
+   tag in the main variant says what it is (B-0497); the notices file regenerated; where `wintun.dll`
+   sits beside the core in each shipped layout is checked against the release zip and the installer.
+Flows: the person's elevated Windows walk: connect on both engines, the adapter comes up, disconnect.
+Done when: the fork's and the core's gates and CI green; `go version -m` of the Windows DLL shows no
+`golang.zx2c4.com/wintun`; the release zip carries `wintun.dll` beside the DLL; the elevated walk passes.
+Base: the fork at b3b8311 (v0.4.28-glitch.5), the core at 6686b87 (v0.2.24).
