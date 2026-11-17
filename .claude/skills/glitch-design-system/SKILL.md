@@ -384,6 +384,7 @@ Replicas: `BtnPrimary`, `BtnDanger` (each `{ label, icon, state, block, size }`,
 `compact`), `BtnSecondary({ label, icon, state, block, size, copied })`,
 `BtnSecondaryIcon({ icon, state, copied })`, `IconBtn({ icon, state, copied, tonal, dense, glyph })`
 (`glyph`, default 16, is the icon's size: 12 for the toast's × and the Edit mode's ×),
+`IconBtnToggle({ on, glyph, state, lit, dense })` (`glyph` `star`: `star_outline` off, `star` on),
 `BtnLink({ label, icon, external, code, state })`, `Loader`. `copied` draws the calm look with `check` in
 `accent-green` in place of the icon; a label stays.
 
@@ -400,6 +401,7 @@ and 24.
 | danger | 40 × content (desktop 32) | `surface`, 1px `accent-pink` outer ring, text `accent-pink` | `danger` fill and ring, text `on-danger` | `danger` fill, inset 2px ring in `bg`, text `on-danger` |
 | icon-btn (ghost) | 32 × 32, hit area 48 (desktop 28; in a table row or a field 24) | transparent, no ring | `surface2` | `surface3` |
 | icon-btn · tonal | 32 × 32 | `surface2`, no ring | `surface3` | `border` |
+| icon-btn · toggle (off / on) | as icon-btn (ghost): 32, desktop 28, dense 24 | off: `star_outline` in `muted-fg`; on: `star` in `fg` | glyph in `fg` | as icon-btn |
 | link | 24 tall | body-s underlined 1px (offset 3), `accent-blue`; external: `arrow_outward` 12, gap 4 | `fg` | `muted-fg` |
 | link · icon | 24 tall | as link, a 12 icon before the text, gap 4, no arrow | `fg` | `muted-fg` |
 | link · code | 24 tall | as link, the text in code-s (JetBrains Mono 12/16), no arrow | `fg` | `muted-fg` |
@@ -419,6 +421,14 @@ and 24.
   Every header action — WinHeader, MobileHeader, ScreenHeader, the ← and × of F6 and F12 — is ghost.
   **tonal** (a `surface2` plate, no ring, 32) only for a control floating over content or imagery (the
   banner ×) or a single standalone action. A ring belongs to text buttons only.
+- **icon-btn · toggle** (B-0471) — an action with two positions: a server's favourite (K11, K12, K33, K36).
+  The position is the glyph itself: the outline `star_outline` is off, the filled `star` is on; colour does
+  not carry it, so it reads without colour and from three metres. On is `fg`. Off is `muted-fg`, so a column
+  of buttons in a list stands quieter than the names, and `fg` when the row is lit (under the pointer, in
+  keyboard and D-pad focus), under the pointer on the button itself and in its focus. A press switches at
+  once, with no toast. Rejected: one star coloured `accent-yellow` for on (colour as the only sign; yellow
+  already means a warning and a ping of 151–500); a fill of the button for on (a plate is pressed and tonal,
+  not a position).
 - **icon-btn sizes:** phone 32 visual with a 48 hit area — icon-btns side by side stand 16 apart so the
   hit areas meet and never overlap; desktop 28; `dense` 24 inside a table row or a field, and with a 12
   glyph in `muted-fg` where it only dismisses or removes (the toast's ×, the × of a phone list's Edit
@@ -443,7 +453,7 @@ and 24.
 - **loading:** the loader replaces the text, the width does not change, clicks are blocked. Loader:
   bars 4 wide, gap 4, in a 14 box — `accent-yellow` 5, `accent-pink` 14, `accent-blue` 10,
   `accent-green` 7. Square icon-btn and secondary-icon use 3 bars (pink / blue / green): four run into
-  the edges. A loading link shows «—». Primary loading keeps aberration 1.
+  the edges. A loading link shows «—». «Check ping» on one server puts the 3-bar loader in the ping slot of its row (K11, K12) until the number comes. Primary loading keeps aberration 1.
 - **disabled:** opacity 0.4, text `muted-fg`, cursor not-allowed, no hover.
 - **copied** («скопировано») — icon-btn and secondary-icon with `copy`: after a copy the icon turns
   into `check` in `accent-green` for 1s, then returns. On a labelled secondary compact with `copy`
@@ -855,9 +865,10 @@ same. Anatomy and constraints in Containers.
 Replicas: `Menu({ items, anchor: { up, end }, open })`, `MenuPanel`, `MenuItem({ icon, label, danger,
 checked, state })`.
 
-- **when:** actions on the row the ⋮ belongs to: a provider, my own configs and their servers, an
+- **when:** actions on the row the ⋮ belongs to: a provider, my own configs, a server, an
   extension device. Auto rows (K10–K12) have no ⋮ and no menu (K10, K12 cards): the balancer strategies
-  are set in Settings, one per engine (K14, K15).
+  are set in Settings, one per engine (K14, K15). A server's menu is also opened by a long press on its row
+  (phone, tablet) and a right click (desktop): the panel then stands under the row, right edge on its buttons.
 - **anchor:** `more_vert` 16 in a 32 box; `muted-fg` while the menu is open.
 - **place:** under the anchor, 4 from it, left edge on the anchor. No room below — upward, 4 above the
   anchor. Would cross the container's right edge — right edge on the anchor.
@@ -874,7 +885,7 @@ checked, state })`.
 - **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
   opacity, 100ms ease-in.
 - **Kinds:** provider — Account, Support, Details, Delete (K10, K12; Account and Support only when the
-  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10–K12; Share opens K29); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
+  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10; Share opens K29); server — «Add to favourites» or «Remove from favourites», «Check ping», and for a server of the user's own also Rename and Share (K11, K12, K36; the card «Server options · app»; B-0471, B-0472); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
   sits under a field (suggestions) or a chip (its menu).
 
 ### F19 — Settings group
@@ -1219,9 +1230,9 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2): the line, gap 4 and one body-s 16 line, appears only with a message (the http warning, a read error) and moves Paste down; its budget is 56 characters in the phone's sheet (358) and 80 in the drawer (504). The field is the F2 config editor: the value wraps at its tokens' edges and the field grows 32, 52, 72 … with its value until the container reaches its maximum height — the phone's sheet 80 % (675, 591 left for the stepper), the desktop drawer the bottom of the window — then scrolls inside, vertically only, with the thin thumb, and never sideways; Paste, Supported formats and Add stay in place, only the field gives way, and below three lines it stops giving way and the container's body scrolls. It numbers its lines, colours INI, YAML and JSON (`--syntax-*`) and folds JSON and YAML (F2, «Config editor»). Step 1: the field is empty, Add is a full-width F1 secondary, disabled; QR (secondary-icon `qr_scan`) beside Paste only on the phone. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper({ …, focusAction, paste })` (on the TV, K34, `focusAction` rings the step's one button — Add, or Done at step 4 — and `paste` false leaves out the Paste button: a TV has no clipboard), `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours, the mark of an unencrypted server | `design/cross-platform/kit-servers.jsx` | `ProtocolLine({ transport, network, unencrypted, compact })`, `UnencryptedMark`, `PROTOCOL_COLOR`, `UNENCRYPTED` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states, and in a proxy mode the mode's word and the proxy's address as a link | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus({ …, mode, address, linkState })`, `PROXY_NOT_RUNNING`, `STATUS_LINK` |
-| K10 | Provider choice — choose-provider: Auto, the line of servers left out of it, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `LeftOut`, `LEFT_OUT`, `ProviderRow`, `ProviderList`, `ListHeadActions`, `PROVIDERS` |
-| K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS`, `ROW_META`, `MetaLine`, `autoAcross` (the Auto row's caption, «Least ping across <pool>») |
-| K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP` |
+| K10 | Provider choice — choose-provider: Auto, the line of servers left out of it, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `LeftOut`, `LEFT_OUT`, `ProviderRow`, `ProviderList`, `ListHeadActions`, `PROVIDERS`, `FavouritesRow` (the row after Auto) |
+| K11 | Server choice — choose-server: subscription summary, servers | `design/cross-platform/kit-servers.jsx` | `ServerRow`, `ServerList`, `SubscriptionSummary`, `SERVERS`, `FAVOURITE_SERVERS`, `RowActions`, `serverMenu`, `ServerMenu`, `ROW_META`, `MetaLine`, `autoAcross` (the Auto row's caption, «Least ping across <pool>») |
+| K12 | Advanced servers table — rows, groups, the Automatic chip, the left-out line under Auto | `design/cross-platform/kit-servers.jsx` | `TableRow`, `TableAutoRow`, `TableGroup`, `GroupHeader`, `AutoChip`, `ServersTableBody`, `TABLE_GROUPS`, `OWN_TABLE_GROUP`, `FavouritesGroup`, `FAVOURITE_TABLE_ROWS`, `TableActions` (`TABLE_ACTIONS` is in `kit-shell.jsx`) |
 | K13 | Settings page — tabs, desktop setting rows, the phone's settings group (F19) | `design/cross-platform/kit-settings-page.jsx` | `SettingsTabStrip({ tabs, active, hover, clear })`, `SETTINGS_TABS`, `SIMPLE_TABS`, `DESCRIBED_LABEL_COLUMN`, `FieldRow`, `SettingCard`, `SectionOverline` |
 | K14 | Interface — mode, engine and the balancer strategies, language, theme, scale, Mimic to app | `design/cross-platform/kit-settings-interface.jsx` | `Segmented` (`tabs` — the desktop's tab strip), `SELECT_RING`, `EngineSegmented`, `MODES`, `ENGINE_OPTIONS`, `EngineRow`, `EngineDesktopRow`, `ThemeDesktopRow`, `EngineChoices`, `EngineSheet`, `SettingsSelect`, `LANGUAGES`, `LanguageRow`, `LanguageChoices`, `LanguageSheet`, `LanguageDrawer`, `THEMES`, `ThemePicker`, `ModeRow`, `ModeChoices`, `ModeSheet`, `ModeDrawer`, `ThemeRow`, `ScaleSlider`, `ScaleRow({ selected, density, width })`, `MimicRow`, `MimicDialog`, `InterfaceGroup({ …, column })` (`column` is the block's width where it is wider than the phone's, a tablet's 640 in K36: the swatches are then the App theme row's control at its end, as on the desktop, and the scale's slider fills the row), `GeneralRows`, `BALANCER_STRATEGIES`, `balancerEngines`, `BalancerStrategyRow`, `BalancerStrategyChoices`, `BalancerStrategySheet`, `BalancerStrategyDrawer` |
 | K15 | Connection — the connection mode (VPN, Proxy, System proxy) with the Proxy row and its panel, the Wi-Fi hotspot's switch; HWID, IPv6, UDP, TLS fingerprint and Ping address (a row and a drawer or sheet) on desktop and phone, Download updates (directly, own proxy, a server) in a sheet and a drawer; on the phone the Kill switch, the engine and its balancer strategies, background downloads on Wi-Fi only | `design/cross-platform/kit-settings-connection.jsx` | `connectionModes`, `connectionModeWord`, `listenOptions`, `proxyAddress`, `CONNECTION_MODES`, `CONNECTION_MODE`, `LISTEN_ON`, `PROXY`, `PROXY_SAMPLE`, `SettingWarning`, `ConnectionModeRow({ mode, platform, density, wide, blocked })`, `ProxyInForce`, `ProxyRow`, `HotspotSwitchRow({ on, unavailable, state })`, `HOTSPOT_SWITCH`, `HOTSPOT_UNAVAILABLE`, `ConnectionModeGroup`, `ProxyValueRow`, `ProxySettings`, `ProxySheet`, `ProxyDrawer`, `AuthOffDialog`, `AUTH_OFF`, `ConnectionTab`, `ConnectionRows`, `ConnectionRow`, `ConnectionGroup`, `CONNECTION_SETTINGS`, `CONNECTION_DEFAULTS`, `TLS_FINGERPRINTS`, `FROM_SERVER`, `tlsFingerprintsFor`, `FingerprintDesktopRow`, `FingerprintRow`, `FingerprintChoices`, `FingerprintSheet`, `PROBE_ADDRESS`, `PROBE_SAMPLES`, `ProbeAddressDesktopRow`, `ProbeAddressRow`, `ProbeAddressChoices`, `ProbeAddressSheet`, `ProbeAddressDrawer`, `WifiOnlyRow`, `KillSwitchRow({ on, state, density })`, `UPDATES_SERVERS`, `UPDATES_RESET`, `UpdatesRouteRow`, `UpdatesProxyField`, `UpdatesServerButton`, `UpdatesChoices`, `UpdatesSheet`, `UpdatesDesktopRow`, `UpdatesDrawer` |
@@ -1456,9 +1467,14 @@ ping at xray, URL test at mihomo).
 | 13 | Advanced: the mode chip | SP5 |
 | 14 | The mode chip, its menu | SP6 |
 | 15 | Home, the proxy's address open | SS8, SM13 |
+| 16 | Favourites | SS9, SM14 (and SS4, SM4, SP1) |
+| 17 | Server options | SS10, SP7, SM15 |
+| 18 | Ping of one server | SS11, SP8, SM16 |
+| 19 | The last star removed | SS12, SP9, SM17 |
+| 20 | No favourites | SS13, SP10, SM18 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
-SM5, SM8, SM12, SM13. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
+SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
 with the left-out line open; step 6 is phone-only (SM6).
 
 Step rules:
@@ -1479,12 +1495,12 @@ Step rules:
    the traffic and the addresses with copy.
 3. **Provider choice.** Change on desktop and the button on the phone open choose-provider (K10): the
    F12 drawer on the right, on the phone the F6 sheet without ×. Search over all servers, Auto,
-   providers by last use; the provider of the current choice is the selected row (a `surface3` fill). The meta is the one most urgent
+   providers by last use, with the Favourites row straight after Auto (step 16); the provider of the current choice is the selected row (a `surface3` fill). The meta is the one most urgent
    fact in the K4 colour, one form in the drawer and the sheet.
 4. **Server choice.** A provider's chevron changes the content of the same container: ← and the
    provider's name, choose-server (K11). The summary; the search; Auto «Least ping across Glitch VPN»
    — the strategy of the engine that runs the pool, no menu — selected as on the home; the servers by
-   ping, the pings at one right edge.
+   ping, the pings at one right edge. At the end of a server row stand its favourite star and its options (steps 16, 17): on the phone the star in every row, on the desktop under the pointer.
 5. **Share your own server.** Share in the ⋮ of one's own server (K11, K12) shows K29. In simple and
    on the phone Share replaces the My own servers list with «Share» and ← in the same drawer or sheet
    (SS5, SM5; on the phone the link has just been copied); in advanced the ⋮ of a table row opens a
@@ -1549,6 +1565,56 @@ Step rules:
     secondary «Copy as URL» (`socks5://login:password@host:port`). The button itself confirms a copy (SS8 — the URL,
     SM13 — the password), no toast. Nothing is edited here: the values are set in Settings › Connection › Proxy (K15).
     The same drawer opens from the mode chip's address (SP5) and from the address in Info (IP7, IM9).
+16. **Favourites** (SS9, SM14, SP1; B-0471). A server is marked by one press of the star in its row and
+    unmarked the same way: F1 icon-btn · toggle, the outline `star_outline` — not a favourite, the filled
+    `star` — a favourite; the position is the glyph, not colour (as K33 and K36). Phone (SM4, SM14): a star
+    in every server row, the outline `muted-fg` — the column stands quieter than the names — the fill `fg`;
+    on one's own server a ⋮ 16 after it. Desktop simple (SS4, SS9) and advanced (SP1): the star and ⋮ slots
+    are in every row and fill under the pointer, in keyboard focus and while the menu is open; a favourite's
+    fill always stands. Favourites is the row straight after Auto in the provider choice (K10: `star` 16,
+    «Favourites», the count, the best ping, the chevron) and the group straight after Auto in the table (K12:
+    the name and count, `pulse` — Ping all; no `reset`, no Automatic chip and no ⋮ — it is not a provider and
+    not a pool). The opened favourites (SS9, SM14): ← and «Favourites», in the summary's place a count line
+    with `pulse`, the search «Search in Favourites», the servers by ping with a second line — the provider,
+    as in Favourites on the TV; no Auto: favourites are not a pool. In the table the provider follows the
+    name, body-s `muted-fg`, and gives way first. Rejected: the star's outline at rest on the desktop (a
+    column of dozens of outlines by the pings is noise, and a mouse has hover — Spotify and mail clients do
+    so); the star only in the menu (two steps instead of one); a visible `pulse` by the star on the phone, as
+    on the tablet (a third glyph in a 334 row, and pinging one server is rare — its place is the options);
+    Favourites below the providers (the place must match the TV and tablet: Auto, Favourites, providers).
+17. **Server options** (SS10, SP7, SM15; B-0471, B-0472). Every server has the F18 options (the card «Server
+    options»): «Add to favourites» or «Remove from favourites», «Check ping», for one's own server also
+    Rename and Share. The favourite item repeats the star in words — for TalkBack and for whoever does not
+    recognise the glyph, as on the tablet (K36). Desktop: the ⋮ at the end of the row under the pointer
+    (SS10, SP7); a right click on the row opens the same menu. Phone: the ⋮ is visible only on one's own
+    server; a provider's server has the same options by a long press on the row: the row pressed, the panel
+    under it, right edge on its buttons (SM15), as on the tablet. The strings are existing ones: «Add to
+    favourites» and «Remove from favourites» (`accessibility.addFavourite`, `removeFavourite`), «Check ping»
+    (`serverSelection.summary.checkPing`). Rejected: ⋮ in every phone row (dozens of glyphs for a rare
+    action; the tablet rejected the same); a separate options sheet (two items are not worth a container).
+18. **Ping of one server** (SS11, SP8, SM16; B-0472). «Check ping» closes the menu and measures one server at
+    once: the F1 loader (3 bars) stands in the ping slot of that row until the number comes, then the number
+    in the K8 colour. The list is not re-sorted, during or after: the row under the finger does not leave,
+    as with Ping all on the TV. The number also stands wherever that server is: in Favourites, on the home's
+    button. No toast: the answer is the number. Rejected: a «Ping 320 ms» toast (repeats what lands in the
+    row); a measure like Ping all, with loaders in every row (one measure must not blank the other numbers).
+19. **The last star removed** (SS12, SP9, SM17; B-0471). A star removed in the favourites themselves does not
+    remove the row at once: it stays in its place with the outline until the list is left (← or closing the
+    sheet and the drawer; in the table — until Home is left or the group folded). The rows under the finger
+    and the pointer do not jump, and the same star restores the mark — no toast, no Undo. The count in the
+    head is as at opening. With the last one removed (SS12, SP9, SM17) the row stands alone, with the
+    outline; after leaving — step 20. Rejected: removing the row at once, with a toast and Undo (a shift
+    under the finger and a new line of copy for an action that the same star undoes); keeping the row until
+    a restart (the list would say what is not in the favourites).
+20. **No favourites** (SS13, SP10, SM18; B-0471). Empty favourites do not vanish: their place after Auto stays
+    the same, and it shows that favourites exist. In the provider choice — the Favourites row with «No
+    favourites» in the count's place, no ping and no chevron (SS13, SM18); there is nothing to open, so
+    the row takes no press and no hover. In the table — one group head: «Favourites» and «No favourites», no
+    chevron and no `pulse` (SP10). So from the first launch, until something is marked. On the TV an empty
+    tile opens the «No favourites» line (K33): there a tile is a tab and opens by focus. Rejected: hiding
+    Favourites while empty (the place of the groups jumps with the first star, and the TV and tablet keep
+    the tile always); an empty list with a «Tap ☆ to add» hint (a new line retelling the star that stands in
+    every row).
 
 **Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/screens-server-selection.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
@@ -1601,7 +1667,17 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   mihomo runs, «URL test across all providers») — the strategy of the engine that runs the pool, and
   the pool — and the ping. Auto has no menu: the balancer
   strategies are set in Settings, one per engine (K14, K15). Under Auto, when the engine leaves out links it
-  cannot carry, the left-out line (`LeftOut`, Flow S step 8). **Provider:** ⋮ at the left (the provider's F18 options; for My own
+  cannot carry, the left-out line (`LeftOut`, Flow S step 8). **Favourites** (B-0471, `FavouritesRow`): the row
+  straight after Auto (and after the left-out line under it), before the providers, only in the choice for
+  Home; Route to (K16) and Download updates (K15) have none. The order is that of the TV and tablet tiles
+  (K33, K36): Auto, Favourites, providers. `star` 16 centred in the 32 column, as Auto's `vpn_lock`;
+  «Favourites» over the server count in body-s `muted-fg`; the best ping of the favourites; `arrow_forward_ios`
+  12 in a 32 slot opens the favourites in the same container (K11, ←). It is never selected: the selected row
+  is the provider of the server the choice runs through. With none it stays in its place, «No favourites» in
+  the count's place, with no ping and no chevron; there is nothing to open, so the row takes no hover or
+  press. Rejected: hiding the row while empty (the place of the providers jumps with the first star, and the
+  TV and tablet keep the tile always); opening an empty list (a tap for a row the meta already says).
+  **Provider:** ⋮ at the left (the provider's F18 options; for My own
   servers, the options of one's own configs), the name over the meta, the provider's best ping,
   `arrow_forward_ios` 12 centred in a 32 slot opens K11. After the ping every row has a 32 slot — the
   chevron for providers, empty for Auto — so the pings stand at one right edge. States: default — no ring
@@ -1649,16 +1725,34 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   required — one `danger` line «Payment required. Contact the provider»; insecure — a `warning-fg` line over
   the summary «Warning: the provider uses an insecure connection (http)». **Server row:** the flag
   16 — a server without a country shows `public` 12 in `muted-fg` in the same slot (see F5) — the name
-  in row-title over the K8 protocol line (with the unencrypted mark of a socks or http proxy, after it), the K8 ping; a provider's servers have no ⋮ and no trailing
-  slot, so the pings of Auto and the servers stand together at the row's padding (the K11 card says the
-  32 slot after the ping stays empty — the replica leaves it out; the pings meet at one edge either way);
-  one's own server has ⋮ at the right (F18 options of one's own configs) and the rename state with the
-  F2 field, and its list keeps the slot on every row; on the phone the rename takes the row — the flag stays, the
-  ping and ⋮ step aside, × and ✓ stand beside the field (F2, rename · phone; the field is 210 of 334). States as
-  in K10, the selected row a neutral `surface3` fill. **My own servers' head** (SM10): they have no
+  in row-title over the K8 protocol line (with the unencrypted mark of a socks or http proxy, after it), the K8 ping. After the ping stand the row's actions
+  (below); Auto has an empty slot of the same width there, so the pings stand at one right edge. In a server
+  choice that is not for Home (Route to, K16) there are no actions: nothing after a provider's ping, and
+  ⋮ with the options of one's own configs on one's own server. Rename — the F2 rename field; on the phone
+  it takes the row: the flag stays, the ping and the actions step aside, × and ✓ stand beside the field
+  (F2, rename · phone; the field is 210 of 334); so in K10 for a provider. **Favourites and options**
+  (B-0471, B-0472): the star is an F1 icon-btn · toggle, outline — not a favourite, filled — a favourite;
+  one press marks and unmarks, no toast; the position is the glyph, not colour, as on the TV and tablet
+  (K33, K36). Phone: a star in every row, the outline `muted-fg`, the fill `fg`; on one's own server a ⋮
+  16 after it (in a list that has one's own, the other rows leave its slot empty). A provider's server
+  has its options by a long press on the row: the row pressed, the F18 panel under it, right edge on
+  its buttons, as on the tablet. Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
+  they fill under the pointer, in keyboard focus and while the menu is open (the outline is then `fg`);
+  a favourite's fill always stands. A right click on the row opens the same options. The options (F18):
+  «Add to favourites» / «Remove from favourites», «Check ping», and for one's own server also Rename and
+  Share. Check ping closes the menu and puts the F1 loader of 3 bars into the row's ping slot until the
+  number comes (K8 colour); the list is not re-sorted, during or after. **Favourites list** (from
+  K10): ← and «Favourites», in the summary's place the count and `pulse` (Ping all), the search «Search in
+  Favourites», the servers of every provider and one's own by ping, the provider on the second line in the
+  protocol's place; no Auto — favourites are not a pool. A star removed here leaves the row in its place
+  with the outline until the list is left: the rows do not jump, the same star restores it. Rejected: the
+  outline at rest on the desktop (a column of outlines by the pings is noise, and a mouse has hover); ⋮ in
+  every phone row (dozens of glyphs for a rare action); a visible `pulse` in the phone row, as on the
+  tablet (a third glyph in 334, and pinging one server is rare). States as
+  in K10, the selected row a neutral `surface3` fill. **My own servers' and Favourites' head** (SM10): they have no
   subscription, so in the summary's place stands one line with its last facts only — the server count in
   body-s `muted-fg` at the left («5 servers») and `pulse` (measure ping) at the right, an F1 ghost icon-btn
-  (32 on the phone, 28 in the drawer) on the line's centre; blocks 12 apart as with a summary. The ping of
+  (32 on the phone, 28 in the drawer) on the line's centre; blocks 12 apart as with a summary. Favourites has the same head; its `pulse` is Ping all. The ping of
   one's own servers is measured as a provider's — by the pulse button and by itself right after a server is
   added, without a connection; the result stands in the rows, in K10 (the best), on the home's button (SM6) and in
   K12. Auto of one's own servers picks by it, as a provider's Auto does.
@@ -1667,9 +1761,9 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   every server; tooltips «Update all» and «Ping all». The one that runs shows the loader in the icon's place.
   F2 allows one icon-btn beside a field; the table toolbar's two are the exception. A table with no servers
   has no such pair: the search alone.
-- **K12 table:** over it the search with its two icon-btns (K5) and the K5 head. Columns: Server 240 (flag 16,
+- **K12 table:** over it the search with its two icon-btns (K5) and the K5 head. Columns: Server 208 (flag 16,
   gap 8, name in row-title), ping 56 to the right, Protocol 120, Updated 80 to the right in code-s `muted-fg`,
-  a ⋮ slot 32; gap 24, padding 0 16 0 8 — 648 inside the 672 column (Figma's 264 was narrowed to 240 to fit).
+  an actions cell 64 (`TABLE_ACTIONS`: the star 24, 8 after it the ⋮ 32); gap 24, padding 0 16 0 8 — 648 inside the 672 column: 8 + 208 + 56 + 120 + 80 + 64 + 4 × 24 + 16 = 648.
   **Column widths (B-0436):** the edge of ping, Protocol and Updated can be dragged in the head. The handle is
   in the 24 gap before the column: a 24 × 24 zone of the head with a 1 × 12 hairline centred on the line —
   `border` at rest, `muted-fg` under the pointer, `fg` while dragging; the cursor on it is `col-resize`.
@@ -1678,13 +1772,19 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   content stay whole; the table does not scroll sideways, and a column does not grow beyond the remainder.
   A double click on a handle restores the column's default width (56, 120, 80). Widths are kept on the device
   between launches, in the layout's pixels, independent of the interface scale.
-  Every row has the ⋮ slot, even with no menu, so the columns do not move. A server line is 32 (the
+  Every row has the actions cell, Auto's empty, so the columns do not move. A server line is 32 (the
   desktop's 32 grid), radius 12, no ring; the table lies on `bg`, so hover is `surface`, pressed
   `surface2`; selected is `surface3` with no ring (`surface2` in dark cannot be told from hover) and the
-  pointer leaves it as it is. with options — ⋮ on one's own servers (F18 options of one's own
-  configs); rename — the F2 rename field after the flag, in place of the columns Server … Updated (568), the ⋮ slot stays: a name is not edited in the 240 column (F2: a name is at least 200 wide). **Auto** 48: «Auto» over «Least ping across all providers»
+  pointer leaves it as it is. **Actions** (B-0471, B-0472): the star is a dense F1 icon-btn · toggle 24,
+  outline — not a favourite, fill — a favourite; ⋮ opens the server's F18 options: «Add to favourites» /
+  «Remove from favourites», «Check ping», and for one's own server also Rename and Share. Both show under the
+  pointer, in keyboard focus and while the menu is open (the outline is then `fg`); a favourite's fill
+  always stands. A right click on the line opens the same menu. Check ping — the F1 loader of 3 bars at the
+  right edge of the ping column until the number comes; the table is not re-sorted. Rejected: ⋮ on one's
+  own servers at rest (one rule for every row: dozens of ⋮ at rest are noise, and a mouse has hover).
+  Rename — the F2 rename field after the flag, in place of the columns Server … Updated (536), the actions cell stays: a name is not edited in the Server column (F2: a name is at least 200 wide). **Auto** 48: «Auto» over «Least ping across all providers»
   in body-s `muted-fg` (the strategy of the pool's engine, from Settings; on mihomo «URL test across all providers»), the ping, the protocol, «-», an empty ⋮
-  slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Group order (B-0395):** the order the groups were added — a subscription added later stands lower;
+  slot: Auto has no menu. Under it, when links are left out, the table variant of the left-out line (Flow S step 8). **Favourites** (B-0471, `FavouritesGroup`): the group straight after Auto, before the provider groups — the order of the TV and tablet. Its head is a group's without what belongs to a provider: no `reset` (nothing to refresh), no Automatic chip (favourites are not a pool, nothing to balance across), no ⋮; `pulse` is Ping all, at the right. Its lines are the starred servers of every group, by ping; 8 after the name the provider in body-s `muted-fg`, which gives way to the name first; the same server also stands in its own group with the star filled. A star removed here leaves the line in place with the outline until Home is left or the group folded: the lines under the pointer do not jump, the same star restores it. Empty — the head alone: «Favourites» and «No favourites» in the count's place, no chevron and no `pulse`; the group is not hidden, its place after Auto stays. **Group order (B-0395; Auto, then Favourites, stand above):** the order the groups were added — a subscription added later stands lower;
   My own servers goes to the very top when the user adds a server to it. A pick moves nothing: not a
   server picked, not the Automatic chip, not a connection changes a group's place — the table does not jump
   under the pointer. Only the provider choice in Standard (K10) is ordered by last use, not the table
