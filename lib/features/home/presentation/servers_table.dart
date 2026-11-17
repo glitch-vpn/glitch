@@ -1389,7 +1389,9 @@ class _ServerActionsState extends State<_ServerActions> {
           children: [
             SizedBox.square(
               dimension: metrics.iconButtonDense,
-              child: Opacity(
+              child: AnimatedOpacity(
+                duration: GlitchMotion.stateDuration,
+                curve: GlitchMotion.stateCurve,
                 alwaysIncludeSemantics: true,
                 opacity: lit || widget.favourite ? 1 : 0,
                 child: GlitchButton.toggle(
@@ -1404,7 +1406,9 @@ class _ServerActionsState extends State<_ServerActions> {
                 ),
               ),
             ),
-            Opacity(
+            AnimatedOpacity(
+              duration: GlitchMotion.stateDuration,
+              curve: GlitchMotion.stateCurve,
               alwaysIncludeSemantics: true,
               opacity: lit ? 1 : 0,
               child: GlitchOptionsMenu(

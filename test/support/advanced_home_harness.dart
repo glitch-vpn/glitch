@@ -119,7 +119,6 @@ Future<void> pumpAdvancedHome(
   );
 }
 
-/// The container the advanced home reads its providers from.
 ProviderContainer advancedHomeContainer(WidgetTester tester) =>
     ProviderScope.containerOf(tester.element(find.byType(AdvancedHome)));
 

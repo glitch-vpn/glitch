@@ -248,7 +248,6 @@ List<GlitchMenuItem> providerMenu(
   ];
 }
 
-/// Marks a server as a favourite or takes the mark off.
 Future<void> toggleServerFavourite(
   BuildContext context,
   WidgetRef ref,

@@ -75,8 +75,8 @@ Finder _star(Finder line) => find.descendant(
 
 double _opacityOf(WidgetTester tester, Finder star) =>
     tester
-        .widget<Opacity>(
-          find.ancestor(of: star, matching: find.byType(Opacity)).first,
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: star, matching: find.byType(AnimatedOpacity)).first,
         )
         .opacity;
 
