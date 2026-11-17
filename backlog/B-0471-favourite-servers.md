@@ -60,3 +60,37 @@ How each surface carries it:
 For the person: SM10's Auto caption is cut once own servers' rows reserve the ★ and ⋮. Either the cut
 stands, or the phone opens own servers' options by a long press too, as it does for a provider's
 servers and as the tablet does.
+
+## Card (code, phone and desktop, with B-0472)
+Goal: On the phone and the desktop a server is starred and unstarred from its row in one step, its options
+say the same in words and carry «Check ping», and Favourites is a group after Auto.
+Out of scope: the TV (done in B-0469's slice 2) and the tablet (B-0478). Whether own servers' ⋮ on the
+phone gives way to a long press (SM10's cut caption) waits on the person: build the pages as drawn.
+Domains: app-ui (the kit's two-position icon button and the server options menu; K10, K11 and K12),
+copy (visible labels for the menu).
+Contract: `favouriteServersProvider` and its toggle (`lib/data/data_providers.dart`), as merged; the
+one-server ping the TV calls (`tv_home.dart`, `_pingServer`).
+Design: F1 `IconBtnToggle` (☆ `star_outline` off in `muted-fg`, `fg` when the row is lit or under
+pointer or focus; ★ `star` on in `fg`; no toast), F18 `serverMenu` (Add to / Remove from favourites,
+Check ping, then an own server's Rename and Share; opened by ⋮, a long press on the phone, a right click
+on the desktop, 4 under the row, right-aligned). K10: the Favourites row after Auto, never selected, not in
+Route to or Download updates. K11: ★ on every row; a provider's server opens its options by a long
+press; unstarring the last favourite keeps the row until the list is left; «No favourites» keeps the
+group, inert. K12: server column 208, an actions cell of 64 (★ 24, gap 8, ⋮ 32), 648 in all, rename
+span 536; ★ and ⋮ show under the pointer and in focus, a favourite's ★ at rest; the Favourites group has
+no reset, chip or ⋮, its `pulse` is Ping all. «Check ping» loads the 3-bar loader in the row's ping slot
+without re-sorting. Flow S steps 16–20 (SS9–SS13, SP1, SP7–SP10, SM14–SM18). The digest is a39af1d7;
+the pages win where they disagree.
+Copy: visible labels for the menu's three items; the `accessibility.*` keys stay the ★'s screen-reader
+labels.
+Runs: copy first; then the desktop with the kit's two pieces (K12); then the phone (K10, K11) on the
+merged kit.
+Flows: on Windows, star and unstar from a row and from the menu, Check ping, the Favourites group;
+on the phone the same by tap and long press.
+Done when: goldens of the frames each run draws in the four themes; widget tests of starring from the
+row and the menu, the last unstar, «No favourites» and one-server ping; `flutter analyze` clean; the tests
+`tool/areas.dart` names pass; the style-reviewer run.
+Base: oss at a39af1d7.
+
+For the design: «Check ping» names one server's ping in the menu and Ping all in K12's provider group
+tooltip, while Favourites' group says «Ping all» (the digest sync, a39af1d7).
