@@ -129,3 +129,32 @@ Done when:
 - a walk on the phone and the stick.
 Base: libglitchcore at v0.2.22; the spike `spike/sing-tun-for-xray` (4706618, c1c98ac on a 2026-11-05
 base) is the reference, not the base.
+
+## Run 1, 2026-11-17
+
+`b0246/one-tun-per-variant` from v0.2.22, unpushed:
+- 0fc0f14..79b5250: tun2socks is the `with_tun2socks` variant for both engines; in the main variant
+  mihomo runs its own TUN on Windows too, and process rules lead its rules blocks-first; CI builds both
+  variants.
+- 9ea21ef..e925943 fix what native mihomo on Windows lost against the bridge:
+  - a process-direct app's address blocks meet its named flows, the name looked up at the direct
+    resolver and refused when it fails or any address is blocked;
+  - the Windows adapter takes sing-tun's strict route, so port 53 on any other interface is closed to
+    every process but the core, with the hijack answering on the adapter;
+  - `TUN_LAYER=tun2socks` builds the alternative;
+  - one Wintun binding means one that drives the adapter in a process: in the alternative, sing-tun's is
+    linked through mihomo's listener and never loaded.
+
+Run 2 moves xray onto sing-tun's stack, so the main variant links no tun2socks.
+
+For the elevated Windows walk (M12):
+- the WFP filters come and go with the session, and none survive a crash;
+- a LAN resolver's :53 is answered by the hijack;
+- local-network-direct and LAN access still work;
+- the adapter shows DNS 198.18.0.2 and metric 0;
+- on a host whose TUN has no IPv6, IPv6 is blocked for every process but the core, LAN IPv6 included;
+- the process lookup through `GetExtendedTcpTable`;
+- throughput.
+
+- Cost: domain-dev (Sonnet), about 270k tokens, 113 tool calls, 29 minutes; then about 325k, 146 calls,
+  51 minutes in all with the fixes.
