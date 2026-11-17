@@ -32,7 +32,9 @@ Future<T?> pushTvScreen<T>(BuildContext context, WidgetBuilder builder) =>
 /// The screen opens with the focus on its content, which says so with
 /// `autofocus`. ↑ from the content's first element goes to the way back, ↓
 /// from the way back to the content; ← and → stay where they are, so the
-/// default traversal never wanders into the band.
+/// default traversal never wanders into the band. The order inside the content
+/// is by position in the tree, not by geometry, as `TvSettingsMain`'s is, so a lazy list
+/// loses no row.
 class TvScreen extends StatefulWidget {
   const TvScreen({
     required this.backLabel,
@@ -82,20 +84,42 @@ class _TvScreenState extends State<TvScreen> {
     });
   }
 
-  Iterable<FocusNode> get _stops => _content.traversalDescendants;
+  /// The content's elements in the order the tree lays them out. A lazy list
+  /// attaches a row's focus node when it is built, which is not where the row
+  /// stands in the list, and a row built ahead of the screen has no position to
+  /// measure, so neither the nodes' own order nor their geometry is the list's.
+  List<FocusNode> get _stops {
+    final stops = _content.traversalDescendants.toSet();
+    final byElement = {
+      for (final node in stops)
+        if (node.context case final Element element) element: node,
+    };
+    final ordered = <FocusNode>[];
+    void visit(Element element) {
+      if (byElement[element] case final node?) ordered.add(node);
+      element.visitChildren(visit);
+    }
+
+    (_content.context as Element?)?.visitChildren(visit);
+    return ordered;
+  }
 
   KeyEventResult _onContentKey(FocusNode node, KeyEvent event) {
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
-    final focus = FocusManager.instance.primaryFocus;
+    final stops = _stops;
+    final index = stops.indexOf(FocusManager.instance.primaryFocus!);
     switch (direction) {
-      case TvDirection.up when _stops.firstOrNull == focus:
+      case TvDirection.up when index > 0:
+        stops[index - 1].requestFocus();
+      case TvDirection.up when index == 0:
         _back.requestFocus();
-      case TvDirection.up:
-        focus?.focusInDirection(TraversalDirection.up);
-      case TvDirection.down:
-        focus?.focusInDirection(TraversalDirection.down);
-      case TvDirection.left || TvDirection.right:
+      case TvDirection.down when index >= 0 && index < stops.length - 1:
+        stops[index + 1].requestFocus();
+      case TvDirection.up ||
+          TvDirection.down ||
+          TvDirection.left ||
+          TvDirection.right:
         break;
     }
     return KeyEventResult.handled;

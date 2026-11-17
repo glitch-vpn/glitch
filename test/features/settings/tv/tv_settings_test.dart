@@ -5,8 +5,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../../support/licence_registry.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_settings_harness.dart';
@@ -323,6 +325,34 @@ void main() {
 
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.about.licences.title);
+    });
+
+    testWidgets('down in the lazy licences list passes through every row', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'about');
+      await pressKeys(tester, [_right, _down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      final catalogue = await readFilledLicenceCatalogue(
+        tester,
+        windows: false,
+      );
+      // The screen opens on the first row.
+      final expected =
+          [
+            for (final group in LicenceGroup.values)
+              for (final item in catalogue.groups[group]!) item.name,
+          ].skip(1).toList();
+
+      final walked = <String?>[];
+      for (var step = 0; step < expected.length; step++) {
+        await pressKeys(tester, [_down]);
+        walked.add(focusedSpot());
+      }
+
+      expect(walked, expected);
     });
 
     testWidgets('the licences open as a screen and Back walks up through two', (
