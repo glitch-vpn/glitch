@@ -31,94 +31,6 @@ void ensureTvFocusVisible(BuildContext context) {
   );
 }
 
-/// The block of K35's rows, F19's `surface` fill and radius with no clip, so
-/// the ring of the row under the D-pad stands over the block's edge instead of
-/// being cut by it. Rows are divided by a `border` line inset by their own
-/// padding.
-class TvSettingsGroup extends StatelessWidget {
-  const TvSettingsGroup({required this.children, super.key});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: tvBlockDecoration(context),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, row) in children.indexed)
-          TvDividedRow(divided: index > 0, child: row),
-      ],
-    ),
-  );
-}
-
-/// The block's fill and corners.
-BoxDecoration tvBlockDecoration(BuildContext context) {
-  final tokens = context.tokens;
-
-  return BoxDecoration(
-    color: tokens.colors.surface,
-    borderRadius: BorderRadius.circular(tokens.metrics.roundCard),
-  );
-}
-
-/// [TvSettingsGroup] for a list long enough that only the rows in view should be
-/// built: the same fill and lines behind a lazy list.
-class TvSettingsGroupSliver extends StatelessWidget {
-  const TvSettingsGroupSliver({
-    required this.itemCount,
-    required this.itemBuilder,
-    super.key,
-  });
-
-  final int itemCount;
-  final IndexedWidgetBuilder itemBuilder;
-
-  @override
-  Widget build(BuildContext context) => DecoratedSliver(
-    decoration: tvBlockDecoration(context),
-    sliver: SliverList.builder(
-      itemCount: itemCount,
-      itemBuilder:
-          (context, index) => TvDividedRow(
-            divided: index > 0,
-            child: itemBuilder(context, index),
-          ),
-    ),
-  );
-}
-
-/// A row with the `border` line over its top edge when it is not the block's
-/// first, drawn over the row so it adds no height.
-class TvDividedRow extends StatelessWidget {
-  const TvDividedRow({required this.divided, required this.child, super.key});
-
-  final bool divided;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-
-    return Stack(
-      fit: StackFit.passthrough,
-      children: [
-        child,
-        if (divided)
-          Positioned(
-            left: tokens.metrics.spacingSm,
-            right: 0,
-            top: 0,
-            height: tokens.metrics.scale,
-            child: ColoredBox(color: tokens.colors.border),
-          ),
-      ],
-    );
-  }
-}
-
 /// An element the D-pad can stand on (K35): F1's ring round it, drawn outside
 /// and over whatever edge is there, and [builder] told whether it holds the
 /// focus so it can lift its own fill. OK runs [onSelect]; any other key goes to
@@ -133,6 +45,7 @@ class TvFocusBox extends StatefulWidget {
     this.label,
     this.enabled = true,
     this.autofocus = false,
+    this.selected = false,
     this.focusNode,
     this.onSelect,
     this.onKeyEvent,
@@ -147,6 +60,10 @@ class TvFocusBox extends StatefulWidget {
   final String? label;
   final bool enabled;
   final bool autofocus;
+
+  /// The element is the one a screen reader hears as chosen, such as the
+  /// section shown.
+  final bool selected;
 
   /// The node the page keeps to move the D-pad here; the element makes its own
   /// without one.
@@ -220,6 +137,7 @@ class _TvFocusBoxState extends State<TvFocusBox> {
       container: true,
       button: widget.onSelect != null,
       focusable: widget.enabled,
+      selected: widget.selected,
       focused: focused,
       enabled: widget.enabled,
       label: widget.label,
@@ -238,7 +156,7 @@ class _TvFocusBoxState extends State<TvFocusBox> {
   }
 }
 
-/// A row of [TvSettingsGroup] the D-pad can stand on: the hover fill, rounded to
+/// A row of [GlitchSettingsGroup] the D-pad can stand on: the hover fill, rounded to
 /// the block's radius, and the ring outside it over the block's edge.
 class TvSettingsRow extends StatelessWidget {
   const TvSettingsRow({

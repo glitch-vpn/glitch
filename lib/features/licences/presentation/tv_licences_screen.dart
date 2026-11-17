@@ -123,7 +123,8 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
           child: GlitchSectionTitle(licenceGroupTitle(context.t, group)),
         ),
       ),
-      TvSettingsGroupSliver(
+      GlitchSettingsGroupSliver(
+        unclipped: true,
         itemCount: items.length,
         itemBuilder:
             (context, index) => TvSettingsRow(

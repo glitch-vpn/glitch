@@ -113,7 +113,7 @@ components and the containers, and this file does not repeat them.
   in the navigation enter and Back from the body returns to, and the body's first control is read when → is
   pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home
   (`_TvPageState._back`). The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
-  focus node a row, the ring outside over the block's edge (`TvSettingsGroup` does not clip), the controls inside
+  focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup(unclipped: true)` does not clip), the controls inside
   drawn for the eye and excluded from focus. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to

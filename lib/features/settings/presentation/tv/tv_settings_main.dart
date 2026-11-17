@@ -162,7 +162,8 @@ class _InterfaceSectionState extends ConsumerState<_InterfaceSection> {
     final labels = context.t.settings;
     final locale = TranslationProvider.of(context).locale;
 
-    return TvSettingsGroup(
+    return GlitchSettingsGroup(
+      unclipped: true,
       children: [
         TvSettingsRow(
           icon: tokens.icons.language,
@@ -194,7 +195,8 @@ class _AnnouncementsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final providers = ref.watch(announcementSwitchesProvider);
 
-    return TvSettingsGroup(
+    return GlitchSettingsGroup(
+      unclipped: true,
       children: [
         for (final provider in providers)
           TvSettingsRow(

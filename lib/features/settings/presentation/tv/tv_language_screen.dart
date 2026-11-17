@@ -9,6 +9,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_choice_item.dart';
+import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
@@ -37,28 +38,30 @@ class TvLanguageScreen extends ConsumerWidget {
       child: TvFocusRoom(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(TvLayout.focusRoom * scale),
-          child: DecoratedBox(
-            decoration: tvBlockDecoration(context),
-            child: Padding(
-              padding: EdgeInsets.all(tokens.metrics.spacing2xs),
-              child: Column(
-                spacing: tokens.metrics.spacing2xs,
-                children: [
-                  for (final locale in localeOrder)
-                    _LanguageItem(
-                      label: endonym(context.t, locale),
-                      checked: locale == current,
-                      onSelect: () async {
-                        Navigator.of(context).pop();
-                        if (locale == current) return;
-                        report(
-                          await repository.setLocaleCode(locale.languageCode),
-                        );
-                      },
-                    ),
-                ],
+          child: GlitchSettingsGroup(
+            unclipped: true,
+            children: [
+              Padding(
+                padding: EdgeInsets.all(tokens.metrics.spacing2xs),
+                child: Column(
+                  spacing: tokens.metrics.spacing2xs,
+                  children: [
+                    for (final locale in localeOrder)
+                      _LanguageItem(
+                        label: endonym(context.t, locale),
+                        checked: locale == current,
+                        onSelect: () async {
+                          Navigator.of(context).pop();
+                          if (locale == current) return;
+                          report(
+                            await repository.setLocaleCode(locale.languageCode),
+                          );
+                        },
+                      ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),

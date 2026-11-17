@@ -10,6 +10,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/tv_settings_section.dart';
 
@@ -134,7 +135,6 @@ class _SectionRow extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final labels = context.t.settings;
-    final focused = node.hasFocus;
     final radius = TvLayout.rowRadius * metrics.scale;
 
     final (icon, label) = switch (section) {
@@ -149,49 +149,44 @@ class _SectionRow extends StatelessWidget {
       ),
       TvSettingsSection.about => (tokens.icons.details, labels.aboutSection),
     };
-    final tone = focused || active ? colors.fg : colors.strongMuted;
 
-    return Semantics(
-      container: true,
-      button: true,
-      selected: active,
-      focused: focused,
+    return TvFocusBox(
       label: label,
-      child: ExcludeSemantics(
-        child: TvFocusFrame(
-          node: node,
-          ringed: focused,
-          radius: radius,
-          onKeyEvent: onKeyEvent,
-          child: Container(
-            height: metrics.listRow,
-            padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-            decoration: BoxDecoration(
-              color:
-                  focused
-                      ? colors.surface2
-                      : active
-                      ? colors.surface3
-                      : null,
-              borderRadius: BorderRadius.circular(radius),
-            ),
-            child: Row(
-              spacing: metrics.spacingSm,
-              children: [
-                GlyphSlot(icon: icon, size: TvLayout.sectionGlyph, color: tone),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tokens.typography.rowTitle.copyWith(color: tone),
-                  ),
-                ),
-              ],
-            ),
+      radius: radius,
+      selected: active,
+      focusNode: node,
+      onKeyEvent: onKeyEvent,
+      builder: (context, focused) {
+        final tone = focused || active ? colors.fg : colors.strongMuted;
+
+        return Container(
+          height: metrics.listRow,
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          decoration: BoxDecoration(
+            color:
+                focused
+                    ? colors.surface2
+                    : active
+                    ? colors.surface3
+                    : null,
+            borderRadius: BorderRadius.circular(radius),
           ),
-        ),
-      ),
+          child: Row(
+            spacing: metrics.spacingSm,
+            children: [
+              GlyphSlot(icon: icon, size: TvLayout.sectionGlyph, color: tone),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.rowTitle.copyWith(color: tone),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
