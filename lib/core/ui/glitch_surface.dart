@@ -65,6 +65,8 @@ class GlitchSurface extends StatefulWidget {
 
   /// Where this control sits when nothing is happening to it. The other two
   /// rungs are derived from it unless [hovered] and [pressed] say otherwise.
+  /// A fully transparent calm paints nothing and is read as [hovered]'s hue at
+  /// alpha 0.
   final Color calm;
 
   /// Read the resolved fill and state into the control's own box — its radius,
@@ -189,8 +191,14 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
     final hovered = widget.hovered ?? _step(ladder, rung, 1) ?? widget.calm;
     final pressed = widget.pressed ?? _step(ladder, rung, 2) ?? widget.calm;
 
+    // A transparent calm fades to its target through black, which shows as grey
+    // on the light palettes: it rests as the hovered fill's own hue at alpha 0
+    // instead, so every caller fades from its own ground.
+    final calm =
+        widget.calm.a == 0 ? hovered.withValues(alpha: 0) : widget.calm;
+
     return switch (_state) {
-      GlitchSurfaceState.calm => widget.calm,
+      GlitchSurfaceState.calm => calm,
       GlitchSurfaceState.hovered => hovered,
       GlitchSurfaceState.pressed => pressed,
     };

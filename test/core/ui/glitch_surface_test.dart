@@ -41,6 +41,20 @@ void main() {
   Color fillOf(WidgetTester tester) =>
       decorationOf(tester, GlitchSurface).color!;
 
+  testWidgets('a transparent calm rests as the hovered fill at alpha 0', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      onTap: () {},
+      calm: Colors.transparent,
+      hovered: colors.surface2,
+      pressed: colors.surface3,
+    );
+
+    expect(fillOf(tester), colors.surface2.withValues(alpha: 0));
+  });
+
   /// Text with no `Material` above it draws the debug underline, which a golden
   /// renders and does not fail on.
   testWidgets('a surface with no gesture still supplies a Material', (
