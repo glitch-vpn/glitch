@@ -10,11 +10,12 @@ import '../../../i18n/translations.g.dart';
 
 /// K11's head of My own servers, in the place of a subscription's summary:
 /// the server count and the pulse that measures their pings.
-class OwnServersHead extends StatelessWidget {
-  const OwnServersHead({
+class ServerListHead extends StatelessWidget {
+  const ServerListHead({
     required this.serverCount,
     required this.measuring,
     required this.onMeasurePings,
+    this.pingLabel,
     super.key,
   });
 
@@ -22,10 +23,15 @@ class OwnServersHead extends StatelessWidget {
   final bool measuring;
   final VoidCallback onMeasurePings;
 
+  /// What the pulse is called where it is not «Check ping»: «Ping all» in
+  /// Favourites.
+  final String? pingLabel;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t.serverSelection;
+    final pingLabel = this.pingLabel ?? translations.summary.checkPing;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -36,10 +42,10 @@ class OwnServersHead extends StatelessWidget {
           style: tokens.typography.bodyS.copyWith(color: tokens.colors.mutedFg),
         ),
         Tooltip(
-          message: translations.summary.checkPing,
+          message: pingLabel,
           child: GlitchButton.icon(
             icon: tokens.icons.measurePing,
-            semanticLabel: translations.summary.checkPing,
+            semanticLabel: pingLabel,
             loading: measuring,
             onPressed: onMeasurePings,
           ),

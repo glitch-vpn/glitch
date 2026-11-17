@@ -5,10 +5,13 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_metrics.dart';
+import '../../i18n/translations.g.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
 import 'badges/protocol_line.dart';
 import 'country_flag.dart';
+import 'glitch_button.dart';
+import 'glitch_loader.dart';
 import 'glitch_options_menu.dart';
 import 'glitch_surface.dart';
 import 'glyph_slot.dart';
@@ -22,16 +25,28 @@ class ChoiceRow extends StatelessWidget {
   const ChoiceRow({
     required this.children,
     this.selected = false,
+    this.held = false,
     this.onTap,
+    this.onSecondaryTap,
+    this.onLongPress,
     super.key,
   });
 
   /// Every row ends in a 32 slot after the ping, so the pings of Auto, the
   /// providers and the servers share one right edge.
   static const trailingSlot = 32.0;
+
+  /// The slot a row leaves empty where it has no ⋮, star or chevron.
+  static Widget emptyTrailingSlot(double scale) =>
+      SizedBox.square(dimension: trailingSlot * scale);
   final List<Widget> children;
   final bool selected;
+
+  /// The row's context menu is open.
+  final bool held;
   final VoidCallback? onTap;
+  final VoidCallback? onSecondaryTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +57,10 @@ class ChoiceRow extends StatelessWidget {
     return GlitchSurface(
       calm: colors.surface,
       selected: selected,
+      held: held,
       onTap: onTap,
+      onSecondaryTap: onSecondaryTap,
+      onLongPress: onLongPress,
       decoration:
           (fill, _) => BoxDecoration(
             color: fill,
@@ -125,7 +143,7 @@ class MenuSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = context.tokens.metrics.scale;
     if (items.isEmpty) {
-      return SizedBox.square(dimension: ChoiceRow.trailingSlot * scale);
+      return ChoiceRow.emptyTrailingSlot(scale);
     }
     return GlitchOptionsMenu(items: items);
   }
@@ -263,9 +281,59 @@ class AutoChoiceRow extends StatelessWidget {
   }
 }
 
-/// K11's server: the flag, the name over its protocol line, the ping; a ⋮ only
-/// on a server the user pasted.
-class ServerChoiceRow extends StatelessWidget {
+/// K10's Favourites: `star` centred in the lead column, the count and the best
+/// ping, and the chevron that opens them. With none it holds its place and
+/// takes no press.
+class FavouritesChoiceRow extends StatelessWidget {
+  const FavouritesChoiceRow({
+    required this.title,
+    required this.caption,
+    required this.pingMilliseconds,
+    required this.onTap,
+    super.key,
+  });
+
+  final String title;
+  final String caption;
+  final int? pingMilliseconds;
+
+  /// Null while there is nothing to open.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return ChoiceRow(
+      onTap: onTap,
+      children: [
+        GlyphSlot(
+          icon: tokens.icons.favourite,
+          size: AutoChoiceRow.leadGlyphSize,
+          box: ChoiceRow.trailingSlot,
+          color: tokens.colors.fg,
+        ),
+        ChoiceTwoLines(title: title, subtitle: ChoiceCaption(text: caption)),
+        if (onTap != null) ...[
+          PingBadge(milliseconds: pingMilliseconds),
+          GlyphSlot(
+            icon: tokens.icons.expand,
+            size: GlitchMetrics.chevronGlyphSize,
+            box: ChoiceRow.trailingSlot,
+            color: tokens.colors.fg,
+          ),
+        ] else
+          ChoiceRow.emptyTrailingSlot(scale),
+      ],
+    );
+  }
+}
+
+/// K11's server: the flag, the name over its protocol line, the ping and, in
+/// Home's choice, the favourite's star. A phone row has no ⋮: its options
+/// ([menuItems]) open by a long press on the row.
+class ServerChoiceRow extends StatefulWidget {
   const ServerChoiceRow({
     required this.name,
     required this.protocol,
@@ -274,7 +342,11 @@ class ServerChoiceRow extends StatelessWidget {
     required this.onTap,
     this.transport,
     this.countryCode,
+    this.provider,
+    this.favourite,
+    this.onToggleFavourite,
     this.menuItems = const [],
+    this.pinging = false,
     this.selected = false,
     this.renaming = false,
     this.onRenamed,
@@ -287,8 +359,18 @@ class ServerChoiceRow extends StatelessWidget {
   final String rawLink;
   final String? transport;
   final String? countryCode;
-  final int? pingMilliseconds;
+
+  /// The provider's name in the protocol line's place, in Favourites.
+  final String? provider;
+
+  /// Null where the row has no star.
+  final bool? favourite;
+  final VoidCallback? onToggleFavourite;
   final List<GlitchMenuItem> menuItems;
+
+  /// The server's own ping runs: the loader holds the ping's slot.
+  final bool pinging;
+  final int? pingMilliseconds;
   final VoidCallback onTap;
   final bool selected;
   final bool renaming;
@@ -296,30 +378,76 @@ class ServerChoiceRow extends StatelessWidget {
   final VoidCallback? onRenameCancelled;
 
   @override
+  State<ServerChoiceRow> createState() => _ServerChoiceRowState();
+}
+
+class _ServerChoiceRowState extends State<ServerChoiceRow> {
+  final _menu = GlitchMenuController();
+  bool _menuOpen = false;
+
+  @override
   Widget build(BuildContext context) {
-    return ChoiceRow(
-      selected: selected,
-      onTap: renaming ? null : onTap,
+    final tokens = context.tokens;
+    final translations = context.t.accessibility;
+    final favourite = widget.favourite;
+    final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
+
+    final row = ChoiceRow(
+      selected: widget.selected,
+      held: _menuOpen,
+      onTap: widget.renaming ? null : widget.onTap,
+      onSecondaryTap: hasMenu ? _menu.open : null,
+      onLongPress: hasMenu ? _menu.open : null,
       children: [
-        CountryFlag.row(countryCode: countryCode),
-        if (renaming)
+        CountryFlag.row(countryCode: widget.countryCode),
+        if (widget.renaming)
           _Rename(
-            name: name,
-            onRenamed: onRenamed ?? (_) {},
-            onCancelled: onRenameCancelled ?? () {},
+            name: widget.name,
+            onRenamed: widget.onRenamed ?? (_) {},
+            onCancelled: widget.onRenameCancelled ?? () {},
           )
-        else
+        else ...[
           ChoiceTwoLines(
-            title: name,
-            subtitle: ProtocolLine(
-              protocol: protocol,
-              rawLink: rawLink,
-              transport: transport,
-            ),
+            title: widget.name,
+            subtitle: switch (widget.provider) {
+              final provider? => ChoiceCaption(text: provider),
+              null => ProtocolLine(
+                protocol: widget.protocol,
+                rawLink: widget.rawLink,
+                transport: widget.transport,
+              ),
+            },
           ),
-        PingBadge(milliseconds: pingMilliseconds),
-        MenuSlot(items: menuItems),
+          if (widget.pinging)
+            GlitchLoader(
+              bars: 3,
+              height: PingBadge.loaderHeight * tokens.metrics.scale,
+            )
+          else
+            PingBadge(milliseconds: widget.pingMilliseconds),
+          if (favourite != null)
+            GlitchButton.toggle(
+              on: favourite,
+              onIcon: tokens.icons.favourite,
+              offIcon: tokens.icons.favouriteOutline,
+              semanticLabel:
+                  favourite
+                      ? translations.removeFavourite
+                      : translations.addFavourite,
+              onPressed: widget.onToggleFavourite,
+            )
+          else
+            ChoiceRow.emptyTrailingSlot(tokens.metrics.scale),
+        ],
       ],
+    );
+
+    if (!hasMenu) return row;
+    return GlitchRowMenu(
+      items: widget.menuItems,
+      controller: _menu,
+      onOpenChanged: (open) => setState(() => _menuOpen = open),
+      child: row,
     );
   }
 }

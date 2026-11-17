@@ -1,0 +1,394 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/app_icons.dart';
+import 'package:glitch_vpn/core/ui/choice_rows.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_loader.dart';
+import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
+import 'package:glitch_vpn/core/ui/inline_name_field.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../support/advanced_home_harness.dart';
+import '../../support/fake_vpn_service.dart';
+import '../../support/home_harness.dart';
+import '../../support/pump_screen.dart';
+
+final _labels = AppLocale.en.translations;
+const _icons = AppIcons();
+
+typedef _Store = ({AppDatabase db, List<ProviderWithServers> groups});
+
+/// The groups the bodies read, pushed again from the store after a write: the
+/// harness's groups are a plain stream, and the store's own streams would
+/// outlive the tree.
+class _Live {
+  final stream = StreamController<List<ProviderWithServers>>();
+  late ProviderContainer container;
+
+  Future<void> push(WidgetTester tester) async {
+    stream.add(await container.read(configRepositoryProvider).loadProviders());
+    await pumpFrames(tester);
+  }
+}
+
+Future<void> _star(AppDatabase db, String name) => (db.update(db.servers)
+  ..where(
+    (table) => table.name.equals(name),
+  )).write(const ServersCompanion(favourite: Value(true)));
+
+Future<_Live> _pump(
+  WidgetTester tester,
+  _Store store,
+  Widget body, {
+  FakeVpnService? vpn,
+}) async {
+  final live = _Live();
+  addTearDown(live.stream.close);
+  await pumpHome(
+    tester,
+    root: SingleChildScrollView(child: body),
+    overrides: homeOverrides(
+      vpn: vpn ?? FakeVpnService(),
+      db: store.db,
+      groupsStream: live.stream.stream,
+    ),
+  );
+  live.container = ProviderScope.containerOf(
+    tester.element(find.byType(SingleChildScrollView)),
+  );
+  await live.push(tester);
+  return live;
+}
+
+Widget _providers({VoidCallback? onOpenFavourites, VoidCallback? onPicked}) =>
+    ProviderChoiceBody(
+      now: DateTime(2026, 8, 26),
+      onOpen: (_) {},
+      onDetails: (_) {},
+      onOpenFavourites: onOpenFavourites ?? () {},
+      onShare: (_) {},
+      onPicked: onPicked ?? () {},
+    );
+
+Widget _servers(int providerId, {VoidCallback? onPicked}) => ServerChoiceBody(
+  providerId: providerId,
+  now: DateTime(2026, 8, 26),
+  onShare: (_) {},
+  onPicked: onPicked ?? () {},
+);
+
+Finder _row(String name) =>
+    find.ancestor(of: find.text(name), matching: find.byType(ServerChoiceRow));
+
+Finder _starOf(String name) => find.descendant(
+  of: _row(name),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is GlitchButton && widget.on != null,
+  ),
+);
+
+Future<void> _longPress(WidgetTester tester, String name) async {
+  await tester.longPress(find.text(name));
+  await pumpFrames(tester);
+}
+
+Future<_Store> _own() => storeWithGroups(names: ['Alpha', 'Beta', 'Gamma']);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  group('the Favourites row of the provider choice', () {
+    testWidgets('stands after Auto and before the providers', (tester) async {
+      final store = await storeWithGroups(
+        names: ['Alpha', 'Beta'],
+        remoteNames: ['Gamma'],
+      );
+      await _star(store.db, 'Gamma');
+      await _pump(tester, store, _providers());
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      final auto = top(_labels.serverSelection.auto.title);
+      final favourites = top(_labels.serverSelection.favourites);
+
+      expect(favourites, greaterThan(auto));
+      expect(favourites, lessThan(top(_labels.serverSelection.myOwnServers)));
+      expect(
+        find.text(_labels.serverSelection.serverCount(n: 1)),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('opens the favourites on a tap', (tester) async {
+      final store = await _own();
+      await _star(store.db, 'Beta');
+      var opened = 0;
+      await _pump(tester, store, _providers(onOpenFavourites: () => opened++));
+
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+
+      expect(opened, 1);
+    });
+
+    testWidgets('is never selected and never picks', (tester) async {
+      final store = await _own();
+      await _star(store.db, 'Beta');
+      var picked = 0;
+      await _pump(tester, store, _providers(onPicked: () => picked++));
+
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+
+      expect(picked, 0);
+    });
+
+    testWidgets('with none says so and takes no press', (tester) async {
+      final store = await _own();
+      var opened = 0;
+      await _pump(tester, store, _providers(onOpenFavourites: () => opened++));
+
+      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+      await tester.tap(find.text(_labels.serverSelection.favourites));
+      await pumpFrames(tester);
+
+      expect(opened, 0);
+    });
+  });
+
+  group('a server row on the phone', () {
+    testWidgets('has the star and no ⋮, own servers included', (tester) async {
+      final store = await _own();
+      await _pump(tester, store, _servers(store.groups.first.provider.id));
+
+      expect(find.byType(GlitchOptionsMenu), findsNothing);
+      for (final name in ['Alpha', 'Beta', 'Gamma']) {
+        expect(_starOf(name), findsOneWidget);
+      }
+    });
+
+    testWidgets('marks a server from the star and does not pick it', (
+      tester,
+    ) async {
+      final store = await _own();
+      var picked = 0;
+      await _pump(
+        tester,
+        store,
+        _servers(store.groups.first.provider.id, onPicked: () => picked++),
+      );
+
+      await tester.tap(_starOf('Beta'));
+      await pumpFrames(tester);
+
+      final servers = await store.db.select(store.db.servers).get();
+      expect(servers.where((s) => s.favourite).map((s) => s.name), ['Beta']);
+      expect(picked, 0);
+    });
+
+    testWidgets('opens the options of an own server by a long press, which '
+        'does not pick it', (tester) async {
+      final store = await _own();
+      var picked = 0;
+      await _pump(
+        tester,
+        store,
+        _servers(store.groups.first.provider.id, onPicked: () => picked++),
+      );
+
+      await _longPress(tester, 'Beta');
+
+      for (final label in [
+        _labels.serverSelection.serverMenu.addFavourite,
+        _labels.serverSelection.serverMenu.checkPing,
+        _labels.home.rename,
+        _labels.serverSelection.share,
+        _labels.home.delete,
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(picked, 0);
+    });
+
+    testWidgets('offers a provider\'s server the favourite and Check ping '
+        'alone', (tester) async {
+      final store = await storeWithGroups(remoteNames: ['Alpha', 'Beta']);
+      await _pump(tester, store, _servers(store.groups.last.provider.id));
+
+      await _longPress(tester, 'Beta');
+
+      expect(
+        find.text(_labels.serverSelection.serverMenu.addFavourite),
+        findsOneWidget,
+      );
+      expect(
+        find.text(_labels.serverSelection.serverMenu.checkPing),
+        findsOneWidget,
+      );
+      expect(find.text(_labels.home.rename), findsNothing);
+      expect(find.text(_labels.serverSelection.share), findsNothing);
+    });
+
+    testWidgets('says Remove from favourites on a favourite and removes it', (
+      tester,
+    ) async {
+      final store = await _own();
+      await _star(store.db, 'Beta');
+      final live = await _pump(
+        tester,
+        store,
+        _servers(store.groups.first.provider.id),
+      );
+      await live.push(tester);
+
+      await _longPress(tester, 'Beta');
+      await tester.tap(
+        find.text(_labels.serverSelection.serverMenu.removeFavourite),
+      );
+      await pumpFrames(tester);
+
+      final servers = await store.db.select(store.db.servers).get();
+      expect(servers.any((server) => server.favourite), isFalse);
+    });
+
+    testWidgets('renames an own server from its options', (tester) async {
+      final store = await _own();
+      await _pump(tester, store, _servers(store.groups.first.provider.id));
+
+      await _longPress(tester, 'Beta');
+      await tester.tap(find.text(_labels.home.rename));
+      await pumpFrames(tester);
+
+      expect(find.byType(InlineNameField), findsOneWidget);
+      expect(_starOf('Beta'), findsNothing);
+    });
+
+    testWidgets('puts the loader in the ping slot while Check ping runs, and '
+        'does not re-sort', (tester) async {
+      final vpn = FakeVpnService();
+      final store = await _own();
+      await _pump(
+        tester,
+        store,
+        _servers(store.groups.first.provider.id),
+        vpn: vpn,
+      );
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      final before = [top('Alpha'), top('Beta'), top('Gamma')];
+      final gate = vpn.pingGate = Completer<void>();
+      vpn.pingDelays = {
+        for (final s in store.groups.first.servers) s.rawLink: 5,
+      };
+
+      await _longPress(tester, 'Beta');
+      await tester.tap(find.text(_labels.serverSelection.serverMenu.checkPing));
+      await pumpFrames(tester);
+
+      expect(
+        find.descendant(of: _row('Beta'), matching: find.byType(GlitchLoader)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: _row('Alpha'), matching: find.byType(GlitchLoader)),
+        findsNothing,
+      );
+      expect([top('Alpha'), top('Beta'), top('Gamma')], before);
+
+      gate.complete();
+      await pumpFrames(tester);
+      expect([top('Alpha'), top('Beta'), top('Gamma')], before);
+    });
+  });
+
+  group('the favourites list', () {
+    Future<_Live> open(WidgetTester tester, _Store store) => _pump(
+      tester,
+      store,
+      FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
+    );
+
+    testWidgets('names each server\'s provider in the protocol\'s place', (
+      tester,
+    ) async {
+      final store = await storeWithGroups(
+        names: ['Alpha'],
+        remoteNames: ['Beta'],
+      );
+      await _star(store.db, 'Alpha');
+      await _star(store.db, 'Beta');
+      await open(tester, store);
+
+      expect(find.text('Remote'), findsOneWidget);
+      expect(find.text(_labels.serverSelection.myOwnServers), findsOneWidget);
+      expect(find.text(_labels.serverSelection.noFavourites), findsNothing);
+    });
+
+    testWidgets('keeps an unstarred row, outlined, until the list is left, '
+        'and the same star puts the mark back', (tester) async {
+      final store = await _own();
+      await _star(store.db, 'Beta');
+      final live = await open(tester, store);
+      expect(find.byIcon(_icons.favourite), findsOneWidget);
+
+      await tester.tap(_starOf('Beta'));
+      await live.push(tester);
+
+      expect(find.text('Beta'), findsOneWidget);
+      expect(find.byIcon(_icons.favouriteOutline), findsOneWidget);
+      expect(find.byIcon(_icons.favourite), findsNothing);
+
+      await tester.tap(_starOf('Beta'));
+      await live.push(tester);
+
+      expect(find.byIcon(_icons.favourite), findsOneWidget);
+    });
+
+    testWidgets('leaves the Favourites row inert once the list is left', (
+      tester,
+    ) async {
+      final store = await _own();
+      await _star(store.db, 'Beta');
+      final live = await open(tester, store);
+      await tester.tap(_starOf('Beta'));
+      await live.push(tester);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      final next = await _pump(tester, store, _providers());
+      await next.push(tester);
+
+      expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+    });
+
+    testWidgets('pings the favourites one after another from the pulse', (
+      tester,
+    ) async {
+      final vpn = FakeVpnService();
+      final store = await _own();
+      await _star(store.db, 'Alpha');
+      await _star(store.db, 'Gamma');
+      await _pump(
+        tester,
+        store,
+        FavouritesChoiceBody(onShare: (_) {}, onPicked: () {}),
+        vpn: vpn,
+      );
+      vpn.pingGate = null;
+
+      await tester.tap(find.byTooltip(_labels.serverSelection.pingAll));
+      await pumpFrames(tester);
+
+      expect(vpn.pingedLinks.length, 2);
+    });
+  });
+}

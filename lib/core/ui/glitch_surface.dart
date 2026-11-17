@@ -60,6 +60,7 @@ class GlitchSurface extends StatefulWidget {
     this.hovered,
     this.pressed,
     this.selected = false,
+    this.held = false,
     this.ring,
     this.focus = GlitchSurfaceFocus.inside,
     super.key,
@@ -98,6 +99,10 @@ class GlitchSurface extends StatefulWidget {
   /// pointer leaves as it is (F5, `SELECTED_ROW`). Green belongs to a control
   /// the row holds, never to the row.
   final bool selected;
+
+  /// The surface stays on its pressed rung while something it opened, its
+  /// context menu, is open.
+  final bool held;
 
   /// A 1 px ring drawn inside the box, over its [child], so it takes no width
   /// from the layout and no neighbour's fill or clip reaches it. For a box that
@@ -172,7 +177,7 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
 
   GlitchSurfaceState get _state {
     if (!widget.enabled) return GlitchSurfaceState.calm;
-    if (_pressed) return GlitchSurfaceState.pressed;
+    if (_pressed || widget.held) return GlitchSurfaceState.pressed;
     if (_hovered) return GlitchSurfaceState.hovered;
     return GlitchSurfaceState.calm;
   }

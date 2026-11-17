@@ -418,12 +418,10 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                     ],
                                     subscriptions: subscriptions,
                                     folded: _favouritesFolded,
-                                    measuring:
-                                        pingingFavourites ||
-                                        favourites.any(
-                                          (server) => home.pingingServers
-                                              .contains(server.id),
-                                        ),
+                                    measuring: measuringFavourites(
+                                      home,
+                                      favourites,
+                                    ),
                                     selectedServerId: home.selectedServerId,
                                     renamingServerId: _renamingServerId,
                                     onToggle: _toggleFavourites,
@@ -844,10 +842,8 @@ class _ServerRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ownConfigs = group.provider.kind == ProviderKind.manual;
-    void toggleFavourite() {
-      if (server.favourite) onUnmarking?.call();
-      toggleServerFavourite(context, ref, server);
-    }
+    void toggleFavourite() =>
+        toggleServerFavourite(context, ref, server, onUnmarking: onUnmarking);
 
     return _ServerLine(
       key: ValueKey(server.id),
@@ -1362,7 +1358,8 @@ class _ServerActionsState extends State<_ServerActions> {
 
   @override
   Widget build(BuildContext context) {
-    final metrics = context.tokens.metrics;
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
     final translations = context.t;
     final line = GlitchInteraction.of(context);
 
@@ -1383,8 +1380,8 @@ class _ServerActionsState extends State<_ServerActions> {
                 opacity: lit || widget.favourite ? 1 : 0,
                 child: GlitchButton.toggle(
                   on: widget.favourite,
-                  onIcon: context.tokens.icons.favourite,
-                  offIcon: context.tokens.icons.favouriteOutline,
+                  onIcon: tokens.icons.favourite,
+                  offIcon: tokens.icons.favouriteOutline,
                   lit: lit,
                   dense: true,
                   semanticLabel:

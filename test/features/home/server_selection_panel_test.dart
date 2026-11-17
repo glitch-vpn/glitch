@@ -21,7 +21,7 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/own_servers_head.dart';
+import 'package:glitch_vpn/features/home/presentation/server_list_head.dart';
 import 'package:glitch_vpn/features/home/presentation/home_screen.dart';
 import 'package:glitch_vpn/features/home/presentation/server_selection_panel.dart';
 import 'package:glitch_vpn/features/home/presentation/share_server.dart';
@@ -52,6 +52,8 @@ Future<void> _pumpProviders(
         now: _now,
         onOpen: onOpen ?? (_) {},
         onDetails: (_) {},
+        onOpenFavourites: () {},
+        onShare: (_) {},
         onPicked: onPicked ?? () {},
       ),
     ),
@@ -524,7 +526,7 @@ void main() {
       await tester.tap(find.text(_labels.serverSelection.myOwnServers));
       await pumpFrames(tester);
 
-      await tester.tap(find.byType(GlitchOptionsMenu));
+      await tester.longPress(find.text('Own'));
       await pumpFrames(tester);
       await tester.tap(find.text(_labels.serverSelection.share));
       await pumpFrames(tester);
@@ -644,7 +646,7 @@ void main() {
 
       expect(
         find.descendant(
-          of: find.byType(OwnServersHead),
+          of: find.byType(ServerListHead),
           matching: find.text(_labels.serverSelection.serverCount(n: 2)),
         ),
         findsOneWidget,

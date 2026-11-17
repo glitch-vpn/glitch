@@ -611,10 +611,21 @@ components and the containers, and this file does not repeat them.
   under its Auto line (`LeftOutPlacement.table`). The set is `autoLeftOutProvider`
   (`application/auto_left_out.dart`), the connect's own `narrowToEngine` taken before a connect from the
   stored servers, the engine mode and the build's engines; nothing is drawn when it is empty.
-  A ping is measured by the pulse: K11's summary for a subscription, `OwnServersHead` (the count and the
+  A ping is measured by the pulse: K11's summary for a subscription, `ServerListHead` (the count and the
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
   run that fails leaves the badges as they were.
+  **Favourites on the phone and the simple drawer** (B-0471, `server_selection_panel.dart`,
+  `core/ui/choice_rows.dart`): K10's `FavouritesChoiceRow` stands after Auto and its left-out line, only in
+  Home's choice, never selected and never picked; with none it reads «No favourites» and takes no press.
+  It opens `FavouritesChoiceBody` in the same container (`favouritesOpen` beside `chosen`): the servers of
+  every provider by ping, each with its provider in the protocol line's place, `ServerListHead` with the
+  pulse as «Ping all», and an unstarred row kept, outlined, until the body is left (`_keptIds`). Every
+  server there, in a provider's list and in the search, is a `ServerChoiceTile`: `ServerChoiceRow` with the
+  star (`GlitchButton.toggle`) and no ⋮, own servers included; its options (`serverMenu`) open by a long
+  press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed
+  rung while the panel is open (`GlitchSurface.held`). «Check ping» puts the loader in the row's ping slot and
+  the list keeps its order. A choice that is not Home's (Route to) passes no star and no options.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
   (`refreshProvider`; an own group has none), and a fetch that fails says «1 subscription couldn't be
   updated». `EveryProviderActions` is the pair over every provider —

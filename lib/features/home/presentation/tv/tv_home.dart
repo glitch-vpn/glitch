@@ -1105,11 +1105,7 @@ class _Pane extends ConsumerWidget {
     };
     final pinging = switch (id) {
       _autoTile => home.pingingEveryProvider,
-      _favouritesTile =>
-        state.pingingFavourites ||
-            model.favourites.any(
-              (server) => home.pingingServers.contains(server.id),
-            ),
+      _favouritesTile => state.measuringFavourites(home, model.favourites),
       final int providerId => home.pinging.contains(providerId),
       _ => false,
     };

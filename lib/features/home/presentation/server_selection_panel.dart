@@ -39,7 +39,7 @@ import 'left_out_line.dart';
 import 'server_actions.dart';
 import 'share_server.dart';
 import 'subscription_details_body.dart';
-import 'own_servers_head.dart';
+import 'server_list_head.dart';
 import 'subscription_summary.dart';
 
 /// A provider whose servers the panel is showing.
@@ -53,15 +53,22 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
   final chosen = ValueNotifier<ChosenProvider?>(null);
   final sharing = ValueNotifier<SavedServer?>(null);
   final detailed = ValueNotifier<ChosenProvider?>(null);
+  final favouritesOpen = ValueNotifier<bool>(false);
   final moment = now ?? DateTime.now();
   final title = context.t.serverSelection.chooseProvider;
 
   return showGlitchPanel<void>(
     context,
     mode: context.shellMode,
-    rebuildOn: Listenable.merge([chosen, sharing, detailed]),
+    rebuildOn: Listenable.merge([chosen, sharing, detailed, favouritesOpen]),
     builder: (panelContext) {
       final provider = chosen.value;
+      Future<void> refresh() => refreshEverySubscription(
+        panelContext,
+        ProviderScope.containerOf(
+          panelContext,
+        ).read(homeControllerProvider.notifier),
+      );
       if (detailed.value case final opened?) {
         return GlitchPanelContent(
           title: panelContext.t.subscriptionDetails.title,
@@ -80,18 +87,25 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
           body: ShareServerBody(server: server),
         );
       }
+      if (favouritesOpen.value) {
+        return GlitchPanelContent(
+          title: panelContext.t.serverSelection.favourites,
+          bodyKey: 'favourites',
+          focusesField: false,
+          onRefresh: refresh,
+          onBack: () => favouritesOpen.value = false,
+          body: FavouritesChoiceBody(
+            onShare: (server) => sharing.value = server,
+            onPicked: () => closeGlitchPanel(panelContext),
+          ),
+        );
+      }
       return GlitchPanelContent(
         title: provider?.name ?? title,
         bodyKey: provider?.id,
         focusesField: false,
         actions: provider == null ? providerChoiceActions(panelContext) : null,
-        onRefresh:
-            () => refreshEverySubscription(
-              panelContext,
-              ProviderScope.containerOf(
-                panelContext,
-              ).read(homeControllerProvider.notifier),
-            ),
+        onRefresh: refresh,
         onBack: provider == null ? null : () => chosen.value = null,
         body:
             provider == null
@@ -99,6 +113,8 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
                   now: moment,
                   onOpen: (opened) => chosen.value = opened,
                   onDetails: (opened) => detailed.value = opened,
+                  onOpenFavourites: () => favouritesOpen.value = true,
+                  onShare: (server) => sharing.value = server,
                   onPicked: () => closeGlitchPanel(panelContext),
                 )
                 : ServerChoiceBody(
@@ -113,6 +129,7 @@ Future<void> showServerSelection(BuildContext context, {DateTime? now}) {
     chosen.dispose();
     sharing.dispose();
     detailed.dispose();
+    favouritesOpen.dispose();
   });
 }
 
@@ -148,6 +165,8 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
     required this.now,
     required this.onOpen,
     required this.onDetails,
+    required this.onOpenFavourites,
+    required this.onShare,
     required this.onPicked,
     super.key,
   });
@@ -155,6 +174,8 @@ class ProviderChoiceBody extends ConsumerStatefulWidget {
   final DateTime now;
   final ValueChanged<ChosenProvider> onOpen;
   final ValueChanged<ChosenProvider> onDetails;
+  final VoidCallback onOpenFavourites;
+  final ValueChanged<SavedServer> onShare;
   final VoidCallback onPicked;
 
   @override
@@ -197,6 +218,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
       (sum, group) => sum + group.servers.length,
     );
     final searching = _query.trim().isNotEmpty;
+    final favourites = ref.watch(favouriteServersProvider).servers;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -217,21 +239,12 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                   for (final server in group.servers)
                     if (serverMatchesQuery(server, _query)) server,
                 ]))
-                  ServerChoiceRow(
-                    name: serverDisplayName(server),
-                    protocol: server.protocol,
-                    rawLink: server.rawLink,
-                    transport: server.transport,
-                    countryCode: server.countryCode,
-                    pingMilliseconds: server.lastPingMs,
-                    selected: home.selectedServerId == server.id,
-                    onTap:
-                        () => _pick(
-                          context,
-                          ref,
-                          widget.onPicked,
-                          (controller) => controller.selectServer(server.id),
-                        ),
+                  ServerChoiceTile(
+                    key: ValueKey(server.id),
+                    server: server,
+                    own: group.provider.kind == ProviderKind.manual,
+                    onShare: widget.onShare,
+                    onPicked: widget.onPicked,
                   )
             else ...[
               if (serverCount > 1)
@@ -270,6 +283,17 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody> {
                       ),
                   ],
                 ),
+              FavouritesChoiceRow(
+                title: translations.serverSelection.favourites,
+                caption:
+                    favourites.isEmpty
+                        ? translations.serverSelection.noFavourites
+                        : translations.serverSelection.serverCount(
+                          n: favourites.length,
+                        ),
+                pingMilliseconds: bestPingOf(favourites),
+                onTap: favourites.isEmpty ? null : widget.onOpenFavourites,
+              ),
               for (final group in loaded)
                 _ProviderRow(
                   group: group,
@@ -387,14 +411,6 @@ class ServerChoiceBody extends ConsumerStatefulWidget {
 
 class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
   String _query = '';
-  int? _renamingServerId;
-
-  void _rename(int? serverId) => setState(() => _renamingServerId = serverId);
-
-  Future<void> _commitRename(int serverId, String name) {
-    _rename(null);
-    return renameServer(context, ref, serverId, name);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -431,7 +447,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
       spacing: tokens.metrics.spacingSm,
       children: [
         if (mine)
-          OwnServersHead(
+          ServerListHead(
             serverCount: group.servers.length,
             measuring: home.pinging.contains(provider.id),
             onMeasurePings:
@@ -486,38 +502,12 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                     ),
               ),
             for (final server in servers)
-              ServerChoiceRow(
-                name: serverDisplayName(server),
-                protocol: server.protocol,
-                rawLink: server.rawLink,
-                transport: server.transport,
-                countryCode: server.countryCode,
-                pingMilliseconds: server.lastPingMs,
-                selected: home.selectedServerId == server.id,
-                menuItems:
-                    mine
-                        ? serverMenu(
-                          context,
-                          favourite: server.favourite,
-                          onToggleFavourite:
-                              () => toggleServerFavourite(context, ref, server),
-                          onCheckPing:
-                              () => measureServerPing(context, ref, server),
-                          onRename: () => _rename(server.id),
-                          onShare: () => widget.onShare(server),
-                          onDelete: () => deleteServer(context, ref, server),
-                        )
-                        : const [],
-                renaming: _renamingServerId == server.id,
-                onRenamed: (renamed) => _commitRename(server.id, renamed),
-                onRenameCancelled: () => _rename(null),
-                onTap:
-                    () => _pick(
-                      context,
-                      ref,
-                      widget.onPicked,
-                      (controller) => controller.selectServer(server.id),
-                    ),
+              ServerChoiceTile(
+                key: ValueKey(server.id),
+                server: server,
+                own: mine,
+                onShare: widget.onShare,
+                onPicked: widget.onPicked,
               ),
           ],
         ),
@@ -527,4 +517,184 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
 
   VoidCallback? _opener(String? url) =>
       url == null ? null : () => openExternalUrl(url);
+}
+
+/// K11's Favourites: the favourites of every provider by ping, each with its
+/// provider in the protocol line's place. A star removed here leaves the row in
+/// its place, outlined, until the list is left, so the rows under a finger do
+/// not jump and the same star puts the mark back.
+class FavouritesChoiceBody extends ConsumerStatefulWidget {
+  const FavouritesChoiceBody({
+    required this.onShare,
+    required this.onPicked,
+    super.key,
+  });
+
+  final ValueChanged<SavedServer> onShare;
+  final VoidCallback onPicked;
+
+  @override
+  ConsumerState<FavouritesChoiceBody> createState() =>
+      _FavouritesChoiceBodyState();
+}
+
+class _FavouritesChoiceBodyState extends ConsumerState<FavouritesChoiceBody>
+    with FavouritesPing<FavouritesChoiceBody> {
+  String _query = '';
+  final _keptFavouriteIds = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final groups = ref.watch(configGroupsProvider);
+
+    if (groups case AsyncValue(:final error?)) {
+      return StoreFailureCard(error: error);
+    }
+    final loaded = groups.value;
+    if (loaded == null) return const Center(child: GlitchLoader());
+
+    final home = ref.watch(homeControllerProvider);
+    final entries = [
+      for (final group in loaded)
+        for (final server in group.servers)
+          if (server.favourite || _keptFavouriteIds.contains(server.id))
+            (server: server, group: group),
+    ];
+    final shown = serversByPing([
+      for (final entry in entries)
+        if (serverMatchesQuery(entry.server, _query)) entry.server,
+    ]);
+    final groupOf = {for (final entry in entries) entry.server.id: entry.group};
+    final servers = [for (final entry in entries) entry.server];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingSm,
+      children: [
+        ServerListHead(
+          serverCount: entries.length,
+          pingLabel: translations.serverSelection.pingAll,
+          measuring: measuringFavourites(home, servers),
+          onMeasurePings: () => pingFavourites(servers),
+        ),
+        GlitchSearchField(
+          placeholder: translations.serverSelection.search.inProvider(
+            provider: translations.serverSelection.favourites,
+          ),
+          onChanged: (query) => setState(() => _query = query),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: tokens.metrics.listGap,
+          children: [
+            for (final server in shown)
+              ServerChoiceTile(
+                key: ValueKey(server.id),
+                server: server,
+                own: groupOf[server.id]!.provider.kind == ProviderKind.manual,
+                providerName: providerDisplayName(
+                  translations,
+                  groupOf[server.id]!.provider,
+                ),
+                onShare: widget.onShare,
+                onPicked: widget.onPicked,
+                onUnmarking:
+                    () => setState(() => _keptFavouriteIds.add(server.id)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// A server of Home's choice with what a phone row carries: the star, and the
+/// options a long press opens, which add Rename, Share and Delete for a server
+/// the user pasted. [providerName] stands in the protocol's place in Favourites;
+/// [onUnmarking] runs before a favourite's star is pressed.
+class ServerChoiceTile extends ConsumerStatefulWidget {
+  const ServerChoiceTile({
+    required this.server,
+    required this.own,
+    required this.onShare,
+    required this.onPicked,
+    this.providerName,
+    this.onUnmarking,
+    super.key,
+  });
+
+  final SavedServer server;
+  final bool own;
+  final String? providerName;
+  final ValueChanged<SavedServer> onShare;
+  final VoidCallback onPicked;
+  final VoidCallback? onUnmarking;
+
+  @override
+  ConsumerState<ServerChoiceTile> createState() => _ServerChoiceTileState();
+}
+
+class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
+  bool _renaming = false;
+
+  void _rename(bool renaming) => setState(() => _renaming = renaming);
+
+  @override
+  Widget build(BuildContext context) {
+    final server = widget.server;
+    final own = widget.own;
+    void toggleFavourite() => toggleServerFavourite(
+      context,
+      ref,
+      server,
+      onUnmarking: widget.onUnmarking,
+    );
+
+    return ServerChoiceRow(
+      name: serverDisplayName(server),
+      protocol: server.protocol,
+      rawLink: server.rawLink,
+      transport: server.transport,
+      countryCode: server.countryCode,
+      provider: widget.providerName,
+      pingMilliseconds: server.lastPingMs,
+      pinging: ref.watch(
+        homeControllerProvider.select(
+          (home) => home.pingingServers.contains(server.id),
+        ),
+      ),
+      selected: ref.watch(
+        homeControllerProvider.select(
+          (home) => home.selectedServerId == server.id,
+        ),
+      ),
+      favourite: server.favourite,
+      onToggleFavourite: toggleFavourite,
+      menuItems: serverMenu(
+        context,
+        favourite: server.favourite,
+        onToggleFavourite: toggleFavourite,
+        onCheckPing: () => measureServerPing(context, ref, server),
+        onRename: own ? () => _rename(true) : null,
+        onShare: own ? () => widget.onShare(server) : null,
+        onDelete: own ? () => deleteServer(context, ref, server) : null,
+      ),
+      renaming: _renaming,
+      onRenamed: (renamed) {
+        _rename(false);
+        renameServer(context, ref, server.id, renamed);
+      },
+      onRenameCancelled: () => _rename(false),
+      onTap:
+          () => _pick(
+            context,
+            ref,
+            widget.onPicked,
+            (controller) => controller.selectServer(server.id),
+          ),
+    );
+  }
 }

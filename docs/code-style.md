@@ -388,6 +388,11 @@ GlitchSurface(
 Where it lives: the rail's `_ThemeToggle` (`side_rail.dart`); both it and `_ThemeSwatch` in `settings_screen.dart` read the stroke from
 `surface_stroke.dart`. A swatch has no ring at rest: it rings green when selected, `fg` on hover and `surfaceStroke` on press (K14).
 
+**A row's right click and long press** are `GlitchSurface.onSecondaryTap` and `onLongPress`, not a
+`GestureDetector` around the surface: the surface's `InkWell` then owns every gesture of the row, so
+a press that becomes a long press does not also tap, and a control inside the row (a star) still wins
+its own tap. Where it lives: `_TableLine` in `servers_table.dart` and `ChoiceRow` in `choice_rows.dart`.
+
 ---
 
 ## 2. Sizes and design numbers
@@ -947,6 +952,28 @@ final width = measureLineWidth(context, label, style);
 
 Where it lives: `measure_line_width.dart`, used by `glitch_segmented.dart`, `glitch_tab_strip.dart`,
 `standard_routing_rows.dart` (`StandardValueLine`) and `connection_strip.dart`.
+
+### 3.17 A menu opened from code is the same panel under a controller
+
+A row that opens its F18 menu by a right click or a long press does not build a second menu. The
+panel is the ⋮'s own: a `GlitchMenuController` passed to `GlitchOptionsMenu` (the desktop, where the
+⋮ stands in the row) or to `GlitchRowMenu` (the phone, where no ⋮ is drawn and the row itself is the
+anchor), opened from the surface's `onSecondaryTap` or `onLongPress`. The items come from one builder
+(`serverMenu`), so the two ways in say the same words.
+
+Where it lives: `_ServerLine` in `servers_table.dart` and `ServerChoiceRow` in `choice_rows.dart`.
+
+### 3.18 A control hidden at rest stays in the tree, focusable, and shows itself when reached
+
+A control that appears only under the pointer (the table's star and ⋮) is not built conditionally: it
+stays in the tree at opacity 0 with its semantics, so Tab reaches it and a screen reader announces it,
+and the line lights it while hovered, focused, or holding an open menu. `AnimatedOpacity` with
+`alwaysIncludeSemantics` and a `GlitchKeyboardFocus` that reports focus within the cell is the whole
+mechanism.
+
+Where it lives: `_ServerActions` in `servers_table.dart`.
+
+---
 
 ## 4. Results, state and policy across layers
 

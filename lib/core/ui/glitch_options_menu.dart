@@ -298,12 +298,7 @@ class GlitchOptionsMenu extends StatelessWidget {
     return GlitchMenuAnchor(
       controller: controller,
       onOpenChanged: onOpenChanged,
-      panelBuilder:
-          (context, handle) => _Menu(
-            items: items,
-            onChosen: (item) => handle.choose(item.onSelected),
-            focusFirst: handle.opensByKeyboard,
-          ),
+      panelBuilder: _panelBuilder(items),
       triggerBuilder:
           (context, open, toggle) => GlitchKeyboardFocus(
             builder:
@@ -349,6 +344,41 @@ class GlitchOptionsMenu extends StatelessWidget {
           ),
     );
   }
+}
+
+Widget Function(BuildContext, GlitchMenuHandle) _panelBuilder(
+  List<GlitchMenuItem> items,
+) =>
+    (context, handle) => _Menu(
+      items: items,
+      onChosen: (item) => handle.choose(item.onSelected),
+      focusFirst: handle.opensByKeyboard,
+    );
+
+/// F18's panel under a row that is its own anchor, for a surface with no ⋮ to
+/// click: the phone's long press opens it through [controller], 4 under the
+/// row with its right edge on the row's.
+class GlitchRowMenu extends StatelessWidget {
+  const GlitchRowMenu({
+    required this.items,
+    required this.controller,
+    required this.child,
+    this.onOpenChanged,
+    super.key,
+  });
+
+  final List<GlitchMenuItem> items;
+  final GlitchMenuController controller;
+  final Widget child;
+  final ValueChanged<bool>? onOpenChanged;
+
+  @override
+  Widget build(BuildContext context) => GlitchMenuAnchor(
+    controller: controller,
+    onOpenChanged: onOpenChanged,
+    panelBuilder: _panelBuilder(items),
+    triggerBuilder: (context, open, toggle) => child,
+  );
 }
 
 /// What an anchored panel is built with.

@@ -248,11 +248,15 @@ List<GlitchMenuItem> providerMenu(
   ];
 }
 
+/// [onUnmarking] runs first when the server is a favourite, so a list that
+/// keeps an unstarred row can note it before the store answers.
 Future<void> toggleServerFavourite(
   BuildContext context,
   WidgetRef ref,
-  SavedServer server,
-) async {
+  SavedServer server, {
+  VoidCallback? onUnmarking,
+}) async {
+  if (server.favourite) onUnmarking?.call();
   final report = repositoryFailureReporter(context);
   report(
     await ref.read(configRepositoryProvider).toggleServerFavourite(server.id),
@@ -292,6 +296,11 @@ Future<void> measureServersOneByOne(
 /// true for the whole run, so the head's loader does not blink between two.
 mixin FavouritesPing<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   bool pingingFavourites = false;
+
+  /// The loader of a favourites head: the whole run, or any one server's ping.
+  bool measuringFavourites(HomeState home, List<SavedServer> servers) =>
+      pingingFavourites ||
+      servers.any((server) => home.pingingServers.contains(server.id));
 
   Future<void> pingFavourites(List<SavedServer> servers) async {
     setState(() => pingingFavourites = true);

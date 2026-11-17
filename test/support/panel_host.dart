@@ -57,14 +57,21 @@ Future<({BuildContext context, WidgetRef ref})> pumpPanelHost(
 }
 
 /// Opens [builder] as the shell's panel: the phone's sheet or the desktop's
-/// drawer.
+/// drawer. A panel that holds a loader never settles: pass `settle: false` to
+/// pump the opening's frames and no more.
 Future<void> showPanelOverHost(
   WidgetTester tester, {
   required GlitchPanelBuilder builder,
+  bool settle = true,
 }) async {
   final host = tester.element(find.byKey(_hostBodyKey));
   unawaited(
     showGlitchPanel<void>(host, mode: host.shellMode, builder: builder),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+  }
 }

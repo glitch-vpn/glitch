@@ -160,8 +160,14 @@ ConnectionStatus _status(WidgetTester tester) =>
     tester.widget<ConnectionStatus>(find.byType(ConnectionStatus));
 
 /// Chooses Delete from a row's menu and the verb of the dialog it opens.
-Future<void> _chooseDelete(WidgetTester tester, Finder menu) async {
-  await tester.tap(menu);
+/// Opens [menu] by a tap on its ⋮, or by a long press where the row has no ⋮,
+/// as an own server's row on the phone.
+Future<void> _chooseDelete(
+  WidgetTester tester,
+  Finder menu, {
+  bool longPress = false,
+}) async {
+  await (longPress ? tester.longPress(menu) : tester.tap(menu));
   await pumpFrames(tester);
   await tester.tap(find.text(_labels.home.delete));
   await pumpFrames(tester);
@@ -338,7 +344,7 @@ void main() {
     );
     await _openOwnServers(tester);
 
-    await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
+    await _chooseDelete(tester, find.text('A'), longPress: true);
 
     expect(
       find.text(_labels.providerGroup.serverConnected(name: 'A')),
@@ -462,7 +468,7 @@ void main() {
       );
       await _openOwnServers(tester);
 
-      await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
+      await _chooseDelete(tester, find.text('A'), longPress: true);
       return (db: store.db, server: server);
     }
 
@@ -578,7 +584,7 @@ void main() {
       servers: [server],
     );
     await _openOwnServers(tester);
-    await _chooseDelete(tester, find.byType(GlitchOptionsMenu).last);
+    await _chooseDelete(tester, find.text('A'), longPress: true);
 
     await store.db.customStatement('DELETE FROM providers');
 
