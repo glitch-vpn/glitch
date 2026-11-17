@@ -208,3 +208,15 @@ refresh (Favourites, built in; later the user's). A collection's membership is r
 interface, not the favourite mark directly, so user collections later add `collections` and
 `collection_members` tables and move the mark into the built-in Favourites in one schema step. A
 group's Auto is chosen by the group's key. Filed: B-0501.
+
+Corrected by the person, the same day: a group can hold servers by reference and servers of its own at
+once, so ownership is a property of each member, not of the group. One `ServerGroup` type: a key, a
+title, a kind that sets its parameters (a subscription's group, a user's group, the built-in
+Favourites), and members, each either its own server (pasted into it, or synced from its subscription)
+or a reference to a server another group owns, held by the server's refresh-proof key and gone when the
+owner drops the server. A provider's group holds only its own; «Мои серверы» is a user's group holding,
+for now, only its own; Favourites holds only references and cannot be renamed or deleted; a later
+«Gemini» holds both. Everything a group does reads its members alike; a referenced member's row names
+its owner. The `Providers` table already is the groups' table for owned servers; references are only
+Favourites' mark today, and user groups add `group_members(group_id, server_key)` with the mark moved
+into it. This replaces the source/collection split above.

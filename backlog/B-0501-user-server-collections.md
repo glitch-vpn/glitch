@@ -13,11 +13,11 @@ has nowhere to put them.
 
 ## What should happen
 The user creates a named group («Gemini»), adds servers to it from any provider by reference, as a star
-does, and uses it as any group: its list by ping, Ping all, its Auto, the choice. A server a provider
+does, and servers of its own as «Мои серверы» takes them, and uses it as any group: its list by ping, Ping all, its Auto, the choice. A server a provider
 drops on a refresh leaves the group. The group can be renamed and deleted.
 
 ## Notes
-The person, 2026-11-17: not for now; the most likely work after the release. B-0471 models Favourites
-as a `CollectionGroup` read through one membership interface so this lands as `collections` and
-`collection_members` tables keyed by the server's refresh-proof key, with Favourites moved into a
-built-in collection in the same schema step.
+The person, 2026-11-17: not for now; the most likely work after the release. A group holds members of
+two kinds, its own servers and references to servers other groups own (B-0471, «How the group is
+modelled»), so this lands as user groups in the groups' table and a `group_members(group_id,
+server_key)` table for references, with Favourites' mark moved into it in the same schema step.
