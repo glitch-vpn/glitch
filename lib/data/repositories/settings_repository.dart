@@ -220,16 +220,18 @@ class SettingsRepository {
   /// never stored without a server to go through. A server or a provider the
   /// store does not hold is refused and nothing changes.
   ///
-  /// Throws [ArgumentError] for Favourites' Auto, which downloads are not
-  /// offered.
+  /// Throws [ArgumentError] for the Auto of a group that is not offered as a
+  /// route (`ServerGroupKind.isOfferedAsRouteTarget`).
   Future<Result<void, RepositoryFailure>> setUpdateServer(
     ServerSelection selection,
   ) {
-    if (selection case SelectedBalancer(group: FavouritesGroupKey())) {
+    if (selection case SelectedBalancer(
+      :final group,
+    ) when !group.isOfferedAsRouteTarget) {
       throw ArgumentError.value(
         selection,
         'selection',
-        'Favourites is not offered as a route',
+        'the group is not offered as a route',
       );
     }
     return _setUpdateServer(selection);
@@ -247,14 +249,13 @@ class SettingsRepository {
                 ..where((s) => s.id.equals(serverId))).getSingleOrNull();
           if (server == null) return Err(ServerMissing(serverId));
           serverProviderId = server.providerId;
-        case SelectedBalancer(group: FavouritesGroupKey()):
-          throw StateError('setUpdateServer refuses Favourites before this');
         case SelectedBalancer(group: ProviderGroupKey(:final providerId)):
           final provider =
               await (_db.select(_db.providers)
                 ..where((p) => p.id.equals(providerId))).getSingleOrNull();
           if (provider == null) return Err(ProviderMissing(providerId));
-        case SelectedAllProviders():
+        case SelectedAllProviders() || SelectedBalancer():
+          break;
       }
       await (_db.update(_db.appSettings)
         ..where((s) => s.id.equals(settingsRowId))).write(

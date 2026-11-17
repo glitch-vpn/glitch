@@ -18,11 +18,21 @@ sealed class ServerSelection {
   };
 
   /// Whether the pool this selection hands the engine can span providers, and
-  /// so mix protocols: Auto across every provider, and Favourites' Auto.
+  /// so mix protocols: Auto across every provider, and a group that holds
+  /// servers of several.
   bool get poolsAcrossProviders => switch (this) {
-    SelectedAllProviders() ||
-    SelectedBalancer(group: FavouritesGroupKey()) => true,
-    SelectedServer() || SelectedBalancer() => false,
+    SelectedAllProviders() => true,
+    SelectedBalancer(:final group) => group.poolsAcrossProviders,
+    SelectedServer() => false,
+  };
+
+  /// Whether the session already running on this selection is the one [other]
+  /// asks for. A choice that changes only the group a server was picked from is
+  /// the same session: the node is the same.
+  bool sameSessionAs(ServerSelection other) => switch ((this, other)) {
+    (SelectedServer(:final serverId), SelectedServer(serverId: final next)) =>
+      serverId == next,
+    _ => this == other,
   };
 }
 

@@ -18,6 +18,8 @@ import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'schema/schema.dart';
 import 'schema/schema_v1.dart';
 import 'schema/schema_v2.dart';
@@ -2310,29 +2312,33 @@ void main() {
       return schema;
     }
 
-    test("a provider's Auto is restored as it was stored", () async {
-      final schema = await chosenAtV36('selected_balancer_provider_id', '1');
-
+    Future<ServerSelection?> restoredFrom(String column, String value) async {
+      final schema = await chosenAtV36(column, value);
       final db = AppDatabase(schema.newConnection());
       addTearDown(db.close);
       await verifier.migrateAndValidate(db, 37);
+      return SettingsRepository(db).readSelection();
+    }
 
-      final row = await db.select(db.appSettings).getSingle();
-      expect(row.selectedBalancerProviderId, 1);
-      expect(row.selectedFavourites, isFalse);
-      expect(row.selectedServerFromFavourites, isFalse);
+    test("a provider's Auto is restored as it was stored", () async {
+      expect(
+        await restoredFrom('selected_balancer_provider_id', '1'),
+        SelectedBalancer.ofProvider(1),
+      );
     });
 
     test('a server is restored as picked from its own group', () async {
-      final schema = await chosenAtV36('selected_server_id', '7');
+      final restored = await restoredFrom('selected_server_id', '7');
 
-      final db = AppDatabase(schema.newConnection());
-      addTearDown(db.close);
-      await verifier.migrateAndValidate(db, 37);
+      expect(restored, const SelectedServer(7));
+      expect((restored as SelectedServer).pickedFromFavourites, isFalse);
+    });
 
-      final row = await db.select(db.appSettings).getSingle();
-      expect(row.selectedServerId, 7);
-      expect(row.selectedServerFromFavourites, isFalse);
+    test('Auto across all is restored as it was stored', () async {
+      expect(
+        await restoredFrom('selected_all_providers', '1'),
+        const SelectedAllProviders(),
+      );
     });
 
     test('finishes after a run killed once one column was added', () async {

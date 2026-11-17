@@ -12,12 +12,24 @@ sealed class GroupKey {
   const GroupKey();
 
   static const favourites = FavouritesGroupKey();
+
+  /// The kind of a built-in group; null for a provider's, whose kind is its
+  /// row's.
+  ServerGroupKind? get builtInKind;
+
+  bool get isOfferedAsRouteTarget =>
+      builtInKind?.isOfferedAsRouteTarget ?? true;
+
+  bool get poolsAcrossProviders => builtInKind?.poolsAcrossProviders ?? false;
 }
 
 final class ProviderGroupKey extends GroupKey {
   const ProviderGroupKey(this.providerId);
 
   final int providerId;
+
+  @override
+  ServerGroupKind? get builtInKind => null;
 
   @override
   bool operator ==(Object other) =>
@@ -31,6 +43,9 @@ final class FavouritesGroupKey extends GroupKey {
   const FavouritesGroupKey();
 
   @override
+  ServerGroupKind get builtInKind => ServerGroupKind.favourites;
+
+  @override
   bool operator ==(Object other) => other is FavouritesGroupKey;
 
   @override
@@ -39,10 +54,10 @@ final class FavouritesGroupKey extends GroupKey {
 
 /// Sets a group's parameters; the rest of what a group does is the same code.
 enum ServerGroupKind {
-  /// A subscription's group: refreshed, with details, renamable, deletable.
+  /// A subscription's group: refreshed, with details, deletable.
   subscription,
 
-  /// The user's own servers («Мои серверы»): no subscription.
+  /// The user's own servers («Мои серверы»): no subscription, renamable.
   user,
 
   /// The built-in group of the starred servers of every provider.
@@ -53,10 +68,14 @@ enum ServerGroupKind {
   /// Whether each row names the provider that owns its server.
   bool get namesOwnerOnRows => this == favourites;
 
-  bool get isRenamable => this == subscription;
+  bool get isRenamable => this == user;
 
   /// Whether Route to and Download updates offer the group.
   bool get isOfferedAsRouteTarget => this != favourites;
+
+  /// Whether the members come from several providers, so their pool mixes
+  /// protocols and is narrowed to an engine as Auto across all is.
+  bool get poolsAcrossProviders => this == favourites;
 }
 
 /// A server in a group: one the group owns, or a reference to one another group
@@ -120,7 +139,9 @@ class ServerGroup {
   /// The row of a group that has one, which is every group but Favourites.
   final ConfigProvider? provider;
 
-  List<SavedServer> get servers => [for (final m in members) m.server];
+  List<SavedServer> get servers => [
+    for (final member in members) member.server,
+  ];
 
   /// The members as each owner's slice, in the shape the connect's pool takes:
   /// what a group's Auto and Ping all send to the engine.
@@ -142,18 +163,31 @@ class ServerGroup {
 }
 
 /// The group [key] names among [sources], or null when none: a provider that
-/// is gone, or Favourites with nothing starred.
-ServerGroup? serverGroupFor(GroupKey key, List<ProviderWithServers> sources) =>
-    serverGroupsOf(sources).where((group) => group.key == key).firstOrNull;
+/// is gone. Favourites is always one, empty when nothing is starred.
+ServerGroup? serverGroupFor(
+  GroupKey key,
+  List<ProviderWithServers> sources, {
+  ReferenceMembership favourites = const FavouriteMarks(),
+}) =>
+    serverGroupsOf(
+      sources,
+      favourites: favourites,
+    ).where((group) => group.key == key).firstOrNull;
 
-/// Every provider's group in the store's order, then Favourites when a server is
-/// starred. Auto across all is not a group.
+/// Favourites, which stands straight after Auto across all and is there empty
+/// when nothing is starred, then every provider's group in the store's order.
+/// Auto across all is not a group.
 List<ServerGroup> serverGroupsOf(
   List<ProviderWithServers> sources, {
   ReferenceMembership favourites = const FavouriteMarks(),
 }) {
-  final references = favourites.referencesIn(sources);
   return [
+    ServerGroup(
+      key: GroupKey.favourites,
+      kind: ServerGroupKind.favourites,
+      title: null,
+      members: favourites.referencesIn(sources),
+    ),
     for (final source in sources)
       ServerGroup(
         key: ProviderGroupKey(source.provider.id),
@@ -167,13 +201,6 @@ List<ServerGroup> serverGroupsOf(
           for (final server in source.servers)
             OwnMember(server: server, owner: source.provider),
         ],
-      ),
-    if (references.isNotEmpty)
-      ServerGroup(
-        key: GroupKey.favourites,
-        kind: ServerGroupKind.favourites,
-        title: null,
-        members: references,
       ),
   ];
 }

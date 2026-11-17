@@ -26,7 +26,7 @@ void main() {
   ];
 
   test('every provider is a group of its own servers, in order', () {
-    final groups = serverGroupsOf(sources(star: false));
+    final groups = serverGroupsOf(sources(star: false)).skip(1).toList();
 
     expect(
       [for (final g in groups) g.key],
@@ -41,22 +41,30 @@ void main() {
     expect([for (final s in groups.last.servers) s.id], [3]);
   });
 
-  test('Favourites follows the groups and references the starred servers', () {
+  test('Favourites stands first and references the starred servers', () {
     final groups = serverGroupsOf(sources());
-    final favourites = groups.last;
+    final favourites = groups.first;
 
-    expect(favourites.key, GroupKey.favourites);
+    expect(
+      [for (final g in groups) g.key],
+      [
+        GroupKey.favourites,
+        const ProviderGroupKey(1),
+        const ProviderGroupKey(2),
+      ],
+    );
     expect(favourites.kind, ServerGroupKind.favourites);
     expect(favourites.members.every((m) => m.isReference), isTrue);
     expect([for (final m in favourites.members) m.server.id], [1, 3]);
     expect([for (final m in favourites.members) m.owner.id], [1, 2]);
   });
 
-  test('Favourites is not a group while nothing is starred', () {
-    expect(
-      serverGroupsOf(sources(star: false)).map((g) => g.key),
-      isNot(contains(GroupKey.favourites)),
-    );
+  test('Favourites is a group while nothing is starred, with no members', () {
+    final favourites = serverGroupsOf(sources(star: false)).first;
+
+    expect(favourites.key, GroupKey.favourites);
+    expect(favourites.members, isEmpty);
+    expect(favourites.poolSources, isEmpty);
   });
 
   test('a reference goes when its owner drops the server', () {
@@ -65,11 +73,11 @@ void main() {
       ProviderWithServers(provider: gemini, servers: [starred]),
     ];
 
-    expect(serverGroupsOf(after).last.servers.map((s) => s.id), [3]);
+    expect(serverGroupsOf(after).first.servers.map((s) => s.id), [3]);
   });
 
   test('a group hands the pool each owner its own slice', () {
-    final pool = serverGroupsOf(sources()).last.poolSources;
+    final pool = serverGroupsOf(sources()).first.poolSources;
 
     expect([for (final s in pool) s.provider.id], [1, 2]);
     expect(
@@ -81,11 +89,32 @@ void main() {
     );
   });
 
-  test('the kind sets what the group offers', () {
-    expect(ServerGroupKind.favourites.isRenamable, isFalse);
-    expect(ServerGroupKind.favourites.isOfferedAsRouteTarget, isFalse);
-    expect(ServerGroupKind.favourites.namesOwnerOnRows, isTrue);
-    expect(ServerGroupKind.subscription.hasSubscription, isTrue);
-    expect(ServerGroupKind.user.hasSubscription, isFalse);
+  test('each kind sets what its group offers', () {
+    expect(
+      {
+        for (final kind in ServerGroupKind.values)
+          kind: (
+            kind.hasSubscription,
+            kind.namesOwnerOnRows,
+            kind.isRenamable,
+            kind.isOfferedAsRouteTarget,
+            kind.poolsAcrossProviders,
+          ),
+      },
+      {
+        ServerGroupKind.subscription: (true, false, false, true, false),
+        ServerGroupKind.user: (false, false, true, true, false),
+        ServerGroupKind.favourites: (false, true, false, false, true),
+      },
+    );
+  });
+
+  test('a key reads the kind of a built-in group, and a provider has none', () {
+    expect(GroupKey.favourites.builtInKind, ServerGroupKind.favourites);
+    expect(GroupKey.favourites.isOfferedAsRouteTarget, isFalse);
+    expect(GroupKey.favourites.poolsAcrossProviders, isTrue);
+    expect(const ProviderGroupKey(1).builtInKind, isNull);
+    expect(const ProviderGroupKey(1).isOfferedAsRouteTarget, isTrue);
+    expect(const ProviderGroupKey(1).poolsAcrossProviders, isFalse);
   });
 }
