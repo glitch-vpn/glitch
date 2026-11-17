@@ -302,3 +302,20 @@ or unblock a client.
   copy's `hotspot.reason.*` (wifiOff, busy, noAdapter, cannotHost, bandUnavailable, sharingBroken, timedOut)
   do not match: the app maps one onto the other, `noConnection` needs a string, a reason nothing produces
   loses its key, and `sharingBroken` is `PrepareHotspot`'s failure.
+
+## Contract, amended after the core's review, 2026-11-17
+
+- `on: false` on a core that did not turn sharing on itself (a fresh service, after a crash) stops a pair
+  whose public side is the «GlitchVPN» adapter or an adapter that no longer exists, and turns forwarding
+  back on on the hotspot's interface; a pair on a physical connection is the user's own Mobile hotspot and
+  stays.
+- Forwarding on the hotspot's interface is on only while ICS's public side is the connection the phase
+  wants; anything unknown or refused is forwarding off.
+- The plugin sends `SetHotspotSharing` with the whole state before it starts the hotspot and again as soon
+  as the start returns, and again after the core comes back (a service restart, a reattach): the core cannot
+  block or share an interface that does not exist yet, and a restarted core has lost the per-client filters.
+
+The core's review (two reviewers, 2026-11-17) found three ways clients went out the Wi-Fi while the VPN was
+up — the hotspot turned on with the tunnel already up, a refused share turning forwarding back on, and a
+Windows without the live-switch exports skipping the block and the fallback — and sharing the Wi-Fi before
+the tunnel was gone; all went back to the builder.
