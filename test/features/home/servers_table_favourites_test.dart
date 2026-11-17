@@ -5,10 +5,8 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/app_icons.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -19,7 +17,6 @@ import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/advanced_home_harness.dart';
@@ -29,9 +26,6 @@ import '../../support/pump_screen.dart';
 final _labels = AppLocale.en.translations;
 const _icons = AppIcons();
 
-ProviderContainer _container(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(AdvancedHome)));
-
 /// The groups the table reads, pushed again from the store after a write: the
 /// harness's groups are a plain stream, and the store's own streams would
 /// outlive the tree.
@@ -40,7 +34,9 @@ class _LiveGroups {
 
   Future<void> push(WidgetTester tester) async {
     final groups =
-        await _container(tester).read(configRepositoryProvider).loadProviders();
+        await advancedHomeContainer(
+          tester,
+        ).read(configRepositoryProvider).loadProviders();
     stream.add(groups);
     await pumpFrames(tester);
   }
@@ -73,7 +69,7 @@ Finder _line(String name) => find.ancestor(
 Finder _star(Finder line) => find.descendant(
   of: line,
   matching: find.byWidgetPredicate(
-    (widget) => widget is GlitchButton && widget.toggledOn != null,
+    (widget) => widget is GlitchButton && widget.on != null,
   ),
 );
 
@@ -83,17 +79,6 @@ double _opacityOf(WidgetTester tester, Finder star) =>
           find.ancestor(of: star, matching: find.byType(Opacity)).first,
         )
         .opacity;
-
-Future<void> _rightClick(WidgetTester tester, Finder target) async {
-  final mouse = await tester.createGesture(
-    kind: PointerDeviceKind.mouse,
-    buttons: kSecondaryButton,
-  );
-  addTearDown(mouse.removePointer);
-  await mouse.down(tester.getCenter(target));
-  await mouse.up();
-  await pumpFrames(tester);
-}
 
 Future<({AppDatabase db, List<ProviderWithServers> groups})> _store({
   List<String> favourites = const [],
@@ -192,7 +177,7 @@ void main() {
       final store = await _store();
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
-      await _rightClick(tester, find.text('Beta'));
+      await rightClickOn(tester, find.text('Beta'));
 
       expect(
         find.text(_labels.serverSelection.serverMenu.addFavourite),
@@ -204,7 +189,9 @@ void main() {
       );
       expect(find.text(_labels.home.rename), findsNothing);
       expect(
-        _container(tester).read(homeControllerProvider).selectedServerId,
+        advancedHomeContainer(
+          tester,
+        ).read(homeControllerProvider).selectedServerId,
         isNull,
       );
     });
@@ -214,7 +201,7 @@ void main() {
       final store = await _store();
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
-      await _rightClick(tester, find.text('Alpha'));
+      await rightClickOn(tester, find.text('Alpha'));
 
       final labels = [
         _labels.serverSelection.serverMenu.addFavourite,
@@ -234,7 +221,7 @@ void main() {
       final store = await _store(favourites: ['Beta']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
-      await _rightClick(tester, find.text('Beta').last);
+      await rightClickOn(tester, find.text('Beta').last);
       await tester.tap(
         find.text(_labels.serverSelection.serverMenu.removeFavourite),
       );
@@ -256,7 +243,7 @@ void main() {
       final gate = vpn.pingGate = Completer<void>();
       final before = tester.getTopLeft(find.text('Gamma')).dy;
 
-      await _rightClick(tester, find.text('Gamma'));
+      await rightClickOn(tester, find.text('Gamma'));
       await tester.tap(find.text(_labels.serverSelection.serverMenu.checkPing));
       await pumpFrames(tester);
 

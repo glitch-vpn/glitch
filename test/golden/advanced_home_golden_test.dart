@@ -7,7 +7,6 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show MaterialApp;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -22,7 +21,8 @@ import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
-import '../support/advanced_home_harness.dart' show wideAdvancedWindow;
+import '../support/advanced_home_harness.dart'
+    show advancedHomeContainer, rightClickOn, wideAdvancedWindow;
 import '../support/fake_vpn_service.dart';
 import '../support/fixtures.dart';
 import '../support/home_harness.dart';
@@ -289,6 +289,8 @@ void main() {
           ),
           mode: ShellMode.desktopAdvanced,
           variant: variant.value,
+          // The ping gate and the loader never settle, and the menu's reveal
+          // and the hover fills run on tickers Riverpod needs live as well.
           settle: false,
           tickersEnabled: true,
           overrides: [
@@ -305,31 +307,24 @@ void main() {
         );
         await pumpFrames(tester);
 
-        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-        addTearDown(mouse.removePointer);
         switch (name) {
           case 'favourites':
+            final mouse = await tester.createGesture(
+              kind: PointerDeviceKind.mouse,
+            );
+            addTearDown(mouse.removePointer);
             await mouse.addPointer(location: Offset.zero);
             await mouse.moveTo(tester.getCenter(find.text('QuantumGuard')));
           case 'options':
-            final secondary = await tester.createGesture(
-              kind: PointerDeviceKind.mouse,
-              buttons: kSecondaryButton,
-            );
-            addTearDown(secondary.removePointer);
-            await secondary.down(tester.getCenter(find.text('QuantumGuard')));
-            await secondary.up();
-          case 'empty':
-            break;
+            await rightClickOn(tester, find.text('QuantumGuard'));
           case 'pinging':
-            final container = ProviderScope.containerOf(
-              tester.element(find.byType(AdvancedHome)),
-            );
             unawaited(
-              container
+              advancedHomeContainer(tester)
                   .read(homeControllerProvider.notifier)
                   .measureServerPing(_secureNet.last),
             );
+          case 'empty':
+            break;
         }
         await pumpFrames(tester);
         await precacheVisibleImages(tester, settle: false);

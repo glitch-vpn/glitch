@@ -498,8 +498,11 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                     mine
                         ? serverMenu(
                           context,
-                          ref,
-                          server: server,
+                          favourite: server.favourite,
+                          onToggleFavourite:
+                              () => toggleServerFavourite(context, ref, server),
+                          onCheckPing:
+                              () => measureServerPing(context, ref, server),
                           onRename: () => _rename(server.id),
                           onShare: () => widget.onShare(server),
                           onDelete: () => deleteServer(context, ref, server),

@@ -848,4 +848,85 @@ void main() {
       Colors.transparent,
     );
   });
+
+  group('the toggle', () {
+    // The pointer and focus changes of the glyph's colour fade, which needs
+    // live tickers to land.
+    Future<void> pumpToggle(
+      WidgetTester tester, {
+      required bool on,
+      bool lit = false,
+      VoidCallback? onPressed,
+    }) => pump(
+      tester,
+      GlitchButton.toggle(
+        on: on,
+        lit: lit,
+        dense: true,
+        semanticLabel: 'Favourite',
+        onPressed: onPressed ?? () {},
+      ),
+      animated: true,
+    );
+
+    Color glyphColor(WidgetTester tester, IconData icon) =>
+        tester.widget<Icon>(find.byIcon(icon)).color!;
+
+    testWidgets('draws the position as the glyph: outline off, filled on', (
+      tester,
+    ) async {
+      await pumpToggle(tester, on: false);
+      expect(find.byIcon(icons.favouriteOutline), findsOneWidget);
+      expect(find.byIcon(icons.favourite), findsNothing);
+
+      await pumpToggle(tester, on: true);
+      expect(find.byIcon(icons.favourite), findsOneWidget);
+      expect(find.byIcon(icons.favouriteOutline), findsNothing);
+    });
+
+    testWidgets('rests in muted-fg when off and in fg when on', (tester) async {
+      await pumpToggle(tester, on: false);
+      expect(glyphColor(tester, icons.favouriteOutline), colors.mutedFg);
+
+      await pumpToggle(tester, on: true);
+      expect(glyphColor(tester, icons.favourite), colors.fg);
+    });
+
+    testWidgets('steps up to fg when off and its row is lit', (tester) async {
+      await pumpToggle(tester, on: false, lit: true);
+
+      expect(glyphColor(tester, icons.favouriteOutline), colors.fg);
+    });
+
+    testWidgets('steps up to fg under the pointer on the button', (
+      tester,
+    ) async {
+      await pumpToggle(tester, on: false);
+      await hoverOver(tester, find.byType(GlitchButton));
+
+      expect(glyphColor(tester, icons.favouriteOutline), colors.fg);
+    });
+
+    testWidgets('steps up to fg in the keyboard focus of the button', (
+      tester,
+    ) async {
+      await pumpToggle(tester, on: false);
+      expect(glyphColor(tester, icons.favouriteOutline), colors.mutedFg);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+
+      expect(glyphColor(tester, icons.favouriteOutline), colors.fg);
+    });
+
+    testWidgets('calls back on a press', (tester) async {
+      var presses = 0;
+      await pumpToggle(tester, on: false, onPressed: () => presses++);
+
+      await tester.tap(find.byType(GlitchButton));
+      await tester.pump();
+
+      expect(presses, 1);
+    });
+  });
 }

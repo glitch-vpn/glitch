@@ -77,6 +77,7 @@ areas:
       - test/golden/home_golden_test.dart
       - test/golden/screens_golden_test.dart
       - test/features/home/server_selection_panel_test.dart
+      - test/features/home/servers_table_favourites_test.dart
       - test/features/home/servers_table_test.dart
       - test/features/home/servers_table_columns_test.dart
       - test/features/home/scanner_preview_test.dart

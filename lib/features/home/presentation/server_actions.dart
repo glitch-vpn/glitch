@@ -293,9 +293,10 @@ Future<void> measureServersOneByOne(
 /// server the user pasted, Rename, Share and Delete. A server of a provider
 /// passes none of the three.
 List<GlitchMenuItem> serverMenu(
-  BuildContext context,
-  WidgetRef ref, {
-  required SavedServer server,
+  BuildContext context, {
+  required bool favourite,
+  required VoidCallback onToggleFavourite,
+  required VoidCallback onCheckPing,
   VoidCallback? onRename,
   VoidCallback? onShare,
   VoidCallback? onDelete,
@@ -305,20 +306,17 @@ List<GlitchMenuItem> serverMenu(
 
   return [
     GlitchMenuItem(
-      icon:
-          server.favourite
-              ? tokens.icons.favourite
-              : tokens.icons.favouriteOutline,
+      icon: favourite ? tokens.icons.favourite : tokens.icons.favouriteOutline,
       label:
-          server.favourite
+          favourite
               ? translations.serverSelection.serverMenu.removeFavourite
               : translations.serverSelection.serverMenu.addFavourite,
-      onSelected: () => toggleServerFavourite(context, ref, server),
+      onSelected: onToggleFavourite,
     ),
     GlitchMenuItem(
       icon: tokens.icons.measurePing,
       label: translations.serverSelection.serverMenu.checkPing,
-      onSelected: () => measureServerPing(context, ref, server),
+      onSelected: onCheckPing,
     ),
     if (onRename != null)
       GlitchMenuItem(

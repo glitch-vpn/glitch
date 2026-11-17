@@ -29,9 +29,6 @@ class TableColumns {
   /// The ⋮ slot that ends every line's actions, menu or not.
   static const menuSlot = ChoiceRow.trailingSlot;
 
-  /// The loader that stands in the ping column while one server's ping runs.
-  static const pingLoaderHeight = 12.0;
-
   /// The actions cell that ends every line, so no column moves: the star, 8
   /// and the ⋮ slot. Auto's is empty.
   static double actionsWidth(GlitchMetrics metrics) =>

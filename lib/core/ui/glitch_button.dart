@@ -41,7 +41,7 @@ class GlitchButton extends StatefulWidget {
     this.dangerGlyph = false,
     this.glyphSize = iconSize,
     this.dismisses = false,
-    this.toggledOn,
+    this.on,
     this.lit = false,
     this.forcedState,
     this.focusNode,
@@ -211,7 +211,7 @@ class GlitchButton extends StatefulWidget {
          onPressed: onPressed,
          dense: dense,
          loading: loading,
-         toggledOn: on,
+         on: on,
          lit: lit,
          forcedState: forcedState,
          focusNode: focusNode,
@@ -301,8 +301,8 @@ class GlitchButton extends StatefulWidget {
   /// Dense, with its glyph muted and a regular icon-btn's slot around it.
   final bool dismisses;
 
-  /// Whether a toggle is on, null for every other button.
-  final bool? toggledOn;
+  /// A toggle's position, null for every other button.
+  final bool? on;
 
   /// The toggle's row is lit, which lifts an off toggle's glyph to `fg`.
   final bool lit;
@@ -400,12 +400,12 @@ class _GlitchButtonState extends State<GlitchButton> {
                   glyphSize: widget.glyphSize,
                   muted:
                       widget.dismisses ||
-                      (widget.toggledOn == false &&
+                      (widget.on == false &&
                           !widget.lit &&
                           !focused &&
                           state != GlitchButtonState.hover &&
                           state != GlitchButtonState.pressed),
-                  toggle: widget.toggledOn,
+                  on: widget.on,
                   dangerGlyph: widget.dangerGlyph,
                   size: widget.size,
                   block: widget.block,
@@ -498,7 +498,7 @@ class _ButtonBody extends StatelessWidget {
     required this.dense,
     required this.glyphSize,
     required this.muted,
-    required this.toggle,
+    required this.on,
     required this.dangerGlyph,
     required this.size,
     required this.block,
@@ -517,7 +517,7 @@ class _ButtonBody extends StatelessWidget {
   final bool muted;
 
   /// A toggle's position, which picks its glyph.
-  final bool? toggle;
+  final bool? on;
   final bool dangerGlyph;
   final GlitchButtonSize size;
   final bool block;
@@ -563,7 +563,7 @@ class _ButtonBody extends StatelessWidget {
     final glyph =
         copied
             ? tokens.icons.check
-            : switch (toggle) {
+            : switch (on) {
               true => tokens.icons.favourite,
               false => tokens.icons.favouriteOutline,
               null => icon,

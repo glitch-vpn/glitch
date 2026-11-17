@@ -91,7 +91,6 @@ abstract final class TvLayout {
   /// keeps for its ping, with the loader that stands in for it.
   static const statusDot = 8.0;
   static const pingWidth = 40.0;
-  static const pingLoaderHeight = 12.0;
 
   /// The glyph sizes of the shelf and its rows (the design's icon sizes): the
   /// status glyph beside a line, a row's or tile's glyph, the add tile's.

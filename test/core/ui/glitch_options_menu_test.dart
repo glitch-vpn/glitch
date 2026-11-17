@@ -481,4 +481,77 @@ void main() {
     expect(checkIn('Default'), findsNothing);
     expect(tester.widget<Icon>(checkIn('Random')).color, colors.accentGreen);
   });
+
+  group('opened from code', () {
+    final controller = GlitchMenuController();
+    final openChanges = <bool>[];
+
+    // The panel's reveal and the tap's ripple need live tickers.
+    Future<void> pumpControlled(WidgetTester tester) => pumpScreen(
+      tester,
+      Align(
+        alignment: Alignment.topCenter,
+        child: GlitchOptionsMenu(
+          controller: controller,
+          onOpenChanged: openChanges.add,
+          items: items(),
+        ),
+      ),
+      tickersEnabled: true,
+    );
+
+    setUp(openChanges.clear);
+
+    testWidgets('puts the right edge on the trigger, 4 below', (tester) async {
+      await pumpControlled(tester);
+      expect(controller.isAttached, isTrue);
+
+      controller.open();
+      await tester.pumpAndSettle();
+
+      final trigger = tester.getRect(find.byType(GlitchOptionsMenu));
+      expect(panelRect(tester).top, trigger.bottom + anchorGap);
+      expect(panelRect(tester).right, trigger.right);
+    });
+
+    testWidgets('leaves a click on the trigger with the left edges flush', (
+      tester,
+    ) async {
+      await pumpControlled(tester);
+
+      await tester.tap(find.byType(GlitchOptionsMenu));
+      await tester.pumpAndSettle();
+
+      expect(
+        panelRect(tester).left,
+        tester.getRect(find.byType(GlitchOptionsMenu)).left,
+      );
+    });
+
+    testWidgets('says when the panel opens and when it has closed', (
+      tester,
+    ) async {
+      await pumpControlled(tester);
+
+      controller.open();
+      await tester.pumpAndSettle();
+      expect(openChanges, [true]);
+
+      await tester.tap(find.text('Rename'));
+      await tester.pumpAndSettle();
+      expect(openChanges, [true, false]);
+    });
+
+    testWidgets('does nothing when asked to open an open panel', (
+      tester,
+    ) async {
+      await pumpControlled(tester);
+
+      controller.open();
+      controller.open();
+      await tester.pumpAndSettle();
+
+      expect(openChanges, [true]);
+    });
+  });
 }

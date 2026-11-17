@@ -4,7 +4,6 @@
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/badges/ping_badge.dart';
@@ -29,9 +28,6 @@ import '../../support/pump_screen.dart';
 import '../../support/subscription_details_fixture.dart';
 
 final _labels = AppLocale.en.translations;
-
-ProviderContainer _container(WidgetTester tester) =>
-    ProviderScope.containerOf(tester.element(find.byType(AdvancedHome)));
 
 void main() {
   setUpAll(loadAppFonts);
@@ -92,7 +88,7 @@ void main() {
       await pumpFrames(tester);
 
       final selection =
-          _container(tester).read(homeControllerProvider).selection;
+          advancedHomeContainer(tester).read(homeControllerProvider).selection;
       expect(selection, isA<SelectedServer>());
       expect(
         (selection! as SelectedServer).serverId,
@@ -187,7 +183,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(
-        _container(
+        advancedHomeContainer(
           tester,
         ).read(homeControllerProvider).selectedBalancerProviderId,
         store.groups.last.provider.id,
@@ -231,7 +227,7 @@ void main() {
       await pumpFrames(tester);
 
       expect(
-        _container(tester).read(homeControllerProvider).selection,
+        advancedHomeContainer(tester).read(homeControllerProvider).selection,
         const SelectedAllProviders(),
       );
     });

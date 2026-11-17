@@ -29,6 +29,9 @@ enum PingGrade {
 /// K8's ping: the number in its grade's colour and the unit in `muted-fg`, or
 /// `n/a` in `danger` for a server that was not measured.
 class PingBadge extends StatelessWidget {
+  /// The height of the loader that stands in a ping's place while it is measured.
+  static const loaderHeight = 12.0;
+
   const PingBadge({
     required this.milliseconds,
     this.showUnit = true,

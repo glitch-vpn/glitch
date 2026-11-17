@@ -3,7 +3,10 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart' show Size;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderContainer, ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -20,6 +23,7 @@ import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 import 'fake_vpn_service.dart';
 import 'fixtures.dart' show xrayCarriedLink;
 import 'home_harness.dart';
+import 'pump_screen.dart' show pumpFrames;
 
 /// The advanced window 300 wider than its frame, where the servers table
 /// stretches.
@@ -113,4 +117,21 @@ Future<void> pumpAdvancedHome(
       ...extra,
     ],
   );
+}
+
+/// The container the advanced home reads its providers from.
+ProviderContainer advancedHomeContainer(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(AdvancedHome)));
+
+/// A click of the mouse's secondary button on [target], and the frames its
+/// menu needs to open.
+Future<void> rightClickOn(WidgetTester tester, Finder target) async {
+  final mouse = await tester.createGesture(
+    kind: PointerDeviceKind.mouse,
+    buttons: kSecondaryButton,
+  );
+  addTearDown(mouse.removePointer);
+  await mouse.down(tester.getCenter(target));
+  await mouse.up();
+  await pumpFrames(tester);
 }

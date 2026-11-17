@@ -25,6 +25,7 @@ import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
+import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -97,13 +98,11 @@ class _ServersTableState extends ConsumerState<ServersTable> {
   /// not blink between two of them.
   bool _pingingFavourites = false;
 
-  /// The order each group was last drawn in, by provider id and
-  /// [_favouritesKey]. Once one server's ping has run, the lines keep it
-  /// ([_holdingOrder]) so a line under the pointer is not moved by the number
-  /// that lands; a measure of a whole group, or a search, ranks them again.
-  final _lastOrder = <Object, List<int>>{};
-  bool _holdingOrder = false;
-  static const _favouritesKey = 'favourites';
+  /// The order each group was drawn in when one server's ping started, by
+  /// provider id and null for Favourites; null while no order is held. The
+  /// lines keep it so a line under the pointer is not moved by the number that
+  /// lands. A measure of a whole group, or a search, ranks them again.
+  Map<int?, List<int>>? _heldOrders;
 
   /// The widths while a column is being dragged, and until the store holds
   /// them: the lines follow the pointer without a write for every move.
@@ -156,24 +155,44 @@ class _ServersTableState extends ConsumerState<ServersTable> {
     }
   }
 
-  /// [servers] fastest first, or in the order the group was last drawn in while
-  /// that order is held; a server that was not there before follows.
-  List<SavedServer> _ordered(Object key, List<SavedServer> servers) {
+  List<SavedServer> _matching(List<SavedServer> servers) => [
+    for (final server in servers)
+      if (serverMatchesQuery(server, _query)) server,
+  ];
+
+  /// The servers Favourites draws: the marked ones and the ones unmarked here.
+  List<SavedServer> _favouriteCandidates(List<ProviderWithServers> groups) => [
+    for (final group in groups)
+      for (final server in _matching(group.servers))
+        if (server.favourite || _keptFavouriteIds.contains(server.id)) server,
+  ];
+
+  /// [servers] fastest first, or in the order held for [key] (a provider's id,
+  /// null for Favourites); a server that was not there before follows.
+  List<SavedServer> _ordered(int? key, List<SavedServer> servers) {
     final ranked = serversByPing(servers);
-    final held = _holdingOrder ? _lastOrder[key] : null;
-    if (held == null) {
-      _lastOrder[key] = [for (final server in ranked) server.id];
-      return ranked;
-    }
+    final held = _heldOrders?[key];
+    if (held == null) return ranked;
+
     final byId = {for (final server in ranked) server.id: server};
-    final ordered = [
+    return [
       for (final id in held)
         if (byId.remove(id) case final server?) server,
       ...byId.values,
     ];
-    _lastOrder[key] = [for (final server in ordered) server.id];
-    return ordered;
   }
+
+  /// What every group is drawn in right now, fastest first.
+  Map<int?, List<int>> _displayedOrders(List<ProviderWithServers> groups) => {
+    for (final group in groups)
+      group.provider.id: [
+        for (final server in serversByPing(_matching(group.servers))) server.id,
+      ],
+    null: [
+      for (final server in serversByPing(_favouriteCandidates(groups)))
+        server.id,
+    ],
+  };
 
   Future<void> _pingFavourites(List<SavedServer> servers) async {
     setState(() => _pingingFavourites = true);
@@ -184,9 +203,13 @@ class _ServersTableState extends ConsumerState<ServersTable> {
     }
   }
 
+  /// With no favourites left the head is inert and cannot be unfolded, so a
+  /// fold is not taken then.
   void _toggleFavourites() => setState(() {
-    _favouritesFolded = !_favouritesFolded;
     _keptFavouriteIds.clear();
+    _favouritesFolded =
+        !_favouritesFolded &&
+        ref.read(favouriteServersProvider).servers.isNotEmpty;
   });
 
   Future<void> _toggle(ConfigProvider provider) async {
@@ -243,21 +266,32 @@ class _ServersTableState extends ConsumerState<ServersTable> {
     final availableEngines =
         ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final searching = _query.trim().isNotEmpty;
-    if (home.pinging.isNotEmpty || home.pingingEveryProvider) {
-      _holdingOrder = false;
-    } else if (home.pingingServers.isNotEmpty) {
-      _holdingOrder = true;
-    }
-    final favourites = _ordered(_favouritesKey, [
-      for (final group in loaded)
-        for (final server in group.servers)
-          if ((server.favourite || _keptFavouriteIds.contains(server.id)) &&
-              serverMatchesQuery(server, _query))
-            server,
-    ]);
-    // With no favourites left the head is inert, so a fold must not outlast
-    // them: the next one marked opens the group.
-    if (favourites.isEmpty) _favouritesFolded = false;
+    ref.listen(
+      homeControllerProvider.select((state) => state.pingingServers.isNotEmpty),
+      (_, pinging) {
+        if (!pinging || _heldOrders != null) return;
+        final groups = ref.read(configGroupsProvider).value;
+        if (groups != null) {
+          setState(() => _heldOrders = _displayedOrders(groups));
+        }
+      },
+    );
+    ref.listen(
+      homeControllerProvider.select(
+        (state) => state.pinging.isNotEmpty || state.pingingEveryProvider,
+      ),
+      (_, measuring) {
+        if (measuring && _heldOrders != null) {
+          setState(() => _heldOrders = null);
+        }
+      },
+    );
+    ref.listen(favouriteServersProvider, (_, favourites) {
+      if (favourites.servers.isEmpty && _favouritesFolded) {
+        setState(() => _favouritesFolded = false);
+      }
+    });
+    final favourites = _ordered(null, _favouriteCandidates(loaded));
     final serverCount = loaded.fold(
       0,
       (sum, group) => sum + group.servers.length,
@@ -299,7 +333,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                           onChanged:
                               (query) => setState(() {
                                 _query = query;
-                                _holdingOrder = false;
+                                _heldOrders = null;
                               }),
                         ),
                       ),
@@ -407,7 +441,10 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                     onToggle: _toggleFavourites,
                                     onMeasurePings:
                                         () => _pingFavourites(favourites),
-                                    onKeepFavourite: _keptFavouriteIds.add,
+                                    onKeepFavourite:
+                                        (id) => setState(
+                                          () => _keptFavouriteIds.add(id),
+                                        ),
                                     onPickServer:
                                         (id) => _pick(
                                           (controller) =>
@@ -440,14 +477,10 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                       group: group,
                                       subscription:
                                           subscriptions[group.provider.id],
-                                      servers: _ordered(group.provider.id, [
-                                        for (final server in group.servers)
-                                          if (serverMatchesQuery(
-                                            server,
-                                            _query,
-                                          ))
-                                            server,
-                                      ]),
+                                      servers: _ordered(
+                                        group.provider.id,
+                                        _matching(group.servers),
+                                      ),
                                       folded:
                                           !searching && group.provider.folded,
                                       balancerSelected:
@@ -736,6 +769,7 @@ class _GroupTable extends ConsumerWidget {
             renaming: renamingProvider,
             showChip: group.servers.length > 1,
             chipSelected: balancerSelected,
+            pingLabel: translations.serverSelection.summary.checkPing,
             measuring: ref.watch(
               homeControllerProvider.select(
                 (home) => home.pinging.contains(provider.id),
@@ -768,9 +802,7 @@ class _GroupTable extends ConsumerWidget {
           ),
           if (!folded)
             for (final server in servers)
-              _serverLine(
-                context,
-                ref,
+              _ServerRow(
                 server: server,
                 group: group,
                 subscription: subscription,
@@ -789,52 +821,70 @@ class _GroupTable extends ConsumerWidget {
 
 /// A server's line with its options: the menu of its favourite, its ping and,
 /// for one the user pasted, Rename, Share and Delete. [providerName] follows
-/// the name where the line stands outside its own group, in Favourites.
-_ServerLine _serverLine(
-  BuildContext context,
-  WidgetRef ref, {
-  required SavedServer server,
-  required ProviderWithServers group,
-  required SubscriptionWithProvider? subscription,
-  required int? selectedServerId,
-  required int? renamingServerId,
-  required ValueChanged<int> onPickServer,
-  required ValueChanged<int> onStartRenameServer,
-  required void Function(int serverId, String name) onRenameServer,
-  required VoidCallback onCancelRename,
-  String? providerName,
-  VoidCallback? onToggleFavourite,
-}) {
-  final ownConfigs = group.provider.kind == ProviderKind.manual;
+/// the name where the line stands outside its own group, in Favourites;
+/// [onUnmarking] runs before the star of a favourite is pressed.
+class _ServerRow extends ConsumerWidget {
+  const _ServerRow({
+    required this.server,
+    required this.group,
+    required this.subscription,
+    required this.selectedServerId,
+    required this.renamingServerId,
+    required this.onPickServer,
+    required this.onStartRenameServer,
+    required this.onRenameServer,
+    required this.onCancelRename,
+    this.providerName,
+    this.onUnmarking,
+  });
 
-  return _ServerLine(
-    key: ValueKey(server.id),
-    server: server,
-    providerName: providerName,
-    updated: ownConfigs ? server.addedAt : subscription?.lastSuccessAt,
-    selected: selectedServerId == server.id,
-    renaming: renamingServerId == server.id,
-    pinging: ref.watch(
-      homeControllerProvider.select(
-        (home) => home.pingingServers.contains(server.id),
-      ),
-    ),
-    menuItems: serverMenu(
-      context,
-      ref,
-      server: server,
-      onRename: ownConfigs ? () => onStartRenameServer(server.id) : null,
-      onShare: ownConfigs ? () => showShareServer(context, server) : null,
-      onDelete: ownConfigs ? () => deleteServer(context, ref, server) : null,
-    ),
-    onTap: () => onPickServer(server.id),
-    onToggleFavourite: () {
-      onToggleFavourite?.call();
+  final SavedServer server;
+  final ProviderWithServers group;
+  final SubscriptionWithProvider? subscription;
+  final int? selectedServerId;
+  final int? renamingServerId;
+  final ValueChanged<int> onPickServer;
+  final ValueChanged<int> onStartRenameServer;
+  final void Function(int serverId, String name) onRenameServer;
+  final VoidCallback onCancelRename;
+  final String? providerName;
+  final VoidCallback? onUnmarking;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ownConfigs = group.provider.kind == ProviderKind.manual;
+    void toggleFavourite() {
+      if (server.favourite) onUnmarking?.call();
       toggleServerFavourite(context, ref, server);
-    },
-    onRenamed: (renamed) => onRenameServer(server.id, renamed),
-    onRenameCancelled: onCancelRename,
-  );
+    }
+
+    return _ServerLine(
+      key: ValueKey(server.id),
+      server: server,
+      providerName: providerName,
+      updated: ownConfigs ? server.addedAt : subscription?.lastSuccessAt,
+      selected: selectedServerId == server.id,
+      renaming: renamingServerId == server.id,
+      pinging: ref.watch(
+        homeControllerProvider.select(
+          (home) => home.pingingServers.contains(server.id),
+        ),
+      ),
+      menuItems: serverMenu(
+        context,
+        favourite: server.favourite,
+        onToggleFavourite: toggleFavourite,
+        onCheckPing: () => measureServerPing(context, ref, server),
+        onRename: ownConfigs ? () => onStartRenameServer(server.id) : null,
+        onShare: ownConfigs ? () => showShareServer(context, server) : null,
+        onDelete: ownConfigs ? () => deleteServer(context, ref, server) : null,
+      ),
+      onTap: () => onPickServer(server.id),
+      onToggleFavourite: toggleFavourite,
+      onRenamed: (renamed) => onRenameServer(server.id, renamed),
+      onRenameCancelled: onCancelRename,
+    );
+  }
 }
 
 /// K12's Favourites: the group after Auto, the starred servers of every group
@@ -881,24 +931,24 @@ class _FavouritesTable extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FavouritesHeader(
+          _GroupHeader(
+            name: translations.serverSelection.favourites,
             count:
                 entries.isEmpty
                     ? translations.serverSelection.noFavourites
                     : translations.serverSelection.serverCount(
                       n: entries.length,
                     ),
-            empty: entries.isEmpty,
             folded: folded,
+            inert: entries.isEmpty,
             measuring: measuring,
+            pingLabel: translations.serverSelection.pingAll,
             onToggle: onToggle,
-            onMeasurePings: onMeasurePings,
+            onMeasurePings: entries.isEmpty ? null : onMeasurePings,
           ),
           if (!folded)
             for (final (:server, :group) in entries)
-              _serverLine(
-                context,
-                ref,
+              _ServerRow(
                 server: server,
                 group: group,
                 subscription: subscriptions[group.provider.id],
@@ -909,8 +959,7 @@ class _FavouritesTable extends ConsumerWidget {
                 onStartRenameServer: onStartRenameServer,
                 onRenameServer: onRenameServer,
                 onCancelRename: onCancelRename,
-                onToggleFavourite:
-                    server.favourite ? () => onKeepFavourite(server.id) : null,
+                onUnmarking: () => onKeepFavourite(server.id),
               ),
         ],
       ),
@@ -918,45 +967,78 @@ class _FavouritesTable extends ConsumerWidget {
   }
 }
 
-/// The head of K12's Favourites, a group's without what belongs to a provider:
-/// the fold chevron, the name and its count, a rule, and the pulse that pings
-/// them all.
-class _FavouritesHeader extends StatelessWidget {
-  const _FavouritesHeader({
+/// K12's group header: the fold chevron, the name and its count, a rule
+/// across what is left, then what the group has of the pulse, the refresh, the
+/// «Automatic» chip and the menu. Favourites leaves out what belongs to a
+/// provider and names its pulse «Ping all»; with nothing to show it is [inert]:
+/// no chevron and no press.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({
+    required this.name,
     required this.count,
-    required this.empty,
     required this.folded,
     required this.measuring,
+    required this.pingLabel,
     required this.onToggle,
     required this.onMeasurePings,
+    this.inert = false,
+    this.renaming = false,
+    this.showChip = false,
+    this.chipSelected = false,
+    this.refreshing = false,
+    this.onRefresh,
+    this.menuItems,
+    this.onPickBalancer,
+    this.onRenamed,
+    this.onRenameCancelled,
   });
 
+  static const chevronBox = 32.0;
+  final String name;
   final String count;
-  final bool empty;
   final bool folded;
+  final bool inert;
+  final bool renaming;
+  final bool showChip;
+  final bool chipSelected;
   final bool measuring;
+  final String pingLabel;
+
+  final bool refreshing;
+
+  /// Null for a group that has no subscription to fetch and so no button: the
+  /// user's own configs and Favourites.
+  final VoidCallback? onRefresh;
+
+  /// Null for a group with no menu, which leaves no slot for one.
+  final List<GlitchMenuItem>? menuItems;
   final VoidCallback onToggle;
-  final VoidCallback onMeasurePings;
+  final VoidCallback? onPickBalancer;
+
+  /// Null where there is nothing to measure.
+  final VoidCallback? onMeasurePings;
+  final ValueChanged<String>? onRenamed;
+  final VoidCallback? onRenameCancelled;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final translations = context.t;
 
+    final chevron = GlyphSlot(
+      icon: folded ? tokens.icons.expand : tokens.icons.chevronDown,
+      size: GlitchMetrics.chevronGlyphSize,
+      box: chevronBox,
+      color: inert ? Colors.transparent : colors.fg,
+    );
     final label = Row(
       mainAxisSize: MainAxisSize.min,
       spacing: metrics.spacingSm,
       children: [
-        GlyphSlot(
-          icon: folded ? tokens.icons.expand : tokens.icons.chevronDown,
-          size: GlitchMetrics.chevronGlyphSize,
-          box: _GroupHeader.chevronBox,
-          color: empty ? Colors.transparent : colors.fg,
-        ),
+        chevron,
         Text(
-          translations.serverSelection.favourites,
+          name,
           maxLines: 1,
           style: tokens.typography.label.copyWith(color: colors.strongMuted),
         ),
@@ -975,136 +1057,25 @@ class _FavouritesHeader extends StatelessWidget {
         child: Row(
           spacing: metrics.spacingSm,
           children: [
-            if (empty)
-              label
-            else
-              GlitchTapTarget(
-                focus: GlitchSurfaceFocus.outside,
-                radius: metrics.roundControl,
-                onTap: onToggle,
-                child: label,
-              ),
-            Expanded(
-              child: SizedBox(
-                height: metrics.scale,
-                child: ColoredBox(color: colors.border),
-              ),
-            ),
-            if (!empty)
-              Tooltip(
-                message: translations.serverSelection.pingAll,
-                child: GlitchButton.icon(
-                  icon: tokens.icons.measurePing,
-                  semanticLabel: translations.serverSelection.pingAll,
-                  loading: measuring,
-                  onPressed: onMeasurePings,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// K12's group header: the fold chevron, the name and its count, a rule
-/// across what is left, the «Automatic» chip and the group's menu.
-class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({
-    required this.name,
-    required this.count,
-    required this.folded,
-    required this.renaming,
-    required this.showChip,
-    required this.chipSelected,
-    required this.measuring,
-    required this.refreshing,
-    required this.onRefresh,
-    required this.menuItems,
-    required this.onToggle,
-    required this.onPickBalancer,
-    required this.onMeasurePings,
-    required this.onRenamed,
-    required this.onRenameCancelled,
-  });
-
-  static const chevronBox = 32.0;
-  final String name;
-  final String count;
-  final bool folded;
-  final bool renaming;
-  final bool showChip;
-  final bool chipSelected;
-  final bool measuring;
-
-  final bool refreshing;
-
-  /// Null for the group of the user's own configs, which has no subscription
-  /// to fetch and so no button.
-  final VoidCallback? onRefresh;
-  final List<GlitchMenuItem> menuItems;
-  final VoidCallback onToggle;
-  final VoidCallback onPickBalancer;
-  final VoidCallback onMeasurePings;
-  final ValueChanged<String> onRenamed;
-  final VoidCallback onRenameCancelled;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final colors = tokens.colors;
-    final metrics = tokens.metrics;
-
-    final chevron = GlyphSlot(
-      icon: folded ? tokens.icons.expand : tokens.icons.chevronDown,
-      size: GlitchMetrics.chevronGlyphSize,
-      box: chevronBox,
-      color: colors.fg,
-    );
-
-    return SizedBox(
-      height: metrics.listRow,
-      child: Padding(
-        padding: EdgeInsets.only(right: metrics.spacingMd),
-        child: Row(
-          spacing: metrics.spacingSm,
-          children: [
             if (renaming) ...[
               chevron,
               Expanded(
                 child: InlineNameField(
                   initialValue: name,
-                  onSubmitted: onRenamed,
-                  onCancelled: onRenameCancelled,
+                  onSubmitted: onRenamed ?? (_) {},
+                  onCancelled: onRenameCancelled ?? () {},
                 ),
               ),
             ] else ...[
-              GlitchTapTarget(
-                focus: GlitchSurfaceFocus.outside,
-                radius: metrics.roundControl,
-                onTap: onToggle,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: metrics.spacingSm,
-                  children: [
-                    chevron,
-                    Text(
-                      name,
-                      maxLines: 1,
-                      style: tokens.typography.label.copyWith(
-                        color: colors.strongMuted,
-                      ),
-                    ),
-                    Text(
-                      count,
-                      maxLines: 1,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: colors.mutedFg,
-                      ),
-                    ),
-                  ],
+              if (inert)
+                label
+              else
+                GlitchTapTarget(
+                  focus: GlitchSurfaceFocus.outside,
+                  radius: metrics.roundControl,
+                  onTap: onToggle,
+                  child: label,
                 ),
-              ),
               Expanded(
                 child: SizedBox(
                   height: metrics.scale,
@@ -1122,18 +1093,19 @@ class _GroupHeader extends StatelessWidget {
                   onPressed: onRefresh,
                 ),
               ),
-            Tooltip(
-              message: context.t.serverSelection.summary.checkPing,
-              child: GlitchButton.icon(
-                icon: tokens.icons.measurePing,
-                semanticLabel: context.t.serverSelection.summary.checkPing,
-                loading: measuring,
-                onPressed: onMeasurePings,
+            if (onMeasurePings case final onMeasurePings?)
+              Tooltip(
+                message: pingLabel,
+                child: GlitchButton.icon(
+                  icon: tokens.icons.measurePing,
+                  semanticLabel: pingLabel,
+                  loading: measuring,
+                  onPressed: onMeasurePings,
+                ),
               ),
-            ),
             if (showChip)
-              _AutoChip(selected: chipSelected, onTap: onPickBalancer),
-            MenuSlot(items: menuItems),
+              _AutoChip(selected: chipSelected, onTap: onPickBalancer!),
+            if (menuItems case final menuItems?) MenuSlot(items: menuItems),
           ],
         ),
       ),
@@ -1295,8 +1267,6 @@ class _ServerLine extends StatefulWidget {
 
 class _ServerLineState extends State<_ServerLine> {
   final _menu = GlitchMenuController();
-  bool _hovered = false;
-  bool _menuOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -1331,120 +1301,121 @@ class _ServerLineState extends State<_ServerLine> {
               overflow: TextOverflow.ellipsis,
             );
 
-    return GlitchKeyboardFocus(
-      includeSemantics: false,
-      builder: (context, focused) {
-        final lit = _hovered || focused || _menuOpen;
-
-        return MouseRegion(
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onSecondaryTapUp: widget.renaming ? null : (_) => _menu.open(),
-            child: _TableLine(
-              height: tokens.metrics.control,
-              leadCell: Row(
-                spacing: tokens.metrics.spacingXs,
-                children: [
-                  CountryFlag.row(countryCode: server.countryCode),
-                  Expanded(
-                    child:
-                        widget.renaming
-                            ? InlineNameField(
-                              initialValue: name,
-                              onSubmitted: widget.onRenamed,
-                              onCancelled: widget.onRenameCancelled,
-                            )
-                            : nameText,
-                  ),
-                ],
-              ),
-              spanned: widget.renaming,
-              pingMilliseconds: server.lastPingMs,
-              pinging: widget.pinging,
-              protocol: ProtocolLine(
-                protocol: server.protocol,
-                rawLink: server.rawLink,
-                transport: server.transport,
-                compact: true,
-              ),
-              updated:
-                  widget.updated == null
-                      ? '-'
-                      : formatDate(widget.updated!.toLocal()),
-              actions: _ServerActions(
-                server: server,
-                lit: lit,
-                menuItems: widget.menuItems,
-                menu: _menu,
-                onToggleFavourite: widget.onToggleFavourite,
-                onMenuOpenChanged: (open) => setState(() => _menuOpen = open),
-              ),
-              selected: widget.selected,
-              onTap: widget.renaming ? null : widget.onTap,
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onSecondaryTapUp: widget.renaming ? null : (_) => _menu.open(),
+      child: _TableLine(
+        height: tokens.metrics.control,
+        leadCell: Row(
+          spacing: tokens.metrics.spacingXs,
+          children: [
+            CountryFlag.row(countryCode: server.countryCode),
+            Expanded(
+              child:
+                  widget.renaming
+                      ? InlineNameField(
+                        initialValue: name,
+                        onSubmitted: widget.onRenamed,
+                        onCancelled: widget.onRenameCancelled,
+                      )
+                      : nameText,
             ),
-          ),
-        );
-      },
+          ],
+        ),
+        spanned: widget.renaming,
+        pingMilliseconds: server.lastPingMs,
+        pinging: widget.pinging,
+        protocol: ProtocolLine(
+          protocol: server.protocol,
+          rawLink: server.rawLink,
+          transport: server.transport,
+          compact: true,
+        ),
+        updated:
+            widget.updated == null
+                ? '-'
+                : formatDate(widget.updated!.toLocal()),
+        actions: _ServerActions(
+          favourite: server.favourite,
+          menuItems: widget.menuItems,
+          menu: _menu,
+          onToggleFavourite: widget.onToggleFavourite,
+        ),
+        selected: widget.selected,
+        onTap: widget.renaming ? null : widget.onTap,
+      ),
     );
   }
 }
 
-/// The actions cell of a server line: the favourite's star, 8, the ⋮. Both stay
-/// in the tree and focusable while hidden, so Tab reaches them and shows them.
-class _ServerActions extends StatelessWidget {
+/// The actions cell of a server line, inside its surface: the favourite's star,
+/// 8, the ⋮. The line is lit under the pointer, while the keyboard stands on it
+/// or on one of the two, and while the menu is open; the star then shows, and
+/// the ⋮, and a favourite's filled star stays. Both stay in the tree and
+/// focusable while hidden, so Tab reaches them and shows them.
+class _ServerActions extends StatefulWidget {
   const _ServerActions({
-    required this.server,
-    required this.lit,
+    required this.favourite,
     required this.menuItems,
     required this.menu,
     required this.onToggleFavourite,
-    required this.onMenuOpenChanged,
   });
 
-  final SavedServer server;
-  final bool lit;
+  final bool favourite;
   final List<GlitchMenuItem> menuItems;
   final GlitchMenuController menu;
   final VoidCallback onToggleFavourite;
-  final ValueChanged<bool> onMenuOpenChanged;
+
+  @override
+  State<_ServerActions> createState() => _ServerActionsState();
+}
+
+class _ServerActionsState extends State<_ServerActions> {
+  bool _menuOpen = false;
 
   @override
   Widget build(BuildContext context) {
     final metrics = context.tokens.metrics;
     final translations = context.t;
+    final line = GlitchInteraction.of(context);
 
-    return Row(
-      spacing: metrics.spacingXs,
-      children: [
-        SizedBox.square(
-          dimension: metrics.iconButtonDense,
-          child: Opacity(
-            alwaysIncludeSemantics: true,
-            opacity: lit || server.favourite ? 1 : 0,
-            child: GlitchButton.toggle(
-              on: server.favourite,
-              lit: lit,
-              dense: true,
-              semanticLabel:
-                  server.favourite
-                      ? translations.accessibility.removeFavourite
-                      : translations.accessibility.addFavourite,
-              onPressed: onToggleFavourite,
+    return GlitchKeyboardFocus(
+      includeSemantics: false,
+      builder: (context, focusedWithin) {
+        final lit = line.hovered || line.focused || focusedWithin || _menuOpen;
+
+        return Row(
+          spacing: metrics.spacingXs,
+          children: [
+            SizedBox.square(
+              dimension: metrics.iconButtonDense,
+              child: Opacity(
+                alwaysIncludeSemantics: true,
+                opacity: lit || widget.favourite ? 1 : 0,
+                child: GlitchButton.toggle(
+                  on: widget.favourite,
+                  lit: lit,
+                  dense: true,
+                  semanticLabel:
+                      widget.favourite
+                          ? translations.accessibility.removeFavourite
+                          : translations.accessibility.addFavourite,
+                  onPressed: widget.onToggleFavourite,
+                ),
+              ),
             ),
-          ),
-        ),
-        Opacity(
-          alwaysIncludeSemantics: true,
-          opacity: lit ? 1 : 0,
-          child: GlitchOptionsMenu(
-            items: menuItems,
-            controller: menu,
-            onOpenChanged: onMenuOpenChanged,
-          ),
-        ),
-      ],
+            Opacity(
+              alwaysIncludeSemantics: true,
+              opacity: lit ? 1 : 0,
+              child: GlitchOptionsMenu(
+                items: widget.menuItems,
+                controller: widget.menu,
+                onOpenChanged: (open) => setState(() => _menuOpen = open),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -1522,9 +1493,7 @@ class _TableLine extends StatelessWidget {
                           pinging
                               ? GlitchLoader(
                                 bars: 3,
-                                height:
-                                    TableColumns.pingLoaderHeight *
-                                    metrics.scale,
+                                height: PingBadge.loaderHeight * metrics.scale,
                               )
                               : PingBadge(
                                 milliseconds: pingMilliseconds,

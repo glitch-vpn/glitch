@@ -311,12 +311,11 @@ class TvServerRow extends StatelessWidget {
                                   alignment: Alignment.centerRight,
                                   child: SizedBox(
                                     height:
-                                        TvLayout.pingLoaderHeight *
-                                        metrics.scale,
+                                        PingBadge.loaderHeight * metrics.scale,
                                     child: GlitchLoader(
                                       bars: 3,
                                       height:
-                                          TvLayout.pingLoaderHeight *
+                                          PingBadge.loaderHeight *
                                           metrics.scale,
                                     ),
                                   ),
