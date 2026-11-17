@@ -51,3 +51,8 @@ adapter «GlitchVPN» with one GUID throughout, Windows names one network.
 Done when: the core's gate and CI green on every composition; released, the plugin and the app pins bumped;
 the walk passes.
 Base: the core at f2cc040 (v0.2.25).
+
+## Decided, 2026-11-17 (the person)
+
+The walk is done by hand together with the hotspot's (B-0486), which is taken next: the release goes out
+once the review and CI pass, and the card waits on that walk.

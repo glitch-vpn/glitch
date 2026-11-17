@@ -24,3 +24,6 @@ Read the failure before choosing.
 
 Failed once more in a full parallel `go test ./internal/...` run in WSL (B-0496's core gate), with only
 `[relay] open/closed on fake` lines before FAIL; passed twice alone right after.
+
+Failed again ("the listener still accepts", `relay_test.go:267`) in B-0503's `with_tun2socks no_xray` gate run in WSL;
+passed 2 of 3 reruns with `-count=1`.
