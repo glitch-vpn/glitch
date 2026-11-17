@@ -198,3 +198,13 @@ per-variant parameters (a subscription or none, the provider on each row, renama
 target). The choice gains «a group's Auto» by its key, of which Favourites' Auto is one case. A stored
 `groups` table with many-to-many membership waits for user-made groups, where Favourites would be a
 built-in one.
+
+The person, the same day: own servers are not a provider — they have no subscription; and the change
+expected after the release is user-made groups that, as Favourites does, take servers from several
+providers by reference (a «Gemini» group of the servers Gemini works through). So `ServerGroup` has two
+variants by ownership: a `SourceGroup` owns its servers (a provider's subscription, or the user's own
+servers with none), a `CollectionGroup` references servers of source groups by the key that survives a
+refresh (Favourites, built in; later the user's). A collection's membership is read through one
+interface, not the favourite mark directly, so user collections later add `collections` and
+`collection_members` tables and move the mark into the built-in Favourites in one schema step. A
+group's Auto is chosen by the group's key. Filed: B-0501.
