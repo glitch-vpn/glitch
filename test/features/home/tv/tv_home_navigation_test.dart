@@ -357,7 +357,7 @@ void main() {
   });
 
   testWidgets(
-    'with one provider of one server and no choice, down lands on it',
+    'with one provider of one server and no choice, down lands on Auto',
     (tester) async {
       await pumpTvHome(
         tester,
@@ -374,7 +374,9 @@ void main() {
 
       await pressKeys(tester, [_down]);
 
-      expect(focusedSpot(), _at(TvZone.server, 31));
+      // With no choice yet Auto is the default that is about to settle, so
+      // its tile is the open one and its row the one ↓ lands on.
+      expect(focusedSpot(), _at(TvZone.auto));
     },
   );
 

@@ -80,7 +80,8 @@ void main() {
       await pressKeys(tester, [_right]);
       expect(focusedSpot(), _pill(ShellDestination.settings));
       await pressKeys(tester, [_right]);
-      expect(focusedSpot(), TvSpot(TvZone.tile, 1).toString());
+      // No choice has settled yet, so the shelf stands on Auto, the default.
+      expect(focusedSpot(), TvSpot(TvZone.tile, 'auto').toString());
     },
   );
 

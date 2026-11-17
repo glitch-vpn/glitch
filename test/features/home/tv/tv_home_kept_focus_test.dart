@@ -1,0 +1,103 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_pane_head.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
+
+// K32: one focus, never lost. What the focus stood on going away leaves it on
+// a live element of the same place, and a cold start draws no tile as open
+// before the choice in force is known.
+
+const _down = LogicalKeyboardKey.arrowDown;
+const _left = LogicalKeyboardKey.arrowLeft;
+const _right = LogicalKeyboardKey.arrowRight;
+
+final _labels = AppLocale.en.translations;
+
+List<ProviderWithServers> _withFavourites(Set<int> ids) => [
+  ProviderWithServers(
+    provider: tvGroups().first.provider,
+    servers: [
+      for (final server in glitchServers())
+        server.copyWith(favourite: ids.contains(server.id)),
+    ],
+  ),
+];
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('the last favourite unmarked leaves the focus on Favourites', (
+    tester,
+  ) async {
+    final groups =
+        StreamController<List<ProviderWithServers>>()
+          ..add(_withFavourites({12}));
+    addTearDown(groups.close);
+    await pumpTvHome(
+      tester,
+      subscriptions: const {},
+      groupsStream: groups.stream,
+    );
+    await pressKeys(tester, [_right, _left]);
+    await settleTv(tester);
+    await pressKeys(tester, [_down, _right]);
+    expect(
+      focusedSpot(),
+      const TvSpot(TvZone.favourite, 12).toString(),
+      reason: 'the D-pad stands on the star of the one favourite',
+    );
+
+    groups.add(_withFavourites({}));
+    await settleTv(tester);
+
+    expect(focusedSpot(), const TvSpot(TvZone.tile, 'favourites').toString());
+    expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
+  });
+
+  testWidgets('a cold start draws no open tile before the groups arrive', (
+    tester,
+  ) async {
+    final groups = StreamController<List<ProviderWithServers>>();
+    addTearDown(groups.close);
+    await pumpTvHome(tester, selection: null, groupsStream: groups.stream);
+
+    expect(find.byType(TvPaneHead), findsNothing);
+    expect(find.text(_labels.serverSelection.noFavourites), findsNothing);
+
+    groups.add(tvGroups());
+    await settleTv(tester);
+
+    expect(find.byType(TvPaneHead), findsOneWidget);
+  });
+
+  testWidgets('and none for a provider before the choice in force is read', (
+    tester,
+  ) async {
+    await pumpTvHome(tester, selection: null);
+
+    // The default settles on Auto across every provider; the first provider's
+    // tile is never drawn as open meanwhile.
+    final heads = <String>{};
+    for (var frame = 0; frame < 20; frame++) {
+      for (final head in tester.widgetList<TvPaneHead>(
+        find.byType(TvPaneHead),
+      )) {
+        heads.add(head.name);
+      }
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+
+    expect(heads.difference({_labels.serverSelection.auto.title}), isEmpty);
+  });
+}

@@ -102,8 +102,13 @@ class TvFocusHub extends ChangeNotifier {
     return node;
   });
 
-  /// Whether [spot] is built, which is when it can take the focus at once.
-  bool isMounted(TvSpot spot) => _nodes[spot]?.context != null;
+  /// Whether [spot] is built, which is when it can take the focus at once. A
+  /// node keeps its context after its widget has gone, so the parent, which a
+  /// widget that leaves the tree takes away, is what tells.
+  bool isMounted(TvSpot spot) {
+    final node = _nodes[spot];
+    return node?.context != null && node?.parent != null;
+  }
 
   void go(TvSpot spot) => node(spot).requestFocus();
 

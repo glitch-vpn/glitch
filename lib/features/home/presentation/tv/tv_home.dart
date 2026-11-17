@@ -130,6 +130,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
   Object? _listedId;
   Timer? _settle;
 
+  /// Where the focus stands in the open tile's list, until a key moves it out:
+  /// a spot that is no longer built, with the focus fallen back to wherever
+  /// Flutter put it, is told from one the user left.
+  TvSpot? _listSpot;
+
   /// The tile the shelf's row stands at while the focus is elsewhere.
   int _holdIndex = 0;
   String? _countryInView;
@@ -211,11 +216,15 @@ class _TvHomeState extends ConsumerState<TvHome> {
         ),
     ];
 
+    // With no choice yet the default is about to settle on Auto across every
+    // provider, so that is the tile drawn as open, not the first provider's.
     final Object chosenId =
         home.selectedAllProviders
             ? _autoTile
             : chosenGroup?.provider.id ??
-                (groups.isEmpty ? _autoTile : groups.first.provider.id);
+                (every.isNotEmpty || groups.isEmpty
+                    ? _autoTile
+                    : groups.first.provider.id);
 
     final model = _Model(
       tiles: tiles,
@@ -615,6 +624,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// when it is folded, and a row that the lazy list has not built. A node
   /// whose widget is not in the tree cannot take the focus.
   void _go(TvSpot spot) {
+    if (!spot.inList) _listSpot = null;
     if (_folded && !spot.inList) setState(() => _folded = false);
     if (_hub.isMounted(spot)) {
       _hub.go(spot);
@@ -639,15 +649,26 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// Focus is never lost (K32): where it stands nowhere on Home and nothing
   /// else holds it, it returns to the entry. The mascot is not focusable until
   /// the core has answered, so the first landing may come a few frames in.
+  ///
+  /// What stood in the open tile's list and went (the last favourite unmarked,
+  /// a server a refresh removed) leaves the focus on that tile, the nearest
+  /// live element of the same place.
   void _keepFocus() {
-    if (!mounted || _hub.current != null) return;
+    if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (_listSpot case final held? when !_hub.isMounted(held)) {
+      _listSpot = null;
+      _go(_shelf);
+      return;
+    }
+    if (_hub.current != null) return;
     final entry = _entry;
     if (_hub.isMounted(entry)) _hub.go(entry);
   }
 
   void _onFocusMoved() {
     final spot = _hub.current;
+    if (spot != null && spot.inList) _listSpot = spot;
     if (spot != null && _model != null) {
       _followFocus(spot);
       _folded = spot.inList;
@@ -896,6 +917,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final scale = tokens.metrics.scale;
     final groups = ref.watch(configGroupsProvider);
     final empty = groups.hasValue && !anyServers(groups.requireValue);
+    // A tile is drawn as open only once the groups are known: before them the
+    // shelf would open Favourites for a frame.
+    final settled = groups.hasValue;
     _model = _build(context);
     WidgetsBinding.instance.addPostFrameCallback((_) => _keepFocus());
     final current = _hub.current;
@@ -968,7 +992,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
                             ),
                       ),
                     )
-                    : _MainColumn(state: this),
+                    : settled
+                    ? _MainColumn(state: this)
+                    : const SizedBox.shrink(),
           ),
         ],
       ),
