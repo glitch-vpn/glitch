@@ -213,7 +213,7 @@ class _RoutingGroupContentState extends ConsumerState<RoutingGroupContent> {
         _SettingRow(
           icon: tokens.icons.routing,
           label: labels.splitTunneling,
-          onTap: () => showSplitTunneling(context, ref, group),
+          onTap: () => showSplitTunneling(context, group.id),
         ),
         _SettingRow(
           icon: tokens.icons.globe,

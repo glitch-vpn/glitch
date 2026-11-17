@@ -115,11 +115,7 @@ Future<SplitTunnelingRepository> openSplitTunneling(
     overrides: overrides,
   );
   unawaited(
-    showSplitTunneling(
-      host.context,
-      host.ref,
-      splitTunnelingState().groups.single,
-    ),
+    showSplitTunneling(host.context, splitTunnelingState().groups.single.id),
   );
   await tester.pumpAndSettle();
   return repository;

@@ -20,7 +20,6 @@ import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/tables.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../application/routing_notifier.dart';
 import '../../application/standard_routing.dart';
 import '../routing_changes.dart';
 import '../split_tunneling_panel.dart';
@@ -82,14 +81,6 @@ class _Routing extends ConsumerWidget {
     if (context.mounted) reportRoutingWrite(context, ref, result);
   }
 
-  void _openSplitTunneling(BuildContext context, WidgetRef ref) {
-    final group = ref
-        .read(routingControllerProvider)
-        .value
-        ?.groupById(projection.defaultGroupId);
-    if (group != null) showSplitTunneling(context, ref, group);
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
@@ -149,7 +140,8 @@ class _Routing extends ConsumerWidget {
               label: t.splitTunneling,
               value: t.appCount(n: projection.appCount),
               trail: GlitchRowTrail.link,
-              onSelect: () => _openSplitTunneling(context, ref),
+              onSelect:
+                  () => showSplitTunneling(context, projection.defaultGroupId),
             ),
             TvSettingsRow(
               icon: tokens.icons.dns,

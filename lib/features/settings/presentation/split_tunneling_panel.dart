@@ -31,11 +31,7 @@ import 'routing_changes.dart';
 /// K18: the apps (processes on Windows) a group sends direct or through the VPN.
 /// A row is ticked when the group holds a rule for it with the chosen outcome;
 /// ticking an app the other list holds moves it here rather than doubling.
-Future<void> showSplitTunneling(
-  BuildContext context,
-  WidgetRef ref,
-  RoutingGroupView group,
-) {
+Future<void> showSplitTunneling(BuildContext context, int groupId) {
   final outcome = ValueNotifier<RuleOutcome>(RuleOutcome.direct);
   final searchReset = ValueNotifier<int>(0);
   final kind =
@@ -55,14 +51,14 @@ Future<void> showSplitTunneling(
           footer:
               kind == RuleKind.process
                   ? _BrowseFooter(
-                    groupId: group.id,
+                    groupId: groupId,
                     outcome: outcome.value,
                     searchReset: searchReset,
                   )
                   : null,
           slivers: [
             _SplitTunnelingSlivers(
-              groupId: group.id,
+              groupId: groupId,
               kind: kind,
               outcome: outcome.value,
               onOutcome: (value) => outcome.value = value,

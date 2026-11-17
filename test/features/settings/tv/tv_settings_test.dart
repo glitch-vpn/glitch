@@ -392,6 +392,21 @@ void main() {
       expect(focusedSpot(), _t.routing.dnsServer.title);
     });
 
+    testWidgets('OK on Split tunneling opens it with the own group only', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _down, _select]);
+
+      // The row's own label and the panel's title.
+      expect(find.text(_t.routing.splitTunneling), findsNWidgets(2));
+
+      // The panel's store streams close on a timer of their own.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
     testWidgets('the DNS server opens its screen on the choice in force', (
       tester,
     ) async {
