@@ -381,3 +381,19 @@ the stick for slice 2, then the next slices, one screen per run.
 
 - Cost of the second fix run: domain-dev (Sonnet), about 259k tokens, 144 tool calls, 27 minutes, then
   about 298k, 40 calls, 18 minutes for the lead gap, the style points and the desktop hover.
+
+## Card (code, slice 3: arrows on every screen)
+Goal: on the TV the D-pad's arrows move the focus on every screen under the TV shell (Settings, Info,
+the add-config drawer, dialogs, sheets), in the direction pressed, and OK and Back act as on Home.
+Out of scope: the TV layouts of Settings, Info, Logs and add-config (their own slices); Home, whose
+own key handling stays.
+Domains: app-ui (one `Shortcuts`/`Actions` layer in the TV shell mapping the arrows to
+`DirectionalFocusIntent`, OK to activate, under which every route the shell pushes lives).
+Contract: none.
+Design: K32's focus rules; the focus ring on the `focus` token.
+Copy: none.
+Flows: on the stick, from Home to Settings, Info and the add-config drawer and back, by arrows alone.
+Done when: widget tests that arrows reach every control of the desktop Settings, Info and add-config
+bodies shown on TV, and that Home's own handling is unchanged; `flutter analyze` clean; the tests
+`tool/areas.dart` names pass.
+Base: oss at 3df5125d.
