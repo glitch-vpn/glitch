@@ -36,3 +36,15 @@ Likely fix:
 - give the sheet's border no bottom side.
 
 Walk it on the phone, in gesture and three-button navigation.
+
+## Done
+
+d1e60698, e9452dd3, ae6ac9f3. The app draws edge-to-edge on Android with a transparent navigation bar
+whose icons follow the surface, so a sheet's surface runs to the screen's edge; the sheet's border runs
+along its top and sides only. Walked on the phone in gesture and three-button navigation: the sheet
+reaches the edge, Home's bottom bar and column and the pushed screens stay above the inset. Not walked:
+a light theme on the phone (a unit test covers the icons' brightness) and an Android tablet's drawers.
+
+## Cost
+
+fullstack (Sonnet): about 171k tokens, 92 tool calls, 16 minutes; the coordinator read the branch.

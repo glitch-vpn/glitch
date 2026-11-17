@@ -19,7 +19,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
-- [B-0489](backlog/B-0489-sheet-cut-above-system-navigation.md) `app-ui` `platform` On the phone, a sheet ends above the system navigation bar with a border under it
 - [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
@@ -112,6 +111,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0489](backlog/B-0489-sheet-cut-above-system-navigation.md) `app-ui` `platform` On the phone, a sheet runs under the system navigation bar to the screen's edge
 - [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit echo dials each address once
 - [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` IPv6 through an exit without it falls back at once, from a session's first second
 - [B-0158](backlog/B-0158-app-shows-open-source-licences.md) `release` `app-ui` The app shows its open-source licences, from About

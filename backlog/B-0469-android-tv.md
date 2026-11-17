@@ -371,3 +371,13 @@ The second run takes the rings (on the `focus` token once the design has it), th
 the test helpers and the nits.
 
 - Cost: domain-dev (Sonnet), about 219k tokens, 92 tool calls, 20 minutes.
+
+## Slice 2 merged, 2026-11-17
+
+Merged into oss through ae6ac9f3 with the focus token, one focus ring for every surface, the visor's
+hover on the TV's focus and under a pointer, named sizes, shared test helpers and the review's nits; the
+whole suite passed after the merge (the goldens the merges overlapped redrawn and measured). Next: qa on
+the stick for slice 2, then the next slices, one screen per run.
+
+- Cost of the second fix run: domain-dev (Sonnet), about 259k tokens, 144 tool calls, 27 minutes, then
+  about 298k, 40 calls, 18 minutes for the lead gap, the style points and the desktop hover.
