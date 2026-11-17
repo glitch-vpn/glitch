@@ -19,3 +19,12 @@ one connection, not a new one each time.
 ## Notes
 sing-tun creates and deletes the Wintun adapter per session (the fork, `tun_windows.go`). A stable GUID is
 also what lets ICS share the tunnel's adapter for the hotspot (B-0486), which a deleted adapter cannot be.
+
+## Not the current core, 2026-11-17
+
+The hotspot spike's phase 4 counted 153 «GlitchVPN*» records in HomeNet before and after six connects and
+disconnects: none added. The adapter's GUID was `{A7DD3E51-E109-8B19-9263-C9109EB82BF5}` every time, ifIndex
+66, which is md5("wintun"+"GlitchVPN"), what the fork's `generateGUIDByDeviceName` gives; «GlitchVPNMeta»'s
+derived GUID is among the records too. The current core keeps one identity per adapter name; the other
+records most likely come from older builds that used random GUIDs. Closed. Clearing stale records belongs
+to the hotspot's ICS repair (B-0486), where a stale one broke the hotspot.

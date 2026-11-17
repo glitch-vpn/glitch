@@ -166,3 +166,44 @@ the spike's scratch folder (`B-0486-spike`).
   flags stay cleared, which is the repaired state.
 
 - Cost: general-purpose (Opus), about 600k tokens over four runs.
+
+## Spike, phase 4: switching the shared connection live, 2026-11-17
+
+With WSL (mirrored) and Docker running, the PC's own Wi-Fi did not drop across six connects and
+disconnects.
+- The Mobile hotspot keeps its ICS pair only in icssvc's `PublicIndex`/`PrivateIndex`; `INetSharingManager`
+  and HomeNet see nothing of it, and `EnableSharing` on the tunnel fails (0x80040201).
+- Restarting the hotspot on the tunnel's profile works: the access point is down about 8 s, then the client
+  goes through the tunnel; the phone moved to its saved home network and did not come back by itself.
+- The live switch works through `HNetCfgClient.dll`'s undocumented exports `HNetCfgStartSharing(public
+  ifIndex, private ifIndex)`, `HNetCfgStopSharing`, `HNetCfgGetPublicIndex`, `HNetCfgGetPrivateIndex`
+  (argument order read off the disassembly on 10.0.22631; Get works unelevated, Start was run elevated):
+  the hotspot stayed on, the phone kept its association and its lease, each switch cost at most one
+  per-second probe, over three cycles.
+- With the VPN up and ICS on the tunnel: the client exits through the VPN, the user's rules apply (a RU
+  host direct, an ad host blocked), and names resolve to FakeIP through ICS's DNS proxy and connect through
+  the tunnel. Many HTTPS destinations from the client did not complete a handshake while the PC reached
+  them, with the VPN off as well (1.1.1.1 among them): unexplained, and to be judged on a PC without WSL in
+  mirrored mode before the core is suspected.
+- If the tunnel goes while ICS points at it, clients keep the Wi-Fi with no internet (closed, no leak); the
+  adapter came back with the same GUID and ifIndex, and ICS resumed by itself about 2 s later.
+- The block: forwarding off on the hotspot's interface, at once; every `HNetCfgStartSharing` call turns
+  forwarding on again, so the block is applied after each. IPv6: clients get only a link-local address in
+  every state, so it neither leaks nor works.
+- The 5 GHz hotspot failed to start (`WiFiDeviceOff`) beside a 5 GHz station; 2.4 GHz started. ICS's DHCP
+  bound 192.168.137.1 4–20 s after a start.
+
+The order for the service (elevated; the app process in a portable build):
+1. Start the hotspot from the physical Wi-Fi's profile (WinRT); if the VPN is up, share the tunnel at
+   once with `HNetCfgStartSharing(tunnel, hotspot)`.
+2. On connect: forwarding off on the hotspot while the tunnel comes up (no leak window), then share the
+   tunnel (which turns forwarding on).
+3. After every tunnel-up (a server switch, a reconnect), share the tunnel again in case the ifIndex moved.
+4. On disconnect with the block off: tear the tunnel down, then share the Wi-Fi (about 1 s closed).
+5. On disconnect with the block on: leave the pair on the tunnel and turn forwarding off.
+6. After any Start call while the block is on, turn forwarding off again.
+7. On hotspot stop, `HNetCfgStopSharing` any pair left.
+8. The exports are undocumented: check for them, and fall back to restarting the hotspot on the other
+   profile (about 8 s). Windows 10 and 24H2 untested.
+
+- Cost: general-purpose (Opus), about 383k tokens, 181 calls, 76 minutes.
