@@ -54,11 +54,6 @@ VpnLog? _focusedLine() {
   return found;
 }
 
-Future<void> _back(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await pumpFrames(tester, frames: 3);
-}
-
 void main() {
   setUpAll(loadAppFonts);
 
@@ -148,11 +143,11 @@ void main() {
       await _openLogs(tester);
       await pressKeys(tester, [_down]);
 
-      await _back(tester);
+      await popTvRoute(tester);
       expect(find.byType(LogRow), findsNothing);
       expect(focusedSpot(), _logsRow);
 
-      await _back(tester);
+      await popTvRoute(tester);
       expect(focusedSpot(), _pill);
     });
   });

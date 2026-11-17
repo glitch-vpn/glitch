@@ -230,7 +230,6 @@ class InspectorRow extends StatelessWidget {
   /// Null on the television, whose rows open nothing.
   final VoidCallback? onTap;
 
-  /// The remote's focus, which takes the `surface2` fill.
   final bool lifted;
 
   @override

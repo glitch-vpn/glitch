@@ -13,7 +13,7 @@ import '../support/tv_info_harness.dart';
 
 // Flow T's Info as K35 draws it, at 960x540 in the four themes: the Logs and
 // Routing Inspector rows in the lead and K22's card in main (TV31), and the
-// Logs screen under it (TV32).
+// Logs screen under it (TV32), and the Routing Inspector screen (TV36).
 
 void _frames(
   String name,
@@ -53,16 +53,7 @@ void main() {
   });
 
   // TV36: the Routing Inspector opened from Info, the D-pad on the tab in force.
-  for (final variant in goldenTelevisionVariants.entries) {
-    testWidgets('tv36 Routing Inspector, ${variant.key}', (tester) async {
-      await underAndroid(() async {
-        await pumpTvInspector(tester, variant: variant.value);
-        await settleTv(tester);
-        await expectLater(
-          find.byType(MaterialApp),
-          matchesGoldenFile('goldens/tv_info_tv36_${variant.key}.png'),
-        );
-      });
-    });
-  }
+  _frames('tv36', 'Routing Inspector', (tester, variant) async {
+    await pumpTvInspector(tester, variant: variant);
+  });
 }

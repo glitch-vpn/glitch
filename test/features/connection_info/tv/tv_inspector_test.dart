@@ -28,11 +28,6 @@ const _backButton = 'tv screen back';
 const _inspectorRow = 'tv info inspector';
 const _pill = 'pill ShellDestination.info';
 
-Future<void> _back(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await pumpFrames(tester, frames: 3);
-}
-
 List<String> _outbounds(WidgetTester tester) => [
   for (final row in tester.widgetList<InspectorRow>(find.byType(InspectorRow)))
     row.record.event.outbound,
@@ -115,11 +110,11 @@ void main() {
     await underAndroid(() async {
       await pumpTvInspector(tester);
 
-      await _back(tester);
+      await popTvRoute(tester);
       expect(find.byType(InspectorRow), findsNothing);
       expect(focusedSpot(), _inspectorRow);
 
-      await _back(tester);
+      await popTvRoute(tester);
       expect(focusedSpot(), _pill);
     });
   });
@@ -131,7 +126,7 @@ void main() {
       final vpn = await pumpTvInspector(tester);
       expect(vpn.inspectorSwitches, [true]);
 
-      await _back(tester);
+      await popTvRoute(tester);
       expect(vpn.inspectorSwitches, [true, false]);
     });
   });

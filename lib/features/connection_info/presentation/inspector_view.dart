@@ -167,6 +167,62 @@ class InspectorNoConnections extends StatelessWidget {
   }
 }
 
+/// K24's table under a toolbar: the head on the columns [state] calls for, then
+/// the connections lazily, or the line a list with nothing to show says. Each
+/// shell draws its own row through [rowBuilder].
+class InspectorTable extends StatelessWidget {
+  const InspectorTable({
+    required this.state,
+    required this.rowBuilder,
+    super.key,
+  });
+
+  final InspectorState state;
+  final Widget Function(
+    BuildContext context,
+    InspectorRecord record,
+    InspectorColumns columns,
+  )
+  rowBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = context.tokens.metrics;
+    final records = state.visible;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = InspectorColumns.within(
+          (constraints.maxWidth - 2 * metrics.spacingMd) / metrics.scale,
+          hasRule: state.reportsRule,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: metrics.spacingXs,
+          children: [
+            InspectorTableHead(columns: columns),
+            if (records.isEmpty)
+              InspectorNoConnections(
+                height: InspectorRow.height,
+                inset: metrics.spacingMd,
+              )
+            else
+              Expanded(
+                child: ListView.builder(
+                  itemCount: records.length,
+                  itemExtent: InspectorRow.height * metrics.scale,
+                  itemBuilder:
+                      (context, index) =>
+                          rowBuilder(context, records[index], columns),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// K24's table on the advanced Info tab (IP3): the toolbar, then the head and the
 /// connections lazily, scrolling under the head. The core's inspector runs while
 /// this is built. [onSelect] hears a tap on a row; [selected] is the one the
@@ -182,7 +238,6 @@ class InspectorView extends ConsumerWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final state = ref.watch(inspectorControllerProvider);
-    final records = state.visible;
 
     return Material(
       type: MaterialType.transparency,
@@ -214,43 +269,15 @@ class InspectorView extends ConsumerWidget {
                 metrics.spacingXs,
                 0,
               ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final columns = InspectorColumns.within(
-                    (constraints.maxWidth - 2 * metrics.spacingMd) /
-                        metrics.scale,
-                    hasRule: state.reportsRule,
-                  );
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: metrics.spacingXs,
-                    children: [
-                      InspectorTableHead(columns: columns),
-                      if (records.isEmpty)
-                        InspectorNoConnections(
-                          height: InspectorRow.height,
-                          inset: metrics.spacingMd,
-                        )
-                      else
-                        Expanded(
-                          child: ListView.builder(
-                            itemCount: records.length,
-                            itemExtent: InspectorRow.height * metrics.scale,
-                            itemBuilder:
-                                (context, index) => InspectorRow(
-                                  record: records[index],
-                                  columns: columns,
-                                  selected: identical(
-                                    records[index].event,
-                                    selected,
-                                  ),
-                                  onTap: () => onSelect(records[index].event),
-                                ),
-                          ),
-                        ),
-                    ],
-                  );
-                },
+              child: InspectorTable(
+                state: state,
+                rowBuilder:
+                    (context, record, columns) => InspectorRow(
+                      record: record,
+                      columns: columns,
+                      selected: identical(record.event, selected),
+                      onTap: () => onSelect(record.event),
+                    ),
               ),
             ),
           ),

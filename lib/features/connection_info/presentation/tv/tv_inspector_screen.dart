@@ -34,7 +34,6 @@ class _TvInspectorScreen extends ConsumerWidget {
     final metrics = tokens.metrics;
     final state = ref.watch(inspectorControllerProvider);
     final controller = ref.read(inspectorControllerProvider.notifier);
-    final records = state.visible;
 
     return TvScreen(
       backLabel: context.t.navigation.info,
@@ -70,45 +69,19 @@ class _TvInspectorScreen extends ConsumerWidget {
                     ),
                   ),
                   Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final columns = InspectorColumns.within(
-                          (constraints.maxWidth - 2 * metrics.spacingMd) /
-                              metrics.scale,
-                          hasRule: state.reportsRule,
-                        );
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: metrics.spacingXs,
-                          children: [
-                            InspectorTableHead(columns: columns),
-                            if (records.isEmpty)
-                              InspectorNoConnections(
-                                height: InspectorRow.height,
-                                inset: metrics.spacingMd,
-                              )
-                            else
-                              Expanded(
-                                child: ListView.builder(
-                                  itemCount: records.length,
-                                  itemExtent:
-                                      InspectorRow.height * metrics.scale,
-                                  itemBuilder:
-                                      (context, index) => TvFocusBox(
-                                        radius: metrics.roundCard,
-                                        builder:
-                                            (context, focused) => InspectorRow(
-                                              record: records[index],
-                                              columns: columns,
-                                              selected: false,
-                                              lifted: focused,
-                                            ),
-                                      ),
+                    child: InspectorTable(
+                      state: state,
+                      rowBuilder:
+                          (context, record, columns) => TvFocusBox(
+                            radius: metrics.roundCard,
+                            builder:
+                                (context, focused) => InspectorRow(
+                                  record: record,
+                                  columns: columns,
+                                  selected: false,
+                                  lifted: focused,
                                 ),
-                              ),
-                          ],
-                        );
-                      },
+                          ),
                     ),
                   ),
                 ],

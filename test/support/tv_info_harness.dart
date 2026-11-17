@@ -139,3 +139,9 @@ Future<FakeVpnService> pumpTvInspector(
   await pumpFrames(tester, frames: 3);
   return vpn;
 }
+
+/// The remote's Back, and the frames the popped screen takes to leave.
+Future<void> popTvRoute(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await pumpFrames(tester, frames: 3);
+}
