@@ -412,27 +412,25 @@ function ProviderRow({ name, ping, mine = false, choice = false, state, selected
 
 // K11 — a server's actions in Home's choice (B-0471, B-0472): the favourite, an F1 icon-btn · toggle (`star_outline`
 // off, `star` on), and the ⋮ of the server's options (serverMenu), so a server is starred or unstarred in one step.
-// The phone shows them always, since a finger has no hover: the star on every row, muted-fg until it is on, and the ⋮
-// only on a server of the user's own, 16 after the star so the 48 hit areas meet; a provider's server opens the same
-// options by a long press (ServerMenu). `menuSlot` keeps the ⋮'s 32 empty on the rows that have none, in a list
-// that holds a server of the user's own, so the pings stand at one edge. The desktop keeps both slots on every row,
-// 8 apart, and fills them while the row is lit — under the pointer, in keyboard focus, while its menu is open; a
+// The phone shows the star always, since a finger has no hover: on every row, muted-fg until it is on. It has no ⋮,
+// not even on a server of the user's own: every server's options open by a long press on its row (ServerMenu), as on
+// the tablet, so the rows keep their width for the names and Auto's caption. The desktop keeps both slots on every
+// row, 8 apart, and fills them while the row is lit — under the pointer, in keyboard focus, while its menu is open; a
 // favourite's filled star stays at rest. A right click opens the menu too.
-const ROW_ACTION_GAP = { phone: 16, desktop: 8 };
+const ROW_ACTION_GAP = 8;
 const MENU_ANCHOR_BOX = 32;
 
 // The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the
-// desktop's star 28 and ⋮ 32 (the F18 anchor); the phone's star 32, and the ⋮ where the list has its slot.
-const rowActionsWidth = (desktop, menuSlot) =>
-  desktop ? 28 + ROW_ACTION_GAP.desktop + MENU_ANCHOR_BOX : menuSlot ? 32 + ROW_ACTION_GAP.phone + MENU_ANCHOR_BOX : 32;
+// desktop's star 28 and ⋮ 32 (the F18 anchor); the phone's star 32.
+const rowActionsWidth = (desktop) => (desktop ? 28 + ROW_ACTION_GAP + MENU_ANCHOR_BOX : 32);
 
-function RowActions({ favourite = false, own = false, menuSlot = false, desktop = false, lit = false, menuOpen = false }) {
+function RowActions({ favourite = false, own = false, desktop = false, lit = false, menuOpen = false }) {
   const shown = !desktop || lit || menuOpen;
   const empty = (size) => <span style={{ width: size, height: size, flexShrink: 0 }} />;
   return (
-    <span style={{ display: 'flex', alignItems: 'center', gap: desktop ? ROW_ACTION_GAP.desktop : ROW_ACTION_GAP.phone, flexShrink: 0 }}>
+    <span style={{ display: 'flex', alignItems: 'center', gap: ROW_ACTION_GAP, flexShrink: 0 }}>
       {shown || favourite ? <IconBtnToggle on={favourite} lit={desktop && (lit || menuOpen)} /> : empty('var(--icon-btn)')}
-      {menuSlot && (shown && (desktop || own) ? <Menu items={serverMenu({ favourite, own })} open={menuOpen} anchor={RIGHT_EDGE} /> : empty(MENU_ANCHOR_BOX))}
+      {desktop && (shown ? <Menu items={serverMenu({ favourite, own })} open={menuOpen} anchor={RIGHT_EDGE} /> : empty(MENU_ANCHOR_BOX))}
     </span>
   );
 }
@@ -444,7 +442,7 @@ function RowActions({ favourite = false, own = false, menuSlot = false, desktop 
 // `provider` stands in the protocol line's place in Favourites, which gathers several providers' servers. `pinging`:
 // the one-server ping chosen from the options runs, and the F1 loader holds the ping's slot until its number comes.
 // `longPress`: the phone's long press, the row pressed and the server's options under it.
-function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, home = false, desktop = false, favourite = false, menuSlot = false, pinging = false, longPress = false }) {
+function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, selected = false, rename = false, touch = false, menuOpen = false, home = false, desktop = false, favourite = false, pinging = false, longPress = false }) {
   if (rename && touch) {
     return (
       <ListRow state={state} selected={selected}>
@@ -460,7 +458,7 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
       {rename ? <RowRename value={name} /> : <TwoLines title={name} sub={sub} />}
       {pinging ? <Loader bars={3} /> : <Ping ms={ping} />}
       {home ? (
-        <RowActions favourite={favourite} own={mine} menuSlot={menuSlot} desktop={desktop} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} />
+        <RowActions favourite={favourite} own={mine} desktop={desktop} lit={state === 'hover' || state === 'pressed'} menuOpen={menuOpen} />
       ) : (
         mine && <Menu items={MENUS.myConfig} open={menuOpen} anchor={RIGHT_EDGE} />
       )}
@@ -646,13 +644,12 @@ const FAVOURITES = 'Favourites';
 function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
   const own = (s) => mine || Boolean(s.own);
-  const menuSlot = desktop || servers.some(own);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} /> : <SubscriptionSummary state={summary} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        {!favouriteList && <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={home ? rowActionsWidth(desktop, menuSlot) : mine} selected={selected === 'Auto'} />}
+        {!favouriteList && <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />}
         {servers.map((s) => (
           <ServerRow
             key={s.name}
@@ -665,7 +662,6 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
             touch={touch}
             home={home}
             desktop={desktop}
-            menuSlot={home && menuSlot}
             favourite={home && (favouriteList ? !s.unmarked : favourites.includes(s.name))}
             pinging={pinging === s.name}
             longPress={longPress === s.name}
@@ -1243,14 +1239,14 @@ XP.specs.K11 = () => (
         columns={[`Home · телефон ${SHEET_BODY}`, `Home · десктоп ${DRAWER_BODY}`]}
         labelWidth={120}
         rows={[
-          { label: 'rest', cells: [sheetStage(<ServerRow {...SERVERS[1]} home />), drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot />)] },
-          { label: 'favourite', cells: [sheetStage(<ServerRow {...SERVERS[0]} home favourite />), drawerStage(<ServerRow {...SERVERS[0]} home desktop menuSlot favourite />)] },
-          { label: 'hover', cells: [null, drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot state="hover" />)] },
-          { label: 'favourite · hover', cells: [null, drawerStage(<ServerRow {...SERVERS[0]} home desktop menuSlot favourite state="hover" />)] },
-          { label: 'свой', cells: [sheetStage(<ServerRow {...SERVERS[1]} home mine menuSlot />), drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot mine state="hover" />)] },
-          { label: 'Check ping', cells: [sheetStage(<ServerRow {...SERVERS[1]} home pinging />), drawerStage(<ServerRow {...SERVERS[1]} home desktop menuSlot pinging />)] },
-          { label: 'Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home favourite />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop menuSlot favourite />)] },
-          { label: 'снята в Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop menuSlot state="hover" />)] },
+          { label: 'rest', cells: [sheetStage(<ServerRow {...SERVERS[1]} home />), drawerStage(<ServerRow {...SERVERS[1]} home desktop />)] },
+          { label: 'favourite', cells: [sheetStage(<ServerRow {...SERVERS[0]} home favourite />), drawerStage(<ServerRow {...SERVERS[0]} home desktop favourite />)] },
+          { label: 'hover', cells: [null, drawerStage(<ServerRow {...SERVERS[1]} home desktop state="hover" />)] },
+          { label: 'favourite · hover', cells: [null, drawerStage(<ServerRow {...SERVERS[0]} home desktop favourite state="hover" />)] },
+          { label: 'свой', cells: [sheetStage(<ServerRow {...SERVERS[1]} home mine />), drawerStage(<ServerRow {...SERVERS[1]} home desktop mine state="hover" />)] },
+          { label: 'Check ping', cells: [sheetStage(<ServerRow {...SERVERS[1]} home pinging />), drawerStage(<ServerRow {...SERVERS[1]} home desktop pinging />)] },
+          { label: 'Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home favourite />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop favourite />)] },
+          { label: 'снята в Favourites', cells: [sheetStage(<ServerRow {...FAVOURITE_SERVERS[1]} home />), drawerStage(<ServerRow {...FAVOURITE_SERVERS[1]} home desktop state="hover" />)] },
         ]}
       />
     </div>
@@ -1258,8 +1254,8 @@ XP.specs.K11 = () => (
       <Specimen caption={`choose-server · тело drawer ${DRAWER_BODY} · limit reached with refill, выбран Amsterdam 1 Amsterdam 2, Sindre Germany под указателем`}>
         <Stage platform="desktop" width={DRAWER_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList selected="Amsterdam 1 Amsterdam 2" home desktop hover="Sindre Germany" /></Stage>
       </Specimen>
-      <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, ⋮ открыт`}>
-        <Stage width={SHEET_BODY + 32} padding={16} height={528} style={SURFACE_STAGE}><ServerList provider="My own servers" mine menu="Sindre Germany" home favourites={['Abred New York']} /></Stage>
+      <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, долгое нажатие на Sindre Germany`}>
+        <Stage width={SHEET_BODY + 32} padding={16} height={528} style={SURFACE_STAGE}><ServerList provider="My own servers" mine longPress="Sindre Germany" home favourites={['Abred New York']} /></Stage>
       </Specimen>
       <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · без Auto, провайдер вторым рядом`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList provider="Favourites" servers={FAVOURITE_SERVERS} home /></Stage>
@@ -1317,11 +1313,11 @@ XP.specs.K11 = () => (
           t: 'Избранное и опции (B-0471, B-0472)',
           items: [
             'Звезда — F1 icon-btn · toggle: контур star_outline — не в избранном, заливка star — в избранном; одно нажатие отмечает и снимает, без тоста. Положение несёт глиф, не цвет, как на TV и планшете (K33, K36).',
-            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; у своего сервера через 16 за ней ⋮, в списке, где свой есть, у остальных строк его слот пуст. Опции сервера провайдера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете.',
+            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете; у своего в ней ещё Rename и Share.',
             'Десктоп: слоты звезды 28 и ⋮ 32 через 8 в каждой строке; заполняются под указателем, в фокусе клавиатуры и пока меню открыто — тогда и контур в fg; заливка избранного стоит всегда. Правый клик по строке открывает те же опции.',
             'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename и Share. Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
             'Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in Favourites», серверы всех провайдеров и свои по пингу, вторым рядом — провайдер на месте протокола; Auto нет — избранное не пул. Снятая здесь звезда оставляет строку на месте с контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.',
-            'Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки телефона (десятки глифов ради редкого действия); видимый pulse в строке телефона, как на планшете (третий глиф в 334, пинг одного — редкое действие).',
+            'Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки телефона (десятки глифов ради редкого действия); ⋮ только у своего сервера на телефоне (решение человека, 2026-11-17: слот ⋮ отнимал у всех строк списка 48, и подпись Auto в My own servers обрезалась; долгое нажатие и так открывает опции сервера провайдера, и один жест для всех серверов проще двух); видимый pulse в строке телефона, как на планшете (третий глиф в 334, пинг одного — редкое действие).',
           ],
         },
       ]}
@@ -1611,8 +1607,8 @@ XP.specs.K29 = () => (
         {
           t: 'Где',
           items: [
-            'Share в ⋮ своего сервера (F18, опции своих конфигов; K11, K12). В simple и на телефоне меняет список серверов на «Share» с ← в том же дровере F12 или шторке F6 без × (SS5, SM5); в advanced ⋮ строки таблицы открывает дровер «Share» без ← (SP3).',
-            'Только свои серверы: у серверов провайдера ⋮ нет, их ссылок приложение не отдаёт.',
+            'Share в опциях своего сервера (F18; K11, K12): на десктопе в ⋮ строки, на телефоне — долгим нажатием на строку. В simple и на телефоне меняет список серверов на «Share» с ← в том же дровере F12 или шторке F6 без × (SS5, SM5); в advanced ⋮ строки таблицы открывает дровер «Share» без ← (SP3).',
+            'Только свои серверы: в опциях сервера провайдера Share нет, их ссылок приложение не отдаёт.',
           ],
         },
         {
