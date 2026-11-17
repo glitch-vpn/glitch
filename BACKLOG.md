@@ -9,7 +9,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
-- [B-0503](backlog/B-0503-one-adapter-every-engine.md) `vpn` Every engine brings up the same adapter on Windows
   - [B-0037](backlog/B-0037-shortcut-with-a-home-path.md) `platform` `repo` A tracked Windows shortcut names a developer's home directory
   - [B-0038](backlog/B-0038-happ-docs-licence.md) `data` `release` Happ's own documentation is tracked here without a known licence — waiting on the person's choice
   - [B-0039](backlog/B-0039-untracked-clutter.md) `repo` Untracked folders in the checkout that nothing ignores
@@ -17,6 +16,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0160](backlog/B-0160-cut-v1-0-0.md) `release` Cut v1.0.0
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
+- [B-0503](backlog/B-0503-one-adapter-every-engine.md) `vpn` Every engine brings up the same adapter on Windows
 
 ## Next
 
