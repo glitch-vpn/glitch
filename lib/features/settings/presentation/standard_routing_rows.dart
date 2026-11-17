@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/glitch_colors.dart';
 import '../../../core/theme/glitch_metrics.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/app_icon.dart';
@@ -74,7 +75,7 @@ class StandardRow extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return GlitchSurface(
-      calm: grouped ? tokens.colors.surface : Colors.transparent,
+      calm: _restingFill(tokens.colors, grouped: grouped),
       hovered: tokens.colors.surface2,
       pressed: tokens.colors.surface3,
       onTap: onTap,
@@ -342,11 +343,7 @@ class StandardChoiceRow extends StatelessWidget {
       child: ExcludeSemantics(
         child: GlitchSurface(
           calm:
-              lifted
-                  ? colors.surface2
-                  : grouped
-                  ? colors.surface
-                  : Colors.transparent,
+              lifted ? colors.surface2 : _restingFill(colors, grouped: grouped),
           hovered: colors.surface2,
           pressed: colors.surface3,
           enabled: enabled,
@@ -493,3 +490,9 @@ String outcomeWord(Translations t, RuleOutcome outcome) {
     RuleOutcome.reject => words.block,
   };
 }
+
+/// What a row of a choice list paints at rest: nothing, in the block's own
+/// colour when a block holds it, so the fade to a hover fill starts from the
+/// block's hue and not from black, which on the light palettes shows as grey.
+Color _restingFill(GlitchColors colors, {required bool grouped}) =>
+    grouped ? colors.surface.withValues(alpha: 0) : Colors.transparent;
