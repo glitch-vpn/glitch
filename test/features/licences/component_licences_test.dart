@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/features/licences/data/licence_catalogue.dart';
 import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
@@ -133,6 +134,28 @@ void main() {
     );
     expect(row.licence, isNull);
   });
+
+  test(
+    'the Go modules row draws its translated name, the rest their own',
+    () async {
+      LicenseRegistry.reset();
+      registerComponentLicences(windows: false);
+      final catalogue = await readLicenceCatalogue(LicenseRegistry.licenses);
+      final core = catalogue.groups[LicenceGroup.core]!;
+      final english = AppLocale.en.translations;
+
+      expect(
+        core
+            .singleWhere((item) => item.name == 'Go modules')
+            .displayName(english),
+        english.settings.about.licences.goModules,
+      );
+      expect(
+        core.singleWhere((item) => item.name == 'Mihomo').displayName(english),
+        'Mihomo',
+      );
+    },
+  );
 
   test('the Windows driver is carried by the Windows build alone', () {
     expect(

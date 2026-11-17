@@ -4,6 +4,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../../i18n/translations.g.dart';
 import 'component_licences.dart';
 
 /// One paragraph of a licence's text and how far the registry's parser found
@@ -22,6 +23,7 @@ class LicenceItem {
   /// A Flutter package, whose licence is read from its text.
   LicenceItem({required this.name, required this.entries})
     : declaredLicence = null,
+      translatedName = null,
       _readFromText = true;
 
   /// A [LicensedComponent], which names its licence itself, or none where its
@@ -30,9 +32,14 @@ class LicenceItem {
     required this.name,
     required this.entries,
     required this.declaredLicence,
+    this.translatedName,
   }) : _readFromText = false;
 
+  /// The registry's name for the entry, which keys the row.
   final String name;
+
+  final TranslatedComponentName? translatedName;
+
   final List<LicenseEntry> entries;
 
   /// The licence a [LicensedComponent] names for itself.
@@ -51,6 +58,8 @@ class LicenceItem {
   late final List<List<LicenceParagraph>> texts = [
     for (final entry in entries) joinWrappedLines(entry.paragraphs),
   ];
+
+  String displayName(Translations t) => translatedName?.localized(t) ?? name;
 
   static String _headOf(LicenseEntry entry) {
     final head = StringBuffer();
@@ -132,6 +141,7 @@ Future<LicenceCatalogue> readLicenceCatalogue(
         name: component.name,
         entries: held,
         declaredLicence: component.licence,
+        translatedName: component.translatedName,
       ),
     );
   }

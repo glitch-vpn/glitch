@@ -48,7 +48,7 @@ Future<void> showLicencesPanel(BuildContext context) {
 
       if (open.value case final item?) {
         return GlitchPanelContent.slivers(
-          title: item.name,
+          title: item.displayName(panel.t),
           bodyKey: 'text:${item.name}',
           focusesField: false,
           onBack: backToList,
@@ -153,7 +153,7 @@ class LicencesSlivers extends ConsumerWidget {
                         itemCount: items.length,
                         itemBuilder:
                             (context, index) => GlitchSettingsRow(
-                              label: items[index].name,
+                              label: items[index].displayName(context.t),
                               value: items[index].licence,
                               trail: GlitchRowTrail.link,
                               onTap: () => onOpen(items[index]),

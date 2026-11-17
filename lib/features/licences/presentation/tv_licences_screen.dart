@@ -127,7 +127,7 @@ class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
         itemCount: items.length,
         itemBuilder:
             (context, index) => TvSettingsRow(
-              label: items[index].name,
+              label: items[index].displayName(context.t),
               value: items[index].licence,
               trail: GlitchRowTrail.link,
               onSelect:
@@ -181,7 +181,7 @@ class _TvLicenceTextScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TvScreen(
     backLabel: context.t.settings.about.licences.backLabel,
-    title: item.name,
+    title: item.displayName(context.t),
     child: Padding(
       padding: EdgeInsets.all(
         TvLayout.focusRoom * context.tokens.metrics.scale,
@@ -244,7 +244,7 @@ class _LicenceTextBlockState extends State<_LicenceTextBlock> {
     final radius = tokens.metrics.roundCard;
 
     return TvFocusBox(
-      label: widget.item.name,
+      label: widget.item.displayName(context.t),
       radius: radius,
       autofocus: true,
       onKeyEvent: _onKeyEvent,

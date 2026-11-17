@@ -7,8 +7,20 @@ import 'package:flutter/services.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart'
     show coreGoModuleNoticesAsset;
 
+import '../../../i18n/translations.g.dart';
+
 /// The four groups of K20's licence list, in the order they are drawn.
 enum LicenceGroup { app, core, fonts, packages }
+
+/// The components whose row is a description rather than a project's name, so
+/// the list draws it in the reader's language. Every other row is a name.
+enum TranslatedComponentName {
+  goModules;
+
+  String localized(Translations t) => switch (this) {
+    goModules => t.settings.about.licences.goModules,
+  };
+}
 
 /// A component a build carries whose licence text Flutter's registry does not
 /// hold: the app, the core and its engines, the Windows driver, the fonts and
@@ -20,11 +32,16 @@ class LicensedComponent {
     required this.group,
     required this.assets,
     this.licence,
+    this.translatedName,
     this.windowsOnly = false,
   });
 
-  /// The name the list draws; the registry's package name for the entry.
+  /// The registry's package name for the entry, and the name the list draws
+  /// unless [translatedName] stands for it.
   final String name;
+
+  /// The row's name in the reader's language, for a row that is no project.
+  final TranslatedComponentName? translatedName;
 
   /// The licence the list draws under the name: an SPDX identifier, or the
   /// licence's own name where it has none. Null for a text that holds several
@@ -118,6 +135,7 @@ const licensedComponents = <LicensedComponent>[
   // engines above are in it too.
   LicensedComponent(
     name: 'Go modules',
+    translatedName: TranslatedComponentName.goModules,
     group: LicenceGroup.core,
     assets: [coreGoModuleNoticesAsset],
   ),
