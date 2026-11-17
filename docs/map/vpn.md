@@ -228,12 +228,21 @@ before its handshake, with a reset, so an app falls back to IPv4 at once instead
 that opens and closes. Through an exit that carries IPv6 nothing is refused, so IPv6-only sites work.
 The exit echo decides it, per exit:
 - «absent» needs the IPv6 echo to fail on the way while the same round's IPv4 echo reached its host;
-- while the answer is pending, at most 12 s from when the exit is chosen, an IPv6 SYN is dropped
-  unanswered, so Happy Eyeballs moves to IPv4 and a retransmit is judged again;
+- until the exit's first answer an IPv6 SYN is dropped unanswered, so Happy Eyeballs moves to IPv4 and
+  a retransmit is judged again. The wait lasts one 12 s round from when the echo can first run, which is
+  link-up, and any round that will ask IPv6 with the link up holds it pending again; a link that never
+  comes up, or a probe that never succeeds while traffic flows, ends it 60 s after the exit is chosen;
+- an echo whose host gave no address is asked again inside its round (mihomo's resolver returns an
+  empty list with no error when AAAA misses its 100 ms wait), and a round that never resolves leaves
+  IPv6 unknown and admitted, never «absent»;
 - link-local, loopback and multicast addresses always pass, and unique local addresses pass when local
   networks go direct;
 - a balancer that picks a server per connection (round-robin, random, consistent-hashing) is never
-  judged, by the person's decision.
+  judged, by the person's decision;
+- the core's own liveness probe through a WireGuard or AmneziaWG exit, which resolves names itself,
+  dials the ping host over IPv4 until the exit's IPv6 is known to carry, resolved with the session's
+  resolvers through that exit, never from the device; through VLESS, Trojan or Shadowsocks the name
+  goes to the server, as any flow's does.
 A direct-routed IPv6 destination is refused too while the proxy exit has no IPv6 (B-0484).
 
 ### An echo request inside the tunnel is not answered
