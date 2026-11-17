@@ -82,6 +82,21 @@ void main() {
   });
 
   testWidgets(
+    'a cold start whose groups fail draws the failure and holds focus',
+    (tester) async {
+      final groups = StreamController<List<ProviderWithServers>>();
+      addTearDown(groups.close);
+      await pumpTvHome(tester, groupsStream: groups.stream);
+
+      groups.addError(StateError('the store did not open'));
+      await settleTv(tester);
+
+      expect(find.text(_labels.storeFailure.title), findsOneWidget);
+      expect(focusedSpot(), isNotNull);
+    },
+  );
+
+  testWidgets(
     'a cold start with no choice yet opens Auto, never the first provider',
     (tester) async {
       await pumpTvHome(tester, selection: null);

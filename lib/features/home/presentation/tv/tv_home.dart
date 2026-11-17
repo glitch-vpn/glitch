@@ -20,6 +20,7 @@ import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
+import '../../../../core/ui/store_failure_card.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
@@ -994,7 +995,12 @@ class _TvHomeState extends ConsumerState<TvHome> {
                     )
                     : settled
                     ? _MainColumn(state: this)
-                    : const SizedBox.shrink(),
+                    : switch (groups.error) {
+                      final Object error => Center(
+                        child: StoreFailureCard(error: error),
+                      ),
+                      null => const SizedBox.shrink(),
+                    },
           ),
         ],
       ),
