@@ -57,14 +57,33 @@ class ServerPing {
   final int? delayMs;
 }
 
+/// What one write has to announce once it commits. It travels with the write
+/// through the zone its transaction runs in, so a write that overlaps another
+/// can neither take nor clear the other's announcement.
+class _Announcement {
+  var selectionMoved = false;
+  UpdateRouteReset? updateRouteReset;
+}
+
+final _announcementKey = Object();
+
+_Announcement? get _announcement =>
+    Zone.current[_announcementKey] as _Announcement?;
+
+void _announceSelectionMoved() => _announcement?.selectionMoved = true;
+
 class ConfigRepository {
-  ConfigRepository(this._db, this._active);
+  ConfigRepository(
+    this._db,
+    this._active, {
+    ReferenceMembership favourites = const FavouriteMarks(),
+  }) : _favourites = favourites;
 
   final AppDatabase _db;
   final ActiveConnection _active;
+  final ReferenceMembership _favourites;
 
   final _selectionInputChanges = StreamController<void>.broadcast();
-  var _selectionInputChanged = false;
 
   /// Fires after a write that may change which server is chosen: a server
   /// added, or a selection the store moved on its own, so the screen's state
@@ -72,7 +91,6 @@ class ConfigRepository {
   Stream<void> get selectionInputChanges => _selectionInputChanges.stream;
 
   final _updateRouteResets = StreamController<UpdateRouteReset>.broadcast();
-  UpdateRouteReset? _updateRouteReset;
 
   /// Fires after a write that took away the server «Through a server» went
   /// through and moved that choice on, in the same transaction.
@@ -198,7 +216,7 @@ class ConfigRepository {
           rejected: parsed.failures,
         );
       });
-      if (result.added.isNotEmpty) _selectionInputChanged = true;
+      if (result.added.isNotEmpty) _announceSelectionMoved();
       return Ok(result);
     });
     return switch (stored) {
@@ -263,7 +281,7 @@ class ConfigRepository {
           await (_db.delete(_db.servers)
             ..where((s) => s.pendingRemoval.equals(true))).go();
           await _moveUpdateRoute();
-          await _settleFavouritesChoice();
+          await _settleFavouritesChoice(sessionEnded: true);
           return const Ok(null);
         }),
       );
@@ -282,20 +300,29 @@ class ConfigRepository {
   /// A server picked from Favourites that lost its star stays chosen and is
   /// read as picked from its own provider's group at once: it is the same
   /// server, so the running session is untouched. Favourites' Auto with nothing
-  /// starred becomes Auto across all servers only when [autoMoves], which a
-  /// live session withholds since it changes the pool the engine was given.
-  Future<void> _settleFavouritesChoice({bool autoMoves = true}) async {
+  /// starred becomes Auto across all servers only once no session is live
+  /// ([sessionEnded] says it just ended): a live one keeps the pool the engine
+  /// was given. Runs in the transaction of the write that took the star or the
+  /// server away, after the session's record is read back.
+  Future<void> _settleFavouritesChoice({bool sessionEnded = false}) async {
     final settings =
         await (_db.select(_db.appSettings)
           ..where((s) => s.id.equals(settingsRowId))).getSingleOrNull();
     if (settings == null) return;
+    if (!settings.selectedFavourites &&
+        !settings.selectedServerFromFavourites) {
+      return;
+    }
 
+    final members =
+        serverGroupFor(
+          GroupKey.favourites,
+          _group(await _providersWithServers().get()),
+          favourites: _favourites,
+        )!.members;
     if (settings.selectedFavourites) {
-      if (!autoMoves) return;
-      final starred =
-          await (_db.select(_db.servers)
-            ..where((s) => s.favourite.equals(true))).get();
-      if (starred.isNotEmpty) return;
+      if (!sessionEnded && _active.isLive) return;
+      if (members.isNotEmpty) return;
       await (_db.update(_db.appSettings)
         ..where((s) => s.id.equals(settingsRowId))).write(
         const AppSettingsCompanion(
@@ -303,16 +330,15 @@ class ConfigRepository {
           selectedAllProviders: Value(true),
         ),
       );
-      _selectionInputChanged = true;
+      _announceSelectionMoved();
     } else if (settings.selectedServerFromFavourites) {
       final id = settings.selectedServerId;
-      final server = id == null ? null : await _findServer(id);
-      if (server != null && server.favourite) return;
+      if (members.any((member) => member.server.id == id)) return;
       await (_db.update(_db.appSettings)
         ..where((s) => s.id.equals(settingsRowId))).write(
         const AppSettingsCompanion(selectedServerFromFavourites: Value(false)),
       );
-      _selectionInputChanged = true;
+      _announceSelectionMoved();
     }
   }
 
@@ -371,7 +397,7 @@ class ConfigRepository {
     for (final server in servers) {
       if (!known.add(server.rawLink)) continue;
       nextIndex++;
-      _selectionInputChanged = true;
+      _announceSelectionMoved();
       await _db
           .into(_db.servers)
           .insert(
@@ -391,6 +417,7 @@ class ConfigRepository {
     }
 
     await _moveUpdateRoute();
+    await _settleFavouritesChoice();
     return const Ok(null);
   }
 
@@ -427,25 +454,43 @@ class ConfigRepository {
   Future<Result<T, RepositoryFailure>> _announcingMoves<T>(
     Future<Result<T, RepositoryFailure>> Function() write,
   ) async {
-    _selectionInputChanged = false;
-    _updateRouteReset = null;
-    final result = await guardedWrite(write);
-    final moved = _selectionInputChanged;
-    final reset = _updateRouteReset;
-    _selectionInputChanged = false;
-    _updateRouteReset = null;
+    final announcement = _Announcement();
+    final result = await runZoned(
+      () => guardedWrite(() async {
+        await _restoredWhenFavouritesChosen();
+        return write();
+      }),
+      zoneValues: {_announcementKey: announcement},
+    );
     if (result is Ok) {
-      if (moved) _selectionInputChanges.add(null);
+      if (announcement.selectionMoved) _selectionInputChanges.add(null);
+      final reset = announcement.updateRouteReset;
       if (reset != null) _updateRouteResets.add(reset);
     }
     return result;
   }
 
+  /// A choice resting on Favourites moves with a live session, so what the write
+  /// asks of the session is asked of the real one: the record an earlier process
+  /// left is read back first. Waited for before the write's transaction opens,
+  /// since the read-back needs the store the transaction would hold.
+  Future<void> _restoredWhenFavouritesChosen() async {
+    final settings =
+        await (_db.select(_db.appSettings)
+          ..where((s) => s.id.equals(settingsRowId))).getSingleOrNull();
+    if (settings == null) return;
+    if (settings.selectedFavourites || settings.selectedServerFromFavourites) {
+      await _active.restored;
+    }
+  }
+
   /// Called in the transaction that removed a server or a provider, once the
   /// rows are gone.
   Future<void> _moveUpdateRoute() async {
-    _updateRouteReset =
-        await moveAbandonedUpdateRoute(_db) ?? _updateRouteReset;
+    final announcement = _announcement;
+    if (announcement == null) return;
+    announcement.updateRouteReset =
+        await moveAbandonedUpdateRoute(_db) ?? announcement.updateRouteReset;
   }
 
   /// The server the user picked going away from its group leaves the pick on
@@ -460,7 +505,7 @@ class ConfigRepository {
         selectedBalancerProviderId: Value(row.providerId),
       ),
     );
-    if (moved > 0) _selectionInputChanged = true;
+    if (moved > 0) _announceSelectionMoved();
   }
 
   Future<void> _writeServer(int id, ServersCompanion values) =>
@@ -500,6 +545,7 @@ class ConfigRepository {
             await (_db.delete(_db.servers)
               ..where((s) => s.id.equals(serverId))).go();
             await _moveUpdateRoute();
+            await _settleFavouritesChoice();
             return Ok(server);
           },
         );
@@ -521,7 +567,7 @@ class ConfigRepository {
           }
 
           await _db.into(_db.servers).insert(server.toCompanion(false));
-          _selectionInputChanged = true;
+          _announceSelectionMoved();
           return const Ok(null);
         }),
       );
@@ -539,6 +585,7 @@ class ConfigRepository {
           await (_db.delete(_db.providers)
             ..where((p) => p.id.equals(providerId))).go();
           await _moveUpdateRoute();
+          await _settleFavouritesChoice();
           return const Ok(null);
         });
       });
@@ -600,7 +647,7 @@ class ConfigRepository {
             updates: {_db.servers},
           );
           if (touched == 0) return Err(ServerMissing(serverId));
-          await _settleFavouritesChoice(autoMoves: !_active.isLive);
+          await _settleFavouritesChoice();
           return Ok((await _findServer(serverId))!.favourite);
         }),
       );

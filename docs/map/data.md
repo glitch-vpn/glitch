@@ -531,10 +531,11 @@ matcher*): a user's rule is refused as it is entered and a provider's profile ca
 left out and counted (a routing link carrying one is refused whole, the entry named, `RuleEntryInvalid`), while a `{2,5}` quantifier is taken.
 
 A group (`ServerGroup`, `server_group.dart`) is the one type the interface reads for a group of servers: a
-`GroupKey` (a provider's id, or Favourites), a kind that sets what it offers, and members that are its own
-servers or references to servers another group owns. Favourites is the group of references, read through
-`ReferenceMembership` from the server's favourite mark, and is present only while a server is starred;
-`serverGroupsProvider` lists the providers' groups in order, then Favourites.
+`GroupKey` (a provider's id, or Favourites), a kind that sets what it offers (`ServerGroupKind`: a subscription's
+group, the user's own «Мои серверы», the built-in Favourites), and members that are its own servers or references
+to servers another group owns. Favourites is the group of references, read through `ReferenceMembership` from
+the server's favourite mark (the settle, the pool and the list all read it there). `serverGroupsProvider` lists
+Favourites straight after Auto across all, always, empty when nothing is starred, then the providers' groups in order.
 
 A selection (`ServerSelection`) is one of three, stored in `app_settings` and never two at once: a
 server (`selected_server_id`), a group's balancer (`SelectedBalancer(GroupKey)`: a provider's,
@@ -542,14 +543,19 @@ server (`selected_server_id`), a group's balancer (`SelectedBalancer(GroupKey)`:
 Auto across every provider (`selected_all_providers`, a flag, since it names no row and both id columns
 are foreign keys). A chosen server also carries the group it was picked from (`SelectedServer.pickedFrom`,
 `selected_server_from_favourites`): null is its own provider's group, Favourites is the only other. Schema
-37 adds both columns, false for every stored choice, so one stored earlier restores as it was.
+37 adds both columns, false for every stored choice, so one stored earlier restores as it was. Two server
+choices that differ only in where they were picked from are one session (`sameSessionAs`): the node is the same.
 A server picked from Favourites that loses its star stays chosen and is read at once as picked from its own
 group (the same server, so nothing reconnects). Favourites' Auto outlives its last star while a session is live,
-since the engine keeps the pool it was given (`ActiveConnection.isLive`); when no session is live, at launch and
-at the session's end, `ConfigRepository.settleFavouritesChoice` moves it to Auto across all and fires
-`selectionInputChanges`. A refresh that drops the chosen
-server leaves its provider's Auto and clears the Favourites mark with it. Route to and Download updates do not
-take Favourites: `setUpdateServer` throws `ArgumentError` for it. The last pools every group's servers, the user's own included. The balancer strategy is one
+since the engine keeps the pool it was given (`ActiveConnection.isLive`, read after `restored`); once no
+session is live, at launch, at the session's end, or at the write that took the last favourite away (a toggle, a
+refresh, a delete), `ConfigRepository.settleFavouritesChoice` and the writers move it to Auto across all and fire
+`selectionInputChanges`. That announcement belongs to the write that made it (it travels in the write's zone),
+so overlapping writes cannot take one another's. A refresh that drops the chosen server leaves its provider's
+Auto and clears the Favourites mark with it. Route to and Download updates do not take a group whose kind is not
+`isOfferedAsRouteTarget`, Favourites among them: `setUpdateServer` throws `ArgumentError`. Auto across every
+provider and a group that pools several providers (`poolsAcrossProviders`) pool every member's servers, the user's
+own included. The balancer strategy is one
 per engine for the app, `app_settings.balancer_strategy` (xray's) and
 `mihomo_balancer_strategy` (null is the engine's own): every Auto, one provider's or the pool's,
 connects under the one of the engine it starts, and a pinned server under none. The schema-18 step adds

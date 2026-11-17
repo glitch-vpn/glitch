@@ -144,8 +144,7 @@ void main() {
       expect(pool.xrayBalancerStrategy, 'random');
     });
 
-    test("Favourites' pool is narrowed to an engine and read against every "
-        'provider in it', () async {
+    test("Favourites' pool is read against every provider in it", () async {
       await star('vless://u@a.example.com:443#A');
       await star('vless://u@c.example.com:443#C');
       const selection = SelectedBalancer(GroupKey.favourites);
