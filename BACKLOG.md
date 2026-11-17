@@ -79,6 +79,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
 - [B-0500](backlog/B-0500-one-ndk-version.md) `platform` `repo` The app and its plugins build with one Android NDK
 - [B-0501](backlog/B-0501-user-server-collections.md) `data` `app-ui` `copy` `design` The user makes groups of servers from several providers — after the release (the person)
+- [B-0502](backlog/B-0502-tunnel-adapter-new-each-connect.md) `vpn` Every connect on Windows leaves a new adapter in the system's records
 - [B-0484](backlog/B-0484-direct-ipv6-refused-without-exit-ipv6.md) `vpn` A direct-routed IPv6 destination is refused when the proxy exit has no IPv6
 - [B-0479](backlog/B-0479-connect-error-retry.md) `copy` `app-ui` The connect button reads RETRY after an error, as the pages draw it
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up

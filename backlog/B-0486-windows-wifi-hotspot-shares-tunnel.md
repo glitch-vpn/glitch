@@ -141,3 +141,28 @@ the spike's scratch folder (`B-0486-spike`).
    `SharedAccess` restarted) with Docker running, measures DHCP and a client's internet, and then the
    tunnel path and the block; the reset becomes the service's repair before a start.
 5. The interface does not call the hotspot's passphrase secret.
+
+## Spike, phase 3: ICS repaired, and the leak, 2026-11-17
+
+- The stale state: ICS's HomeNet store (`root\Microsoft\HomeNet`, `HNet_ConnectionProperties`) marked a
+  «GlitchVPN» adapter that no longer exists as ICS's public side (169 connections recorded, 152 of them old
+  «GlitchVPN» adapters). Repair, elevated, with the hotspot off: clear IsIcsPublic/IsIcsPrivate on the
+  flagged rows and `Put()` each at its WMI path (CIM cannot resolve them), turn sharing off through
+  `INetSharingManager`, drop `PreferredPublicInterface` only when it names a missing adapter, restart
+  `SharedAccess` (judge by its new process id). Then, with Docker Desktop running, ICS's DHCP served
+  192.168.137.1, the phone got 192.168.137.33, `GetTetheringClients` listed it, and it had the internet
+  with the tunnel down. Never restart `SharedAccess` while the hotspot runs: it turns it off.
+- **The leak.** Shared from the Wi-Fi's profile, hotspot clients go around the tunnel while it is up: ICS's
+  NAT sends their traffic straight out the Wi-Fi with the home address, whatever the PC's routes say; the
+  user's rules do not reach them; names resolve through ICS's DNS proxy to the tunnel's FakeIP addresses,
+  which then fail. The shared connection decides where clients go.
+- The block (forwarding off on the hotspot's interface) held with the tunnel down; it covers IPv4 only,
+  and ICS's DNS proxy keeps answering during it.
+- The PC's own Wi-Fi dropped at 15:52:36, after WSL's mirrored networking re-plumbed the Wi-Fi's port when
+  the tunnel went down, with the 2.4 GHz hotspot beside the station: most likely a driver failure with the
+  station and the access point together (inferred). The person had to turn Wi-Fi off and on.
+- The helper's elevated restore never ran (its process ended after «stopping»); the coordinator's agent
+  restored unelevated what it could: the stored hotspot configuration, the timeout, the app; HomeNet's
+  flags stay cleared, which is the repaired state.
+
+- Cost: general-purpose (Opus), about 600k tokens over four runs.
