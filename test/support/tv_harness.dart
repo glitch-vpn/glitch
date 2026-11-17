@@ -320,3 +320,14 @@ List<ProviderWithServers> glitchWithServers(
 /// The user's own provider holding only [servers].
 ProviderWithServers manualGroupOf(List<SavedServer> servers) =>
     ProviderWithServers(provider: tvGroups().last.provider, servers: servers);
+
+/// Puts the D-pad on [destination]'s item of the navigation.
+Future<void> focusPillItem(
+  WidgetTester tester,
+  ShellDestination destination,
+) async {
+  FocusManager.instance.rootScope.descendants
+      .firstWhere((node) => node.debugLabel == 'pill $destination')
+      .requestFocus();
+  await pumpFrames(tester, frames: 2);
+}

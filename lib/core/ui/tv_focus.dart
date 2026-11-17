@@ -138,3 +138,25 @@ class TvFocusRoom extends StatelessWidget {
     );
   }
 }
+
+/// ← and → step through [count] choices of a control that the row it is in
+/// draws, [current] being the one in force: [onStep] gets the next index. → at
+/// the last choice is taken and does nothing; ← at the first is not taken, so it
+/// goes on to leave the row for the sections. Any other key is ignored.
+KeyEventResult tvStepThrough(
+  KeyEvent event, {
+  required int current,
+  required int count,
+  required ValueChanged<int> onStep,
+}) {
+  final step = switch (tvDirectionOf(event)) {
+    TvDirection.left => -1,
+    TvDirection.right => 1,
+    _ => 0,
+  };
+  if (step == 0) return KeyEventResult.ignored;
+  final next = current + step;
+  if (next < 0) return KeyEventResult.ignored;
+  if (next < count) onStep(next);
+  return KeyEventResult.handled;
+}

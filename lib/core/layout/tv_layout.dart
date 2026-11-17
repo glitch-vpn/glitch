@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/animation.dart';
+
 /// The grid of K32 and K33, in the pages' own pixels: a size is multiplied by
 /// the stage's scale (`ShellMode.televisionScale`) where it is drawn, as the
 /// tokens are; the safe inset is in screen dp and is not. The gaps equal spacing
@@ -102,6 +104,10 @@ abstract final class TvLayout {
   /// focused row; both ease out.
   static const shelfSlide = Duration(milliseconds: 200);
   static const focusScroll = Duration(milliseconds: 150);
+  static const focusScrollCurve = Curves.easeOut;
+
+  /// A section's glyph in the lead column of Settings.
+  static const sectionGlyph = 16.0;
 
   /// The countries column's fold: its width, and its names' opacity.
   static const foldDuration = Duration(milliseconds: 200);

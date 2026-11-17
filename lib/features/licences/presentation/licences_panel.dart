@@ -166,7 +166,6 @@ class LicencesSlivers extends ConsumerWidget {
   }
 }
 
-/// The title of a group's block in the list.
 String licenceGroupTitle(Translations t, LicenceGroup group) {
   final titles = t.settings.about.licences.groups;
   return switch (group) {

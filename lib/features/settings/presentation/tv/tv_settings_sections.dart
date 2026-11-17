@@ -13,8 +13,8 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/tv_settings_section.dart';
 
-/// K35's sections in the lead column under the navigation: rows of 40 with a 16
-/// icon and the label, 4 apart and in no block. The section shown is
+/// K35's sections in the lead column under the navigation: rows with an icon
+/// and the label, in no block. The section shown is
 /// `surface3`; the one the D-pad stands on is `surface2` and ringed, and the
 /// main column follows it at once. → and OK go into the section's rows; ↑ from
 /// the first section goes to the navigation.
@@ -178,7 +178,7 @@ class _SectionRow extends StatelessWidget {
             child: Row(
               spacing: metrics.spacingSm,
               children: [
-                GlyphSlot(icon: icon, size: 16, color: tone),
+                GlyphSlot(icon: icon, size: TvLayout.sectionGlyph, color: tone),
                 Expanded(
                   child: Text(
                     label,

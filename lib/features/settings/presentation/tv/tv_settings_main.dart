@@ -8,17 +8,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/shell/tv_shell.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
-import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
-import '../../../../data/data_providers.dart';
 import '../../../../data/repositories/settings_repository.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/announcement_switches.dart';
 import '../../application/tv_settings_section.dart';
+import '../announcement_switches_section.dart';
 import '../settings_controls.dart';
 import 'tv_about_section.dart';
 import 'tv_language_screen.dart';
@@ -122,22 +121,13 @@ class _InterfaceSection extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     KeyEvent event,
-  ) {
-    final step = switch (tvDirectionOf(event)) {
-      TvDirection.left => -1,
-      TvDirection.right => 1,
-      _ => 0,
-    };
-    if (step == 0) return KeyEventResult.ignored;
-    const variants = ThemePicker.variants;
-    final next = variants.indexOf(preferences.themeVariant) + step;
-    // ← from the first swatch is not taken: it goes back to the sections.
-    if (next < 0) return KeyEventResult.ignored;
-    if (next < variants.length) {
-      selectThemeVariant(context, ref, variants[next]);
-    }
-    return KeyEventResult.handled;
-  }
+  ) => tvStepThrough(
+    event,
+    current: ThemePicker.variants.indexOf(preferences.themeVariant),
+    count: ThemePicker.variants.length,
+    onStep:
+        (next) => selectThemeVariant(context, ref, ThemePicker.variants[next]),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,18 +167,6 @@ class _AnnouncementsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final providers = ref.watch(announcementSwitchesProvider);
 
-    Future<void> toggle(AnnouncementSwitch provider) async {
-      final report = repositoryFailureReporter(context);
-      report(
-        await ref
-            .read(subscriptionRepositoryProvider)
-            .setAnnounceEnabled(
-              provider.providerId,
-              enabled: !provider.enabled,
-            ),
-      );
-    }
-
     return TvSettingsGroup(
       children: [
         for (final provider in providers)
@@ -196,7 +174,7 @@ class _AnnouncementsSection extends ConsumerWidget {
             key: ValueKey(provider.providerId),
             label: provider.providerName,
             control: GlitchRowToggle(value: provider.enabled),
-            onSelect: () => toggle(provider),
+            onSelect: () => toggleAnnouncement(context, ref, provider),
           ),
       ],
     );

@@ -51,23 +51,19 @@ class _Routing extends ConsumerWidget {
 
   static const _modes = [CatchAll.proxyAll, CatchAll.directAll];
 
+  /// K35's segment of the routing mode, in the page's pixels.
+  static const _segmentWidth = 112.0;
+
   KeyEventResult _walkModes(
     BuildContext context,
     WidgetRef ref,
     KeyEvent event,
-  ) {
-    final step = switch (tvDirectionOf(event)) {
-      TvDirection.left => -1,
-      TvDirection.right => 1,
-      _ => 0,
-    };
-    if (step == 0) return KeyEventResult.ignored;
-    final next = _modes.indexOf(projection.mode) + step;
-    // ← from the first segment is not taken: it goes back to the sections.
-    if (next < 0) return KeyEventResult.ignored;
-    if (next < _modes.length) _setMode(context, ref, _modes[next]);
-    return KeyEventResult.handled;
-  }
+  ) => tvStepThrough(
+    event,
+    current: _modes.indexOf(projection.mode),
+    count: _modes.length,
+    onStep: (next) => _setMode(context, ref, _modes[next]),
+  );
 
   Future<void> _setMode(
     BuildContext context,
@@ -107,9 +103,8 @@ class _Routing extends ConsumerWidget {
           children: [
             TvSettingsRow(
               icon: tokens.icons.routing,
-              // K35 draws a label for the mode that the locales do not have
-              // yet, so the segments stand alone and the title names the row
-              // for a screen reader.
+              // The segments stand alone; the title names the row for a screen
+              // reader.
               label: '',
               semanticLabel: t.title,
               control: IgnorePointer(
@@ -126,7 +121,7 @@ class _Routing extends ConsumerWidget {
                   ],
                   selected: projection.mode,
                   onSelected: (_) {},
-                  itemWidth: 112,
+                  itemWidth: _segmentWidth,
                   height: tokens.metrics.control / tokens.metrics.scale,
                 ),
               ),

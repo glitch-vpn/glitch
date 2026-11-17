@@ -214,8 +214,11 @@ class _LicenceTextBlockState extends State<_LicenceTextBlock> {
     );
     _scroll.animateTo(
       target,
-      duration: TvLayout.focusScroll,
-      curve: Curves.easeOut,
+      duration:
+          MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : TvLayout.focusScroll,
+      curve: TvLayout.focusScrollCurve,
     );
     return KeyEventResult.handled;
   }

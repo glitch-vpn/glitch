@@ -124,10 +124,7 @@ Future<void> _goTo(WidgetTester tester, ShellDestination target) async {
   ]);
   await pumpFrames(tester);
   // OK enters the page; a replay of arrows starts from the navigation.
-  FocusManager.instance.rootScope.descendants
-      .firstWhere((node) => node.debugLabel == 'pill $target')
-      .requestFocus();
-  await pumpFrames(tester, frames: 2);
+  await focusPillItem(tester, target);
 }
 
 bool _inTabStrip(FocusNode node) =>

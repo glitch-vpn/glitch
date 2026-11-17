@@ -137,16 +137,11 @@ class _TvScreenState extends State<TvScreen> {
                       width: TvLayout.leadWidth * scale,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: TvLayout.leadWidth * scale,
-                          ),
-                          child: GlitchButton.secondary(
-                            label: widget.backLabel,
-                            icon: tokens.icons.back,
-                            focusNode: _back,
-                            onPressed: () => Navigator.of(context).maybePop(),
-                          ),
+                        child: GlitchButton.secondary(
+                          label: widget.backLabel,
+                          icon: tokens.icons.back,
+                          focusNode: _back,
+                          onPressed: () => Navigator.of(context).maybePop(),
                         ),
                       ),
                     ),

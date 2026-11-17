@@ -9,8 +9,7 @@ import 'announcement_switches.dart';
 part 'tv_settings_section.g.dart';
 
 /// The sections of K35's Settings on a television, in the order the lead
-/// column lists them. Connection holds the connection mode alone and waits for
-/// the proxy modes.
+/// column lists them.
 enum TvSettingsSection { interface, routing, announcements, about }
 
 /// The sections that have something to show: Announcements has a row for each

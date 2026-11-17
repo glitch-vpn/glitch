@@ -13,7 +13,8 @@ import '../../../data/data_providers.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/announcement_switches.dart';
 
-Future<void> _toggle(
+/// Writes the opposite of [provider]'s switch.
+Future<void> toggleAnnouncement(
   BuildContext context,
   WidgetRef ref,
   AnnouncementSwitch provider,
@@ -52,7 +53,7 @@ class _AnnouncementSwitches extends ConsumerWidget {
                 key: ValueKey(provider.providerId),
                 label: provider.providerName,
                 control: GlitchRowToggle(value: provider.enabled),
-                onTap: () => _toggle(context, ref, provider),
+                onTap: () => toggleAnnouncement(context, ref, provider),
               ),
           ],
         ),

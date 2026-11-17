@@ -89,10 +89,7 @@ Future<void> _toThePill(
   WidgetTester tester, [
   ShellDestination destination = ShellDestination.settings,
 ]) async {
-  FocusManager.instance.rootScope.descendants
-      .firstWhere((node) => node.debugLabel == 'pill $destination')
-      .requestFocus();
-  await pumpFrames(tester, frames: 2);
+  await focusPillItem(tester, destination);
   expect(focusedSpot(), 'pill $destination');
 }
 

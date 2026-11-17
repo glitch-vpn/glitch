@@ -81,23 +81,24 @@ void main() {
     expect(find.byType(TvPaneHead), findsOneWidget);
   });
 
-  testWidgets('and none for a provider before the choice in force is read', (
-    tester,
-  ) async {
-    await pumpTvHome(tester, selection: null);
+  testWidgets(
+    'a cold start with no choice yet opens Auto, never the first provider',
+    (tester) async {
+      await pumpTvHome(tester, selection: null);
 
-    // The default settles on Auto across every provider; the first provider's
-    // tile is never drawn as open meanwhile.
-    final heads = <String>{};
-    for (var frame = 0; frame < 20; frame++) {
-      for (final head in tester.widgetList<TvPaneHead>(
-        find.byType(TvPaneHead),
-      )) {
-        heads.add(head.name);
+      // The default settles on Auto across every provider; the first provider's
+      // tile is never drawn as open meanwhile.
+      final heads = <String>{};
+      for (var frame = 0; frame < 20; frame++) {
+        for (final head in tester.widgetList<TvPaneHead>(
+          find.byType(TvPaneHead),
+        )) {
+          heads.add(head.name);
+        }
+        await tester.pump(const Duration(milliseconds: 16));
       }
-      await tester.pump(const Duration(milliseconds: 16));
-    }
 
-    expect(heads.difference({_labels.serverSelection.auto.title}), isEmpty);
-  });
+      expect(heads.difference({_labels.serverSelection.auto.title}), isEmpty);
+    },
+  );
 }

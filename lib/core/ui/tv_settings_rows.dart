@@ -23,8 +23,11 @@ void ensureTvFocusVisible(BuildContext context) {
   final reach = GlitchFocusRing.reach(context.tokens.metrics);
   box.showOnScreen(
     rect: (Offset.zero & box.size).inflate(reach),
-    duration: TvLayout.focusScroll,
-    curve: Curves.easeOut,
+    duration:
+        MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : TvLayout.focusScroll,
+    curve: TvLayout.focusScrollCurve,
   );
 }
 
