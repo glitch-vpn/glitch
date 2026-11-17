@@ -41,6 +41,8 @@ class GlitchButton extends StatefulWidget {
     this.dangerGlyph = false,
     this.glyphSize = iconSize,
     this.dismisses = false,
+    this.toggledOn,
+    this.lit = false,
     this.forcedState,
     this.focusNode,
     this.autofocus = false,
@@ -187,6 +189,37 @@ class GlitchButton extends StatefulWidget {
          key: key,
        );
 
+  /// F1's icon-btn · toggle: an action with two positions, a server's favourite.
+  /// The glyph is the position, the outline `star_outline` off and the filled
+  /// `star` on, so colour carries nothing. On is `fg`; off is `muted-fg`, which
+  /// steps up to `fg` while the row it stands in is [lit], under the pointer on
+  /// the button and in its own keyboard focus. A press switches at once, with
+  /// no toast.
+  const GlitchButton.toggle({
+    required bool on,
+    required String semanticLabel,
+    required VoidCallback? onPressed,
+    bool lit = false,
+    bool dense = false,
+    bool loading = false,
+    GlitchButtonState? forcedState,
+    FocusNode? focusNode,
+    bool autofocus = false,
+    Key? key,
+  }) : this._(
+         type: GlitchButtonType.iconButton,
+         semanticLabel: semanticLabel,
+         onPressed: onPressed,
+         dense: dense,
+         loading: loading,
+         toggledOn: on,
+         lit: lit,
+         forcedState: forcedState,
+         focusNode: focusNode,
+         autofocus: autofocus,
+         key: key,
+       );
+
   /// The dense icon-btn that only dismisses or removes (the toast's ×, a phone
   /// list's Edit mode ×): a 24 control with a 12 glyph in `muted-fg`, centred in
   /// the layout slot of a regular icon-btn so a row that holds one keeps the
@@ -269,6 +302,12 @@ class GlitchButton extends StatefulWidget {
   /// Dense, with its glyph muted and a regular icon-btn's slot around it.
   final bool dismisses;
 
+  /// Whether a toggle is on, null for every other button.
+  final bool? toggledOn;
+
+  /// The toggle's row is lit, which lifts an off toggle's glyph to `fg`.
+  final bool lit;
+
   /// Draws this state whatever the pointer does: for the card of states in the
   /// gallery and for the goldens, which cannot hold a pointer on ten buttons at
   /// once.
@@ -327,7 +366,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     final isLink = widget.type == GlitchButtonType.link;
     final radius = isLink ? 0.0 : tokens.metrics.roundControl;
 
-    final target = Material(
+    Widget target(bool focused) => Material(
       type: MaterialType.transparency,
       child: InkWell(
         focusNode: widget.focusNode,
@@ -360,7 +399,14 @@ class _GlitchButtonState extends State<GlitchButton> {
                   picked: widget.picked,
                   dense: widget.dense,
                   glyphSize: widget.glyphSize,
-                  muted: widget.dismisses,
+                  muted:
+                      widget.dismisses ||
+                      (widget.toggledOn == false &&
+                          !widget.lit &&
+                          !focused &&
+                          state != GlitchButtonState.hover &&
+                          state != GlitchButtonState.pressed),
+                  toggle: widget.toggledOn,
                   dangerGlyph: widget.dangerGlyph,
                   size: widget.size,
                   block: widget.block,
@@ -372,7 +418,7 @@ class _GlitchButtonState extends State<GlitchButton> {
     final ringed = GlitchKeyboardFocus(
       builder:
           (context, focused) => GlitchFocusRing.around(
-            child: target,
+            child: target(focused),
             visible:
                 widget.forcedState == null
                     ? focused
@@ -453,6 +499,7 @@ class _ButtonBody extends StatelessWidget {
     required this.dense,
     required this.glyphSize,
     required this.muted,
+    required this.toggle,
     required this.dangerGlyph,
     required this.size,
     required this.block,
@@ -469,6 +516,9 @@ class _ButtonBody extends StatelessWidget {
 
   /// The glyph is `muted-fg` in every state.
   final bool muted;
+
+  /// A toggle's position, which picks its glyph.
+  final bool? toggle;
   final bool dangerGlyph;
   final GlitchButtonSize size;
   final bool block;
@@ -511,7 +561,14 @@ class _ButtonBody extends StatelessWidget {
     );
     final copied = state == GlitchButtonState.copied;
     final ringWidth = GlitchButton.ringWidth * scale;
-    final glyph = copied ? tokens.icons.check : icon;
+    final glyph =
+        copied
+            ? tokens.icons.check
+            : switch (toggle) {
+              true => tokens.icons.favourite,
+              false => tokens.icons.favouriteOutline,
+              null => icon,
+            };
     final labelStyle =
         _compact ? tokens.typography.labelS : tokens.typography.label;
     final padding = _compact ? metrics.controlPadCompact : metrics.controlPad;

@@ -248,32 +248,79 @@ List<GlitchMenuItem> providerMenu(
   ];
 }
 
-/// F18's menu of a server the user pasted.
-List<GlitchMenuItem> ownServerMenu(
-  BuildContext context, {
-  required VoidCallback onRename,
-  required VoidCallback onShare,
-  required VoidCallback onDelete,
+/// Marks a server as a favourite or takes the mark off: one press, no toast.
+Future<void> toggleServerFavourite(
+  BuildContext context,
+  WidgetRef ref,
+  SavedServer server,
+) async {
+  final report = repositoryFailureReporter(context);
+  report(
+    await ref.read(configRepositoryProvider).toggleServerFavourite(server.id),
+  );
+}
+
+/// «Check ping»: one server's own latency. The row shows the loader in its
+/// ping slot while it runs, and the list is not re-sorted.
+Future<void> measureServerPing(
+  BuildContext context,
+  WidgetRef ref,
+  SavedServer server,
+) async {
+  final report = repositoryFailureReporter(context);
+  final controller = ref.read(homeControllerProvider.notifier);
+  report(await controller.measureServerPing(server));
+}
+
+/// F18's menu of a server: the favourite in words and «Check ping», then, for a
+/// server the user pasted, Rename, Share and Delete. A server of a provider
+/// passes none of the three.
+List<GlitchMenuItem> serverMenu(
+  BuildContext context,
+  WidgetRef ref, {
+  required SavedServer server,
+  VoidCallback? onRename,
+  VoidCallback? onShare,
+  VoidCallback? onDelete,
 }) {
   final tokens = context.tokens;
   final translations = context.t;
 
   return [
     GlitchMenuItem(
-      icon: tokens.icons.rename,
-      label: translations.home.rename,
-      onSelected: onRename,
+      icon:
+          server.favourite
+              ? tokens.icons.favourite
+              : tokens.icons.favouriteOutline,
+      label:
+          server.favourite
+              ? translations.serverSelection.serverMenu.removeFavourite
+              : translations.serverSelection.serverMenu.addFavourite,
+      onSelected: () => toggleServerFavourite(context, ref, server),
     ),
     GlitchMenuItem(
-      icon: tokens.icons.share,
-      label: translations.serverSelection.share,
-      onSelected: onShare,
+      icon: tokens.icons.measurePing,
+      label: translations.serverSelection.serverMenu.checkPing,
+      onSelected: () => measureServerPing(context, ref, server),
     ),
-    GlitchMenuItem(
-      icon: tokens.icons.delete,
-      label: translations.home.delete,
-      danger: true,
-      onSelected: onDelete,
-    ),
+    if (onRename != null)
+      GlitchMenuItem(
+        icon: tokens.icons.rename,
+        label: translations.home.rename,
+        onSelected: onRename,
+      ),
+    if (onShare != null)
+      GlitchMenuItem(
+        icon: tokens.icons.share,
+        label: translations.serverSelection.share,
+        onSelected: onShare,
+      ),
+    if (onDelete != null)
+      GlitchMenuItem(
+        icon: tokens.icons.delete,
+        label: translations.home.delete,
+        danger: true,
+        onSelected: onDelete,
+      ),
   ];
 }

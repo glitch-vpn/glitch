@@ -496,8 +496,10 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                 selected: home.selectedServerId == server.id,
                 menuItems:
                     mine
-                        ? ownServerMenu(
+                        ? serverMenu(
                           context,
+                          ref,
+                          server: server,
                           onRename: () => _rename(server.id),
                           onShare: () => widget.onShare(server),
                           onDelete: () => deleteServer(context, ref, server),

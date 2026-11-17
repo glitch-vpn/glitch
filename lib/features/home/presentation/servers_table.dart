@@ -660,8 +660,10 @@ class _GroupTable extends ConsumerWidget {
                 renaming: renamingServerId == server.id,
                 menuItems:
                     ownConfigs
-                        ? ownServerMenu(
+                        ? serverMenu(
                           context,
+                          ref,
+                          server: server,
                           onRename: () => onStartRenameServer(server.id),
                           onShare: () => showShareServer(context, server),
                           onDelete: () => deleteServer(context, ref, server),

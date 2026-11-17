@@ -340,11 +340,9 @@ class TvServerRow extends StatelessWidget {
                     child: TvKeyRelay(
                       onKeyEvent:
                           (event) => actions.onKeyEvent(starSpot, event),
-                      child: GlitchButton.icon(
-                        icon:
-                            server.favourite
-                                ? tokens.icons.favourite
-                                : tokens.icons.favouriteOutline,
+                      child: GlitchButton.toggle(
+                        on: server.favourite,
+                        lit: here,
                         semanticLabel: favouriteLabel,
                         focusNode: hub.node(starSpot),
                         onPressed: () => actions.onToggleFavourite(server),

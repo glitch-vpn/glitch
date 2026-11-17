@@ -43,6 +43,7 @@ import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
+import '../server_actions.dart' show measureServerPing, toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
 import 'tv_pane_head.dart';
@@ -866,17 +867,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
     });
   }
 
-  Future<void> _toggleFavourite(SavedServer server) async {
-    final report = repositoryFailureReporter(context);
-    report(
-      await ref.read(configRepositoryProvider).toggleServerFavourite(server.id),
-    );
-  }
+  Future<void> _toggleFavourite(SavedServer server) =>
+      toggleServerFavourite(context, ref, server);
 
-  Future<void> _pingServer(SavedServer server) async {
-    final report = repositoryFailureReporter(context);
-    report(await _controller.measureServerPing(server));
-  }
+  Future<void> _pingServer(SavedServer server) =>
+      measureServerPing(context, ref, server);
 
   Future<void> _update() async {
     final model = _model!;

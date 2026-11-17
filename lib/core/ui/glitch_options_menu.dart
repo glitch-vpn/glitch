@@ -274,6 +274,8 @@ class GlitchOptionsMenu extends StatelessWidget {
     required this.items,
     this.size = triggerSize,
     this.iconSize = triggerIconSize,
+    this.controller,
+    this.onOpenChanged,
     super.key,
   });
 
@@ -284,12 +286,18 @@ class GlitchOptionsMenu extends StatelessWidget {
   final double size;
   final double iconSize;
 
+  /// Opens the panel from outside the ⋮, as a right click on the row does.
+  final GlitchMenuController? controller;
+  final ValueChanged<bool>? onOpenChanged;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
 
     return GlitchMenuAnchor(
+      controller: controller,
+      onOpenChanged: onOpenChanged,
       panelBuilder:
           (context, handle) => _Menu(
             items: items,
@@ -360,6 +368,18 @@ class GlitchMenuHandle {
   final void Function(VoidCallback action) choose;
 }
 
+/// Opens the panel of the [GlitchMenuAnchor] it is given to, from code: a
+/// context menu is the same panel under the same trigger.
+class GlitchMenuController {
+  _GlitchMenuAnchorState? _anchor;
+
+  bool get isAttached => _anchor != null;
+
+  /// Opens the panel with its right edge on the trigger's, where a click on the
+  /// trigger itself puts its left edge there.
+  void open() => _anchor?._open(endAligned: true);
+}
+
 /// A trigger and the F18 panel it opens: placed 4 under the trigger, or above
 /// it when there is no room below, revealed from the trigger's corner and
 /// closed by a choice, a tap outside or Esc. The ⋮ menu and the select are
@@ -368,6 +388,8 @@ class GlitchMenuAnchor extends StatefulWidget {
   const GlitchMenuAnchor({
     required this.triggerBuilder,
     required this.panelBuilder,
+    this.controller,
+    this.onOpenChanged,
     super.key,
   });
 
@@ -383,6 +405,10 @@ class GlitchMenuAnchor extends StatefulWidget {
   triggerBuilder;
   final Widget Function(BuildContext context, GlitchMenuHandle handle)
   panelBuilder;
+  final GlitchMenuController? controller;
+
+  /// Told when the panel opens and again when it has closed.
+  final ValueChanged<bool>? onOpenChanged;
 
   @override
   State<GlitchMenuAnchor> createState() => _GlitchMenuAnchorState();
@@ -405,10 +431,12 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
   Rect _anchor = Rect.zero;
   bool _opensByKeyboard = false;
   bool _closing = false;
+  bool _endAligned = false;
 
   @override
   void initState() {
     super.initState();
+    widget.controller?._anchor = this;
     _controller = AnimationController(
       vsync: this,
       duration: GlitchMenuAnchor.appearDuration,
@@ -422,7 +450,16 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
   }
 
   @override
+  void didUpdateWidget(GlitchMenuAnchor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+    oldWidget.controller?._anchor = null;
+    widget.controller?._anchor = this;
+  }
+
+  @override
   void dispose() {
+    widget.controller?._anchor = null;
     _reveal.dispose();
     _controller.dispose();
     super.dispose();
@@ -441,6 +478,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     if (!mounted) return;
     _portal.hide();
     setState(() {});
+    widget.onOpenChanged?.call(false);
   }
 
   void _choose(VoidCallback action) {
@@ -449,7 +487,8 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     action();
   }
 
-  void _open() {
+  void _open({bool endAligned = false}) {
+    if (_portal.isShowing) return;
     final trigger = context.findRenderObject() as RenderBox?;
     final overlay =
         Overlay.of(context).context.findRenderObject() as RenderBox?;
@@ -460,6 +499,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
     _opensByKeyboard = _activationKeys.any(
       HardwareKeyboard.instance.isLogicalKeyPressed,
     );
+    _endAligned = endAligned;
     _portal.show();
     if (TickerMode.valuesOf(context).enabled) {
       _controller.forward(from: 0);
@@ -467,6 +507,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
       _controller.value = 1;
     }
     setState(() {});
+    widget.onOpenChanged?.call(true);
   }
 
   @override
@@ -497,6 +538,7 @@ class _GlitchMenuAnchorState extends State<GlitchMenuAnchor>
                       anchor: _anchor,
                       margin: GlitchMenuAnchor.screenMargin * scale,
                       gap: tokens.metrics.spacing2xs,
+                      endAligned: _endAligned,
                     ),
                     child: _Reveal(
                       animation: _reveal,
@@ -529,11 +571,15 @@ class _MenuLayout extends SingleChildLayoutDelegate {
     required this.anchor,
     required this.margin,
     required this.gap,
+    required this.endAligned,
   });
 
   final Rect anchor;
   final double margin;
   final double gap;
+
+  /// The panel's right edge on the anchor's, though it would fit from the left.
+  final bool endAligned;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
@@ -558,7 +604,7 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   }
 
   double _left(Size size, Size childSize) {
-    if (anchor.left + childSize.width <= size.width - margin) {
+    if (!endAligned && anchor.left + childSize.width <= size.width - margin) {
       return anchor.left;
     }
     final alignedRight = anchor.right - childSize.width;
@@ -576,7 +622,8 @@ class _MenuLayout extends SingleChildLayoutDelegate {
   bool shouldRelayout(_MenuLayout oldDelegate) =>
       oldDelegate.anchor != anchor ||
       oldDelegate.margin != margin ||
-      oldDelegate.gap != gap;
+      oldDelegate.gap != gap ||
+      oldDelegate.endAligned != endAligned;
 }
 
 class _Menu extends StatelessWidget {
