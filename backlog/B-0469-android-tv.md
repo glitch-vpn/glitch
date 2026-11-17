@@ -550,3 +550,18 @@ Base: oss at 9d4a1c51.
 - The coordinator, from slice 5's build: the TV's Info rows use the phone's glyphs for Logs and the
   Routing Inspector (one role, one glyph), and TV32's log table drops the Component column, which left
   about 9 px for the message at 960x540.
+
+## Card (code: the focus ring in strong-muted)
+Goal: Every focus ring, on every shell, draws in `strong-muted` as the pages now say (e2451495); the
+mascot's ring keeps its `bg` band and its connected art stays `fg`.
+Out of scope: anything else in the theme.
+Domains: app-ui (the theme's `focus` token, `VisorFocusRing`'s art colour, the goldens with a ring).
+Contract: none.
+Design: `--focus: var(--strong-muted)` in all four themes; F4 and K32 in the digest (e4109438).
+Copy: none.
+Flows: none; goldens.
+Done when: `GlitchColors.focus` reads the design's token as the `tokens-sync` skill carries it, with its
+comment saying what it is; the visor's connected art is `fg`; `docs/code-style.md`'s line on the
+mascot's ring says the art stays `fg`; every golden the change moves is redrawn and read (the `goldens`
+skill), in the themes its file draws; `flutter analyze` clean; the whole suite passes.
+Base: oss at e4109438.

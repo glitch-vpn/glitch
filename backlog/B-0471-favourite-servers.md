@@ -100,3 +100,8 @@ tooltip, while Favourites' group says «Ping all» (the digest sync, a39af1d7).
 The person: on the phone, own servers' rows carry no ⋮; their options open by a long press, as a
 provider's servers' do, so SM10's caption is not cut. The desktop keeps its ⋮. The pages change first;
 the phone run builds on them.
+
+For the design (the digest sync, e4109438): K11's rule on a choice that is not Home (Route to, K16)
+still gives an own server «⋮ с опциями своих конфигов», and the comment above `ROW_ACTION_GAP` still
+speaks of the Auto row's empty slot; F18 for a server lists Rename and Share, while the app keeps Delete
+last in an own server's menu.
