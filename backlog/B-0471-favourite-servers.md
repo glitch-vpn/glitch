@@ -42,3 +42,21 @@ Done when:
 - tests that a favourite survives a refresh that keeps the server, and goes with a refresh that drops it;
 - `flutter analyze` is clean, and the data tests that `tool/areas.dart` names pass.
 Base: oss at e147678a.
+
+## Phone and desktop drawn, 2026-11-17
+
+f4d3313f..69f0ef04, with B-0472's «Check ping»:
+- F1's two-position icon button (☆/★) and F18's «Server options» menu;
+- K10–K12 with the Favourites group after Auto;
+- flow S steps 16–20: SS9–SS13, SP1 and SP7–SP10, SM14–SM18.
+
+How each surface carries it:
+- **Phone:** a ★ on every row, and a provider's server opens its options by a long press.
+- **Desktop:** the ★ and ⋮ show under the pointer and in focus, and a favourite's ★ stays at rest.
+- **Unmarking the last favourite** keeps the row until the list is left.
+- **«No favourites»** keeps the group, inert.
+- **«Check ping»** loads in the row's ping slot without re-sorting.
+
+For the person: SM10's Auto caption is cut once own servers' rows reserve the ★ and ⋮. Either the cut
+stands, or the phone opens own servers' options by a long press too, as it does for a provider's
+servers and as the tablet does.
