@@ -258,6 +258,11 @@
   "serverSelection": {
     "favourites": "Избранное",
     "noFavourites": "Нет избранного",
+    "serverMenu": {
+      "addFavourite": "Добавить в избранное",
+      "removeFavourite": "Убрать из избранного",
+      "checkPing": "Замерить пинг"
+    },
     "update": "Обновить",
     "myOwnServers": "Мои серверы",
     "chooseProvider": "Выбор провайдера",

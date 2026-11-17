@@ -252,6 +252,11 @@
   "serverSelection": {
     "favourites": "Favoriten",
     "noFavourites": "Keine Favoriten",
+    "serverMenu": {
+      "addFavourite": "Zu Favoriten hinzufügen",
+      "removeFavourite": "Aus Favoriten entfernen",
+      "checkPing": "Ping messen"
+    },
     "update": "Aktualisieren",
     "myOwnServers": "Meine Server",
     "chooseProvider": "Anbieter wählen",

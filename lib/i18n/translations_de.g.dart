@@ -375,6 +375,7 @@ class _Translations$serverSelection$de extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => 'Favoriten';
 	@override String get noFavourites => 'Keine Favoriten';
+	@override late final _Translations$serverSelection$serverMenu$de serverMenu = _Translations$serverSelection$serverMenu$de._(_root);
 	@override String get update => 'Aktualisieren';
 	@override String get myOwnServers => 'Meine Server';
 	@override String get chooseProvider => 'Anbieter wählen';
@@ -873,6 +874,18 @@ class _Translations$addConfig$exit$de extends Translations$addConfig$exit$en {
 	@override String get title => 'Hinzufügen abbrechen?';
 	@override String get body => 'Es wird nichts gespeichert.';
 	@override String get verb => 'Abbrechen';
+}
+
+// Path: serverSelection.serverMenu
+class _Translations$serverSelection$serverMenu$de extends Translations$serverSelection$serverMenu$en {
+	_Translations$serverSelection$serverMenu$de._(TranslationsDe root) : this._root = root, super.internal(root);
+
+	final TranslationsDe _root; // ignore: unused_field
+
+	// Translations
+	@override String get addFavourite => 'Zu Favoriten hinzufügen';
+	@override String get removeFavourite => 'Aus Favoriten entfernen';
+	@override String get checkPing => 'Ping messen';
 }
 
 // Path: serverSelection.search
@@ -2031,6 +2044,9 @@ extension on TranslationsDe {
 			'subscription.updatedAt' => ({required Object date}) => 'Aktualisiert am ${date}',
 			'serverSelection.favourites' => 'Favoriten',
 			'serverSelection.noFavourites' => 'Keine Favoriten',
+			'serverSelection.serverMenu.addFavourite' => 'Zu Favoriten hinzufügen',
+			'serverSelection.serverMenu.removeFavourite' => 'Aus Favoriten entfernen',
+			'serverSelection.serverMenu.checkPing' => 'Ping messen',
 			'serverSelection.update' => 'Aktualisieren',
 			'serverSelection.myOwnServers' => 'Meine Server',
 			'serverSelection.chooseProvider' => 'Anbieter wählen',
@@ -2356,11 +2372,11 @@ extension on TranslationsDe {
 			'diagnostics.addressRemoved' => 'Adresse entfernt',
 			'diagnostics.run' => 'Starten',
 			'diagnostics.stop' => 'Stoppen',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.waiting' => 'Wartet',
 			'diagnostics.connect' => 'Aufbau',
 			'diagnostics.checks' => 'Tests',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${done} von ${n} Server', other: '${done} von ${n} Server', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${answering} von ${n} Server antwortet', other: '${answering} von ${n} Server antworten', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: 'Gestoppt bei ${checked} von ${n} Server', other: 'Gestoppt bei ${checked} von ${n} Server', ), 

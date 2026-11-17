@@ -378,6 +378,7 @@ class _Translations$serverSelection$ru extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => 'Избранное';
 	@override String get noFavourites => 'Нет избранного';
+	@override late final _Translations$serverSelection$serverMenu$ru serverMenu = _Translations$serverSelection$serverMenu$ru._(_root);
 	@override String get update => 'Обновить';
 	@override String get myOwnServers => 'Мои серверы';
 	@override String get chooseProvider => 'Выбор провайдера';
@@ -897,6 +898,18 @@ class _Translations$addConfig$exit$ru extends Translations$addConfig$exit$en {
 	@override String get title => 'Прервать добавление?';
 	@override String get body => 'Данные не сохранятся.';
 	@override String get verb => 'Прервать';
+}
+
+// Path: serverSelection.serverMenu
+class _Translations$serverSelection$serverMenu$ru extends Translations$serverSelection$serverMenu$en {
+	_Translations$serverSelection$serverMenu$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get addFavourite => 'Добавить в избранное';
+	@override String get removeFavourite => 'Убрать из избранного';
+	@override String get checkPing => 'Замерить пинг';
 }
 
 // Path: serverSelection.search
@@ -2073,6 +2086,9 @@ extension on TranslationsRu {
 			'subscription.updatedAt' => ({required Object date}) => 'Обновлено ${date}',
 			'serverSelection.favourites' => 'Избранное',
 			'serverSelection.noFavourites' => 'Нет избранного',
+			'serverSelection.serverMenu.addFavourite' => 'Добавить в избранное',
+			'serverSelection.serverMenu.removeFavourite' => 'Убрать из избранного',
+			'serverSelection.serverMenu.checkPing' => 'Замерить пинг',
 			'serverSelection.update' => 'Обновить',
 			'serverSelection.myOwnServers' => 'Мои серверы',
 			'serverSelection.chooseProvider' => 'Выбор провайдера',
@@ -2398,11 +2414,11 @@ extension on TranslationsRu {
 			'diagnostics.addressRemoved' => 'Адрес удалён',
 			'diagnostics.run' => 'Запустить',
 			'diagnostics.stop' => 'Остановить',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.waiting' => 'Ожидание',
 			'diagnostics.connect' => 'Коннект',
 			'diagnostics.checks' => 'Тесты',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${done} из ${n} серверов', one: '${done} из ${n} сервера', few: '${done} из ${n} серверов', many: '${done} из ${n} серверов', other: '${done} из ${n} серверов', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Доступно ${answering} из ${n} серверов', one: 'Доступно ${answering} из ${n} сервера', few: 'Доступно ${answering} из ${n} серверов', many: 'Доступно ${answering} из ${n} серверов', other: 'Доступно ${answering} из ${n} серверов', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Остановлено: ${checked} из ${n} серверов', one: 'Остановлено: ${checked} из ${n} сервера', few: 'Остановлено: ${checked} из ${n} серверов', many: 'Остановлено: ${checked} из ${n} серверов', other: 'Остановлено: ${checked} из ${n} серверов', ), 

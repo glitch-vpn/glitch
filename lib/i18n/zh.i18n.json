@@ -250,6 +250,11 @@
   "serverSelection": {
     "favourites": "收藏",
     "noFavourites": "没有收藏",
+    "serverMenu": {
+      "addFavourite": "添加到收藏",
+      "removeFavourite": "从收藏中移除",
+      "checkPing": "测试延迟"
+    },
     "update": "更新",
     "myOwnServers": "我的服务器",
     "chooseProvider": "选择提供商",

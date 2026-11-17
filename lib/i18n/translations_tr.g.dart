@@ -374,6 +374,7 @@ class _Translations$serverSelection$tr extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => 'Favoriler';
 	@override String get noFavourites => 'Favori yok';
+	@override late final _Translations$serverSelection$serverMenu$tr serverMenu = _Translations$serverSelection$serverMenu$tr._(_root);
 	@override String get update => 'Güncelle';
 	@override String get myOwnServers => 'Kendi sunucularım';
 	@override String get chooseProvider => 'Sağlayıcı seç';
@@ -865,6 +866,18 @@ class _Translations$addConfig$exit$tr extends Translations$addConfig$exit$en {
 	@override String get title => 'Ekleme durdurulsun mu?';
 	@override String get body => 'Hiçbir şey kaydedilmeyecek.';
 	@override String get verb => 'Durdur';
+}
+
+// Path: serverSelection.serverMenu
+class _Translations$serverSelection$serverMenu$tr extends Translations$serverSelection$serverMenu$en {
+	_Translations$serverSelection$serverMenu$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get addFavourite => 'Favorilere ekle';
+	@override String get removeFavourite => 'Favorilerden kaldır';
+	@override String get checkPing => 'Ping\'i ölç';
 }
 
 // Path: serverSelection.search
@@ -2018,6 +2031,9 @@ extension on TranslationsTr {
 			'subscription.updatedAt' => ({required Object date}) => '${date} tarihinde güncellendi',
 			'serverSelection.favourites' => 'Favoriler',
 			'serverSelection.noFavourites' => 'Favori yok',
+			'serverSelection.serverMenu.addFavourite' => 'Favorilere ekle',
+			'serverSelection.serverMenu.removeFavourite' => 'Favorilerden kaldır',
+			'serverSelection.serverMenu.checkPing' => 'Ping\'i ölç',
 			'serverSelection.update' => 'Güncelle',
 			'serverSelection.myOwnServers' => 'Kendi sunucularım',
 			'serverSelection.chooseProvider' => 'Sağlayıcı seç',
@@ -2343,11 +2359,11 @@ extension on TranslationsTr {
 			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
 			'diagnostics.run' => 'Çalıştır',
 			'diagnostics.stop' => 'Durdur',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.waiting' => 'Bekliyor',
 			'diagnostics.connect' => 'Bağlantı',
 			'diagnostics.checks' => 'Test',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${done} / ${n} sunucu', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${answering} / ${n} sunucu yanıt veriyor', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Durduruldu: ${checked} / ${n} sunucu', ), 

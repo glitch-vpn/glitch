@@ -250,6 +250,11 @@
   "serverSelection": {
     "favourites": "Favoriler",
     "noFavourites": "Favori yok",
+    "serverMenu": {
+      "addFavourite": "Favorilere ekle",
+      "removeFavourite": "Favorilerden kaldır",
+      "checkPing": "Ping'i ölç"
+    },
     "update": "Güncelle",
     "myOwnServers": "Kendi sunucularım",
     "chooseProvider": "Sağlayıcı seç",

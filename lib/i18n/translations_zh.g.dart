@@ -374,6 +374,7 @@ class _Translations$serverSelection$zh extends Translations$serverSelection$en {
 	// Translations
 	@override String get favourites => '收藏';
 	@override String get noFavourites => '没有收藏';
+	@override late final _Translations$serverSelection$serverMenu$zh serverMenu = _Translations$serverSelection$serverMenu$zh._(_root);
 	@override String get update => '更新';
 	@override String get myOwnServers => '我的服务器';
 	@override String get chooseProvider => '选择提供商';
@@ -865,6 +866,18 @@ class _Translations$addConfig$exit$zh extends Translations$addConfig$exit$en {
 	@override String get title => '停止添加？';
 	@override String get body => '不会保存任何内容。';
 	@override String get verb => '停止';
+}
+
+// Path: serverSelection.serverMenu
+class _Translations$serverSelection$serverMenu$zh extends Translations$serverSelection$serverMenu$en {
+	_Translations$serverSelection$serverMenu$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get addFavourite => '添加到收藏';
+	@override String get removeFavourite => '从收藏中移除';
+	@override String get checkPing => '测试延迟';
 }
 
 // Path: serverSelection.search
@@ -2017,6 +2030,9 @@ extension on TranslationsZh {
 			'subscription.updatedAt' => ({required Object date}) => '更新于 ${date}',
 			'serverSelection.favourites' => '收藏',
 			'serverSelection.noFavourites' => '没有收藏',
+			'serverSelection.serverMenu.addFavourite' => '添加到收藏',
+			'serverSelection.serverMenu.removeFavourite' => '从收藏中移除',
+			'serverSelection.serverMenu.checkPing' => '测试延迟',
 			'serverSelection.update' => '更新',
 			'serverSelection.myOwnServers' => '我的服务器',
 			'serverSelection.chooseProvider' => '选择提供商',
@@ -2342,11 +2358,11 @@ extension on TranslationsZh {
 			'diagnostics.addressRemoved' => '地址已移除',
 			'diagnostics.run' => '运行',
 			'diagnostics.stop' => '停止',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.waiting' => '等待中',
 			'diagnostics.connect' => '连接',
 			'diagnostics.checks' => '检测',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${done} / ${n} 个服务器', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${answering} / ${n} 个服务器有响应', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已停止：${checked} / ${n} 个服务器', ), 

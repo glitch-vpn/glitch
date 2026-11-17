@@ -646,6 +646,8 @@ class Translations$serverSelection$en {
 	/// en: 'No favourites'
 	String get noFavourites => 'No favourites';
 
+	late final Translations$serverSelection$serverMenu$en serverMenu = Translations$serverSelection$serverMenu$en.internal(_root);
+
 	/// en: 'Update'
 	String get update => 'Update';
 
@@ -1467,6 +1469,24 @@ class Translations$addConfig$exit$en {
 
 	/// en: 'Stop'
 	String get verb => 'Stop';
+}
+
+// Path: serverSelection.serverMenu
+class Translations$serverSelection$serverMenu$en {
+	Translations$serverSelection$serverMenu$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Add to favourites'
+	String get addFavourite => 'Add to favourites';
+
+	/// en: 'Remove from favourites'
+	String get removeFavourite => 'Remove from favourites';
+
+	/// en: 'Check ping'
+	String get checkPing => 'Check ping';
 }
 
 // Path: serverSelection.search
@@ -3239,6 +3259,9 @@ extension on Translations {
 			'subscription.updatedAt' => ({required Object date}) => 'Updated at ${date}',
 			'serverSelection.favourites' => 'Favourites',
 			'serverSelection.noFavourites' => 'No favourites',
+			'serverSelection.serverMenu.addFavourite' => 'Add to favourites',
+			'serverSelection.serverMenu.removeFavourite' => 'Remove from favourites',
+			'serverSelection.serverMenu.checkPing' => 'Check ping',
 			'serverSelection.update' => 'Update',
 			'serverSelection.myOwnServers' => 'My own servers',
 			'serverSelection.chooseProvider' => 'Choose a provider',
@@ -3564,11 +3587,11 @@ extension on Translations {
 			'diagnostics.addressRemoved' => 'Address removed',
 			'diagnostics.run' => 'Run',
 			'diagnostics.stop' => 'Stop',
+			_ => null,
+		} ?? switch (path) {
 			'diagnostics.waiting' => 'Waiting',
 			'diagnostics.connect' => 'Connect',
 			'diagnostics.checks' => 'Checks',
-			_ => null,
-		} ?? switch (path) {
 			'diagnostics.progress' => ({required num n, required Object done}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${done} of ${n} server', other: '${done} of ${n} servers', ), 
 			'diagnostics.answering' => ({required num n, required Object answering}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${answering} of ${n} server answering', other: '${answering} of ${n} servers answering', ), 
 			'diagnostics.stoppedAt' => ({required num n, required Object checked}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Stopped at ${checked} of ${n} server', other: 'Stopped at ${checked} of ${n} servers', ), 
