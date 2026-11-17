@@ -328,3 +328,34 @@ skipped). Left for runs 2 and 3: `selectBalancer(int)` and `HomeState.selectedBa
 `providersByLastUseProvider` beside `serverGroupsProvider`.
 
 - Cost: fullstack (Sonnet), about 497k tokens, 189 calls, 59 minutes over two rounds.
+
+## UI runs 2 and 3 merged, 2026-11-17
+
+dc5a6601: the K12 table draws every group with one `_GroupTable` and `_ServerRow`; Favourites' head
+carries the Automatic chip (SP11), a line picked in Favourites is selected only there (SP12); one rank
+step (`HeldServerOrder.rankedMembers`) for the table and the panel. 3e17bc95: the TV's shelf tiles are the
+groups (keyed by `GroupKey`), one list for any group, Favourites' Auto pinned under its head (TV14),
+Favourites ranked by ping. The whole suite passed after both (5574, 1 skipped).
+
+- Cost: table, fullstack (Sonnet), about 346k tokens, 70 calls, 21 minutes; TV, about 349k, 72 calls,
+  14 minutes.
+
+## Card (code: the last paths)
+Goal: Nothing reads the provider-only choice any more, and every shell says the same about Favourites'
+Auto.
+Domains: app-ui, data.
+Contract: the group contract as merged.
+Done when:
+- `HomeController.selectBalancer(int)`, `HomeState.selectedBalancerProviderId` and `selectionIn`'s use of
+  it are gone; `live_node.dart`, `home_shell.dart`, `home_screen.dart`, `advanced_home.dart`,
+  `subscription_status.dart`, `tv_hero.dart` read the group-aware state (`selectedGroupAuto`,
+  `choiceIsIn`, `pickedFromOf`); the TV's hero under Favourites' Auto names «Favourites» with `vpn_lock`
+  as SM19 does on the phone;
+- `ProviderChoiceBody` reads its groups from `serverGroupsProvider` only (the providers' last-use order
+  as a parameter of that list, not a second source);
+- `favouriteServersProvider`, `isFavouriteServerProvider` and `configGroupsProvider`'s UI readers gone
+  where `serverGroupsProvider` serves;
+- one rule for the left-out line under a group's Auto on every shell (flow S step 21: the same line as
+  under Auto across all, shown when that group's Auto is the choice and its pool is narrowed);
+- the tests and goldens that move, read; `flutter analyze` clean; the areas' tests; the style-reviewer.
+Base: oss at dc5a6601.
