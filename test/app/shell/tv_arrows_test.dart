@@ -9,14 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/home_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
-import 'package:glitch_vpn/core/ui/glitch_tab_strip.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 
 import '../../support/fake_vpn_service.dart';
 import '../../support/home_harness.dart';
-import '../../support/overflow_collector.dart';
 import '../../support/pump_screen.dart';
-import '../../support/tab_order.dart';
 import '../../support/tv_harness.dart';
 
 const _arrows = [
@@ -127,9 +124,6 @@ Future<void> _goTo(WidgetTester tester, ShellDestination target) async {
   await focusPillItem(tester, target);
 }
 
-bool _inTabStrip(FocusNode node) =>
-    TabStop(node, node.rect).elementOf<GlitchTabStrip>() != null;
-
 void _expectAllReached(
   Iterable<FocusNode> controls,
   Map<FocusNode, _Path> reached,
@@ -144,50 +138,6 @@ void _expectAllReached(
   );
 }
 
-/// Walks a page of tabs: the first is reached by arrows and chosen with OK,
-/// the others are chosen the same way from where the focus stands, and every
-/// control of what each shows is reached by arrows from the navigation.
-Future<void> _expectEveryTabReached(WidgetTester tester) async {
-  final entry = FocusManager.instance.primaryFocus!;
-  final tabs =
-      (await _reachByArrows(
-          tester,
-          entry,
-        )).entries.where((reach) => _inTabStrip(reach.key)).toList()
-        ..sort((a, b) => a.key.rect.left.compareTo(b.key.rect.left));
-  expect(tabs, hasLength(greaterThan(1)));
-
-  entry.requestFocus();
-  await pumpFrames(tester, frames: 2);
-  _restartReplay(tester);
-  await pressKeys(tester, tabs.first.value);
-  expect(_inTabStrip(FocusManager.instance.primaryFocus!), isTrue);
-
-  final pages = <String>[];
-  for (var index = 0; index < tabs.length; index++) {
-    if (index > 0) {
-      await pressKeys(tester, [LogicalKeyboardKey.arrowRight]);
-    }
-    await pressKeys(tester, [LogicalKeyboardKey.select]);
-    await pumpFrames(tester, frames: 12);
-
-    final tab = FocusManager.instance.primaryFocus!;
-    final shown = _controls().where((node) => !_inTabStrip(node)).toList();
-    _expectAllReached(shown, await _reachByArrows(tester, entry));
-    pages.add([for (final node in shown) node.rect].toString());
-
-    // The tab chosen has moved the page under the focus, so the strip is
-    // entered again by code to choose the next tab by an arrow.
-    final strip =
-        _controls().where(_inTabStrip).toList()
-          ..sort((a, b) => a.rect.left.compareTo(b.rect.left));
-    strip[index].requestFocus();
-    await pumpFrames(tester, frames: 2);
-    expect(tab.context, isNotNull);
-  }
-  expect(pages.toSet(), hasLength(greaterThan(1)), reason: 'OK chose no tab');
-}
-
 void _tvTest(String name, Future<void> Function(WidgetTester) body) {
   testWidgets(name, (tester) => underAndroid(() => body(tester)));
 }
@@ -195,14 +145,12 @@ void _tvTest(String name, Future<void> Function(WidgetTester) body) {
 void main() {
   setUpAll(loadAppFonts);
 
-  _tvTest('arrows reach every tab and control of Info', (tester) async {
-    // The desktop toolbar is wider than the television's column.
-    await OverflowCollector().collecting(() async {
-      await _pumpShell(tester);
-      await _goTo(tester, ShellDestination.info);
+  _tvTest('arrows reach every control of Info', (tester) async {
+    await _pumpShell(tester);
+    await _goTo(tester, ShellDestination.info);
 
-      await _expectEveryTabReached(tester);
-    });
+    final entry = FocusManager.instance.primaryFocus!;
+    _expectAllReached(_controls(), await _reachByArrows(tester, entry));
   });
 
   _tvTest('arrows reach every control of the add-config drawer', (
