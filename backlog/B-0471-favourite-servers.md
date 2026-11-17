@@ -105,3 +105,22 @@ For the design (the digest sync, e4109438): K11's rule on a choice that is not H
 still gives an own server «⋮ с опциями своих конфигов», and the comment above `ROW_ACTION_GAP` still
 speaks of the Auto row's empty slot; F18 for a server lists Rename and Share, while the app keeps Delete
 last in an own server's menu.
+
+## Desktop merged, 2026-11-17
+
+96d893fc: F1's two-position icon button (`GlitchButton.toggle`, the TV's ★ uses it), F18's server menu
+(`serverMenu`: the favourite in words, Check ping, an own server's Rename, Share and Delete) opened by ⋮
+or a right click, and K12's actions cell, one-server ping in the row's slot without re-sorting, and the
+Favourites group after Auto. One-server ping is shared with the TV (`measureServerPing`). The whole suite
+passed after the merge (5364, 1 skipped).
+
+For the phone run, from the style review: a secondary tap through `GlitchSurface` rather than a
+`GestureDetector` around it; `GlitchButton.toggle` taking its two glyphs or named for the star;
+`_GroupHeader`'s flags paired with nullable callbacks; `_pingingFavourites` copied in the table and the
+TV home; the two new patterns (a menu opened from code, controls hidden but focusable) in
+`docs/code-style.md`. Every server line is now three Tab stops, so the tab-order test of a large table
+takes about three minutes.
+
+- Cost: copy, copywriter (Sonnet, medium), about 67k tokens, 8 calls, 2 minutes; desktop, fullstack
+  (Sonnet), about 506k, 204 calls, 48 minutes over two rounds; the phone design round, designer (Opus),
+  about 280k, 61 calls, 6 minutes; the digest syncs, about 88k and 99k.

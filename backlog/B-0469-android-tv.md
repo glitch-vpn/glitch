@@ -565,3 +565,17 @@ comment saying what it is; the visor's connected art is `fg`; `docs/code-style.m
 mascot's ring says the art stays `fg`; every golden the change moves is redrawn and read (the `goldens`
 skill), in the themes its file draws; `flutter analyze` clean; the whole suite passes.
 Base: oss at e4109438.
+
+## Slice 5 merged, 2026-11-17
+
+1f0e3f19: Info on the TV is TV31 (the Logs and Routing Inspector rows in the lead, K22's card in main) and
+TV32 (Logs under Info, the level as one focus stop, K23's rows at 32); `logs_view.dart`'s pieces are
+shared rather than copied. The arrows test that walked the shared page's tabs on the TV encoded the old
+page and was rewritten at the merge (97bcb5a8): the merge ran the slice's areas, not the whole suite,
+which then caught it. The whole suite passed after the next merge (5364, 1 skipped).
+
+Left for the next run, from the pages since (a32c7dda): TV32's table across the safe area with no
+Component column; the Routing Inspector row opens TV36; TV44's toast.
+
+- Cost: fullstack (Sonnet), about 328k tokens, 80 tool calls, 20 minutes; the TV design round after it,
+  designer (Opus), about 319k, 105 calls, 12 minutes; the focus round, about 286k, 80 calls, 11 minutes.
