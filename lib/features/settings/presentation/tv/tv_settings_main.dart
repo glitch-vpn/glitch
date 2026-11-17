@@ -112,25 +112,43 @@ class _TvSettingsMainState extends ConsumerState<TvSettingsMain> {
 
 /// Language, which opens its own screen, and the theme, whose swatches ← and →
 /// walk, each one applying as it is reached.
-class _InterfaceSection extends ConsumerWidget {
+class _InterfaceSection extends ConsumerStatefulWidget {
   const _InterfaceSection({required this.preferences});
 
   final AppPreferences preferences;
 
-  KeyEventResult _walkThemes(
-    BuildContext context,
-    WidgetRef ref,
-    KeyEvent event,
-  ) => tvStepThrough(
+  @override
+  ConsumerState<_InterfaceSection> createState() => _InterfaceSectionState();
+}
+
+class _InterfaceSectionState extends ConsumerState<_InterfaceSection> {
+  /// The swatch the last key asked for, until its write has landed: a step
+  /// counts from it, not from the preferences the write has not reached yet.
+  int? _pendingIndex;
+
+  /// The writes in the order the keys came, since a theme is two writes and
+  /// two themes' writes would interleave.
+  Future<void> _writes = Future.value();
+
+  KeyEventResult _walkThemes(KeyEvent event) => tvStepThrough(
     event,
-    current: ThemePicker.variants.indexOf(preferences.themeVariant),
+    current:
+        _pendingIndex ??
+        ThemePicker.variants.indexOf(widget.preferences.themeVariant),
     count: ThemePicker.variants.length,
-    onStep:
-        (next) => selectThemeVariant(context, ref, ThemePicker.variants[next]),
+    onStep: (next) {
+      _pendingIndex = next;
+      _writes = _writes.then((_) async {
+        if (mounted) {
+          await selectThemeVariant(context, ref, ThemePicker.variants[next]);
+        }
+        if (_pendingIndex == next) _pendingIndex = null;
+      });
+    },
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.settings;
     final locale = TranslationProvider.of(context).locale;
@@ -150,9 +168,9 @@ class _InterfaceSection extends ConsumerWidget {
           icon: tokens.icons.themeDark,
           label: labels.theme.title,
           control: IgnorePointer(
-            child: ThemePicker(selected: preferences.themeVariant),
+            child: ThemePicker(selected: widget.preferences.themeVariant),
           ),
-          onKeyEvent: (event) => _walkThemes(context, ref, event),
+          onKeyEvent: _walkThemes,
         ),
       ],
     );

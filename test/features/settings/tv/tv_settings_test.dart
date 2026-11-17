@@ -3,8 +3,14 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -43,6 +49,18 @@ Future<void> _toSection(WidgetTester tester, String name) async {
     for (var i = 0; i < steps.abs(); i++) steps > 0 ? _down : _up,
   ]);
   expect(focusedSpot(), _section(name));
+}
+
+/// Lets the writes the keys started land, outside the test's fake clock, and
+/// reads what the store holds.
+Future<AppPreferences> _stored(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(Navigator).first),
+  );
+  return (await tester.runAsync(() async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    return container.read(settingsRepositoryProvider).read();
+  }))!;
 }
 
 void main() {
@@ -242,7 +260,65 @@ void main() {
     });
   });
 
+  group('Interface theme', () {
+    testWidgets('right on the App theme row applies the next theme', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _down, _right]);
+      expect(focusedSpot(), _t.theme.title);
+
+      final stored = await _stored(tester);
+      expect(stored.themeMode, AppThemeMode.light);
+      expect(stored.lightPalette, LightPalette.neutral);
+    });
+
+    testWidgets('left at the first theme leaves the row for the section', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _down, _left]);
+
+      expect(focusedSpot(), _section('interface'));
+      expect((await _stored(tester)).themeMode, AppThemeMode.dark);
+    });
+
+    testWidgets('quick steps end on the theme of the last key', (tester) async {
+      await pumpTvSettings(tester);
+      await pressKeys(tester, [_right, _down]);
+
+      // Three steps on and one back, with no write landing between them.
+      for (final key in [_right, _right, _right, _left]) {
+        await tester.sendKeyEvent(key);
+      }
+
+      final stored = await _stored(tester);
+      expect(stored.themeMode, AppThemeMode.light);
+      expect(stored.lightPalette, LightPalette.rose);
+    });
+  });
+
   group('Routing', () {
+    testWidgets('right on the mode row applies Direct', (tester) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _right]);
+
+      expect(focusedSpot(), _t.routing.title);
+      expect((await _stored(tester)).catchAll, CatchAll.directAll);
+    });
+
+    testWidgets('left on the first mode leaves the row for the section', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _left]);
+
+      expect(focusedSpot(), _section('routing'));
+      expect((await _stored(tester)).catchAll, CatchAll.proxyAll);
+    });
+
     testWidgets('the rows are walked in order', (tester) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'routing');
