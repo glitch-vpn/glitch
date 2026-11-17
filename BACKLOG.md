@@ -69,6 +69,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0490](backlog/B-0490-mihomo-windows-local-ipv6-strict-route.md) `vpn` On Windows, native mihomo on a host without global IPv6 blocks local IPv6
 - [B-0484](backlog/B-0484-direct-ipv6-refused-without-exit-ipv6.md) `vpn` A direct-routed IPv6 destination is refused when the proxy exit has no IPv6
 - [B-0479](backlog/B-0479-connect-error-retry.md) `copy` `app-ui` The connect button reads RETRY after an error, as the pages draw it
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
