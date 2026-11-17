@@ -292,8 +292,7 @@ class GlitchOptionsMenu extends StatelessWidget {
   final ValueChanged<bool>? onOpenChanged;
 
   /// The panel's right edge lands on the ⋮'s, as it does when [controller]
-  /// opens it: a server row's menu stands under the row whichever way it was
-  /// asked for.
+  /// opens it.
   final bool endAligned;
 
   @override
@@ -409,8 +408,7 @@ class GlitchMenuController {
 
   bool get isAttached => _anchor != null;
 
-  /// Opens the panel with its right edge on the trigger's, where a click on the
-  /// trigger itself puts its left edge there.
+  /// Opens the panel with its right edge on the trigger's.
   void open() => _anchor?._open(endAligned: true);
 }
 

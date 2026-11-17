@@ -177,6 +177,8 @@ void main() {
     });
   }
 
+  // The goldens have no view padding, so a panel under the navigation bar
+  // cannot show in them.
   testWidgets('stays clear of the system navigation bar', (tester) async {
     const navigationBar = 48.0;
     tester.view.viewPadding = const FakeViewPadding(bottom: navigationBar);

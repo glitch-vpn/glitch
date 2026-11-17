@@ -38,7 +38,6 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     );
   }
 
-  /// Ranks the list called [key] again from the next build on.
   void releaseHeldOrder() => _held = null;
 
   /// [servers] fastest first, or in the order held for [key]; a server that was
