@@ -467,16 +467,16 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 group.kind == ServerGroupKind.favourites
                     ? translations.serverSelection.pingAll
                     : null,
-            measuring: groupMeasuring(home, group),
-            onMeasurePings: () => measureGroupPings(context, ref, group),
+            measuring: home.pinging.contains(group.key),
+            onMeasurePings: () => measureGroupPings(context, ref, group.key),
           )
         else if (subscription != null && provider != null)
           SubscriptionSummary(
             subscription: subscription,
             now: widget.now,
             serverCount: group.servers.length,
-            measuring: groupMeasuring(home, group),
-            onMeasurePings: () => measureGroupPings(context, ref, group),
+            measuring: home.pinging.contains(group.key),
+            onMeasurePings: () => measureGroupPings(context, ref, group.key),
             refreshing: home.refreshing.contains(provider.id),
             onRefresh: () => refreshProvider(context, ref, provider.id),
             onOpenAccount: _opener(subscription.webPageUrl),

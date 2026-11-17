@@ -207,7 +207,7 @@ class HomeState {
 
   final ServerSelection? selection;
   final Set<int> refreshing;
-  final Set<int> pinging;
+  final Set<GroupKey> pinging;
 
   /// Servers whose own ping is running, the one button of a television row.
   final Set<int> pingingServers;
@@ -266,7 +266,7 @@ class HomeState {
 
   HomeState copyWith({
     Set<int>? refreshing,
-    Set<int>? pinging,
+    Set<GroupKey>? pinging,
     Set<int>? pingingServers,
     bool? pingingEveryProvider,
   }) => HomeState(
@@ -421,7 +421,7 @@ class HomeController extends _$HomeController {
   /// they are and the add unaffected.
   Future<void> _measureAfterAdd(int providerId) async {
     try {
-      await measurePings(providerId);
+      await measureGroupPings(ProviderGroupKey(providerId));
     } on Object {
       // The pulse measures again on request.
     }
@@ -611,53 +611,25 @@ class HomeController extends _$HomeController {
       ref.read(configRepositoryProvider).restoreServer(server);
 
   /// Latency is measured through the links themselves and needs no tunnel, so
-  /// this works while disconnected.
-  Future<Result<void, RepositoryFailure>> measurePings(int providerId) async {
-    final List<ProviderWithServers> groups;
+  /// this works while disconnected. One run over every member of [key]'s group,
+  /// whichever providers own them, and the group is pinging until it ends.
+  Future<Result<void, RepositoryFailure>> measureGroupPings(
+    GroupKey key,
+  ) async {
+    final List<ProviderWithServers> sources;
     try {
-      groups = await ref.read(configRepositoryProvider).loadProviders();
+      sources = await ref.read(configRepositoryProvider).loadProviders();
     } on StoreFailure catch (failure) {
       return Err(StoreUnavailable(failure));
     }
-    final group = groups.where((g) => g.provider.id == providerId).firstOrNull;
+    final group = serverGroupFor(key, sources);
     if (group == null || group.servers.isEmpty) return const Ok(null);
 
-    final AppPreferences preferences;
+    state = state.copyWith(pinging: {...state.pinging, key});
     try {
-      preferences = await ref.read(settingsRepositoryProvider).read();
-    } on StoreFailure catch (failure) {
-      return Err(StoreUnavailable(failure));
-    }
-
-    state = state.copyWith(pinging: {...state.pinging, providerId});
-    try {
-      final run = await ref
-          .read(vpnServiceProvider)
-          .measurePings(
-            group.servers.map((s) => s.rawLink).toList(),
-            engine: engineFor(preferences.engineMode),
-            probeUrl: preferences.effectiveProbeAddress,
-          );
-      // A refused run measured nothing, so the badges keep what they showed.
-      final List<PingResult> results;
-      switch (run) {
-        case Ok(:final value):
-          results = value;
-        case Err():
-          return const Ok(null);
-      }
-
-      return await ref.read(configRepositoryProvider).savePings([
-        for (final result in results)
-          if (result.index < group.servers.length)
-            ServerPing(
-              serverId: group.servers[result.index].id,
-              alive: result.alive,
-              delayMs: result.delayMs,
-            ),
-      ]);
+      return await _measureLinks(group.servers);
     } finally {
-      state = state.copyWith(pinging: {...state.pinging}..remove(providerId));
+      state = state.copyWith(pinging: {...state.pinging}..remove(key));
     }
   }
 
@@ -665,9 +637,8 @@ class HomeController extends _$HomeController {
     SavedServer server,
   ) => measureServersPings([server]);
 
-  /// The latency of [servers], which may belong to several providers, in one run
-  /// through their links, as a provider's run measures it, and stored the same
-  /// way. A server a run is already open on is left out of this one.
+  /// The latency of [servers] alone, for one server's «Check ping». A server a
+  /// run is already open on is left out of this one.
   Future<Result<void, RepositoryFailure>> measureServersPings(
     List<SavedServer> servers,
   ) async {
@@ -677,6 +648,22 @@ class HomeController extends _$HomeController {
     ];
     if (measured.isEmpty) return const Ok(null);
 
+    final ids = {for (final server in measured) server.id};
+    state = state.copyWith(pingingServers: {...state.pingingServers, ...ids});
+    try {
+      return await _measureLinks(measured);
+    } finally {
+      state = state.copyWith(
+        pingingServers: {...state.pingingServers}..removeAll(ids),
+      );
+    }
+  }
+
+  /// One run through the links of [servers], stored as it answers. A refused run
+  /// measured nothing, so the badges keep what they showed.
+  Future<Result<void, RepositoryFailure>> _measureLinks(
+    List<SavedServer> servers,
+  ) async {
     final AppPreferences preferences;
     try {
       preferences = await ref.read(settingsRepositoryProvider).read();
@@ -684,38 +671,30 @@ class HomeController extends _$HomeController {
       return Err(StoreUnavailable(failure));
     }
 
-    final ids = {for (final server in measured) server.id};
-    state = state.copyWith(pingingServers: {...state.pingingServers, ...ids});
-    try {
-      final run = await ref
-          .read(vpnServiceProvider)
-          .measurePings(
-            [for (final server in measured) server.rawLink],
-            engine: engineFor(preferences.engineMode),
-            probeUrl: preferences.effectiveProbeAddress,
-          );
-      final List<PingResult> results;
-      switch (run) {
-        case Ok(:final value):
-          results = value;
-        case Err():
-          return const Ok(null);
-      }
-
-      return await ref.read(configRepositoryProvider).savePings([
-        for (final result in results)
-          if (result.index < measured.length)
-            ServerPing(
-              serverId: measured[result.index].id,
-              alive: result.alive,
-              delayMs: result.delayMs,
-            ),
-      ]);
-    } finally {
-      state = state.copyWith(
-        pingingServers: {...state.pingingServers}..removeAll(ids),
-      );
+    final run = await ref
+        .read(vpnServiceProvider)
+        .measurePings(
+          [for (final server in servers) server.rawLink],
+          engine: engineFor(preferences.engineMode),
+          probeUrl: preferences.effectiveProbeAddress,
+        );
+    final List<PingResult> results;
+    switch (run) {
+      case Ok(:final value):
+        results = value;
+      case Err():
+        return const Ok(null);
     }
+
+    return ref.read(configRepositoryProvider).savePings([
+      for (final result in results)
+        if (result.index < servers.length)
+          ServerPing(
+            serverId: servers[result.index].id,
+            alive: result.alive,
+            delayMs: result.delayMs,
+          ),
+    ]);
   }
 
   /// Measures every provider's servers, one provider after another, so the
@@ -736,7 +715,9 @@ class HomeController extends _$HomeController {
       }
 
       for (final group in groups) {
-        final measured = await measurePings(group.provider.id);
+        final measured = await measureGroupPings(
+          ProviderGroupKey(group.provider.id),
+        );
         if (measured case Err()) return measured;
       }
       return const Ok(null);

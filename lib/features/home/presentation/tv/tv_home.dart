@@ -31,6 +31,7 @@ import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/app_database.dart';
+import '../../../../data/repositories/server_group.dart';
 import '../../../../data/live_session.dart';
 import '../../../../data/repositories/active_connection.dart';
 import '../../../../data/repositories/config_repository.dart';
@@ -44,11 +45,7 @@ import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
 import '../server_actions.dart'
-    show
-        anyServerPinging,
-        measureServerPing,
-        measureServersPings,
-        toggleServerFavourite;
+    show measureGroupPings, measureServerPing, toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
 import 'tv_pane_head.dart';
@@ -899,9 +896,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case _autoTile:
         report(await _controller.measureEveryProviderPings());
       case _favouritesTile:
-        await measureServersPings(context, ref, model.favourites);
+        await measureGroupPings(context, ref, GroupKey.favourites);
       case final int providerId:
-        report(await _controller.measurePings(providerId));
+        report(
+          await _controller.measureGroupPings(ProviderGroupKey(providerId)),
+        );
     }
   }
 
@@ -1109,8 +1108,10 @@ class _Pane extends ConsumerWidget {
     };
     final pinging = switch (id) {
       _autoTile => home.pingingEveryProvider,
-      _favouritesTile => anyServerPinging(home, model.favourites),
-      final int providerId => home.pinging.contains(providerId),
+      _favouritesTile => home.pinging.contains(GroupKey.favourites),
+      final int providerId => home.pinging.contains(
+        ProviderGroupKey(providerId),
+      ),
       _ => false,
     };
 

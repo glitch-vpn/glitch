@@ -40,6 +40,7 @@ import '../../../data/repositories/active_connection.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/servers_table_column_widths.dart';
 import '../../../data/db/app_database.dart';
+import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
 import '../../../data/db/tables.dart';
@@ -366,18 +367,17 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                     ],
                                     subscriptions: subscriptions,
                                     folded: _favouritesFolded,
-                                    measuring: anyServerPinging(
-                                      home,
-                                      favourites,
+                                    measuring: home.pinging.contains(
+                                      GroupKey.favourites,
                                     ),
                                     selectedServerId: home.selectedServerId,
                                     renamingServerId: _renamingServerId,
                                     onToggle: _toggleFavourites,
                                     onMeasurePings:
-                                        () => measureServersPings(
+                                        () => measureGroupPings(
                                           context,
                                           ref,
-                                          favourites,
+                                          GroupKey.favourites,
                                         ),
                                     onKeepFavourite:
                                         (id) => setState(
@@ -715,11 +715,15 @@ class _GroupTable extends ConsumerWidget {
             pingLabel: translations.serverSelection.summary.checkPing,
             measuring: ref.watch(
               homeControllerProvider.select(
-                (home) => home.pinging.contains(provider.id),
+                (home) => home.pinging.contains(ProviderGroupKey(provider.id)),
               ),
             ),
             onMeasurePings:
-                () => measureProviderPings(context, ref, provider.id),
+                () => measureGroupPings(
+                  context,
+                  ref,
+                  ProviderGroupKey(provider.id),
+                ),
             refreshing: ref.watch(
               homeControllerProvider.select(
                 (home) => home.refreshing.contains(provider.id),

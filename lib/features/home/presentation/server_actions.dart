@@ -74,17 +74,6 @@ Future<void> renameServer(
   report(await repository.renameServer(serverId, name));
 }
 
-/// The pulse of K11's head and of K12's group header.
-Future<void> measureProviderPings(
-  BuildContext context,
-  WidgetRef ref,
-  int providerId,
-) async {
-  final report = repositoryFailureReporter(context);
-  final controller = ref.read(homeControllerProvider.notifier);
-  report(await controller.measurePings(providerId));
-}
-
 Future<void> deleteProvider(
   BuildContext context,
   WidgetRef ref,
@@ -276,38 +265,16 @@ Future<void> measureServerPing(
   report(await controller.measureServerPing(server));
 }
 
-/// «Ping all» of the favourites: one run over their links, whichever providers
-/// they belong to.
-Future<void> measureServersPings(
-  BuildContext context,
-  WidgetRef ref,
-  List<SavedServer> servers,
-) async {
-  final report = repositoryFailureReporter(context);
-  final controller = ref.read(homeControllerProvider.notifier);
-  report(await controller.measureServersPings(servers));
-}
-
-bool anyServerPinging(HomeState home, List<SavedServer> servers) =>
-    servers.any((server) => home.pingingServers.contains(server.id));
-
-/// «Ping all» of one group: a provider's run is kept under its provider, which
-/// every list that shows the provider reads, and a group of several providers'
-/// servers is one run over its links.
+/// «Ping all» of one group.
 Future<void> measureGroupPings(
   BuildContext context,
   WidgetRef ref,
-  ServerGroup group,
-) => switch (group.provider) {
-  final provider? => measureProviderPings(context, ref, provider.id),
-  null => measureServersPings(context, ref, group.servers),
-};
-
-bool groupMeasuring(HomeState home, ServerGroup group) => switch (group
-    .provider) {
-  final provider? => home.pinging.contains(provider.id),
-  null => anyServerPinging(home, group.servers),
-};
+  GroupKey group,
+) async {
+  final report = repositoryFailureReporter(context);
+  final controller = ref.read(homeControllerProvider.notifier);
+  report(await controller.measureGroupPings(group));
+}
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
 /// server the user pasted, Rename, Share and Delete. A server of a provider

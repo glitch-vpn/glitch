@@ -21,6 +21,7 @@ import 'package:glitch_vpn/data/net/response_policy.dart'
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/rule_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/store_failure.dart';
@@ -290,7 +291,7 @@ void main() {
       vpn.pingRunFailed = true;
 
       expect(
-        await controller().measurePings(providerId),
+        await controller().measureGroupPings(ProviderGroupKey(providerId)),
         isA<Ok<void, RepositoryFailure>>(),
       );
       expect(container.read(homeControllerProvider).pinging, isEmpty);
@@ -337,6 +338,39 @@ void main() {
               .servers;
       expect(stored.firstWhere((s) => s.id == servers.first.id).lastPingMs, 41);
       expect(stored.firstWhere((s) => s.id == servers.last.id).lastPingMs, 77);
+    },
+  );
+
+  test(
+    'a group is measured in one run over its members and is pinging until it ends',
+    () async {
+      await controller().addConfigs(
+        'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
+      );
+      await pumpEventQueue();
+      final servers =
+          (await container.read(configRepositoryProvider).loadProviders())
+              .single
+              .servers;
+      await container
+          .read(configRepositoryProvider)
+          .toggleServerFavourite(servers.last.id);
+      vpn.pingedLinks.clear();
+      final gate = vpn.pingGate = Completer<void>();
+
+      final measuring = controller().measureGroupPings(GroupKey.favourites);
+      await pumpEventQueue();
+      expect(container.read(homeControllerProvider).pinging, {
+        GroupKey.favourites,
+      });
+      expect(container.read(homeControllerProvider).pingingServers, isEmpty);
+      gate.complete();
+      await measuring;
+
+      expect(vpn.pingedLinks, [
+        [servers.last.rawLink],
+      ]);
+      expect(container.read(homeControllerProvider).pinging, isEmpty);
     },
   );
 
@@ -395,7 +429,7 @@ void main() {
     test('passes no engine under auto', () async {
       final providerId = await addProvider();
 
-      await controller().measurePings(providerId);
+      await controller().measureGroupPings(ProviderGroupKey(providerId));
 
       expect(vpn.pingedEngines, [null]);
     });
@@ -404,11 +438,11 @@ void main() {
       final providerId = await addProvider();
       vpn.pingedProbeUrls.clear();
 
-      await controller().measurePings(providerId);
+      await controller().measureGroupPings(ProviderGroupKey(providerId));
       await container
           .read(settingsRepositoryProvider)
           .setProbeAddress('https://probe.example.com/204');
-      await controller().measurePings(providerId);
+      await controller().measureGroupPings(ProviderGroupKey(providerId));
 
       expect(vpn.pingedProbeUrls, [
         defaultProbeAddress,
@@ -422,7 +456,7 @@ void main() {
         (row) => row.id.equals(settingsRowId),
       )).write(AppSettingsCompanion(engineMode: Value(EngineMode.xray)));
 
-      await controller().measurePings(providerId);
+      await controller().measureGroupPings(ProviderGroupKey(providerId));
 
       expect(vpn.pingedEngines, [VpnEngine.xray]);
     });
@@ -1746,7 +1780,9 @@ void main() {
 
     test('reports a ping run it could not read the group for', () async {
       expect(
-        failureOf(await brokenController().measurePings(1)),
+        failureOf(
+          await brokenController().measureGroupPings(const ProviderGroupKey(1)),
+        ),
         isA<StoreUnavailable>(),
       );
     });
