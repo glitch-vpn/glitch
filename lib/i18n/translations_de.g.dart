@@ -1801,6 +1801,7 @@ class _Translations$settings$about$licences$de extends Translations$settings$abo
 	@override String get backLabel => 'Lizenzen';
 	@override String get note => 'Diese App steht als Ganzes unter der GPL-3.0';
 	@override String get sourceCode => 'Quellcode';
+	@override String get goModules => 'Go-Module';
 	@override late final _Translations$settings$about$licences$groups$de groups = _Translations$settings$about$licences$groups$de._(_root);
 }
 
@@ -2347,6 +2348,7 @@ extension on TranslationsDe {
 			'settings.about.licences.backLabel' => 'Lizenzen',
 			'settings.about.licences.note' => 'Diese App steht als Ganzes unter der GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Quellcode',
+			'settings.about.licences.goModules' => 'Go-Module',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Kern und Engines',
 			'settings.about.licences.groups.fonts' => 'Schriften und Symbole',
@@ -2371,9 +2373,9 @@ extension on TranslationsDe {
 			'diagnostics.addAddress' => 'Adresse hinzufügen',
 			'diagnostics.addressRemoved' => 'Adresse entfernt',
 			'diagnostics.run' => 'Starten',
-			'diagnostics.stop' => 'Stoppen',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.stop' => 'Stoppen',
 			'diagnostics.waiting' => 'Wartet',
 			'diagnostics.connect' => 'Aufbau',
 			'diagnostics.checks' => 'Tests',

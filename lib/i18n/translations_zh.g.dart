@@ -1787,6 +1787,7 @@ class _Translations$settings$about$licences$zh extends Translations$settings$abo
 	@override String get backLabel => '许可';
 	@override String get note => '本应用整体采用 GPL-3.0 许可';
 	@override String get sourceCode => '源代码';
+	@override String get goModules => 'Go 模块';
 	@override late final _Translations$settings$about$licences$groups$zh groups = _Translations$settings$about$licences$groups$zh._(_root);
 }
 
@@ -2333,6 +2334,7 @@ extension on TranslationsZh {
 			'settings.about.licences.backLabel' => '许可',
 			'settings.about.licences.note' => '本应用整体采用 GPL-3.0 许可',
 			'settings.about.licences.sourceCode' => '源代码',
+			'settings.about.licences.goModules' => 'Go 模块',
 			'settings.about.licences.groups.app' => '应用',
 			'settings.about.licences.groups.core' => '内核与引擎',
 			'settings.about.licences.groups.fonts' => '字体与图标',
@@ -2357,9 +2359,9 @@ extension on TranslationsZh {
 			'diagnostics.addAddress' => '添加地址',
 			'diagnostics.addressRemoved' => '地址已移除',
 			'diagnostics.run' => '运行',
-			'diagnostics.stop' => '停止',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.stop' => '停止',
 			'diagnostics.waiting' => '等待中',
 			'diagnostics.connect' => '连接',
 			'diagnostics.checks' => '检测',

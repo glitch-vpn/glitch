@@ -2992,6 +2992,9 @@ class Translations$settings$about$licences$en {
 	/// en: 'Source code'
 	String get sourceCode => 'Source code';
 
+	/// en: 'Go modules'
+	String get goModules => 'Go modules';
+
 	late final Translations$settings$about$licences$groups$en groups = Translations$settings$about$licences$groups$en.internal(_root);
 }
 
@@ -3562,6 +3565,7 @@ extension on Translations {
 			'settings.about.licences.backLabel' => 'Licences',
 			'settings.about.licences.note' => 'This app as a whole is licensed under GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Source code',
+			'settings.about.licences.goModules' => 'Go modules',
 			'settings.about.licences.groups.app' => 'App',
 			'settings.about.licences.groups.core' => 'Core and engines',
 			'settings.about.licences.groups.fonts' => 'Fonts and icons',
@@ -3586,9 +3590,9 @@ extension on Translations {
 			'diagnostics.addAddress' => 'Add address',
 			'diagnostics.addressRemoved' => 'Address removed',
 			'diagnostics.run' => 'Run',
-			'diagnostics.stop' => 'Stop',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.stop' => 'Stop',
 			'diagnostics.waiting' => 'Waiting',
 			'diagnostics.connect' => 'Connect',
 			'diagnostics.checks' => 'Checks',

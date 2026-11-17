@@ -1801,6 +1801,7 @@ class _Translations$settings$about$licences$es extends Translations$settings$abo
 	@override String get backLabel => 'Licencias';
 	@override String get note => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0';
 	@override String get sourceCode => 'Código fuente';
+	@override String get goModules => 'Módulos de Go';
 	@override late final _Translations$settings$about$licences$groups$es groups = _Translations$settings$about$licences$groups$es._(_root);
 }
 
@@ -2347,6 +2348,7 @@ extension on TranslationsEs {
 			'settings.about.licences.backLabel' => 'Licencias',
 			'settings.about.licences.note' => 'Esta aplicación, en su conjunto, se licencia bajo GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Código fuente',
+			'settings.about.licences.goModules' => 'Módulos de Go',
 			'settings.about.licences.groups.app' => 'Aplicación',
 			'settings.about.licences.groups.core' => 'Núcleo y motores',
 			'settings.about.licences.groups.fonts' => 'Fuentes e iconos',
@@ -2371,9 +2373,9 @@ extension on TranslationsEs {
 			'diagnostics.addAddress' => 'Añadir dirección',
 			'diagnostics.addressRemoved' => 'Dirección eliminada',
 			'diagnostics.run' => 'Ejecutar',
-			'diagnostics.stop' => 'Detener',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.stop' => 'Detener',
 			'diagnostics.waiting' => 'En espera',
 			'diagnostics.connect' => 'Conexión',
 			'diagnostics.checks' => 'Test',

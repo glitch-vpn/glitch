@@ -1843,6 +1843,7 @@ class _Translations$settings$about$licences$ru extends Translations$settings$abo
 	@override String get backLabel => 'Лицензии';
 	@override String get note => 'Приложение в целом распространяется по лицензии GPL-3.0';
 	@override String get sourceCode => 'Исходный код';
+	@override String get goModules => 'Модули Go';
 	@override late final _Translations$settings$about$licences$groups$ru groups = _Translations$settings$about$licences$groups$ru._(_root);
 }
 
@@ -2389,6 +2390,7 @@ extension on TranslationsRu {
 			'settings.about.licences.backLabel' => 'Лицензии',
 			'settings.about.licences.note' => 'Приложение в целом распространяется по лицензии GPL-3.0',
 			'settings.about.licences.sourceCode' => 'Исходный код',
+			'settings.about.licences.goModules' => 'Модули Go',
 			'settings.about.licences.groups.app' => 'Приложение',
 			'settings.about.licences.groups.core' => 'Ядро и движки',
 			'settings.about.licences.groups.fonts' => 'Шрифты и значки',
@@ -2413,9 +2415,9 @@ extension on TranslationsRu {
 			'diagnostics.addAddress' => 'Добавить адрес',
 			'diagnostics.addressRemoved' => 'Адрес удалён',
 			'diagnostics.run' => 'Запустить',
-			'diagnostics.stop' => 'Остановить',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.stop' => 'Остановить',
 			'diagnostics.waiting' => 'Ожидание',
 			'diagnostics.connect' => 'Коннект',
 			'diagnostics.checks' => 'Тесты',

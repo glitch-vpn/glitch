@@ -696,6 +696,7 @@
         "backLabel": "Lisanslar",
         "note": "Uygulama bütünüyle GPL-3.0 lisansı altındadır",
         "sourceCode": "Kaynak kodu",
+        "goModules": "Go modülleri",
         "groups": {
           "app": "Uygulama",
           "core": "Çekirdek ve motorlar",

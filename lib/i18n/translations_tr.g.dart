@@ -1788,6 +1788,7 @@ class _Translations$settings$about$licences$tr extends Translations$settings$abo
 	@override String get backLabel => 'Lisanslar';
 	@override String get note => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır';
 	@override String get sourceCode => 'Kaynak kodu';
+	@override String get goModules => 'Go modülleri';
 	@override late final _Translations$settings$about$licences$groups$tr groups = _Translations$settings$about$licences$groups$tr._(_root);
 }
 
@@ -2334,6 +2335,7 @@ extension on TranslationsTr {
 			'settings.about.licences.backLabel' => 'Lisanslar',
 			'settings.about.licences.note' => 'Uygulama bütünüyle GPL-3.0 lisansı altındadır',
 			'settings.about.licences.sourceCode' => 'Kaynak kodu',
+			'settings.about.licences.goModules' => 'Go modülleri',
 			'settings.about.licences.groups.app' => 'Uygulama',
 			'settings.about.licences.groups.core' => 'Çekirdek ve motorlar',
 			'settings.about.licences.groups.fonts' => 'Yazı tipleri ve simgeler',
@@ -2358,9 +2360,9 @@ extension on TranslationsTr {
 			'diagnostics.addAddress' => 'Adres ekle',
 			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
 			'diagnostics.run' => 'Çalıştır',
-			'diagnostics.stop' => 'Durdur',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.stop' => 'Durdur',
 			'diagnostics.waiting' => 'Bekliyor',
 			'diagnostics.connect' => 'Bağlantı',
 			'diagnostics.checks' => 'Test',

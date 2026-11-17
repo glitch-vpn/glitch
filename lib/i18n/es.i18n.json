@@ -704,6 +704,7 @@
         "backLabel": "Licencias",
         "note": "Esta aplicación, en su conjunto, se licencia bajo GPL-3.0",
         "sourceCode": "Código fuente",
+        "goModules": "Módulos de Go",
         "groups": {
           "app": "Aplicación",
           "core": "Núcleo y motores",

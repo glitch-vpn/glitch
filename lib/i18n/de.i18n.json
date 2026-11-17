@@ -704,6 +704,7 @@
         "backLabel": "Lizenzen",
         "note": "Diese App steht als Ganzes unter der GPL-3.0",
         "sourceCode": "Quellcode",
+        "goModules": "Go-Module",
         "groups": {
           "app": "App",
           "core": "Kern und Engines",

@@ -695,6 +695,7 @@
         "backLabel": "许可",
         "note": "本应用整体采用 GPL-3.0 许可",
         "sourceCode": "源代码",
+        "goModules": "Go 模块",
         "groups": {
           "app": "应用",
           "core": "内核与引擎",
