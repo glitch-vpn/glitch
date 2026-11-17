@@ -97,3 +97,32 @@ serves the hotspot's address, and if not, restart ICS (`SharedAccess`) or enable
 connections through `INetSharingManager`, from the elevated service; a DHCP responder of our own in the
 service only if that fails on some machines; and the app says when clients get no address. A third spike
 run tests the restart.
+
+## Spike, phase 2, 2026-11-17
+
+Elevated, with the phone as the client (a static address for the DHCP gap). Settled:
+- the hotspot shares the PC's own physical connection, never the tunnel's adapter: shared from the
+  tunnel's, it turned off within a second of a disconnect; shared from the Wi-Fi's, it stayed on through
+  connect, disconnect and reconnect;
+- the block while the VPN is off is forwarding turned off on the hotspot's interface: clients keep the
+  Wi-Fi and reach the PC, nothing beyond it; ICS turns forwarding on at every start, so the owner applies
+  it again after each; it needs an administrator, so it is the `GlitchVpnCore` service's (the
+  in-process core in a debug build); the plugin, unelevated, owns the hotspot's lifecycle, configuration
+  and clients;
+- a WFP block at `IPFORWARD` competes with ICS's own `NatForwardFilter` callout there and could not be
+  judged.
+Not measurable on this PC: ICS forwards nothing for a client here (no DHCP on the hotspot, no public side
+— Hyper-V's Default Switch holds it), so whether a client's traffic goes through the tunnel or leaks out
+through the Wi-Fi while the tunnel is up is unknown. That is the open risk; it needs a PC where Windows'
+own Mobile hotspot gives a client internet. `GetTetheringClients` listed 0 for the statically addressed
+phone: the list is likely ICS's leases.
+
+Open product questions: turning off Windows' no-connections timeout while the switch is on; putting back
+the user's own Mobile hotspot settings (23H2 has no per-session configuration); what the hotspot does on
+quit and after a reboot; the device list without ICS's leases; saying so when ICS is broken; the
+passphrase is not secret (Windows stores it readable to any local user).
+
+The draft rules for `docs/map/vpn.md` wait until the tunnel path is measured. Evidence and scripts:
+the spike's scratch folder (`B-0486-spike`).
+
+- Cost: general-purpose (Opus), about 540k tokens over three rounds.
