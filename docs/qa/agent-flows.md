@@ -161,8 +161,8 @@ on reopening. Nothing prints when the inspector is turned off, so the console is
 
 1. Pick the test server; press connect.
 
-**Passed when** the status reaches connected, `adb shell dumpsys connectivity` reads «VPN CONNECTED»,
-the IPv4 on Info is the server's exit rather than the device's own, and logcat holds no exception from
+**Passed when** the status reaches connected, `adb shell dumpsys connectivity` reads «VPN CONNECTED»
+(Android 10 and older: `type: VPN[], state: CONNECTED`), the IPv4 on Info is the server's exit rather than the device's own, and logcat holds no exception from
 the app. The status bar's VPN mark differs by ROM: a key on stock Android, a «VPN» badge on MIUI.
 
 ### AF-02/split-tunnel — An app outside the tunnel
@@ -177,7 +177,7 @@ the app. The status bar's VPN mark differs by ROM: a key on stock Android, a «V
 1. Press the connect button again.
 
 **Passed when** the status returns to disconnected, the status bar's VPN mark goes, and
-`dumpsys connectivity` no longer reads «VPN CONNECTED».
+`dumpsys connectivity` no longer reads «VPN CONNECTED» or `type: VPN[], state: CONNECTED`.
 
 ### AF-02/reattach — Back over a live tunnel
 
