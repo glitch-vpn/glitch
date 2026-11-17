@@ -48,6 +48,8 @@ grows with the square of its length. One `domain-dev` given the TV shell, Home a
 ran 309 turns to a context of 660k (2026-11-16). Each screen or shell piece is a run of its own, on the
 last one's merged commit. A builder writes its goldens and looks only at the ones it is fixing; the
 reader of §2a reads them all once. The walk on a device is `qa`'s, never part of a builder's run.
+A screen of many frames splits further, by its sections: Settings on the TV, eight frames in one run,
+took 609k. A fix found while a builder runs goes to a run of its own, not into the running one's brief.
 
 ## 2a. Which model, and how hard it thinks
 
