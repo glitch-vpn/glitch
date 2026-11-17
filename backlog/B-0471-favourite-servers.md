@@ -274,3 +274,44 @@ The person, on the designer's four decisions:
 3. With Favourites' Auto connected and every favourite removed while the tunnel is up, the engine keeps
    the servers it was given; once the session ends, the choice falls back to Auto across all servers.
 4. Home under Favourites' Auto: the person looks at the frames (SM19, SM20, SS14, SP11) before deciding.
+
+## Contract merged, 2026-11-17
+
+bf1dae6d: `ServerGroup` (`lib/data/repositories/server_group.dart`) with `GroupKey` (a provider's id or
+Favourites), `ServerGroupKind` (subscription, user, Favourites) and its parameters, members that are a
+group's own servers or references (`OwnMember`, `ReferencedMember`, read through `ReferenceMembership`);
+`serverGroupsProvider` lists Favourites first, always, then the providers' groups. The choice:
+`SelectedBalancer(GroupKey)`, `SelectedServer(serverId, pickedFrom:)`, schema 37 with two flags beside
+the provider column, every existing choice restored as before. Favourites' Auto pools the starred servers
+across providers with the engine's narrowing; it keeps its choice and pool while a session is live and
+falls back to Auto across all once none is; a picked favourite that loses its star is picked from its
+provider at once; the same server picked from another group does not reconnect (`sameSessionAs`).
+Writes announce their selection moves in their own zone. Three review rounds (Opus), the last clean.
+
+- Cost: domain-dev (Sonnet) about 286k over two rounds, a second domain-dev (Sonnet, high) about 114k;
+  reviews (Opus) about 230k (xhigh) and 193k.
+
+## Card (code: the UI on groups)
+Goal: Every shell reads groups from `serverGroupsProvider`, Favourites has its Auto as the pages draw it,
+and a server picked from Favourites keeps Favourites highlighted.
+Out of scope: user-made groups (B-0501).
+Domains: app-ui.
+Contract: `ServerGroup` and the choice as merged (bf1dae6d). A body, a head, a ping and a held order
+serve every group; what differs is the group's parameters (`hasSubscription`, `namesOwnerOnRows`,
+`isRenamable`, `isOfferedAsRouteTarget`). No second path for Favourites.
+Design: flow S steps 16–22 (SS9–SS15, SP1–SP12, SM14–SM22), K10–K12, K33, K36; the digest at f34362f2.
+Copy: none expected.
+Runs, one per surface:
+1. The phone and the desktop drawer (the shared choice bodies, K10, K11): one group body for a
+   provider and Favourites; `FavouritesChoiceBody` goes; the Favourites row selectable for its Auto and
+   highlighted for a server picked from it; Favourites' Auto row; Home under Favourites' Auto (SM19);
+   the settings panels that only compiled (`what_applies_panel`, `route_target_panel`, `updates_panel`,
+   diagnostics' provider choice) behave for Favourites as the pages say.
+2. The K12 table: Favourites' head with its Automatic chip, a line picked in Favourites selected only
+   there (SP11, SP12); the group head's flags become the group's parameters.
+3. The TV (K33, flow T): Favourites' Auto pinned under its head, the tile's check for both choices.
+Flows: on the phone and Windows, choose Favourites' Auto, connect, see Home; pick a server from
+Favourites and see Favourites highlighted; unstar while connected; on the stick the same with the remote.
+Done when: per run, the frames' goldens in the themes their files draw, read; widget tests of the choice
+and the highlight; `flutter analyze` clean; the areas' tests; the style-reviewer run.
+Base: oss at bf1dae6d.
