@@ -68,18 +68,20 @@ class _GalleryAppState extends State<GalleryApp> {
     // own; a screen states its own mode inside its frame.
     return ShellModeScope(
       mode: ShellMode.mobile,
-      child: MaterialApp(
-        title: 'Glitch gallery',
-        debugShowCheckedModeBanner: false,
-        theme: glitchTheme(_variant, scale: _scale),
-        builder: (context, navigator) => GlitchToastLayer(child: navigator!),
-        home: _GalleryHome(
-          variant: _variant,
-          scale: _scale,
-          screen: _screen,
-          onVariant: (v) => setState(() => _variant = v),
-          onScale: (s) => setState(() => _scale = s),
-          onScreen: (s) => setState(() => _screen = s),
+      child: GlitchToastHost(
+        child: MaterialApp(
+          title: 'Glitch gallery',
+          debugShowCheckedModeBanner: false,
+          theme: glitchTheme(_variant, scale: _scale),
+          builder: (context, navigator) => GlitchToastLayer(child: navigator!),
+          home: _GalleryHome(
+            variant: _variant,
+            scale: _scale,
+            screen: _screen,
+            onVariant: (v) => setState(() => _variant = v),
+            onScale: (s) => setState(() => _scale = s),
+            onScreen: (s) => setState(() => _screen = s),
+          ),
         ),
       ),
     );

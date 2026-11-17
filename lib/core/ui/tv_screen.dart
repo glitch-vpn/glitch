@@ -209,10 +209,7 @@ class _TvScreenState extends State<TvScreen> {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(
-                  left:
-                      widget.main
-                          ? (TvLayout.leadWidth + TvLayout.gutter) * scale
-                          : 0,
+                  left: widget.main ? TvLayout.mainStart * scale : 0,
                 ),
                 child: Focus(
                   focusNode: _content,

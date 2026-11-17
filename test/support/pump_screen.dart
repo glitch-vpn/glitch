@@ -188,38 +188,42 @@ Future<void> pumpScreen(
           child: ShellModeScope(
             mode: mode,
             child: ContainerRegions(
-              child: Consumer(
-                builder:
-                    (context, ref, _) => MaterialApp(
-                      navigatorObservers: [ref.watch(appRouteObserverProvider)],
-                      debugShowCheckedModeBanner: false,
-                      // A desktop shell runs on a desktop platform: a text field
-                      // there draws no touch selection handle under its caret.
-                      theme: glitchTheme(
-                        variant,
-                        scale: mode.scaleFor(scale),
-                        density: mode.density,
-                      ).copyWith(
-                        platform:
-                            mode.isDesktop
-                                ? TargetPlatform.windows
-                                : TargetPlatform.android,
-                      ),
-                      locale: locale.flutterLocale,
-                      builder:
-                          (context, navigator) => GlitchToastLayer(
-                            child: TvKeyMap(
-                              enabled: mode.isTelevision,
-                              child: navigator!,
+              child: GlitchToastHost(
+                child: Consumer(
+                  builder:
+                      (context, ref, _) => MaterialApp(
+                        navigatorObservers: [
+                          ref.watch(appRouteObserverProvider),
+                        ],
+                        debugShowCheckedModeBanner: false,
+                        // A desktop shell runs on a desktop platform: a text field
+                        // there draws no touch selection handle under its caret.
+                        theme: glitchTheme(
+                          variant,
+                          scale: mode.scaleFor(scale),
+                          density: mode.density,
+                        ).copyWith(
+                          platform:
+                              mode.isDesktop
+                                  ? TargetPlatform.windows
+                                  : TargetPlatform.android,
+                        ),
+                        locale: locale.flutterLocale,
+                        builder:
+                            (context, navigator) => GlitchToastLayer(
+                              child: TvKeyMap(
+                                enabled: mode.isTelevision,
+                                child: navigator!,
+                              ),
                             ),
-                          ),
-                      // Widgets that run a ticker of their own — the glitch animator
-                      // above all — would leave `pumpAndSettle` waiting forever and would
-                      // capture a different frame on every run. Muting them is what a
-                      // route does when it goes offscreen, so nothing here has to know it
-                      // is a test.
-                      home: TickerMode(enabled: tickersEnabled, child: child),
-                    ),
+                        // Widgets that run a ticker of their own — the glitch animator
+                        // above all — would leave `pumpAndSettle` waiting forever and would
+                        // capture a different frame on every run. Muting them is what a
+                        // route does when it goes offscreen, so nothing here has to know it
+                        // is a test.
+                        home: TickerMode(enabled: tickersEnabled, child: child),
+                      ),
+                ),
               ),
             ),
           ),

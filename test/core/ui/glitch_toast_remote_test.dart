@@ -1,0 +1,237 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
+import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
+import 'package:glitch_vpn/core/ui/glitch_toast.dart';
+import 'package:glitch_vpn/core/ui/tv_focus.dart';
+
+import '../../support/pump_screen.dart';
+import '../../support/tv_harness.dart';
+
+// F8's `remote` toast, which K35 draws on the television: the action holds the
+// D-pad from the first frame, the toast has no × and no timer, and it leaves
+// on OK or on Back.
+
+/// A row that holds the D-pad and raises a toast on OK, the way a settings row
+/// does.
+class _RaisingRow extends StatelessWidget {
+  const _RaisingRow({required this.actions, this.actionLabel = 'Reconnect'});
+
+  final List<String> actions;
+  final String? actionLabel;
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    autofocus: true,
+    debugLabel: 'row',
+    onKeyEvent: (_, event) {
+      if (!isTvSelect(event)) return KeyEventResult.ignored;
+      final label = actionLabel;
+      final index = actions.length;
+      GlitchToastMessenger.maybeOf(context)!.show(
+        type: GlitchToastType.warning,
+        message: 'Applies on next connection $index',
+        actionLabel: label,
+        onAction: label == null ? null : () => actions.add('reconnect $index'),
+      );
+      return KeyEventResult.handled;
+    },
+    child: const SizedBox.expand(),
+  );
+}
+
+const _select = LogicalKeyboardKey.select;
+const _down = LogicalKeyboardKey.arrowDown;
+const _left = LogicalKeyboardKey.arrowLeft;
+
+Future<void> _pumpRow(
+  WidgetTester tester,
+  List<String> actions, {
+  String? actionLabel = 'Reconnect',
+}) async {
+  await pumpScreen(
+    tester,
+    _RaisingRow(actions: actions, actionLabel: actionLabel),
+    mode: ShellMode.television,
+    // The timed toast of the last test counts down on a ticker.
+    tickersEnabled: true,
+  );
+  expect(focusedSpot(), 'row');
+}
+
+final _toast = find.byType(GlitchToast);
+final _dismiss = find.byWidgetPredicate(
+  (widget) => widget is GlitchButton && widget.dismisses,
+);
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('the focus lands on the action at once', (tester) async {
+    await underAndroid(() async {
+      await _pumpRow(tester, []);
+      await pressKeys(tester, [_select]);
+
+      expect(_toast, findsOneWidget);
+      expect(focusedSpot(), 'toast action');
+    });
+  });
+
+  testWidgets('it has no × and no timer, and nothing ends it', (tester) async {
+    await underAndroid(() async {
+      await _pumpRow(tester, []);
+      await pressKeys(tester, [_select]);
+
+      expect(_dismiss, findsNothing);
+      await tester.pump(const Duration(minutes: 5));
+      expect(_toast, findsOneWidget);
+      expect(focusedSpot(), 'toast action');
+    });
+  });
+
+  testWidgets('it stands at the foot of the safe area on the main column', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _pumpRow(tester, []);
+      await pressKeys(tester, [_select]);
+
+      final box = tester.getRect(_toast);
+      const scale = ShellMode.televisionScale;
+      expect(
+        box.left,
+        TvLayout.safeHorizontal +
+            (TvLayout.leadWidth + TvLayout.gutter) * scale,
+      );
+      expect(
+        box.bottom,
+        ShellMode.television.frame.height - TvLayout.safeVertical,
+      );
+      expect(
+        box.height,
+        GlitchTokens.of(
+          ThemeVariant.dark,
+          scale: scale,
+          density: GlitchDensity.television,
+        ).metrics.toast,
+      );
+    });
+  });
+
+  testWidgets('the arrows stay inside it', (tester) async {
+    await underAndroid(() async {
+      await _pumpRow(tester, []);
+      await pressKeys(tester, [_select]);
+
+      await pressKeys(tester, [_down, _left, _down]);
+
+      expect(focusedSpot(), 'toast action');
+      expect(_toast, findsOneWidget);
+    });
+  });
+
+  testWidgets('OK runs the action once and the focus returns to the row', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final actions = <String>[];
+      await _pumpRow(tester, actions);
+      await pressKeys(tester, [_select]);
+
+      await pressKeys(tester, [_select]);
+
+      expect(actions, ['reconnect 0']);
+      expect(_toast, findsNothing);
+      expect(focusedSpot(), 'row');
+    });
+  });
+
+  testWidgets('Back dismisses it without the action, not the route under it', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final actions = <String>[];
+      await _pumpRow(tester, actions);
+      final navigator = Navigator.of(tester.element(find.byType(_RaisingRow)));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => _RaisingRow(actions: actions),
+          ),
+        ),
+      );
+      await pumpFrames(tester, frames: 20);
+      expect(navigator.canPop(), isTrue);
+      await pressKeys(tester, [_select]);
+      expect(focusedSpot(), 'toast action');
+
+      await pressBack(tester);
+
+      expect(_toast, findsNothing);
+      expect(actions, isEmpty);
+      expect(navigator.canPop(), isTrue);
+      expect(focusedSpot(), 'row');
+
+      await pressBack(tester);
+      expect(navigator.canPop(), isFalse);
+    });
+  });
+
+  testWidgets('a toast raised while another holds the focus replaces it', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final actions = <String>[];
+      await _pumpRow(tester, actions);
+      await pressKeys(tester, [_select]);
+      expect(find.text('Applies on next connection 0'), findsOneWidget);
+
+      // The first still holds the D-pad: the second is raised from outside it.
+      GlitchToastMessenger.maybeOf(
+        tester.element(find.byType(_RaisingRow)),
+      )!.show(
+        type: GlitchToastType.warning,
+        message: 'Applies on next connection 1',
+        actionLabel: 'Reconnect',
+        onAction: () => actions.add('reconnect 1'),
+      );
+      await pumpFrames(tester, frames: 3);
+
+      expect(_toast, findsOneWidget);
+      expect(find.text('Applies on next connection 0'), findsNothing);
+      expect(find.text('Applies on next connection 1'), findsOneWidget);
+      expect(focusedSpot(), 'toast action');
+
+      await pressBack(tester);
+      expect(_toast, findsNothing);
+      expect(focusedSpot(), 'row');
+    });
+  });
+
+  testWidgets('a toast with no action on the television is the timed one', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _pumpRow(tester, [], actionLabel: null);
+      await pressKeys(tester, [_select]);
+
+      expect(_toast, findsOneWidget);
+      expect(_dismiss, findsOneWidget);
+      expect(focusedSpot(), 'row');
+
+      await tester.pump(GlitchToast.duration + const Duration(seconds: 1));
+      expect(_toast, findsNothing);
+    });
+  });
+}

@@ -244,6 +244,12 @@ Future<void> underAndroid(Future<void> Function() body) async {
   }
 }
 
+/// The remote's Back, and the frames its route change takes.
+Future<void> pressBack(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await pumpFrames(tester, frames: 3);
+}
+
 /// Where the D-pad stands, by the label the hub gave the node.
 String? focusedSpot() => FocusManager.instance.primaryFocus?.debugLabel;
 

@@ -23,11 +23,6 @@ const _logs = 'tv info logs';
 const _inspector = 'tv info inspector';
 const _pill = 'pill ShellDestination.info';
 
-Future<void> _back(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await pumpFrames(tester, frames: 3);
-}
-
 void main() {
   setUpAll(loadAppFonts);
 
@@ -86,11 +81,11 @@ void main() {
       await pumpTvInfo(tester, chosen: chosen.add);
 
       await pressKeys(tester, [_down]);
-      await _back(tester);
+      await pressBack(tester);
       expect(focusedSpot(), _pill, reason: 'a row goes up to the navigation');
       expect(chosen, isEmpty);
 
-      await _back(tester);
+      await pressBack(tester);
       expect(chosen, [ShellDestination.home]);
     });
   });

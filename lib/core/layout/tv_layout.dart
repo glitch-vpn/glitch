@@ -19,6 +19,9 @@ abstract final class TvLayout {
   static const leadWidth = 244.0;
   static const gutter = 24.0;
 
+  /// Where the main column starts, from the grid's left edge.
+  static const mainStart = leadWidth + gutter;
+
   /// Every scrolling block is inset by this, so a ring 2 clear and 3 thick is
   /// never cut.
   static const focusRoom = 6.0;

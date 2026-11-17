@@ -5,8 +5,11 @@
 import 'package:flutter/material.dart';
 
 import '../../i18n/translations.g.dart';
+import '../layout/tv_layout.dart';
+import '../theme/glitch_metrics.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'tv_focus.dart';
 
 /// F8 colour-codes a toast by its ring and its left edge, in three kinds and no
 /// others: a success is `accent-green`, something that needs attention
@@ -27,6 +30,11 @@ enum GlitchToastType { success, warning, error }
 /// The text is the [message] where there is one, since it says more than a
 /// title does, and the [title] otherwise: two lines of text have no place in
 /// one toast.
+///
+/// [GlitchToast.remote] is F8's toast on a television: the desktop's line with its action
+/// holding the D-pad, no × and no timer bar, since it leaves only when OK
+/// presses the action or Back dismisses it. [actionFocusNode] is the node the
+/// ring follows.
 class GlitchToast extends StatelessWidget {
   const GlitchToast({
     required this.type,
@@ -37,13 +45,31 @@ class GlitchToast extends StatelessWidget {
     this.progress = 1,
     this.onDismiss,
     super.key,
-  }) : assert(
+  }) : remote = false,
+       actionFocusNode = null,
+       assert(
          title != null || message != null,
          'a toast with neither a title nor a message has nothing to say',
        ),
        assert(
          onAction == null || actionLabel != null,
          'an action with no label is unreachable',
+       );
+
+  const GlitchToast.remote({
+    required this.type,
+    required String this.actionLabel,
+    required VoidCallback this.onAction,
+    required this.actionFocusNode,
+    this.title,
+    this.message,
+    super.key,
+  }) : progress = 1,
+       onDismiss = null,
+       remote = true,
+       assert(
+         title != null || message != null,
+         'a toast with neither a title nor a message has nothing to say',
        );
 
   static const maxWidth = 380.0;
@@ -78,6 +104,8 @@ class GlitchToast extends StatelessWidget {
   final VoidCallback? onAction;
   final double progress;
   final VoidCallback? onDismiss;
+  final bool remote;
+  final FocusNode? actionFocusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +113,7 @@ class GlitchToast extends StatelessWidget {
     final colors = tokens.colors;
     final metrics = tokens.metrics;
     final scale = metrics.scale;
-    final desktop = metrics.isDesktopScope;
+    final desktop = metrics.isDesktopScope || remote;
 
     final accent = switch (type) {
       GlitchToastType.success => colors.accentGreenFg,
@@ -105,6 +133,7 @@ class GlitchToast extends StatelessWidget {
         label: label,
         onPressed: onAction,
         size: GlitchButtonSize.compact,
+        focusNode: actionFocusNode,
       ),
       null => null,
     };
@@ -115,7 +144,8 @@ class GlitchToast extends StatelessWidget {
     );
 
     final insetStart = metrics.spacingSm - scale;
-    final insetEnd = metrics.spacingXs - scale;
+    // A remote toast has no ×, so its padding is the same at both ends.
+    final insetEnd = (remote ? metrics.spacingSm : metrics.spacingXs) - scale;
     final timer = PositionedDirectional(
       start: 0,
       end: 0,
@@ -136,7 +166,11 @@ class GlitchToast extends StatelessWidget {
       // flexible.
       final row = Row(
         spacing: metrics.spacingXs,
-        children: [Expanded(child: text), if (action != null) action, dismiss],
+        children: [
+          Expanded(child: text),
+          if (action != null) action,
+          if (!remote) dismiss,
+        ],
       );
       content = SizedBox(
         height: metrics.toast - 2 * scale,
@@ -161,7 +195,7 @@ class GlitchToast extends StatelessWidget {
                 ),
               ),
             ),
-            timer,
+            if (!remote) timer,
           ],
         ),
       );
@@ -287,17 +321,26 @@ class _ToastFrame extends StatelessWidget {
 /// all report the same way, and a toast stays above a container pushed after
 /// it.
 class GlitchToastMessenger {
-  const GlitchToastMessenger._(this._host);
+  const GlitchToastMessenger._(this._host, {required this.onTelevision});
 
   final _ToastHost _host;
 
+  /// On a television a toast with an action is F8's `remote`: it takes the
+  /// D-pad and stays until OK or Back.
+  final bool onTelevision;
+
   static GlitchToastMessenger? maybeOf(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<_ToastScope>();
-    return scope == null ? null : GlitchToastMessenger._(scope.host);
+    if (scope == null) return null;
+    return GlitchToastMessenger._(
+      scope.host,
+      onTelevision: context.tokens.metrics.density == GlitchDensity.television,
+    );
   }
 
-  /// [onAction] runs only when the user taps [actionLabel]: a toast that timed
-  /// out or was swiped away leaves without it.
+  /// [onAction] runs only when the user presses [actionLabel]: a toast that
+  /// timed out or was swiped away leaves without it. On a television a toast
+  /// with an action has no timeout and replaces the one before it.
   void show({
     required GlitchToastType type,
     String? title,
@@ -313,6 +356,7 @@ class GlitchToastMessenger {
         message: message,
         actionLabel: actionLabel,
         onAction: onAction,
+        remote: onTelevision && onAction != null,
         duration:
             duration ??
             (onAction == null
@@ -330,6 +374,7 @@ class _ToastMessage {
     required this.message,
     required this.actionLabel,
     required this.onAction,
+    required this.remote,
     required this.duration,
   });
 
@@ -338,6 +383,7 @@ class _ToastMessage {
   final String? message;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool remote;
   final Duration duration;
 }
 
@@ -350,12 +396,20 @@ class _ToastHost {
   /// it, and it would surface later with a full fresh countdown.
   void add(_ToastMessage message) {
     if (_disposed) return;
-    final queued = [...messages.value, message];
+    final queued = [
+      for (final entry in messages.value)
+        // One remote toast holds the D-pad at a time: the next replaces it.
+        if (!(message.remote && entry.remote)) entry,
+      message,
+    ];
     messages.value =
         queued.length > GlitchToast.stackDepth
             ? queued.sublist(queued.length - GlitchToast.stackDepth)
             : queued;
   }
+
+  _ToastMessage? get remote =>
+      messages.value.where((entry) => entry.remote).firstOrNull;
 
   /// Removal has three sources — the countdown, the close button and a swipe —
   /// so a message is dropped only while it is still there to drop.
@@ -382,35 +436,65 @@ class _ToastScope extends InheritedWidget {
   bool updateShouldNotify(_ToastScope oldWidget) => false;
 }
 
-/// The one place toasts are drawn: above the app's `Navigator`, so no route
-/// pushed later — a sheet, a drawer, a dialog — can cover one (F9). Wrap what
-/// `MaterialApp.builder` hands over in it.
-class GlitchToastLayer extends StatefulWidget {
-  const GlitchToastLayer({required this.child, super.key});
+/// Owns the toasts and answers the remote's Back for them. It stands above
+/// `MaterialApp`, so it is asked before the app's navigator when Back is
+/// pressed: a TV toast that holds the D-pad closes before the route under it
+/// can pop.
+class GlitchToastHost extends StatefulWidget {
+  const GlitchToastHost({required this.child, super.key});
 
   final Widget child;
 
   @override
-  State<GlitchToastLayer> createState() => _GlitchToastLayerState();
+  State<GlitchToastHost> createState() => _GlitchToastHostState();
 }
 
-class _GlitchToastLayerState extends State<GlitchToastLayer> {
+class _GlitchToastHostState extends State<GlitchToastHost>
+    with WidgetsBindingObserver {
   final _host = _ToastHost();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _host.dispose();
     super.dispose();
   }
 
   @override
+  Future<bool> didPopRoute() async {
+    final holding = _host.remote;
+    if (holding == null) return false;
+    _host.dismiss(holding);
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _ToastScope(host: _host, child: widget.child);
+}
+
+/// The one place toasts are drawn: above the app's `Navigator`, so no route
+/// pushed later — a sheet, a drawer, a dialog — can cover one (F9). Wrap what
+/// `MaterialApp.builder` hands over in it, under a [GlitchToastHost].
+class GlitchToastLayer extends StatelessWidget {
+  const GlitchToastLayer({required this.child, super.key});
+
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
-    return _ToastScope(
-      host: _host,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [widget.child, _ToastLayer(host: _host)],
-      ),
+    final scope = context.getInheritedWidgetOfExactType<_ToastScope>();
+    assert(scope != null, 'a GlitchToastHost is above the toast layer');
+
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [child, _ToastLayer(host: scope!.host)],
     );
   }
 }
@@ -428,43 +512,78 @@ class _ToastLayer extends StatelessWidget {
 
     return ValueListenableBuilder<List<_ToastMessage>>(
       valueListenable: host.messages,
-      builder: (context, visible, _) {
-        if (visible.isEmpty) return const SizedBox.shrink();
+      builder: (context, messages, _) {
+        if (messages.isEmpty) return const SizedBox.shrink();
+        final visible = [
+          for (final message in messages)
+            if (!message.remote) message,
+        ];
+        final remote = host.remote;
 
-        return Positioned(
-          left: 0,
-          right: 0,
-          // The layer sits above every route and every `SafeArea` in one, so
-          // the status bar is only in the window's own view padding — nothing
-          // here has consumed it.
-          top: MediaQuery.viewPaddingOf(context).top + tokens.metrics.spacingMd,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: tokens.metrics.spacingMd),
-            child: Center(
-              child: ConstrainedBox(
-                // The phone's toast is the column; the desktop's hugs its text up
-                // to a cap.
-                constraints:
-                    desktop
-                        ? BoxConstraints(maxWidth: GlitchToast.maxWidth * scale)
-                        : const BoxConstraints(),
-                // The stack hangs from the newest toast, whatever its height: the
-                // older ones fill the box it makes.
-                child: Stack(
-                  alignment: Alignment.topCenter,
-                  clipBehavior: Clip.none,
-                  children: [
-                    for (var index = 0; index < visible.length; index++)
-                      _stacked(
-                        message: visible[index],
-                        depth: visible.length - 1 - index,
-                        scale: scale,
-                        desktop: desktop,
+        return Positioned.fill(
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              if (visible.isNotEmpty)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  // The layer sits above every route and every `SafeArea` in
+                  // one, so the status bar is only in the window's own view
+                  // padding — nothing here has consumed it.
+                  top:
+                      MediaQuery.viewPaddingOf(context).top +
+                      tokens.metrics.spacingMd,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: tokens.metrics.spacingMd,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        // The phone's toast is the column; the desktop's hugs
+                        // its text up to a cap.
+                        constraints:
+                            desktop
+                                ? BoxConstraints(
+                                  maxWidth: GlitchToast.maxWidth * scale,
+                                )
+                                : const BoxConstraints(),
+                        // The stack hangs from the newest toast, whatever its
+                        // height: the older ones fill the box it makes.
+                        child: Stack(
+                          alignment: Alignment.topCenter,
+                          clipBehavior: Clip.none,
+                          children: [
+                            for (var index = 0; index < visible.length; index++)
+                              _stacked(
+                                message: visible[index],
+                                depth: visible.length - 1 - index,
+                                scale: scale,
+                                desktop: desktop,
+                              ),
+                          ],
+                        ),
                       ),
-                  ],
+                    ),
+                  ),
                 ),
-              ),
-            ),
+              if (remote != null)
+                // K32's grid: at the foot of the title-safe area, on the main
+                // column's start edge, under the rows that raised it.
+                PositionedDirectional(
+                  start: TvLayout.safeHorizontal + TvLayout.mainStart * scale,
+                  end: TvLayout.safeHorizontal,
+                  bottom: TvLayout.safeVertical,
+                  child: Align(
+                    alignment: AlignmentDirectional.bottomStart,
+                    child: _RemoteToastCard(
+                      key: ObjectKey(remote),
+                      message: remote,
+                      onDismiss: () => host.dismiss(remote),
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       },
@@ -508,6 +627,75 @@ class _ToastLayer extends StatelessWidget {
       child: _ToastCard(
         message: message,
         onDismiss: () => host.dismiss(message),
+      ),
+    );
+  }
+}
+
+/// F8's `remote` toast: its action takes the D-pad as soon as it is drawn, the
+/// arrows stay inside it, and it leaves only through OK on the action or
+/// through the host, which closes it on Back. When it goes, its node goes with
+/// it and the focus falls back to what held it before.
+class _RemoteToastCard extends StatefulWidget {
+  const _RemoteToastCard({
+    required this.message,
+    required this.onDismiss,
+    super.key,
+  });
+
+  final _ToastMessage message;
+  final VoidCallback onDismiss;
+
+  @override
+  State<_RemoteToastCard> createState() => _RemoteToastCardState();
+}
+
+class _RemoteToastCardState extends State<_RemoteToastCard> {
+  final _action = FocusNode(debugLabel: 'toast action');
+  bool _dismissed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not `autofocus`: a scope that already holds focus, the page under the
+    // toast, would keep it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _action.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _action.dispose();
+    super.dispose();
+  }
+
+  void _runAction() {
+    if (_dismissed) return;
+    _dismissed = true;
+    widget.onDismiss();
+    widget.message.onAction!();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final message = widget.message;
+
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent:
+          (_, event) =>
+              tvDirectionOf(event) == null
+                  ? KeyEventResult.ignored
+                  : KeyEventResult.handled,
+      child: GlitchToast.remote(
+        type: message.type,
+        title: message.title,
+        message: message.message,
+        actionLabel: message.actionLabel!,
+        onAction: _runAction,
+        actionFocusNode: _action,
       ),
     );
   }

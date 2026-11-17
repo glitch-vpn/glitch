@@ -76,28 +76,30 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     return ShellModeScope(
       mode: shellMode,
       child: ContainerRegions(
-        child: MaterialApp(
-          title: 'Glitch',
-          theme: glitchTheme(
-            ref.watch(themeVariantProvider),
-            scale: shellMode.scaleFor(ref.watch(interfaceScaleProvider)),
-            density: shellMode.density,
-          ),
-          locale: TranslationProvider.of(context).flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          navigatorObservers: [ref.watch(appRouteObserverProvider)],
-          builder:
-              (context, navigator) => GlitchNavigationBar(
-                child: GlitchToastLayer(
-                  child: TvKeyMap(
-                    enabled: shellMode.isTelevision,
-                    child: navigator!,
+        child: GlitchToastHost(
+          child: MaterialApp(
+            title: 'Glitch',
+            theme: glitchTheme(
+              ref.watch(themeVariantProvider),
+              scale: shellMode.scaleFor(ref.watch(interfaceScaleProvider)),
+              density: shellMode.density,
+            ),
+            locale: TranslationProvider.of(context).flutterLocale,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            navigatorObservers: [ref.watch(appRouteObserverProvider)],
+            builder:
+                (context, navigator) => GlitchNavigationBar(
+                  child: GlitchToastLayer(
+                    child: TvKeyMap(
+                      enabled: shellMode.isTelevision,
+                      child: navigator!,
+                    ),
                   ),
                 ),
-              ),
-          home: const OsLinkListener(
-            child: UpdateRouteResetListener(child: HomeShell()),
+            home: const OsLinkListener(
+              child: UpdateRouteResetListener(child: HomeShell()),
+            ),
           ),
         ),
       ),

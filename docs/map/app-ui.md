@@ -533,6 +533,16 @@ components and the containers, and this file does not repeat them.
   action under the text: 48 tall for a short message, 86 with an action. A `message` takes the text before
   a `title`. The toasts behind the newest are `GlitchToastBehind` shapes cut to its height. `GlitchToastMessenger.maybeOf` is null
   where a harness builds its own `MaterialApp` without the layer.
+  **On the television** a toast with an action is F8's `remote` (`GlitchToast.remote`): the desktop's line with
+  padding 0 12, no × and no timer, drawn at the foot of the title-safe area on the main column's start edge
+  (`TvLayout`). Its action takes the D-pad one frame after it is drawn (`_RemoteToastCard`: an explicit
+  `requestFocus`, since `autofocus` yields to a scope that already holds focus), the arrows are consumed inside
+  it, and OK runs the action and removes it. Back is answered by `GlitchToastHost`, which stands above
+  `MaterialApp` as a `WidgetsBindingObserver` so it is asked before the app's navigator: a route's `PopScope`
+  never sees that Back. The toast's node goes with it, and the focus falls back through the scope's history to the
+  row that raised it, also when a pushed screen closed in between (the DNS server). A second remote toast
+  replaces the first. `GlitchToastLayer` needs a `GlitchToastHost` above it, in `glitch_app.dart`, the gallery
+  and `pumpScreen`.
 - **A selected row is `surface3` with no ring** (`GlitchSurface.selected`), unchanged under the pointer;
   green stays on controls. A card or a settings group is a fill or a ring, never both, and a row, a
   menu item and a toast read their height from `metrics.control`.
