@@ -93,3 +93,56 @@ domain file say where the notices come from; the audit table (package, version, 
 own: none / what) for every `pubspec.lock` entry, with anything unexplained raised; `flutter analyze`
 clean; the licences tests pass; the goldens that move redrawn and read.
 Base: oss at bffc4f5e.
+
+## Audit, 2026-11-17
+
+Run over `pubspec.lock` at plugin v0.2.26 (175 entries). Licence: the first LICENSE file in the pub cache
+(`F:\dev\pub-cache`), classified by its text. GPL-3.0 compatibility: BSD-2/BSD-3, MIT, ISC, zlib and
+Apache-2.0 are all compatible, and there is no GPL, LGPL, AGPL, MPL or unlicensed entry among the 175, so
+every one is compatible. Traffic of its own: each package's `lib/` read for `dart:io` clients and sockets,
+`package:http`, `dio`, WebSocket and analytics, crash-reporting or telemetry names; every hit was read, and
+none starts a connection of its own at runtime, with the notes below. The shipped closure is wide because
+`riverpod` depends on `test`, and so on `analyzer`, `coverage`, `vm_service`, `shelf` and `web_socket_channel`;
+the compiler drops what the app never calls, and these are tooling.
+
+**Direct, shipped** (29):
+camera 0.12.1 BSD-3, collection 1.19.1 BSD-3, common_locale_data 2.2.1 MIT, crypto 3.0.7 BSD-3, cupertino_icons 1.0.9 MIT, drift 2.34.0 MIT, ffi 2.2.0 BSD-3, file_selector 1.1.0 BSD-3, flutter 0.0.0 BSD-3 (Flutter SDK), flutter_localizations 0.0.0 BSD-3 (Flutter SDK), flutter_riverpod 3.3.2 MIT, flutter_secure_storage 9.2.4 BSD-3, flutter_svg 2.3.0 MIT, glitch_vpn_core 0.2.26 MIT, intl 0.20.2 BSD-3, package_info_plus 9.0.1 BSD-3, path 1.9.1 BSD-3, path_provider 2.1.6 BSD-3, qr_flutter 4.1.0 BSD-3, riverpod_annotation 4.0.3 MIT, share_plus 12.0.2 BSD-3, slang 4.18.0 MIT, slang_flutter 4.18.0 MIT, sqlite3 3.5.0 MIT, url_launcher 6.3.2 BSD-3, vector_graphics 1.2.3 BSD-3, window_manager 0.5.2 MIT, yaml 3.1.3 MIT, zxing2 0.2.4 BSD-3
+
+**Transitive, in a shipped package's dependency closure** (112):
+_fe_analyzer_shared 99.0.0 BSD-3, analyzer 12.1.0 BSD-3, args 2.7.0 BSD-3, async 2.13.1 BSD-3, boolean_selector 2.1.2 BSD-3, camera_android_camerax 0.7.6 BSD-3, camera_avfoundation 0.10.3+1 BSD-3, camera_web 0.3.5+6 BSD-3, characters 1.4.1 BSD-3, charcode 1.4.0 BSD-3, cli_config 0.2.0 BSD-3, clock 1.1.2 Apache-2.0, code_assets 1.2.1 BSD-3, convert 3.1.2 BSD-3, coverage 1.15.1 BSD-3, cross_file 0.3.5+5 BSD-3, file 7.0.1 BSD-3, file_selector_android 0.5.2+11 Apache-2.0+BSD-3, file_selector_ios 0.5.3+6 BSD-3, file_selector_linux 0.9.4+1 BSD-3, file_selector_macos 0.9.5+1 BSD-3, file_selector_platform_interface 2.7.0 BSD-3, file_selector_web 0.9.5 BSD-3, file_selector_windows 0.9.3+6 BSD-3, fixnum 1.1.1 BSD-3, flutter_plugin_android_lifecycle 2.0.35 BSD-3, flutter_secure_storage_linux 1.2.3 BSD-3, flutter_secure_storage_macos 3.1.3 BSD-3, flutter_secure_storage_platform_interface 1.1.2 BSD-3, flutter_secure_storage_web 1.2.1 BSD-3, flutter_secure_storage_windows 3.1.2 BSD-3, flutter_web_plugins 0.0.0 BSD-3 (Flutter SDK), frontend_server_client 4.0.0 BSD-3, hooks 2.0.2 BSD-3, http 1.6.0 BSD-3, http_multi_server 3.2.2 BSD-3, http_parser 4.1.2 BSD-3, io 1.0.5 BSD-3, jni 1.0.3 BSD-3, jni_flutter 1.0.2 BSD-3, jni_util 1.0.0 BSD-3, js 0.6.7 BSD-3, json_annotation 4.12.0 BSD-3, leak_tracker 11.0.2 BSD-3, leak_tracker_flutter_testing 3.0.10 BSD-3, leak_tracker_testing 3.0.2 BSD-3, logging 1.3.0 BSD-3, matcher 0.12.19 BSD-3, material_color_utilities 0.13.0 Apache-2.0, meta 1.18.0 BSD-3, mime 2.0.0 BSD-3, native_toolchain_c 0.19.2 BSD-3, node_preamble 2.0.2 MIT+BSD-3, objective_c 9.5.0 BSD-3, package_config 2.2.0 BSD-3, package_info_plus_platform_interface 3.2.1 BSD-3, path_parsing 1.1.0 MIT, path_provider_android 2.3.1 BSD-3, path_provider_foundation 2.6.0 BSD-3, path_provider_linux 2.2.2 BSD-3, path_provider_windows 2.3.0 BSD-3, petitparser 7.0.2 MIT, platform 3.1.6 BSD-3, pool 1.5.2 BSD-3, pub_semver 2.2.0 BSD-3, qr 3.0.2 BSD-3, record_use 0.6.0 BSD-3, riverpod 3.3.2 MIT, screen_retriever 0.2.2 MIT, screen_retriever_linux 0.2.2 MIT, screen_retriever_macos 0.2.2 MIT, screen_retriever_platform_interface 0.2.2 MIT, screen_retriever_windows 0.2.2 MIT, serial_csv 0.5.2 MIT, share_plus_platform_interface 6.1.0 BSD-3, shelf 1.4.2 BSD-3, shelf_packages_handler 3.0.2 BSD-3, shelf_static 1.1.3 BSD-3, shelf_web_socket 3.0.0 BSD-3, sky_engine 0.0.0 BSD-3 (Flutter SDK), source_map_stack_trace 2.1.2 BSD-3, source_maps 0.10.13 BSD-3, source_span 1.10.2 BSD-3, stack_trace 1.12.1 BSD-3, state_notifier 1.0.0 MIT, stream_channel 2.1.4 BSD-3, stream_transform 2.1.1 BSD-3, string_scanner 1.4.1 BSD-3, term_glyph 1.2.2 BSD-3, test 1.31.0 BSD-3, test_api 0.7.11 BSD-3, test_core 0.6.17 BSD-3, typed_data 1.4.0 BSD-3, url_launcher_android 6.3.32 BSD-3, url_launcher_ios 6.4.1 BSD-3, url_launcher_linux 3.2.2 BSD-3, url_launcher_macos 3.2.5 BSD-3, url_launcher_web 2.4.3 BSD-3, url_launcher_windows 3.1.5 BSD-3, uuid 4.6.0 MIT, vector_graphics_codec 1.1.13 BSD-3, vector_graphics_compiler 1.3.0 BSD-3, vector_math 2.2.0 BSD-3+zlib, vm_service 15.2.0 BSD-3, watcher 1.2.1 BSD-3, web 1.1.1 BSD-3, web_socket 1.0.1 BSD-3, web_socket_channel 3.0.3 BSD-3, webkit_inspection_protocol 1.2.1 BSD-3, win32 5.15.0 BSD-3, xdg_directories 1.1.0 BSD-3, xml 6.6.1 MIT
+
+**Direct dev** (14):
+build_runner 2.15.1 BSD-3, camera_platform_interface 2.15.0 BSD-3, drift_dev 2.34.0 MIT, fake_async 1.3.3 Apache-2.0, flutter_lints 5.0.0 BSD-3, flutter_test 0.0.0 BSD-3 (Flutter SDK), glob 2.1.3 BSD-3, icon_font_generator 4.1.0 MIT, marionette_flutter 0.7.0 Apache-2.0, mocktail 1.0.5 MIT, path_provider_platform_interface 2.1.3 BSD-3, plugin_platform_interface 2.1.8 BSD-3, riverpod_generator 4.0.4 MIT, url_launcher_platform_interface 2.3.2 BSD-3
+
+**Transitive, dev tooling only** (20):
+analyzer_buffer 0.3.3 MIT, build 4.0.7 BSD-3, build_config 1.3.2 BSD-3, build_daemon 4.1.3 BSD-3, built_collection 5.1.1 BSD-3, built_value 8.12.6 BSD-3, checked_yaml 2.0.4 BSD-3, cli_util 0.4.2 BSD-3, code_builder 4.11.1 BSD-3, dart_style 3.1.8 BSD-3, freezed_annotation 3.1.0 MIT, graphs 2.3.2 BSD-3, lints 5.1.1 BSD-3, logger 2.7.0 MIT, mockito 5.6.4 Apache-2.0, pubspec_parse 1.5.0 BSD-3, recase 4.1.0 BSD-2, riverpod_analyzer_utils 1.0.0-dev.10 MIT, source_gen 4.2.4 BSD-3, sqlparser 0.44.5 MIT
+
+
+Traffic, by package (none unless stated):
+- `http`, `web_socket_channel`, `web_socket`, `shelf*`, `vm_service`, `test*`, `build_daemon`, `coverage`,
+  `webkit_inspection_protocol`, `marionette_flutter`: HTTP and socket libraries or dev servers; nothing in the app's
+  `lib/` imports `package:http` or a WebSocket, and a release build carries none of them (debug-only
+  Marionette and the VM service listen on localhost).
+- `flutter_svg`, `vector_graphics`: can fetch an SVG by URL (`SvgPicture.network`); the app calls neither,
+  its SVGs are assets.
+- `url_launcher`, `share_plus`: hand an address or a file to the system on a tap; no connection of their own.
+- `camera`, `file_selector`, `qr_flutter`, `zxing2`: local capture and parsing.
+- `sqlite3` (with `hooks: user_defines: sqlite3: source: sqlite3mc`): its build hook downloads a prebuilt
+  SQLite3MultipleCiphers library from the package's release at build time (`lib/src/hook/compile/description.dart`);
+  nothing at runtime.
+- `flutter_riverpod`, `riverpod`, `logger`, `win32`, `web`, `drift`, `slang`, `icon_font_generator`,
+  `native_toolchain_c`, `drift_dev`: the words "firebase", "dio", "sentry", "telemetry", "analytics" and "socket"
+  appear in doc comments, API names (`win32`'s Winsock bindings) and JS interop names only.
+- `glitch_vpn_core`: no Dart network client; the traffic is the core's, listed in CLAUDE.md's first hard rule.
+- The app's own clients are `lib/data/geo`, `lib/data/net` (subscription, geo and check downloads), the addresses
+  CLAUDE.md names; they are not packages.
+
+Unexplained, raised for the person or the coordinator:
+- The licence of the native SQLite3MultipleCiphers library `sqlite3` fetches at build time is not in the licences
+  list, and the audit did not read it: the list's registry holds the `sqlite3` package's LICENSE (MIT, the Dart
+  bindings) only.
+- Core Go modules the notices file lists under more than one licence: `github.com/xtls/xray-core` (MIT, MPL-2.0),
+  `github.com/metacubex/mihomo` (GPL-3.0, MIT), and a few `BSD-2-Clause, GPL-3.0, MIT` modules; the list keeps
+  MPL-2.0 and GPL-3.0 for the two engines as before, and the notices file names every licence of every module.
+- `LGPL-3.0 with static-linking exception` appears once among the Go modules (`github.com/juju/ratelimit` v1.0.2);
+  it is GPL-3.0 compatible, and nothing is needed beyond the notice, but the person may want to read it.
