@@ -72,6 +72,12 @@ replaced by `third_party/wintun` (a refusing stub in the main variant, WireGuard
 (Opus) planted `wintun.dll` and its dependencies in the working directory, on PATH and beside the host
 executable: none was loaded. CI green on every composition.
 
-Waits on: the person's elevated Windows walk (connect on both engines, the adapter up, disconnect).
 
 - Cost: domain-dev (Sonnet), about 191k tokens over four rounds; review (Opus, high) about 177k.
+
+## Done, 2026-11-17
+
+Walked by the person, elevated, on a debug build of app f6859c2d with core v0.2.25 (fork v0.4.28-glitch.6,
+`wintun.dll` beside `libglitchcore.dll`): Windows' network profile log shows the tunnel connected on xray five
+times and on mihomo once between 22:06 and 22:09; after disconnect no Glitch adapter was left and the Wi-Fi
+had internet. The walk showed the engines bring up differently named adapters: B-0503.
