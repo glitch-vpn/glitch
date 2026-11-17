@@ -207,3 +207,62 @@ The order for the service (elevated; the app process in a portable build):
    profile (about 8 s). Windows 10 and 24H2 untested.
 
 - Cost: general-purpose (Opus), about 383k tokens, 181 calls, 76 minutes.
+
+## Card
+
+Goal: On Windows the user turns on a Wi-Fi hotspot in Settings › Connection; its clients go through the tunnel
+and the user's routing while the VPN is up, and directly or nowhere (the block switch) while it is down; the
+user sets the network's name, password and band, shares it by a QR code, and sees and blocks the devices on it.
+Out of scope: Android and other platforms; a DHCP responder of our own (ICS's, repaired, serves); IPv6 for
+clients (they get a link-local address only, so nothing leaks); keeping the tunnel's adapter across a server
+switch.
+Domains:
+- vpn, the core (`glitch-vpn/libglitchcore`, elevated: the service, or the app's own process in a debug or
+  portable build): the shared connection and the block, driven by the core's own tunnel events, in the order
+  phase 4 records; ICS's repair before a start; a per-device block; events for what it did and what failed.
+- vpn, the plugin (`glitch-vpn/glitch_vpn_core_plugin`, unelevated): the hotspot through WinRT
+  (`NetworkOperatorTetheringManager`: configure, start, stop, clients, the no-connections timeout, the user's
+  own configuration saved and put back), the Dart API, and the bridge to the core's sharing in-process and
+  over the service's pipe; the fallback of phase 4's step 8 (restart on the other profile) is the plugin's,
+  on the core's event.
+- vpn, the app (`lib/data/vpn/`): the wrapper the notifiers call; data: the switch, the block (on by
+  default), the name, the password and the band, and the blocked devices; app-ui: the frames below;
+  platform: the hotspot stops on quit and comes back when the app starts with the switch on; copy: the
+  strings.
+Contract: the existing mechanism is the core's session lifecycle — the core already knows each tunnel-up,
+server switch and tunnel-down, and the one adapter «GlitchVPN» (B-0503) is the identity it shares; the
+hotspot adds an elevated sharing state the plugin sets (`{hotspot on|off, blockWhileTunnelDown}`, and the
+blocked devices), applied by the core on its own events, and reported as events through the status port as
+every other core event is. The plugin's Dart surface is the contract the app builds against: a hotspot
+channel beside `vpn_status_channel.dart` (state: off, starting, on, failed with a reason; the clients; the
+bands the adapter has) and calls to configure, start, stop and block. Each builder reads phase 4's order and
+this contract before its first write.
+Design: K37 (the rules), HS1–HS7, HP1, HP2, NS14, NS15, NP36, the rail item in K2 and the switch row in K15;
+NS12 and NP35 for the proxy modes, where the switch is unlocked (Decided, 2026-11-17). An ICS repair runs
+inside «Starting» (HS4); what a repair does not fix is «Failed» (HS5) with its reason. The pages win.
+Copy: every string of the frames above, drafted on the pages; the copywriter's table goes in as drafted
+(the person reviews the list later); the passphrase is not called secret.
+Runs:
+1. Core: sharing (`HNetCfgStartSharing`/`StopSharing`, found at runtime, with the fallback reported), the
+   block (forwarding off on the hotspot's interface, re-applied after every Start), ICS's repair (phase 3:
+   HomeNet's stale flags, a missing `PreferredPublicInterface`, `SharedAccess` restarted, never while the
+   hotspot runs), the per-device block, the events; the service's pipe command; tests per step, and a live
+   check by the builder of what runs unelevated. The per-device block is measured first (a WFP filter at
+   `IPFORWARD` by the client's address beside ICS's `NatForwardFilter`, which phase 2 could not judge): if it
+   does not drop a client's forwarded traffic, report it and build the rest.
+   Released; the plugin's pin bumped.
+2. Plugin: WinRT lifecycle and configuration (the old branch's calls and checks, `origin/claude/windows-
+   hotspot-vpn-tunnel-langmq`, minus its premise of sharing the tunnel's adapter), the timeout, the saved and
+   restored configuration, the Dart channel, the bridge to run 1, the example app; released, the app's pin
+   bumped.
+3. Copy, in parallel with 1–2.
+4. App, against the pinned plugin: data and the wrapper, then the screens; `docs/map/vpn.md` gains the
+   hotspot's rules (phases 2–4), and `docs/map/platform.md` what quit and start do.
+Flows: the person's walk by hand, elevated, with B-0503's: the hotspot on with the VPN off (block on: no
+internet; off: direct), connect (the client exits through the VPN and the user's rules), a server switch, an
+engine switch, disconnect, a device blocked and unblocked, the switch off (the user's own hotspot settings
+and the timeout back), quit and start again. The client's HTTPS failures through ICS seen on this PC with WSL
+in mirrored mode (phase 4) are judged first, with WSL's mirrored mode off, before the core is suspected.
+Done when: each repository's gate and CI green, released and pinned; the app's analyzer, the areas' tests
+and the whole suite at the merge; the goldens of the frames read; the walk passes.
+Base: the core at B-0503's release; the plugin at 06ae637; oss at 9ab15a47.

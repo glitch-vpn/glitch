@@ -17,6 +17,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
 - [B-0503](backlog/B-0503-one-adapter-every-engine.md) `vpn` Every engine brings up the same adapter on Windows
+- [B-0486](backlog/B-0486-windows-wifi-hotspot-shares-tunnel.md) `platform` `vpn` `app-ui` `copy` Windows shares the VPN over a Wi-Fi hotspot (M11)
 
 ## Next
 
@@ -29,7 +30,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0460](backlog/B-0460-service-names-resolved-once-through-a-path.md) `vpn` `data` `app-ui` `copy` `design` Service names are resolved once, through the path the person chooses
 - [B-0075](backlog/B-0075-m11-app-lives-machine-tray-start.md) `platform` `app-ui` `copy` `release` M11: The app lives on its machine: tray, start at sign-in, permissions, links from outside
   - [B-0030](backlog/B-0030-proxy-mode.md) `vpn` `app-ui` Proxy and system proxy modes, with the user's credentials
-  - [B-0486](backlog/B-0486-windows-wifi-hotspot-shares-tunnel.md) `platform` `vpn` `app-ui` Windows shares the VPN over a Wi-Fi hotspot
   - [B-0474](backlog/B-0474-connect-on-launch.md) `data` `app-ui` `platform` `vpn` `copy` `design` The app can connect by itself when it starts, and at boot where the system lets it
   - [B-0475](backlog/B-0475-android-quick-actions.md) `platform` `vpn` `app-ui` `copy` `design` Android's quick actions connect and disconnect without opening the app
   - [B-0147](backlog/B-0147-what-closing-window-does-trays-menu.md) `platform` `design` What closing the window does, and the tray's menu
