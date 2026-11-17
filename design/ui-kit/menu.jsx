@@ -137,7 +137,8 @@ UIKIT.cards.F18 = () => (
           <div style={{ display: 'grid', gridTemplateColumns: '88px minmax(0,1fr)', borderBottom: '1px solid var(--border)' }}>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>when</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Действия над строкой, к которой привязан ⋮: провайдер, свои конфиги и их серверы, устройство расширения.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>Действия над строкой, к которой привязан ⋮: провайдер, свои конфиги, сервер, устройство расширения.</span>
+              <span style={{ font: "400 12px/16px 'Fira Sans',sans-serif", color: 'var(--strong-muted)', textWrap: 'pretty' }}>У сервера то же меню открывают долгое нажатие на строку (телефон, планшет) и правый клик (десктоп): тогда панель встаёт под строкой, правым краем по её кнопкам.</span>
             </div>
             <span style={{ padding: '8px 12px 8px 0', borderTop: '1px solid var(--border)', font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--accent-blue-fg)' }}>anchor</span>
             <div style={{ padding: '8px 0', borderTop: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
@@ -444,7 +445,36 @@ UIKIT.cards.F18 = () => (
               </div>
             </div>
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Опции своих конфигов · приложение</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10, K11, K12 · My own servers и их серверы</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10 · строка My own servers</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
+            <div style={{ position: 'relative', width: 240, height: 264, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', left: 16, top: 16 }}>
+                <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
+                  <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
+                </div>
+              </div>
+              <div style={{ width: 'max-content', minWidth: 160, maxWidth: 280, boxSizing: 'border-box', padding: 4, borderRadius: 12, background: 'var(--surface2)', boxShadow: 'inset 0 0 0 1px var(--border)', display: 'flex', flexDirection: 'column', position: 'absolute', left: 16, top: 52 }}>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <glitch-icon name="star_outline" size="16" style={{ color: 'var(--fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Add to favourites</span>
+                </div>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <glitch-icon name="pulse" size="16" style={{ color: 'var(--fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Check ping</span>
+                </div>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <glitch-icon name="pencil" size="16" style={{ color: 'var(--fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Rename</span>
+                </div>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--fg)' }}>
+                  <glitch-icon name="share" size="16" style={{ color: 'var(--fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Share</span>
+                </div>
+              </div>
+            </div>
+            <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Опции сервера · приложение</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename и Share — только у своего</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
             <div style={{ position: 'relative', width: 240, height: 264, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>

@@ -14,7 +14,7 @@ directly or through other components.
 In the page's order. A card a generator writes names it: change that generator in `tool/design/cards/`
 and run `apply.py`, never the card's file.
 
-- **F1** `design/ui-kit/buttons.jsx:54` — Кнопки — 7 типов × 6 состояний, «скопировано», compact, размеры десктопа; icon-btn ghost и tonal
+- **F1** `design/ui-kit/buttons.jsx:58` — Кнопки — 7 типов × 6 состояний, «скопировано», compact, размеры десктопа; icon-btn ghost и tonal
 - **F2** `design/ui-kit/fields.jsx:84` — Поля ввода — 5 типов × 7 состояний, search десктопа и compact; config переносится по токенам и растёт с содержимым, редактор конфига нумерует строки и подсвечивает INI, YAML и JSON, в одну строку — только короткое значение, которое влезает целиком
 - **F3** `design/ui-kit/toggles.jsx:23` — Тоглер, чекбокс и радио
 - **F16** `design/ui-kit/toggler-motion.jsx:4` — Тоглер — анимация; written by `tool/design/cards/f16.py`
@@ -1053,60 +1053,61 @@ and run `apply.py`, never the card's file.
 - `BtnSecondaryIcon` :127 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 22 more (1 cards, 33 frames)
 - `BtnDanger` :143 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 22 more (4 cards, 30 frames)
 - `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 290 more (28 cards, 274 frames)
-- `RenameActions` :274 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `RenameTouchActions` :292 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `Caret` :301 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 165 more (17 cards, 160 frames)
-- `addressSpans` :324 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 199 more (20 cards, 191 frames)
-- `breakAtTokens` :330 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 199 more (20 cards, 191 frames)
-- `configFormat` :381 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `withinHighlightLimit` :390 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `flowSegments` :394 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `splitComment` :406 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `iniSegments` :413 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `yamlSegments` :422 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `lineSegments` :431 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `jsonFoldEnd` :443 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `yamlFoldEnd` :465 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `foldRanges` :483 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `highlightedLine` :489 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `ConfigLines` :507 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `useScrollThumb` :555 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `ConfigEditor` :586 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `Field` :650 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
-- `BtnLink` :739 — used by K4, K9, K16, K18, K19, K20, K21, K22, K26, K28, AP0, AP1 and 111 more (10 cards, 113 frames)
-- `Toggle` :766 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K15, K16, K21, K30, K31, K35, K37, NS1, NS8, NS9, NS2 and 118 more (8 cards, 122 frames)
-- `Checkbox` :796 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, NS9, NS2, NS3, NS4, NS5 and 73 more (7 cards, 78 frames)
-- `Radio` :824 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, AS11, AM13, SS3, SS6 and 61 more (8 cards, 65 frames)
-- `maskOf` :853 — used by no card or frame
-- `outline` :868 — CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
-- `VisorFocusRing` :899 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
-- `Visor` :936 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
-- `ConnectBtn` :982 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
-- `BottomNav` :1038 — used by K32, K33, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 139 more (2 cards, 149 frames)
-- `pingColor` :1092 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 110 more (12 cards, 110 frames)
-- `Ping` :1096 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 110 more (12 cards, 110 frames)
-- `SelectServerBtn` :1113 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22 and 42 more (3 cards, 51 frames)
-- `ContentWarning` :1159 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by AS9, AP8, AM11, TV16
-- `MenuItem` :1203 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, AP0, AP1 and 122 more (10 cards, 124 frames)
-- `MenuPanel` :1230 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K4, K8, K10, K11, K12, K15, K16, K21, K26, AP0, AP1, AP2 and 94 more (9 cards, 97 frames)
-- `Menu` :1258 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 81 more (8 cards, 85 frames)
-- `SettingsGroup` :1309 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K29, K30 and 177 more (16 cards, 173 frames)
-- `SettingsGroupRow` :1336 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K34, K35 and 136 more (13 cards, 135 frames)
-- `SettingsGroupValueRow` :1379 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 74 more (7 cards, 79 frames)
-- `SettingsGroupFactsRow` :1397 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
-- `CameraView` :1423 — used by AM8, AM9, AM19
-- `useMoreBelow` :1470 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
-- `Sheet` :1504 — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
-- `DrawerBody` :1570 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
-- `RightDrawer` :1601 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
-- `DialogScope` :1641 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
-- `Dialog` :1684 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
-- `ToastTimer` :1750 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `Toast` :1758 — used by K15, K16, K19, K26, NM21, NM22, DM5
-- `ToastStack` :1789 — used by no card or frame
-- `InboxText` :1835 — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `InboxCard` :1849 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
-- `SummaryRow` :1887 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, TV31, TB14
+- `IconBtnToggle` :209 — used by no card or frame
+- `RenameActions` :285 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `RenameTouchActions` :303 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `Caret` :312 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 165 more (17 cards, 160 frames)
+- `addressSpans` :335 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 199 more (20 cards, 191 frames)
+- `breakAtTokens` :341 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 199 more (20 cards, 191 frames)
+- `configFormat` :392 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `withinHighlightLimit` :401 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `flowSegments` :405 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `splitComment` :417 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `iniSegments` :424 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `yamlSegments` :433 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `lineSegments` :442 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `jsonFoldEnd` :454 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `yamlFoldEnd` :476 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `foldRanges` :494 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `highlightedLine` :500 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `ConfigLines` :518 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `useScrollThumb` :566 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `ConfigEditor` :597 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `Field` :661 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 154 more (17 cards, 149 frames)
+- `BtnLink` :750 — used by K4, K9, K16, K18, K19, K20, K21, K22, K26, K28, AP0, AP1 and 111 more (10 cards, 113 frames)
+- `Toggle` :777 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K15, K16, K21, K30, K31, K35, K37, NS1, NS8, NS9, NS2 and 118 more (8 cards, 122 frames)
+- `Checkbox` :807 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, NS9, NS2, NS3, NS4, NS5 and 73 more (7 cards, 78 frames)
+- `Radio` :835 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, AS11, AM13, SS3, SS6 and 61 more (8 cards, 65 frames)
+- `maskOf` :864 — used by no card or frame
+- `outline` :879 — CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
+- `VisorFocusRing` :910 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
+- `Visor` :947 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
+- `ConnectBtn` :993 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 115 more (2 cards, 125 frames)
+- `BottomNav` :1049 — used by K32, K33, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 139 more (2 cards, 149 frames)
+- `pingColor` :1103 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 110 more (12 cards, 110 frames)
+- `Ping` :1107 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 110 more (12 cards, 110 frames)
+- `SelectServerBtn` :1124 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, AS11, AS12, AS18, AS19, AS20, AM13, AM14, AM21, AM22 and 42 more (3 cards, 51 frames)
+- `ContentWarning` :1170 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by AS9, AP8, AM11, TV16
+- `MenuItem` :1214 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, AP0, AP1 and 122 more (10 cards, 124 frames)
+- `MenuPanel` :1241 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K4, K8, K10, K11, K12, K15, K16, K21, K26, AP0, AP1, AP2 and 94 more (9 cards, 97 frames)
+- `Menu` :1269 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 81 more (8 cards, 85 frames)
+- `SettingsGroup` :1320 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K29, K30 and 177 more (16 cards, 173 frames)
+- `SettingsGroupRow` :1347 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K34, K35 and 136 more (13 cards, 135 frames)
+- `SettingsGroupValueRow` :1390 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 74 more (7 cards, 79 frames)
+- `SettingsGroupFactsRow` :1408 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
+- `CameraView` :1434 — used by AM8, AM9, AM19
+- `useMoreBelow` :1481 — Tracks whether a scrolling body still hides content below its fold. — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
+- `Sheet` :1515 — used by K14, K15, K21, K25, K31, AM1, AM2, AM3, AM4, AM5, AM15, AM18 and 80 more (5 cards, 87 frames)
+- `DrawerBody` :1581 — The body's scrollbar is thin and shows only under the pointer. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
+- `RightDrawer` :1612 — UI-kit F12 — drawer for both desktop modes and K30 notifications on the phone. — used by K15, K31, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1 and 95 more (2 cards, 105 frames)
+- `DialogScope` :1652 — The affected object as a two-line card: the name in one line, the detail under it in at most two; the icon sits on the first line. — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
+- `Dialog` :1695 — `focus` names the button a D-pad holds: 'cancel' or 'verb' (the TV's Back from Home, K32). — used by K14, K15, K16, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 15 more (3 cards, 24 frames)
+- `ToastTimer` :1761 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `Toast` :1769 — used by K15, K16, K19, K26, NM21, NM22, DM5
+- `ToastStack` :1800 — used by no card or frame
+- `InboxText` :1846 — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `InboxCard` :1860 — F8's inbox card. — used by K30, US1, US2, UP1, UM1, UM2, UM4
+- `SummaryRow` :1898 — A label/value row of the phone card: 24, the label in label-s muted-fg, the value at the right edge. — used by K8, K22, AS9, AP8, AM11, IM1, IM9, TV31, TB14
 
 ## Flow texts
 

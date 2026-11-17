@@ -80,7 +80,8 @@ def anatomy():
 
 def constraints():
     return section('Ограничения', ctable([
-        ('when', ['Действия над строкой, к которой привязан ⋮: провайдер, свои конфиги и их серверы, устройство расширения.']),
+        ('when', ['Действия над строкой, к которой привязан ⋮: провайдер, свои конфиги, сервер, устройство расширения.',
+                  'У сервера то же меню открывают долгое нажатие на строку (телефон, планшет) и правый клик (десктоп): тогда панель встаёт под строкой, правым краем по её кнопкам.']),
         ('anchor', ['Глиф more_vert 16 в боксе 32. Пока меню открыто, глиф muted-fg.']),
         ('place', ['Под якорем, в 4 от него, левым краем по якорю.',
                    'Нет места снизу — вверх, в 4 над якорем. Пересекло бы правый край контейнера — правым краем по якорю.']),
@@ -158,10 +159,12 @@ def kind_thumb(items, height):
 def kinds():
     provider = kind_thumb([item(i, l) for i, l in PROVIDER_ITEMS] + [item('delete_forever', 'Delete', destructive=True)], 264)
     my_config = kind_thumb([item('pencil', 'Rename'), item('share', 'Share')], 264)
+    server = kind_thumb([item('star_outline', 'Add to favourites'), item('pulse', 'Check ping'), item('pencil', 'Rename'), item('share', 'Share')], 264)
     device = kind_thumb([item('delete_forever', 'Удалить', destructive=True)], 264)
     grid = ('<div style="display:flex;justify-content:space-between;align-items:flex-start;">'
             + kind(provider, 'Опции провайдера · приложение', 'Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details — всегда', 260)
-            + kind(my_config, 'Опции своих конфигов · приложение', 'Cross-platform K10, K11, K12 · My own servers и их серверы', 260)
+            + kind(my_config, 'Опции своих конфигов · приложение', 'Cross-platform K10 · строка My own servers', 260)
+            + kind(server, 'Опции сервера · приложение', 'Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename и Share — только у своего', 260)
             + kind(device, 'Опции устройства · расширение', 'Extension New «Мои устройства» · Удалить → E3b', 260)
             + '</div>')
     return section('Виды', grid)

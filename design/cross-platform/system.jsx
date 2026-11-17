@@ -200,6 +200,17 @@ function IconBtn({ icon, state = 'calm', copied = false, tonal = false, dense = 
   );
 }
 
+// UI-kit F1 — icon-btn · toggle: an action with two positions, a server's favourite. The glyph is the position,
+// the outline off and the fill on, so colour does not carry it: on is fg; off is muted-fg, so a column of them stays
+// quiet beside the names, and fg where its row is lit — under the pointer, in keyboard or D-pad focus (`lit`) — and
+// under the pointer or in focus itself.
+const TOGGLE_GLYPHS = { star: { off: 'star_outline', on: 'star' } };
+
+function IconBtnToggle({ on = false, glyph = 'star', state = 'calm', lit = false, dense = false, style }) {
+  const quiet = !on && !lit && (state === 'calm' || state === 'disabled');
+  return <IconBtn icon={TOGGLE_GLYPHS[glyph][on ? 'on' : 'off']} state={state} dense={dense} style={{ ...(quiet ? { color: 'var(--muted-fg)' } : null), ...style }} />;
+}
+
 // ── F2 ──
 
 // A field's ring carries a hue only for a warning or an error: a coloured ring for focus or a valid
@@ -1903,6 +1914,7 @@ Object.assign(window, {
   BtnDanger,
   BtnLink,
   IconBtn,
+  IconBtnToggle,
   Toggle,
   Checkbox,
   Radio,
