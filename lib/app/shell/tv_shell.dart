@@ -22,6 +22,7 @@ class TvShell extends StatelessWidget {
     required this.onSelected,
     required this.home,
     required this.body,
+    this.lead,
     super.key,
   });
 
@@ -34,6 +35,11 @@ class TvShell extends StatelessWidget {
 
   /// The page's body for every destination but Home.
   final Widget body;
+
+  /// What the page keeps in the lead column under the navigation, such as
+  /// Settings' sections. It registers the element the D-pad enters the page on
+  /// through [TvPageScope].
+  final Widget? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +57,7 @@ class TvShell extends StatelessWidget {
                   destinations: destinations,
                   selected: selected,
                   onSelected: onSelected,
+                  lead: lead,
                   body: body,
                 ),
       ),
@@ -58,19 +65,50 @@ class TvShell extends StatelessWidget {
   }
 }
 
-/// A page with the navigation in its lead and its body beside it. ← and → move
-/// along the items, ↓ leaves into the body, and Back goes Home.
+/// What a page beside the navigation reaches the shell through.
+class TvPageScope extends InheritedWidget {
+  const TvPageScope({
+    required this.leadEntry,
+    required this.focusNavigation,
+    required super.child,
+    super.key,
+  });
+
+  /// The element of the lead column the D-pad enters the page on: ↓ and OK in
+  /// the navigation land there, and Back from the body returns there. The lead
+  /// sets it while it is built.
+  final ValueNotifier<FocusNode?> leadEntry;
+
+  /// Puts the focus on the navigation's active item.
+  final VoidCallback focusNavigation;
+
+  static TvPageScope of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<TvPageScope>();
+    assert(scope != null, 'a TV page scope is above every page but Home');
+    return scope!;
+  }
+
+  @override
+  bool updateShouldNotify(TvPageScope oldWidget) => false;
+}
+
+/// A page with the navigation in its lead and its body beside it. ← and →
+/// move along the items; OK and ↓ enter the page, on the lead's entry or else
+/// the body's first control. Back climbs from the body to the lead, from the
+/// lead to the navigation, and from the navigation Home.
 class _TvPage extends StatefulWidget {
   const _TvPage({
     required this.destinations,
     required this.selected,
     required this.onSelected,
+    required this.lead,
     required this.body,
   });
 
   final List<ShellDestination> destinations;
   final ShellDestination selected;
   final ValueChanged<ShellDestination> onSelected;
+  final Widget? lead;
   final Widget body;
 
   @override
@@ -82,18 +120,28 @@ class _TvPageState extends State<_TvPage> {
     for (final destination in widget.destinations)
       destination: FocusNode(debugLabel: 'pill $destination'),
   };
+  final _leadEntry = ValueNotifier<FocusNode?>(null);
+  final _leadRegion = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'lead',
+  );
+  final _bodyRegion = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'body',
+  );
 
   @override
   void initState() {
     super.initState();
     // The page was chosen from the navigation, which stood on Home and is gone
-    // with it: the focus lands on the page's own item.
+    // with it: the focus enters the page, or lands on the page's own item when
+    // the page has nothing to hold it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final focus = FocusManager.instance.primaryFocus;
-      if (focus == null || focus is FocusScopeNode) {
-        _nodes[widget.selected]?.requestFocus();
-      }
+      if (focus == null || focus is FocusScopeNode) _enterPageOrStay();
     });
   }
 
@@ -102,7 +150,53 @@ class _TvPageState extends State<_TvPage> {
     for (final node in _nodes.values) {
       node.dispose();
     }
+    _leadRegion.dispose();
+    _bodyRegion.dispose();
+    _leadEntry.dispose();
     super.dispose();
+  }
+
+  /// Puts the focus on the lead's entry, else on the body's first control.
+  /// False where the page has neither.
+  bool _enterPage() {
+    final entry = _leadEntry.value;
+    if (entry != null && entry.context != null) {
+      entry.requestFocus();
+      return true;
+    }
+    final controls = _bodyRegion.descendants.where(
+      (node) => node.canRequestFocus && !node.skipTraversal,
+    );
+    if (controls.isEmpty) return false;
+    controls.first.requestFocus();
+    return true;
+  }
+
+  void _enterPageOrStay() {
+    if (!_enterPage()) _nodes[widget.selected]?.requestFocus();
+  }
+
+  void _focusNavigation() => _nodes[widget.selected]?.requestFocus();
+
+  /// A choice from the navigation: the page changes, and once it has drawn the
+  /// focus goes in.
+  void _choose(ShellDestination destination) {
+    widget.onSelected(destination);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _enterPageOrStay();
+    });
+  }
+
+  void _back() {
+    final inNavigation = _nodes.values.any((node) => node.hasFocus);
+    final entry = _leadEntry.value;
+    if (inNavigation || entry == null) {
+      widget.onSelected(ShellDestination.home);
+    } else if (_leadRegion.hasFocus) {
+      _focusNavigation();
+    } else {
+      entry.requestFocus();
+    }
   }
 
   KeyEventResult _onKeyEvent(ShellDestination destination, KeyEvent event) {
@@ -115,7 +209,9 @@ class _TvPageState extends State<_TvPage> {
       case TvDirection.right when index < widget.destinations.length - 1:
         _nodes[widget.destinations[index + 1]]!.requestFocus();
       case TvDirection.down:
-        _nodes[destination]!.focusInDirection(TraversalDirection.down);
+        if (!_enterPage()) {
+          _nodes[destination]!.focusInDirection(TraversalDirection.down);
+        }
       case _:
         break;
     }
@@ -129,35 +225,49 @@ class _TvPageState extends State<_TvPage> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) widget.onSelected(ShellDestination.home);
+        if (!didPop) _back();
       },
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: TvLayout.leadWidth * scale,
-            child: TvLeadHead(
-              navigation: ListenableBuilder(
-                listenable: Listenable.merge(_nodes.values.toList()),
-                builder:
-                    (context, _) => TvNavigationPill(
-                      destinations: widget.destinations,
-                      selected: widget.selected,
-                      focused:
-                          _nodes.entries
-                              .where((entry) => entry.value.hasPrimaryFocus)
-                              .map((entry) => entry.key)
-                              .firstOrNull,
-                      nodeOf: (destination) => _nodes[destination]!,
-                      onKeyEvent: _onKeyEvent,
-                      onSelected: widget.onSelected,
+      child: TvPageScope(
+        leadEntry: _leadEntry,
+        focusNavigation: _focusNavigation,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: TvLayout.leadWidth * scale,
+              child: Column(
+                children: [
+                  TvLeadHead(
+                    navigation: ListenableBuilder(
+                      listenable: Listenable.merge(_nodes.values.toList()),
+                      builder:
+                          (context, _) => TvNavigationPill(
+                            destinations: widget.destinations,
+                            selected: widget.selected,
+                            focused:
+                                _nodes.entries
+                                    .where(
+                                      (entry) => entry.value.hasPrimaryFocus,
+                                    )
+                                    .map((entry) => entry.key)
+                                    .firstOrNull,
+                            nodeOf: (destination) => _nodes[destination]!,
+                            onKeyEvent: _onKeyEvent,
+                            onSelected: _choose,
+                          ),
                     ),
+                  ),
+                  if (widget.lead case final lead?) ...[
+                    SizedBox(height: TvLayout.leadHeadGap * scale),
+                    Expanded(child: Focus(focusNode: _leadRegion, child: lead)),
+                  ],
+                ],
               ),
             ),
-          ),
-          SizedBox(width: TvLayout.gutter * scale),
-          Expanded(child: widget.body),
-        ],
+            SizedBox(width: TvLayout.gutter * scale),
+            Expanded(child: Focus(focusNode: _bodyRegion, child: widget.body)),
+          ],
+        ),
       ),
     );
   }

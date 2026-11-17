@@ -150,6 +150,7 @@ Map<int, SubscriptionWithProvider> tvSubscriptions({bool many = false}) => {
 Future<FakeVpnService> pumpTvHome(
   WidgetTester tester, {
   List<ProviderWithServers>? groups,
+  Stream<List<ProviderWithServers>>? groupsStream,
   Map<int, SubscriptionWithProvider>? subscriptions,
   ServerSelection? selection = const SelectedBalancer(2),
   ThemeVariant variant = ThemeVariant.dark,
@@ -182,6 +183,7 @@ Future<FakeVpnService> pumpTvHome(
         db: inMemoryStore(),
         vpn: service,
         groups: shown,
+        groupsStream: groupsStream,
         subscriptions: subscriptions ?? tvSubscriptions(),
       ),
       statusBarMomentProvider.overrideWithValue(tvMoment),
@@ -207,6 +209,8 @@ Future<FakeVpnService> pumpTvHome(
 Widget tvShell({
   ShellDestination selected = ShellDestination.home,
   ValueChanged<ShellDestination>? onSelected,
+  Widget body = const SizedBox.shrink(),
+  Widget? lead,
 }) {
   final destinations = ShellDestination.of(ShellMode.television);
   void select(ShellDestination destination) => onSelected?.call(destination);
@@ -223,7 +227,8 @@ Widget tvShell({
       animateMascot: false,
       mascotSeed: 11,
     ),
-    body: const SizedBox.shrink(),
+    lead: lead,
+    body: body,
   );
 }
 
