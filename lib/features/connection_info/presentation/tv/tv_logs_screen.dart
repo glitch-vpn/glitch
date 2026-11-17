@@ -32,6 +32,7 @@ class _TvLogsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
+    final fade = TvLayout.moreBelowFade * metrics.scale;
     final state = ref.watch(logsControllerProvider);
     final controller = ref.read(logsControllerProvider.notifier);
 
@@ -85,9 +86,11 @@ class _TvLogsScreen extends ConsumerWidget {
                     child: LogList(
                       lines: state.visible,
                       rowHeight: 32,
+                      bottomInset: fade,
                       rowBuilder:
                           (context, line) => TvFocusBox(
                             radius: metrics.roundCard,
+                            clearBelow: fade,
                             builder:
                                 (context, focused) => LogRow(
                                   line: line,

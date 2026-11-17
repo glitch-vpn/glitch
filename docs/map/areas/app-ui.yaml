@@ -406,6 +406,7 @@ areas:
       - test/support/focus_ring.dart
       - test/support/tab_order.dart
       - test/support/field_ring.dart
+      - test/support/ring_clip.dart
       - test/golden/glitch_button_golden_test.dart
       - test/golden/glitch_menu_golden_test.dart
       - test/golden/glitch_segmented_golden_test.dart

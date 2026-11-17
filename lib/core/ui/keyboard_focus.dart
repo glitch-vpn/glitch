@@ -260,6 +260,7 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
                                 target: this.context,
                                 scrollable: scrollable,
                                 overlayContext: overlayContext,
+                                sideReach: overflow,
                               ),
                       child: Align(
                         alignment: Alignment.topLeft,
@@ -290,18 +291,24 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
 }
 
 /// Cuts the ring, which is drawn in the overlay, to the viewport of the
-/// scrollable its control sits in, so it is never drawn where the control is
-/// not: nothing at all once the control has scrolled wholly out.
+/// scrollable its control sits in, widened at the sides by the ring's reach, so
+/// it is never drawn above or below where the control is: nothing at all once
+/// the control has scrolled wholly out.
 class _ViewportClipper extends CustomClipper<Rect> {
   _ViewportClipper({
     required this.target,
     required this.scrollable,
     required this.overlayContext,
+    required this.sideReach,
   }) : super(reclip: scrollable.position);
 
   final BuildContext target;
   final ScrollableState scrollable;
   final BuildContext overlayContext;
+
+  /// How far the ring may stand beyond the viewport's left and right edges: a
+  /// control as wide as its viewport has its ring's outer stroke there.
+  final double sideReach;
 
   @override
   Rect getClip(Size size) {
@@ -323,11 +330,19 @@ class _ViewportClipper extends CustomClipper<Rect> {
     final viewport = inClip(viewportBox);
     final control = inClip(targetBox);
 
-    return control.overlaps(viewport) ? viewport : Rect.zero;
+    return control.overlaps(viewport)
+        ? Rect.fromLTRB(
+          viewport.left - sideReach,
+          viewport.top,
+          viewport.right + sideReach,
+          viewport.bottom,
+        )
+        : Rect.zero;
   }
 
   @override
   bool shouldReclip(_ViewportClipper oldClipper) =>
+      oldClipper.sideReach != sideReach ||
       oldClipper.target != target ||
       oldClipper.scrollable != scrollable ||
       oldClipper.overlayContext != overlayContext;

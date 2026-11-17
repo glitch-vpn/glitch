@@ -10,12 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/pump_screen.dart';
+import '../../support/ring_clip.dart';
 import '../../support/semantics_expectations.dart';
 
 final _labels = AppLocale.en.translations;
@@ -379,27 +381,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Rect ringClip(WidgetTester tester) {
-      final clip = tester.widget<ClipRect>(
-        find
-            .ancestor(
-              of: find.byType(GlitchFocusRing),
-              matching: find.byType(ClipRect),
-            )
-            .first,
-      );
-      return clip.clipper!.getClip(
-        tester.getSize(
-          find
-              .ancestor(
-                of: find.byType(GlitchFocusRing),
-                matching: find.byType(ClipRect),
-              )
-              .first,
-        ),
-      );
-    }
-
     testWidgets('is cut to the viewport while the trigger is partly out', (
       tester,
     ) async {
@@ -408,7 +389,18 @@ void main() {
       await tester.pump();
 
       final viewport = tester.getRect(find.byKey(viewportKey));
-      expect(ringClip(tester), viewport);
+      final reach = GlitchFocusRing.reach(
+        tester.element(find.byKey(viewportKey)).tokens.metrics,
+      );
+      expect(
+        ringClip(tester),
+        Rect.fromLTRB(
+          viewport.left - reach,
+          viewport.top,
+          viewport.right + reach,
+          viewport.bottom,
+        ),
+      );
     });
 
     testWidgets('is not drawn once the trigger is wholly out', (tester) async {

@@ -7,9 +7,13 @@ import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter/widgets.dart';
 import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
+import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
 
 import '../../../support/pump_screen.dart';
+import '../../../support/ring_clip.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_info_harness.dart';
 
@@ -155,6 +159,30 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await pumpFrames(tester, frames: 2);
       expect(vpn.inspectorSwitches, [true, false, true]);
+    });
+  });
+
+  // A golden never scrolls to the end of the list, so the clearance of the last
+  // row from the fade is read off the geometry here.
+  testWidgets('the focused last row stands clear of the fade and the ring '
+      'whole at the sides', (tester) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+      await pressKeys(tester, [for (var i = 0; i < 12; i++) _down]);
+      await pumpFrames(tester, frames: 20);
+
+      final focused = tester.getRect(
+        find.byWidgetPredicate((w) => w is InspectorRow && w.lifted),
+      );
+      final fade = tester.getRect(find.byType(TvMoreBelow));
+      expect(focused.bottom, lessThanOrEqualTo(fade.top));
+
+      final reach = GlitchFocusRing.reach(
+        tester.element(find.byType(InspectorRow).first).tokens.metrics,
+      );
+      final clip = ringClip(tester);
+      expect(clip.left, lessThanOrEqualTo(focused.left - reach));
+      expect(clip.right, greaterThanOrEqualTo(focused.right + reach));
     });
   });
 }

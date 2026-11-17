@@ -7,12 +7,17 @@ import 'package:flutter/widgets.dart';
 import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
+import 'package:glitch_vpn/core/ui/tv_more_below.dart';
+import 'package:glitch_vpn/core/ui/tv_settings_rows.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/logs_view.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/pump_screen.dart';
+import '../../../support/ring_clip.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_info_harness.dart';
 
@@ -159,6 +164,49 @@ void main() {
       await pressKeys(tester, [_up, _select]);
       expect(find.byType(LogRow), findsNothing);
       expect(focusedSpot(), _logsRow);
+    });
+  });
+
+  testWidgets('the ring of a row stands whole at the sides of the table', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _openLogs(tester);
+      await pressKeys(tester, [_down]);
+
+      final row = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(TvFocusBox),
+              matching: find.byType(LogRow),
+            )
+            .first,
+      );
+      final reach = GlitchFocusRing.reach(
+        tester.element(find.byType(LogRow).first).tokens.metrics,
+      );
+      await pumpFrames(tester, frames: 3);
+      final clip = ringClip(tester);
+      expect(clip.left, lessThanOrEqualTo(row.left - reach));
+      expect(clip.right, greaterThanOrEqualTo(row.right + reach));
+    });
+  });
+
+  // A golden never scrolls to the end of the list, so the clearance of the last
+  // row from the fade is read off the geometry here.
+  testWidgets('the focused last visible row stands clear of the fade', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _openLogs(tester);
+      await pressKeys(tester, [for (var i = 0; i < 12; i++) _down]);
+      await pumpFrames(tester, frames: 20);
+
+      final focused = tester.getRect(
+        find.byWidgetPredicate((w) => w is LogRow && w.lifted),
+      );
+      final fade = tester.getRect(find.byType(TvMoreBelow));
+      expect(focused.bottom, lessThanOrEqualTo(fade.top));
     });
   });
 }

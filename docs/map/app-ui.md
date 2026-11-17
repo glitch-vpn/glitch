@@ -78,7 +78,9 @@ components and the containers, and this file does not repeat them.
   `focusWidth` is 3 where the others' is 2 (`GlitchMetrics.focusWidth`). `GlitchFocusRing` is the one ring: it, its `reach`,
   its inner ring and the visor's ring read `focusWidth`, so a sheet, drawer, field or menu reserves the
   television's wider ring; `TvFocusFrame` wraps a node and draws its ring with `GlitchFocusRing.above`, so the next row of a
-  list never covers it. `isDesktop` is true for it, so a container (a drawer, a dialog) takes the desktop's
+  list never covers it; the overlay cuts that ring to its scroll view's viewport, widened at the sides by the ring's reach so
+  a row as wide as its list keeps its whole ring, and Logs' and the Inspector's lists end in the fade's height of room
+  (`TvFocusBox.clearBelow` keeps a reached row above `TvMoreBelow`). `isDesktop` is true for it, so a container (a drawer, a dialog) takes the desktop's
   form; `isTelevision` tells it apart. The grid, the shelf's and the rows' numbers are K32's and K33's own
   pixels in `lib/core/layout/tv_layout.dart`, each multiplied by the scale where it is drawn.
 - Its pages are `lib/app/shell/tv_shell.dart` (the title-safe area, 48 and 27) and, on Home,

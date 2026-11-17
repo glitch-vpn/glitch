@@ -32,6 +32,7 @@ class _TvInspectorScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
+    final fade = TvLayout.moreBelowFade * metrics.scale;
     final state = ref.watch(inspectorControllerProvider);
     final controller = ref.read(inspectorControllerProvider.notifier);
 
@@ -71,9 +72,11 @@ class _TvInspectorScreen extends ConsumerWidget {
                   Expanded(
                     child: InspectorTable(
                       state: state,
+                      bottomInset: fade,
                       rowBuilder:
                           (context, record, columns) => TvFocusBox(
                             radius: metrics.roundCard,
+                            clearBelow: fade,
                             builder:
                                 (context, focused) => InspectorRow(
                                   record: record,

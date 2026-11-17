@@ -174,16 +174,21 @@ class InspectorTable extends StatelessWidget {
   const InspectorTable({
     required this.state,
     required this.rowBuilder,
+    this.bottomInset = 0,
     super.key,
   });
 
   final InspectorState state;
+
   final Widget Function(
     BuildContext context,
     InspectorRecord record,
     InspectorColumns columns,
   )
   rowBuilder;
+
+  /// Room under the last row, in pixels, so it can scroll clear of a fade.
+  final double bottomInset;
 
   @override
   Widget build(BuildContext context) {
@@ -211,6 +216,7 @@ class InspectorTable extends StatelessWidget {
                 child: ListView.builder(
                   itemCount: records.length,
                   itemExtent: InspectorRow.height * metrics.scale,
+                  padding: EdgeInsets.only(bottom: bottomInset),
                   itemBuilder:
                       (context, index) =>
                           rowBuilder(context, records[index], columns),

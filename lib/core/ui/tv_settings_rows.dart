@@ -12,8 +12,9 @@ import 'tv_focus.dart';
 
 /// Scrolls the element the D-pad has just reached into view, by the least that
 /// shows it with its ring: a ring is cut at the edge of a viewport, and a remote
-/// has no pointer to scroll for it.
-void ensureTvFocusVisible(BuildContext context) {
+/// has no pointer to scroll for it. [clearBelow] keeps that much of the viewport
+/// under the element free as well, for a fade the list ends in.
+void ensureTvFocusVisible(BuildContext context, {double clearBelow = 0}) {
   final box = context.findRenderObject();
   if (box is! RenderBox ||
       !box.hasSize ||
@@ -22,7 +23,12 @@ void ensureTvFocusVisible(BuildContext context) {
   }
   final reach = GlitchFocusRing.reach(context.tokens.metrics);
   box.showOnScreen(
-    rect: (Offset.zero & box.size).inflate(reach),
+    rect: Rect.fromLTRB(
+      -reach,
+      -reach,
+      box.size.width + reach,
+      box.size.height + reach + clearBelow,
+    ),
     duration:
         MediaQuery.disableAnimationsOf(context)
             ? Duration.zero
@@ -46,6 +52,7 @@ class TvFocusBox extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.selected = false,
+    this.clearBelow = 0,
     this.focusNode,
     this.onSelect,
     this.onKeyEvent,
@@ -64,6 +71,10 @@ class TvFocusBox extends StatefulWidget {
   /// The element is the one a screen reader hears as chosen, such as the
   /// section shown.
   final bool selected;
+
+  /// How much of its scroll view the element keeps free under it once it is
+  /// reached, such as the height of the fade a list ends in.
+  final double clearBelow;
 
   /// The node the page keeps to move the D-pad here; the element makes its own
   /// without one.
@@ -113,7 +124,9 @@ class _TvFocusBoxState extends State<TvFocusBox> {
     setState(() {});
     if (_node.hasFocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _node.hasFocus) ensureTvFocusVisible(context);
+        if (mounted && _node.hasFocus) {
+          ensureTvFocusVisible(context, clearBelow: widget.clearBelow);
+        }
       });
     }
   }
