@@ -285,6 +285,25 @@ void main() {
 
       expect(focusedSpot(), _t.routing.dnsServer.title);
     });
+
+    testWidgets('two quick OKs on a resolver leave the page under it', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+      await pressKeys(tester, [_right, _down, _down, _down, _select]);
+      await pressKeys(tester, [_down]);
+
+      await tester.sendKeyEvent(_select);
+      await tester.sendKeyEvent(_select);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await pumpFrames(tester, frames: 5);
+
+      expect(find.text(_t.routing.dnsServer.title), findsOneWidget);
+      expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
   });
 
   group('About', () {
