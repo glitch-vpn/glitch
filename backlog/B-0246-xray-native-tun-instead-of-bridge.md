@@ -158,3 +158,23 @@ For the elevated Windows walk (M12):
 
 - Cost: domain-dev (Sonnet), about 270k tokens, 113 tool calls, 29 minutes; then about 325k, 146 calls,
   51 minutes in all with the fixes.
+
+## Run 2, 2026-11-17
+
+dd3b26a..ec02e78 on the same branch: xray runs on sing-tun's gVisor stack in the main variant, which
+links no tun2socks on any target. In the main full Windows binary sing-tun's `internal/wintun` is the
+one binding that creates an adapter; `golang.zx2c4.com/wintun` is linked through xray-core's tun,
+wireguard and masque proxies, which the core never configures, and `wintun.dll` is not loaded after an
+xray session. Each surface on the card has a test in the main variant. CI guards that the main variant
+links no tun2socks, and the Windows binary holds no tun2socks symbols.
+
+Measured:
+- **Throughput.** On a WSL2 Linux TUN, one download flow ran at half speed with the fork's 20 KiB TCP
+  buffers; 256 KiB and up brings it level. The fork's buffers go to 256 KiB default, 4 MiB max, before
+  the release.
+- **Eventfds.** Steady over 25 sessions on the fd path.
+- **Size.** The release DLL is 65.3 MB against 70.2 MB with tun2socks.
+- **The TUN's own address.** An echo request to it is answered by the operating system before the TUN,
+  so nothing outside reaches it.
+
+- Cost: domain-dev (Sonnet), about 436k tokens, 194 tool calls, 54 minutes.
