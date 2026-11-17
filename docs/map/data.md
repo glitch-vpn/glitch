@@ -600,8 +600,7 @@ refresh added afterwards is not in the tunnel.
   servers table's Ping, Protocol and Updated columns, in design pixels before the interface scale
   (`ServersTableColumnWidths`, `SettingsRepository.watchServersTableColumnWidths`). Null and a column with no entry are
   the default; an entry that is no column or no positive number is dropped on read. The server column has none.
-- Schema 36 adds `servers.favourite`, the user's mark on a server (`ConfigRepository.toggleServerFavourite`, one `UPDATE` that flips the stored value; the UI reads
-  `favouriteServersProvider` (a `FavouriteServers` holding the rows) and `isFavouriteServerProvider(serverId)` in `data_providers.dart`). It lives on the row,
+- Schema 36 adds `servers.favourite`, the user's mark on a server (`ConfigRepository.toggleServerFavourite`, one `UPDATE` that flips the stored value; the UI reads it through the Favourites group of `serverGroupsProvider`). It lives on the row,
   so it follows the identity a refresh keeps (`rawLink`, or a rename of it): a refresh that keeps the server keeps the
   mark, and one that deletes the row takes it along. Favourites form the group server selection lists after Auto,
   in the store's order (pinned groups, then `sort_index`, then id; servers by `sort_index`), not the phone's last-used

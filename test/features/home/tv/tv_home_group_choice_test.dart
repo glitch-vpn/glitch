@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
+import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_hero.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_shelf.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -112,4 +114,31 @@ void main() {
       expect(_checkedTiles(tester), {const ProviderGroupKey(2)});
     },
   );
+
+  testWidgets('the hero names Favourites under its Auto, as SM19 does', (
+    tester,
+  ) async {
+    await pumpTvHome(
+      tester,
+      selection: const SelectedBalancer(GroupKey.favourites),
+      connected: true,
+      liveServerId: 12,
+    );
+
+    final hero = find.byType(TvHero);
+    expect(
+      find.descendant(
+        of: hero,
+        matching: find.text(_labels.serverSelection.favourites),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: hero,
+        matching: find.text(_labels.serverSelection.auto.allProviders),
+      ),
+      findsNothing,
+    );
+  });
 }

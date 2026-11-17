@@ -1483,156 +1483,89 @@ final class ConfigGroupsProvider
 
 String _$configGroupsHash() => r'd13a58d53db798be501bb3985e0b365348cbcb95';
 
-@ProviderFor(favouriteServers)
-final favouriteServersProvider = FavouriteServersProvider._();
-
-final class FavouriteServersProvider
-    extends
-        $FunctionalProvider<
-          FavouriteServers,
-          FavouriteServers,
-          FavouriteServers
-        >
-    with $Provider<FavouriteServers> {
-  FavouriteServersProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'favouriteServersProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$favouriteServersHash();
-
-  @$internal
-  @override
-  $ProviderElement<FavouriteServers> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  FavouriteServers create(Ref ref) {
-    return favouriteServers(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(FavouriteServers value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<FavouriteServers>(value),
-    );
-  }
-}
-
-String _$favouriteServersHash() => r'9c584a82feff8cab1bcf85e14e05e9eb5ce27ed0';
-
-/// The groups in order, then Favourites: what the interface reads for every
-/// group of servers. Empty while the stored groups load.
+/// The groups in order, Favourites first: what the interface reads for every
+/// group of servers. The providers' groups keep the store's order, or with
+/// [byLastUse] the order the pickers show, last used first and never used last
+/// with a tie keeping the store's. Loading while the stored groups load, and an
+/// error when they failed to read.
+///
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
 
 @ProviderFor(serverGroups)
-final serverGroupsProvider = ServerGroupsProvider._();
+final serverGroupsProvider = ServerGroupsFamily._();
 
-/// The groups in order, then Favourites: what the interface reads for every
-/// group of servers. Empty while the stored groups load.
+/// The groups in order, Favourites first: what the interface reads for every
+/// group of servers. The providers' groups keep the store's order, or with
+/// [byLastUse] the order the pickers show, last used first and never used last
+/// with a tie keeping the store's. Loading while the stored groups load, and an
+/// error when they failed to read.
+///
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
 
 final class ServerGroupsProvider
     extends
         $FunctionalProvider<
-          List<ServerGroup>,
-          List<ServerGroup>,
-          List<ServerGroup>
+          AsyncValue<List<ServerGroup>>,
+          AsyncValue<List<ServerGroup>>,
+          AsyncValue<List<ServerGroup>>
         >
-    with $Provider<List<ServerGroup>> {
-  /// The groups in order, then Favourites: what the interface reads for every
-  /// group of servers. Empty while the stored groups load.
-  ServerGroupsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'serverGroupsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$serverGroupsHash();
-
-  @$internal
-  @override
-  $ProviderElement<List<ServerGroup>> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  List<ServerGroup> create(Ref ref) {
-    return serverGroups(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<ServerGroup> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<List<ServerGroup>>(value),
-    );
-  }
-}
-
-String _$serverGroupsHash() => r'7c04aae6e8edc62be6e022f42cd9a38382d41def';
-
-@ProviderFor(isFavouriteServer)
-final isFavouriteServerProvider = IsFavouriteServerFamily._();
-
-final class IsFavouriteServerProvider
-    extends $FunctionalProvider<bool, bool, bool>
-    with $Provider<bool> {
-  IsFavouriteServerProvider._({
-    required IsFavouriteServerFamily super.from,
-    required int super.argument,
+    with $Provider<AsyncValue<List<ServerGroup>>> {
+  /// The groups in order, Favourites first: what the interface reads for every
+  /// group of servers. The providers' groups keep the store's order, or with
+  /// [byLastUse] the order the pickers show, last used first and never used last
+  /// with a tie keeping the store's. Loading while the stored groups load, and an
+  /// error when they failed to read.
+  ///
+  /// Not `whenData`: a stream that fails before its first value is loading with
+  /// the error attached, and `whenData` hands that on as plain loading.
+  ServerGroupsProvider._({
+    required ServerGroupsFamily super.from,
+    required bool super.argument,
   }) : super(
          retry: null,
-         name: r'isFavouriteServerProvider',
+         name: r'serverGroupsProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$isFavouriteServerHash();
+  String debugGetCreateSourceHash() => _$serverGroupsHash();
 
   @override
   String toString() {
-    return r'isFavouriteServerProvider'
+    return r'serverGroupsProvider'
         ''
         '($argument)';
   }
 
   @$internal
   @override
-  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<AsyncValue<List<ServerGroup>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  bool create(Ref ref) {
-    final argument = this.argument as int;
-    return isFavouriteServer(ref, argument);
+  AsyncValue<List<ServerGroup>> create(Ref ref) {
+    final argument = this.argument as bool;
+    return serverGroups(ref, byLastUse: argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
+  Override overrideWithValue(AsyncValue<List<ServerGroup>> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
+      providerOverride: $SyncValueProvider<AsyncValue<List<ServerGroup>>>(
+        value,
+      ),
     );
   }
 
   @override
   bool operator ==(Object other) {
-    return other is IsFavouriteServerProvider && other.argument == argument;
+    return other is ServerGroupsProvider && other.argument == argument;
   }
 
   @override
@@ -1641,24 +1574,42 @@ final class IsFavouriteServerProvider
   }
 }
 
-String _$isFavouriteServerHash() => r'ce2d517d538fa750c94e2793624faa3fca2487fa';
+String _$serverGroupsHash() => r'01615a8f45b127d5720b6b76f2d100d57b20b17b';
 
-final class IsFavouriteServerFamily extends $Family
-    with $FunctionalFamilyOverride<bool, int> {
-  IsFavouriteServerFamily._()
+/// The groups in order, Favourites first: what the interface reads for every
+/// group of servers. The providers' groups keep the store's order, or with
+/// [byLastUse] the order the pickers show, last used first and never used last
+/// with a tie keeping the store's. Loading while the stored groups load, and an
+/// error when they failed to read.
+///
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
+
+final class ServerGroupsFamily extends $Family
+    with $FunctionalFamilyOverride<AsyncValue<List<ServerGroup>>, bool> {
+  ServerGroupsFamily._()
     : super(
         retry: null,
-        name: r'isFavouriteServerProvider',
+        name: r'serverGroupsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  IsFavouriteServerProvider call(int serverId) =>
-      IsFavouriteServerProvider._(argument: serverId, from: this);
+  /// The groups in order, Favourites first: what the interface reads for every
+  /// group of servers. The providers' groups keep the store's order, or with
+  /// [byLastUse] the order the pickers show, last used first and never used last
+  /// with a tie keeping the store's. Loading while the stored groups load, and an
+  /// error when they failed to read.
+  ///
+  /// Not `whenData`: a stream that fails before its first value is loading with
+  /// the error attached, and `whenData` hands that on as plain loading.
+
+  ServerGroupsProvider call({bool byLastUse = false}) =>
+      ServerGroupsProvider._(argument: byLastUse, from: this);
 
   @override
-  String toString() => r'isFavouriteServerProvider';
+  String toString() => r'serverGroupsProvider';
 }
 
 /// The providers that have a server, which is what a diagnostics run can be

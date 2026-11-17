@@ -589,7 +589,7 @@ components and the containers, and this file does not repeat them.
   says nothing at launch when it has no tunnel, so its first event is no signal — or the first status event,
   the mascot rests dimmed and unpressable and the line reads `home.status.collecting` with three dots that
   `ConnectionStatus` draws itself (still with reduced motion). On the phone the saved servers set the
-  layout, so until `configGroupsProvider` has answered nothing is drawn: no loader, and a mascot that
+  layout, so until `serverGroupsProvider` has answered nothing is drawn: no loader, and a mascot that
   appears where it stays. `reportedStatusProvider` (`lib/data/live_session.dart`) does not rely on hearing the replay: the plugin's status
   stream keeps no last value, and a home that first listens after `initialize()` replayed a live session
   (Back and reopen, a disguise switch: the process outlives the activity) would read disconnected over a
@@ -613,15 +613,18 @@ components and the containers, and this file does not repeat them.
   K10's provider list, and K11's servers swapped into the same container with ←. The home screen opens it
   and lists nothing itself. Providers are sorted by last use, servers by ping, an unmeasured one last
   (`data/server_choice.dart`). A pick stamps its group (`ConfigRepository.markSelectionUsed`), and
-  `providersByLastUseProvider` in `home_notifier.dart` holds the order the picker reads (the advanced table
-  does not read it, see below); a stamp the store
+  `serverGroupsProvider(byLastUse: true)` holds the order the picker and the television shelf read (the advanced table
+  reads the store's order, see below); a stamp the store
   refuses is logged by the store-failure path and the pick goes on. The search of K10 runs across every
   provider's servers and shows the matches as K11 rows; K11's runs inside the provider.
   Under the Auto row, while it is the selection, `LeftOutLine` (`left_out_line.dart`) counts the servers
   the pool's engine cannot carry, collapsed until tapped and then naming them; the advanced table draws it
   under its Auto line (`LeftOutPlacement.table`). The set is `autoLeftOutProvider`
   (`application/auto_left_out.dart`), the connect's own `narrowToEngine` taken before a connect from the
-  stored servers, the engine mode and the build's engines; nothing is drawn when it is empty.
+  stored servers, the engine mode and the build's engines; nothing is drawn when it is empty. A group whose
+  pool spans providers (Favourites) has the same line under its Auto on every shell, from
+  `groupAutoLeftOutProvider(key)`, which is empty unless that group's Auto is the choice; a provider's own
+  pool is not narrowed, so it leaves nothing out.
   A ping is measured by the pulse: K11's summary for a subscription, `ServerListHead` (the count and the
   pulse) for My own servers, and the header of every group of K12's table. `HomeController.addConfigs`
   starts a run for the group a new server landed in, unawaited, so a server shows a ping without a tap; a
@@ -709,7 +712,7 @@ components and the containers, and this file does not repeat them.
 - **The advanced home** is `AdvancedHome` (`advanced_home.dart`): the servers table of K5 and K12 on the
   left (`servers_table.dart`), the mascot and K5's details on the right (`advanced_details.dart`). The
   table is the picker, so advanced opens none of its own. Its groups stand in the order they were added
-  (the store's order, `configGroupsProvider`): a pick, the Automatic chip and a connection move nothing, and
+  (the store's order, `serverGroupsProvider()`): a pick, the Automatic chip and a connection move nothing, and
   the user's own group, the store's first row, stays on top (B-0395). A group's header folds it, and the fold is
   `providers.folded`, the user's own state on the group's row, so it outlasts a restart and goes with
   the group (B-0050). The group the selection sits in is told by its selected «Automatic» chip alone, with no panel;

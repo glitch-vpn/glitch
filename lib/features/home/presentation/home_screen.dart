@@ -19,7 +19,6 @@ import '../../../core/ui/store_failure_card.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/db/app_database.dart';
 import '../../../data/repositories/active_connection.dart';
-import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
@@ -51,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
       return const AdvancedHome();
     }
 
-    final groups = ref.watch(configGroupsProvider);
+    final groups = ref.watch(serverGroupsProvider());
     final tokens = context.tokens;
 
     final connect = _ConnectSection(
@@ -127,7 +126,7 @@ class _ConnectSection extends ConsumerWidget {
     final live = ref.watch(liveConnectionProvider);
     final metrics = context.tokens.metrics;
 
-    final groupsState = ref.watch(configGroupsProvider);
+    final groupsState = ref.watch(serverGroupsProvider());
     final groups = groupsState.value ?? const [];
     final hasServers = anyServers(groups);
     // From launch until the core has said what it is doing and the saved
@@ -136,10 +135,13 @@ class _ConnectSection extends ConsumerWidget {
     final collecting =
         ref.watch(coreCollectingProvider) ||
         (!groupsState.hasValue && !groupsState.hasError);
-    final (group: selectedGroup, server: selected) = selectionIn(groups, home);
+    final (provider: selectedProvider, server: selected) = selectionIn(
+      groups,
+      home,
+    );
     final node = liveNode(
       live: live,
-      selectedProvider: selectedGroup?.provider,
+      selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
     );
@@ -243,10 +245,13 @@ class _SelectionColumn extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final home = ref.watch(homeControllerProvider);
-    final groups = ref.watch(configGroupsProvider).value ?? const [];
-    final (group: selectedGroup, server: selected) = selectionIn(groups, home);
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+    final (provider: selectedProvider, server: selected) = selectionIn(
+      groups,
+      home,
+    );
     final balancerGroup = switch (home.selectedGroupAuto) {
-      final key? => serverGroupFor(key, groups),
+      final key? => groupIn(groups, key),
       null => null,
     };
 
@@ -254,7 +259,7 @@ class _SelectionColumn extends ConsumerWidget {
       now: ref.watch(statusBarMomentProvider),
       mode: context.shellMode,
       live: ref.watch(liveConnectionProvider),
-      group: selectedGroup,
+      provider: selectedProvider,
       balancerGroup: balancerGroup,
       server: selected,
       balancer: home.balanced,
@@ -271,7 +276,7 @@ class _SelectServer extends StatelessWidget {
     required this.now,
     required this.mode,
     required this.live,
-    required this.group,
+    required this.provider,
     required this.balancerGroup,
     required this.server,
     required this.balancer,
@@ -281,7 +286,7 @@ class _SelectServer extends StatelessWidget {
   final DateTime now;
   final ShellMode mode;
   final LiveConnection? live;
-  final ProviderWithServers? group;
+  final ConfigProvider? provider;
 
   /// The group whose Auto is the choice. One of several providers' servers,
   /// Favourites, is named itself, since the node's provider is only one of its
@@ -298,11 +303,11 @@ class _SelectServer extends StatelessWidget {
     final translations = context.t;
     final scale = context.tokens.metrics.scale;
     // A balanced session names the provider of its live node.
-    final provider = switch (live) {
+    final nodeProvider = switch (live) {
       LiveSavedServer(:final provider) when balancer => provider,
-      _ => group?.provider,
+      _ => provider,
     };
-    final providerName = switch ((balancerGroup, provider)) {
+    final providerName = switch ((balancerGroup, nodeProvider)) {
       (final pool?, _) when pool.kind.poolsAcrossProviders => serverGroupTitle(
         translations,
         pool,
@@ -328,9 +333,7 @@ class _SelectServer extends StatelessWidget {
           server: shown,
           balancer: balancer,
           providerName: providerName,
-          autoPingMilliseconds: bestPingOf(
-            balancerGroup?.servers ?? group?.servers ?? pool,
-          ),
+          autoPingMilliseconds: bestPingOf(balancerGroup?.servers ?? pool),
           emptyTitle: translations.connectionInfo.notSelected,
           onPressed: () => showServerSelection(context, now: now),
         ),

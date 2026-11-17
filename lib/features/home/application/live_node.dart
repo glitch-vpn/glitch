@@ -3,37 +3,33 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../../data/db/app_database.dart';
-import '../../../data/repositories/config_repository.dart';
+import '../../../data/repositories/server_group.dart';
 import 'home_notifier.dart';
 
 /// Whether any group holds a server to connect to.
-bool anyServers(List<ProviderWithServers> groups) =>
-    groups.any((group) => group.servers.isNotEmpty);
+bool anyServers(List<ServerGroup> groups) =>
+    groups.any((group) => group.members.isNotEmpty);
 
-/// Every server of every group, in the groups' order.
-List<SavedServer> allServers(List<ProviderWithServers> groups) => [
-  for (final group in groups) ...group.servers,
+/// Every server once, in the groups' order: a reference stands in the group
+/// that owns the server too, so it is left to its owner.
+List<SavedServer> allServers(List<ServerGroup> groups) => [
+  for (final group in groups)
+    for (final member in group.members)
+      if (!member.isReference) member.server,
 ];
 
-/// The group and the server the user's selection points at; a balancer
-/// selection names a group and no server.
-({ProviderWithServers? group, SavedServer? server}) selectionIn(
-  List<ProviderWithServers> groups,
+/// The provider and the server the user's selection points at. A group's Auto
+/// names the provider of a provider's group and none for Favourites, whose
+/// servers belong to several; a server names its owner, whichever list it was
+/// picked from.
+({ConfigProvider? provider, SavedServer? server}) selectionIn(
+  List<ServerGroup> groups,
   HomeState home,
 ) {
-  final group =
-      groups
-          .where(
-            (group) =>
-                group.provider.id == home.selectedBalancerProviderId ||
-                group.servers.any(
-                  (server) => server.id == home.selectedServerId,
-                ),
-          )
+  final group = groups.where(home.choiceIsIn).firstOrNull;
+  final member =
+      group?.members
+          .where((member) => member.server.id == home.selectedServerId)
           .firstOrNull;
-  final server =
-      group?.servers
-          .where((server) => server.id == home.selectedServerId)
-          .firstOrNull;
-  return (group: group, server: server);
+  return (provider: member?.owner ?? group?.provider, server: member?.server);
 }

@@ -48,7 +48,7 @@ SubscriptionStatus statusOf(
 @riverpod
 SubscriptionWithProvider? statusBarSubscription(Ref ref) {
   final subscriptions = ref.watch(subscriptionsProvider).value ?? const {};
-  final groups = ref.watch(configGroupsProvider).value ?? const [];
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final home = ref.watch(homeControllerProvider);
 
   final providerId =
@@ -59,7 +59,7 @@ SubscriptionWithProvider? statusBarSubscription(Ref ref) {
             selectedServer: null,
             balancerSelected: true,
           )?.provider?.id
-          : selectionIn(groups, home).group?.provider.id;
+          : selectionIn(groups, home).provider?.id;
 
   return subscriptions[providerId];
 }

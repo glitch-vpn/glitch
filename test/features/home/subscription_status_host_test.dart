@@ -9,6 +9,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/subscription_status_bar.dart';
 import 'package:glitch_vpn/core/ui/traffic_bar.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -145,7 +146,10 @@ void main() {
         2: _subscription(2, 'Glitch VPN', used: 3 * gb, total: 20 * gb),
         3: _subscription(3, 'Eazy VPN', used: 5 * gb, total: 30 * gb),
       });
-      await _select(tester, (controller) => controller.selectBalancer(3));
+      await _select(
+        tester,
+        (controller) => controller.selectGroupAuto(const ProviderGroupKey(3)),
+      );
 
       expect(find.text('5 GB / 30 GB'), findsOneWidget);
     });

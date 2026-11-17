@@ -57,7 +57,7 @@ class TvHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final phase = ref.watch(connectionPhaseProvider);
     final translations = context.t;
-    final groupsState = ref.watch(configGroupsProvider);
+    final groupsState = ref.watch(serverGroupsProvider());
     final collecting =
         ref.watch(coreCollectingProvider) ||
         (!groupsState.hasValue && !groupsState.hasError);
@@ -111,11 +111,14 @@ class _Status extends ConsumerWidget {
     final translations = context.t;
     final phase = ref.watch(connectionPhaseProvider);
     final home = ref.watch(homeControllerProvider);
-    final groups = ref.watch(configGroupsProvider).value ?? const [];
-    final (group: selectedGroup, server: selected) = selectionIn(groups, home);
+    final groups = ref.watch(serverGroupsProvider()).value ?? const [];
+    final (provider: selectedProvider, server: selected) = selectionIn(
+      groups,
+      home,
+    );
     final node = liveNode(
       live: ref.watch(liveConnectionProvider),
-      selectedProvider: selectedGroup?.provider,
+      selectedProvider: selectedProvider,
       selectedServer: selected,
       balancerSelected: home.balanced,
     );
@@ -148,6 +151,16 @@ class _Status extends ConsumerWidget {
       LiveNode(:final name) => name,
     };
     final provider = node?.provider;
+    // Favourites' Auto draws from several providers, so the node's own provider
+    // is only one of them and the group is named, as on the phone.
+    final pooledGroup =
+        groups
+            .where(
+              (group) =>
+                  group.key == home.selectedGroupAuto &&
+                  group.kind.poolsAcrossProviders,
+            )
+            .firstOrNull;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -206,9 +219,14 @@ class _Status extends ConsumerWidget {
                   color: colors.mutedFg,
                 ),
               Text(
-                provider == null
-                    ? translations.serverSelection.auto.allProviders
-                    : providerDisplayName(translations, provider),
+                switch ((pooledGroup, provider)) {
+                  (final pooled?, _) => serverGroupTitle(translations, pooled),
+                  (_, final provider?) => providerDisplayName(
+                    translations,
+                    provider,
+                  ),
+                  _ => translations.serverSelection.auto.allProviders,
+                },
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: tokens.typography.bodyS.copyWith(color: colors.mutedFg),

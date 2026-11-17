@@ -48,22 +48,28 @@ final class AutoLeftOutProvider
   }
 }
 
-String _$autoLeftOutHash() => r'33f4d4f59ecfb90760d8b9ad08657c13706bc9fd';
+String _$autoLeftOutHash() => r'99e9770508d93b78706e500d2ca629483d487af6';
 
-/// What a group's Auto leaves out, for a group whose pool spans providers and
-/// is narrowed to one engine as Auto across all is; empty for any other.
+/// What a group's Auto leaves out, once that Auto is the choice: the pool of a
+/// group that spans providers is narrowed to one engine as Auto across all is,
+/// and a provider's own is not, so it leaves nothing out. Every shell draws
+/// this one line, under the group's Auto.
 
 @ProviderFor(groupAutoLeftOut)
 final groupAutoLeftOutProvider = GroupAutoLeftOutFamily._();
 
-/// What a group's Auto leaves out, for a group whose pool spans providers and
-/// is narrowed to one engine as Auto across all is; empty for any other.
+/// What a group's Auto leaves out, once that Auto is the choice: the pool of a
+/// group that spans providers is narrowed to one engine as Auto across all is,
+/// and a provider's own is not, so it leaves nothing out. Every shell draws
+/// this one line, under the group's Auto.
 
 final class GroupAutoLeftOutProvider
     extends $FunctionalProvider<LeftOutServers, LeftOutServers, LeftOutServers>
     with $Provider<LeftOutServers> {
-  /// What a group's Auto leaves out, for a group whose pool spans providers and
-  /// is narrowed to one engine as Auto across all is; empty for any other.
+  /// What a group's Auto leaves out, once that Auto is the choice: the pool of a
+  /// group that spans providers is narrowed to one engine as Auto across all is,
+  /// and a provider's own is not, so it leaves nothing out. Every shell draws
+  /// this one line, under the group's Auto.
   GroupAutoLeftOutProvider._({
     required GroupAutoLeftOutFamily super.from,
     required GroupKey super.argument,
@@ -115,10 +121,12 @@ final class GroupAutoLeftOutProvider
   }
 }
 
-String _$groupAutoLeftOutHash() => r'd8915b26139c91c3bfaac5e18675975edf8c4e84';
+String _$groupAutoLeftOutHash() => r'e1b0238d3c7dd6bf37653f9043bf8d721065c061';
 
-/// What a group's Auto leaves out, for a group whose pool spans providers and
-/// is narrowed to one engine as Auto across all is; empty for any other.
+/// What a group's Auto leaves out, once that Auto is the choice: the pool of a
+/// group that spans providers is narrowed to one engine as Auto across all is,
+/// and a provider's own is not, so it leaves nothing out. Every shell draws
+/// this one line, under the group's Auto.
 
 final class GroupAutoLeftOutFamily extends $Family
     with $FunctionalFamilyOverride<LeftOutServers, GroupKey> {
@@ -131,8 +139,10 @@ final class GroupAutoLeftOutFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// What a group's Auto leaves out, for a group whose pool spans providers and
-  /// is narrowed to one engine as Auto across all is; empty for any other.
+  /// What a group's Auto leaves out, once that Auto is the choice: the pool of a
+  /// group that spans providers is narrowed to one engine as Auto across all is,
+  /// and a provider's own is not, so it leaves nothing out. Every shell draws
+  /// this one line, under the group's Auto.
 
   GroupAutoLeftOutProvider call(GroupKey group) =>
       GroupAutoLeftOutProvider._(argument: group, from: this);

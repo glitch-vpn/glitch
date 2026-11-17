@@ -16,6 +16,7 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/inline_name_field.dart';
 import 'package:glitch_vpn/core/utils/timestamp_format.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
@@ -185,8 +186,8 @@ void main() {
       expect(
         advancedHomeContainer(
           tester,
-        ).read(homeControllerProvider).selectedBalancerProviderId,
-        store.groups.last.provider.id,
+        ).read(homeControllerProvider).selectedGroupAuto,
+        ProviderGroupKey(store.groups.last.provider.id),
       );
     });
 

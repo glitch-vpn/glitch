@@ -296,39 +296,50 @@ GeoGroupFetcher geoGroupFetcher(Ref ref) => GeoGroupFetcher(
 Stream<List<ProviderWithServers>> configGroups(Ref ref) =>
     ref.watch(configRepositoryProvider).watchProviders();
 
-/// The servers the user marked, in the store's order: pinned groups first, then
-/// the groups' sort index, then their id, and inside a group the servers'
-/// sort index. It is not the phone's last-used order of
-/// `providersByLastUseProvider`. The group server selection offers after Auto.
-/// Empty while the stored groups load.
+/// The groups in order, Favourites first: what the interface reads for every
+/// group of servers. The providers' groups keep the store's order, or with
+/// [byLastUse] the order the pickers show, last used first and never used last
+/// with a tie keeping the store's. Loading while the stored groups load, and an
+/// error when they failed to read.
 ///
-/// The provider's type is this class and not a list of the store's rows, which
-/// the provider generator cannot spell before the store's own code exists.
-class FavouriteServers {
-  const FavouriteServers(this.servers);
+/// Not `whenData`: a stream that fails before its first value is loading with
+/// the error attached, and `whenData` hands that on as plain loading.
+@riverpod
+AsyncValue<List<ServerGroup>> serverGroups(Ref ref, {bool byLastUse = false}) =>
+    switch (ref.watch(configGroupsProvider)) {
+      AsyncValue(:final error?, :final stackTrace) => AsyncError(
+        error,
+        stackTrace ?? StackTrace.current,
+      ),
+      AsyncValue(:final value?) => AsyncData(
+        serverGroupsOf(byLastUse ? _byLastUse(value) : value),
+      ),
+      _ => const AsyncLoading(),
+    };
 
-  final List<SavedServer> servers;
+List<ProviderWithServers> _byLastUse(List<ProviderWithServers> groups) {
+  final ranked =
+      groups.indexed.toList()..sort((a, b) {
+        final (indexA, groupA) = a;
+        final (indexB, groupB) = b;
+        final byUse = _lastUsedFirst(
+          groupA.provider.lastUsedAt,
+          groupB.provider.lastUsedAt,
+        );
+        return byUse != 0 ? byUse : indexA.compareTo(indexB);
+      });
+  return [for (final (_, group) in ranked) group];
 }
 
-@riverpod
-FavouriteServers favouriteServers(Ref ref) => FavouriteServers([
-  for (final group
-      in ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[])
-    ...group.servers.where((server) => server.favourite),
-]);
-
-/// The groups in order, then Favourites: what the interface reads for every
-/// group of servers. Empty while the stored groups load.
-@riverpod
-List<ServerGroup> serverGroups(Ref ref) => serverGroupsOf(
-  ref.watch(configGroupsProvider).value ?? const <ProviderWithServers>[],
-);
-
-@riverpod
-bool isFavouriteServer(Ref ref, int serverId) => ref
-    .watch(favouriteServersProvider)
-    .servers
-    .any((server) => server.id == serverId);
+int _lastUsedFirst(DateTime? usedA, DateTime? usedB) => switch ((
+  usedA,
+  usedB,
+)) {
+  (null, null) => 0,
+  (null, _) => 1,
+  (_, null) => -1,
+  (final DateTime a?, final DateTime b?) => b.compareTo(a),
+};
 
 /// The providers that have a server, which is what a diagnostics run can be
 /// pointed at. Null while the stored groups load or when they failed to read.

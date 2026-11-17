@@ -181,6 +181,10 @@ ServerGroup? serverGroupFor(
       favourites: favourites,
     ).where((group) => group.key == key).firstOrNull;
 
+/// The group [key] names among already built [groups], or null.
+ServerGroup? groupIn(List<ServerGroup> groups, GroupKey key) =>
+    groups.where((group) => group.key == key).firstOrNull;
+
 /// Favourites, which stands straight after Auto across all and is there empty
 /// when nothing is starred, then every provider's group in the store's order.
 /// Auto across all is not a group.

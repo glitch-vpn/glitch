@@ -32,48 +32,8 @@ import '../../../data/vpn/session_geo.dart';
 import '../../../data/vpn/vpn_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../../../data/live_session.dart';
-import 'live_node.dart';
 
 part 'home_notifier.g.dart';
-
-/// Last used first and never used last; a tie keeps the store's own order.
-///
-/// Not `whenData`: a stream that fails before its first value is loading with
-/// the error attached, and `whenData` hands that on as plain loading.
-@riverpod
-AsyncValue<List<ProviderWithServers>> providersByLastUse(Ref ref) => switch (ref
-    .watch(configGroupsProvider)) {
-  AsyncValue(:final error?, :final stackTrace) => AsyncError(
-    error,
-    stackTrace ?? StackTrace.current,
-  ),
-  AsyncValue(:final value?) => AsyncData(_byLastUse(value)),
-  _ => const AsyncLoading(),
-};
-
-List<ProviderWithServers> _byLastUse(List<ProviderWithServers> groups) {
-  final ranked =
-      groups.indexed.toList()..sort((a, b) {
-        final (indexA, groupA) = a;
-        final (indexB, groupB) = b;
-        final byUse = _lastUsedFirst(
-          groupA.provider.lastUsedAt,
-          groupB.provider.lastUsedAt,
-        );
-        return byUse != 0 ? byUse : indexA.compareTo(indexB);
-      });
-  return [for (final (_, group) in ranked) group];
-}
-
-int _lastUsedFirst(DateTime? usedA, DateTime? usedB) => switch ((
-  usedA,
-  usedB,
-)) {
-  (null, null) => 0,
-  (null, _) => 1,
-  (_, null) => -1,
-  (final DateTime a?, final DateTime b?) => b.compareTo(a),
-};
 
 /// True from launch until the core has said what it is doing: `initialize()`
 /// replays a live session's status once it has registered the status port, and
@@ -220,14 +180,6 @@ class HomeState {
     SelectedBalancer() || SelectedAllProviders() || null => null,
   };
 
-  int? get selectedBalancerProviderId => switch (selection) {
-    SelectedBalancer(group: ProviderGroupKey(:final providerId)) => providerId,
-    SelectedBalancer(group: FavouritesGroupKey()) ||
-    SelectedServer() ||
-    SelectedAllProviders() ||
-    null => null,
-  };
-
   GroupKey? get selectedGroupAuto => switch (selection) {
     SelectedBalancer(:final group) => group,
     SelectedServer() || SelectedAllProviders() || null => null,
@@ -331,9 +283,6 @@ class HomeController extends _$HomeController {
 
   Future<Result<void, ConnectFailure>> selectGroupAuto(GroupKey group) =>
       _choose(SelectedBalancer(group));
-
-  Future<Result<void, ConnectFailure>> selectBalancer(int providerId) =>
-      selectGroupAuto(ProviderGroupKey(providerId));
 
   Future<Result<void, ConnectFailure>> selectAllProviders() =>
       _choose(const SelectedAllProviders());
@@ -912,7 +861,11 @@ class HomeController extends _$HomeController {
     } on StoreFailure {
       return;
     }
-    if (!ref.mounted || state.selection != null || !anyServers(groups)) return;
+    if (!ref.mounted ||
+        state.selection != null ||
+        !groups.any((group) => group.servers.isNotEmpty)) {
+      return;
+    }
     await _select(const SelectedAllProviders());
   }
 
@@ -1037,6 +990,6 @@ class HomeController extends _$HomeController {
         .any((server) => server.id == serverId),
     SelectedBalancer(:final group) =>
       serverGroupFor(group, groups)?.members.isNotEmpty ?? false,
-    SelectedAllProviders() => anyServers(groups),
+    SelectedAllProviders() => groups.any((group) => group.servers.isNotEmpty),
   };
 }

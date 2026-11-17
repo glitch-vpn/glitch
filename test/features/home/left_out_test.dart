@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
 import 'package:glitch_vpn/data/vpn/engine_support.dart';
 import 'package:glitch_vpn/features/home/application/auto_left_out.dart';
@@ -217,6 +218,56 @@ void main() {
       await pumpFrames(tester);
 
       expect(find.text('Hy1'), findsNWidgets(2));
+    });
+
+    group('under the Automatic chip of Favourites', () {
+      List<ProviderWithServers> starred() => [
+        for (final group in _pool())
+          ProviderWithServers(
+            provider: group.provider,
+            servers: [
+              for (final server in group.servers)
+                server.copyWith(favourite: server.name != 'Alpha'),
+            ],
+          ),
+      ];
+
+      testWidgets('stands where the group pools several providers', (
+        tester,
+      ) async {
+        await pumpAdvancedHome(
+          tester,
+          db: inMemoryStore(),
+          groups: starred(),
+          extra: [
+            homeControllerProvider.overrideWith(
+              () => SelectedHomeController(
+                const SelectedBalancer(GroupKey.favourites),
+              ),
+            ),
+          ],
+        );
+
+        expect(
+          find.text(_labels.serverSelection.auto.leftOut(n: 2)),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('is absent while another Auto is the choice', (tester) async {
+        await pumpAdvancedHome(
+          tester,
+          db: inMemoryStore(),
+          groups: starred(),
+          extra: [
+            homeControllerProvider.overrideWith(
+              () => SelectedHomeController(SelectedBalancer.ofProvider(2)),
+            ),
+          ],
+        );
+
+        expect(find.textContaining('left out'), findsNothing);
+      });
     });
   });
 }

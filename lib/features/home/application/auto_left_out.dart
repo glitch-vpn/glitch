@@ -13,6 +13,7 @@ import '../../../data/repositories/server_group.dart';
 import '../../../data/repositories/server_selection.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../data/server_choice.dart';
+import 'home_notifier.dart';
 
 part 'auto_left_out.g.dart';
 
@@ -48,11 +49,13 @@ class LeftOutServers {
 LeftOutServers autoLeftOut(Ref ref) =>
     _leftOut(ref, const SelectedAllProviders());
 
-/// What a group's Auto leaves out, for a group whose pool spans providers and
-/// is narrowed to one engine as Auto across all is; empty for any other.
+/// What a group's Auto leaves out, once that Auto is the choice: the pool of a
+/// group that spans providers is narrowed to one engine as Auto across all is,
+/// and a provider's own is not, so it leaves nothing out.
 @riverpod
 LeftOutServers groupAutoLeftOut(Ref ref, GroupKey group) =>
-    group.poolsAcrossProviders
+    group.poolsAcrossProviders &&
+            ref.watch(homeControllerProvider).selectedGroupAuto == group
         ? _leftOut(ref, SelectedBalancer(group))
         : const LeftOutServers([]);
 

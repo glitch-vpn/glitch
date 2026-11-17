@@ -354,7 +354,6 @@ void main() {
 
       final home = advancedHomeContainer(tester).read(homeControllerProvider);
       expect(home.selectedGroupAuto, GroupKey.favourites);
-      expect(home.selectedBalancerProviderId, isNull);
       final chips = find.ancestor(
         of: find.text(_labels.serverSelection.auto.chip),
         matching: find.byType(GlitchSurface),

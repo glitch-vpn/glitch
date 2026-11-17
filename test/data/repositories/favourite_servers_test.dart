@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 
 import '../../support/fake_vpn_service.dart';
@@ -163,42 +164,39 @@ void main() {
       );
     });
 
+    ServerGroup favouritesOf(ProviderContainer container) => container
+        .read(serverGroupsProvider())
+        .requireValue
+        .firstWhere((group) => group.key == GroupKey.favourites);
+
     Future<List<String>> listedLinks() async {
       await pumpEventQueue();
       return [
-        for (final server in container.read(favouriteServersProvider).servers)
-          server.rawLink,
+        for (final server in favouritesOf(container).servers) server.rawLink,
       ];
     }
 
     test('follow the marks', () async {
-      final subscription = container.listen(
-        favouriteServersProvider,
-        (_, _) {},
-      );
+      final subscription = container.listen(serverGroupsProvider(), (_, _) {});
       addTearDown(subscription.close);
       await container.read(configGroupsProvider.future);
-      expect(subscription.read().servers, isEmpty);
+      expect(favouritesOf(container).servers, isEmpty);
       final bId = await idOf('vless://b');
 
       valueOf(await repository.toggleServerFavourite(bId));
       await pumpEventQueue();
 
-      expect(container.read(isFavouriteServerProvider(bId)), isTrue);
+      expect(favouritesOf(container).servers.map((server) => server.id), [bId]);
 
       valueOf(await repository.toggleServerFavourite(bId));
       await pumpEventQueue();
 
-      expect(container.read(isFavouriteServerProvider(bId)), isFalse);
-      expect(subscription.read().servers, isEmpty);
+      expect(favouritesOf(container).servers, isEmpty);
     });
 
     test('list the groups in the store order, not the order they were '
         'inserted in', () async {
-      final subscription = container.listen(
-        favouriteServersProvider,
-        (_, _) {},
-      );
+      final subscription = container.listen(serverGroupsProvider(), (_, _) {});
       addTearDown(subscription.close);
       await container.read(configGroupsProvider.future);
       // Inserted after the manual group, but sorted before it.

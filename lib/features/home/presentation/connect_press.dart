@@ -37,7 +37,7 @@ Future<void> pressConnect(
   final home = ref.read(homeControllerProvider);
   final controller = ref.read(homeControllerProvider.notifier);
   final hasServers = anyServers(
-    ref.read(configGroupsProvider).value ?? const [],
+    ref.read(serverGroupsProvider()).value ?? const [],
   );
 
   if (phase == ConnectionPhase.connected) {

@@ -68,7 +68,7 @@ final class StatusBarSubscriptionProvider
 }
 
 String _$statusBarSubscriptionHash() =>
-    r'0dc9f2b2ac523d7acf60eda070f80a1d0bbd34b6';
+    r'2107038c056157cbc049f7f14b5760e16e940125';
 
 /// The moment the bar's dates are counted from.
 

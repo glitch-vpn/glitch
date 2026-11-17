@@ -149,11 +149,11 @@ class HomeShell extends ConsumerWidget {
 /// until the core's first report. Read here, since a feature never imports
 /// another.
 ConnectionSelection _connectionSelection(WidgetRef ref) {
-  final groups = ref.watch(configGroupsProvider).value ?? const [];
+  final groups = ref.watch(serverGroupsProvider()).value ?? const [];
   final home = ref.watch(homeControllerProvider);
-  final (:group, :server) = selectionIn(groups, home);
+  final (:provider, :server) = selectionIn(groups, home);
   return ConnectionSelection(
-    provider: group?.provider,
+    provider: provider,
     server: server,
     balancerSelected: home.balanced,
   );

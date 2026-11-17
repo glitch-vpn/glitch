@@ -5,7 +5,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/db/app_database.dart';
-import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/server_group.dart';
 import '../../../data/server_choice.dart';
 import '../application/home_notifier.dart';
@@ -84,15 +83,17 @@ mixin HeldServerOrder<T extends ConsumerStatefulWidget> on ConsumerState<T> {
 /// not jump, and the same star puts the mark back.
 List<GroupMember> membersKeepingUnmarked(
   ServerGroup group,
-  List<ProviderWithServers> stored,
+  List<ServerGroup> every,
   Set<int> unmarkedIds,
 ) {
   final held = {for (final member in group.members) member.server.id};
   return [
     ...group.members,
-    for (final source in stored)
-      for (final server in source.servers)
-        if (unmarkedIds.contains(server.id) && !held.contains(server.id))
-          ReferencedMember(server: server, owner: source.provider),
+    for (final owner in every)
+      for (final member in owner.members)
+        if (!member.isReference &&
+            unmarkedIds.contains(member.server.id) &&
+            !held.contains(member.server.id))
+          ReferencedMember(server: member.server, owner: member.owner),
   ];
 }

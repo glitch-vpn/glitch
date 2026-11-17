@@ -604,23 +604,17 @@ void main() {
       container.read(homeControllerProvider).selectedServerId,
       servers.first.id,
     );
-    expect(
-      container.read(homeControllerProvider).selectedBalancerProviderId,
-      isNull,
-    );
+    expect(container.read(homeControllerProvider).selectedGroupAuto, isNull);
 
-    await controller().selectBalancer(providerId);
+    await controller().selectGroupAuto(ProviderGroupKey(providerId));
     expect(container.read(homeControllerProvider).selectedServerId, isNull);
     expect(
-      container.read(homeControllerProvider).selectedBalancerProviderId,
-      providerId,
+      container.read(homeControllerProvider).selectedGroupAuto,
+      ProviderGroupKey(providerId),
     );
 
     await controller().selectServer(servers.last.id);
-    expect(
-      container.read(homeControllerProvider).selectedBalancerProviderId,
-      isNull,
-    );
+    expect(container.read(homeControllerProvider).selectedGroupAuto, isNull);
   });
 
   test('a selected server connects on its own', () async {
@@ -1142,7 +1136,7 @@ void main() {
     final providerId = servers.first.providerId;
     await settings().setXrayBalancerStrategy('leastping');
 
-    await controller().selectBalancer(providerId);
+    await controller().selectGroupAuto(ProviderGroupKey(providerId));
     expect(await controller().connect(), isA<Ok<void, ConnectFailure>>());
 
     expect(
@@ -1214,7 +1208,7 @@ void main() {
   test('a balancer whose group is gone reports nothing selected', () async {
     await controller().addConfigs('vless://uuid@a.example.com:443#A');
     final providerId = (await db.select(db.servers).get()).single.providerId;
-    await controller().selectBalancer(providerId);
+    await controller().selectGroupAuto(ProviderGroupKey(providerId));
 
     await db.customStatement('DELETE FROM providers WHERE id = ?', [
       providerId,
@@ -1336,7 +1330,9 @@ void main() {
     test('moves the tunnel onto the balancer over the whole group', () async {
       final servers = await connectedThroughFirstOfTwo();
 
-      await controller().selectBalancer(servers.first.providerId);
+      await controller().selectGroupAuto(
+        ProviderGroupKey(servers.first.providerId),
+      );
 
       expect(
         vpn.connected!.map((server) => server.rawLink),
@@ -1420,12 +1416,13 @@ void main() {
 
   group('the providers by last use', () {
     Future<List<int>> idsOf(ProviderContainer over) async {
-      over.listen(providersByLastUseProvider, (_, _) {});
+      over.listen(serverGroupsProvider(byLastUse: true), (_, _) {});
       await over.read(configGroupsProvider.future);
       await pumpEventQueue();
       return [
-        for (final group in over.read(providersByLastUseProvider).requireValue)
-          group.provider.id,
+        for (final group
+            in over.read(serverGroupsProvider(byLastUse: true)).requireValue)
+          if (group.provider case final provider?) provider.id,
       ];
     }
 
@@ -1560,7 +1557,7 @@ void main() {
     test('drops the balancer when the group goes', () async {
       final group = await _insertSubscription(db);
       await serverIn(group);
-      await controller().selectBalancer(group.id);
+      await controller().selectGroupAuto(ProviderGroupKey(group.id));
 
       expect(
         await controller().deleteProvider(group.id),
@@ -1590,7 +1587,7 @@ void main() {
     test('keeps the selection when the delete was refused', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       final server = (await db.select(db.servers).get()).single;
-      await controller().selectBalancer(server.providerId);
+      await controller().selectGroupAuto(ProviderGroupKey(server.providerId));
 
       expect(
         failureOf(await controller().deleteProvider(server.providerId)),
@@ -1607,7 +1604,9 @@ void main() {
         'vless://uuid@a.example.com:443#A\nvless://uuid@b.example.com:443#B',
       );
       final servers = await db.select(db.servers).get();
-      await controller().selectBalancer(servers.first.providerId);
+      await controller().selectGroupAuto(
+        ProviderGroupKey(servers.first.providerId),
+      );
 
       await controller().deleteServer(servers.first.id);
       expect(
@@ -1683,7 +1682,7 @@ void main() {
     test('a chosen balancer comes back', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       final providerId = (await db.select(db.servers).get()).single.providerId;
-      await controller().selectBalancer(providerId);
+      await controller().selectGroupAuto(ProviderGroupKey(providerId));
 
       expect(
         (await restored()).selection,
@@ -1708,7 +1707,9 @@ void main() {
     test('a balancer over an emptied group comes back as nothing', () async {
       await controller().addConfigs('vless://uuid@a.example.com:443#A');
       final servers = await db.select(db.servers).get();
-      await controller().selectBalancer(servers.single.providerId);
+      await controller().selectGroupAuto(
+        ProviderGroupKey(servers.single.providerId),
+      );
 
       await db.customStatement('DELETE FROM servers');
 

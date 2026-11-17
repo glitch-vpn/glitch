@@ -188,7 +188,7 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final stored = ref.watch(providersByLastUseProvider);
+    final stored = ref.watch(serverGroupsProvider(byLastUse: true));
 
     if (stored case AsyncValue(:final error?)) {
       return StoreFailureCard(error: error);
@@ -203,14 +203,12 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
     final preferences = ref.watch(preferencesProvider).value;
     final availableEngines =
         ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
-    final groups = {
-      for (final group in ref.watch(serverGroupsProvider)) group.key: group,
-    };
-    final favourites = groups[GroupKey.favourites]!;
-    final serverCount = loaded.fold(
-      0,
-      (sum, group) => sum + group.servers.length,
-    );
+    final favourites = groupIn(loaded, GroupKey.favourites)!;
+    final providerGroups = [
+      for (final group in loaded)
+        if (group.provider != null) group,
+    ];
+    final serverCount = allServers(loaded).length;
     final searching = _query.trim().isNotEmpty;
 
     return Column(
@@ -231,17 +229,16 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
           spacing: tokens.metrics.listGap,
           children: [
             if (searching)
-              for (final group in loaded)
-                for (final server
-                    in rankedByPing(ProviderGroupKey(group.provider.id), [
-                      for (final server in group.servers)
-                        if (serverMatchesQuery(server, _query)) server,
-                    ]))
+              for (final group in providerGroups)
+                for (final server in rankedByPing(group.key, [
+                  for (final server in group.servers)
+                    if (serverMatchesQuery(server, _query)) server,
+                ]))
                   ServerChoiceTile(
                     key: ValueKey(server.id),
                     server: server,
-                    groupKey: ProviderGroupKey(group.provider.id),
-                    own: group.provider.kind == ProviderKind.manual,
+                    groupKey: group.key,
+                    own: group.provider!.kind == ProviderKind.manual,
                     onShare: widget.onShare,
                     onPicked: widget.onPicked,
                   )
@@ -290,23 +287,22 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                           name: serverGroupTitle(translations, favourites),
                         )),
               ),
-              for (final group in loaded)
-                if (groups[ProviderGroupKey(group.provider.id)]
-                    case final providerGroup?)
+              for (final group in providerGroups)
+                if (group.provider case final provider?)
                   _ProviderRow(
                     group: group,
-                    subscription: subscriptions[group.provider.id],
+                    provider: provider,
+                    subscription: subscriptions[provider.id],
                     now: widget.now,
-                    selected: home.choiceIsIn(providerGroup),
-                    renaming: _renamingProviderId == group.provider.id,
+                    selected: home.choiceIsIn(group),
+                    renaming: _renamingProviderId == provider.id,
                     onOpen: widget.onOpen,
                     onDetails: widget.onDetails,
-                    onRename: () => _rename(group.provider.id),
-                    onRenamed: (name) => _commitRename(group.provider.id, name),
+                    onRename: () => _rename(provider.id),
+                    onRenamed: (name) => _commitRename(provider.id, name),
                     onRenameCancelled: () => _rename(null),
                     onDelete:
-                        (name) =>
-                            deleteProvider(context, ref, group.provider, name),
+                        (name) => deleteProvider(context, ref, provider, name),
                   ),
             ],
           ],
@@ -361,6 +357,7 @@ class _AutoRow extends StatelessWidget {
 class _ProviderRow extends StatelessWidget {
   const _ProviderRow({
     required this.group,
+    required this.provider,
     required this.subscription,
     required this.now,
     required this.selected,
@@ -373,7 +370,8 @@ class _ProviderRow extends StatelessWidget {
     required this.onDelete,
   });
 
-  final ProviderWithServers group;
+  final ServerGroup group;
+  final ConfigProvider provider;
   final SubscriptionWithProvider? subscription;
   final DateTime now;
   final bool selected;
@@ -389,11 +387,10 @@ class _ProviderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final provider = group.provider;
     final name = providerDisplayName(translations, provider);
     final fact = providerFactText(
       translations,
-      group: group,
+      group: ProviderWithServers(provider: provider, servers: group.servers),
       subscription: subscription,
       now: now,
     );
@@ -456,7 +453,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final translations = context.t;
-    final stored = ref.watch(configGroupsProvider);
+    final stored = ref.watch(serverGroupsProvider());
     final preferences = ref.watch(preferencesProvider).value;
     final availableEngines =
         ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
@@ -465,7 +462,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
       return StoreFailureCard(error: error);
     }
     final loaded = stored.value;
-    final group = serverGroupFor(widget.group, loaded ?? const []);
+    final group = loaded == null ? null : groupIn(loaded, widget.group);
     if (loaded == null || group == null) {
       return const Center(child: GlitchLoader());
     }

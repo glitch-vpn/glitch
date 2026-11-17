@@ -198,19 +198,18 @@ class _ServersTableState extends ConsumerState<ServersTable>
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final translations = context.t;
-    final stored = ref.watch(configGroupsProvider);
+    final stored = ref.watch(serverGroupsProvider());
 
     if (stored case AsyncValue(:final error?)) {
       return Center(child: StoreFailureCard(error: error));
     }
-    final loaded = stored.value;
-    if (loaded == null) return const Center(child: GlitchLoader());
-    final groups = ref.watch(serverGroupsProvider);
+    final groups = stored.value;
+    if (groups == null) return const Center(child: GlitchLoader());
     final membersOf = {
       for (final group in groups)
         group.key: membersKeepingUnmarked(
           group,
-          loaded,
+          groups,
           _unmarkedIds[group.key] ?? const {},
         ),
     };
@@ -223,18 +222,17 @@ class _ServersTableState extends ConsumerState<ServersTable>
     final availableEngines =
         ref.watch(availableEnginesProvider).value ?? const <VpnEngine>{};
     final searching = _query.trim().isNotEmpty;
-    ref.listen(serverGroupsProvider, (_, groups) {
-      final favourites = groups.firstWhere(
+    ref.listen(serverGroupsProvider(), (_, groups) {
+      final favourites = groups.value?.firstWhere(
         (group) => group.key == GroupKey.favourites,
       );
-      if (favourites.members.isEmpty && _favouritesFolded) {
+      if (favourites != null &&
+          favourites.members.isEmpty &&
+          _favouritesFolded) {
         setState(() => _favouritesFolded = false);
       }
     });
-    final serverCount = loaded.fold(
-      0,
-      (sum, group) => sum + group.servers.length,
-    );
+    final serverCount = allServers(groups).length;
 
     ref.listen(serversTableColumnWidthsProvider, (_, stored) {
       if (stored.value == _liveWidths) setState(() => _liveWidths = null);
@@ -319,13 +317,13 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                     children: [
                                       _AutoLine(
                                         servers: serversByPing(
-                                          allServers(loaded),
+                                          allServers(groups),
                                         ),
                                         strategy: autoStrategyText(
                                           translations,
                                           preferences,
                                           autoPoolEngine(
-                                            allServers(loaded),
+                                            allServers(groups),
                                             preferences?.engineMode ??
                                                 EngineMode.auto,
                                             available: availableEngines,
@@ -727,6 +725,10 @@ class _GroupTable extends ConsumerWidget {
                     ),
             onToggle: onToggle,
             onPickBalancer: group.servers.length > 1 ? onPickBalancer : null,
+          ),
+          LeftOutLine(
+            servers: ref.watch(groupAutoLeftOutProvider(group.key)).servers,
+            placement: LeftOutPlacement.table,
           ),
           if (!folded)
             for (final member in ranked)

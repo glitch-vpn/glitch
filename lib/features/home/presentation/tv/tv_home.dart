@@ -90,7 +90,6 @@ class _Model {
     required this.tiles,
     required this.chosenId,
     required this.groups,
-    required this.providers,
     required this.subscriptions,
     required this.allServers,
     required this.autoLeftOut,
@@ -101,8 +100,6 @@ class _Model {
   final Object chosenId;
   final Map<GroupKey, ServerGroup> groups;
 
-  /// The providers by last use: the order of their tiles and of Auto's pool.
-  final List<ProviderWithServers> providers;
   final Map<int, SubscriptionWithProvider> subscriptions;
   final List<SavedServer> allServers;
 
@@ -194,16 +191,17 @@ class _TvHomeState extends ConsumerState<TvHome> {
   _Model _build(BuildContext context) {
     final translations = context.t;
     final colors = context.tokens.colors;
-    final providers = ref.watch(providersByLastUseProvider).value ?? const [];
+    final ordered =
+        ref.watch(serverGroupsProvider(byLastUse: true)).value ?? const [];
     final subscriptions =
         ref.watch(subscriptionsProvider).value ??
         const <int, SubscriptionWithProvider>{};
-    final groups = {
-      for (final group in ref.watch(serverGroupsProvider)) group.key: group,
-    };
+    final groups = {for (final group in ordered) group.key: group};
     final home = ref.watch(homeControllerProvider);
     final now = ref.watch(statusBarMomentProvider);
-    final every = allServers(providers);
+    final every = allServers(ordered);
+    final firstProvider =
+        ordered.where((group) => group.provider != null).firstOrNull;
     final chosenGroup =
         groups.values
             .where(home.choiceIsIn)
@@ -221,7 +219,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
           pingMilliseconds: bestPingOf(every),
           chosen: home.selectedAllProviders,
         ),
-      for (final group in _inShelfOrder(groups, providers))
+      for (final group in ordered)
         _groupTile(
           context,
           group,
@@ -237,16 +235,17 @@ class _TvHomeState extends ConsumerState<TvHome> {
         home.selectedAllProviders
             ? _autoTile
             : chosenGroup ??
-                (every.isNotEmpty || providers.isEmpty
+                (every.isNotEmpty || firstProvider == null
                     ? _autoTile
-                    : ProviderGroupKey(providers.first.provider.id));
+                    : firstProvider.key);
 
     final model = _Model(
       tiles: tiles,
       chosenId:
-          tiles.any((tile) => tile.id == chosenId) ? chosenId : tiles.first.id,
+          tiles.any((tile) => tile.id == chosenId)
+              ? chosenId
+              : tiles.firstOrNull?.id ?? _autoTile,
       groups: groups,
-      providers: providers,
       subscriptions: subscriptions,
       allServers: every,
       autoLeftOut: ref.watch(autoLeftOutProvider).servers,
@@ -262,18 +261,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
     );
     return model;
   }
-
-  /// K33: the built-in groups stand first, then the providers by last use.
-  List<ServerGroup> _inShelfOrder(
-    Map<GroupKey, ServerGroup> groups,
-    List<ProviderWithServers> providers,
-  ) => [
-    for (final group in groups.values)
-      if (group.key.isBuiltIn) group,
-    for (final provider in providers)
-      if (groups[ProviderGroupKey(provider.provider.id)] case final group?)
-        group,
-  ];
 
   TvTile _groupTile(
     BuildContext context,
@@ -958,7 +945,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = tokens.metrics.scale;
-    final groups = ref.watch(configGroupsProvider);
+    final groups = ref.watch(serverGroupsProvider(byLastUse: true));
     final empty = groups.hasValue && !anyServers(groups.requireValue);
     // A tile is drawn as open only once the groups are known: before them the
     // shelf would open Favourites for a frame.
