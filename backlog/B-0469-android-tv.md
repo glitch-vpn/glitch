@@ -449,3 +449,15 @@ Found:
   focus. A design round on the visor ring.
 - Memory, debug build (JIT): 279 MB PSS in the foreground, 193 MB of 1 GB left. A release build is
   measured before the TV milestone closes.
+
+## Slice 4 built, 2026-11-17
+
+c61c927b..2ba025dd (unmerged): Settings on the TV as sections in the lead and rows for the remote (TV23,
+TV25–TV27), Language and the DNS server as screens under it (TV24, TV39), the licences in About (TV40,
+TV41), 32 goldens; OK/↓ in the pill enters the page; the last favourite unmarked keeps the focus on the
+Favourites tile; Home draws no tile until the groups arrive. Connection is left out until the proxy modes
+(B-0030); Collect diagnostics opens the desktop wizard until the diagnostics slice. In review; three
+strings with the copywriter.
+
+- Cost: domain-dev (Sonnet), about 609k tokens, 201 tool calls, 106 minutes: eight frames and three
+  extra fixes in one run, still too much for one run.
