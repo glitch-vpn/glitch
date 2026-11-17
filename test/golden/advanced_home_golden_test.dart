@@ -2,7 +2,12 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart' show MaterialApp;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -118,18 +123,26 @@ final _privacyLink = [
   ),
 ];
 
-List<ProviderWithServers> _groups({required bool streamGuardFirst}) {
+List<ProviderWithServers> _groups({
+  required bool streamGuardFirst,
+  Set<int> favourites = const {},
+}) {
+  List<SavedServer> marked(List<SavedServer> servers) => [
+    for (final server in servers)
+      server.copyWith(favourite: favourites.contains(server.id)),
+  ];
+
   final stream = ProviderWithServers(
     provider: subscriptionProvider(2, 'StreamGuard VPN'),
-    servers: _streamGuard,
+    servers: marked(_streamGuard),
   );
   final net = ProviderWithServers(
     provider: subscriptionProvider(3, 'SecureNet Pro'),
-    servers: _secureNet,
+    servers: marked(_secureNet),
   );
   final privacy = ProviderWithServers(
     provider: subscriptionProvider(4, 'PrivacyLink', folded: true),
-    servers: _privacyLink,
+    servers: marked(_privacyLink),
   );
   return [
     ProviderWithServers(provider: manualProvider, servers: const []),
@@ -144,6 +157,9 @@ List<ProviderWithServers> _groups({required bool streamGuardFirst}) {
     ],
   ];
 }
+
+// The starred servers of flow S's favourites: SecureWeb, NordShield, CyberGuard.
+const _favouriteIds = {12, 22, 31};
 
 // K4's advanced footer sample: three rows and four more, none of the rest low.
 final _moment = DateTime(2026, 8, 1, 12);
@@ -214,7 +230,10 @@ void main() {
           overrides: [
             ...homeOverrides(
               vpn: vpn,
-              groups: _groups(streamGuardFirst: connected),
+              groups: _groups(
+                streamGuardFirst: connected,
+                favourites: _favouriteIds,
+              ),
               subscriptions: _subscriptions,
             ),
             statusBarMomentProvider.overrideWithValue(_moment),
@@ -243,6 +262,84 @@ void main() {
 
         await expectLater(
           find.byType(GlitchShell),
+          matchesGoldenFile('goldens/advanced_home_${name}_${variant.key}.png'),
+        );
+      });
+    }
+  }
+
+  // SP1, SP7 and SP8: the lit line, the server's options, one server's ping.
+  for (final variant in goldenVariants.entries) {
+    for (final name in ['favourites', 'options', 'pinging', 'empty']) {
+      testWidgets('advanced home $name ${variant.key}', (tester) async {
+        final vpn = FakeVpnService();
+        final gate = vpn.pingGate = Completer<void>();
+        addTearDown(() {
+          if (!gate.isCompleted) gate.complete();
+        });
+        await pumpScreen(
+          tester,
+          GlitchShell(
+            selected: ShellDestination.home,
+            onSelected: (_) {},
+            onToggleTheme: () {},
+            onMinimize: () {},
+            onClose: () {},
+            body: const AdvancedHome(animateMascot: false, mascotSeed: 11),
+          ),
+          mode: ShellMode.desktopAdvanced,
+          variant: variant.value,
+          settle: false,
+          tickersEnabled: true,
+          overrides: [
+            ...homeOverrides(
+              vpn: vpn,
+              groups: _groups(
+                streamGuardFirst: false,
+                favourites: name == 'empty' ? const {} : _favouriteIds,
+              ),
+              subscriptions: _subscriptions,
+            ),
+            statusBarMomentProvider.overrideWithValue(_moment),
+          ],
+        );
+        await pumpFrames(tester);
+
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        addTearDown(mouse.removePointer);
+        switch (name) {
+          case 'favourites':
+            await mouse.addPointer(location: Offset.zero);
+            await mouse.moveTo(tester.getCenter(find.text('QuantumGuard')));
+          case 'options':
+            final secondary = await tester.createGesture(
+              kind: PointerDeviceKind.mouse,
+              buttons: kSecondaryButton,
+            );
+            addTearDown(secondary.removePointer);
+            await secondary.down(tester.getCenter(find.text('QuantumGuard')));
+            await secondary.up();
+          case 'empty':
+            break;
+          case 'pinging':
+            final container = ProviderScope.containerOf(
+              tester.element(find.byType(AdvancedHome)),
+            );
+            unawaited(
+              container
+                  .read(homeControllerProvider.notifier)
+                  .measureServerPing(_secureNet.last),
+            );
+        }
+        await pumpFrames(tester);
+        await precacheVisibleImages(tester, settle: false);
+        await pumpFrames(tester);
+
+        await expectLater(
+          // The open menu stands in the overlay, above the shell.
+          name == 'options'
+              ? find.byType(MaterialApp)
+              : find.byType(GlitchShell),
           matchesGoldenFile('goldens/advanced_home_${name}_${variant.key}.png'),
         );
       });

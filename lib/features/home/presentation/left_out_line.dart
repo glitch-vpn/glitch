@@ -221,7 +221,7 @@ class _LeftOutServer extends StatelessWidget {
                     SizedBox(
                       width:
                           columns.widthOf(ServersTableColumn.updated) +
-                          TableColumns.menuCell(metrics),
+                          TableColumns.actionsCell(metrics),
                     ),
                   ]
                   : [

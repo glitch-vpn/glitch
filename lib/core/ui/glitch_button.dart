@@ -193,8 +193,7 @@ class GlitchButton extends StatefulWidget {
   /// The glyph is the position, the outline `star_outline` off and the filled
   /// `star` on, so colour carries nothing. On is `fg`; off is `muted-fg`, which
   /// steps up to `fg` while the row it stands in is [lit], under the pointer on
-  /// the button and in its own keyboard focus. A press switches at once, with
-  /// no toast.
+  /// the button and in its own keyboard focus.
   const GlitchButton.toggle({
     required bool on,
     required String semanticLabel,

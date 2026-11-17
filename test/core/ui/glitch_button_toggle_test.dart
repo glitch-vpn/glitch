@@ -88,9 +88,7 @@ void main() {
     expect(glyphColor(tester, icons.favouriteOutline), colors.fg);
   });
 
-  testWidgets('a press switches through the callback and shows no toast', (
-    tester,
-  ) async {
+  testWidgets('a press switches through the callback', (tester) async {
     var presses = 0;
     await pump(tester, on: false, onPressed: () => presses++);
 

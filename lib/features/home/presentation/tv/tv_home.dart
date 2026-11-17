@@ -43,7 +43,8 @@ import '../../application/home_notifier.dart';
 import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
-import '../server_actions.dart' show measureServerPing, toggleServerFavourite;
+import '../server_actions.dart'
+    show measureServerPing, measureServersOneByOne, toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
 import 'tv_pane_head.dart';
@@ -867,12 +868,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
     });
   }
 
-  Future<void> _toggleFavourite(SavedServer server) =>
-      toggleServerFavourite(context, ref, server);
-
-  Future<void> _pingServer(SavedServer server) =>
-      measureServerPing(context, ref, server);
-
   Future<void> _update() async {
     final model = _model!;
     final id = model.listId;
@@ -906,12 +901,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case _favouritesTile:
         setState(() => _pingingFavourites = true);
         try {
-          for (final server in model.favourites) {
-            if (!mounted) return;
-            final result = await _controller.measureServerPing(server);
-            report(result);
-            if (result case Err()) return;
-          }
+          await measureServersOneByOne(context, ref, model.favourites);
         } finally {
           if (mounted) setState(() => _pingingFavourites = false);
         }
@@ -1249,8 +1239,10 @@ class _ListArea extends ConsumerWidget {
       onKeyEvent: state._onKeyEvent,
       onPickServer: state._pickServer,
       onPickAuto: state._pickAuto,
-      onToggleFavourite: state._toggleFavourite,
-      onPingServer: state._pingServer,
+      onToggleFavourite:
+          (server) => toggleServerFavourite(state.context, state.ref, server),
+      onPingServer:
+          (server) => measureServerPing(state.context, state.ref, server),
       onEnterCountry: (code) {
         final spot = state._firstServerOf(code);
         if (spot != null) state._go(spot);

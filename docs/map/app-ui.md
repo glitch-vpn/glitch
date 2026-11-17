@@ -665,6 +665,19 @@ components and the containers, and this file does not repeat them.
   the live node (`liveNode`, `data/live_session.dart`, the one reader of it for the select-server
   button, the info panel and these details), and an address's copy is an F1 icon button that confirms
   itself.
+  **Favourites and a server's options** (B-0471, `servers_table.dart`): every server line ends in an actions
+  cell (`TableColumns.actionsWidth`, 64: the star, 8, the ⋮) that Auto's line leaves empty. The star is
+  `GlitchButton.toggle`, F1's two-position icon-btn, and the ⋮ the F18 `serverMenu` (`server_actions.dart`:
+  the favourite in words, «Check ping», and for an own server Rename, Share, Delete). Both stay mounted and
+  focusable while hidden, so Tab reaches them; they show while the line is lit (the pointer, keyboard focus
+  read by `GlitchKeyboardFocus`, the menu open) and a favourite's filled star stays. A right click opens the
+  same menu through `GlitchMenuController`, the panel's right edge on the ⋮, and selects nothing. «Check
+  ping» puts the loader in that line's ping slot (`HomeState.pingingServers`) and the table keeps the order it
+  drew (`_holdingOrder`) until a whole group is measured or the search changes. Favourites is the group after
+  Auto: the starred servers of every group by ping, the provider after each name, a head with no refresh,
+  chip or ⋮ whose pulse pings them one at a time (`measureServersOneByOne`, shared with the TV); empty, the
+  head alone and inert. A server unmarked there keeps its line with the outline star until the group is
+  folded or Home is left (`_keptFavouriteIds`); that fold is in memory, not stored.
   Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed
   by `advanced_home.dart`): three rows at most, the ones running low first (`SubscriptionStatus.runningLow`:
   a state line, a nearly spent or spent allowance, a warning or danger deadline), each in the note's

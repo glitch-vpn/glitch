@@ -248,7 +248,7 @@ List<GlitchMenuItem> providerMenu(
   ];
 }
 
-/// Marks a server as a favourite or takes the mark off: one press, no toast.
+/// Marks a server as a favourite or takes the mark off.
 Future<void> toggleServerFavourite(
   BuildContext context,
   WidgetRef ref,
@@ -270,6 +270,23 @@ Future<void> measureServerPing(
   final report = repositoryFailureReporter(context);
   final controller = ref.read(homeControllerProvider.notifier);
   report(await controller.measureServerPing(server));
+}
+
+/// Pings [servers] one after another, so the core is never asked for two runs
+/// at once, and stops at the first failure to store a result.
+Future<void> measureServersOneByOne(
+  BuildContext context,
+  WidgetRef ref,
+  List<SavedServer> servers,
+) async {
+  final report = repositoryFailureReporter(context);
+  final controller = ref.read(homeControllerProvider.notifier);
+  for (final server in servers) {
+    if (!context.mounted) return;
+    final result = await controller.measureServerPing(server);
+    report(result);
+    if (result case Err()) return;
+  }
 }
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a

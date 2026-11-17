@@ -26,8 +26,16 @@ class TableColumns {
   static const protocolMinimum = 96.0;
   static const updatedMinimum = 76.0;
 
-  /// The ⋮ slot that ends every line, menu or not.
+  /// The ⋮ slot that ends every line's actions, menu or not.
   static const menuSlot = ChoiceRow.trailingSlot;
+
+  /// The loader that stands in the ping column while one server's ping runs.
+  static const pingLoaderHeight = 12.0;
+
+  /// The actions cell that ends every line, so no column moves: the star, 8
+  /// and the ⋮ slot. Auto's is empty.
+  static double actionsWidth(GlitchMetrics metrics) =>
+      metrics.iconButtonDense + metrics.spacingXs + menuSlot * metrics.scale;
 
   /// The least the server column keeps before the table gives up its width.
   static const serverMinimum = 80.0;
@@ -40,18 +48,18 @@ class TableColumns {
   static double gutter(GlitchMetrics metrics) => metrics.spacingLg;
 
   /// Everything in the table's width but the server column and the three
-  /// resizable ones: the outer padding, a line's own padding, the ⋮ cell and
+  /// resizable ones: the outer padding, a line's own padding, the actions cell and
   /// the gutters between the four columns.
   static double fixedWidth(GlitchMetrics metrics) =>
       2 * metrics.spacingSm +
       metrics.spacingXs +
-      menuCell(metrics) +
+      actionsCell(metrics) +
       metrics.spacingMd +
       3 * gutter(metrics);
 
-  /// What a line holds after the updated column: the gutter and the ⋮ slot.
-  static double menuCell(GlitchMetrics metrics) =>
-      gutter(metrics) + menuSlot * metrics.scale;
+  /// What a line holds after the updated column: the gutter and the actions.
+  static double actionsCell(GlitchMetrics metrics) =>
+      gutter(metrics) + actionsWidth(metrics);
 
   static double defaultWidth(ServersTableColumn column) => switch (column) {
     ServersTableColumn.ping => ping,

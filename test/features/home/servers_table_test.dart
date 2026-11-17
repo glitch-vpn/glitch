@@ -388,13 +388,27 @@ void main() {
       );
     });
 
-    testWidgets('has no menu on a server a subscription holds', (tester) async {
+    testWidgets('offers a server a subscription holds only its favourite and '
+        'its ping', (tester) async {
       final store = await storeWithGroups(remoteNames: ['Beta']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
-      // The subscription's header alone: its servers are rewritten on every
-      // update, so there is nothing to rename or delete.
-      expect(find.byType(GlitchOptionsMenu), findsOneWidget);
+      // Its servers are rewritten on every update, so there is nothing to
+      // rename, share or delete.
+      await tester.tap(find.byType(GlitchOptionsMenu).last);
+      await pumpFrames(tester);
+
+      expect(
+        find.text(_labels.serverSelection.serverMenu.addFavourite),
+        findsOneWidget,
+      );
+      expect(
+        find.text(_labels.serverSelection.serverMenu.checkPing),
+        findsOneWidget,
+      );
+      expect(find.text(_labels.home.rename), findsNothing);
+      expect(find.text(_labels.serverSelection.share), findsNothing);
+      expect(find.text(_labels.home.delete), findsNothing);
     });
 
     testWidgets('opens the details of a subscription from its menu', (
@@ -412,7 +426,8 @@ void main() {
         ],
       );
 
-      await tester.tap(find.byType(GlitchOptionsMenu).last);
+      // The header's menu is the first of the table; Favourites has none.
+      await tester.tap(find.byType(GlitchOptionsMenu).first);
       await pumpFrames(tester);
       await tester.tap(find.text(_labels.serverSelection.details));
       await pumpFrames(tester);
