@@ -468,14 +468,15 @@ function ServerRow({ flag, name, protocol, provider, ping, mine = false, state, 
 }
 
 // K10 — Favourites (B-0471), the row after Auto in Home's choice: `star` 16 centred in the lead column, as Auto's
-// vpn_lock, «Favourites» over the count, the best ping and the chevron that opens them (K11). With none it stays in
-// its place, «No favourites» in the count's, with no ping and no chevron: there is nothing to open, so the row takes
-// no hover or press either.
+// vpn_lock, «Favourites» over the count, the best ping and the chevron that opens them (K11). Favourites has an Auto
+// like a provider's, over its servers: while that Auto is the choice the row is `selected`, as a provider's row is
+// while its Auto is. With none it stays in its place, «No favourites» in the count's, with no ping and no chevron:
+// there is nothing to open, so the row takes no hover or press either.
 const FAVOURITES_FACTS = { count: '4 servers', ping: 24 };
 
-function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS.ping, empty = false, state }) {
+function FavouritesRow({ count = FAVOURITES_FACTS.count, ping = FAVOURITES_FACTS.ping, empty = false, state, selected = false }) {
   return (
-    <ListRow state={empty ? 'default' : state}>
+    <ListRow state={empty ? 'default' : state} selected={!empty && selected}>
       <span style={{ width: 32, display: 'flex', justifyContent: 'center', flexShrink: 0 }}>
         <Icon name="star" size={16} />
       </span>
@@ -516,7 +517,8 @@ function ListHeadActions({ refreshing = false, pinging = false, gap = SUMMARY_AC
 // of the current selection (or 'Auto'); `menu` opens one provider's ⋮, `renaming` edits one. `auto`
 // false leaves out Auto across all providers, which a routing rule's target cannot be (K16). The
 // container's header carries the two icon-btns of `ListHeadActions`, only where the list is Home's.
-// `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none.
+// `favourites` draws the Favourites row after Auto, only in Home's list: 'some', or 'empty' for none; `selected`
+// 'Favourites' is its Auto chosen.
 function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = null, renaming = null, leftOut = null, auto = true, touch = false, favourites = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: SEARCH_GAP, minWidth: 0 }}>
@@ -530,7 +532,7 @@ function ProviderList({ providers = PROVIDERS, selected = 'Glitch VPN', menu = n
         ) : (
           <AutoRow selected={selected === 'Auto'} />
         )}
-        {favourites && <FavouritesRow empty={favourites === 'empty'} />}
+        {favourites && <FavouritesRow empty={favourites === 'empty'} selected={selected === FAVOURITES} />}
         {providers.map((p) => (
           <ProviderRow key={p.name} {...p} selected={selected === p.name} menuOpen={menu === p.name} rename={renaming === p.name} touch={touch} />
         ))}
@@ -638,8 +640,8 @@ const FAVOURITES = 'Favourites';
 // none where a server is picked for something other than Home: `summary` null), the search, then the Auto row and the
 // servers, LIST_GAP apart; the three blocks gap 12. `home`: Home's choice, where every row carries its actions — the
 // favourite and the options (RowActions) — always on the phone, under the pointer on the `desktop`; `favourites` names
-// the starred servers. The Favourites list (`provider` 'Favourites') has no Auto: favourites are not a pool. A row
-// unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
+// the starred servers. The Favourites list (`provider` 'Favourites') starts with its Auto, as a provider's list does:
+// «Least ping across Favourites», over its servers. A row unstarred in it (`unmarked`) keeps its place with the outline star until the list is left, so the rows under the
 // finger do not move and the same star undoes it. `hover`, `pinging` and `longPress` name the row in that state.
 function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refill', servers = SERVERS, mine = false, selected = null, menu = null, renaming = null, touch = false, home = false, desktop = false, favourites = FAVOURITE_NAMES, hover = null, pinging = null, longPress = null }) {
   const favouriteList = provider === FAVOURITES;
@@ -649,7 +651,7 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
       {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} /> : <SubscriptionSummary state={summary} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        {!favouriteList && <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />}
+        <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
         {servers.map((s) => (
           <ServerRow
             key={s.name}
@@ -823,11 +825,12 @@ function GroupHeader({ name, count, expanded = true, chip = 'default', mine = fa
 
 // K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name,
 // since they come from several. Its head is a group's without what belongs to a provider: no reset (nothing to
-// refresh), no Automatic chip (favourites are not a pool, so nothing balances across them) and no ⋮; pulse pings them,
-// tooltip «Ping all». With none the head stands alone, «No favourites» in the count's place, with no chevron and no
-// pulse. A line unstarred here (`unmarked`) keeps its place with the outline star until Home is left or the group is
-// folded, so the lines under the pointer do not move and the same star undoes it.
-function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty = false }) {
+// refresh) and no ⋮; pulse pings them, tooltip «Ping all». Favourites has an Auto like a provider's, over its servers,
+// and the table chooses a group's Auto by its Automatic chip, so the head carries the chip (`chip` 'selected' while
+// the tunnel follows it). The ⋮'s slot stays empty, so its pulse and chip stand in the providers' columns. With none the head stands alone, «No favourites» in the count's place, with no chevron,
+// pulse or chip. A line unstarred here (`unmarked`) keeps its place with the outline star until Home is left or the
+// group is folded, so the lines under the pointer do not move and the same star undoes it.
+function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty = false, chip = 'default' }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <div style={{ height: GROUP_HEAD, boxSizing: 'border-box', padding: '0 16px 0 0', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0, color: 'var(--fg)' }}>
@@ -838,6 +841,8 @@ function FavouritesGroup({ rows = FAVOURITE_TABLE_ROWS, expanded = true, empty =
         <span style={{ ...T.bodyS, color: 'var(--muted-fg)', whiteSpace: 'nowrap' }}>{empty ? 'No favourites' : serverCount(rows.length)}</span>
         <span style={{ flex: 1, minWidth: 0, height: 1, background: 'var(--border)' }} />
         {!empty && <IconBtn icon="pulse" />}
+        {!empty && <AutoChip state={chip} />}
+        {!empty && <span style={{ width: MENU_ANCHOR_BOX, flexShrink: 0 }} />}
       </div>
       {!empty && expanded && rows.map((r) => <TableRow key={r.name} {...r} favourite={!r.unmarked} />)}
     </div>
@@ -906,7 +911,7 @@ const UNENCRYPTED_ROW = TABLE_GROUPS.flatMap((g) => g.rows).find((r) => r.protoc
 const GROUP_GAP = 8;
 
 // K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. `inUse` names the
-// group the connection runs through; `collapsed` lists the groups drawn as their header only. `favourites`: the
+// group the connection runs through, Favourites too; `collapsed` lists the groups drawn as their header only. `favourites`: the
 // Favourites group's lines, 'empty' for its head alone, null to leave it out of a specimen.
 function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [], autoSelected = false, leftOut = null, favourites = null }) {
   return (
@@ -919,7 +924,7 @@ function ServersTableBody({ groups = TABLE_GROUPS, inUse = null, collapsed = [],
       ) : (
         <TableAutoRow selected={autoSelected} />
       )}
-      {favourites && <FavouritesGroup empty={favourites === 'empty'} rows={favourites === 'empty' ? [] : favourites} expanded={!collapsed.includes(FAVOURITES)} />}
+      {favourites && <FavouritesGroup empty={favourites === 'empty'} rows={favourites === 'empty' ? [] : favourites} expanded={!collapsed.includes(FAVOURITES)} chip={inUse === FAVOURITES ? 'selected' : 'default'} />}
       {groups.map((g) => (
         <TableGroup key={g.name} {...g} chip={inUse === g.name ? 'selected' : 'default'} expanded={!collapsed.includes(g.name)} />
       ))}
@@ -1121,6 +1126,7 @@ XP.specs.K10 = () => (
           row('Auto · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow selected /></Stage>),
           row('Auto · mihomo', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><AutoRow engine="mihomo" /></Stage>),
           ...LIST_STATES.map((s) => row(`Favourites · ${s}`, drawerStage(<FavouritesRow state={s} />))),
+          row('Favourites · selected', drawerStage(<FavouritesRow selected />)),
           row('Favourites · пусто', drawerStage(<FavouritesRow empty />)),
           ...LIST_STATES.map((s) => row(`provider · ${s}`, <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} state={s} /></Stage>)),
           row('provider · selected', <Stage platform="desktop" width={DRAWER_BODY + 24} padding={12} style={SURFACE_STAGE}><ProviderRow {...PROVIDERS[1]} selected /></Stage>),
@@ -1173,7 +1179,8 @@ XP.specs.K10 = () => (
           t: 'Favourites (B-0471)',
           items: [
             'Строка сразу после Auto (и после строки исключённых под ним), до провайдеров — только в выборе для Home; в Route to (K16) и Download updates (K15) её нет. Порядок тот же, что у плиток TV и планшета (K33, K36): Auto, Favourites, провайдеры.',
-            'star 16 по центру колонки 32 — как vpn_lock у Auto; «Favourites» над числом серверов body-s muted-fg; лучший пинг избранного; шеврон 12 в слоте 32 открывает избранное в том же контейнере (K11, ←). Выбранной не бывает: выбранная строка — провайдер сервера, через который идёт выбор.',
+            'star 16 по центру колонки 32 — как vpn_lock у Auto; «Favourites» над числом серверов body-s muted-fg; лучший пинг избранного; шеврон 12 в слоте 32 открывает избранное в том же контейнере (K11, ←).',
+            'У избранного есть Auto, как у провайдера, — по его серверам. Пока выбран Auto избранного, строка Favourites — выбранная (surface3), как строка провайдера, чей Auto выбран; выбран отдельный сервер из избранного — выбрана строка его провайдера. Заменено (просьба человека, 2026-11-17: «где Auto в избранном?»): «выбранной не бывает» и «без Auto: избранное не пул» — решение дизайнера, не человека.',
             'Пусто — строка остаётся на своём месте: «No favourites» на месте числа, без пинга и шеврона; открывать нечего, поэтому строка не нажимается и не подсвечивается. Отвергнуто: прятать строку, пока пусто (место провайдеров прыгает с первой звездой, а TV и планшет держат плитку всегда); открывать пустой список (тап ради строки, которую уже говорит мета).',
           ],
         },
@@ -1257,7 +1264,7 @@ XP.specs.K11 = () => (
       <Specimen caption={`choose-server · тело шторки ${SHEET_BODY} · My own servers, долгое нажатие на Sindre Germany`}>
         <Stage width={SHEET_BODY + 32} padding={16} height={528} style={SURFACE_STAGE}><ServerList provider="My own servers" mine longPress="Sindre Germany" home favourites={['Abred New York']} /></Stage>
       </Specimen>
-      <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · без Auto, провайдер вторым рядом`}>
+      <Specimen caption={`Favourites · тело шторки ${SHEET_BODY} · Auto избранного, провайдер вторым рядом`}>
         <Stage width={SHEET_BODY + 32} padding={16} style={SURFACE_STAGE}><ServerList provider="Favourites" servers={FAVOURITE_SERVERS} home /></Stage>
       </Specimen>
       <Specimen caption={`шапка своих серверов и Favourites · тело drawer ${DRAWER_BODY} · вместо сводки`}>
@@ -1316,7 +1323,7 @@ XP.specs.K11 = () => (
             'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете; у своего в ней ещё Rename и Share.',
             'Десктоп: слоты звезды 28 и ⋮ 32 через 8 в каждой строке; заполняются под указателем, в фокусе клавиатуры и пока меню открыто — тогда и контур в fg; заливка избранного стоит всегда. Правый клик по строке открывает те же опции.',
             'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename и Share. Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
-            'Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in Favourites», серверы всех провайдеров и свои по пингу, вторым рядом — провайдер на месте протокола; Auto нет — избранное не пул. Снятая здесь звезда оставляет строку на месте с контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.',
+            'Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in Favourites», первой — Auto «Least ping across Favourites»: у избранного есть Auto, как у провайдера, по его серверам (просьба человека, 2026-11-17; заменяет «Auto нет — избранное не пул»); затем серверы всех провайдеров и свои по пингу, вторым рядом — провайдер на месте протокола. Снятая здесь звезда оставляет строку на месте с контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.',
             'Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки телефона (десятки глифов ради редкого действия); ⋮ только у своего сервера на телефоне (решение человека, 2026-11-17: слот ⋮ отнимал у всех строк списка 48, и подпись Auto в My own servers обрезалась; долгое нажатие и так открывает опции сервера провайдера, и один жест для всех серверов проще двух); видимый pulse в строке телефона, как на планшете (третий глиф в 334, пинг одного — редкое действие).',
           ],
         },
@@ -1350,6 +1357,7 @@ XP.specs.K12 = () => (
           labelWidth={80}
           rows={[
             row('Favourites', tableStage(<FavouritesGroup expanded={false} />)),
+            row('Favourites · in use', tableStage(<FavouritesGroup expanded={false} chip="selected" />)),
             row('Favourites · пусто', tableStage(<FavouritesGroup empty />)),
             row('expanded', tableStage(<GroupHeader name="SecureNet Pro" count="30 servers" />)),
             row('collapsed', tableStage(<GroupHeader name="PrivacyLink" count="35 servers" expanded={false} />)),
@@ -1423,10 +1431,11 @@ XP.specs.K12 = () => (
         {
           t: 'Favourites (B-0471)',
           items: [
-            'Группа сразу после Auto, до групп провайдеров, — порядок TV и планшета. Шапка — как у группы, без того, что принадлежит провайдеру: без reset (обновлять нечего), без чипа Automatic (избранное не пул, балансировать в нём нечем) и без ⋮; pulse — Ping all, у правого края.',
+            'Группа сразу после Auto, до групп провайдеров, — порядок TV и планшета. Шапка — как у группы, без того, что принадлежит провайдеру: без reset (обновлять нечего) и без ⋮; pulse — Ping all.',
+            'У избранного есть Auto, как у провайдера, — по его серверам. В таблице Auto группы выбирают чипом Automatic, поэтому у шапки Favourites — тот же чип после pulse; selected — туннель идёт через Auto избранного. Отдельной строки Auto в группе нет: у групп провайдеров её нет, и второй способ выбрать то же самое — лишний. Заменено (просьба человека, 2026-11-17): «без чипа Automatic — избранное не пул».',
             'Строки — серверы всех групп со звездой, по пингу; после имени через 8 — провайдер body-s muted-fg, он уступает место первым. Тот же сервер стоит и в своей группе, с заливкой звезды.',
             'Звезда, снятая в Favourites, оставляет строку на месте с контуром, пока не ушли с главной или не свернули группу: строки под курсором не прыгают, та же звезда возвращает.',
-            'Пусто — одна шапка: «Favourites» и «No favourites» на месте числа, без шеврона и pulse; группа не прячется, её место после Auto остаётся.',
+            'Пусто — одна шапка: «Favourites» и «No favourites» на месте числа, без шеврона, pulse и чипа; группа не прячется, её место после Auto остаётся.',
           ],
         },
         {
