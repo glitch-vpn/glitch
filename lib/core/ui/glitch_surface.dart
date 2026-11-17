@@ -53,6 +53,8 @@ class GlitchSurface extends StatefulWidget {
     required this.decoration,
     required this.child,
     this.onTap,
+    this.onSecondaryTap,
+    this.onLongPress,
     this.enabled = true,
     this.autofocus = false,
     this.hovered,
@@ -74,6 +76,12 @@ class GlitchSurface extends StatefulWidget {
   final Widget child;
 
   final VoidCallback? onTap;
+
+  /// A right click, and [onLongPress] a touch held: the two ways a row opens
+  /// its menu. A press that becomes either does not also tap. Both need
+  /// [onTap], since a surface with no tap of its own has no gesture.
+  final VoidCallback? onSecondaryTap;
+  final VoidCallback? onLongPress;
 
   /// A disabled control holds [calm]: it still draws, it just stops answering.
   final bool enabled;
@@ -276,6 +284,9 @@ class _GlitchSurfaceState extends State<GlitchSurface> {
                     clipBehavior: Clip.none,
                     child: InkWell(
                       onTap: widget.enabled ? widget.onTap : null,
+                      onSecondaryTap:
+                          widget.enabled ? widget.onSecondaryTap : null,
+                      onLongPress: widget.enabled ? widget.onLongPress : null,
                       mouseCursor: glitchClickCursor,
                       autofocus: widget.autofocus,
                       // The fills are the whole of the feedback, so Material's

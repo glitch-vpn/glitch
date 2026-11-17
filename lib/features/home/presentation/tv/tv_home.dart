@@ -44,7 +44,7 @@ import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
 import '../server_actions.dart'
-    show measureServerPing, measureServersOneByOne, toggleServerFavourite;
+    show FavouritesPing, measureServerPing, toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
 import 'tv_pane_head.dart';
@@ -122,7 +122,7 @@ class _Model {
   ];
 }
 
-class _TvHomeState extends ConsumerState<TvHome> {
+class _TvHomeState extends ConsumerState<TvHome> with FavouritesPing<TvHome> {
   final _hub = TvFocusHub();
   final _listScroll = ScrollController();
   final _countryScroll = ScrollController();
@@ -147,10 +147,6 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// list its rows keep that order, whatever a ping that lands says: a row does
   /// not move under the D-pad.
   final _heldOrder = <Object, List<int>>{};
-
-  /// A run over the favourites is open: they are pinged one server at a time,
-  /// so the head's loader must not blink between two of them.
-  bool _pingingFavourites = false;
 
   /// The tile whose last Update failed; the warning stays under its head.
   Object? _failedUpdateId;
@@ -899,12 +895,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
       case _autoTile:
         report(await _controller.measureEveryProviderPings());
       case _favouritesTile:
-        setState(() => _pingingFavourites = true);
-        try {
-          await measureServersOneByOne(context, ref, model.favourites);
-        } finally {
-          if (mounted) setState(() => _pingingFavourites = false);
-        }
+        await pingFavourites(model.favourites);
       case final int providerId:
         report(await _controller.measurePings(providerId));
     }
@@ -1115,7 +1106,7 @@ class _Pane extends ConsumerWidget {
     final pinging = switch (id) {
       _autoTile => home.pingingEveryProvider,
       _favouritesTile =>
-        state._pingingFavourites ||
+        state.pingingFavourites ||
             model.favourites.any(
               (server) => home.pingingServers.contains(server.id),
             ),

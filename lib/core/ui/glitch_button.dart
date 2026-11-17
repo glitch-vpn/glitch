@@ -190,12 +190,14 @@ class GlitchButton extends StatefulWidget {
        );
 
   /// F1's icon-btn · toggle: an action with two positions, a server's favourite.
-  /// The glyph is the position, the outline `star_outline` off and the filled
-  /// `star` on, so colour carries nothing. On is `fg`; off is `muted-fg`, which
+  /// The glyph is the position, [offIcon] the outline and [onIcon] the filled
+  /// one, so colour carries nothing. On is `fg`; off is `muted-fg`, which
   /// steps up to `fg` while the row it stands in is [lit], under the pointer on
   /// the button and in its own keyboard focus.
   const GlitchButton.toggle({
     required bool on,
+    required IconData onIcon,
+    required IconData offIcon,
     required String semanticLabel,
     required VoidCallback? onPressed,
     bool lit = false,
@@ -207,6 +209,7 @@ class GlitchButton extends StatefulWidget {
     Key? key,
   }) : this._(
          type: GlitchButtonType.iconButton,
+         icon: on ? onIcon : offIcon,
          semanticLabel: semanticLabel,
          onPressed: onPressed,
          dense: dense,
@@ -405,7 +408,6 @@ class _GlitchButtonState extends State<GlitchButton> {
                           !focused &&
                           state != GlitchButtonState.hover &&
                           state != GlitchButtonState.pressed),
-                  on: widget.on,
                   dangerGlyph: widget.dangerGlyph,
                   size: widget.size,
                   block: widget.block,
@@ -498,7 +500,6 @@ class _ButtonBody extends StatelessWidget {
     required this.dense,
     required this.glyphSize,
     required this.muted,
-    required this.on,
     required this.dangerGlyph,
     required this.size,
     required this.block,
@@ -516,8 +517,6 @@ class _ButtonBody extends StatelessWidget {
   /// The glyph is `muted-fg` in every state.
   final bool muted;
 
-  /// A toggle's position, which picks its glyph.
-  final bool? on;
   final bool dangerGlyph;
   final GlitchButtonSize size;
   final bool block;
@@ -560,14 +559,7 @@ class _ButtonBody extends StatelessWidget {
     );
     final copied = state == GlitchButtonState.copied;
     final ringWidth = GlitchButton.ringWidth * scale;
-    final glyph =
-        copied
-            ? tokens.icons.check
-            : switch (on) {
-              true => tokens.icons.favourite,
-              false => tokens.icons.favouriteOutline,
-              null => icon,
-            };
+    final glyph = copied ? tokens.icons.check : icon;
     final labelStyle =
         _compact ? tokens.typography.labelS : tokens.typography.label;
     final padding = _compact ? metrics.controlPadCompact : metrics.controlPad;

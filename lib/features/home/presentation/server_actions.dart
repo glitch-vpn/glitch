@@ -288,6 +288,21 @@ Future<void> measureServersOneByOne(
   }
 }
 
+/// A list that pings its favourites one server at a time keeps [pingingFavourites]
+/// true for the whole run, so the head's loader does not blink between two.
+mixin FavouritesPing<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  bool pingingFavourites = false;
+
+  Future<void> pingFavourites(List<SavedServer> servers) async {
+    setState(() => pingingFavourites = true);
+    try {
+      await measureServersOneByOne(context, ref, servers);
+    } finally {
+      if (mounted) setState(() => pingingFavourites = false);
+    }
+  }
+}
+
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
 /// server the user pasted, Rename, Share and Delete. A server of a provider
 /// passes none of the three.

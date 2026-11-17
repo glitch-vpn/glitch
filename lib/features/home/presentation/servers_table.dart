@@ -81,7 +81,8 @@ class ServersTable extends ConsumerStatefulWidget {
   ConsumerState<ServersTable> createState() => _ServersTableState();
 }
 
-class _ServersTableState extends ConsumerState<ServersTable> {
+class _ServersTableState extends ConsumerState<ServersTable>
+    with FavouritesPing<ServersTable> {
   String _query = '';
   int? _renamingProviderId;
   int? _renamingServerId;
@@ -93,10 +94,6 @@ class _ServersTableState extends ConsumerState<ServersTable> {
   /// outline star, until the group is folded or Home is left, so a line under
   /// the pointer does not jump and the same star puts the mark back.
   final _keptFavouriteIds = <int>{};
-
-  /// A run over the favourites, one server at a time: the head's loader must
-  /// not blink between two of them.
-  bool _pingingFavourites = false;
 
   /// The order each group was drawn in when one server's ping started, by
   /// provider id and null for Favourites; null while no order is held. The
@@ -193,15 +190,6 @@ class _ServersTableState extends ConsumerState<ServersTable> {
         server.id,
     ],
   };
-
-  Future<void> _pingFavourites(List<SavedServer> servers) async {
-    setState(() => _pingingFavourites = true);
-    try {
-      await measureServersOneByOne(context, ref, servers);
-    } finally {
-      if (mounted) setState(() => _pingingFavourites = false);
-    }
-  }
 
   /// With no favourites left the head is inert and cannot be unfolded, so a
   /// fold is not taken then.
@@ -431,7 +419,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                     subscriptions: subscriptions,
                                     folded: _favouritesFolded,
                                     measuring:
-                                        _pingingFavourites ||
+                                        pingingFavourites ||
                                         favourites.any(
                                           (server) => home.pingingServers
                                               .contains(server.id),
@@ -440,7 +428,7 @@ class _ServersTableState extends ConsumerState<ServersTable> {
                                     renamingServerId: _renamingServerId,
                                     onToggle: _toggleFavourites,
                                     onMeasurePings:
-                                        () => _pingFavourites(favourites),
+                                        () => pingFavourites(favourites),
                                     onKeepFavourite:
                                         (id) => setState(
                                           () => _keptFavouriteIds.add(id),
@@ -766,8 +754,13 @@ class _GroupTable extends ConsumerWidget {
               n: group.servers.length,
             ),
             folded: folded,
-            renaming: renamingProvider,
-            showChip: group.servers.length > 1,
+            rename:
+                renamingProvider
+                    ? (
+                      onSubmitted: onRenameProvider,
+                      onCancelled: onCancelRename,
+                    )
+                    : null,
             chipSelected: balancerSelected,
             pingLabel: translations.serverSelection.summary.checkPing,
             measuring: ref.watch(
@@ -796,9 +789,7 @@ class _GroupTable extends ConsumerWidget {
               onDetails: () => showSubscriptionDetails(context, provider.id),
             ),
             onToggle: onToggle,
-            onPickBalancer: onPickBalancer,
-            onRenamed: onRenameProvider,
-            onRenameCancelled: onCancelRename,
+            onPickBalancer: group.servers.length > 1 ? onPickBalancer : null,
           ),
           if (!folded)
             for (final server in servers)
@@ -982,15 +973,12 @@ class _GroupHeader extends StatelessWidget {
     required this.onToggle,
     required this.onMeasurePings,
     this.inert = false,
-    this.renaming = false,
-    this.showChip = false,
+    this.rename,
     this.chipSelected = false,
     this.refreshing = false,
     this.onRefresh,
     this.menuItems,
     this.onPickBalancer,
-    this.onRenamed,
-    this.onRenameCancelled,
   });
 
   static const chevronBox = 32.0;
@@ -998,8 +986,12 @@ class _GroupHeader extends StatelessWidget {
   final String count;
   final bool folded;
   final bool inert;
-  final bool renaming;
-  final bool showChip;
+
+  /// The inline name field replaces the label and the rule while this is set.
+  final ({ValueChanged<String> onSubmitted, VoidCallback onCancelled})? rename;
+
+  /// Where the «Automatic» chip is lit; the chip itself shows with
+  /// [onPickBalancer].
   final bool chipSelected;
   final bool measuring;
   final String pingLabel;
@@ -1013,12 +1005,12 @@ class _GroupHeader extends StatelessWidget {
   /// Null for a group with no menu, which leaves no slot for one.
   final List<GlitchMenuItem>? menuItems;
   final VoidCallback onToggle;
+
+  /// Null for a group with no balancer to pick: it shows no chip.
   final VoidCallback? onPickBalancer;
 
   /// Null where there is nothing to measure.
   final VoidCallback? onMeasurePings;
-  final ValueChanged<String>? onRenamed;
-  final VoidCallback? onRenameCancelled;
 
   @override
   Widget build(BuildContext context) {
@@ -1057,13 +1049,13 @@ class _GroupHeader extends StatelessWidget {
         child: Row(
           spacing: metrics.spacingSm,
           children: [
-            if (renaming) ...[
+            if (rename case final rename?) ...[
               chevron,
               Expanded(
                 child: InlineNameField(
                   initialValue: name,
-                  onSubmitted: onRenamed ?? (_) {},
-                  onCancelled: onRenameCancelled ?? () {},
+                  onSubmitted: rename.onSubmitted,
+                  onCancelled: rename.onCancelled,
                 ),
               ),
             ] else ...[
@@ -1103,8 +1095,8 @@ class _GroupHeader extends StatelessWidget {
                   onPressed: onMeasurePings,
                 ),
               ),
-            if (showChip)
-              _AutoChip(selected: chipSelected, onTap: onPickBalancer!),
+            if (onPickBalancer case final onPickBalancer?)
+              _AutoChip(selected: chipSelected, onTap: onPickBalancer),
             if (menuItems case final menuItems?) MenuSlot(items: menuItems),
           ],
         ),
@@ -1301,49 +1293,44 @@ class _ServerLineState extends State<_ServerLine> {
               overflow: TextOverflow.ellipsis,
             );
 
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onSecondaryTapUp: widget.renaming ? null : (_) => _menu.open(),
-      child: _TableLine(
-        height: tokens.metrics.control,
-        leadCell: Row(
-          spacing: tokens.metrics.spacingXs,
-          children: [
-            CountryFlag.row(countryCode: server.countryCode),
-            Expanded(
-              child:
-                  widget.renaming
-                      ? InlineNameField(
-                        initialValue: name,
-                        onSubmitted: widget.onRenamed,
-                        onCancelled: widget.onRenameCancelled,
-                      )
-                      : nameText,
-            ),
-          ],
-        ),
-        spanned: widget.renaming,
-        pingMilliseconds: server.lastPingMs,
-        pinging: widget.pinging,
-        protocol: ProtocolLine(
-          protocol: server.protocol,
-          rawLink: server.rawLink,
-          transport: server.transport,
-          compact: true,
-        ),
-        updated:
-            widget.updated == null
-                ? '-'
-                : formatDate(widget.updated!.toLocal()),
-        actions: _ServerActions(
-          favourite: server.favourite,
-          menuItems: widget.menuItems,
-          menu: _menu,
-          onToggleFavourite: widget.onToggleFavourite,
-        ),
-        selected: widget.selected,
-        onTap: widget.renaming ? null : widget.onTap,
+    return _TableLine(
+      height: tokens.metrics.control,
+      leadCell: Row(
+        spacing: tokens.metrics.spacingXs,
+        children: [
+          CountryFlag.row(countryCode: server.countryCode),
+          Expanded(
+            child:
+                widget.renaming
+                    ? InlineNameField(
+                      initialValue: name,
+                      onSubmitted: widget.onRenamed,
+                      onCancelled: widget.onRenameCancelled,
+                    )
+                    : nameText,
+          ),
+        ],
       ),
+      spanned: widget.renaming,
+      pingMilliseconds: server.lastPingMs,
+      pinging: widget.pinging,
+      protocol: ProtocolLine(
+        protocol: server.protocol,
+        rawLink: server.rawLink,
+        transport: server.transport,
+        compact: true,
+      ),
+      updated:
+          widget.updated == null ? '-' : formatDate(widget.updated!.toLocal()),
+      actions: _ServerActions(
+        favourite: server.favourite,
+        menuItems: widget.menuItems,
+        menu: _menu,
+        onToggleFavourite: widget.onToggleFavourite,
+      ),
+      selected: widget.selected,
+      onTap: widget.renaming ? null : widget.onTap,
+      onSecondaryTap: _menu.open,
     );
   }
 }
@@ -1396,6 +1383,8 @@ class _ServerActionsState extends State<_ServerActions> {
                 opacity: lit || widget.favourite ? 1 : 0,
                 child: GlitchButton.toggle(
                   on: widget.favourite,
+                  onIcon: context.tokens.icons.favourite,
+                  offIcon: context.tokens.icons.favouriteOutline,
                   lit: lit,
                   dense: true,
                   semanticLabel:
@@ -1434,6 +1423,7 @@ class _TableLine extends StatelessWidget {
     required this.updated,
     required this.selected,
     required this.onTap,
+    this.onSecondaryTap,
     this.actions,
     this.pinging = false,
     this.spanned = false,
@@ -1460,6 +1450,7 @@ class _TableLine extends StatelessWidget {
   final bool spanned;
   final bool selected;
   final VoidCallback? onTap;
+  final VoidCallback? onSecondaryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1475,6 +1466,7 @@ class _TableLine extends StatelessWidget {
         pressed: colors.surface2,
         selected: selected,
         onTap: onTap,
+        onSecondaryTap: onSecondaryTap,
         decoration:
             (fill, _) => BoxDecoration(
               color: fill,

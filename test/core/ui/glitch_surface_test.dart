@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/gestures.dart' show kSecondaryMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
@@ -18,6 +19,8 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     VoidCallback? onTap,
+    VoidCallback? onSecondaryTap,
+    VoidCallback? onLongPress,
     Color? calm,
     Color? hovered,
     Color? pressed,
@@ -28,6 +31,8 @@ void main() {
       child: GlitchSurface(
         calm: calm ?? colors.surface2,
         onTap: onTap,
+        onSecondaryTap: onSecondaryTap,
+        onLongPress: onLongPress,
         hovered: hovered,
         pressed: pressed,
         selected: selected,
@@ -75,6 +80,41 @@ void main() {
       find.ancestor(of: find.text('label'), matching: find.byType(Material)),
       findsAtLeast(1),
     );
+  });
+
+  testWidgets('a long press runs its callback and does not also tap', (
+    tester,
+  ) async {
+    var taps = 0;
+    var longPresses = 0;
+    await pump(tester, onTap: () => taps++, onLongPress: () => longPresses++);
+
+    await tester.longPress(find.byType(GlitchSurface));
+    await tester.pumpAndSettle();
+
+    expect(longPresses, 1);
+    expect(taps, 0);
+  });
+
+  testWidgets('a right click runs its callback and does not tap', (
+    tester,
+  ) async {
+    var taps = 0;
+    var secondaries = 0;
+    await pump(
+      tester,
+      onTap: () => taps++,
+      onSecondaryTap: () => secondaries++,
+    );
+
+    await tester.tap(
+      find.byType(GlitchSurface),
+      buttons: kSecondaryMouseButton,
+    );
+    await tester.pumpAndSettle();
+
+    expect(secondaries, 1);
+    expect(taps, 0);
   });
 
   testWidgets('hover moves one rung and press two', (tester) async {

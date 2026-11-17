@@ -861,6 +861,8 @@ void main() {
       tester,
       GlitchButton.toggle(
         on: on,
+        onIcon: icons.favourite,
+        offIcon: icons.favouriteOutline,
         lit: lit,
         dense: true,
         semanticLabel: 'Favourite',
