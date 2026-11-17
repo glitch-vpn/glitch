@@ -1473,6 +1473,7 @@ ping at xray, URL test at mihomo).
 | 19 | The last star removed | SS12, SP9, SM17 |
 | 20 | No favourites | SS13, SP10, SM18 |
 | 21 | Favourites' Auto | SS14, SP11, SM19, SM20 (and SS9, SM14, SP1, TV14, TB4) |
+| 22 | A server from Favourites | SS15, SP12, SM21, SM22 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
 SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
@@ -1625,7 +1626,7 @@ Step rules:
     the selected one, `surface3` (SS14), as a provider's row whose Auto is chosen; in the favourites list its
     Auto row is selected (SM20); in the table the Automatic chip at the Favourites head is (SP11) — the table
     chooses a group's Auto by the chip, with no Auto row in the group, as with providers' groups. A single
-    server chosen from the favourites selects its provider's row, not Favourites. Home is as under a
+    server chosen from the favourites leaves the Favourites row selected (step 22). Home is as under a
     provider's Auto: the name is the node the core named, under it `vpn_lock` 12 and «Favourites» — the pool,
     not the node's provider (SM19; desktop simple the same, SS14 under the scrim); the phone's K4 bar is the
     node's provider's subscription; on the frames the node is one's own Home router (24 ms, the best ping of
@@ -1633,9 +1634,31 @@ Step rules:
     links, under Favourites' Auto stands the same left-out line as under Auto across all providers (step 8).
     Favourites' Auto is not offered in Route to (K16) and Download updates (K15): they have no Favourites
     row either. A star removed from the server the tunnel runs through: the pool without it, the balancer
-    leaves the node at its next check. The last star removed while Favourites' Auto is chosen: the choice
-    becomes that server itself, the tunnel stays, no reconnect (a designer's decision, awaiting the person's
-    confirmation).
+    leaves the node at its next check. Every star removed while Favourites' Auto is connected:
+    the running session keeps the servers it was given and does not reconnect; when it ends, the choice
+    returns to Auto across all servers (the person, 2026-11-17); with no connection, at once. Replaces «the
+    choice becomes that server itself, no reconnect». Rejected: an Auto row inside the table's group (a second
+    way to choose what the chip chooses; provider groups have none); Auto across all providers at once after
+    the last star (a node change and reconnect with no action by the person: the session lives out on its own
+    servers).
+
+22. **A server from Favourites** (SS15, SP12, SM21, SM22; B-0471). The choice remembers where it was made. A
+    server chosen in the open favourites leaves the Favourites row in the provider choice selected
+    (`surface3`; SS15, SM21), not its provider's row; in the open favourites that server's row is selected
+    (SM22); in the table its row in the Favourites group is selected and the same row in its provider's group
+    is not (SP12). On the TV and tablet the check stands on the Favourites tile (K33). The same server chosen
+    under its provider selects the provider, as before. For the provider of a server chosen from the favourites
+    neither the provider row nor the server row is selected: one choice, one path. A star removed from the
+    server chosen from the favourites: the choice stays that server, and the selected row becomes its
+    provider's — the favourites no longer hold it, and highlighting a group with no selected server is as wrong
+    (a designer's decision, awaiting the person's confirmation; rejected: the choice falls to Favourites' Auto,
+    a reconnect with no action by the person). Home names the server itself and its provider, without
+    `vpn_lock` (SM21: «Amsterdam 1 Amsterdam 2» and «Glitch VPN»): one server, not a pool, and the K4 bar under the
+    button is that provider's subscription. The person, 2026-11-17: highlighting a row the person did not
+    choose is bad UX. Replaces «a single server from the favourites selects its provider's row». Rejected:
+    «Favourites» on the home button instead of the provider (it would not say whose subscription the bar below
+    belongs to, and «Favourites» there means Favourites' Auto, SM19); a selected server row both in the
+    favourites and under its provider (two selected places for one choice, the path not visible).
 
 **Phone home layout** (SM1, SM2, SM6, SM7, SM9; `design/cross-platform/screens-server-selection.jsx`). The
 select column hangs from the bottom of the body, `MOBILE_COLUMN_BOTTOM` = 10 above the navigation's
