@@ -386,12 +386,7 @@ Future<void> selectThemeVariant(
     report(await repository.setThemeMode(AppThemeMode.dark));
     return;
   }
-  final palette = switch (variant) {
-    ThemeVariant.lightRose => LightPalette.rose,
-    ThemeVariant.lightCyan => LightPalette.cyan,
-    _ => LightPalette.neutral,
-  };
-  final result = await repository.setLightPalette(palette);
+  final result = await repository.setLightPalette(variant.palette);
   if (result case Err()) {
     report(result);
     return;

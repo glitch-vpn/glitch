@@ -23,4 +23,14 @@ enum ThemeVariant {
       };
 
   bool get isDark => this == ThemeVariant.dark;
+
+  AppThemeMode get mode => isDark ? AppThemeMode.dark : AppThemeMode.light;
+
+  /// The light palette a light variant is; dark has none, so neutral, the one
+  /// a switch back to light starts from.
+  LightPalette get palette => switch (this) {
+    ThemeVariant.lightRose => LightPalette.rose,
+    ThemeVariant.lightCyan => LightPalette.cyan,
+    ThemeVariant.dark || ThemeVariant.lightNeutral => LightPalette.neutral,
+  };
 }

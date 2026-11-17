@@ -64,12 +64,8 @@ Future<void> pumpTvSettings(
 }) async {
   final licences = await licenceCatalogueOverrides(tester, windows: false);
   final preferencesInForce = preferences(
-    themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
-    lightPalette: switch (variant) {
-      ThemeVariant.lightRose => LightPalette.rose,
-      ThemeVariant.lightCyan => LightPalette.cyan,
-      _ => LightPalette.neutral,
-    },
+    themeMode: variant.mode,
+    lightPalette: variant.palette,
     standardDns: standardDns,
   );
 

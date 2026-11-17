@@ -29,14 +29,7 @@ final _labels = AppLocale.en.buildSync();
 List<Override> _overrides(ThemeVariant variant) => [
   preferencesProvider.overrideWith(
     (ref) => Stream.value(
-      preferences(
-        themeMode: variant.isDark ? AppThemeMode.dark : AppThemeMode.light,
-        lightPalette: switch (variant) {
-          ThemeVariant.lightRose => LightPalette.rose,
-          ThemeVariant.lightCyan => LightPalette.cyan,
-          _ => LightPalette.neutral,
-        },
-      ),
+      preferences(themeMode: variant.mode, lightPalette: variant.palette),
     ),
   ),
   availableEnginesProvider.overrideWith(
