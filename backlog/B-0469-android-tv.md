@@ -631,3 +631,17 @@ stay, OK reconnects, Back dismisses without reconnecting, the focus returns to t
 ends it; `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the
 style-reviewer run.
 Base: oss at 5593cf9f.
+
+## Slice 7 merged, 2026-11-17
+
+8f0dabe0: on the TV a toast with an action is F8's `remote` toast (`GlitchToast.remote`): the focus on its
+action at once, the arrows held, no × and no timer, at the foot of the safe area on the main column's
+edge; OK runs the action, Back closes it without popping the route under it (`GlitchToastHost`, above
+`MaterialApp`, answers Back first), and the focus returns to the row that raised it. Undo on the TV is a
+remote toast too, by the same rule. 1992 tests over the areas, the goldens and the TV arrows passed.
+Real Back on the stick is walked next; the binding's `handlePopRoute` is what the tests drive.
+
+For `docs/code-style.md`, when the next TV overlay comes: the Back observer above `MaterialApp` and the
+non-focusable `Focus` that holds the arrows.
+
+- Cost: fullstack (Sonnet), about 206k tokens, 64 tool calls, 14 minutes.
