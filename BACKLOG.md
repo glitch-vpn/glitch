@@ -6,7 +6,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
-- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
@@ -76,6 +75,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0493](backlog/B-0493-sing-tun-fork-mips-test-panics.md) `vpn` A test of the sing-tun fork panics on every base
 - [B-0494](backlog/B-0494-core-smoke-fails-single-engine.md) `vpn` The core's smoke suite fails when one engine is built out
 - [B-0495](backlog/B-0495-linkrelay-close-test-flaky.md) `vpn` The link relay's close test fails one run in three
+- [B-0497](backlog/B-0497-xray-tun-inbound-tagged-tun2socks.md) `vpn` xray's TUN inbound is still tagged `tun2socks`
+- [B-0498](backlog/B-0498-xray-inspector-names-no-process.md) `vpn` On Windows, xray's Inspector names no process for a process rule
 - [B-0484](backlog/B-0484-direct-ipv6-refused-without-exit-ipv6.md) `vpn` A direct-routed IPv6 destination is refused when the proxy exit has no IPv6
 - [B-0479](backlog/B-0479-connect-error-retry.md) `copy` `app-ui` The connect button reads RETRY after an error, as the pages draw it
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
@@ -118,6 +119,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0489](backlog/B-0489-sheet-cut-above-system-navigation.md) `app-ui` `platform` On the phone, a sheet runs under the system navigation bar to the screen's edge
 - [B-0482](backlog/B-0482-ipv6-echo-retries.md) `vpn` The exit echo dials each address once
 - [B-0481](backlog/B-0481-ipv6-without-exit-breaks-browsing.md) `vpn` IPv6 through an exit without it falls back at once, from a session's first second

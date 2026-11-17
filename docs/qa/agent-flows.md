@@ -62,11 +62,13 @@ named ones before walking Setup: one that needs another's work says so.
 **Setup**
 
 1. Note what already runs and leave it alone: `Get-Process glitch -ErrorAction SilentlyContinue`,
-   `Get-Service GlitchVpnCore -ErrorAction SilentlyContinue`. Whether a debug build drives the installed
-   service or a core of its own is settled on the first walk and written here.
-2. `flutter build windows --debug`; compare the time of `build\windows\x64\runner\Debug\glitch.exe`
-   with the merged commit's.
-3. Start `build\windows\x64\runner\Debug\glitch.exe` from a console and keep its output.
+   `Get-Service GlitchVpnCore -ErrorAction SilentlyContinue`. A debug build runs a core of its own and
+   leaves the installed service as it found it.
+2. `flutter build windows --debug -t tool/qa/main_marionette.dart`; compare the time of
+   `build\windows\x64\runner\Debug\glitch.exe` with the merged commit's.
+3. Start it as the `marionette` skill says. A section that connects needs the app elevated from its
+   start: an administrator shell runs `flutter run` with `--vmservice-out-file` (`marionette`, Windows).
+4. The engine is chosen in the advanced shell, Settings › General › Engine; put it back afterwards.
 
 **Ready when** the window appears and the console holds no exception.
 
@@ -100,8 +102,9 @@ closing does (`docs/map/platform.md`, *Windows*).
 
 1. Pick the test server; press connect.
 
-**Passed when** the status reaches connected, the external IP line shows an address, and the console
-holds no error.
+**Passed when** the status reaches connected, the console holds no error, and the exit's IPv4 shows on
+the advanced shell's Home panel and in Info's header (the simple shell shows the server's name under
+the status instead).
 
 ### AF-01/disconnect — Disconnect
 

@@ -265,6 +265,39 @@ Stick (armeabi-v7a, Android TV 10), mihomo (awg):
 
 Not walked: AF-01, the elevated Windows walk, which is the person's (M12).
 
-Waits on: B-0491, and the person's elevated Windows walk.
 
 - Cost of the walk: qa (Opus, medium), about 240k tokens, 176 tool calls, 55 minutes.
+
+## Walked on Windows, elevated, 2026-11-17
+
+qa, the app at f4108779 (core v0.2.23, the 65.29 MB main-variant DLL), started elevated by the person;
+xray and mihomo through «Германия | server-a» (vless xhttp), the engine chosen in Settings. All passed:
+- connect in about 1 s on both; disconnect leaves no adapter, and the routes go back from 121 (xray) or
+  93 (mihomo) to 54; the debug build ran a core of its own, and the installed service stayed stopped;
+- the Wintun adapter (Wintun 0.14, MTU 1420, 198.18.0.1/30): 0.0.0.0/0 in split routes with 10/8,
+  172.16/12 and 192.168/16 left out; DNS 1.1.1.1 on xray and 198.18.0.2 on mihomo, both hijacked;
+- WFP: the session adds 16 filters on xray and 10 on mihomo on the ALE connect layers, and every one
+  goes at disconnect (224 before and after);
+- DNS to the router is blocked while connected (a 12 s timeout), and the system resolver answers in
+  12 ms; the router's page and ping stay reachable;
+- a process rule (`curl.exe` direct) takes curl outside the tunnel on both engines while other apps go
+  through it;
+- 50 MB at 37.3–37.8 MiB/s through xray and 29.7–29.9 through mihomo, against 28.9 (IPv6) and 40.3
+  (IPv4) direct;
+- IPv6 to a literal refused at once; the console held no exception.
+
+Not walked: a reattach over the live tunnel, which needs the elevated app stopped from outside (the
+person's checklist).
+
+Found: B-0497 (xray's TUN inbound still tagged `tun2socks`), B-0498 (xray's Inspector names no process
+for a process rule). Two Wintun bindings in one binary, the last «Done when» line, moved to B-0496.
+
+- Cost of the walk: qa (Opus, medium), about 318k tokens over two runs, 125 tool calls, 17 minutes of
+  walking.
+
+## Done
+
+Both engines run on one TUN layer, the fork's sing-tun, in the main variant; the tun2socks bridge is the
+other variant. Released as core v0.2.23, plugin v0.2.25, app pin 8d3a7461; walked on the phone, the stick
+and Windows elevated. Open after it: B-0491 (TV Bro on the stick), B-0496 (Wintun from the file beside
+the core).
