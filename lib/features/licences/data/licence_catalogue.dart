@@ -19,25 +19,33 @@ class LicenceParagraph {
 /// One row of the list: a component or a package, and every licence text the
 /// registry holds for it.
 class LicenceItem {
-  LicenceItem({
+  /// A Flutter package, whose licence is read from its text.
+  LicenceItem({required this.name, required this.entries})
+    : declaredLicence = null,
+      _readFromText = true;
+
+  /// A [LicensedComponent], which names its licence itself, or none where its
+  /// text holds several.
+  LicenceItem.component({
     required this.name,
     required this.entries,
-    this.declaredLicence,
-  });
+    required this.declaredLicence,
+  }) : _readFromText = false;
 
   final String name;
   final List<LicenseEntry> entries;
 
-  /// The licence a [LicensedComponent] names for itself; null for a package,
-  /// whose licence is named from its text.
+  /// The licence a [LicensedComponent] names for itself.
   final String? declaredLicence;
 
-  /// The name under the row: declared, or read from the head of each text. Null
-  /// where a text is none this code can name with confidence, and the row then
-  /// carries no licence line. Read when the row is built, not when the registry
-  /// is.
+  final bool _readFromText;
+
+  /// The name under the row: declared, or for a package read from the head of
+  /// each text. Null where there is none, or the text is none this code can
+  /// name with confidence, and the row then carries no licence line. Read when
+  /// the row is built, not when the registry is.
   late final String? licence =
-      declaredLicence ?? _nameOfEntries(entries.map(_headOf));
+      _readFromText ? _nameOfEntries(entries.map(_headOf)) : declaredLicence;
 
   /// The texts, one per registry entry, as paragraphs.
   late final List<List<LicenceParagraph>> texts = [
@@ -120,7 +128,7 @@ Future<LicenceCatalogue> readLicenceCatalogue(
     final held = byPackage[component.name];
     if (held == null) continue;
     groups[component.group]!.add(
-      LicenceItem(
+      LicenceItem.component(
         name: component.name,
         entries: held,
         declaredLicence: component.licence,

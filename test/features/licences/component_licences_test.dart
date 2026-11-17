@@ -9,7 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/features/licences/data/licence_catalogue.dart';
 import 'package:glitch_vpn/features/settings/presentation/rule_labels.dart';
-import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show VpnEngine, coreGoModuleNoticesAsset;
 
 /// Written out rather than read from the manifest, so that a component dropped
 /// from it fails the test.
@@ -22,8 +23,8 @@ const _shippedEverywhere = [
   'sing-tun',
   'AmneziaWG',
   'wireguard-go',
-  'tun2socks',
   'gVisor',
+  'Go modules',
   'Tektur',
   'Fira Sans',
   'JetBrains Mono',
@@ -77,6 +78,7 @@ void main() {
     final texts = await _registeredTexts(windows: true);
 
     for (final component in licensedComponents) {
+      if (component.licence == null) continue;
       final named = identifyLicence(texts[component.name]!);
       if (component.name == 'Wintun') {
         expect(named, isNull, reason: 'a licence of its own, named in full');
@@ -100,6 +102,7 @@ void main() {
 
     for (final component in licensedComponents) {
       for (final path in component.assets) {
+        if (path == coreGoModuleNoticesAsset) continue;
         expect(File(path).existsSync(), isTrue, reason: path);
         expect(
           declared.any(
@@ -112,6 +115,23 @@ void main() {
         );
       }
     }
+  });
+
+  test('the Go modules entry is the core notices the plugin carries', () async {
+    final texts = await _registeredTexts(windows: false);
+
+    expect(texts['Go modules'], contains('Module:  github.com/'));
+  });
+
+  test('the Go modules row names no licence from its text', () async {
+    LicenseRegistry.reset();
+    registerComponentLicences(windows: false);
+    final catalogue = await readLicenceCatalogue(LicenseRegistry.licenses);
+
+    final row = catalogue.groups[LicenceGroup.core]!.singleWhere(
+      (item) => item.name == 'Go modules',
+    );
+    expect(row.licence, isNull);
   });
 
   test('the Windows driver is carried by the Windows build alone', () {

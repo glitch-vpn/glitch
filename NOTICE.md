@@ -33,12 +33,11 @@ those `libglitchcore`'s `go.mod` names at the release the plugin pins.
 | sing-tun (the `glitch-vpn` fork) | GPL-3.0-or-later |
 | AmneziaWG | MIT |
 | wireguard-go | MIT |
-| tun2socks (the `glitch-vpn` fork) | MIT |
 | gVisor | Apache-2.0 |
 | Wintun, Windows only: the prebuilt `wintun.dll`, unmodified | WireGuard LLC's Prebuilt Binaries License |
 
-The Go modules these pull in carry their own licences; `libglitchcore`'s `THIRD_PARTY_NOTICES.md` lists
-the notable ones.
+The other Go modules the core links carry their own licences, each named with its full text in the same
+list under *Go modules*, from the core's `THIRD_PARTY_GO_MODULES.txt` at the release the plugin pins.
 
 ## Assets are not covered by the code licence
 

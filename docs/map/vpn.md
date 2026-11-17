@@ -18,6 +18,10 @@ The authority on what the plugin does is its own `CLAUDE.md` and source, in the 
 agreed that the core loses the server selection after process death, both reading
 `glitch_vpn_core.dart` alone; the plugin's `CLAUDE.md` says the core replays it.
 
+The core's Go module notices (`THIRD_PARTY_GO_MODULES.txt`, which the core's `make notices` writes at its tag) come as
+a plugin asset, `coreGoModuleNoticesAsset`, copied from the core's tag on every bump; the licences list registers
+it as one entry (`docs/map/app-ui.md`, *Open-source licences*).
+
 Native libraries are fetched by the platform builds, pinned by `libglitchcore_version` and
 `libglitchcore_sha256` in the plugin's `pubspec.yaml`. How unreleased core work builds: CLAUDE.md,
 *A build does not run what it did not generate*.

@@ -28,7 +28,8 @@ Cutting a release on a machine: the `release` skill.
 - The licence of each component a build carries is shown in the app: `assets/licenses/` holds the texts of the
   core and its engines and of Wintun, each the upstream project's file at the version `libglitchcore`'s
   `go.mod` names, and `features/licences/data/component_licences.dart` registers them with the fonts' and
-  the icon set's. A change to the engines or the core's pin changes that manifest and `NOTICE.md` in the
+  the icon set's, and the Go modules the core links come as one more entry, the plugin's
+  `THIRD_PARTY_GO_MODULES.txt` (`coreGoModuleNoticesAsset`). A change to the engines or the core's pin changes that manifest and `NOTICE.md` in the
   same release (`docs/map/app-ui.md`, *Open-source licences*).
 - `assets/` is not under the code licence. The mascot, the logo and the images are all rights reserved
   (`assets/LICENSE`); its exceptions are third-party works with their own terms — Tektur, Fira Sans and

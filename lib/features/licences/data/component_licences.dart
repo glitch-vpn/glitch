@@ -4,6 +4,8 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:glitch_vpn_core/glitch_vpn_core.dart'
+    show coreGoModuleNoticesAsset;
 
 /// The four groups of K20's licence list, in the order they are drawn.
 enum LicenceGroup { app, core, fonts, packages }
@@ -15,9 +17,9 @@ enum LicenceGroup { app, core, fonts, packages }
 class LicensedComponent {
   const LicensedComponent({
     required this.name,
-    required this.licence,
     required this.group,
     required this.assets,
+    this.licence,
     this.windowsOnly = false,
   });
 
@@ -25,8 +27,9 @@ class LicensedComponent {
   final String name;
 
   /// The licence the list draws under the name: an SPDX identifier, or the
-  /// licence's own name where it has none.
-  final String licence;
+  /// licence's own name where it has none. Null for a text that holds several
+  /// licences, which the row then names from none.
+  final String? licence;
 
   final LicenceGroup group;
 
@@ -40,11 +43,11 @@ class LicensedComponent {
 const _gpl3Text = 'assets/licenses/gpl-3.0.txt';
 
 /// The direct requirements of `libglitchcore`'s `go.mod` at the release the
-/// plugin pins (`libglitchcore_version` in its `pubspec.yaml`) that a build
-/// links, with the Wintun binary its Makefile fetches. The modules these pull
-/// in are not listed. Each text is the upstream project's own file at the
-/// version `go.mod` names; a fork carries its own, and the modules a name
-/// stands for are in the comment beside it.
+/// plugin pins (`libglitchcore_version` in its `pubspec.yaml`) that the shipped
+/// binary links, with the Wintun binary its Makefile fetches. The modules these
+/// pull in are the plugin's notices file, under one entry. Each text is the
+/// upstream project's own file at the version `go.mod` names; a fork carries
+/// its own, and the modules a name stands for are in the comment beside it.
 const licensedComponents = <LicensedComponent>[
   LicensedComponent(
     name: 'Glitch VPN',
@@ -89,7 +92,7 @@ const licensedComponents = <LicensedComponent>[
     group: LicenceGroup.core,
     assets: ['assets/licenses/sing.txt', _gpl3Text],
   ),
-  // github.com/amnezia-vpn/amneziawg-go and its metacubex fork: one text.
+  // github.com/metacubex/amneziawg-go; the upstream amnezia-vpn project's text.
   LicensedComponent(
     name: 'AmneziaWG',
     licence: 'MIT',
@@ -103,20 +106,20 @@ const licensedComponents = <LicensedComponent>[
     group: LicenceGroup.core,
     assets: ['assets/licenses/wireguard-go.txt'],
   ),
-  // github.com/glitch-vpn/tun2socks, the fork `go.mod` replaces
-  // github.com/xjasonlyu/tun2socks with.
-  LicensedComponent(
-    name: 'tun2socks',
-    licence: 'MIT',
-    group: LicenceGroup.core,
-    assets: ['assets/licenses/tun2socks.txt'],
-  ),
-  // gvisor.dev/gvisor and its metacubex fork: one text.
+  // github.com/metacubex/gvisor, the fork of gvisor.dev/gvisor.
   LicensedComponent(
     name: 'gVisor',
     licence: 'Apache-2.0',
     group: LicenceGroup.core,
     assets: ['assets/licenses/gvisor.txt'],
+  ),
+  // Every Go module the core's release binaries link, one notice and licence
+  // text each, as the core generates the file and the plugin carries it. The
+  // engines above are in it too.
+  LicensedComponent(
+    name: 'Go modules',
+    group: LicenceGroup.core,
+    assets: [coreGoModuleNoticesAsset],
   ),
   // wintun.dll in the Windows build, a prebuilt binary from wintun.net at the
   // `WINTUN_VERSION` of the core's Makefile.
