@@ -77,6 +77,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0497](backlog/B-0497-xray-tun-inbound-tagged-tun2socks.md) `vpn` xray's TUN inbound is still tagged `tun2socks`
 - [B-0498](backlog/B-0498-xray-inspector-names-no-process.md) `vpn` On Windows, xray's Inspector names no process for a process rule
 - [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
+- [B-0500](backlog/B-0500-one-ndk-version.md) `platform` `repo` The app and its plugins build with one Android NDK
 - [B-0484](backlog/B-0484-direct-ipv6-refused-without-exit-ipv6.md) `vpn` A direct-routed IPv6 destination is refused when the proxy exit has no IPv6
 - [B-0479](backlog/B-0479-connect-error-retry.md) `copy` `app-ui` The connect button reads RETRY after an error, as the pages draw it
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
