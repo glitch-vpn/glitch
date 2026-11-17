@@ -750,6 +750,7 @@ class _GroupTable extends ConsumerWidget {
                     member.isReference
                         ? () => onKeepUnmarked(member.server.id)
                         : null,
+                heldUnstarred: member.heldUnstarred,
               ),
         ],
       ),
@@ -776,6 +777,7 @@ class _ServerRow extends ConsumerWidget {
     required this.onCancelRename,
     this.providerName,
     this.onUnmarking,
+    this.heldUnstarred = false,
   });
 
   final SavedServer server;
@@ -789,6 +791,7 @@ class _ServerRow extends ConsumerWidget {
   final VoidCallback onCancelRename;
   final String? providerName;
   final VoidCallback? onUnmarking;
+  final bool heldUnstarred;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -823,7 +826,7 @@ class _ServerRow extends ConsumerWidget {
       ),
       onTap: () => onPickServer(server.id),
       onToggleFavourite: toggleFavourite,
-      heldUnstarred: onUnmarking != null && !server.favourite,
+      heldUnstarred: heldUnstarred,
       onRenamed: (renamed) => onRenameServer(server.id, renamed),
       onRenameCancelled: onCancelRename,
     );

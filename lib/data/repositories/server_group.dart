@@ -99,6 +99,11 @@ sealed class GroupMember {
   final ConfigProvider owner;
 
   bool get isReference => this is ReferencedMember;
+
+  /// A favourite kept in its list after its star was removed, until the list is
+  /// left: the one place that says which lines are held, so each list draws
+  /// them the same way.
+  bool get heldUnstarred => isReference && !server.favourite;
 }
 
 /// Pasted into the group, or synced from its subscription.

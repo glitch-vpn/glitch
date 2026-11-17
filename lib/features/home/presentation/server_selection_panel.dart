@@ -563,6 +563,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
                 onPicked: widget.onPicked,
                 onUnmarking:
                     () => setState(() => _unmarkedIds.add(member.server.id)),
+                heldUnstarred: member.heldUnstarred,
               ),
           ],
         ),
@@ -589,6 +590,7 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
     required this.onPicked,
     this.providerName,
     this.onUnmarking,
+    this.heldUnstarred = false,
     super.key,
   });
 
@@ -599,6 +601,7 @@ class ServerChoiceTile extends ConsumerStatefulWidget {
   final ValueChanged<SavedServer> onShare;
   final VoidCallback onPicked;
   final VoidCallback? onUnmarking;
+  final bool heldUnstarred;
 
   @override
   ConsumerState<ServerChoiceTile> createState() => _ServerChoiceTileState();
@@ -639,6 +642,7 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
         ),
       ),
       favourite: (on: server.favourite, onToggle: toggleFavourite),
+      heldUnstarred: widget.heldUnstarred,
       desktop: context.shellMode.isDesktop,
       menuItems: serverMenu(
         context,

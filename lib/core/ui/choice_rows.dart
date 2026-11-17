@@ -361,6 +361,7 @@ class ServerChoiceRow extends StatefulWidget {
     this.provider,
     this.favourite,
     this.desktop = false,
+    this.heldUnstarred = false,
     this.menuItems = const [],
     this.pinging = false,
     this.selected = false,
@@ -385,6 +386,10 @@ class ServerChoiceRow extends StatefulWidget {
   /// The desktop's row, which ends in the actions cell, rather than the
   /// phone's, which has the star alone.
   final bool desktop;
+
+  /// The row is a favourite kept after its star was removed: the desktop's
+  /// actions cell shows the outline at rest.
+  final bool heldUnstarred;
   final List<GlitchMenuItem> menuItems;
 
   /// The server's own ping runs: the loader holds the ping's slot.
@@ -447,6 +452,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
           if (favourite != null && desktop)
             ServerRowActions(
               favourite: favourite.on,
+              outlineAtRest: widget.heldUnstarred,
               menuItems: widget.menuItems,
               menu: _menu,
               onToggleFavourite: favourite.onToggle,

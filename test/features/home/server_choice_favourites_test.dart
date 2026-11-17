@@ -393,6 +393,24 @@ void main() {
       expect(starOpacity(tester, _starOf('Beta')), 1);
     });
 
+    testWidgets('draws the outline star at rest on an unstarred favourite held '
+        'in the list', (tester) async {
+      final store = await _own();
+      await markFavourite(store.db, 'Beta');
+      final live = await _pump(
+        tester,
+        store,
+        _favourites(),
+        mode: ShellMode.desktopSimple,
+      );
+
+      await tester.tap(_starOf('Beta'));
+      await live.push(tester);
+
+      expect(find.byIcon(_icons.favouriteOutline), findsOneWidget);
+      expect(starOpacity(tester, _starOf('Beta')), 1);
+    });
+
     testWidgets('shows the star and the ⋮ under the pointer', (tester) async {
       await open(tester);
 

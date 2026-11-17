@@ -972,7 +972,9 @@ A control that appears only under the pointer (the table's star and ⋮) is not 
 stays in the tree at opacity 0 with its semantics, so Tab reaches it and a screen reader announces it,
 and the line lights it while hovered, focused, or holding an open menu. `AnimatedOpacity` with
 `alwaysIncludeSemantics` and a `GlitchKeyboardFocus` that reports focus within the cell is the whole
-mechanism.
+mechanism. A list that keeps a line in place after its star was removed shows that line's outline
+star at rest too (`outlineAtRest`), so the way back is not hidden; `GroupMember.heldUnstarred` is
+the one place that says which lines are held.
 
 Where it lives: `ServerRowActions` in `core/ui/server_row_actions.dart`, the actions cell of the
 advanced table's lines and of the desktop drawer's server rows.
