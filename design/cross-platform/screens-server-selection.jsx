@@ -20,8 +20,9 @@ const SELECTION = {
 };
 
 // Favourites' Auto is the choice (SS14, SP11, SM19, SM20): the button and K9 read as under a provider's Auto — the
-// node the core named, `vpn_lock` before the pool, here «Favourites». The phone's K4 bar is the node's subscription.
-const FAVOURITES_AUTO = { title: 'Amsterdam 1 Amsterdam 2', flag: FLAG_NL, auto: true, provider: 'Favourites', ping: 87 };
+// node the core named, `vpn_lock` before the pool, here «Favourites». The phone's K4 bar is the node's subscription: the
+// least ping of the favourites is Home router, a server of the user's own, so there is none.
+const FAVOURITES_AUTO = { title: 'Home router', flag: null, auto: true, provider: 'Favourites', ping: 24 };
 
 // A server of the user's own: no country (the neutral flag slot), no subscription behind it.
 const OWN_SERVER = { flag: null, auto: false, provider: 'My own servers' };
@@ -161,11 +162,12 @@ function AdvancedServerHome({ connected = false, groups, inUse = null, drawer, l
 const MOBILE_COLUMN_BOTTOM = 10;
 const MOBILE_COLUMN = { width: 370 };
 
-// subscription: false is a server of the user's own, which has no subscription and no status bar.
+// subscription: false is a server of the user's own, which has no subscription and no status bar. statusBar: false
+// leaves the bar out where the choice is a pool whose node is a server of the user's own (SM19, SM20).
 // sheet: the F6 sheet at MOBILE_OVERLAY_BOX, at most 675 (80 % of the 844 screen). state `collecting` is
 // the start before the core's first status: the layout the saved servers set, the mascot at rest at 60 %
 // and not pressable, K9 «Collecting information».
-function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state] }) {
+function MobileServerHome({ state = 'disconnected', subscription = true, sheet, unread = false, mode = 'vpn', choice = SELECTION[state], statusBar = subscription }) {
   const selection = subscription ? choice : { ...choice, ...OWN_SERVER };
   const collecting = state === 'collecting';
   return (
@@ -178,7 +180,7 @@ function MobileServerHome({ state = 'disconnected', subscription = true, sheet, 
         </div>
         <div style={{ ...MOBILE_COLUMN, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-xs)' }}>
           <SelectServerBtn variant="mobile" {...selection} style={{ width: SELECT_BUTTON_WIDTH }} />
-          {subscription && <StatusBar variant="mobile-refill" />}
+          {statusBar && <StatusBar variant="mobile-refill" />}
         </div>
       </div>
       <MobileNav active="home" />
@@ -297,8 +299,8 @@ Object.assign(XP.screens, {
   SM16: () => <MobileServerHome sheet={<ServerSheet pinging={PICKED_SERVER} />} />,
   SM17: () => <MobileServerHome sheet={<FavouritesSheet servers={LAST_UNMARKED} />} />,
   SM18: () => <MobileServerHome sheet={<ProviderSheet favourites="empty" />} />,
-  SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} />,
-  SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} sheet={<FavouritesSheet selected="Auto" />} />,
+  SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} />,
+  SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} sheet={<FavouritesSheet selected="Auto" />} />,
 });
 
 Object.assign(window, {

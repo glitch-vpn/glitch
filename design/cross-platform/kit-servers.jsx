@@ -651,7 +651,7 @@ function ServerList({ provider = 'Glitch VPN', engine = 'xray', summary = 'refil
       {summary && (mine || favouriteList ? <ServerCountHead count={serverCount(servers.length)} /> : <SubscriptionSummary state={summary} />)}
       <Field type="search" placeholder={`Search in ${provider}`} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: LIST_GAP }}>
-        <AutoRow caption={autoAcross(provider, engine)} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
+        <AutoRow caption={autoAcross(provider, engine)} ping={favouriteList ? Math.min(...servers.map((s) => s.ping ?? Infinity)) : undefined} lead={16} trailing={home ? rowActionsWidth(desktop) : mine} selected={selected === 'Auto'} />
         {servers.map((s) => (
           <ServerRow
             key={s.name}

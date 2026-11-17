@@ -137,51 +137,51 @@ and run `apply.py`, never the card's file.
 - **AM21** `design/cross-platform/screens-add-config-more.jsx:533` — A Добавление конфига · Mobile — QR, ссылки и детали · Перенос подписки · подтверждение
 - **AM22** `design/cross-platform/screens-add-config-more.jsx:534` — A Добавление конфига · Mobile — QR, ссылки и детали · Перенос подписки · локальный адрес, отказ
 - **AM23** `design/cross-platform/screens-add-config-more.jsx:535` — A Добавление конфига · Mobile — QR, ссылки и детали · Перенос подписки · пришёл по http
-- **SS1** `design/cross-platform/screens-server-selection.jsx:251` — S Выбор сервера · Desktop · simple · Главная, не подключено
-- **SS2** `design/cross-platform/screens-server-selection.jsx:252` — S Выбор сервера · Desktop · simple · Главная, подключено
-- **SS3** `design/cross-platform/screens-server-selection.jsx:253` — S Выбор сервера · Desktop · simple · Выбор провайдера
-- **SS4** `design/cross-platform/screens-server-selection.jsx:254` — S Выбор сервера · Desktop · simple · Выбор сервера
-- **SS5** `design/cross-platform/screens-server-selection.jsx:255` — S Выбор сервера · Desktop · simple · Share своего сервера
-- **SS6** `design/cross-platform/screens-server-selection.jsx:257` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
-- **SS7** `design/cross-platform/screens-server-selection.jsx:258` — S Выбор сервера · Desktop · simple · Главная, режим Proxy
-- **SS8** `design/cross-platform/screens-server-selection.jsx:260` — S Выбор сервера · Desktop · simple · Главная, режим Proxy, адрес открыт
-- **SS9** `design/cross-platform/screens-server-selection.jsx:261` — S Выбор сервера · Desktop · simple · Избранное
-- **SS10** `design/cross-platform/screens-server-selection.jsx:262` — S Выбор сервера · Desktop · simple · Опции сервера
-- **SS11** `design/cross-platform/screens-server-selection.jsx:263` — S Выбор сервера · Desktop · simple · Пинг одного сервера
-- **SS12** `design/cross-platform/screens-server-selection.jsx:264` — S Выбор сервера · Desktop · simple · Снята последняя звезда
-- **SS13** `design/cross-platform/screens-server-selection.jsx:265` — S Выбор сервера · Desktop · simple · Избранного нет
-- **SS14** `design/cross-platform/screens-server-selection.jsx:266` — S Выбор сервера · Desktop · simple · Auto избранного
-- **SP1** `design/cross-platform/screens-server-selection.jsx:268` — S Выбор сервера · Desktop · advanced · Главная, не подключено
-- **SP2** `design/cross-platform/screens-server-selection.jsx:269` — S Выбор сервера · Desktop · advanced · Главная, подключено
-- **SP3** `design/cross-platform/screens-server-selection.jsx:270` — S Выбор сервера · Desktop · advanced · Share своего сервера
-- **SP4** `design/cross-platform/screens-server-selection.jsx:272` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
-- **SP5** `design/cross-platform/screens-server-selection.jsx:273` — S Выбор сервера · Desktop · advanced · Чип режима
-- **SP6** `design/cross-platform/screens-server-selection.jsx:274` — S Выбор сервера · Desktop · advanced · Чип режима, меню
-- **SP7** `design/cross-platform/screens-server-selection.jsx:275` — S Выбор сервера · Desktop · advanced · Опции сервера
-- **SP8** `design/cross-platform/screens-server-selection.jsx:276` — S Выбор сервера · Desktop · advanced · Пинг одного сервера
-- **SP9** `design/cross-platform/screens-server-selection.jsx:277` — S Выбор сервера · Desktop · advanced · Снята последняя звезда
-- **SP10** `design/cross-platform/screens-server-selection.jsx:278` — S Выбор сервера · Desktop · advanced · Избранного нет
-- **SP11** `design/cross-platform/screens-server-selection.jsx:279` — S Выбор сервера · Desktop · advanced · Auto избранного
-- **SM9** `design/cross-platform/screens-server-selection.jsx:289` — S Выбор сервера · Mobile · Главная, запуск
-- **SM1** `design/cross-platform/screens-server-selection.jsx:281` — S Выбор сервера · Mobile · Главная, не подключено
-- **SM2** `design/cross-platform/screens-server-selection.jsx:282` — S Выбор сервера · Mobile · Главная, подключено
-- **SM6** `design/cross-platform/screens-server-selection.jsx:286` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
-- **SM7** `design/cross-platform/screens-server-selection.jsx:287` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
-- **SM3** `design/cross-platform/screens-server-selection.jsx:283` — S Выбор сервера · Mobile · Выбор провайдера
-- **SM4** `design/cross-platform/screens-server-selection.jsx:284` — S Выбор сервера · Mobile · Выбор сервера
-- **SM10** `design/cross-platform/screens-server-selection.jsx:290` — S Выбор сервера · Mobile · Свои серверы, замер пинга
-- **SM11** `design/cross-platform/screens-server-selection.jsx:291` — S Выбор сервера · Mobile · Свой сервер, переименование
-- **SM5** `design/cross-platform/screens-server-selection.jsx:285` — S Выбор сервера · Mobile · Share своего сервера
-- **SM8** `design/cross-platform/screens-server-selection.jsx:288` — S Выбор сервера · Mobile · Auto, исключённые серверы
-- **SM12** `design/cross-platform/screens-server-selection.jsx:292` — S Выбор сервера · Mobile · Главная, режим Proxy
-- **SM13** `design/cross-platform/screens-server-selection.jsx:294` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт
-- **SM14** `design/cross-platform/screens-server-selection.jsx:295` — S Выбор сервера · Mobile · Избранное
-- **SM15** `design/cross-platform/screens-server-selection.jsx:296` — S Выбор сервера · Mobile · Опции сервера
-- **SM16** `design/cross-platform/screens-server-selection.jsx:297` — S Выбор сервера · Mobile · Пинг одного сервера
-- **SM17** `design/cross-platform/screens-server-selection.jsx:298` — S Выбор сервера · Mobile · Снята последняя звезда
-- **SM18** `design/cross-platform/screens-server-selection.jsx:299` — S Выбор сервера · Mobile · Избранного нет
-- **SM19** `design/cross-platform/screens-server-selection.jsx:300` — S Выбор сервера · Mobile · Главная, Auto избранного
-- **SM20** `design/cross-platform/screens-server-selection.jsx:301` — S Выбор сервера · Mobile · Избранное, выбран Auto
+- **SS1** `design/cross-platform/screens-server-selection.jsx:253` — S Выбор сервера · Desktop · simple · Главная, не подключено
+- **SS2** `design/cross-platform/screens-server-selection.jsx:254` — S Выбор сервера · Desktop · simple · Главная, подключено
+- **SS3** `design/cross-platform/screens-server-selection.jsx:255` — S Выбор сервера · Desktop · simple · Выбор провайдера
+- **SS4** `design/cross-platform/screens-server-selection.jsx:256` — S Выбор сервера · Desktop · simple · Выбор сервера
+- **SS5** `design/cross-platform/screens-server-selection.jsx:257` — S Выбор сервера · Desktop · simple · Share своего сервера
+- **SS6** `design/cross-platform/screens-server-selection.jsx:259` — S Выбор сервера · Desktop · simple · Auto, исключённые серверы
+- **SS7** `design/cross-platform/screens-server-selection.jsx:260` — S Выбор сервера · Desktop · simple · Главная, режим Proxy
+- **SS8** `design/cross-platform/screens-server-selection.jsx:262` — S Выбор сервера · Desktop · simple · Главная, режим Proxy, адрес открыт
+- **SS9** `design/cross-platform/screens-server-selection.jsx:263` — S Выбор сервера · Desktop · simple · Избранное
+- **SS10** `design/cross-platform/screens-server-selection.jsx:264` — S Выбор сервера · Desktop · simple · Опции сервера
+- **SS11** `design/cross-platform/screens-server-selection.jsx:265` — S Выбор сервера · Desktop · simple · Пинг одного сервера
+- **SS12** `design/cross-platform/screens-server-selection.jsx:266` — S Выбор сервера · Desktop · simple · Снята последняя звезда
+- **SS13** `design/cross-platform/screens-server-selection.jsx:267` — S Выбор сервера · Desktop · simple · Избранного нет
+- **SS14** `design/cross-platform/screens-server-selection.jsx:268` — S Выбор сервера · Desktop · simple · Auto избранного
+- **SP1** `design/cross-platform/screens-server-selection.jsx:270` — S Выбор сервера · Desktop · advanced · Главная, не подключено
+- **SP2** `design/cross-platform/screens-server-selection.jsx:271` — S Выбор сервера · Desktop · advanced · Главная, подключено
+- **SP3** `design/cross-platform/screens-server-selection.jsx:272` — S Выбор сервера · Desktop · advanced · Share своего сервера
+- **SP4** `design/cross-platform/screens-server-selection.jsx:274` — S Выбор сервера · Desktop · advanced · Auto, исключённые серверы
+- **SP5** `design/cross-platform/screens-server-selection.jsx:275` — S Выбор сервера · Desktop · advanced · Чип режима
+- **SP6** `design/cross-platform/screens-server-selection.jsx:276` — S Выбор сервера · Desktop · advanced · Чип режима, меню
+- **SP7** `design/cross-platform/screens-server-selection.jsx:277` — S Выбор сервера · Desktop · advanced · Опции сервера
+- **SP8** `design/cross-platform/screens-server-selection.jsx:278` — S Выбор сервера · Desktop · advanced · Пинг одного сервера
+- **SP9** `design/cross-platform/screens-server-selection.jsx:279` — S Выбор сервера · Desktop · advanced · Снята последняя звезда
+- **SP10** `design/cross-platform/screens-server-selection.jsx:280` — S Выбор сервера · Desktop · advanced · Избранного нет
+- **SP11** `design/cross-platform/screens-server-selection.jsx:281` — S Выбор сервера · Desktop · advanced · Auto избранного
+- **SM9** `design/cross-platform/screens-server-selection.jsx:291` — S Выбор сервера · Mobile · Главная, запуск
+- **SM1** `design/cross-platform/screens-server-selection.jsx:283` — S Выбор сервера · Mobile · Главная, не подключено
+- **SM2** `design/cross-platform/screens-server-selection.jsx:284` — S Выбор сервера · Mobile · Главная, подключено
+- **SM6** `design/cross-platform/screens-server-selection.jsx:288` — S Выбор сервера · Mobile · Главная, свой сервер, не подключено
+- **SM7** `design/cross-platform/screens-server-selection.jsx:289` — S Выбор сервера · Mobile · Главная, свой сервер, подключено
+- **SM3** `design/cross-platform/screens-server-selection.jsx:285` — S Выбор сервера · Mobile · Выбор провайдера
+- **SM4** `design/cross-platform/screens-server-selection.jsx:286` — S Выбор сервера · Mobile · Выбор сервера
+- **SM10** `design/cross-platform/screens-server-selection.jsx:292` — S Выбор сервера · Mobile · Свои серверы, замер пинга
+- **SM11** `design/cross-platform/screens-server-selection.jsx:293` — S Выбор сервера · Mobile · Свой сервер, переименование
+- **SM5** `design/cross-platform/screens-server-selection.jsx:287` — S Выбор сервера · Mobile · Share своего сервера
+- **SM8** `design/cross-platform/screens-server-selection.jsx:290` — S Выбор сервера · Mobile · Auto, исключённые серверы
+- **SM12** `design/cross-platform/screens-server-selection.jsx:294` — S Выбор сервера · Mobile · Главная, режим Proxy
+- **SM13** `design/cross-platform/screens-server-selection.jsx:296` — S Выбор сервера · Mobile · Главная, режим Proxy, адрес открыт
+- **SM14** `design/cross-platform/screens-server-selection.jsx:297` — S Выбор сервера · Mobile · Избранное
+- **SM15** `design/cross-platform/screens-server-selection.jsx:298` — S Выбор сервера · Mobile · Опции сервера
+- **SM16** `design/cross-platform/screens-server-selection.jsx:299` — S Выбор сервера · Mobile · Пинг одного сервера
+- **SM17** `design/cross-platform/screens-server-selection.jsx:300` — S Выбор сервера · Mobile · Снята последняя звезда
+- **SM18** `design/cross-platform/screens-server-selection.jsx:301` — S Выбор сервера · Mobile · Избранного нет
+- **SM19** `design/cross-platform/screens-server-selection.jsx:302` — S Выбор сервера · Mobile · Главная, Auto избранного
+- **SM20** `design/cross-platform/screens-server-selection.jsx:303` — S Выбор сервера · Mobile · Избранное, выбран Auto
 - **NS1** `design/cross-platform/screens-settings.jsx:278` — N Настройки · Desktop · simple · General
 - **NS8** `design/cross-platform/screens-settings.jsx:250` — N Настройки · Desktop · simple · Language
 - **NS9** `design/cross-platform/screens-settings.jsx:261` — N Настройки · Desktop · simple · Mode
@@ -1022,23 +1022,23 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/screens-server-selection.jsx`
 
-- `SimpleServerHome` :41 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, SS1, SS2, SS3, SS4, SS5, SS6, SS7 and 9 more (0 cards, 21 frames)
-- `ProviderDrawer` :73 — favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14). — used by SS3, SS13, SS14
-- `LeftOutDrawer` :81 — SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry; the Auto row's line under it lists them (opened here). — used by SS6
-- `ServerDrawer` :89 — A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's ⋮ (SS10), `pinging` runs one row's ping (… — used by SS4, SS10, SS11
-- `FavouritesDrawer` :101 — used by SS9, SS12
-- `hovering` :114 — The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a connection moves none. — used by SP1, SP7
-- `pinging` :115 — used by K5, K8, K11, K12, K16, K21, K32, K33, K36, AS11, AP9, AP10 and 67 more (9 cards, 70 frames)
-- `AdvancedServerHome` :123 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6, SP7 and 5 more (0 cards, 17 frames)
-- `MobileServerHome` :168 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM13, AM14, AM21, AM22, AM23, SM9, SM1, SM2, SM6, SM7, SM3, SM4 and 16 more (0 cards, 28 frames)
-- `ProviderSheet` :192 — used by SM3, SM18
-- `LeftOutSheet` :198 — used by SM8
-- `ServerSheet` :205 — longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16). — used by SM4, SM15, SM16
-- `FavouritesSheet` :212 — selected 'Auto': Favourites' own Auto is the choice (SM20). — used by SM14, SM17, SM20
-- `OwnServersSheet` :223 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10
-- `RenameSheet` :230 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
-- `ShareDrawer` :238 — used by SS5, SP3
-- `ShareSheet` :244 — used by SM5
+- `SimpleServerHome` :42 — drawer: the F12 drawer at DRAWER_BOX, above the status bar. — used by AS11, AS12, AS18, AS19, AS20, SS1, SS2, SS3, SS4, SS5, SS6, SS7 and 9 more (0 cards, 21 frames)
+- `ProviderDrawer` :74 — favourites: 'empty' when the last favourite has been unstarred (SS13); selected 'Favourites' is its Auto chosen (SS14). — used by SS3, SS13, SS14
+- `LeftOutDrawer` :82 — SS6, SM8: Auto across all providers is the selection and its engine leaves out links it cannot carry; the Auto row's line under it lists them (opened here). — used by SS6
+- `ServerDrawer` :90 — A provider's servers in Home's choice: each row's star and ⋮ show under the pointer (`hover`); `menu` opens a row's ⋮ (SS10), `pinging` runs one row's ping (… — used by SS4, SS10, SS11
+- `FavouritesDrawer` :102 — used by SS9, SS12
+- `hovering` :115 — The table's groups stand in the order they were added (TABLE_GROUPS) in every frame: a pick or a connection moves none. — used by SP1, SP7
+- `pinging` :116 — used by K5, K8, K11, K12, K16, K21, K32, K33, K36, AS11, AP9, AP10 and 67 more (9 cards, 70 frames)
+- `AdvancedServerHome` :124 — The table runs to the window's bottom edge and scrolls under it. — used by AP9, AP10, AP13, AP14, AP15, SP1, SP2, SP3, SP4, SP5, SP6, SP7 and 5 more (0 cards, 17 frames)
+- `MobileServerHome` :170 — subscription: false is a server of the user's own, which has no subscription and no status bar. — used by AM13, AM14, AM21, AM22, AM23, SM9, SM1, SM2, SM6, SM7, SM3, SM4 and 16 more (0 cards, 28 frames)
+- `ProviderSheet` :194 — used by SM3, SM18
+- `LeftOutSheet` :200 — used by SM8
+- `ServerSheet` :207 — longPress: the row held, its options under it (SM15); pinging: its ping runs (SM16). — used by SM4, SM15, SM16
+- `FavouritesSheet` :214 — selected 'Auto': Favourites' own Auto is the choice (SM20). — used by SM14, SM17, SM20
+- `OwnServersSheet` :225 — SM10: My own servers: the head in the summary's place, with pulse. — used by SM10
+- `RenameSheet` :232 — SM11: a server of the user's own renamed on the phone: the field and its two 48 targets take the row. — used by SM11
+- `ShareDrawer` :240 — used by SS5, SP3
+- `ShareSheet` :246 — used by SM5
 
 ### `design/cross-platform/screens-settings.jsx`
 
