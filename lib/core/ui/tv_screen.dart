@@ -31,10 +31,11 @@ Future<T?> pushTvScreen<T>(BuildContext context, WidgetBuilder builder) =>
 ///
 /// The screen opens with the focus on its content, which says so with
 /// `autofocus`. ↑ from the content's first element goes to the way back, ↓
-/// from the way back to the content; ← and → stay where they are, so the
-/// default traversal never wanders into the band. The order inside the content
-/// is by position in the tree, not by geometry, as `TvSettingsMain`'s is, so a lazy list
-/// loses no row.
+/// from the way back to the content; → walks the band's way back and actions
+/// and ← walks back, and neither leaves the band, so the default traversal
+/// never wanders into it. The order inside the content is by position in the
+/// tree, not by geometry, as `TvSettingsMain`'s is, so a lazy list loses no
+/// row.
 class TvScreen extends StatefulWidget {
   const TvScreen({
     required this.backLabel,
@@ -56,6 +57,11 @@ class TvScreen extends StatefulWidget {
 
 class _TvScreenState extends State<TvScreen> {
   final _back = FocusNode(debugLabel: 'tv screen back');
+  final _band = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'tv screen band',
+  );
   final _content = FocusNode(
     canRequestFocus: false,
     skipTraversal: true,
@@ -65,6 +71,7 @@ class _TvScreenState extends State<TvScreen> {
   @override
   void dispose() {
     _back.dispose();
+    _band.dispose();
     _content.dispose();
     super.dispose();
   }
@@ -88,10 +95,11 @@ class _TvScreenState extends State<TvScreen> {
   /// attaches a row's focus node when it is built, which is not where the row
   /// stands in the list, and a row built ahead of the screen has no position to
   /// measure, so neither the nodes' own order nor their geometry is the list's.
-  List<FocusNode> get _stops {
-    final stops = _content.traversalDescendants.toSet();
+  List<FocusNode> get _stops => _inTreeOrder(_content);
+
+  static List<FocusNode> _inTreeOrder(FocusNode region) {
     final byElement = {
-      for (final node in stops)
+      for (final node in region.traversalDescendants)
         if (node.context case final Element element) element: node,
     };
     final ordered = <FocusNode>[];
@@ -100,7 +108,7 @@ class _TvScreenState extends State<TvScreen> {
       element.visitChildren(visit);
     }
 
-    (_content.context as Element?)?.visitChildren(visit);
+    (region.context as Element?)?.visitChildren(visit);
     return ordered;
   }
 
@@ -128,7 +136,18 @@ class _TvScreenState extends State<TvScreen> {
   KeyEventResult _onBandKey(FocusNode node, KeyEvent event) {
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
-    if (direction == TvDirection.down) _stops.firstOrNull?.requestFocus();
+    final stops = _inTreeOrder(_band);
+    final index = stops.indexOf(FocusManager.instance.primaryFocus!);
+    switch (direction) {
+      case TvDirection.down:
+        _stops.firstOrNull?.requestFocus();
+      case TvDirection.left when index > 0:
+        stops[index - 1].requestFocus();
+      case TvDirection.right when index >= 0 && index < stops.length - 1:
+        stops[index + 1].requestFocus();
+      case TvDirection.up || TvDirection.left || TvDirection.right:
+        break;
+    }
     return KeyEventResult.handled;
   }
 
@@ -151,8 +170,7 @@ class _TvScreenState extends State<TvScreen> {
             SizedBox(
               height: TvLayout.band * scale,
               child: Focus(
-                canRequestFocus: false,
-                skipTraversal: true,
+                focusNode: _band,
                 onKeyEvent: _onBandKey,
                 child: Row(
                   spacing: TvLayout.gutter * scale,
