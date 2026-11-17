@@ -1,0 +1,108 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
+
+import '../support/pump_screen.dart';
+import '../support/tv_harness.dart';
+import '../support/tv_settings_harness.dart';
+
+// Flow T's Settings as K35 draws it, at 960×540 in the four themes: the
+// sections in the lead, a section's rows in main, and the screens under
+// Settings (Language, the DNS server, the licences and a licence's text).
+
+const _down = LogicalKeyboardKey.arrowDown;
+const _right = LogicalKeyboardKey.arrowRight;
+const _select = LogicalKeyboardKey.select;
+
+Future<void> _expectGolden(WidgetTester tester, String name, String theme) =>
+    expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/tv_settings_${name}_$theme.png'),
+    );
+
+void _frames(
+  String name,
+  String label,
+  Future<void> Function(WidgetTester tester, ThemeVariant variant) pump,
+) {
+  for (final variant in goldenTelevisionVariants.entries) {
+    testWidgets('$name $label, ${variant.key}', (tester) async {
+      await underAndroid(() async {
+        await pump(tester, variant.value);
+        await settleTv(tester);
+        await _expectGolden(tester, name, variant.key);
+      });
+    });
+  }
+}
+
+/// Walks the D-pad down until it stands on the row or section named [spot].
+Future<void> _downTo(WidgetTester tester, String spot) async {
+  for (var step = 0; step < 80 && focusedSpot() != spot; step++) {
+    await pressKeys(tester, [_down]);
+  }
+  expect(focusedSpot(), spot);
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  // TV23: Interface, the D-pad on Language.
+  _frames('tv23', 'Interface', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_right]);
+  });
+
+  // TV24: the language choice, a screen of its own; the current language holds
+  // the D-pad.
+  _frames('tv24', 'the language choice', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_right, _select]);
+  });
+
+  // TV25: Routing, the D-pad on the ads preset.
+  _frames('tv25', 'Routing', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right, _down]);
+  });
+
+  // TV26: Announcements, the D-pad on the second provider.
+  _frames('tv26', 'Announcements', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _down, _right, _down]);
+  });
+
+  // TV27: About, the D-pad on Collect diagnostics.
+  _frames('tv27', 'About', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _down, _down, _right]);
+  });
+
+  // TV39: the DNS server, the D-pad on Cloudflare, Automatic in force.
+  _frames('tv39', 'the DNS server', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
+    await pressKeys(tester, [_down]);
+  });
+
+  // TV40: the open-source licences, the D-pad on Xray-Core: the row above
+  // Mihomo, which stands at the foot of the list and would scroll it.
+  _frames('tv40', 'the licences', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _down, _down, _right, _down, _select]);
+    await _downTo(tester, 'Xray-Core');
+  });
+
+  // TV41: a licence's text, held by the D-pad.
+  _frames('tv41', 'a licence text', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _down, _down, _right, _down, _select]);
+    await _downTo(tester, 'Mihomo');
+    await pressKeys(tester, [_select]);
+  });
+}
