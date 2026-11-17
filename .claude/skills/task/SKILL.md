@@ -35,6 +35,13 @@ Read `docs/map/README.md` to name the domains and the contracts; open a domain's
 the card needs a fact from it. `docs/map/areas/<domain>.yaml` gives the areas, their tests, their flow
 sections and which are high-risk (`dart run tool/areas.dart --files <paths>`).
 
+**One mechanism.** Before a card asks for new code, its `Contract:` line names the existing mechanism the
+feature is an instance of, and the parameters by which it differs: Favourites is a group of servers, as
+a provider's is, that has no subscription and shows each row's provider. How the pages draw or word a
+thing ("not a pool") does not make it a kind of its own in code. A second path for what the tree already
+does is a blocking review finding. The person, 2026-11-17: the work has to stay coherent, or the code
+grows expensive to write even with agents.
+
 ## 2. Size: one agent or several
 
 - **fullstack** — one or two domains, no contract other code depends on, a diff of about 300 lines or
