@@ -12,6 +12,7 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/tv_focus.dart';
+import '../../../core/ui/tv_more_below.dart';
 import '../../../core/ui/tv_screen.dart';
 import '../../../core/ui/tv_settings_rows.dart';
 import '../../../i18n/translations.g.dart';
@@ -27,11 +28,24 @@ import 'licences_panel.dart';
 Future<void> pushTvLicences(BuildContext context) =>
     pushTvScreen<void>(context, (_) => const _TvLicencesScreen());
 
-class _TvLicencesScreen extends ConsumerWidget {
+class _TvLicencesScreen extends ConsumerStatefulWidget {
   const _TvLicencesScreen();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TvLicencesScreen> createState() => _TvLicencesScreenState();
+}
+
+class _TvLicencesScreenState extends ConsumerState<_TvLicencesScreen> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final labels = context.t.settings.about.licences;
     final metrics = context.tokens.metrics;
     final room = TvLayout.focusRoom * metrics.scale;
@@ -39,49 +53,55 @@ class _TvLicencesScreen extends ConsumerWidget {
     return TvScreen(
       backLabel: context.t.navigation.settings,
       title: labels.title,
-      child: TvFocusRoom(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.all(room),
-              sliver: ref
-                  .watch(licenceCatalogueProvider)
-                  .when(
-                    loading:
-                        () => const SliverToBoxAdapter(
-                          child: Center(child: GlitchLoader()),
-                        ),
-                    error:
-                        (_, _) => SliverToBoxAdapter(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            spacing: metrics.spacingSm,
-                            children: [
-                              const _Note(),
-                              GlitchButton.secondary(
-                                label: context.t.storeFailure.retry,
-                                onPressed:
-                                    () => ref.invalidate(
-                                      licenceCatalogueProvider,
-                                    ),
+      child: Stack(
+        children: [
+          TvFocusRoom(
+            child: CustomScrollView(
+              controller: _scroll,
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.all(room),
+                  sliver: ref
+                      .watch(licenceCatalogueProvider)
+                      .when(
+                        loading:
+                            () => const SliverToBoxAdapter(
+                              child: Center(child: GlitchLoader()),
+                            ),
+                        error:
+                            (_, _) => SliverToBoxAdapter(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: metrics.spacingSm,
+                                children: [
+                                  const _Note(),
+                                  GlitchButton.secondary(
+                                    label: context.t.storeFailure.retry,
+                                    onPressed:
+                                        () => ref.invalidate(
+                                          licenceCatalogueProvider,
+                                        ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
-                    data:
-                        (loaded) => SliverMainAxisGroup(
-                          slivers: [
-                            const SliverToBoxAdapter(child: _Note()),
-                            for (final group in LicenceGroup.values)
-                              if (loaded.groups[group]! case final items
-                                  when items.isNotEmpty)
-                                ..._groupSlivers(context, group, items),
-                          ],
-                        ),
-                  ),
+                            ),
+                        data:
+                            (loaded) => SliverMainAxisGroup(
+                              slivers: [
+                                const SliverToBoxAdapter(child: _Note()),
+                                for (final group in LicenceGroup.values)
+                                  if (loaded.groups[group]! case final items
+                                      when items.isNotEmpty)
+                                    ..._groupSlivers(context, group, items),
+                              ],
+                            ),
+                      ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          TvMoreBelow(scroll: _scroll),
+        ],
       ),
     );
   }
@@ -160,7 +180,7 @@ class _TvLicenceTextScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TvScreen(
-    backLabel: context.t.settings.about.licences.title,
+    backLabel: context.t.settings.about.licences.backLabel,
     title: item.name,
     child: Padding(
       padding: EdgeInsets.all(
@@ -188,12 +208,6 @@ class _LicenceTextBlockState extends State<_LicenceTextBlock> {
     _scroll.dispose();
     super.dispose();
   }
-
-  /// Whether the text has been scrolled to its end, so nothing is left to fade.
-  bool get _atEnd =>
-      _scroll.hasClients &&
-      _scroll.position.hasContentDimensions &&
-      _scroll.position.extentAfter == 0;
 
   KeyEventResult _onKeyEvent(KeyEvent event) {
     final direction = tvDirectionOf(event);
@@ -253,35 +267,7 @@ class _LicenceTextBlockState extends State<_LicenceTextBlock> {
                       ),
                     ],
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: TvLayout.shelfFade * tokens.metrics.scale,
-                    child: IgnorePointer(
-                      child: ListenableBuilder(
-                        listenable: _scroll,
-                        builder:
-                            (context, _) => DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient:
-                                    _atEnd
-                                        ? null
-                                        : LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            colors.surface2.withValues(
-                                              alpha: 0,
-                                            ),
-                                            colors.surface2,
-                                          ],
-                                        ),
-                              ),
-                            ),
-                      ),
-                    ),
-                  ),
+                  TvMoreBelow(scroll: _scroll, ground: colors.surface2),
                 ],
               ),
             ),

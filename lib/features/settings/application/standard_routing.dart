@@ -83,6 +83,7 @@ class StandardProjection {
     required this.blocked,
     required this.adsRuleIds,
     required this.hiddenRuleCount,
+    required this.appCount,
     required this.defaultGroupId,
     required this.providers,
     required this.priority,
@@ -100,6 +101,10 @@ class StandardProjection {
   /// The ids of the rules making the ads preset; empty when it is off.
   final List<int> adsRuleIds;
   final int hiddenRuleCount;
+
+  /// The apps the default group names, whichever list they are in: what Split
+  /// tunneling holds.
+  final int appCount;
   final int defaultGroupId;
   final List<RuleGroupWithRules> providers;
   final StandardPriority priority;
@@ -217,6 +222,8 @@ class StandardProjection {
       ],
       adsRuleIds: adsRuleIds,
       hiddenRuleCount: hidden,
+      appCount:
+          entries.where((entry) => entry.kind == StandardEntryKind.app).length,
       defaultGroupId: mine.group.id,
       providers: providers,
       priority: priority,

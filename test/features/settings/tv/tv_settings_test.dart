@@ -10,6 +10,7 @@ import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
+import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
@@ -203,7 +204,7 @@ void main() {
       expect(focusedSpot(), _section('routing'));
 
       await pressKeys(tester, [_select]);
-      expect(focusedSpot(), _t.routing.title, reason: 'the mode row');
+      expect(focusedSpot(), _t.routing.mode.title, reason: 'the mode row');
     });
   });
 
@@ -355,7 +356,7 @@ void main() {
       await _toSection(tester, 'routing');
       await pressKeys(tester, [_right, _right]);
 
-      expect(focusedSpot(), _t.routing.title);
+      expect(focusedSpot(), _t.routing.mode.title);
       expect((await _stored(tester)).catchAll, CatchAll.directAll);
     });
 
@@ -370,11 +371,21 @@ void main() {
       expect((await _stored(tester)).catchAll, CatchAll.proxyAll);
     });
 
+    testWidgets('the mode row is named and Split tunneling counts its apps', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'routing');
+
+      expect(find.text(_t.routing.mode.title), findsOneWidget);
+      expect(find.text(_t.routing.appCount(n: 2)), findsOneWidget);
+    });
+
     testWidgets('the rows are walked in order', (tester) async {
       await pumpTvSettings(tester);
       await _toSection(tester, 'routing');
       await pressKeys(tester, [_right]);
-      expect(focusedSpot(), _t.routing.title, reason: 'the mode row');
+      expect(focusedSpot(), _t.routing.mode.title, reason: 'the mode row');
 
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), _t.routing.adsPreset);
@@ -454,6 +465,24 @@ void main() {
       expect(focusedSpot(), _t.about.licences.title);
     });
 
+    testWidgets('the licences list fades into the page where it goes on', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'about');
+      await pressKeys(tester, [_right, _down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(find.byType(TvMoreBelow), findsOneWidget);
+      final fade = tester.widget<DecoratedBox>(
+        find.descendant(
+          of: find.byType(TvMoreBelow),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      expect((fade.decoration as BoxDecoration).gradient, isNotNull);
+    });
+
     testWidgets('down in the lazy licences list passes through every row', (
       tester,
     ) async {
@@ -501,7 +530,9 @@ void main() {
       expect(row, isNotNull);
       await pressKeys(tester, [_select]);
       await pumpFrames(tester, frames: 3);
-      expect(find.text(_t.about.licences.title), findsWidgets);
+      expect(find.text(row!), findsWidgets, reason: 'the title of the text');
+
+      expect(find.text(_t.about.licences.backLabel), findsOneWidget);
 
       await _back(tester);
       expect(focusedSpot(), row, reason: 'the list returns to its row');

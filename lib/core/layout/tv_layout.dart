@@ -62,6 +62,9 @@ abstract final class TvLayout {
 
   /// The fade where the shelf runs on, and the thumb under it.
   static const shelfFade = 36.0;
+
+  /// K33's `MoreBelow`: the fade along the bottom where a list goes on.
+  static const moreBelowFade = 36.0;
   static const thumbHeight = 4.0;
 
   /// Where the focus stands still on a long shelf: a tile and a half from the

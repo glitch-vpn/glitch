@@ -30,6 +30,8 @@ final tvRoutingProjection = StandardProjection.read(
       rules: [
         routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
         routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
+        routingRule(3, RuleKind.app, 'org.example.mail', RuleOutcome.direct),
+        routingRule(4, RuleKind.app, 'org.example.maps', RuleOutcome.proxy),
       ],
     ),
     ruleGroupWithRules(

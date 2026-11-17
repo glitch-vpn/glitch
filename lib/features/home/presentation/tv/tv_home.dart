@@ -758,7 +758,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final top = room + layout.offsetOfServer(serverId);
     final bottom = top + layout.rowExtent - TvLayout.rowGap * scale;
     final keepAbove = layout.headExtent + room;
-    final keepBelow = TvLayout.shelfFade * scale;
+    final keepBelow = TvLayout.moreBelowFade * scale;
     if (top - keepAbove < position.pixels) {
       _scrollTo(_listScroll, top - keepAbove);
     } else if (bottom + keepBelow >
@@ -1350,7 +1350,7 @@ class _ListArea extends ConsumerWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          height: TvLayout.shelfFade * scale,
+          height: TvLayout.moreBelowFade * scale,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(

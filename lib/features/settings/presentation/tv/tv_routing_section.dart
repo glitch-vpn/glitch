@@ -103,10 +103,7 @@ class _Routing extends ConsumerWidget {
           children: [
             TvSettingsRow(
               icon: tokens.icons.routing,
-              // The segments stand alone; the title names the row for a screen
-              // reader.
-              label: '',
-              semanticLabel: t.title,
+              label: t.mode.title,
               control: IgnorePointer(
                 child: GlitchSegmented<CatchAll>(
                   options: [
@@ -149,6 +146,7 @@ class _Routing extends ConsumerWidget {
             TvSettingsRow(
               icon: tokens.icons.selectApp,
               label: t.splitTunneling,
+              value: t.appCount(n: projection.appCount),
               trail: GlitchRowTrail.link,
               onSelect: () => _openSplitTunneling(context, ref),
             ),
