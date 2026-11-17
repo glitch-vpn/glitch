@@ -184,3 +184,17 @@ The separate paths built so far (`FavouritesChoiceBody`, the group head's flags,
 of its own) go when the group lands: a data contract first, then the UI on it.
 The person, the same day: the pages' Favourites looks right; only its Auto is missing. The group is the
 code's model, not a redraw.
+
+## How the group is modelled, 2026-11-17
+
+The person asked whether to normalise the groups' storage or add single-table inheritance. The store is
+already normalised: `Providers` are the groups («Мои серверы» among them), `Subscriptions` extends a
+subscription's group one to one, and each server belongs to one provider; a favourite is a mark on the
+server, keyed to survive a refresh. A stored Favourites group would hold a copy of that membership to
+keep in step on every refresh, rename and delete, so the store stays as it is. The one type is in the
+domain: a sealed `ServerGroup` (a provider's group, Favourites) that the UI reads, with what every group
+has (key, title, servers, the Auto pool, the links Ping all sends, the held order, the choice's key) and
+per-variant parameters (a subscription or none, the provider on each row, renamable, offered as a rule
+target). The choice gains «a group's Auto» by its key, of which Favourites' Auto is one case. A stored
+`groups` table with many-to-many membership waits for user-made groups, where Favourites would be a
+built-in one.
