@@ -97,8 +97,8 @@ class _HostSearch extends ConsumerWidget {
 /// K24's outcome tabs: K14's segmented control in the picked green, at the
 /// toolbar's control height. The outcome words are the engine's own and stay
 /// as it writes them; only All is the product's word.
-class _OutcomeTabs extends ConsumerWidget {
-  const _OutcomeTabs({required this.fill});
+class InspectorOutcomeTabs extends ConsumerWidget {
+  const InspectorOutcomeTabs({required this.fill, super.key});
 
   static const _itemWidth = 72.0;
 
@@ -132,8 +132,12 @@ class _OutcomeTabs extends ConsumerWidget {
 
 /// What a list with nothing to show says: a tab no record falls under, a list
 /// just cleared, no connection yet.
-class _NoConnections extends StatelessWidget {
-  const _NoConnections({required this.height, required this.inset});
+class InspectorNoConnections extends StatelessWidget {
+  const InspectorNoConnections({
+    required this.height,
+    required this.inset,
+    super.key,
+  });
 
   /// The row height it stands in for, in design pixels, and the side padding
   /// that row gives its text, already resolved.
@@ -196,7 +200,7 @@ class InspectorView extends ConsumerWidget {
             ),
             child: const InfoToolbar(
               children: [
-                _OutcomeTabs(fill: false),
+                InspectorOutcomeTabs(fill: false),
                 Expanded(child: _HostSearch()),
                 _StreamActions(phone: false),
               ],
@@ -223,7 +227,7 @@ class InspectorView extends ConsumerWidget {
                     children: [
                       InspectorTableHead(columns: columns),
                       if (records.isEmpty)
-                        _NoConnections(
+                        InspectorNoConnections(
                           height: InspectorRow.height,
                           inset: metrics.spacingMd,
                         )
@@ -310,7 +314,7 @@ class PhoneInspectorScreen extends ConsumerWidget {
               child: Column(
                 spacing: metrics.spacingSm,
                 children: [
-                  const _OutcomeTabs(fill: true),
+                  const InspectorOutcomeTabs(fill: true),
                   SizedBox(
                     height: InfoToolbar.controlHeight * metrics.scale,
                     child: const _HostSearch(),
@@ -322,7 +326,7 @@ class PhoneInspectorScreen extends ConsumerWidget {
           if (records.isEmpty)
             Padding(
               padding: listInsets,
-              child: _NoConnections(
+              child: InspectorNoConnections(
                 height: PhoneInspectorRow.height,
                 inset: metrics.spacingSm,
               ),

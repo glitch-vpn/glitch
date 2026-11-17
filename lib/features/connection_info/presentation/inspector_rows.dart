@@ -216,7 +216,8 @@ class InspectorRow extends StatelessWidget {
     required this.record,
     required this.columns,
     required this.selected,
-    required this.onTap,
+    this.onTap,
+    this.lifted = false,
     super.key,
   });
 
@@ -225,7 +226,12 @@ class InspectorRow extends StatelessWidget {
   final InspectorRecord record;
   final InspectorColumns columns;
   final bool selected;
-  final VoidCallback onTap;
+
+  /// Null on the television, whose rows open nothing.
+  final VoidCallback? onTap;
+
+  /// The remote's focus, which takes the `surface2` fill.
+  final bool lifted;
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +248,7 @@ class InspectorRow extends StatelessWidget {
     );
 
     return GlitchSurface(
-      calm: colors.bg,
+      calm: lifted ? colors.surface2 : colors.bg,
       hovered: colors.surface,
       pressed: colors.surface2,
       selected: selected,

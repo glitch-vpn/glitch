@@ -1,0 +1,152 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/features/connection_info/presentation/inspector_rows.dart';
+
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
+import '../../../support/tv_info_harness.dart';
+
+// K35's Routing Inspector (TV36): the screen opens on the outcome tabs, ← and
+// → step them, ↓ walks the rows, ↑ from the tabs goes to the way back, and the
+// core's inspector runs only while the screen is open.
+
+const _up = LogicalKeyboardKey.arrowUp;
+const _down = LogicalKeyboardKey.arrowDown;
+const _left = LogicalKeyboardKey.arrowLeft;
+const _right = LogicalKeyboardKey.arrowRight;
+const _select = LogicalKeyboardKey.select;
+
+const _tabs = 'Routing Inspector';
+const _backButton = 'tv screen back';
+const _inspectorRow = 'tv info inspector';
+const _pill = 'pill ShellDestination.info';
+
+Future<void> _back(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await pumpFrames(tester, frames: 3);
+}
+
+List<String> _outbounds(WidgetTester tester) => [
+  for (final row in tester.widgetList<InspectorRow>(find.byType(InspectorRow)))
+    row.record.event.outbound,
+];
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('OK on Routing Inspector opens the screen on the tabs', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+
+      expect(focusedSpot(), _tabs);
+      expect(find.byType(InspectorRow), findsWidgets);
+    });
+  });
+
+  testWidgets('the tabs step with the arrows and filter the rows', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+      final all = _outbounds(tester).length;
+
+      await pressKeys(tester, [_right, _right]);
+      final proxy = _outbounds(tester);
+      expect(proxy, isNotEmpty);
+      expect(proxy, everyElement(startsWith('proxy')));
+      expect(proxy.length, lessThan(all));
+
+      await pressKeys(tester, [_right, _right]);
+      expect(focusedSpot(), _tabs, reason: 'reject is the last tab');
+      expect(_outbounds(tester), everyElement('block'));
+
+      await pressKeys(tester, [_left, _left, _left, _left]);
+      expect(_outbounds(tester).length, all, reason: 'All is the first tab');
+    });
+  });
+
+  testWidgets('up from the tabs reaches the way back and down returns', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+
+      await pressKeys(tester, [_up]);
+      expect(focusedSpot(), _backButton);
+      await pressKeys(tester, [_down]);
+      expect(focusedSpot(), _tabs);
+    });
+  });
+
+  testWidgets('down walks the rows and up returns to the tabs', (tester) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+
+      await pressKeys(tester, [_down, _down]);
+      expect(focusedSpot(), isNot(_tabs));
+      await pressKeys(tester, [_up, _up]);
+      expect(focusedSpot(), _tabs);
+    });
+  });
+
+  testWidgets('Back returns to Info on its row, then to the navigation', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvInspector(tester);
+
+      await _back(tester);
+      expect(find.byType(InspectorRow), findsNothing);
+      expect(focusedSpot(), _inspectorRow);
+
+      await _back(tester);
+      expect(focusedSpot(), _pill);
+    });
+  });
+
+  testWidgets('the inspector runs only while the screen is open', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      final vpn = await pumpTvInspector(tester);
+      expect(vpn.inspectorSwitches, [true]);
+
+      await _back(tester);
+      expect(vpn.inspectorSwitches, [true, false]);
+    });
+  });
+
+  testWidgets('the way back to Info stops the inspector', (tester) async {
+    await underAndroid(() async {
+      final vpn = await pumpTvInspector(tester);
+
+      await pressKeys(tester, [_up, _select]);
+      expect(find.byType(InspectorRow), findsNothing);
+      expect(vpn.inspectorSwitches, [true, false]);
+    });
+  });
+
+  testWidgets('the app going to the background stops it', (tester) async {
+    await underAndroid(() async {
+      final vpn = await pumpTvInspector(tester);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await pumpFrames(tester, frames: 2);
+      expect(vpn.inspectorSwitches, [true, false]);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await pumpFrames(tester, frames: 2);
+      expect(vpn.inspectorSwitches, [true, false, true]);
+    });
+  });
+}

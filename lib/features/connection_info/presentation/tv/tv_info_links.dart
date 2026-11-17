@@ -10,6 +10,7 @@ import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
+import 'tv_inspector_screen.dart';
 import 'tv_logs_screen.dart';
 
 /// K35's Info lead (TV31): the Logs and Routing Inspector rows under the
@@ -80,6 +81,7 @@ class _TvInfoLinksState extends State<TvInfoLinks> {
             label: t.inspector.title,
             trail: GlitchRowTrail.link,
             focusNode: _inspector,
+            onSelect: () => pushTvInspector(context),
             onKeyEvent: (event) => _walk(event, first: false),
           ),
         ],

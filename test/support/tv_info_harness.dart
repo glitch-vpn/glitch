@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -13,12 +13,15 @@ import 'package:glitch_vpn/data/vpn/session_records.dart';
 import 'package:glitch_vpn/features/connection_info/application/connection_info.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/connection_info_page.dart';
 import 'package:glitch_vpn/features/connection_info/presentation/tv/tv_info_links.dart';
+import 'package:glitch_vpn_core/vpn_conn_channel.dart';
 import 'package:glitch_vpn_core/vpn_logs_channel.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'home_harness.dart';
+import 'inspector_host.dart';
+import 'pump_screen.dart';
 import 'tv_harness.dart';
 
 /// K22's sample as TV31 draws it: Amsterdam 1 over xhttp, the tunnel up.
@@ -95,5 +98,44 @@ Future<FakeVpnService> pumpTvInfo(
       ).overrideWithValue(tvConnectionInfo),
     ],
   );
+  return vpn;
+}
+
+/// What the core's inspector reports for TV36: an Xray-Core session, which
+/// names no rule, with a connection at each outcome.
+final tvConnections = <VpnConnEvent>[
+  for (final (index, (host, outbound))
+      in const [
+        ('api.telegram.org', 'proxy-2'),
+        ('2a00:1450:4001:82a::200e', 'block'),
+        ('www.twitch.tv', 'proxy'),
+        ('192.168.1.1', 'direct'),
+        ('youtube.com', 'proxy'),
+        ('cdn.example.net', 'direct'),
+        ('mail.example.org', 'proxy'),
+        ('ads.example.com', 'block'),
+        ('github.com', 'proxy'),
+        ('example.com', 'direct'),
+      ].indexed)
+    connectionEvent(
+      millisecond: 100 + index * 61,
+      engine: 'xray',
+      host: host,
+      outbound: outbound,
+    ),
+];
+
+/// TV36's screen opened from Info, with [tvConnections] reported and the D-pad
+/// where the screen opens it.
+Future<FakeVpnService> pumpTvInspector(
+  WidgetTester tester, {
+  ThemeVariant variant = ThemeVariant.dark,
+  ValueChanged<ShellDestination>? chosen,
+}) async {
+  final vpn = await pumpTvInfo(tester, variant: variant, chosen: chosen);
+  await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+  await pressKeys(tester, [LogicalKeyboardKey.select]);
+  tvConnections.forEach(vpn.emitConnection);
+  await pumpFrames(tester, frames: 3);
   return vpn;
 }

@@ -51,4 +51,18 @@ void main() {
       LogicalKeyboardKey.arrowUp,
     ]);
   });
+
+  // TV36: the Routing Inspector opened from Info, the D-pad on the tab in force.
+  for (final variant in goldenTelevisionVariants.entries) {
+    testWidgets('tv36 Routing Inspector, ${variant.key}', (tester) async {
+      await underAndroid(() async {
+        await pumpTvInspector(tester, variant: variant.value);
+        await settleTv(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/tv_info_tv36_${variant.key}.png'),
+        );
+      });
+    });
+  }
 }
