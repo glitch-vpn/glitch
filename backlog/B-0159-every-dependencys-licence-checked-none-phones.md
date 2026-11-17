@@ -146,3 +146,23 @@ Unexplained, raised for the person or the coordinator:
   MPL-2.0 and GPL-3.0 for the two engines as before, and the notices file names every licence of every module.
 - `LGPL-3.0 with static-linking exception` appears once among the Go modules (`github.com/juju/ratelimit` v1.0.2);
   it is GPL-3.0 compatible, and nothing is needed beyond the notice, but the person may want to read it.
+
+## App merged, 2026-11-17
+
+a05734a1: the app pinned to plugin v0.2.26; the core's group lists the Go modules the core links, read
+from the plugin's asset; tun2socks and its text gone; every other core entry checked against the
+notices. 30020149: the row's name is a slang key («Модули Go»), the other component names stay literal;
+the native SQLite3 Multiple Ciphers library (2.3.6 on SQLite 3.53.3, fetched by the `sqlite3` hook) is
+listed with its own MIT text and its bundled notices (AEGIS, miniz, SHA-2, MD5, Argon2, and the public
+domain parts), in the packages' group.
+
+Audit: 175 `pubspec.lock` entries, all BSD, MIT, Apache-2.0, ISC or zlib, none GPL-incompatible; none
+opens a connection of its own at run time (the `sqlite3` hook downloads its library at build time;
+`flutter_svg` can fetch by URL and the app never asks it to). In the Go modules: xray-core «MIT,
+MPL-2.0» and mihomo «GPL-3.0, MIT» keep their project licences on their own rows; `juju/ratelimit` is
+LGPL-3.0 with a static-linking exception, compatible with the GPL-3.0 work.
+
+Left: reading About › Open-source licences on a device (the next walk).
+
+- Cost: fullstack (Sonnet), about 143k tokens, 65 calls, 10 minutes; the follow-up about 142k, 41 calls,
+  9 minutes; copywriter about 64k.
