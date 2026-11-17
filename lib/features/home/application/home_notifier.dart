@@ -292,8 +292,10 @@ class HomeController extends _$HomeController {
     }
   }
 
-  Future<Result<void, ConnectFailure>> selectServer(int serverId) =>
-      _choose(SelectedServer(serverId));
+  Future<Result<void, ConnectFailure>> selectServer(
+    int serverId, {
+    GroupKey? pickedFrom,
+  }) => _choose(SelectedServer(serverId, pickedFrom: pickedFrom));
 
   Future<Result<void, ConnectFailure>> selectBalancer(int providerId) =>
       _choose(SelectedBalancer.ofProvider(providerId));
@@ -307,7 +309,9 @@ class HomeController extends _$HomeController {
   Future<Result<void, ConnectFailure>> _choose(
     ServerSelection selection,
   ) async {
-    final moves = state.selection != selection && _isLive();
+    final current = state.selection;
+    final moves =
+        (current == null || !current.sameSessionAs(selection)) && _isLive();
     final stored = await _select(selection);
     if (stored case Ok()) await _stampProvider(selection);
     if (!moves) return stored;
@@ -900,12 +904,18 @@ class HomeController extends _$HomeController {
   /// standing it settles the default. A refresh, from the screen or the
   /// scheduler, that removed the selected server moved the stored pick to its
   /// group's Auto, and the state follows what the store holds. A tap sets the
-  /// state ahead of the store, so a pinned server is let go only once no group
-  /// holds it.
+  /// state ahead of the store, so a pinned choice is let go only once nothing
+  /// backs it: no group holds the server, Favourites holds no server for its
+  /// Auto, or a server picked from Favourites is no longer starred.
   Future<void> _followStoredSelection() async {
     final pinned = state.selection;
     if (pinned == null) return _settleDefault();
-    if (pinned is! SelectedServer) return;
+    final backed = switch (pinned) {
+      SelectedServer() => true,
+      SelectedBalancer(:final group) => group.builtInKind != null,
+      SelectedAllProviders() => false,
+    };
+    if (!backed) return;
 
     final ServerSelection? stored;
     final List<ProviderWithServers> groups;
@@ -916,7 +926,22 @@ class HomeController extends _$HomeController {
       return;
     }
     if (!ref.mounted || state.selection != pinned) return;
-    if (stored == pinned || _isConnectable(pinned, groups)) return;
+    if (stored == pinned) return;
+    if (pinned is SelectedServer &&
+        pinned.pickedFrom != null &&
+        _isConnectable(pinned, groups)) {
+      final stillHeld =
+          serverGroupFor(
+            pinned.pickedFrom!,
+            groups,
+          )?.servers.any((server) => server.id == pinned.serverId) ??
+          false;
+      if (!stillHeld) {
+        state = state.withSelection(SelectedServer(pinned.serverId));
+      }
+      return;
+    }
+    if (_isConnectable(pinned, groups)) return;
 
     state = state.withSelection(stored);
     await _dropUnreachableSelection();

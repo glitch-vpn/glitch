@@ -58,6 +58,7 @@ areas:
     paths:
       - lib/features/home/application/**
       - test/features/home/home_controller_test.dart
+      - test/features/home/favourites_follow_test.dart
       - test/features/home/server_choice_test.dart
     tests:
       - flutter test test/features/home/home_controller_test.dart test/features/home/server_choice_test.dart
