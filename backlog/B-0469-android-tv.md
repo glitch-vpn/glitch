@@ -509,3 +509,10 @@ the Routing section's failure card (`tv_routing_section.dart:41`).
 
 - Cost: fix run A, domain-dev (Sonnet), about 233k tokens, 124 tool calls, 32 minutes; fix run B,
   about 139k, 50 calls, 12 minutes; review (Opus, high) about 409k, 99 calls, 22 minutes.
+
+## Seen on the stick during B-0246's walk, 2026-11-17
+
+- The Info page overflows at 1280x720: the status row by 84 px (14 disconnected) and the Logs toolbar by
+  224 px, more than the 183 px slice 3 measured. For the Info slice.
+- Marionette's tap on the pill's «Инфо» does nothing, while a tap on a `GlitchSurface` lands: check a
+  mouse click on the pill (an air mouse is a TV's pointer) in the Info slice's walk.

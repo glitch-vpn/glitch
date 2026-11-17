@@ -1,0 +1,21 @@
+# B-0495: The link relay's close test fails one run in three
+
+Domain: vpn
+Kind: defect
+Weight: gets in the way
+Found: 2026-11-17, B-0246's core run, `libglitchcore/internal/linkrelay`
+Related: B-0246, B-0242
+
+## What happens
+`TestRelayCloseEndsLiveConnectionsAndReleasesTheLinkOnce` fails about 3 runs in 8 in WSL; the rest of
+the package passes.
+
+## What should happen
+It passes every run, or the race it catches in the relay is fixed.
+
+## How to see it
+In WSL, in the core: `go test -count=8 -run TestRelayCloseEndsLiveConnectionsAndReleasesTheLinkOnce ./internal/linkrelay`.
+
+## Notes
+Not looked at: whether the test waits on timing or the relay releases the link twice under a race.
+Read the failure before choosing.

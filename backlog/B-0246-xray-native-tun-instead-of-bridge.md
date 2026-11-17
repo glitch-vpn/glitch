@@ -231,10 +231,40 @@ Found:
 - `internal/linkrelay`'s `TestRelayCloseEndsLiveConnectionsAndReleasesTheLinkOnce` fails about 3 in 8
   runs in WSL.
 
-Next: the plugin's pin, the app's pin, the walk on the phone and the stick, and the person's elevated
-Windows walk.
+Filed: B-0493 (the mips test), B-0492 (the fork's CI), B-0494 (the smoke suite), B-0495 (the link
+relay's test).
 
 - Cost of the fixes:
   - core run 3: domain-dev (Sonnet), about 330k tokens over five rounds;
   - fork: domain-dev (Sonnet), about 157k over four rounds;
   - reviews: Opus, about 470k + 561k, then a small one of 108k.
+
+## Walked on the phone and the stick, 2026-11-17
+
+qa, the app at 8d3a7461 (plugin v0.2.25, core v0.2.23), debug builds with the Marionette entrypoint.
+
+Phone (arm64, MIUI), xray («Германия | server-a») and mihomo (the awg server), all passed:
+- connect in 1.0–1.4 s on both, Info with an IPv4 and an IPv6 exit, no exception in logcat;
+- split tunnelling on mihomo: one app out of the VPN's Uids after a reconnect, and back;
+- reattach: Back ends the activity, the launcher finds the tunnel and its timer, no new connect;
+- Chrome's first content in 0.9–2.0 s on both engines;
+- 50 MB at 2.3–3.6 MiB/s on xray and 2.2–2.5 on mihomo, against 3.4–4.0 direct;
+- UDP DNS to 8.8.8.8 and 1.1.1.1 answered on both, QUIC to youtube carried on both;
+- IPv6 through the awg exit refused in 9–71 ms;
+- three disconnect and reconnect cycles per engine: no fdsan abort, no double close, no tombstone, the
+  process's descriptors level (198, then 201).
+
+Stick (armeabi-v7a, Android TV 10), mihomo (awg):
+- connect in about 3.3 s, disconnect in 3.0 s;
+- HTTP through the tunnel at 2.4–2.7 MiB/s, against 5.0–5.6 direct; UDP DNS answered; IPv6 refused in
+  about 0.1 s;
+- TV Bro could not open an HTTPS page: B-0491;
+- the stick then panicked in its Wi-Fi driver, in a loop with no Glitch process running; its Wi-Fi is
+  off. Not walked there: xray (no server on the stick), split tunnelling, reattach, the reconnect cycles
+  and the memory.
+
+Not walked: AF-01, the elevated Windows walk, which is the person's (M12).
+
+Waits on: B-0491, and the person's elevated Windows walk.
+
+- Cost of the walk: qa (Opus, medium), about 240k tokens, 176 tool calls, 55 minutes.
