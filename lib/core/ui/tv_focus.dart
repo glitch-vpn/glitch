@@ -98,7 +98,7 @@ class TvFocusFrame extends StatelessWidget {
       focusNode: node,
       autofocus: autofocus,
       onKeyEvent: handler == null ? null : (_, event) => handler(event),
-      child: GlitchFocusRing.around(
+      child: GlitchFocusRing.above(
         visible: ringed,
         radius: radius,
         child: child,

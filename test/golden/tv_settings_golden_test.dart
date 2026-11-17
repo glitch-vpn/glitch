@@ -71,6 +71,14 @@ void main() {
     await pressKeys(tester, [_down, _right, _down]);
   });
 
+  // TV25 with the D-pad on Split tunneling, the first row of a block whose next
+  // row stands under the ring.
+  _frames('tv25_split', 'Routing, Split tunneling', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right]);
+    await _downTo(tester, 'Split tunneling');
+  });
+
   // TV44: Routing, the ads preset just changed with the tunnel up: K16's toast
   // at the foot of the main column holds the D-pad on Reconnect.
   _frames('tv44', 'the Reconnect toast', (tester, variant) async {

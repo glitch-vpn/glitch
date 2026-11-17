@@ -52,8 +52,33 @@ void main() {
     ]);
   });
 
+  // TV32 with the D-pad on a row among others: the ring stands whole round the
+  // row, over the rows above and below it.
+  _frames('tv32_row', 'Logs, a row in the list', (tester, variant) async {
+    await pumpTvInfo(tester, variant: variant);
+    await pressKeys(tester, [
+      LogicalKeyboardKey.select,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+    ]);
+  });
+
   // TV36: the Routing Inspector opened from Info, the D-pad on the tab in force.
   _frames('tv36', 'Routing Inspector', (tester, variant) async {
     await pumpTvInspector(tester, variant: variant);
+  });
+
+  // TV36 with the D-pad on a connection among others.
+  _frames('tv36_row', 'Routing Inspector, a row in the list', (
+    tester,
+    variant,
+  ) async {
+    await pumpTvInspector(tester, variant: variant);
+    await pressKeys(tester, [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowDown,
+    ]);
   });
 }

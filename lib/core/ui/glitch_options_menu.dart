@@ -304,7 +304,6 @@ class GlitchOptionsMenu extends StatelessWidget {
             builder:
                 (context, focused) => GlitchFocusRing.above(
                   visible: focused,
-                  size: Size.square(size * scale),
                   radius: size * scale / 2,
                   child: SizedBox(
                     width: size * scale,

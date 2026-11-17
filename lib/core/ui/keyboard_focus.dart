@@ -188,13 +188,11 @@ class GlitchRevealKeyboardFocus extends StatelessWidget {
 class _RingAboveNeighbours extends StatefulWidget {
   const _RingAboveNeighbours({
     required this.visible,
-    required this.size,
     required this.radius,
     required this.child,
   });
 
   final bool visible;
-  final Size size;
   final double radius;
   final Widget child;
 
@@ -206,25 +204,37 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
   final _portal = OverlayPortalController();
   final _link = LayerLink();
 
+  /// The control's size as last laid out, which the ring in the overlay stands
+  /// round: the overlay cannot read it from the tree the control is in.
+  Size? _size;
+
   @override
   void initState() {
     super.initState();
-    _syncAfterBuild();
+    _syncRing();
   }
 
   @override
   void didUpdateWidget(_RingAboveNeighbours oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.visible != widget.visible) _syncAfterBuild();
+    if (oldWidget.visible != widget.visible) _syncRing();
   }
 
   // An overlay entry cannot be added or removed while the tree is building.
-  void _syncAfterBuild() {
+  void _syncRing() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _measure();
       if (widget.visible && !_portal.isShowing) _portal.show();
       if (!widget.visible && _portal.isShowing) _portal.hide();
     });
+  }
+
+  void _measure() {
+    final box = context.findRenderObject();
+    if (box is RenderBox && box.hasSize && box.size != _size) {
+      setState(() => _size = box.size);
+    }
   }
 
   @override
@@ -232,38 +242,48 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
     final overflow = GlitchFocusRing.reach(context.tokens.metrics);
 
     final scrollable = Scrollable.maybeOf(context);
+    final size = _size;
 
     return CompositedTransformTarget(
       link: _link,
       child: OverlayPortal(
         controller: _portal,
         overlayChildBuilder:
-            (overlayContext) => ClipRect(
-              clipper:
-                  scrollable == null
-                      ? null
-                      : _ViewportClipper(
-                        target: this.context,
-                        scrollable: scrollable,
-                        overlayContext: overlayContext,
+            (overlayContext) =>
+                size == null
+                    ? const SizedBox.shrink()
+                    : ClipRect(
+                      clipper:
+                          scrollable == null
+                              ? null
+                              : _ViewportClipper(
+                                target: this.context,
+                                scrollable: scrollable,
+                                overlayContext: overlayContext,
+                              ),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: CompositedTransformFollower(
+                          link: _link,
+                          showWhenUnlinked: false,
+                          offset: Offset(-overflow, -overflow),
+                          child: IgnorePointer(
+                            child: SizedBox(
+                              width: size.width + 2 * overflow,
+                              height: size.height + 2 * overflow,
+                              child: GlitchFocusRing(radius: widget.radius),
+                            ),
+                          ),
+                        ),
                       ),
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: CompositedTransformFollower(
-                  link: _link,
-                  showWhenUnlinked: false,
-                  offset: Offset(-overflow, -overflow),
-                  child: IgnorePointer(
-                    child: SizedBox(
-                      width: widget.size.width + 2 * overflow,
-                      height: widget.size.height + 2 * overflow,
-                      child: GlitchFocusRing(radius: widget.radius),
                     ),
-                  ),
-                ),
-              ),
-            ),
-        child: widget.child,
+        child: NotificationListener<SizeChangedLayoutNotification>(
+          onNotification: (_) {
+            _syncRing();
+            return true;
+          },
+          child: SizeChangedLayoutNotifier(child: widget.child),
+        ),
       ),
     );
   }
@@ -381,21 +401,15 @@ class GlitchFocusRing extends StatelessWidget {
   );
 
   /// Draws [child] with the ring in the overlay, over every neighbour: for a
-  /// control of [size] whose neighbours are painted after it, such as the next
+  /// control whose neighbours are painted after it, such as the next
   /// row of a list, which would cover an outer ring that [around] draws as part
   /// of the list. The ring follows the control through scrolling and takes no
   /// room.
   static Widget above({
     required Widget child,
     required bool visible,
-    required Size size,
     required double radius,
-  }) => _RingAboveNeighbours(
-    visible: visible,
-    size: size,
-    radius: radius,
-    child: child,
-  );
+  }) => _RingAboveNeighbours(visible: visible, radius: radius, child: child);
 
   /// Draws [child] with the ring inside its own edge while [visible], over the
   /// child, so it takes no room and no neighbour covers it.
