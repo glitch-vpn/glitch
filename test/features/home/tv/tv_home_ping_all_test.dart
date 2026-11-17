@@ -4,6 +4,8 @@
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/data/data_providers.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart';
 
 import '../../../support/fake_vpn_service.dart';
 import '../../../support/pump_screen.dart';
@@ -15,6 +17,17 @@ import '../../../support/tv_harness.dart';
 const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
 
+/// A store that answers with the groups the screen shows, which the harness
+/// hands the screen as a stream rather than writing them.
+class _ServesGroups extends ConfigRepository {
+  _ServesGroups(super.db, super.active, this.groups);
+
+  final List<ProviderWithServers> groups;
+
+  @override
+  Future<List<ProviderWithServers>> loadProviders() async => groups;
+}
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -22,7 +35,19 @@ void main() {
     tester,
   ) async {
     final vpn = FakeVpnService();
-    await pumpTvHome(tester, vpn: vpn);
+    await pumpTvHome(
+      tester,
+      vpn: vpn,
+      extraOverrides: [
+        configRepositoryProvider.overrideWith(
+          (ref) => _ServesGroups(
+            ref.watch(appDatabaseProvider),
+            ref.watch(activeConnectionProvider),
+            tvGroups(),
+          ),
+        ),
+      ],
+    );
     await pressKeys(tester, [_right, _left]);
     await settleTv(tester);
 

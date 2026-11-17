@@ -193,8 +193,7 @@ class RefreshRefusals {
 /// What a server picked from the list of [group] records as its origin: the
 /// built-in group's key, and null for a provider's, whose list is the server's
 /// own.
-GroupKey? pickedFromOf(GroupKey group) =>
-    group.builtInKind == null ? null : group;
+GroupKey? pickedFromOf(GroupKey group) => group.isBuiltIn ? group : null;
 
 class HomeState {
   const HomeState({

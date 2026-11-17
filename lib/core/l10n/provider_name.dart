@@ -20,7 +20,8 @@ String providerDisplayName(
         : displayedText(provider.name);
 
 String serverGroupTitle(Translations translations, ServerGroup group) =>
-    switch (group.provider) {
-      final provider? => providerDisplayName(translations, provider),
-      null => translations.serverSelection.favourites,
+    switch (group.kind) {
+      ServerGroupKind.subscription || ServerGroupKind.user =>
+        providerDisplayName(translations, group.provider!),
+      ServerGroupKind.favourites => translations.serverSelection.favourites,
     };

@@ -17,6 +17,8 @@ sealed class GroupKey {
   /// row's.
   ServerGroupKind? get builtInKind;
 
+  bool get isBuiltIn => builtInKind != null;
+
   bool get isOfferedAsRouteTarget =>
       builtInKind?.isOfferedAsRouteTarget ?? true;
 
@@ -64,6 +66,14 @@ enum ServerGroupKind {
   favourites;
 
   bool get hasSubscription => this == subscription;
+
+  /// Whether the group is the app's own rather than a provider's row, which
+  /// names it itself and has no provider to name.
+  bool get isBuiltIn => this == favourites;
+
+  /// Whether the pulse of the group's head reads «Ping all», its members being
+  /// several providers' servers, rather than «Check ping».
+  bool get labelsPingAll => this == favourites;
 
   /// Whether each row names the provider that owns its server.
   bool get namesOwnerOnRows => this == favourites;

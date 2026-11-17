@@ -172,7 +172,7 @@ void main() {
 
       // Flow S step 21: the Favourites row stands selected while its Auto is the
       // choice (SS14), and the opened list marks that Auto (SM20).
-      testWidgets(label('favourites\' Auto chosen'), (tester) async {
+      testWidgets(label('providers, favourites\' Auto chosen'), (tester) async {
         await frame(
           tester,
           'providers_auto',
@@ -183,6 +183,9 @@ void main() {
               ),
           body: (_) => _providers(),
         );
+      });
+
+      testWidgets(label('favourites, their Auto chosen'), (tester) async {
         await frame(
           tester,
           'list_auto',

@@ -35,6 +35,7 @@ import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/server_row_actions.dart';
 import 'every_provider_actions.dart';
 import 'left_out_line.dart';
@@ -245,40 +246,30 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
                   )
             else ...[
               if (serverCount > 1)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: tokens.metrics.spacing2xs,
-                  children: [
-                    AutoChoiceRow(
-                      title: translations.serverSelection.auto.title,
-                      caption: translations.serverSelection.auto
-                          .strategyAllProviders(
-                            strategy: autoStrategyText(
-                              translations,
-                              preferences,
-                              autoPoolEngine(
-                                allServers(loaded),
-                                preferences?.engineMode ?? EngineMode.auto,
-                                available: availableEngines,
-                              ),
-                            ),
+                _AutoRow(
+                  caption: translations.serverSelection.auto
+                      .strategyAllProviders(
+                        strategy: autoStrategyText(
+                          translations,
+                          preferences,
+                          autoPoolEngine(
+                            allServers(loaded),
+                            preferences?.engineMode ?? EngineMode.auto,
+                            available: availableEngines,
                           ),
-                      pingMilliseconds: bestPingOf(allServers(loaded)),
-                      leadWidth: ChoiceRow.trailingSlot,
-                      selected: home.selectedAllProviders,
-                      onTap:
-                          () => _pick(
-                            context,
-                            ref,
-                            widget.onPicked,
-                            (controller) => controller.selectAllProviders(),
-                          ),
-                    ),
-                    if (home.selectedAllProviders)
-                      LeftOutLine(
-                        servers: ref.watch(autoLeftOutProvider).servers,
+                        ),
                       ),
-                  ],
+                  pingMilliseconds: bestPingOf(allServers(loaded)),
+                  leadWidth: ChoiceRow.trailingSlot,
+                  selected: home.selectedAllProviders,
+                  leftOut: ref.watch(autoLeftOutProvider).servers,
+                  onTap:
+                      () => _pick(
+                        context,
+                        ref,
+                        widget.onPicked,
+                        (controller) => controller.selectAllProviders(),
+                      ),
                 ),
               FavouritesChoiceRow(
                 title: translations.serverSelection.favourites,
@@ -322,6 +313,46 @@ class _ProviderChoiceBodyState extends ConsumerState<ProviderChoiceBody>
       ],
     );
   }
+}
+
+/// K10 and K11's Auto row of a pool, and under it, while the pool is the choice,
+/// the line naming what its engine leaves out.
+class _AutoRow extends StatelessWidget {
+  const _AutoRow({
+    required this.caption,
+    required this.pingMilliseconds,
+    required this.selected,
+    required this.leftOut,
+    required this.onTap,
+    this.leadWidth = CountryFlag.rowWidth,
+    this.trailingWidth,
+  });
+
+  final String caption;
+  final int? pingMilliseconds;
+  final bool selected;
+  final List<SavedServer> leftOut;
+  final VoidCallback onTap;
+  final double leadWidth;
+  final double? trailingWidth;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.tokens.metrics.spacing2xs,
+    children: [
+      AutoChoiceRow(
+        title: context.t.serverSelection.auto.title,
+        caption: caption,
+        pingMilliseconds: pingMilliseconds,
+        leadWidth: leadWidth,
+        trailingWidth: trailingWidth,
+        selected: selected,
+        onTap: onTap,
+      ),
+      if (selected && leftOut.isNotEmpty) LeftOutLine(servers: leftOut),
+    ],
+  );
 }
 
 /// K10's provider row: its menu, its name over the one fact worth knowing and
@@ -464,7 +495,7 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
           ServerListHead(
             serverCount: members.length,
             pingLabel:
-                group.kind == ServerGroupKind.favourites
+                group.kind.labelsPingAll
                     ? translations.serverSelection.pingAll
                     : null,
             measuring: home.pinging.contains(group.key),
@@ -497,50 +528,33 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody>
           spacing: tokens.metrics.listGap,
           children: [
             if (!searching && group.servers.length > 1)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: tokens.metrics.spacing2xs,
-                children: [
-                  AutoChoiceRow(
-                    title: translations.serverSelection.auto.title,
-                    caption: translations.serverSelection.auto
-                        .strategyInProvider(
-                          strategy: autoStrategyText(
-                            translations,
-                            preferences,
-                            autoPoolEngine(
-                              group.servers,
-                              preferences?.engineMode ?? EngineMode.auto,
-                              available: availableEngines,
-                            ),
-                          ),
-                          provider: title,
-                        ),
-                    pingMilliseconds: bestPingOf(group.servers),
-                    trailingWidth:
-                        context.shellMode.isDesktop
-                            ? ServerRowActions.width(
-                              tokens.metrics,
-                              dense: false,
-                            )
-                            : null,
-                    selected: autoSelected,
-                    onTap:
-                        () => _pick(
-                          context,
-                          ref,
-                          widget.onPicked,
-                          (controller) => controller.selectGroupAuto(group.key),
-                        ),
-                  ),
-                  if (autoSelected && group.kind.poolsAcrossProviders)
-                    LeftOutLine(
-                      servers:
-                          ref
-                              .watch(groupAutoLeftOutProvider(group.key))
-                              .servers,
+              _AutoRow(
+                caption: translations.serverSelection.auto.strategyInProvider(
+                  strategy: autoStrategyText(
+                    translations,
+                    preferences,
+                    autoPoolEngine(
+                      group.servers,
+                      preferences?.engineMode ?? EngineMode.auto,
+                      available: availableEngines,
                     ),
-                ],
+                  ),
+                  provider: title,
+                ),
+                pingMilliseconds: bestPingOf(group.servers),
+                trailingWidth:
+                    context.shellMode.isDesktop
+                        ? ServerRowActions.width(tokens.metrics, dense: false)
+                        : null,
+                selected: autoSelected,
+                leftOut: ref.watch(groupAutoLeftOutProvider(group.key)).servers,
+                onTap:
+                    () => _pick(
+                      context,
+                      ref,
+                      widget.onPicked,
+                      (controller) => controller.selectGroupAuto(group.key),
+                    ),
               ),
             for (final server in servers)
               ServerChoiceTile(
