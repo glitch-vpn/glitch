@@ -44,7 +44,11 @@ import '../../application/live_node.dart';
 import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
 import '../server_actions.dart'
-    show FavouritesPing, measureServerPing, toggleServerFavourite;
+    show
+        anyServerPinging,
+        measureServerPing,
+        measureServersPings,
+        toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
 import 'tv_pane_head.dart';
@@ -122,7 +126,7 @@ class _Model {
   ];
 }
 
-class _TvHomeState extends ConsumerState<TvHome> with FavouritesPing<TvHome> {
+class _TvHomeState extends ConsumerState<TvHome> {
   final _hub = TvFocusHub();
   final _listScroll = ScrollController();
   final _countryScroll = ScrollController();
@@ -895,7 +899,7 @@ class _TvHomeState extends ConsumerState<TvHome> with FavouritesPing<TvHome> {
       case _autoTile:
         report(await _controller.measureEveryProviderPings());
       case _favouritesTile:
-        await pingFavourites(model.favourites);
+        await measureServersPings(context, ref, model.favourites);
       case final int providerId:
         report(await _controller.measurePings(providerId));
     }
@@ -1105,7 +1109,7 @@ class _Pane extends ConsumerWidget {
     };
     final pinging = switch (id) {
       _autoTile => home.pingingEveryProvider,
-      _favouritesTile => state.measuringFavourites(home, model.favourites),
+      _favouritesTile => anyServerPinging(home, model.favourites),
       final int providerId => home.pinging.contains(providerId),
       _ => false,
     };

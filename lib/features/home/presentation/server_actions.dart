@@ -275,42 +275,20 @@ Future<void> measureServerPing(
   report(await controller.measureServerPing(server));
 }
 
-/// Pings [servers] one after another, so the core is never asked for two runs
-/// at once, and stops at the first failure to store a result.
-Future<void> measureServersOneByOne(
+/// «Ping all» of the favourites: one run over their links, whichever providers
+/// they belong to.
+Future<void> measureServersPings(
   BuildContext context,
   WidgetRef ref,
   List<SavedServer> servers,
 ) async {
   final report = repositoryFailureReporter(context);
   final controller = ref.read(homeControllerProvider.notifier);
-  for (final server in servers) {
-    if (!context.mounted) return;
-    final result = await controller.measureServerPing(server);
-    report(result);
-    if (result case Err()) return;
-  }
+  report(await controller.measureServersPings(servers));
 }
 
-/// A list that pings its favourites one server at a time keeps [pingingFavourites]
-/// true for the whole run, so the head's loader does not blink between two.
-mixin FavouritesPing<T extends ConsumerStatefulWidget> on ConsumerState<T> {
-  bool pingingFavourites = false;
-
-  /// The loader of a favourites head: the whole run, or any one server's ping.
-  bool measuringFavourites(HomeState home, List<SavedServer> servers) =>
-      pingingFavourites ||
-      servers.any((server) => home.pingingServers.contains(server.id));
-
-  Future<void> pingFavourites(List<SavedServer> servers) async {
-    setState(() => pingingFavourites = true);
-    try {
-      await measureServersOneByOne(context, ref, servers);
-    } finally {
-      if (mounted) setState(() => pingingFavourites = false);
-    }
-  }
-}
+bool anyServerPinging(HomeState home, List<SavedServer> servers) =>
+    servers.any((server) => home.pingingServers.contains(server.id));
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
 /// server the user pasted, Rename, Share and Delete. A server of a provider

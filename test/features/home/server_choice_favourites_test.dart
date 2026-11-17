@@ -494,7 +494,7 @@ void main() {
       expect(find.text(_labels.serverSelection.noFavourites), findsOneWidget);
     });
 
-    testWidgets('pings the favourites one after another from the pulse', (
+    testWidgets('pings the favourites in one run from the pulse', (
       tester,
     ) async {
       final vpn = FakeVpnService();
@@ -512,7 +512,7 @@ void main() {
       await tester.tap(find.byTooltip(_labels.serverSelection.pingAll));
       await pumpFrames(tester);
 
-      expect(vpn.pingedLinks.length, 2);
+      expect(vpn.pingedLinks.single.length, 2);
     });
   });
 }

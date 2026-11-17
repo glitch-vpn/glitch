@@ -711,7 +711,7 @@ components and the containers, and this file does not repeat them.
   ping» puts the loader in that line's ping slot (`HomeState.pingingServers`) and the table keeps the order it
   drew (`HeldServerOrder`, shared with the choice bodies below) until a whole group is measured or the search changes. Favourites is the group after
   Auto: the starred servers of every group by ping, the provider after each name, a head with no refresh,
-  chip or ⋮ whose pulse pings them one at a time (`measureServersOneByOne`, shared with the TV); empty, the
+  chip or ⋮ whose pulse pings them in one run over all their links (`HomeController.measureServersPings`, shared with the TV); empty, the
   head alone and inert. A server unmarked there keeps its line with the outline star until the group is
   folded or Home is left (`_keptFavouriteIds`); that fold is in memory, not stored.
   Under the details column stands K4's subscriptions footer (`core/ui/subscriptions_footer.dart`, fed

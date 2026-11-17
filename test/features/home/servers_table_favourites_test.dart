@@ -311,7 +311,9 @@ void main() {
       );
     });
 
-    testWidgets('pings every favourite from its pulse', (tester) async {
+    testWidgets('pings every favourite in one run from its pulse', (
+      tester,
+    ) async {
       final store = await _store(favourites: ['Beta', 'Gamma']);
       final vpn = FakeVpnService();
       await pumpAdvancedHome(
@@ -326,8 +328,10 @@ void main() {
       await pumpFrames(tester, frames: 20);
 
       expect(vpn.pingedLinks, [
-        [store.groups.last.servers.first.rawLink],
-        [store.groups.last.servers.last.rawLink],
+        [
+          store.groups.last.servers.first.rawLink,
+          store.groups.last.servers.last.rawLink,
+        ],
       ]);
     });
 

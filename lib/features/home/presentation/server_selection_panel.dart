@@ -555,9 +555,7 @@ class FavouritesChoiceBody extends ConsumerStatefulWidget {
 }
 
 class _FavouritesChoiceBodyState extends ConsumerState<FavouritesChoiceBody>
-    with
-        FavouritesPing<FavouritesChoiceBody>,
-        HeldServerOrder<FavouritesChoiceBody> {
+    with HeldServerOrder<FavouritesChoiceBody> {
   String _query = '';
   final _keptFavouriteIds = <int>{};
 
@@ -595,8 +593,8 @@ class _FavouritesChoiceBodyState extends ConsumerState<FavouritesChoiceBody>
         ServerListHead(
           serverCount: entries.length,
           pingLabel: translations.serverSelection.pingAll,
-          measuring: measuringFavourites(home, servers),
-          onMeasurePings: () => pingFavourites(servers),
+          measuring: anyServerPinging(home, servers),
+          onMeasurePings: () => measureServersPings(context, ref, servers),
         ),
         GlitchSearchField(
           placeholder: translations.serverSelection.search.inProvider(

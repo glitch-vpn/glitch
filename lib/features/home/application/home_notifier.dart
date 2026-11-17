@@ -617,13 +617,21 @@ class HomeController extends _$HomeController {
     }
   }
 
-  /// One server's own latency, through its link, as a provider's run measures
-  /// it, and stored the same way. A run on this server already open is not
-  /// started again.
   Future<Result<void, RepositoryFailure>> measureServerPing(
     SavedServer server,
+  ) => measureServersPings([server]);
+
+  /// The latency of [servers], which may belong to several providers, in one run
+  /// through their links, as a provider's run measures it, and stored the same
+  /// way. A server a run is already open on is left out of this one.
+  Future<Result<void, RepositoryFailure>> measureServersPings(
+    List<SavedServer> servers,
   ) async {
-    if (state.pingingServers.contains(server.id)) return const Ok(null);
+    final measured = [
+      for (final server in servers)
+        if (!state.pingingServers.contains(server.id)) server,
+    ];
+    if (measured.isEmpty) return const Ok(null);
 
     final AppPreferences preferences;
     try {
@@ -632,14 +640,13 @@ class HomeController extends _$HomeController {
       return Err(StoreUnavailable(failure));
     }
 
-    state = state.copyWith(
-      pingingServers: {...state.pingingServers, server.id},
-    );
+    final ids = {for (final server in measured) server.id};
+    state = state.copyWith(pingingServers: {...state.pingingServers, ...ids});
     try {
       final run = await ref
           .read(vpnServiceProvider)
           .measurePings(
-            [server.rawLink],
+            [for (final server in measured) server.rawLink],
             engine: engineFor(preferences.engineMode),
             probeUrl: preferences.effectiveProbeAddress,
           );
@@ -653,15 +660,16 @@ class HomeController extends _$HomeController {
 
       return await ref.read(configRepositoryProvider).savePings([
         for (final result in results)
-          ServerPing(
-            serverId: server.id,
-            alive: result.alive,
-            delayMs: result.delayMs,
-          ),
+          if (result.index < measured.length)
+            ServerPing(
+              serverId: measured[result.index].id,
+              alive: result.alive,
+              delayMs: result.delayMs,
+            ),
       ]);
     } finally {
       state = state.copyWith(
-        pingingServers: {...state.pingingServers}..remove(server.id),
+        pingingServers: {...state.pingingServers}..removeAll(ids),
       );
     }
   }

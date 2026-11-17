@@ -83,7 +83,7 @@ class ServersTable extends ConsumerStatefulWidget {
 }
 
 class _ServersTableState extends ConsumerState<ServersTable>
-    with FavouritesPing<ServersTable>, HeldServerOrder<ServersTable> {
+    with HeldServerOrder<ServersTable> {
   String _query = '';
   int? _renamingProviderId;
   int? _renamingServerId;
@@ -366,7 +366,7 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                     ],
                                     subscriptions: subscriptions,
                                     folded: _favouritesFolded,
-                                    measuring: measuringFavourites(
+                                    measuring: anyServerPinging(
                                       home,
                                       favourites,
                                     ),
@@ -374,7 +374,11 @@ class _ServersTableState extends ConsumerState<ServersTable>
                                     renamingServerId: _renamingServerId,
                                     onToggle: _toggleFavourites,
                                     onMeasurePings:
-                                        () => pingFavourites(favourites),
+                                        () => measureServersPings(
+                                          context,
+                                          ref,
+                                          favourites,
+                                        ),
                                     onKeepFavourite:
                                         (id) => setState(
                                           () => _keptFavouriteIds.add(id),
