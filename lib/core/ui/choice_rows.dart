@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_metrics.dart';
 import '../../i18n/translations.g.dart';
+import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
 import 'badges/protocol_line.dart';
@@ -14,6 +15,7 @@ import 'glitch_button.dart';
 import 'glitch_loader.dart';
 import 'glitch_options_menu.dart';
 import 'glitch_surface.dart';
+import 'server_row_actions.dart';
 import 'glyph_slot.dart';
 import 'inline_name_field.dart';
 import '../../data/sources/parsed_server.dart';
@@ -244,6 +246,7 @@ class AutoChoiceRow extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.leadWidth = CountryFlag.rowWidth,
+    this.trailingWidth,
     super.key,
   });
 
@@ -258,6 +261,10 @@ class AutoChoiceRow extends StatelessWidget {
 
   /// The width of the column the glyph is centred in.
   final double leadWidth;
+
+  /// The width the servers under this row give their actions, where it is not
+  /// the ⋮ slot's, so the pings stand at one right edge.
+  final double? trailingWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +282,10 @@ class AutoChoiceRow extends StatelessWidget {
         ),
         ChoiceTwoLines(title: title, subtitle: ChoiceCaption(text: caption)),
         PingBadge(milliseconds: pingMilliseconds),
-        const MenuSlot(items: []),
+        if (trailingWidth case final width?)
+          SizedBox(width: width)
+        else
+          const MenuSlot(items: []),
       ],
     );
   }
@@ -332,7 +342,9 @@ class FavouritesChoiceRow extends StatelessWidget {
 
 /// K11's server: the flag, the name over its protocol line, the ping and, in
 /// Home's choice, the favourite's star. A phone row has no ⋮: its options
-/// ([menuItems]) open by a long press on the row.
+/// ([menuItems]) open by a long press on the row. A desktop row ends in
+/// `ServerRowActions`, the star and the ⋮ that show while the row is lit, and
+/// opens the same options by a right click.
 class ServerChoiceRow extends StatefulWidget {
   const ServerChoiceRow({
     required this.name,
@@ -391,13 +403,14 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
     final translations = context.t.accessibility;
     final favourite = widget.favourite;
     final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
+    final desktop = context.shellMode.isDesktop;
 
     final row = ChoiceRow(
       selected: widget.selected,
       held: _menuOpen,
       onTap: widget.renaming ? null : widget.onTap,
       onSecondaryTap: hasMenu ? _menu.open : null,
-      onLongPress: hasMenu ? _menu.open : null,
+      onLongPress: hasMenu && !desktop ? _menu.open : null,
       children: [
         CountryFlag.row(countryCode: widget.countryCode),
         if (widget.renaming)
@@ -425,7 +438,14 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
             )
           else
             PingBadge(milliseconds: widget.pingMilliseconds),
-          if (favourite != null)
+          if (favourite != null && desktop)
+            ServerRowActions(
+              favourite: favourite,
+              menuItems: widget.menuItems,
+              menu: _menu,
+              onToggleFavourite: widget.onToggleFavourite ?? () {},
+            )
+          else if (favourite != null)
             GlitchButton.toggle(
               on: favourite,
               onIcon: tokens.icons.favourite,
@@ -442,7 +462,7 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
       ],
     );
 
-    if (!hasMenu) return row;
+    if (!hasMenu || desktop) return row;
     return GlitchRowMenu(
       items: widget.menuItems,
       controller: _menu,

@@ -25,7 +25,6 @@ import '../../../core/ui/keyboard_focus.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_interaction.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_options_menu.dart';
 import '../../../core/ui/glitch_search_field.dart';
@@ -33,6 +32,7 @@ import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/inline_name_field.dart';
+import '../../../core/ui/server_row_actions.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/vpn/engine_support.dart';
@@ -1318,8 +1318,9 @@ class _ServerLineState extends State<_ServerLine> {
       ),
       updated:
           widget.updated == null ? '-' : formatDate(widget.updated!.toLocal()),
-      actions: _ServerActions(
+      actions: ServerRowActions(
         favourite: server.favourite,
+        dense: true,
         menuItems: widget.menuItems,
         menu: _menu,
         onToggleFavourite: widget.onToggleFavourite,
@@ -1327,85 +1328,6 @@ class _ServerLineState extends State<_ServerLine> {
       selected: widget.selected,
       onTap: widget.renaming ? null : widget.onTap,
       onSecondaryTap: _menu.open,
-    );
-  }
-}
-
-/// The actions cell of a server line, inside its surface: the favourite's star,
-/// 8, the ⋮. The line is lit under the pointer, while the keyboard stands on it
-/// or on one of the two, and while the menu is open; the star then shows, and
-/// the ⋮, and a favourite's filled star stays. Both stay in the tree and
-/// focusable while hidden, so Tab reaches them and shows them.
-class _ServerActions extends StatefulWidget {
-  const _ServerActions({
-    required this.favourite,
-    required this.menuItems,
-    required this.menu,
-    required this.onToggleFavourite,
-  });
-
-  final bool favourite;
-  final List<GlitchMenuItem> menuItems;
-  final GlitchMenuController menu;
-  final VoidCallback onToggleFavourite;
-
-  @override
-  State<_ServerActions> createState() => _ServerActionsState();
-}
-
-class _ServerActionsState extends State<_ServerActions> {
-  bool _menuOpen = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    final metrics = tokens.metrics;
-    final translations = context.t;
-    final line = GlitchInteraction.of(context);
-
-    return GlitchKeyboardFocus(
-      includeSemantics: false,
-      builder: (context, focusedWithin) {
-        final lit = line.hovered || line.focused || focusedWithin || _menuOpen;
-
-        return Row(
-          spacing: metrics.spacingXs,
-          children: [
-            SizedBox.square(
-              dimension: metrics.iconButtonDense,
-              child: AnimatedOpacity(
-                duration: GlitchMotion.stateDuration,
-                curve: GlitchMotion.stateCurve,
-                alwaysIncludeSemantics: true,
-                opacity: lit || widget.favourite ? 1 : 0,
-                child: GlitchButton.toggle(
-                  on: widget.favourite,
-                  onIcon: tokens.icons.favourite,
-                  offIcon: tokens.icons.favouriteOutline,
-                  lit: lit,
-                  dense: true,
-                  semanticLabel:
-                      widget.favourite
-                          ? translations.accessibility.removeFavourite
-                          : translations.accessibility.addFavourite,
-                  onPressed: widget.onToggleFavourite,
-                ),
-              ),
-            ),
-            AnimatedOpacity(
-              duration: GlitchMotion.stateDuration,
-              curve: GlitchMotion.stateCurve,
-              alwaysIncludeSemantics: true,
-              opacity: lit ? 1 : 0,
-              child: GlitchOptionsMenu(
-                items: widget.menuItems,
-                controller: widget.menu,
-                onOpenChanged: (open) => setState(() => _menuOpen = open),
-              ),
-            ),
-          ],
-        );
-      },
     );
   }
 }

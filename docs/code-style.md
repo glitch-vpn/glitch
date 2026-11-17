@@ -961,7 +961,8 @@ panel is the ⋮'s own: a `GlitchMenuController` passed to `GlitchOptionsMenu` (
 anchor), opened from the surface's `onSecondaryTap` or `onLongPress`. The items come from one builder
 (`serverMenu`), so the two ways in say the same words.
 
-Where it lives: `_ServerLine` in `servers_table.dart` and `ServerChoiceRow` in `choice_rows.dart`.
+Where it lives: `_ServerLine` in `servers_table.dart` (the controller on the ⋮) and `ServerChoiceRow` in
+`choice_rows.dart` (on the ⋮ of the desktop's rows, on `GlitchRowMenu` for the phone's).
 
 ### 3.18 A control hidden at rest stays in the tree, focusable, and shows itself when reached
 
@@ -971,7 +972,8 @@ and the line lights it while hovered, focused, or holding an open menu. `Animate
 `alwaysIncludeSemantics` and a `GlitchKeyboardFocus` that reports focus within the cell is the whole
 mechanism.
 
-Where it lives: `_ServerActions` in `servers_table.dart`.
+Where it lives: `ServerRowActions` in `core/ui/server_row_actions.dart`, the actions cell of the
+advanced table's lines and of the desktop drawer's server rows.
 
 ---
 

@@ -625,7 +625,12 @@ components and the containers, and this file does not repeat them.
   star (`GlitchButton.toggle`) and no ⋮, own servers included; its options (`serverMenu`) open by a long
   press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed
   rung while the panel is open (`GlitchSurface.held`). «Check ping» puts the loader in the row's ping slot and
-  the list keeps its order. A choice that is not Home's (Route to) passes no star and no options.
+  the list keeps its order. The simple desktop's drawer draws the same bodies with the desktop's row:
+  `ServerChoiceRow` follows `shellMode.isDesktop` and ends in `ServerRowActions`
+  (`core/ui/server_row_actions.dart`, also the K12 table's actions cell, there dense), the star and ⋮ shown
+  while the row is lit, a favourite's star at rest, the options by the ⋮ or a right click; Auto's empty
+  trailing slot takes the same width (`AutoChoiceRow.trailingWidth`). A choice that is not Home's (Route to)
+  passes no star and no options.
   A subscription is refreshed by the reset beside it: in K11's summary and in the header of its K12 group
   (`refreshProvider`; an own group has none), and a fetch that fails says «1 subscription couldn't be
   updated». `EveryProviderActions` is the pair over every provider —

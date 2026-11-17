@@ -34,6 +34,7 @@ import '../application/home_notifier.dart';
 import '../application/live_node.dart';
 import '../../../data/server_choice.dart';
 import '../../../core/ui/choice_rows.dart';
+import '../../../core/ui/server_row_actions.dart';
 import 'every_provider_actions.dart';
 import 'left_out_line.dart';
 import 'server_actions.dart';
@@ -492,6 +493,10 @@ class _ServerChoiceBodyState extends ConsumerState<ServerChoiceBody> {
                   provider: name,
                 ),
                 pingMilliseconds: bestPingOf(group.servers),
+                trailingWidth:
+                    context.shellMode.isDesktop
+                        ? ServerRowActions.width(tokens.metrics, dense: false)
+                        : null,
                 selected: home.selectedBalancerProviderId == provider.id,
                 onTap:
                     () => _pick(
