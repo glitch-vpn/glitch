@@ -8,20 +8,20 @@ part of 'shell_mode_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The stored setting chooses between the two desktop shells; the window's
-/// width is never read.
+/// A television gets its own shell. Otherwise the stored setting chooses
+/// between the two desktop shells; the window's width is never read.
 
 @ProviderFor(shellMode)
 final shellModeProvider = ShellModeProvider._();
 
-/// The stored setting chooses between the two desktop shells; the window's
-/// width is never read.
+/// A television gets its own shell. Otherwise the stored setting chooses
+/// between the two desktop shells; the window's width is never read.
 
 final class ShellModeProvider
     extends $FunctionalProvider<ShellMode, ShellMode, ShellMode>
     with $Provider<ShellMode> {
-  /// The stored setting chooses between the two desktop shells; the window's
-  /// width is never read.
+  /// A television gets its own shell. Otherwise the stored setting chooses
+  /// between the two desktop shells; the window's width is never read.
   ShellModeProvider._()
     : super(
         from: null,
@@ -55,4 +55,4 @@ final class ShellModeProvider
   }
 }
 
-String _$shellModeHash() => r'2ee6595cd9c8e71e34ee38cf9e8dc38c3bd0086e';
+String _$shellModeHash() => r'426a801ca12716e8c8a9f4cad0e25d80dbf94863';

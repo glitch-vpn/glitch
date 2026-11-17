@@ -8,12 +8,12 @@ part of 'licence_catalogue_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Flutter's registry, read when the list opens and let go when it closes.
+/// Flutter's registry, grouped for the list.
 
 @ProviderFor(licenceCatalogue)
 final licenceCatalogueProvider = LicenceCatalogueProvider._();
 
-/// Flutter's registry, read when the list opens and let go when it closes.
+/// Flutter's registry, grouped for the list.
 
 final class LicenceCatalogueProvider
     extends
@@ -23,7 +23,7 @@ final class LicenceCatalogueProvider
           FutureOr<LicenceCatalogue>
         >
     with $FutureModifier<LicenceCatalogue>, $FutureProvider<LicenceCatalogue> {
-  /// Flutter's registry, read when the list opens and let go when it closes.
+  /// Flutter's registry, grouped for the list.
   LicenceCatalogueProvider._()
     : super(
         from: null,
