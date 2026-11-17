@@ -58,3 +58,38 @@ target through mihomo's OpenVPN outbound (`transport/openvpn/lzo.go`), inside a 
 The person: replace it with a stub. The core's `go.mod` replaces the module with a small module of the
 core's own with the same API, which refuses an LZO-compressed packet; OpenVPN without compression keeps
 working, as OpenVPN 2.6 itself refuses compression by default since VORACLE.
+
+## Core and plugin released, 2026-11-17
+
+Core v0.2.24 (main 6686b87): `make notices` writes `THIRD_PARTY_GO_MODULES.txt`, every Go module the
+release binaries link (142, the union of the android arm64/armv7/x86_64, linux, Windows DLL and
+service builds, from the Makefile's own tags) with every licence its files name and their full texts;
+an unrecognised licence file fails the run; CI fails when the file is stale; the release zip carries it.
+`github.com/rasky/go-lzo` is replaced by the core's own stub (`third_party/nolzo`): an OpenVPN server
+without compression works as before (the uncompressed marker never reaches the stub), one that sends a
+compressed packet ends its link. A guard and CI refuse the upstream module.
+Plugin v0.2.26 (fc534ce): the file as a package asset, `coreGoModuleNoticesAsset` names its key, CI
+compares it with the pinned release.
+Reviews: three rounds on the core (Opus), one on the plugin; the module set matched four real target
+builds each time.
+
+- Cost: core, domain-dev (Sonnet), about 173k tokens over three rounds, then a second domain-dev (Sonnet,
+  high) about 127k; reviews (Opus, high) about 110k, 143k and 66k.
+
+## Card (code, run 3: the app's licences)
+Goal: About › Open-source licences shows the Go modules the core links, from the plugin's asset, and its
+entries match what the shipped binary links; every `pubspec.lock` entry's licence and any traffic of its
+own are checked and recorded here.
+Out of scope: the release's sources (B-0157); Wintun beside the core (B-0496).
+Domains: app-ui (the licences list), data (none), release (the audit's record).
+Contract: `coreGoModuleNoticesAsset` from `package:glitch_vpn_core/glitch_vpn_core.dart` (plugin v0.2.26).
+Design: the licences list as it stands (B-0158): one more entry in the core's group.
+Copy: none expected; a builder that needs a string stops.
+Flows: none; the coordinator reads About › Open-source licences on the phone and Windows.
+Done when: the app pinned to plugin v0.2.26 (`pubspec.yaml` ref, `pubspec.lock`); the Go modules entry
+in the core's group, read through `LicenseRegistry`; `tun2socks` gone from `component_licences.dart` and
+its text from `assets/licenses/` (the main variant does not link it); `docs/map/vpn.md` and the licences
+domain file say where the notices come from; the audit table (package, version, licence, traffic of its
+own: none / what) for every `pubspec.lock` entry, with anything unexplained raised; `flutter analyze`
+clean; the licences tests pass; the goldens that move redrawn and read.
+Base: oss at bffc4f5e.
