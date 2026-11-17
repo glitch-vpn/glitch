@@ -42,7 +42,10 @@ A control no text reaches is a gap in the configuration or a missing `Semantics`
   A walk that connects over TUN needs the app elevated from its start: an unelevated app relaunches
   itself through UAC on Connect, and the new process has no `flutter run` and no Marionette behind
   it. Where the session is unelevated, the person starts the run from an administrator shell with
-  `--vmservice-out-file=<scratchpad file>`, and the walk reads the address from that file. The
+  `--vmservice-out-file=<scratchpad file>`, and the walk reads the address from that file. Build it
+  unelevated first (`flutter build windows --debug -t tool/qa/main_marionette.dart`), so the elevated
+  run only relinks; when a build stops on missing `windows/flutter/ephemeral/cpp_client_wrapper`
+  sources, `flutter pub get` and that build put them back. The
   installed `glitch_vpn.exe` is closed first, by the person, so two apps do not hold the TUN.
 - Android: `flutter build apk --debug -t tool/qa/main_marionette.dart` (it rewrites the plugin
   registrants too: `git checkout windows/flutter` after), then `adb install -r`, then
