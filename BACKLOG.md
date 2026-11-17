@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0076](backlog/B-0076-m10-build-anyone-can-install-from.md) `release` `repo` `platform` `app-ui` M10: A build anyone can install, from a tag, with its sources and licences
   - [B-0157](backlog/B-0157-release-carries-sources-combined-work.md) `release` A release carries the sources of its combined work
   - [B-0159](backlog/B-0159-every-dependencys-licence-checked-none-phones.md) `release` Every dependency's licence is checked, and none phones home
@@ -19,7 +20,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Next
 
-- [B-0246](backlog/B-0246-xray-native-tun-instead-of-bridge.md) `vpn` One TUN for both engines, on sing-tun, in place of the tun2socks bridge
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0471](backlog/B-0471-favourite-servers.md) `data` `app-ui` `copy` `design` A server can be a favourite on every platform
   - [B-0472](backlog/B-0472-ping-one-server.md) `app-ui` `copy` `design` One server can be pinged from its options

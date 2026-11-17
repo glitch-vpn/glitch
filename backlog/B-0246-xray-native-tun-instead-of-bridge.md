@@ -89,3 +89,43 @@ The person restated the decision: the core builds in two variants, one TUN layer
 - **The alternative:** tun2socks for both engines, with its own Wintun on Windows.
 B-0349 is done, so nothing blocks this. It follows B-0481, whose IPv6 refusal is built into both stacks
 first, so both variants carry it.
+
+## Card
+Goal: the core builds in two variants with one TUN layer each. The main one runs both engines on our
+sing-tun fork: mihomo natively everywhere, Windows included, and xray fed from sing-tun's gVisor stack
+into its dispatcher. The alternative, behind a build tag, runs both engines on the tun2socks bridge with
+its own Wintun binding, as today. Nothing a user sees changes, except throughput, which is measured.
+Out of scope: B-0342's change of process-rule order (today's order is kept here); the eventfd leak
+(B-0276) unless the change fixes it on the way; the plugin's choice of which variant it ships beyond the
+main one.
+Domains: vpn (libglitchcore: the TUN layers, the bridge as a variant, the engines' wiring, the Windows
+adapter, routes and DNS; CI builds and tests both variants), then the plugin's pin and the app's pin.
+Contract: none new across the plugin; the engines' behaviour on every surface listed in *What should
+happen* holds in both variants:
+- dispatch by tag with sniffing;
+- the process split;
+- the server addresses excluded;
+- DNS hijacked to the core's resolver;
+- the UDP timeout and the MTU;
+- the inspector (402) and the stats (300);
+- the engine's own sockets marked;
+- Wintun, routes and DNS on Windows;
+- the Android fd;
+- the IPv6 admission (B-0481) and the ICMP drop.
+Process rules keep today's order, block over direct over proxy, on native mihomo on Windows as well, so
+mihomoconfig writes them in that order.
+Design: none.
+Copy: none.
+Flows: AF-01 and AF-02 on the phone and the stick, connect through xray and mihomo servers; on Windows
+the person's elevated walk (M12).
+Done when:
+- each surface above has a test in the main variant, and the existing ones pass in the alternative;
+- CI builds and tests both variants in every composition;
+- no binary holds two Wintun bindings, shown by its symbols;
+- throughput through sing-tun is measured against the bridge (the spike saw 20 KB TCP buffers against
+  4 MB);
+- a separate review;
+- the release chain to the app's pin;
+- a walk on the phone and the stick.
+Base: libglitchcore at v0.2.22; the spike `spike/sing-tun-for-xray` (4706618, c1c98ac on a 2026-11-05
+base) is the reference, not the base.
