@@ -79,6 +79,9 @@ XP.screens.TV13 = () => (
   </TvHome>
 );
 
+// Favourites' Auto, «Least ping across Favourites», its best ping; the choice in force is Glitch VPN's Auto.
+const TV_FAVOURITES_AUTO = { pool: 'Favourites', selected: false, ping: 61 };
+
 const TV_FAVOURITES = [
   { flag: 'nl', name: 'Amsterdam 2', provider: 'Glitch VPN', ping: 94, favourite: true },
   { flag: 'de', name: 'Frankfurt 1', provider: 'Glitch VPN', ping: 112, favourite: true },
@@ -86,11 +89,12 @@ const TV_FAVOURITES = [
   { flag: null, name: 'Home router', provider: 'My own servers', ping: 61, favourite: true },
 ];
 
-// TV14 Favourites, the D-pad on its second server: every starred server, its provider as the second line.
+// TV14 Favourites, the D-pad on its second server: its Auto pinned under the head, as a provider's, then every starred
+// server, its provider as the second line.
 XP.screens.TV14 = () => (
   <TvHome state="connected" scrolled open="favourites">
     <TvPaneHead name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} />
-    <TvListArea columns={false}>
+    <TvListArea columns={false} auto={TV_FAVOURITES_AUTO}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TV_FAVOURITES.map((s) => (
           <TvServerRow key={s.name} {...s} focus={s.name === 'Frankfurt 1' ? 'row' : null} />
@@ -172,4 +176,4 @@ XP.screens.TV35 = () => (
   </TvHome>
 );
 
-Object.assign(window, { TV_FAVOURITES, NORTHERN_COUNTRIES, NORTHERN_MORE });
+Object.assign(window, { TV_FAVOURITES, TV_FAVOURITES_AUTO, NORTHERN_COUNTRIES, NORTHERN_MORE });

@@ -696,12 +696,13 @@ function MoreBelow({ height = 36 }) {
 }
 
 // The area under the head: the provider's Auto pinned across its whole width, then the countries column beside the
-// servers; or the servers alone (`columns` false: Auto's tile, Favourites), with no pinned Auto. The Auto row does
+// servers; or the servers alone (`columns` false: Auto's tile, Favourites). Favourites has an Auto like a provider's,
+// over its servers, pinned the same way when `auto` names its `pool`; Auto's tile pins none. The Auto row does
 // not scroll with the list: whichever country is in view, the pool of the whole provider is the first row under the
 // head, and the choice in force stays in sight when it is Auto. `auto` { focused, selected, pool, ping } draws it;
 // `collapsed` folds the countries to their flags while the D-pad is in the servers.
 function TvListArea({ columns = true, auto = {}, countries, more, countryFocus = null, inView = 'Netherlands', collapsed = false, children }) {
-  const pinned = columns && auto;
+  const pinned = auto && (columns || auto.pool);
   return (
     <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8, margin: -FOCUS_ROOM, padding: FOCUS_ROOM, overflow: 'hidden' }}>
       {pinned && <TvAutoRow selected {...auto} />}
@@ -883,7 +884,7 @@ XP.specs.K33 = () => (
           items: [
             'Полка — провайдеры как категории канального приложения: Auto по всем провайдерам, Favourites, провайдеры по последнему использованию, в конце «+» (Add configuration, K34). Плитка 140 × 72, карточка: заливка surface, радиус 12; имя row-title, под ним мета K10 в цвете K4 и лучший пинг справа. Полка уходит за край экрана в затухание: срезанная плитка показывает, что есть ещё; под полкой бегунок (см. «Много подписок»).',
             'Плитка, на которой стоит D-pad, открывает свои серверы ниже сразу, без OK: полка — вкладки списка. ←→ по полке, ↓ — в список (на строку в силе, иначе на первую), OK = ↓. Состояния: покой surface; фокус surface2 и кольцо; открыта (фокус ушёл в её список) surface3; провайдер выбора в силе — check 16 в конце имени.',
-            'Auto по всем провайдерам открывает одну строку Auto и под ней строку «N servers left out» (K10, раскрывается OK). Favourites — плоский список избранного всех провайдеров, второй строкой — провайдер; без Auto (избранное — не пул) и без столбца стран. Пустое избранное — одна строка «No favourites» body muted, без иллюстрации.',
+            'Auto по всем провайдерам открывает одну строку Auto и под ней строку «N servers left out» (K10, раскрывается OK). Favourites — плоский список избранного всех провайдеров, второй строкой — провайдер, без столбца стран; у избранного есть Auto, как у провайдера, по его серверам: «Least ping across Favourites», закреплён под головой, как Auto провайдера (TV14; заменяет «без Auto — избранное не пул», просьба человека, 2026-11-17). Пока он выбран, у плитки Favourites — check, как у провайдера выбора в силе. Пустое избранное — одна строка «No favourites» body muted, без иллюстрации.',
           ],
         },
         {

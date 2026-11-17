@@ -35,11 +35,12 @@ XP.screens.TB3 = () => (
   </TabletHome>
 );
 
-// TB4 the Favourites tile: every starred server, its provider as the second line; no Auto, no countries, no ⋮.
+// TB4 the Favourites tile: its Auto pinned under the head, as a provider's, then every starred server, its provider as
+// the second line; no countries, no ⋮.
 XP.screens.TB4 = () => (
   <TabletHome state="connected" open="favourites">
     <TvPaneHead name="Favourites" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>4 servers</span>} />
-    <TvListArea columns={false}>
+    <TvListArea columns={false} auto={TV_FAVOURITES_AUTO}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {TV_FAVOURITES.map((s) => (
           <TvServerRow key={s.name} {...s} />
