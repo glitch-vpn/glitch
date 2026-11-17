@@ -67,6 +67,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0505](backlog/B-0505-core-tests-flaky-under-load.md) `vpn` Core tests fail when several compositions run at once
 - [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 - [B-0490](backlog/B-0490-mihomo-windows-local-ipv6-strict-route.md) `vpn` On Windows, native mihomo on a host without global IPv6 blocks local IPv6
 - [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
