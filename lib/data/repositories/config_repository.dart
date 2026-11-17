@@ -287,8 +287,9 @@ class ConfigRepository {
       );
 
   /// Moves a choice that names Favourites on once Favourites has lost what it
-  /// stood on. Called at launch and at a session's end, since the engine keeps
-  /// the pool it was given while a session is live.
+  /// stood on while the app was closed. Called at launch with no session live:
+  /// the engine keeps the pool it was given while one is, and a session's end
+  /// settles it through [dropPendingRemovals].
   Future<Result<void, RepositoryFailure>> settleFavouritesChoice() =>
       _announcingMoves(
         () => _db.transaction<Result<void, RepositoryFailure>>(() async {
@@ -487,10 +488,11 @@ class ConfigRepository {
   /// Called in the transaction that removed a server or a provider, once the
   /// rows are gone.
   Future<void> _moveUpdateRoute() async {
+    final reset = await moveAbandonedUpdateRoute(_db);
     final announcement = _announcement;
-    if (announcement == null) return;
-    announcement.updateRouteReset =
-        await moveAbandonedUpdateRoute(_db) ?? announcement.updateRouteReset;
+    if (announcement != null) {
+      announcement.updateRouteReset = reset ?? announcement.updateRouteReset;
+    }
   }
 
   /// The server the user picked going away from its group leaves the pick on
@@ -637,7 +639,7 @@ class ConfigRepository {
   ///
   /// A server picked from Favourites that lost its star is picked from its own
   /// group at once; Favourites' Auto follows when no session is live, and at
-  /// the session's end otherwise ([settleFavouritesChoice]).
+  /// the session's end otherwise ([dropPendingRemovals]).
   Future<Result<bool, RepositoryFailure>> toggleServerFavourite(int serverId) =>
       _announcingMoves(
         () => _db.transaction<Result<bool, RepositoryFailure>>(() async {

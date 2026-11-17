@@ -205,8 +205,8 @@ ParsedServer asPoolLink(ParsedServer server) {
 
 /// The pool of [SelectedAllProviders], and of a group that holds servers of
 /// several providers (`ServerSelection.poolsAcrossProviders`), mixes protocols,
-/// and a group runs on one engine, so the engine is settled first and the links it cannot carry are left
-/// out rather than refusing the whole pool.
+/// and a group runs on one engine, so the engine is settled first and the links
+/// it cannot carry are left out rather than refusing the whole pool.
 ///
 /// Under [EngineMode.auto] that is the engine [engineForServers] picks over every
 /// protocol in the pool, xray counted only when it carries every link. When no
