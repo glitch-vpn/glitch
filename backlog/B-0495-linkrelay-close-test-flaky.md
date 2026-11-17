@@ -4,7 +4,7 @@ Domain: vpn
 Kind: defect
 Weight: gets in the way
 Found: 2026-11-17, B-0246's core run, `libglitchcore/internal/linkrelay`
-Related: B-0246, B-0242
+Related: B-0246, B-0242, B-0504
 
 ## What happens
 `TestRelayCloseEndsLiveConnectionsAndReleasesTheLinkOnce` fails about 3 runs in 8 in WSL; the rest of

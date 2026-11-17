@@ -1,0 +1,23 @@
+# B-0504: A core test's cleanup races mihomo's resolver under -race
+
+Domain: vpn
+Kind: defect
+Weight: gets in the way
+Found: 2026-11-17, the core's CI on 7a53bcd (B-0503's release), `libglitchcore/internal/core/resolution_mihomo_test.go:43`
+Related: B-0495
+
+## What happens
+`TestIsResolutionFailure_RecognisesWhatMihomosDialerReturns` failed CI's race-detector job in the
+`full (xray+mihomo), tun2socks` composition: its cleanup restores `mihomoResolver.DisableIPv6` while a
+goroutine mihomo's `dns.batchExchange` started (`picker.Go` → `DNSDialer.DialContext` →
+`dialer.parseAddr` → `resolver.LookupIPWithResolver`, `resolver.go:165`) still reads it. The test's second
+case answers AAAA 300 ms late, so that exchange outlives the test. The same commit's other compositions
+passed, and the test came in with 2fb8e94 (2026-11-16); B-0503 did not touch it.
+
+## What should happen
+The test passes under `-race` every run: it waits for mihomo's exchanges to end before restoring the global,
+or does not change the global at all.
+
+## How to see it
+CI run 44186808488, job «full (xray+mihomo), tun2socks», step «Test (race detector)». Locally in WSL:
+`go test -race -tags=with_tun2socks -run TestIsResolutionFailure_RecognisesWhatMihomosDialerReturns -count=20 ./internal/core/`.
