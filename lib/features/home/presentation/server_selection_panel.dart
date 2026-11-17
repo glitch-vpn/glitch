@@ -676,8 +676,8 @@ class _ServerChoiceTileState extends ConsumerState<ServerChoiceTile> {
           (home) => home.selectedServerId == server.id,
         ),
       ),
-      favourite: server.favourite,
-      onToggleFavourite: toggleFavourite,
+      favourite: (on: server.favourite, onToggle: toggleFavourite),
+      desktop: context.shellMode.isDesktop,
       menuItems: serverMenu(
         context,
         favourite: server.favourite,

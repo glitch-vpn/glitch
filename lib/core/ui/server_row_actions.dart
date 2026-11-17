@@ -13,6 +13,39 @@ import 'glitch_interaction.dart';
 import 'glitch_options_menu.dart';
 import 'keyboard_focus.dart';
 
+/// The favourite's star, F1's two-position icon-btn: the outline off, the
+/// filled star on, labelled for a screen reader by what a press does.
+class FavouriteToggle extends StatelessWidget {
+  const FavouriteToggle({
+    required this.on,
+    required this.onPressed,
+    this.lit = false,
+    this.dense = false,
+    super.key,
+  });
+
+  final bool on;
+  final VoidCallback onPressed;
+  final bool lit;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final icons = context.tokens.icons;
+    final labels = context.t.accessibility;
+
+    return GlitchButton.toggle(
+      on: on,
+      onIcon: icons.favourite,
+      offIcon: icons.favouriteOutline,
+      lit: lit,
+      dense: dense,
+      semanticLabel: on ? labels.removeFavourite : labels.addFavourite,
+      onPressed: onPressed,
+    );
+  }
+}
+
 /// The desktop's actions cell of a server line, inside its surface: the
 /// favourite's star, 8, the ⋮. The line is lit under the pointer, while the
 /// keyboard stands on it or on one of the two, and while the menu is open; the
@@ -55,7 +88,6 @@ class _ServerRowActionsState extends State<ServerRowActions> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final translations = context.t;
     final line = GlitchInteraction.of(context);
 
     return GlitchKeyboardFocus(
@@ -74,16 +106,10 @@ class _ServerRowActionsState extends State<ServerRowActions> {
                 curve: GlitchMotion.stateCurve,
                 alwaysIncludeSemantics: true,
                 opacity: lit || widget.favourite ? 1 : 0,
-                child: GlitchButton.toggle(
+                child: FavouriteToggle(
                   on: widget.favourite,
-                  onIcon: tokens.icons.favourite,
-                  offIcon: tokens.icons.favouriteOutline,
                   lit: lit,
                   dense: widget.dense,
-                  semanticLabel:
-                      widget.favourite
-                          ? translations.accessibility.removeFavourite
-                          : translations.accessibility.addFavourite,
                   onPressed: widget.onToggleFavourite,
                 ),
               ),

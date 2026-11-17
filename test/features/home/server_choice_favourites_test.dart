@@ -309,25 +309,13 @@ void main() {
       return store;
     }
 
-    double starOpacity(WidgetTester tester, String name) =>
-        tester
-            .widget<AnimatedOpacity>(
-              find
-                  .ancestor(
-                    of: _starOf(name),
-                    matching: find.byType(AnimatedOpacity),
-                  )
-                  .first,
-            )
-            .opacity;
-
     testWidgets('hides the star and keeps a favourite\'s filled one at rest', (
       tester,
     ) async {
       await open(tester, starred: ['Beta']);
 
-      expect(starOpacity(tester, 'Alpha'), 0);
-      expect(starOpacity(tester, 'Beta'), 1);
+      expect(starOpacity(tester, _starOf('Alpha')), 0);
+      expect(starOpacity(tester, _starOf('Beta')), 1);
     });
 
     testWidgets('shows the star and the ⋮ under the pointer', (tester) async {
@@ -335,8 +323,8 @@ void main() {
 
       await hoverOver(tester, find.text('Alpha'));
 
-      expect(starOpacity(tester, 'Alpha'), 1);
-      expect(starOpacity(tester, 'Gamma'), 0);
+      expect(starOpacity(tester, _starOf('Alpha')), 1);
+      expect(starOpacity(tester, _starOf('Gamma')), 0);
       expect(
         find.descendant(
           of: _row('Alpha'),

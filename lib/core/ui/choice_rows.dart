@@ -5,13 +5,10 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_metrics.dart';
-import '../../i18n/translations.g.dart';
-import '../layout/shell_mode.dart';
 import '../theme/glitch_tokens.dart';
 import 'badges/ping_badge.dart';
 import 'badges/protocol_line.dart';
 import 'country_flag.dart';
-import 'glitch_button.dart';
 import 'glitch_loader.dart';
 import 'glitch_options_menu.dart';
 import 'glitch_surface.dart';
@@ -38,7 +35,8 @@ class ChoiceRow extends StatelessWidget {
   /// providers and the servers share one right edge.
   static const trailingSlot = 32.0;
 
-  /// The slot a row leaves empty where it has no ⋮, star or chevron.
+  /// The slot a row leaves empty where it has no ⋮, star or chevron; the phone's
+  /// star stands in a box as wide (`GlitchMetrics.iconButton`, 32 on touch).
   static Widget emptyTrailingSlot(double scale) =>
       SizedBox.square(dimension: trailingSlot * scale);
   final List<Widget> children;
@@ -356,7 +354,7 @@ class ServerChoiceRow extends StatefulWidget {
     this.countryCode,
     this.provider,
     this.favourite,
-    this.onToggleFavourite,
+    this.desktop = false,
     this.menuItems = const [],
     this.pinging = false,
     this.selected = false,
@@ -375,9 +373,12 @@ class ServerChoiceRow extends StatefulWidget {
   /// The provider's name in the protocol line's place, in Favourites.
   final String? provider;
 
-  /// Null where the row has no star.
-  final bool? favourite;
-  final VoidCallback? onToggleFavourite;
+  /// The star's position and what a press does; null where the row has no star.
+  final ({bool on, VoidCallback onToggle})? favourite;
+
+  /// The desktop's row, which ends in the actions cell, rather than the
+  /// phone's, which has the star alone.
+  final bool desktop;
   final List<GlitchMenuItem> menuItems;
 
   /// The server's own ping runs: the loader holds the ping's slot.
@@ -400,10 +401,9 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final translations = context.t.accessibility;
     final favourite = widget.favourite;
     final hasMenu = widget.menuItems.isNotEmpty && !widget.renaming;
-    final desktop = context.shellMode.isDesktop;
+    final desktop = widget.desktop;
 
     final row = ChoiceRow(
       selected: widget.selected,
@@ -440,22 +440,13 @@ class _ServerChoiceRowState extends State<ServerChoiceRow> {
             PingBadge(milliseconds: widget.pingMilliseconds),
           if (favourite != null && desktop)
             ServerRowActions(
-              favourite: favourite,
+              favourite: favourite.on,
               menuItems: widget.menuItems,
               menu: _menu,
-              onToggleFavourite: widget.onToggleFavourite ?? () {},
+              onToggleFavourite: favourite.onToggle,
             )
           else if (favourite != null)
-            GlitchButton.toggle(
-              on: favourite,
-              onIcon: tokens.icons.favourite,
-              offIcon: tokens.icons.favouriteOutline,
-              semanticLabel:
-                  favourite
-                      ? translations.removeFavourite
-                      : translations.addFavourite,
-              onPressed: widget.onToggleFavourite,
-            )
+            FavouriteToggle(on: favourite.on, onPressed: favourite.onToggle)
           else
             ChoiceRow.emptyTrailingSlot(tokens.metrics.scale),
         ],

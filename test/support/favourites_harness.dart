@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
@@ -14,7 +15,6 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 
 import 'pump_screen.dart';
 
-/// Marks the server named [name] a favourite in the store.
 Future<void> markFavourite(AppDatabase db, String name) =>
     (db.update(db.servers)..where(
       (table) => table.name.equals(name),
@@ -47,3 +47,11 @@ class LiveGroups {
     await pumpFrames(tester);
   }
 }
+
+/// The opacity a hidden-at-rest [star] is drawn at.
+double starOpacity(WidgetTester tester, Finder star) =>
+    tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(of: star, matching: find.byType(AnimatedOpacity)).first,
+        )
+        .opacity;

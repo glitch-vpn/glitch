@@ -626,7 +626,7 @@ components and the containers, and this file does not repeat them.
   press or a right click through `GlitchRowMenu`, F18's panel anchored on the row, which stays on its pressed
   rung while the panel is open (`GlitchSurface.held`). «Check ping» puts the loader in the row's ping slot and
   the list keeps its order. The simple desktop's drawer draws the same bodies with the desktop's row:
-  `ServerChoiceRow` follows `shellMode.isDesktop` and ends in `ServerRowActions`
+  `ServerChoiceTile` hands `ServerChoiceRow` the shell's `desktop`, which ends the row in `ServerRowActions`
   (`core/ui/server_row_actions.dart`, also the K12 table's actions cell, there dense), the star and ⋮ shown
   while the row is lit, a favourite's star at rest, the options by the ⋮ or a right click; Auto's empty
   trailing slot takes the same width (`AutoChoiceRow.trailingWidth`). A choice that is not Home's (Route to)

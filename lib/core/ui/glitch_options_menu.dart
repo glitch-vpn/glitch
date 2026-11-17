@@ -355,9 +355,7 @@ Widget Function(BuildContext, GlitchMenuHandle) _panelBuilder(
       focusFirst: handle.opensByKeyboard,
     );
 
-/// F18's panel under a row that is its own anchor, for a surface with no ⋮ to
-/// click: the phone's long press opens it through [controller], 4 under the
-/// row with its right edge on the row's.
+/// F18's panel anchored on a row with no ⋮, opened through [controller].
 class GlitchRowMenu extends StatelessWidget {
   const GlitchRowMenu({
     required this.items,

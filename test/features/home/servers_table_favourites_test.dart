@@ -48,13 +48,6 @@ Finder _line(String name) => find.ancestor(
   matching: find.byType(GlitchSurface),
 );
 
-double _opacityOf(WidgetTester tester, Finder star) =>
-    tester
-        .widget<AnimatedOpacity>(
-          find.ancestor(of: star, matching: find.byType(AnimatedOpacity)).first,
-        )
-        .opacity;
-
 Future<({AppDatabase db, List<ProviderWithServers> groups})> _store({
   List<String> favourites = const [],
 }) async {
@@ -92,9 +85,9 @@ void main() {
       final store = await _store(favourites: ['Beta']);
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
 
-      expect(_opacityOf(tester, favouriteStarIn(_line('Alpha').last)), 0);
-      expect(_opacityOf(tester, favouriteStarIn(_line('Gamma').last)), 0);
-      expect(_opacityOf(tester, favouriteStarIn(_line('Beta').last)), 1);
+      expect(starOpacity(tester, favouriteStarIn(_line('Alpha').last)), 0);
+      expect(starOpacity(tester, favouriteStarIn(_line('Gamma').last)), 0);
+      expect(starOpacity(tester, favouriteStarIn(_line('Beta').last)), 1);
       expect(find.byIcon(_icons.favourite), findsWidgets);
     });
 
@@ -104,8 +97,8 @@ void main() {
 
       await hoverOver(tester, find.text('Alpha'));
 
-      expect(_opacityOf(tester, favouriteStarIn(_line('Alpha').last)), 1);
-      expect(_opacityOf(tester, favouriteStarIn(_line('Gamma').last)), 0);
+      expect(starOpacity(tester, favouriteStarIn(_line('Alpha').last)), 1);
+      expect(starOpacity(tester, favouriteStarIn(_line('Gamma').last)), 0);
     });
 
     testWidgets('shows the star while the keyboard stands on the line', (
@@ -114,18 +107,18 @@ void main() {
       final store = await _store();
       await pumpAdvancedHome(tester, db: store.db, groups: store.groups);
       final star = favouriteStarIn(_line('Alpha').last);
-      expect(_opacityOf(tester, star), 0);
+      expect(starOpacity(tester, star), 0);
 
       for (
         var press = 0;
-        press < 20 && _opacityOf(tester, star) == 0;
+        press < 20 && starOpacity(tester, star) == 0;
         press++
       ) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pump(const Duration(milliseconds: 50));
       }
 
-      expect(_opacityOf(tester, star), 1);
+      expect(starOpacity(tester, star), 1);
     });
 
     testWidgets('marks and unmarks a server from its star with no toast', (
