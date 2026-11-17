@@ -71,6 +71,7 @@ class TvFocusFrame extends StatelessWidget {
     required this.child,
     this.ringed = false,
     this.radius = 0,
+    this.autofocus = false,
     this.onKeyEvent,
     super.key,
   });
@@ -84,6 +85,9 @@ class TvFocusFrame extends StatelessWidget {
   /// The element's own corner radius, scaled.
   final double radius;
 
+  /// Takes the focus when the route that holds it is built.
+  final bool autofocus;
+
   final KeyEventResult Function(KeyEvent event)? onKeyEvent;
 
   @override
@@ -92,6 +96,7 @@ class TvFocusFrame extends StatelessWidget {
 
     return Focus(
       focusNode: node,
+      autofocus: autofocus,
       onKeyEvent: handler == null ? null : (_, event) => handler(event),
       child: GlitchFocusRing.around(
         visible: ringed,

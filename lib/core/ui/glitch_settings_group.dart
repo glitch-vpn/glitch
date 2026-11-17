@@ -190,6 +190,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.enabled = true,
     this.child,
     this.childBleeds = false,
+    this.fill,
     super.key,
   });
 
@@ -224,6 +225,11 @@ class GlitchSettingsRow extends StatelessWidget {
   /// The [child] spans the block's whole width instead of standing inside the
   /// row's padding, for a child whose own rows carry that padding.
   final bool childBleeds;
+
+  /// The row's own fill in place of the block's `surface`, for a row of a block
+  /// that draws the fill itself and lets a ring out: transparent at rest, one
+  /// step up under the television's D-pad. The pointer's rungs stay put.
+  final Color? fill;
 
   /// Half of what a described row has over its two lines, so the row's own
   /// height is the padding plus the text: 8 on the phone and 4 on the desktop.
@@ -344,7 +350,9 @@ class GlitchSettingsRow extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : GlitchMetrics.disabledOpacity,
       child: GlitchSurface(
-        calm: colors.surface,
+        calm: fill ?? colors.surface,
+        hovered: fill,
+        pressed: fill,
         onTap: enabled ? onTap : null,
         decoration: (fill, _) => BoxDecoration(color: fill),
         child: content,

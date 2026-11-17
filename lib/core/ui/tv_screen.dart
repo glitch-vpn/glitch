@@ -1,0 +1,185 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../layout/tv_layout.dart';
+import '../theme/glitch_tokens.dart';
+import 'glitch_button.dart';
+import 'tv_focus.dart';
+
+/// Opens [builder]'s screen over the page that opened it, with no transition: a
+/// remote has no gesture to follow, and the screen the D-pad is on must be
+/// there at once. Back, or the band's way back, pops it, and the focus returns
+/// to what opened it.
+Future<T?> pushTvScreen<T>(BuildContext context, WidgetBuilder builder) =>
+    Navigator.of(context).push<T>(
+      PageRouteBuilder<T>(
+        pageBuilder: (context, _, _) => builder(context),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      ),
+    );
+
+/// K32's screen opened from a page: no navigation; a band that keeps the page's
+/// places, the way back where the logo stood, the title where the navigation
+/// stood and the screen's [actions] at the end, and under it [child] in the
+/// main column.
+///
+/// The screen opens with the focus on its content, which says so with
+/// `autofocus`. ↑ from the content's first element goes to the way back, ↓
+/// from the way back to the content; ← and → stay where they are, so the
+/// default traversal never wanders into the band.
+class TvScreen extends StatefulWidget {
+  const TvScreen({
+    required this.backLabel,
+    required this.title,
+    required this.child,
+    this.actions = const [],
+    super.key,
+  });
+
+  /// The short name of the page Back leads to.
+  final String backLabel;
+  final String title;
+  final Widget child;
+  final List<Widget> actions;
+
+  @override
+  State<TvScreen> createState() => _TvScreenState();
+}
+
+class _TvScreenState extends State<TvScreen> {
+  final _back = FocusNode(debugLabel: 'tv screen back');
+  final _content = FocusNode(
+    canRequestFocus: false,
+    skipTraversal: true,
+    debugLabel: 'tv screen content',
+  );
+
+  @override
+  void dispose() {
+    _back.dispose();
+    _content.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // The screen opens with the focus on its content: on what the content asked
+    // for with `autofocus`, else on its first element, else on the way back.
+    // An `autofocus` is applied by a callback of this same frame, so the
+    // fallback waits for it to have run.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      scheduleMicrotask(() {
+        if (!mounted || _content.hasFocus || _back.hasFocus) return;
+        (_stops.firstOrNull ?? _back).requestFocus();
+      });
+    });
+  }
+
+  Iterable<FocusNode> get _stops => _content.traversalDescendants;
+
+  KeyEventResult _onContentKey(FocusNode node, KeyEvent event) {
+    final direction = tvDirectionOf(event);
+    if (direction == null) return KeyEventResult.ignored;
+    final focus = FocusManager.instance.primaryFocus;
+    switch (direction) {
+      case TvDirection.up when _stops.firstOrNull == focus:
+        _back.requestFocus();
+      case TvDirection.up:
+        focus?.focusInDirection(TraversalDirection.up);
+      case TvDirection.down:
+        focus?.focusInDirection(TraversalDirection.down);
+      case TvDirection.left || TvDirection.right:
+        break;
+    }
+    return KeyEventResult.handled;
+  }
+
+  KeyEventResult _onBandKey(FocusNode node, KeyEvent event) {
+    final direction = tvDirectionOf(event);
+    if (direction == null) return KeyEventResult.ignored;
+    if (direction == TvDirection.down) _stops.firstOrNull?.requestFocus();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final scale = tokens.metrics.scale;
+
+    return Scaffold(
+      backgroundColor: tokens.colors.bg,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: TvLayout.safeHorizontal,
+          vertical: TvLayout.safeVertical,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: TvLayout.bandGap * scale,
+          children: [
+            SizedBox(
+              height: TvLayout.band * scale,
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                onKeyEvent: _onBandKey,
+                child: Row(
+                  spacing: TvLayout.gutter * scale,
+                  children: [
+                    SizedBox(
+                      width: TvLayout.leadWidth * scale,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: TvLayout.leadWidth * scale,
+                          ),
+                          child: GlitchButton.secondary(
+                            label: widget.backLabel,
+                            icon: tokens.icons.back,
+                            focusNode: _back,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.display.copyWith(
+                          color: tokens.colors.fg,
+                        ),
+                      ),
+                    ),
+                    ...widget.actions,
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: (TvLayout.leadWidth + TvLayout.gutter) * scale,
+                ),
+                child: Focus(
+                  focusNode: _content,
+                  onKeyEvent: _onContentKey,
+                  child: widget.child,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

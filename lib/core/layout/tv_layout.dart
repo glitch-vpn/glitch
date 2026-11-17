@@ -31,6 +31,10 @@ abstract final class TvLayout {
   /// The gap between the blocks of the main column (K33's `TV_BAND_GAP`).
   static const bandGap = 16.0;
 
+  /// The band of a screen opened from a page: the way back, the title and the
+  /// screen's actions (K32's `TV_BAND`).
+  static const band = 56.0;
+
   /// F4's D on the television's Home.
   static const mascotWidth = 140.0;
 

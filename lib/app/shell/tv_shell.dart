@@ -69,6 +69,7 @@ class TvShell extends StatelessWidget {
 class TvPageScope extends InheritedWidget {
   const TvPageScope({
     required this.leadEntry,
+    required this.focusBody,
     required this.focusNavigation,
     required super.child,
     super.key,
@@ -78,6 +79,11 @@ class TvPageScope extends InheritedWidget {
   /// the navigation land there, and Back from the body returns there. The lead
   /// sets it while it is built.
   final ValueNotifier<FocusNode?> leadEntry;
+
+  /// Puts the focus on the body's first control, where → from the lead goes.
+  /// Read when the key is pressed, since a body may draw its rows after its
+  /// first frame.
+  final VoidCallback focusBody;
 
   /// Puts the focus on the navigation's active item.
   final VoidCallback focusNavigation;
@@ -164,13 +170,17 @@ class _TvPageState extends State<_TvPage> {
       entry.requestFocus();
       return true;
     }
-    final controls = _bodyRegion.descendants.where(
-      (node) => node.canRequestFocus && !node.skipTraversal,
-    );
-    if (controls.isEmpty) return false;
-    controls.first.requestFocus();
-    return true;
+    final first = _firstControlOfBody();
+    first?.requestFocus();
+    return first != null;
   }
+
+  void _focusBody() => _firstControlOfBody()?.requestFocus();
+
+  FocusNode? _firstControlOfBody() =>
+      _bodyRegion.descendants
+          .where((node) => node.canRequestFocus && !node.skipTraversal)
+          .firstOrNull;
 
   void _enterPageOrStay() {
     if (!_enterPage()) _nodes[widget.selected]?.requestFocus();
@@ -229,6 +239,7 @@ class _TvPageState extends State<_TvPage> {
       },
       child: TvPageScope(
         leadEntry: _leadEntry,
+        focusBody: _focusBody,
         focusNavigation: _focusNavigation,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

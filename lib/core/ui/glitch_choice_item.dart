@@ -18,12 +18,16 @@ class GlitchChoiceItem extends StatelessWidget {
     required this.label,
     required this.checked,
     required this.onTap,
+    this.lifted = false,
     super.key,
   });
 
   final String label;
   final bool checked;
   final VoidCallback onTap;
+
+  /// The item holds the television's D-pad: the fill the pointer gives it.
+  final bool lifted;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +40,7 @@ class GlitchChoiceItem extends StatelessWidget {
       selected: checked,
       onTap: onTap,
       child: GlitchSurface(
-        calm: Colors.transparent,
+        calm: lifted ? colors.surface3 : Colors.transparent,
         hovered: colors.surface3,
         pressed: colors.border,
         onTap: onTap,

@@ -114,6 +114,9 @@ class AppIcons {
   IconData get hideAppNames => GlitchIcons.visibilityOff;
 
   IconData get interfaceScale => GlitchIcons.designServices;
+
+  /// K35's Interface section in the television's list of sections.
+  IconData get interfaceSection => GlitchIcons.palette;
   IconData get mode => GlitchIcons.tune;
   IconData get engine => GlitchIcons.build;
   IconData get shareHwid => GlitchIcons.personAlert;
