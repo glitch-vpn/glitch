@@ -56,3 +56,19 @@ Base: the core at f2cc040 (v0.2.25).
 
 The walk is done by hand together with the hotspot's (B-0486), which is taken next: the release goes out
 once the review and CI pass, and the card waits on that walk.
+
+## Released, 2026-11-18
+
+Core v0.2.26 (7a53bcd): one constant names the desktop adapter «GlitchVPN» for xray's TUN, mihomo's TUN and
+the tun2socks bridge; sing-tun's `TunnelType` is «Glitch VPN» in every composition (set after mihomo's
+`init`); the bridge's Wintun takes the same name-derived GUID; and `desktopAdapterGate` holds a start that
+creates the adapter until the previous one's close has returned, since a stop gives up waiting after five
+seconds while the close carries on. A start is already refused while the other engine's stop runs; the
+gate covers the late close. Plugin v0.2.28 (153040a), app pin cf4b4b47. CI's race job failed once on a test
+B-0503 did not touch (B-0504) and passed on the rerun.
+
+Waits on: the person's walk with the hotspot's (connect on xray, switch live to a mihomo server and back,
+disconnect: one adapter «GlitchVPN», one network).
+
+- Cost: domain-dev (Sonnet), about 294k tokens, 55 calls, 26 minutes over two rounds; review (Opus, high)
+  about 316k, 72 calls, 21 minutes over two rounds, one blocking finding (gofmt) in the second.
