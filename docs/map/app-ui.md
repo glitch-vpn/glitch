@@ -116,8 +116,11 @@ components and the containers, and this file does not repeat them.
   focus node a row, the ring outside over the block's edge (`TvSettingsGroup` does not clip), the controls inside
   drawn for the eye and excluded from focus. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
-  (the band: the way back, the title, actions), with no transition; popping returns the focus to the row that
-  opened it. The Connection section waits for the proxy modes, and diagnostics, Info and Logs have no television
+  (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
+  the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
+  a row's focus node when it is built. On the television `GlitchSurface` changes its fill at once: a remote steps
+  faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
+  arrive before the write returns. The Connection section waits for the proxy modes, and diagnostics, Info and Logs have no television
   layout yet; adding a config and the device link have none either.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
