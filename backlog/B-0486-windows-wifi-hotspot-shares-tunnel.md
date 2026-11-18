@@ -368,3 +368,23 @@ adapter's operational state while a hotspot runs; the per-client block's effect.
   a second domain-dev (Sonnet, high) 785k, 150 calls, 62 minutes over two rounds; domain-reviewer (Opus,
   xhigh) 1043k, 134 calls, 61 minutes over three rounds, 2 blocking findings in the first; security-reviewer
   (Opus) 529k, 62 calls, 14 minutes over three rounds, 3 critical findings in the first and 1 in the second.
+
+## Contract, amended after the plugin's review, 2026-11-18
+
+- `on` follows WinRT's operational state strictly: `on: false` only once WinRT confirms the hotspot off (a
+  stop that turned it off, whatever the restore of the user's settings then did; Windows' own report). A
+  reconfigure keeps `on: true` until WinRT reports off, then sends `on: false`, and `on: true` again once it
+  reports on; a reconfigure Windows refuses before stopping leaves the hotspot on and the state `on: true`. A
+  Save that changes nothing changes nothing. A state the core has not taken is retried whatever the hotspot
+  is doing, until it is.
+- `restartOn` goes from the core's event 600 and from the plugin: a refused share is `shared: "none"` with an
+  error, and the plugin stops the hotspot. Nothing restarts it on the tunnel's profile (phase 2: a hotspot
+  started from it turns off with the tunnel).
+- The core's client reports a reconnect to a restarted service as event 508 (`[service] Reattached`), and the
+  plugin sends the whole state again on it, as on `initialize`, a reclaim and every engine «connecting».
+- A core that has not taken `on: true` within about ten seconds of the start (three polls) leaves the hotspot
+  stopped and failed (`coreUnreachable`).
+- A blocked device keeps the IPv4 it was last seen with, and stays in `blockedClients` while it is not listed.
+  A device Windows never lists (a static address, phase 2) cannot be blocked by address.
+- The capability's reason is a code (no adapter, the adapter cannot host one, no connection to share), not
+  text.
