@@ -216,3 +216,11 @@ Decided by the coordinator, for the next round:
   loosen a security property is `@visibleForTesting`, and that rule goes to `docs/code-style.md`.
 - The QR's content and the typed address each get one read and one write in the link's folder; the QR
   carries the direction.
+
+## Paused, 2026-11-18 (the person)
+
+The round reshaping part 1 into a connection was stopped mid-way: its work is the WIP commit
+6d48ed6a on branch `worktree-agent-a2acd11e3f78a9e1f` (on ac6612ef), not reviewed, the manual run
+between the phone and the stick not done. It resumes from there, then goes to the security reviewer
+again (the wire format changed) and to a code review. `scratch.b0473.ifprobe` is still installed on
+the phone, waiting on the person's word.
