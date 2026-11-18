@@ -26,6 +26,7 @@ class GlitchShell extends StatelessWidget {
     required this.onToggleTheme,
     this.statusBar,
     this.statusBarHeight = 0,
+    this.hotspotShown = false,
     this.onAdd,
     this.onScanQr,
     this.onNotifications,
@@ -49,6 +50,9 @@ class GlitchShell extends StatelessWidget {
   /// What [statusBar] takes of the window's height, already scaled. The shell
   /// does not know what draws the bar, so the caller states the room it takes.
   final double statusBarHeight;
+
+  /// The desktop rail carries the Wi-Fi hotspot's destination (K2).
+  final bool hotspotShown;
   final VoidCallback? onAdd;
   final VoidCallback? onScanQr;
 
@@ -70,7 +74,7 @@ class GlitchShell extends StatelessWidget {
         MediaQuery.viewPaddingOf(context).top +
         GlitchTopBar.heightFor(mode, context.tokens.metrics);
     final railEdge = context.tokens.metrics.rail;
-    final destinations = ShellDestination.of(mode);
+    final destinations = ShellDestination.of(mode, hotspotShown: hotspotShown);
 
     return _PushedScreenHost(
       builder:
@@ -200,7 +204,7 @@ class GlitchShell extends StatelessWidget {
                                 order: GlitchShellFocusOrder.bottomBar,
                                 child: SafeArea(
                                   child: GlitchBottomBar(
-                                    destinations: ShellDestination.values,
+                                    destinations: destinations,
                                     selected: selected,
                                     onSelected: onSelected,
                                   ),

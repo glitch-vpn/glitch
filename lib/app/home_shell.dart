@@ -23,6 +23,7 @@ import '../features/home/application/subscription_status.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/home/presentation/subscription_status_host.dart';
 import '../features/home/presentation/tv/tv_home.dart';
+import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/announcements.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -32,6 +33,7 @@ import 'desktop_window.dart';
 import 'launcher_disguise.dart';
 import 'move_offer_listener.dart';
 import 'shell/glitch_shell.dart';
+import 'shell/hotspot_destination.dart';
 import 'shell/shell_controller.dart';
 import 'shell/shell_destination.dart';
 import 'shell/tv_shell.dart';
@@ -69,8 +71,13 @@ class HomeShell extends ConsumerWidget {
       )?.show(type: GlitchToastType.warning, message: context.t.geo.prepFailed);
     });
 
+    final hotspotShown = ref.watch(hotspotShownProvider);
+    final destinations = ShellDestination.of(
+      context.shellMode,
+      hotspotShown: hotspotShown,
+    );
     final destination =
-        ShellDestination.of(context.shellMode).contains(shell.destination)
+        destinations.contains(shell.destination)
             ? shell.destination
             : ShellDestination.home;
 
@@ -85,11 +92,11 @@ class HomeShell extends ConsumerWidget {
     if (context.shellMode.isTelevision) {
       return MoveOfferListener(
         child: TvShell(
-          destinations: ShellDestination.of(context.shellMode),
+          destinations: destinations,
           selected: destination,
           onSelected: controller.select,
           home: TvHome(
-            destinations: ShellDestination.of(context.shellMode),
+            destinations: destinations,
             selected: destination,
             onSelected: controller.select,
             onAddConfig: () => showAddConfig(context, ref),
@@ -97,7 +104,7 @@ class HomeShell extends ConsumerWidget {
           lead: switch (destination) {
             ShellDestination.settings => const TvSettingsSections(),
             ShellDestination.info => const TvInfoLinks(),
-            ShellDestination.home => null,
+            ShellDestination.home || ShellDestination.hotspot => null,
           },
           body: _body(context, ref, destination, disguise),
         ),
@@ -108,6 +115,7 @@ class HomeShell extends ConsumerWidget {
       child: GlitchShell(
         selected: destination,
         statusBar: statusBar,
+        hotspotShown: hotspotShown,
         statusBarHeight:
             SubscriptionStatusBar.height * context.tokens.metrics.scale,
         onSelected: controller.select,
@@ -142,6 +150,7 @@ class HomeShell extends ConsumerWidget {
     ShellDestination.info => ConnectionInfoPage(
       selection: _connectionSelection(ref),
     ),
+    ShellDestination.hotspot => const HotspotScreen(),
   };
 }
 

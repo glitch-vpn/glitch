@@ -289,6 +289,22 @@ areas:
     checks: [AF-01/shells]
     checklists: [UC-01, UC-02]
 
+  - id: app-ui/hotspot
+    what: The Windows Wi-Fi hotspot's screen, its panels, the rail's item and the switch in Settings › Connection
+    paths:
+      - lib/features/hotspot/**
+      - lib/core/l10n/hotspot_text.dart
+      - lib/features/settings/presentation/hotspot_switch_row.dart
+      - test/features/hotspot/**
+      - test/support/fake_hotspot_service.dart
+      - test/support/hotspot_host.dart
+      - test/golden/hotspot_golden_test.dart
+      - test/golden/goldens/hotspot_*
+    tests:
+      - flutter test test/features/hotspot test/golden/hotspot_golden_test.dart
+    checks: [AF-01/shells]
+    checklists: []
+
   - id: app-ui/settings-about
     what: The About tab — the app's, the core's and the engines' versions with copying, the Support row and the open-source licences' row
     paths:

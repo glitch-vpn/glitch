@@ -20,8 +20,11 @@ import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
-import 'package:glitch_vpn/data/data_providers.dart' show appVersionProvider;
+import 'package:glitch_vpn/data/data_providers.dart'
+    show appVersionProvider, hotspotServiceProvider;
 import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import 'fake_hotspot_service.dart';
 
 const goldenShells = <String, ShellMode>{
   'mobile': ShellMode.mobile,
@@ -152,6 +155,11 @@ Future<void> pumpScreen(
   AppLocale locale = AppLocale.en,
   List<Override> overrides = const [],
 
+  /// The hotspot service the screen reads. Windows has a hotspot and the
+  /// machine a test runs on may be one, so a screen draws none unless its test
+  /// gives a supported one.
+  FakeHotspotService? hotspot,
+
   /// What `appVersionProvider` answers: the version is read once at the
   /// composition root, and a screen that shows it (the phone's ABOUT) needs one.
   /// A test overrides the provider through [overrides] no more than this does.
@@ -182,6 +190,9 @@ Future<void> pumpScreen(
       child: ProviderScope(
         overrides: [
           appVersionProvider.overrideWithValue(appVersion),
+          hotspotServiceProvider.overrideWith(
+            (ref) => hotspot ?? FakeHotspotService(),
+          ),
           ...overrides,
         ],
         child: TranslationProvider(

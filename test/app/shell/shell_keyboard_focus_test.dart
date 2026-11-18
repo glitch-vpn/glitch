@@ -43,7 +43,7 @@ void main() {
       shell: Align(
         alignment: Alignment.bottomCenter,
         child: GlitchBottomBar(
-          destinations: ShellDestination.values,
+          destinations: ShellDestination.of(ShellMode.mobile),
           selected: ShellDestination.home,
           onSelected: (_) {},
         ),

@@ -11,12 +11,14 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
 import '../../../core/ui/glitch_tab_strip.dart';
 import '../../../core/ui/keyboard_focus.dart';
+import '../../../data/data_providers.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/vpn/engine_support.dart';
 import '../../../i18n/translations.g.dart';
 import 'about_tab.dart';
 import 'announcement_switches_section.dart';
 import 'balancer_strategy_panel.dart';
+import 'hotspot_switch_row.dart';
 import 'ping_address_panel.dart';
 import 'routing_settings_body.dart';
 import 'setting_toggle_row.dart';
@@ -28,7 +30,7 @@ enum _Tab { general, connection, routing, about }
 /// K13's desktop page: the tab strip over one 640 column at the page's left
 /// padding, in the simple and the advanced window alike, each section one F19
 /// block. The advanced window adds Connection.
-class DesktopSettings extends StatefulWidget {
+class DesktopSettings extends ConsumerStatefulWidget {
   const DesktopSettings({
     required this.preferences,
     this.onCollectDiagnostics,
@@ -41,10 +43,10 @@ class DesktopSettings extends StatefulWidget {
   static const column = 640.0;
 
   @override
-  State<DesktopSettings> createState() => _DesktopSettingsState();
+  ConsumerState<DesktopSettings> createState() => _DesktopSettingsState();
 }
 
-class _DesktopSettingsState extends State<DesktopSettings> {
+class _DesktopSettingsState extends ConsumerState<DesktopSettings> {
   _Tab _selected = _Tab.general;
 
   @override
@@ -53,6 +55,9 @@ class _DesktopSettingsState extends State<DesktopSettings> {
     final labels = context.t.settings;
     final advanced = context.shellMode == ShellMode.desktopAdvanced;
     final icons = tokens.icons;
+    // Simple's Connection holds the Wi-Fi hotspot's switch alone, so it exists
+    // where Windows has a hotspot.
+    final hotspot = ref.watch(hotspotServiceProvider).isSupportedPlatform;
 
     final tabs = [
       GlitchTab(
@@ -60,7 +65,7 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         icon: icons.settings,
         label: labels.tab.general,
       ),
-      if (advanced)
+      if (advanced || hotspot)
         GlitchTab(
           id: _Tab.connection,
           icon: icons.info,
@@ -82,7 +87,11 @@ class _DesktopSettingsState extends State<DesktopSettings> {
         preferences: widget.preferences,
         advanced: advanced,
       ),
-      _Tab.connection => _ConnectionTab(preferences: widget.preferences),
+      _Tab.connection => _ConnectionTab(
+        preferences: widget.preferences,
+        advanced: advanced,
+        hotspot: hotspot,
+      ),
       _Tab.routing => RoutingSettingsBody(
         onOpenMode: () => setState(() => _selected = _Tab.general),
       ),
@@ -219,9 +228,15 @@ class _GeneralTab extends ConsumerWidget {
 }
 
 class _ConnectionTab extends ConsumerWidget {
-  const _ConnectionTab({required this.preferences});
+  const _ConnectionTab({
+    required this.preferences,
+    required this.advanced,
+    required this.hotspot,
+  });
 
   final AppPreferences preferences;
+  final bool advanced;
+  final bool hotspot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -229,7 +244,12 @@ class _ConnectionTab extends ConsumerWidget {
     final labels = context.t.settings;
     final icons = tokens.icons;
 
-    return GlitchSettingsGroup(
+    final hotspotBlock = GlitchSettingsGroup(
+      children: const [HotspotSwitchRow()],
+    );
+    if (!advanced) return hotspotBlock;
+
+    final connection = GlitchSettingsGroup(
       children: [
         SettingToggleRow(
           icon: icons.shareHwid,
@@ -286,6 +306,13 @@ class _ConnectionTab extends ConsumerWidget {
           onTap: () => showUpdatesPanel(context),
         ),
       ],
+    );
+
+    if (!hotspot) return connection;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: tokens.metrics.spacingLg,
+      children: [hotspotBlock, connection],
     );
   }
 }

@@ -16,7 +16,7 @@ import '../../support/semantics_expectations.dart';
 Widget _rail(ShellMode mode) => Row(
   children: [
     GlitchSideRail(
-      destinations: ShellDestination.of(mode),
+      destinations: ShellDestination.of(mode, hotspotShown: true),
       selected: ShellDestination.home,
       onSelected: (_) {},
       onToggleTheme: () {},
@@ -76,11 +76,38 @@ void main() {
       ShellDestination.home,
       ShellDestination.settings,
     ]);
+    expect(ShellDestination.of(ShellMode.desktopAdvanced), [
+      ShellDestination.home,
+      ShellDestination.info,
+      ShellDestination.settings,
+    ]);
+    expect(ShellDestination.of(ShellMode.mobile), [
+      ShellDestination.home,
+      ShellDestination.info,
+      ShellDestination.settings,
+    ]);
+  });
+
+  test('the hotspot stands before settings on the desktop rail alone', () {
+    expect(ShellDestination.of(ShellMode.desktopSimple, hotspotShown: true), [
+      ShellDestination.home,
+      ShellDestination.hotspot,
+      ShellDestination.settings,
+    ]);
+    expect(ShellDestination.of(ShellMode.desktopAdvanced, hotspotShown: true), [
+      ShellDestination.home,
+      ShellDestination.info,
+      ShellDestination.hotspot,
+      ShellDestination.settings,
+    ]);
     expect(
-      ShellDestination.of(ShellMode.desktopAdvanced),
-      ShellDestination.values,
+      ShellDestination.of(ShellMode.mobile, hotspotShown: true),
+      isNot(contains(ShellDestination.hotspot)),
     );
-    expect(ShellDestination.of(ShellMode.mobile), ShellDestination.values);
+    expect(
+      ShellDestination.of(ShellMode.television, hotspotShown: true),
+      isNot(contains(ShellDestination.hotspot)),
+    );
   });
 
   for (final destination in ShellDestination.values) {

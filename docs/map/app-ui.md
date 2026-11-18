@@ -63,6 +63,24 @@ components and the containers, and this file does not repeat them.
   the SVG filter effects; Android's launcher resources derive from the same approved artwork
   (`docs/map/platform.md`, *Android*).
 
+### The Wi-Fi hotspot
+
+- Windows only, on the desktop shells (K37, flow H); the phone, the tablet and the television draw nothing, and
+  `HotspotService.isSupportedPlatform` is the one test for it. The switch is the first row of Settings ›
+  Connection (`HotspotSwitchRow`); simple's Connection tab holds that block alone, advanced puts it 24 above its
+  own, until the connection modes (B-0030) give it the mode block to be the last row of.
+- While the switch is on and the system can host a hotspot, `hotspotShownProvider` adds `ShellDestination.hotspot`
+  to the desktop rail before Settings (`ShellDestination.of(mode, hotspotShown:)`); a failed start keeps the item,
+  since the screen says why, and the phone's and the television's bars never take it.
+- The screen (`features/hotspot/`) reads `hotspotScreenStateProvider`: `HotspotLook` is the plugin's phase told by
+  the tunnel and the block switch. Name, password and band change only in the «Wi-Fi network» drawer, which holds
+  them as a draft and writes them together on Save (a running hotspot restarts on every write); Save is enabled for a
+  changed, valid name and password, the band offers only what the adapter reports, and the password stays masked
+  until its eye is pressed or it fails to read.
+- Block is disabled once `canBlockMore` is false; the pages draw no words for the limit.
+- A screen test gives `pumpScreen` a `FakeHotspotService.supported(...)` as `hotspot:`; without one every screen
+  sees an unsupported service, whatever machine the test runs on.
+
 ### The shells
 
 | Shell | Frame | Navigation | Selection and add flows |
@@ -156,7 +174,8 @@ components and the containers, and this file does not repeat them.
   takes the table below `ServersTable.minimumWidth`, so at an interface scale above 1 it gives way and
   nothing in the head or a line overflows; the server name ellipsises. The simple
   shell stays one centred column.
-- Three destinations — home, info, settings — on the phone and on the advanced desktop. The simple
+- Three destinations — home, info, settings — on the phone and on the advanced desktop; the desktop rail adds the
+  Wi-Fi hotspot's while its switch is on (*The Wi-Fi hotspot*). The simple
   desktop has two, home and settings: its connection details are the status bar's Details, and
   support goes through Settings › About › Support (`docs/map/vpn.md`, *Diagnostics for a provider's
   support*). Switching to simple from Info lands on home. The rail is icons with tooltips.

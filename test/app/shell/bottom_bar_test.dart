@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/bottom_bar.dart';
 import 'package:glitch_vpn/app/shell/bottom_bar_motion.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_colors.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -42,7 +43,7 @@ void main() {
                   context,
                 ).copyWith(disableAnimations: reducedMotion),
                 child: GlitchBottomBar(
-                  destinations: ShellDestination.values,
+                  destinations: ShellDestination.of(ShellMode.mobile),
                   selected: destination,
                   onSelected: (next) => selected.value = next,
                 ),
@@ -90,7 +91,7 @@ void main() {
     await pump(tester);
     final labels = AppLocale.en.buildSync();
 
-    for (final destination in ShellDestination.values) {
+    for (final destination in ShellDestination.of(ShellMode.mobile)) {
       expectSelectableButton(
         tester,
         destination.label(labels),

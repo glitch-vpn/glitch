@@ -11,26 +11,38 @@ import '../../i18n/translations.g.dart';
 enum ShellDestination {
   home,
   info,
+  hotspot,
   settings;
 
   /// The simple desktop has no Info of its own: its connection details are
-  /// the status bar's and support is Settings › About › Support.
-  static List<ShellDestination> of(ShellMode mode) => switch (mode) {
-    ShellMode.desktopSimple => const [home, settings],
-    ShellMode.mobile ||
-    ShellMode.desktopAdvanced ||
-    ShellMode.television => values,
+  /// the status bar's and support is Settings › About › Support. The Wi-Fi
+  /// hotspot's screen is a destination of the desktop's rail alone, and only
+  /// while [hotspotShown] says its switch is on.
+  static List<ShellDestination> of(
+    ShellMode mode, {
+    bool hotspotShown = false,
+  }) => switch (mode) {
+    ShellMode.desktopSimple => [home, if (hotspotShown) hotspot, settings],
+    ShellMode.desktopAdvanced => [
+      home,
+      info,
+      if (hotspotShown) hotspot,
+      settings,
+    ],
+    ShellMode.mobile || ShellMode.television => const [home, info, settings],
   };
 
   IconData icon(AppIcons icons) => switch (this) {
     ShellDestination.home => icons.home,
     ShellDestination.info => icons.info,
+    ShellDestination.hotspot => icons.hotspot,
     ShellDestination.settings => icons.settings,
   };
 
   String label(Translations t) => switch (this) {
     ShellDestination.home => t.navigation.home,
     ShellDestination.info => t.navigation.info,
+    ShellDestination.hotspot => t.hotspot.title,
     ShellDestination.settings => t.navigation.settings,
   };
 }
