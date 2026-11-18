@@ -16,6 +16,7 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/list_edit_button.dart';
+import '../../../core/ui/tv_settings_rows.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
@@ -47,54 +48,63 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final stored = ref.watch(preferencesProvider).value?.checkAddresses;
-    final phone = !context.shellMode.isDesktop;
+    final television = context.shellMode.isTelevision;
+    final phone = !context.shellMode.isDesktop && !television;
+
+    Widget head() => SizedBox(
+      height: _headExtent * metrics.scale,
+      child: Row(
+        spacing: metrics.spacingXs,
+        children: [
+          Expanded(
+            child: Semantics(
+              button: true,
+              expanded: _expanded,
+              child: GlitchTapTarget(
+                onTap: _toggle,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: GlitchSectionTitle(
+                    context.t.diagnostics.checkAddresses,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (phone && _expanded && stored != null)
+            ListEditButton(
+              editing: _editing,
+              editLabel: context.t.common.edit,
+              doneLabel: context.t.common.done,
+              onPressed: () => setState(() => _editing = !_editing),
+            ),
+          GlitchTapTarget(
+            onTap: _toggle,
+            child: GlyphSlot(
+              icon:
+                  _expanded ? tokens.icons.chevronUp : tokens.icons.chevronDown,
+              size: GlitchMetrics.chevronGlyphSize,
+              box: _headExtent,
+              color: tokens.colors.mutedFg,
+            ),
+          ),
+        ],
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
-        SizedBox(
-          height: _headExtent * metrics.scale,
-          child: Row(
-            spacing: metrics.spacingXs,
-            children: [
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  expanded: _expanded,
-                  child: GlitchTapTarget(
-                    onTap: _toggle,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: GlitchSectionTitle(
-                        context.t.diagnostics.checkAddresses,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              if (phone && _expanded && stored != null)
-                ListEditButton(
-                  editing: _editing,
-                  editLabel: context.t.common.edit,
-                  doneLabel: context.t.common.done,
-                  onPressed: () => setState(() => _editing = !_editing),
-                ),
-              GlitchTapTarget(
-                onTap: _toggle,
-                child: GlyphSlot(
-                  icon:
-                      _expanded
-                          ? tokens.icons.chevronUp
-                          : tokens.icons.chevronDown,
-                  size: GlitchMetrics.chevronGlyphSize,
-                  box: _headExtent,
-                  color: tokens.colors.mutedFg,
-                ),
-              ),
-            ],
-          ),
-        ),
+        if (television)
+          TvFocusBox(
+            label: context.t.diagnostics.checkAddresses,
+            radius: metrics.roundControl,
+            onSelect: _toggle,
+            builder: (context, focused) => IgnorePointer(child: head()),
+          )
+        else
+          head(),
         if (_expanded && stored != null)
           _AddressEditor(stored: stored, editing: _editing),
       ],
@@ -222,7 +232,10 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    final desktop = context.shellMode.isDesktop;
+    // A remote has no long press to start editing: the remove buttons stand
+    // beside the fields, as on the desktop.
+    final desktop =
+        context.shellMode.isDesktop || context.shellMode.isTelevision;
     final labels = context.t;
 
     Widget? remover(_Address row) {

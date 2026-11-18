@@ -2,7 +2,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
@@ -10,7 +12,11 @@ import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/tables.dart';
+import 'package:glitch_vpn/data/repositories/config_repository.dart'
+    show ProviderWithServers;
+import 'package:glitch_vpn/data/vpn/diagnostics.dart';
 import 'package:glitch_vpn/data/vpn/vpn_service.dart' show ConnectFailure;
+import 'package:glitch_vpn/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
@@ -18,6 +24,8 @@ import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_section
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
+import 'diagnostics_run.dart';
+import 'fake_diagnostics_run.dart';
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
 import 'home_harness.dart';
@@ -69,6 +77,8 @@ Future<void> pumpTvSettings(
   ValueChanged<ShellDestination>? chosen,
   bool sessionUp = false,
   Future<Result<void, ConnectFailure>> Function()? reconnect,
+  bool diagnosticsOpen = false,
+  List<Override> extraOverrides = const [],
 }) async {
   final licences = await licenceCatalogueOverrides(tester, windows: false);
   final preferencesInForce = preferences(
@@ -83,7 +93,13 @@ Future<void> pumpTvSettings(
       selected: ShellDestination.settings,
       onSelected: chosen,
       lead: const TvSettingsSections(),
-      body: SettingsScreen(onCollectDiagnostics: () {}),
+      body: Builder(
+        builder:
+            (context) => SettingsScreen(
+              onCollectDiagnostics:
+                  diagnosticsOpen ? () => pushTvDiagnostics(context) : () {},
+            ),
+      ),
     ),
     mode: ShellMode.television,
     variant: variant,
@@ -105,6 +121,39 @@ Future<void> pumpTvSettings(
       ),
       coreVersionsProvider.overrideWith((ref) async => tvVersions),
       ...licences,
+      ...extraOverrides,
     ],
   );
+}
+
+/// The television's Settings with Collect diagnostics opened from About: the
+/// first step over the television's providers with the default check
+/// addresses. A run started from it is [fakeRun]'s, never a live one;
+/// [onStarted] hears it.
+Future<void> pumpTvDiagnostics(
+  WidgetTester tester, {
+  ThemeVariant variant = ThemeVariant.dark,
+  DiagnosticsProgress Function(ProviderWithServers provider)? fakeRun,
+  void Function(FakeDiagnosticsRun run)? onStarted,
+}) async {
+  await pumpTvSettings(
+    tester,
+    variant: variant,
+    diagnosticsOpen: true,
+    extraOverrides: [
+      fakeDiagnosticsStarter(
+        initial:
+            fakeRun ??
+            (provider) => sampleRun(count: provider.servers.length, checked: 0),
+        onStarted: onStarted,
+      ),
+    ],
+  );
+  await pressKeys(tester, [
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowRight,
+    LogicalKeyboardKey.select,
+  ]);
 }

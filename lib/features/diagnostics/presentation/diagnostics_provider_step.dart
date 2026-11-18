@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -15,6 +16,7 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/subscription_tones.dart';
+import '../../../core/ui/tv_settings_rows.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -116,25 +118,43 @@ class _ProviderChoice extends StatelessWidget {
       now: now,
     );
 
+    Widget row({bool lifted = false}) => ChoiceRow(
+      lifted: lifted,
+      onTap: onPicked,
+      children: [
+        GlitchRadio(value: picked),
+        ChoiceTwoLines(
+          title: name,
+          subtitle: ChoiceCaption(
+            text: fact.text,
+            color: deadlineToneColor(tokens.colors, fact.tone),
+          ),
+        ),
+      ],
+    );
+
+    // On the television a row is one stop for the D-pad, which opens on the
+    // provider picked.
+    if (context.shellMode.isTelevision) {
+      return Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: picked,
+        child: TvFocusBox(
+          label: name,
+          radius: tokens.metrics.roundCard,
+          autofocus: picked,
+          onSelect: onPicked,
+          builder:
+              (context, focused) => IgnorePointer(child: row(lifted: focused)),
+        ),
+      );
+    }
+
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: picked,
       label: name,
-      child: ExcludeSemantics(
-        child: ChoiceRow(
-          onTap: onPicked,
-          children: [
-            GlitchRadio(value: picked),
-            ChoiceTwoLines(
-              title: name,
-              subtitle: ChoiceCaption(
-                text: fact.text,
-                color: deadlineToneColor(tokens.colors, fact.tone),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: ExcludeSemantics(child: row()),
     );
   }
 }
@@ -162,16 +182,28 @@ class DiagnosticsRunFooter extends ConsumerWidget {
         ref.watch(preferencesProvider).value?.checkAddresses.isNotEmpty ??
         false;
 
+    final run = chosen != null && hasAddresses ? () => onRun(chosen) : null;
+    Widget button() => GlitchButton.primary(
+      label: context.t.diagnostics.run,
+      icon: tokens.icons.connect,
+      block: true,
+      onPressed: run,
+    );
+
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: GlitchEffects.buttonPrimaryReach * tokens.metrics.scale,
       ),
-      child: GlitchButton.primary(
-        label: context.t.diagnostics.run,
-        icon: tokens.icons.connect,
-        block: true,
-        onPressed: chosen != null && hasAddresses ? () => onRun(chosen) : null,
-      ),
+      child:
+          context.shellMode.isTelevision
+              ? TvFocusBox(
+                label: context.t.diagnostics.run,
+                radius: tokens.metrics.roundControl,
+                enabled: run != null,
+                onSelect: run,
+                builder: (context, focused) => IgnorePointer(child: button()),
+              )
+              : button(),
     );
   }
 }

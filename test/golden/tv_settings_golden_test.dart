@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/data/vpn/diagnostics.dart';
+
+import '../support/diagnostics_run.dart';
+import '../support/fake_diagnostics_run.dart';
 
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
@@ -120,4 +124,74 @@ void main() {
     await _downTo(tester, 'Mihomo');
     await pressKeys(tester, [_select]);
   });
+
+  // TV37: the diagnostics' first step, the D-pad one provider down from the
+  // one picked.
+  _frames('tv37', 'the diagnostics providers', (tester, variant) async {
+    await pumpTvDiagnostics(tester, variant: variant);
+    await pressKeys(tester, [_down]);
+  });
+
+  // TV38: twelve of thirty servers checked and one being checked, Stop holding
+  // the D-pad.
+  _frames('tv38', 'the diagnostics run', (tester, variant) async {
+    await pumpTvDiagnostics(tester, variant: variant, fakeRun: (_) => _midRun);
+    await _runFromProviders(tester);
+    await precacheVisibleImages(tester, settle: false);
+  });
+
+  // TV28: the result of a finished run.
+  _frames('tv28', 'the diagnostics result', (tester, variant) async {
+    late FakeDiagnosticsRun started;
+    await pumpTvDiagnostics(
+      tester,
+      variant: variant,
+      fakeRun: (_) => _finishedRun,
+      onStarted: (run) => started = run,
+    );
+    await _runFromProviders(tester);
+    await started.end();
+    await pumpFrames(tester, frames: 3);
+    await precacheVisibleImages(tester, settle: false);
+  });
+}
+
+final _midRun = sampleRun(
+  count: 30,
+  checked: 12,
+  checking: true,
+  places: _cities,
+  checksPerServer: 6,
+  failures: {
+    3: DiagnosticFailureKind.timedOut,
+    8: DiagnosticFailureKind.tlsHandshake,
+  },
+  passedChecks: {6: 4},
+);
+
+final _finishedRun = sampleRun(
+  count: 30,
+  checked: 30,
+  places: _cities,
+  checksPerServer: 6,
+  failures: {
+    3: DiagnosticFailureKind.timedOut,
+    8: DiagnosticFailureKind.tlsHandshake,
+  },
+  passedChecks: {6: 4},
+);
+
+const _cities = [
+  ('Amsterdam', 'nl'),
+  ('Frankfurt', 'de'),
+  ('Helsinki', 'fi'),
+  ('London', 'gb'),
+  ('New York', 'us'),
+  ('Istanbul', 'tr'),
+];
+
+/// Walks the D-pad to Run and presses it.
+Future<void> _runFromProviders(WidgetTester tester) async {
+  await _downTo(tester, 'Run');
+  await pressKeys(tester, [_select]);
 }

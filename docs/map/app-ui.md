@@ -156,8 +156,8 @@ components and the containers, and this file does not repeat them.
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
   a row's focus node when it is built. On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
-  arrive before the write returns. The Connection section waits for the proxy modes, and diagnostics have no television
-  layout yet; adding a config and the device link have none either.
+  arrive before the write returns. The Connection section waits for the proxy modes; adding a config and the device link have no television
+  layout yet.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
   Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
   `ConnectionInfoPage` draws when the shell is the television (K22's card, no focus). `info_toolbar.dart` is not
@@ -855,6 +855,10 @@ run and lets the panel move to the result, on a result not yet saved or shared i
 after a hand-over it closes. The server list scrolls by itself, so it absorbs its scroll notifications: the
 sheet's «more below» fade must not hear them. `diagnosticsStarterProvider` is the seam a test replaces with a
 fake run (`test/support/fake_diagnostics_run.dart`).
+On the television (TV37, TV38, TV28) `pushTvDiagnostics` lays the same three steps in a `TvScreen` under
+Settings, one screen per controller state: the steps read `context.shellMode.isTelevision` to become D-pad stops
+(provider rows, the check addresses' head, Run, the result's rows), Stop sits in the band and holds the D-pad,
+and a pop during the run stops it and shows the result. The result has no Send until the device link exists.
 Share writes the report itself into `<temporary directory>/diagnostics/` and shares the path, since
 `share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share
 and once at app start (`clearSharedReports`, called in `main`), not when the sheet returns: the target may

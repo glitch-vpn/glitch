@@ -14,6 +14,7 @@ import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_button_loader.dart';
+import '../../../core/ui/tv_settings_rows.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
@@ -112,9 +113,16 @@ class DiagnosticsListHead extends StatelessWidget {
 /// loader, an answer is the ping, the connect time and the checks passed in
 /// their columns, a failure is the reason in a few words in `danger`.
 class DiagnosticServerRow extends StatelessWidget {
-  const DiagnosticServerRow({required this.check, super.key});
+  const DiagnosticServerRow({
+    required this.check,
+    this.lifted = false,
+    super.key,
+  });
 
   final ServerCheck check;
+
+  /// The remote's focus, which takes the `surface2` fill.
+  final bool lifted;
 
   @override
   Widget build(BuildContext context) {
@@ -184,30 +192,38 @@ class DiagnosticServerRow extends StatelessWidget {
 
     return SizedBox(
       height: DiagnosticsRunLayout.rowHeight * scale,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
-        child: Row(
-          spacing: metrics.spacingSm,
-          children: [
-            Expanded(
-              child: Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  CountryFlag.row(countryCode: server.countryCode),
-                  Expanded(
-                    child: Text(
-                      displayedText(server.name),
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.body.copyWith(color: colors.fg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: lifted ? colors.surface2 : null,
+          borderRadius: BorderRadius.circular(metrics.roundCard),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: metrics.spacingSm),
+          child: Row(
+            spacing: metrics.spacingSm,
+            children: [
+              Expanded(
+                child: Row(
+                  spacing: metrics.spacingXs,
+                  children: [
+                    CountryFlag.row(countryCode: server.countryCode),
+                    Expanded(
+                      child: Text(
+                        displayedText(server.name),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: tokens.typography.body.copyWith(
+                          color: colors.fg,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            state,
-          ],
+              state,
+            ],
+          ),
         ),
       ),
     );
@@ -268,18 +284,24 @@ class _ChecksPassed extends StatelessWidget {
 /// gives and shows a whole number of rows, so both cuts fall between rows. The
 /// row being checked stays in view with two rows after it. [inBody] lays every
 /// row out in the host's own scrolling body, with no scroller of its own (the
-/// phone's result).
+/// phone's result). [focusable] makes each row a stop for the television's
+/// D-pad, the list keeping [bottomInset] free under the last one for the fade
+/// it ends in.
 class DiagnosticsServerList extends StatefulWidget {
   const DiagnosticsServerList({
     required this.servers,
     this.visibleRows,
     this.inBody = false,
+    this.focusable = false,
+    this.bottomInset = 0,
     super.key,
   });
 
   final List<ServerCheck> servers;
   final int? visibleRows;
   final bool inBody;
+  final bool focusable;
+  final double bottomInset;
 
   @override
   State<DiagnosticsServerList> createState() => _DiagnosticsServerListState();
@@ -333,12 +355,22 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
             onNotification: (_) => true,
             child: ListView.builder(
               controller: _scroll,
-              padding: EdgeInsets.zero,
+              padding: EdgeInsets.only(bottom: widget.bottomInset),
               itemExtent: row,
               itemCount: widget.servers.length,
               itemBuilder:
                   (context, index) =>
-                      DiagnosticServerRow(check: widget.servers[index]),
+                      widget.focusable
+                          ? TvFocusBox(
+                            radius: metrics.roundCard,
+                            clearBelow: widget.bottomInset,
+                            builder:
+                                (context, focused) => DiagnosticServerRow(
+                                  check: widget.servers[index],
+                                  lifted: focused,
+                                ),
+                          )
+                          : DiagnosticServerRow(check: widget.servers[index]),
             ),
           ),
         ),
