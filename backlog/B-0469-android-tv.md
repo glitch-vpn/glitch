@@ -811,3 +811,16 @@ Back closing it and keeping the screen; goldens of a focused field row, «Доб
 Logs row, read; `logs_controller.g.dart` regenerated in its own commit; `flutter analyze` clean; the
 tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
 Base: oss at the commit this run starts from.
+
+## Slice 9a merged, 2026-11-18
+
+001eb7af..f496b6dc: on the TV a check address is a stop the D-pad passes without the keyboard; OK
+starts typing, ← and → move the caret, Done or Back ends it on the same row, a row just added starts
+typing, and a row the save drops hands the focus to the next one or to «Add address», which scrolls
+into view with K32's ring. The first row's ring is whole at the top of Logs, the Inspector and TV28.
+The rule is in `docs/map/app-ui.md`. The whole suite passed (5794), the analyzer is clean. Not yet
+walked on the stick, where the IME may take the first Back itself.
+
+- Cost: fullstack (Sonnet), about 190k tokens, about 140 tool calls over four rounds, about 40
+  minutes; domain-reviewer (Opus, high), about 135k tokens, 45 tool calls, 7 minutes, one blocking
+  finding (the focus lost on a dropped row) and four to fix.
