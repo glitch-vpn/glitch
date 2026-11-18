@@ -53,7 +53,12 @@ class SystemProfileFiles implements ProfileFiles {
   }
 
   @override
-  Future<String?> pick() => pickTextFile(maximumBytes: maximumProfileFileBytes);
+  Future<String?> pick() async => switch (await pickTextFile(
+    maximumBytes: maximumProfileFileBytes,
+  )) {
+    PickedText(:final text) => text,
+    NothingPicked() || PickedUnreadable() => null,
+  };
 }
 
 @Riverpod(keepAlive: true)

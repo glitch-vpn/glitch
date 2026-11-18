@@ -142,9 +142,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - A `process:` rule carries the exe's basename alone, because the dialer matches names, not paths.
   `listInstalledApps()` reads what the registry knows and misses portable binaries, which is why the
   process picker offers a browse for the file.
-- A config file read through the system dialog is capped at 2 MB (a Clash file of a thousand proxies is
-  under 400 KB). Android matches a type group by MIME type, not by extension, so give both. A file that
-  cannot be read, or is not UTF-8, is no file — not a parse failure.
+- A text file read through the system dialog goes through `pickTextFile` (`core/utils/picked_text_file.dart`):
+  the dialog offers text types only (Android matches a type group by MIME type, not by extension, so it
+  gives both), a file over the caller's cap or not UTF-8 is unreadable and says so like a paste of it
+  would, and a device with no document picker picks nothing. Android's picker copies the file to
+  `getCacheDir()/<uuid>/<name>` and never removes it, so the helper deletes that folder after the read,
+  whatever the read came to: a config's keys do not stay outside the encrypted store.
 
 ### Ported from history
 
