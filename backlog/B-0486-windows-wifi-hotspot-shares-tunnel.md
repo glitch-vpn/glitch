@@ -323,3 +323,24 @@ the tunnel was gone; all went back to the builder.
   `error` while the hotspot should be on), the plugin stops the hotspot and reports it failed: a hotspot the
   core cannot block is not left running. `PrepareHotspot` stays synchronous for the plugin; over the service's
   pipe the core runs the repair off the command's lock and the client waits for it (at most two minutes).
+
+## Contract, amended after the core's second review, 2026-11-18
+
+The second security review found that ICS's pair can be written by any local user (`HKLM\SOFTWARE\Microsoft\
+Windows\CurrentVersion\SharedAccess` grants Users set-value here, and the `HNetCfgGet*` exports likely read
+it), so the core no longer trusts it:
+- The hotspot's interface is the one Wi-Fi Direct virtual adapter that is up, identified by its
+  `ComponentId` (`{5d624f94-8850-40c3-a3fa-a4fd2080baf3}\vwifimp_wfd`, in the network class key, which Users
+  can only read). Two such adapters up (a cast beside the hotspot) is unknown: nothing is shared and
+  forwarding is off on both.
+- Forwarding is on only while the core's own last successful share holds the wanted public side on that
+  adapter; it shares again on every `SetHotspotSharing` and every tunnel-up.
+- `on` in `SetHotspotSharing` follows WinRT's operational state: the plugin sends `on: false` as soon as the
+  hotspot is off for any cause (stopped from Windows' settings, a failure), so a Wi-Fi Direct adapter of a
+  cast is never taken for the hotspot while ours is off.
+- A Windows without the live-switch exports cannot confirm a share, so there the core keeps forwarding off
+  and reports `shared: "none"` with an error; the plugin stops the hotspot and reports it failed. The
+  restart on the other profile (phase 4's step 8) is not used. The exports are on Windows 11 23H2; Windows 10
+  and 24H2 are unmeasured.
+- `PrepareHotspot` over the pipe carries a token: a finished repair's answer goes to the caller that started
+  it.
