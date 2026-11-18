@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/l10n/failure_text.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
@@ -14,6 +15,7 @@ import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
 import 'package:glitch_vpn/features/hotspot/application/hotspot_screen_state.dart';
 import 'package:glitch_vpn/features/hotspot/application/wifi_join_payload.dart';
+import 'package:glitch_vpn/features/hotspot/presentation/hotspot_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fake_hotspot_service.dart';
@@ -31,6 +33,31 @@ void main() {
 
   Finder button(String label) =>
       find.widgetWithText(GlitchButton, label, skipOffstage: false);
+
+  testWidgets('reads from the top of a body that centres its pages', (
+    tester,
+  ) async {
+    // The desktop shell lays its body out in a row that centres it.
+    await pumpScreen(
+      tester,
+      framed(const Row(children: [Expanded(child: HotspotScreen())])),
+      mode: ShellMode.desktopSimple,
+      hotspot: FakeHotspotService.supported(snapshot: hotspotSnapshot()),
+      overrides: hotspotOverrides(),
+      settle: false,
+      tickersEnabled: true,
+    );
+    await pumpFrames(tester);
+
+    final scroll = find.descendant(
+      of: find.byType(HotspotScreen),
+      matching: find.byType(SingleChildScrollView),
+    );
+    expect(
+      tester.getTopLeft(scroll.first).dy,
+      tester.getTopLeft(find.byKey(frameKey)).dy,
+    );
+  });
 
   testWidgets('Block blocks the device of its row, Unblock unblocks', (
     tester,

@@ -37,28 +37,32 @@ class HotspotScreen extends ConsumerWidget {
     final state = ref.watch(hotspotScreenStateProvider);
     final metrics = context.tokens.metrics;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: GlitchRevealKeyboardFocus(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(metrics.spacingLg),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: settingsColumnWidth * metrics.scale,
+    // The desktop shell centres a page in the body's height, which a scroll
+    // view shrunk to its content would take; this page reads from the top.
+    return SizedBox.expand(
+      child: Material(
+        type: MaterialType.transparency,
+        child: GlitchRevealKeyboardFocus(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(metrics.spacingLg),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: settingsColumnWidth * metrics.scale,
+                ),
+                child:
+                    state == null
+                        ? const SizedBox.shrink()
+                        : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: metrics.spacingLg,
+                          children: [
+                            _HotspotBlock(state: state),
+                            _Devices(state: state),
+                          ],
+                        ),
               ),
-              child:
-                  state == null
-                      ? const SizedBox.shrink()
-                      : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: metrics.spacingLg,
-                        children: [
-                          _HotspotBlock(state: state),
-                          _Devices(state: state),
-                        ],
-                      ),
             ),
           ),
         ),
