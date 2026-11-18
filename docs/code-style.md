@@ -265,9 +265,7 @@ The television is the exception: a remote steps faster than the fade runs, so `G
 its fill at once there (`GlitchDensity.television`).
 A shared widget does not wrap itself for the television's D-pad: the TV screen wraps it in `TvFocusBox`
 and passes what it needs (a `lifted` flag, a `rowBuilder`, a focus-target wrapper) as parameters.
-A text field in a TV list is a stop the D-pad passes without the keyboard (`RemoteFieldTarget`, held by
-`_TvTypingTarget` on `TvFocusBox.holdsInput`): OK starts typing, Done or Back ends it on the same row, and
-a row the user just added starts typing.
+A text field in a TV list goes through `RemoteFieldTarget`; its behaviour is in `docs/map/app-ui.md`.
 
 ```dart
 // Bad

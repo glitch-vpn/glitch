@@ -132,10 +132,22 @@ class _Address {
   _Address(this.saved) : controller = TextEditingController(text: saved);
 
   final TextEditingController controller;
+
+  /// The stops a remote stands on in the row: its field and its remove button.
+  final stop = FocusNode();
+  final removeStop = FocusNode();
   String? saved;
   bool invalid = false;
 
-  void dispose() => controller.dispose();
+  /// The nodes outlive the call: the row's widgets are still mounted until the
+  /// next frame.
+  void dispose() {
+    controller.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      stop.dispose();
+      removeStop.dispose();
+    });
+  }
 }
 
 /// The fields and «Add address». It takes the stored list once and keeps its
@@ -165,15 +177,19 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     for (final address in widget.stored) _Address(address),
   ];
 
-  /// Rows added by the remote, which open ready for text; a row is taken out
-  /// when its field target is built.
-  final _startedTyping = <_Address>{};
+  /// The «Add address» stop, where the focus lands once the last row is gone.
+  final _addStop = FocusNode();
+
+  /// Rows the remote just added, which open ready for text; a row is taken out
+  /// when its field is first built.
+  final _freshlyAddedRows = <_Address>{};
 
   @override
   void dispose() {
     for (final row in _rows) {
       row.dispose();
     }
+    _addStop.dispose();
     super.dispose();
   }
 
@@ -199,6 +215,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 
     if (text.isEmpty) {
       final hadSaved = row.saved != null;
+      _moveFocusOff(row);
       setState(() => _rows.remove(row));
       row.dispose();
       if (hadSaved) _write();
@@ -209,6 +226,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       return;
     }
     if (_rows.any((other) => other != row && other.saved == text)) {
+      _moveFocusOff(row);
       setState(() => _rows.remove(row));
       row.dispose();
       _write();
@@ -222,15 +240,25 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     _write();
   }
 
+  /// A remote standing on a row about to go keeps its place: the focus moves
+  /// to the next row, or to «Add address» after the last.
+  void _moveFocusOff(_Address row) {
+    if (!row.stop.hasPrimaryFocus && !row.removeStop.hasPrimaryFocus) return;
+    final index = _rows.indexOf(row);
+    (index + 1 < _rows.length ? _rows[index + 1].stop : _addStop)
+        .requestFocus();
+  }
+
   void _add() => setState(() {
     final row = _Address(null);
     _rows.add(row);
-    if (widget.fieldTarget != null) _startedTyping.add(row);
+    if (widget.fieldTarget != null) _freshlyAddedRows.add(row);
   });
 
   void _remove(_Address row) {
     final index = _rows.indexOf(row);
     final address = row.saved;
+    _moveFocusOff(row);
     setState(() => _rows.remove(row));
     row.dispose();
     if (address == null) return;
@@ -278,6 +306,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
               label: labels.common.delete,
               radius: metrics.roundControl,
               onSelect: () => _remove(row),
+              focusNode: row.removeStop..debugLabel = labels.common.delete,
               builder: (focused) => button(),
             ) ??
             button();
@@ -316,7 +345,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
                     child: _AddressField(
                       row: row,
                       fieldTarget: widget.fieldTarget,
-                      startTyping: _startedTyping.remove(row),
+                      startTyping: _freshlyAddedRows.remove(row),
                       onCommit: () => _commit(row),
                       onEdited: () {
                         if (row.invalid) setState(() => row.invalid = false);
@@ -339,6 +368,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
                 label: labels.diagnostics.addAddress,
                 radius: metrics.roundControl,
                 onSelect: _rows.length >= maxCheckAddresses ? null : _add,
+                focusNode: _addStop..debugLabel = labels.diagnostics.addAddress,
                 builder: (focused) => addButton,
               ) ??
               addButton,
@@ -390,7 +420,8 @@ class _AddressField extends StatelessWidget {
     if (target == null) return field();
 
     return target(
-      label: row.saved ?? labels.diagnostics.addAddress,
+      label: row.saved,
+      stopNode: row.stop..debugLabel = row.saved ?? 'new check address',
       radius: context.tokens.metrics.roundControl,
       startTyping: startTyping,
       builder:

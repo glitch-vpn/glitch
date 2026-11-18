@@ -150,7 +150,11 @@ components and the containers, and this file does not repeat them.
   pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home
   (`_TvPageState._back`). The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
   focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup.unclipped` does not clip), the controls inside
-  drawn for the eye and excluded from focus. The order inside main is by position (`traversalDescendants`), never
+  drawn for the eye and excluded from focus, except a text field handed the focus by `holdsInput`. A text field in a
+  list is a stop the D-pad passes without raising the keyboard: OK starts typing and ← and → move the caret
+  (`TvScreen` leaves them to a field that holds the focus), Done or Back ends typing on the same row (Back is spent on
+  that, not on leaving the screen), and a row the user just added starts typing. A row that the save drops (empty, or a
+  duplicate) passes the focus to the next row, or to the add button after the last. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches

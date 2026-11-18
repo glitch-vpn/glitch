@@ -32,15 +32,19 @@ typedef RemoteFocusTarget =
       required VoidCallback? onSelect,
       required Widget Function(bool focused) builder,
       bool autofocus,
+      FocusNode? focusNode,
     });
 
 /// What a remote needs of a text field in a list: a stop the D-pad passes with
-/// no keyboard, where OK starts typing. [builder] draws the field on
+/// no keyboard, where OK starts typing. The stop is [stopNode], the section's,
+/// so it can move the focus off a row it drops. [builder] draws the field on
 /// [fieldNode], which takes the focus only while typing, and gets [endTyping]
-/// for the field's Done. A row [startTyping] opens ready for text.
+/// for the field's Done. A row [startTyping] opens ready for text. [label] is
+/// what a screen reader says, null while the field is empty.
 typedef RemoteFieldTarget =
     Widget Function({
-      required String label,
+      required String? label,
+      required FocusNode stopNode,
       required double radius,
       required Widget Function(FocusNode fieldNode, VoidCallback endTyping)
       builder,

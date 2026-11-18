@@ -50,8 +50,10 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     required VoidCallback? onSelect,
     required Widget Function(bool focused) builder,
     bool autofocus = false,
+    FocusNode? focusNode,
   }) => TvFocusBox(
     label: label,
+    focusNode: focusNode,
     radius: radius,
     enabled: onSelect != null,
     autofocus: autofocus,
@@ -196,12 +198,14 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
 class _TvTypingTarget extends StatefulWidget {
   const _TvTypingTarget({
     required this.label,
+    required this.stopNode,
     required this.radius,
     required this.builder,
     this.startTyping = false,
   });
 
-  final String label;
+  final String? label;
+  final FocusNode stopNode;
   final double radius;
   final bool startTyping;
   final Widget Function(FocusNode fieldNode, VoidCallback endTyping) builder;
@@ -211,8 +215,8 @@ class _TvTypingTarget extends StatefulWidget {
 }
 
 class _TvTypingTargetState extends State<_TvTypingTarget> {
-  late final _stop = FocusNode(debugLabel: widget.label);
-  late final _field = FocusNode(debugLabel: '${widget.label} field');
+  FocusNode get _stop => widget.stopNode;
+  late final _field = FocusNode(debugLabel: 'check address field');
   bool _typing = false;
 
   @override
@@ -229,7 +233,6 @@ class _TvTypingTargetState extends State<_TvTypingTarget> {
     _field
       ..removeListener(_onFieldFocusChange)
       ..dispose();
-    _stop.dispose();
     super.dispose();
   }
 

@@ -43,7 +43,8 @@ void ensureTvFocusVisible(BuildContext context, {double clearBelow = 0}) {
 /// [onKeyEvent] first, so an element whose control takes ← and → keeps them.
 ///
 /// It is one focus node: what [builder] draws is for the eye, and the remote
-/// never stands on a control inside it.
+/// does not stand on a control inside it, unless [holdsInput] hands the focus
+/// to a text field there while the user types.
 class TvFocusBox extends StatefulWidget {
   const TvFocusBox({
     required this.radius,

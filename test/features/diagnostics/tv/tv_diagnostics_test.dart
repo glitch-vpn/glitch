@@ -5,6 +5,7 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
@@ -23,6 +24,7 @@ final _labels = AppLocale.en.buildSync();
 
 const _down = LogicalKeyboardKey.arrowDown;
 const _left = LogicalKeyboardKey.arrowLeft;
+const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
 
 void main() {
@@ -229,6 +231,95 @@ void main() {
         expect(find.byType(GlitchField), findsNWidgets(rows + 1));
         expect(tester.testTextInput.hasAnyClients, isTrue);
       });
+    });
+
+    testWidgets('Done on a row added and left empty drops it and lands on '
+        '«Add address»', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await downTo(tester, _labels.diagnostics.addAddress);
+        await pressKeys(tester, [_select]);
+
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settleTv(tester);
+
+        expect(focusedSpot(), _labels.diagnostics.addAddress);
+        expect(find.byType(GlitchField), findsNWidgets(6));
+      });
+    });
+
+    testWidgets('Done on a saved address emptied drops it and lands on the '
+        'next row', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        tester.testTextInput.enterText('');
+        await pumpFrames(tester, frames: 2);
+
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settleTv(tester);
+
+        expect(focusedSpot(), defaultCheckAddresses[1]);
+      });
+    });
+
+    testWidgets('Back on an address changed to a duplicate drops it, lands on '
+        'the next row, and a second Back leaves', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        tester.testTextInput.enterText(defaultCheckAddresses[1]);
+        await pumpFrames(tester, frames: 2);
+
+        await pressBack(tester);
+        await settleTv(tester);
+
+        expect(focusedSpot(), defaultCheckAddresses[1]);
+        expect(find.text(_labels.diagnostics.title), findsOneWidget);
+
+        await pressBack(tester);
+        await settleTv(tester);
+        expect(find.text(_labels.diagnostics.title), findsNothing);
+      });
+    });
+
+    testWidgets('left and right stay with the caret while typing', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        tester.testTextInput.enterText('abc');
+        await pumpFrames(tester, frames: 2);
+        final editable = tester.widget<EditableText>(
+          find.byType(EditableText).first,
+        );
+        expect(editable.controller.selection.baseOffset, 3);
+
+        await pressKeys(tester, [_left]);
+        expect(editable.controller.selection.baseOffset, 2);
+
+        await pressKeys(tester, [_right]);
+        expect(editable.controller.selection.baseOffset, 3);
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+      });
+    });
+
+    testWidgets('a row added empty is not announced as «Add address»', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await downTo(tester, _labels.diagnostics.addAddress);
+        await pressKeys(tester, [_select]);
+
+        expect(
+          find.bySemanticsLabel(_labels.diagnostics.addAddress),
+          findsOneWidget,
+        );
+      });
+      semantics.dispose();
     });
   });
 }
