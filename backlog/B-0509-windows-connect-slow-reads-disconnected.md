@@ -127,3 +127,20 @@ server lookup, the adapter gate, the Wintun create (or open) and session start, 
 the stack's start; on a stop the stack's close, the UDP flows, each part of `NativeTun.Close` and xray's
 close; mihomo's ApplyConfig and teardown; and Wintun's own messages as `[tun] wintun HH:MM:SS.mmm: …`.
 Two reviews, none blocking. Waits on: one cycle timed by the person.
+
+## Found, 2026-11-18: Wintun's create and close are the seconds
+
+The person's cycle on core v0.2.30 (xray, two connects and two stops): `wintun adapter created in
+5448ms` and `3079ms` (Wintun: «Using existing driver 0.14», then «Creating adapter» until the create
+returns); `wintun adapter closed in 2212ms` and `2882ms`. Everything else is milliseconds: the session
+start 1 ms, addresses, DNS, routes and the resolver flush about 10 ms together, the strict route's WFP
+filters 180-250 ms, the config and xray's start and close under 0.3 s. The adapter's device install and
+removal (PnP, every binding on a new adapter) is the whole delay; the machine carries Hyper-V, WSL
+mirrored and Docker, whose filters bind to every new adapter.
+
+Proposed to the person: keep the adapter while the app runs — create it once, end only the session on a
+stop, open it again on the next connect, and close it when the app quits (the window already hidden) —
+for a connect of about 0.4 s and a stop of about 0.1 s. The cost: a disconnected «GlitchVPN» adapter in
+Network Connections while the app runs with the VPN off (no network named for it without a session); one
+adapter shared by xray's and mihomo's paths (core and the sing-tun fork); the hotspot's tunnel check
+reading the session, not the adapter. Waits on the person's decision.
