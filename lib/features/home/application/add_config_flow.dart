@@ -87,9 +87,9 @@ typedef PastedLinkReader = Future<ImportedLink> Function(String text);
 /// config that parses as unreadable: [readImportedLink] hands such text on as
 /// configs verbatim, which would ring the field green over nothing.
 Future<ImportedLink> readPastedLink(String text) async =>
-    await parseOnWorker(text, _classify) ?? const ImportedUnreadable();
+    await parseOnWorker(text, classifyPastedLink) ?? const ImportedUnreadable();
 
-ImportedLink _classify(String text) {
+ImportedLink classifyPastedLink(String text) {
   return switch (importedLinkFrom(text)) {
     ImportedConfigs(:final blob) when parseConfigBlob(blob).servers.isEmpty =>
       const ImportedUnreadable(),
@@ -395,7 +395,27 @@ class AddConfigFlow extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    _recognise(text, read, typed: typed);
+    _recognition = _recognise(text, read, typed: typed);
+  }
+
+  /// The read of the text last put in the field, which a caller that needs its
+  /// answer waits for: a routing link or a text that does not change the step
+  /// sends no notification.
+  Future<void> _recognition = Future.value();
+
+  /// Puts [text], which arrived in one piece as a paste does, in the field and
+  /// answers once the flow has read it.
+  Future<void> load(String text) {
+    _recognition = Future.value();
+    input.text = text;
+    return _recognition;
+  }
+
+  /// Says the field's text is not one the flow reads, for a file that could
+  /// not be turned into text at all.
+  void rejectUnreadable() {
+    _fieldError = AddConfigFieldError.unreadable;
+    notifyListeners();
   }
 
   /// Text that arrived in one piece (a paste, a link from the OS) is judged at

@@ -12,16 +12,17 @@ part 'config_file_picker.g.dart';
 /// Where a config file the user picks comes in. It is the seam a test
 /// overrides, as the system's dialog cannot be driven there.
 abstract interface class ConfigFilePicker {
-  /// The text of the file the user picks, or null when none was picked or the
-  /// file is no text the app reads.
-  Future<String?> pick();
+  /// The file the user picks: its text, none at all, or one that is no text
+  /// the app reads.
+  Future<PickedTextFile> pick();
 }
 
 class SystemConfigFilePicker implements ConfigFilePicker {
   const SystemConfigFilePicker();
 
   @override
-  Future<String?> pick() => pickTextFile(maximumBytes: maximumPayloadBytes);
+  Future<PickedTextFile> pick() =>
+      pickTextFile(maximumBytes: maximumPayloadBytes);
 }
 
 @Riverpod(keepAlive: true)

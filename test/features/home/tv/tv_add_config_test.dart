@@ -2,10 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/core/utils/picked_text_file.dart';
+import 'package:glitch_vpn/data/net/response_policy.dart';
+import 'package:glitch_vpn/features/home/application/home_notifier.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/pump_screen.dart';
@@ -13,11 +19,19 @@ import '../../../support/tv_add_harness.dart';
 import '../../../support/tv_harness.dart';
 
 // The television's add flow (TV18, TV20, TV21): the D-pad's order, the Back
-// chain with «Stop adding?», and what Add stores. The system keyboard over
-// TV20 is not drawn by a widget test, so a typed link is entered into the
-// field directly and Done is the field's own action.
+// chain with «Stop adding?», what a picked file and a routing link lead to, and
+// what Add stores. The system keyboard over TV20 is not drawn by a widget test,
+// so a typed link is entered into the field directly and Done is the field's
+// own action.
 
 final _t = AppLocale.en.translations;
+
+/// A routing link, which the routing import takes and the flow does not add.
+final _routingLink =
+    'glitchvpn://routing/add/'
+    '${base64.encode(utf8.encode(jsonEncode({
+      'proxy': ['example.org'],
+    })))}';
 
 Finder _text(String text) => find.text(text);
 
@@ -38,7 +52,7 @@ void main() {
       await pumpTvAdd(tester);
 
       expect(_text(_t.addConfig.title), findsOneWidget);
-      expect(_focused(), _t.settings.routing.newGroup.fromFile);
+      expect(_focused(), _t.addConfig.tvImportFromFile);
 
       await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
       expect(_focused(), _t.addConfig.tvTypeLink);
@@ -57,13 +71,26 @@ void main() {
     });
   });
 
+  testWidgets('Back from TV20 returns to TV18', (tester) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await openTypeLink(tester);
+      expect(find.byType(GlitchField), findsOneWidget);
+
+      await pressBack(tester);
+
+      expect(find.byType(GlitchField), findsNothing);
+      expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
+      expect(_focused(), _t.addConfig.tvTypeLink);
+    });
+  });
+
   testWidgets('a typed link opens step 2.2 with Add holding the ring', (
     tester,
   ) async {
     await underAndroid(() async {
       await pumpTvAdd(tester);
       await openTypeLink(tester);
-      expect(find.byType(GlitchField), findsOneWidget);
 
       await _typeLink(tester, tvAddedLink);
 
@@ -103,7 +130,6 @@ void main() {
       expect(RecordingAddController.stored, isEmpty);
 
       await pressKeys(tester, [LogicalKeyboardKey.select]);
-      await letLinkRead(tester);
 
       expect(RecordingAddController.stored, [tvAddedServer]);
       expect(find.byKey(tvAddOpener), findsOneWidget);
@@ -123,27 +149,142 @@ void main() {
     });
   });
 
-  testWidgets('Import from file leads to step 2.2 with the file read', (
-    tester,
-  ) async {
-    await underAndroid(() async {
-      await pumpTvAdd(tester, pickedFile: tvAddedServer);
-      await pressKeys(tester, [LogicalKeyboardKey.select]);
-      await letLinkRead(tester);
+  group('Import from file', () {
+    testWidgets('leads to step 2.2 and stores nothing before Add', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, picked: const PickedText(tvAddedServer));
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
 
-      expect(_text(_t.addConfig.submit), findsOneWidget);
-      expect(_focused(), _t.addConfig.submit);
+        expect(_text(_t.addConfig.submit), findsOneWidget);
+        expect(_focused(), _t.addConfig.submit);
+        expect(RecordingAddController.stored, isEmpty);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        expect(RecordingAddController.stored, [tvAddedServer]);
+      });
+    });
+
+    testWidgets('stays on TV18 when nothing was picked', (tester) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
+        expect(_text(_t.addConfig.submit), findsNothing);
+      });
+    });
+
+    testWidgets('a file that does not read opens TV20 with the message', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, picked: const PickedUnreadable());
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(find.byType(GlitchField), findsOneWidget);
+        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(_text(_t.addConfig.submit), findsNothing);
+      });
+    });
+
+    testWidgets('a text that does not read opens TV20 with the message', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, picked: const PickedText('not a config'));
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(find.byType(GlitchField), findsOneWidget);
+        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+      });
+    });
+
+    testWidgets('a routing link goes to the routing import, not to Add', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, picked: PickedText(_routingLink));
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(routingProfilesHandedOn, hasLength(1));
+        expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
+        expect(_text(_t.addConfig.submit), findsNothing);
+        expect(_focused(), _t.addConfig.tvImportFromFile);
+      });
     });
   });
 
-  testWidgets('a picker that returns nothing stays on TV18', (tester) async {
+  testWidgets('a routing link entered on TV20 goes to the routing import', (
+    tester,
+  ) async {
     await underAndroid(() async {
       await pumpTvAdd(tester);
-      await pressKeys(tester, [LogicalKeyboardKey.select]);
-      await letLinkRead(tester);
+      await openTypeLink(tester);
 
-      expect(_text(_t.settings.routing.newGroup.fromFile), findsOneWidget);
+      await _typeLink(tester, _routingLink);
+
+      expect(routingProfilesHandedOn, hasLength(1));
       expect(_text(_t.addConfig.submit), findsNothing);
+    });
+  });
+
+  group('the first fetch', () {
+    testWidgets('leaves the D-pad on the loading button', (tester) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(_text(_t.addConfig.fetching), findsOneWidget);
+        expect(_focused(), _t.addConfig.submit);
+      });
+    });
+
+    testWidgets('a landed fetch puts the D-pad on Done', (tester) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        RecordingAddController.firstFetch.complete(
+          const Ok(
+            FirstFetchLanded(
+              AddedSubscription(providerId: 7, name: 'Example', serverCount: 3),
+            ),
+          ),
+        );
+        await pumpFrames(tester);
+
+        expect(_focused(), _t.addConfig.done);
+      });
+    });
+
+    testWidgets('a failed fetch puts the D-pad on Keep, not Delete', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester);
+        await openTypeLink(tester);
+        await _typeLink(tester, tvAddedLink);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        RecordingAddController.firstFetch.complete(
+          const Ok(
+            FirstFetchFailed(
+              7,
+              FetchFailure(FetchFailureKind.serverUnavailable, status: 503),
+            ),
+          ),
+        );
+        await pumpFrames(tester);
+
+        expect(_focused(), _t.addConfig.failure.keep);
+      });
     });
   });
 }

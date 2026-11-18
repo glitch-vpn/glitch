@@ -18,6 +18,7 @@ import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import '../application/pasted_link_reader.dart';
 import '../application/qr_scanner.dart';
 import 'add_config_stepper.dart';
 
@@ -69,18 +70,10 @@ Future<void> showAddConfig(
 
   final hasCamera = !context.shellMode.isDesktop;
 
-  final controller = ref.read(homeControllerProvider.notifier);
-  final routingHandler = ref.read(routingLinkHandlerProvider).open;
-  final flow = AddConfigFlow(
-    addSubscription: controller.addSubscription,
-    deleteSubscription: controller.deleteProvider,
-    addConfigs: controller.addConfigs,
-    incomingServersText: incomingServers?.blob,
+  final flow = newAddConfigFlow(
+    ref,
+    incomingServers: incomingServers,
     incoming: incoming,
-    onRoutingProfile:
-        routingHandler == null
-            ? null
-            : (json) => unawaited(routingHandler(json)),
     scanner: hasCamera ? ref.read(qrScannerProvider) : null,
   );
   open.flow = flow;
@@ -90,6 +83,32 @@ Future<void> showAddConfig(
   } finally {
     if (identical(open.flow, flow)) open.flow = null;
   }
+}
+
+/// A flow wired to the app: the home controller stores what it adds, the
+/// routing import takes a routing link, and the reader is the one the app
+/// uses. Every container of the stepper builds its flow here.
+AddConfigFlow newAddConfigFlow(
+  WidgetRef ref, {
+  IncomingConfigs? incomingServers,
+  IncomingImport? incoming,
+  QrScanner? scanner,
+}) {
+  final controller = ref.read(homeControllerProvider.notifier);
+  final routingHandler = ref.read(routingLinkHandlerProvider).open;
+  return AddConfigFlow(
+    addSubscription: controller.addSubscription,
+    deleteSubscription: controller.deleteProvider,
+    addConfigs: controller.addConfigs,
+    readLink: ref.read(pastedLinkReaderProvider),
+    incomingServersText: incomingServers?.blob,
+    incoming: incoming,
+    onRoutingProfile:
+        routingHandler == null
+            ? null
+            : (json) => unawaited(routingHandler(json)),
+    scanner: scanner,
+  );
 }
 
 /// Shows [flow] in its container and answers what it adds: a failure or a

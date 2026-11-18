@@ -15,10 +15,10 @@ import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../core/utils/picked_text_file.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
-import '../../application/home_notifier.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
 
@@ -31,12 +31,7 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   final existing = open.flow;
   if (existing != null && !existing.isDisposed) return;
 
-  final controller = ref.read(homeControllerProvider.notifier);
-  final flow = AddConfigFlow(
-    addSubscription: controller.addSubscription,
-    deleteSubscription: controller.deleteProvider,
-    addConfigs: controller.addConfigs,
-  );
+  final flow = newAddConfigFlow(ref);
   open.flow = flow;
 
   final navigator = Navigator.of(context);
@@ -61,25 +56,6 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// Opens the step the flow stands on: K7's step 2.2 once the text reads, else
-/// the typed link, whose field says why it does not.
-Future<void> _openReadStep(
-  BuildContext context,
-  AddConfigFlow flow,
-  AddConfigActions actions,
-) {
-  if (flow.step == AddConfigStep.empty) {
-    return pushTvScreen<void>(
-      context,
-      (_) => _TvTypeLink(flow: flow, actions: actions),
-    );
-  }
-  return pushTvScreen<void>(
-    context,
-    (_) => _TvAddConfig(flow: flow, actions: actions),
-  );
-}
-
 /// TV18.
 class _TvAddWays extends StatelessWidget {
   const _TvAddWays({
@@ -92,27 +68,30 @@ class _TvAddWays extends StatelessWidget {
   final AddConfigActions actions;
   final ConfigFilePicker picker;
 
-  /// Puts the picked file's text where a paste would, and waits for the flow
-  /// to have read it, since the step it stands on says where to go next.
   Future<void> _importFile(BuildContext context) async {
-    final text = await picker.pick();
-    if (text == null || !context.mounted) return;
-    if (flow.input.text != text) {
-      final read = Completer<void>();
-      void onRead() {
-        if (!read.isCompleted) read.complete();
-      }
-
-      flow.addListener(onRead);
-      try {
-        flow.input.text = text;
-        await read.future;
-      } finally {
-        flow.removeListener(onRead);
-      }
+    switch (await picker.pick()) {
+      case NothingPicked():
+        return;
+      case PickedUnreadable():
+        flow.rejectUnreadable();
+      case PickedText(:final text):
+        await flow.load(text);
     }
     if (!context.mounted) return;
-    await _openReadStep(context, flow, actions);
+    if (flow.step != AddConfigStep.empty) {
+      await pushTvScreen<void>(
+        context,
+        (_) => _TvAddConfigReadStep(flow: flow, actions: actions),
+      );
+    } else if (flow.fieldError != null) {
+      await pushTvScreen<void>(
+        context,
+        (_) => _TvTypeLink(flow: flow, actions: actions),
+      );
+    } else {
+      // A routing link: the routing import took it.
+      flow.input.clear();
+    }
   }
 
   @override
@@ -132,7 +111,7 @@ class _TvAddWays extends StatelessWidget {
               TvSettingsRow(
                 autofocus: true,
                 icon: tokens.icons.importFromFile,
-                label: t.settings.routing.newGroup.fromFile,
+                label: t.addConfig.tvImportFromFile,
                 trail: GlitchRowTrail.link,
                 onSelect: () => unawaited(_importFile(context)),
               ),
@@ -186,7 +165,8 @@ class _TvTypeLink extends StatelessWidget {
                     unawaited(
                       pushTvScreen<void>(
                         context,
-                        (_) => _TvAddConfig(flow: flow, actions: actions),
+                        (_) =>
+                            _TvAddConfigReadStep(flow: flow, actions: actions),
                       ),
                     );
                   },
@@ -200,8 +180,8 @@ class _TvTypeLink extends StatelessWidget {
 
 /// TV21: K7's step 2.2 and what follows it, without Paste or the camera. Back
 /// ends the adding, asking first where K7 does.
-class _TvAddConfig extends StatelessWidget {
-  const _TvAddConfig({required this.flow, required this.actions});
+class _TvAddConfigReadStep extends StatelessWidget {
+  const _TvAddConfigReadStep({required this.flow, required this.actions});
 
   final AddConfigFlow flow;
   final AddConfigActions actions;
@@ -224,10 +204,11 @@ class _TvAddConfig extends StatelessWidget {
       required String label,
       required VoidCallback onSelect,
       required Widget button,
+      required bool autofocus,
     }) => TvFocusBox(
       label: label,
       radius: metrics.roundControl,
-      autofocus: true,
+      autofocus: autofocus,
       onSelect: onSelect,
       builder: (context, focused) => IgnorePointer(child: button),
     );
@@ -248,7 +229,11 @@ class _TvAddConfig extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: metrics.spacingSm,
                     children: [
-                      AddConfigStepperBody(flow: flow, showPaste: false),
+                      AddConfigStepperBody(
+                        flow: flow,
+                        showPaste: false,
+                        fillSheet: true,
+                      ),
                       AddConfigStepperActions(
                         flow: flow,
                         onSubmit: actions.submit,

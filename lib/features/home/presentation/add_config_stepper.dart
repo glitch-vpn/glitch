@@ -67,10 +67,16 @@ Widget _wrapForRemote(
   AddConfigFocusTarget? focusTarget,
   String label,
   VoidCallback? onSelect,
-  Widget button,
-) {
+  Widget button, {
+  bool autofocus = true,
+}) {
   if (focusTarget != null && onSelect != null) {
-    return focusTarget(label: label, onSelect: onSelect, button: button);
+    return focusTarget(
+      label: label,
+      onSelect: onSelect,
+      button: button,
+      autofocus: autofocus,
+    );
   }
   return button;
 }
@@ -83,6 +89,7 @@ typedef AddConfigFocusTarget =
       required String label,
       required VoidCallback onSelect,
       required Widget button,
+      required bool autofocus,
     });
 
 class AddConfigStepperBody extends StatelessWidget {
@@ -490,11 +497,18 @@ class AddConfigStepperActions extends StatelessWidget {
               style: tokens.typography.title.copyWith(color: tokens.colors.fg),
             ),
           ),
-          GlitchButton.secondary(
-            label: translations.submit,
-            onPressed: null,
-            block: true,
-            loading: true,
+          // The loading button stays a stop, so the D-pad has somewhere to
+          // stand while the fetch runs.
+          _wrapForRemote(
+            focusTarget,
+            translations.submit,
+            () {},
+            GlitchButton.secondary(
+              label: translations.submit,
+              onPressed: null,
+              block: true,
+              loading: true,
+            ),
           ),
         ],
       ),
@@ -626,6 +640,7 @@ class _FetchFailedActions extends StatelessWidget {
                   block: true,
                   onPressed: onDelete,
                 ),
+                autofocus: false,
               ),
             ),
             Expanded(

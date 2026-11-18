@@ -160,8 +160,7 @@ components and the containers, and this file does not repeat them.
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
   a row's focus node when it is built. On the television `GlitchSurface` changes its fill at once: a remote steps
   faster than the 200 ms fade. A pop that follows a write checks `ModalRoute.isCurrent`, since a second OK can
-  arrive before the write returns. The Connection section waits for the proxy modes; adding a config and the device link have no television
-  layout yet.
+  arrive before the write returns. The Connection section waits for the proxy modes; the device link has no television layout yet.
 - **Info on the television** (K35, TV31) stands on the same two slots: `TvInfoLinks` in the lead (the Logs and
   Routing Inspector rows, entry Logs; ↑ from the first goes to the navigation) and `TvInfoMain` in main, which
   `ConnectionInfoPage` draws when the shell is the television (K22's card, no focus). `info_toolbar.dart` is not
@@ -177,13 +176,20 @@ components and the containers, and this file does not repeat them.
   inspector is on while TV36 is open and off when it is left by Back or the way back, or the app is hidden.
 - **Adding a config on the television** (K34, TV18, TV20, TV21): the shelf's add tile and the empty Home's
   button call `pushTvAddConfig` (`features/home/presentation/tv/tv_add_config.dart`), not `showAddConfig`. It
-  owns one `AddConfigFlow` for the whole walk and registers it in `openAddConfigProvider`. TV18 lists Import from
-  file (`ConfigFilePicker`, the picker seam; the text goes into the flow as a paste does) and Type a link; TV20 is
-  `AddConfigField` as a single value, whose Done on the system keyboard goes on once the text reads; TV21 is K7's
-  `AddConfigStepperBody` (`showPaste: false`) and `AddConfigStepperActions`, whose buttons the screen wraps in
-  `TvFocusBox` through `focusTarget`. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the
-  phone's guard does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. A link
-  from outside still opens the phone's panel through `showAddConfig`.
+  owns one `AddConfigFlow` for the whole walk, built as the phone's is (the routing handler, the reader
+  `pastedLinkReaderProvider`), and registers it in `openAddConfigProvider`. TV18 lists Import from file and Type a
+  link. A picked file goes through `ConfigFilePicker` (`pickTextFile`, which offers text types, reads UTF-8 and
+  deletes the copy Android's picker leaves in the cache) and into the flow by `AddConfigFlow.load`, which answers
+  once the text is read, so a routing link or text the flow does not act on never leaves it waiting: a text that
+  reads goes to TV21, one that does not (or a file over the cap or not UTF-8, `rejectUnreadable`) to TV20 with the
+  field's message, and a routing link to the routing import with TV18 as it was. TV20 is `AddConfigField.singleValue`,
+  whose Done on the system keyboard goes on once the text reads. TV21 is K7's `AddConfigStepperBody` (`showPaste:
+  false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
+  screen wraps in `TvFocusBox` through `focusTarget`: the fetching button stays a stop, and a failed fetch starts
+  on Keep, never on Delete. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
+  does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. While TV18 to TV21 are
+  open the flow is in `openAddConfigProvider`, so `showAddConfig` feeds a link from outside into it instead of
+  opening a panel (B-0517).
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep
