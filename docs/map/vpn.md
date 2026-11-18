@@ -673,7 +673,8 @@ types). What the user stored is `HotspotRepository` (`app_settings` and `hotspot
   stops it and the stored network stays. A name and a passphrase are minted on the first switch-on
   (`Glitch 7F3A`, twelve lower-case letters and digits); the passphrase is stored in the encrypted
   database. At most eight devices are blocked (`HotspotService.maxBlockedDevices`); Windows cannot
-  disconnect a device, so a block is the core dropping its traffic, and a blocked device stays listed
+  disconnect a device, so a block is the core dropping every frame the device sends on the hotspot's
+  adapter, by its MAC (Android then leaves the network after a while), and a blocked device stays listed
   while away by the name and address it last had.
 - The plugin's failure reasons are mapped once, in `HotspotService`, to `HotspotReason` (named as the `hotspot.reason.*` keys); a start,
   configure or stop failure, or one nothing names, is a failed status with no reason. The capability's

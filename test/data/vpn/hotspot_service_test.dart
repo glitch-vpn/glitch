@@ -186,7 +186,7 @@ void main() {
       await service.block('11:22:33:44:55:66');
       expect(channel.blockedMacs, {'11:22:33:44:55:66'});
       await pumpEventQueue();
-      expect(core.sent.last['blockedClients'], ['192.168.137.3']);
+      expect(core.sent.last['blockedClients'], ['11:22:33:44:55:66']);
       native.clients = [native.clients.first];
       await service.refreshDevices();
 
