@@ -388,3 +388,24 @@ adapter's operational state while a hotspot runs; the per-client block's effect.
   A device Windows never lists (a static address, phase 2) cannot be blocked by address.
 - The capability's reason is a code (no adapter, the adapter cannot host one, no connection to share), not
   text.
+
+## Progress, 2026-11-18: the core and the plugin released
+
+- Core v0.2.27 (2d61b33): the hotspot's sharing; v0.2.28 (b6b50e9): `restartOn` gone from event 600, and
+  event 508 `[service] Reattached` on every re-subscription of the core's client after the first. On the way,
+  CI showed a fd-count test failing after the hotspot's tests changed timing: the test before it left sockets
+  and a splice pipe to close late, at 7a53bcd too on two CPUs (fixed in 2d61b33; B-0505 holds the rest).
+- Plugin v0.2.29 (da62488, on core v0.2.28): WinRT lifecycle, configuration, clients and timeout, the user's
+  settings saved DPAPI-encrypted and put back, `VpnHotspotChannel` with the bridge to the core: `on` follows
+  WinRT strictly, the state is resent on `initialize`, a reclaim, every engine «connecting» and event 508, a
+  state the core has not taken is retried, a core that never takes `on: true` stops the hotspot after three
+  polls, event 600 with `none` and an error stops it, blocked devices keep their last address unless Windows
+  leased it on. Two review rounds (one blocking finding in the first: `on: false` sent on every reconfigure
+  while the hotspot ran); the last small fixes were read by the coordinator.
+- App pin 835fef65. Live, unelevated: start, stop and the user's settings back, a hotspot left by an exited
+  process adopted, and the core's «cannot block» failure stopping the hotspot end to end. Never run elevated.
+
+- Cost: plugin domain-dev (Sonnet) about 406k tokens by its last count, 180 calls, 55 minutes over six
+  rounds; plugin domain-reviewer (Opus, xhigh) about 366k by its last count, 92 calls, 30 minutes over two
+  rounds, one blocking finding in the first. A core domain-dev (Sonnet, high) for the reattach event and the
+  fd test: about 504k by its last count, 53 calls, 36 minutes.
