@@ -448,7 +448,30 @@ state «No internet connection» has no frame, and «policy» and «edition» le
 the disabled Block's tooltip; a masked password shows a dot per character while typed. B-0507: the count
 holds a blocked device that left.
 
-Waits on: the person's walk, elevated, with B-0503's.
+Waits on: the fixes below, then the person's walk of quitting and of the block of one device (step 8).
+
+## Walk, 2026-11-18: the person, elevated, debug build of 6e804fc5
+
+What held: the hotspot stops when the app quits and comes back when it starts, and the user's own Mobile
+hotspot settings come back; the rest works as decided, in the person's words.
+
+What did not:
+
+- Quitting ends in the MSVC debug runtime's «abort() has been called», after «Failed to respond to a
+  message. This is a memory leak.» The plugin runs each hotspot call on a detached `std::thread` that
+  holds the file-scope `g_mutex` (`windows/hotspot.cpp`) for the length of a WinRT call. A call still in
+  flight when the window closes (the warning says one was) is killed by `ExitProcess` while it holds the
+  mutex; the plugin DLL's static destructors then destroy that mutex, and the debug STL's
+  `_Mtx_destroy_in_situ` aborts on a busy mutex («mutex destroyed while busy», MSVC 14.39
+  `crt/src/stl/mutex.cpp:50`). A worker that finishes after the plugin object is gone also writes into
+  its freed `done_mutex_` and `done_`, in release as well. Inferred from the dialog, the warning and the
+  code; not reproduced here, since a run starts the person's hotspot.
+- The screen's content sits in the middle of the body's height. The desktop shell's row lays the body out
+  with `CrossAxisAlignment.center`, so a body whose root is a scroll view shrinks to its content and is
+  centred; Settings and Info fill the height with a column and do not show it.
+- At startup the advanced home's footer overflows (126 and 19 px, `subscriptions_footer.dart:87`): B-0267.
+- `accessibility_bridge.cc(114) Failed to update ui::AXTree, error: 1254 will not be in the tree and is
+  not the new root`, seven times, on opening the screen and on quitting: B-0508.
 
 - Cost: data/vpn domain-dev (Sonnet) about 249k tokens by its last count, 97 calls, 21 minutes over three
   rounds; its review (Opus, high) 196k, 81 calls, 12 minutes, one blocking; style-reviewer (Sonnet) 108k, 12

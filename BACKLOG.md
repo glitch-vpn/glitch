@@ -18,6 +18,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
 - [B-0503](backlog/B-0503-one-adapter-every-engine.md) `vpn` Every engine brings up the same adapter on Windows
 - [B-0486](backlog/B-0486-windows-wifi-hotspot-shares-tunnel.md) `platform` `vpn` `app-ui` `copy` Windows shares the VPN over a Wi-Fi hotspot (M11)
+- [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts
 
 ## Next
 
@@ -119,6 +120,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0180](backlog/B-0180-ios-client.md) `vpn` `platform` An iOS client — undecided
   - [B-0189](backlog/B-0189-macos-client.md) `vpn` `platform` A macOS client
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
+- [B-0508](backlog/B-0508-windows-accessibility-tree-update-errors.md) `app-ui` `platform` The Windows engine logs accessibility tree errors on the hotspot screen and on quitting
 
 ## Done
 
