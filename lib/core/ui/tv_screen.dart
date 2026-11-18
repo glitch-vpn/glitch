@@ -84,12 +84,12 @@ class _TvScreenState extends State<TvScreen> {
   void initState() {
     super.initState();
     // The screen opens with the focus on its content: on what the content asked
-    // for with `autofocus`, else on its first element, else on the way back.
-    // An `autofocus` is applied by a callback of this same frame, so the
+    // for with `autofocus` (an action of the band may ask too), else on its
+    // first element, else on the way back. An `autofocus` is applied by a callback of this same frame, so the
     // fallback waits for it to have run.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scheduleMicrotask(() {
-        if (!mounted || _content.hasFocus || _back.hasFocus) return;
+        if (!mounted || _content.hasFocus || _band.hasFocus) return;
         (_stops.firstOrNull ?? _back).requestFocus();
       });
     });

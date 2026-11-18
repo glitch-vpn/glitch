@@ -25,6 +25,7 @@ class ChoiceRow extends StatelessWidget {
     required this.children,
     this.selected = false,
     this.held = false,
+    this.lifted = false,
     this.onTap,
     this.onSecondaryTap,
     this.onLongPress,
@@ -44,6 +45,9 @@ class ChoiceRow extends StatelessWidget {
 
   /// The row's context menu is open.
   final bool held;
+
+  /// The remote's focus, which takes the pointer's one-rung-up fill.
+  final bool lifted;
   final VoidCallback? onTap;
   final VoidCallback? onSecondaryTap;
   final VoidCallback? onLongPress;
@@ -55,7 +59,7 @@ class ChoiceRow extends StatelessWidget {
     final metrics = tokens.metrics;
 
     return GlitchSurface(
-      calm: colors.surface,
+      calm: lifted ? colors.surface2 : colors.surface,
       selected: selected,
       held: held,
       onTap: onTap,
