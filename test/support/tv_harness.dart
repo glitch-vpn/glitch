@@ -265,6 +265,14 @@ Future<void> pressKeys(
   }
 }
 
+/// Walks the D-pad down until it stands on the element named [spot].
+Future<void> downTo(WidgetTester tester, String spot) async {
+  for (var step = 0; step < 80 && focusedSpot() != spot; step++) {
+    await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+  }
+  expect(focusedSpot(), spot);
+}
+
 /// Lets the shelf's 300 ms settle and the list's scroll land.
 Future<void> settleTv(WidgetTester tester) => pumpFrames(tester, frames: 10);
 

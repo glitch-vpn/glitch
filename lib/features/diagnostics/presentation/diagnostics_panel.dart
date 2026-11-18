@@ -53,14 +53,22 @@ Future<void> showDiagnosticsPanel(BuildContext context) async {
   }
 }
 
-GlitchStepBars _stepBars(BuildContext context, int step) => GlitchStepBars(
-  step: step,
-  steps: _steps,
-  semanticLabel: context.t.settings.routing.wizard.step(
+/// The wizard's step indicator, which owns the number of steps.
+class DiagnosticsStepBars extends StatelessWidget {
+  const DiagnosticsStepBars({required this.step, super.key});
+
+  final int step;
+
+  @override
+  Widget build(BuildContext context) => GlitchStepBars(
     step: step,
     steps: _steps,
-  ),
-);
+    semanticLabel: context.t.settings.routing.wizard.step(
+      step: step,
+      steps: _steps,
+    ),
+  );
+}
 
 Widget _stack(BuildContext context, List<Widget> children) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,7 +88,7 @@ GlitchPanelContent diagnosticsProviderContent(
   title: context.t.diagnostics.title,
   bodyKey: 'provider',
   body: _stack(context, [
-    _stepBars(context, 1),
+    const DiagnosticsStepBars(step: 1),
     DiagnosticsProviderStep(now: now),
   ]),
   footer: footer,
@@ -97,7 +105,7 @@ GlitchPanelContent _content(
   final controller = container.read(diagnosticsControllerProvider.notifier);
   final state = container.read(diagnosticsControllerProvider);
 
-  Widget bars(int step) => _stepBars(context, step);
+  Widget bars(int step) => DiagnosticsStepBars(step: step);
 
   Widget stack(List<Widget> children) => _stack(context, children);
 
@@ -242,11 +250,7 @@ GlitchPanelContent diagnosticsResultContent(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: metrics.spacingSm,
     children: [
-      GlitchStepBars(
-        step: 3,
-        steps: _steps,
-        semanticLabel: t.settings.routing.wizard.step(step: 3, steps: _steps),
-      ),
+      const DiagnosticsStepBars(step: 3),
       DiagnosticsSummary(run: progress),
     ],
   );

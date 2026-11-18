@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/provider_fact_text.dart';
 import '../../../core/l10n/provider_name.dart';
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/choice_rows.dart';
@@ -16,7 +15,6 @@ import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/subscription_tones.dart';
-import '../../../core/ui/tv_settings_rows.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/config_repository.dart';
 import '../../../data/repositories/subscription_repository.dart';
@@ -24,15 +22,29 @@ import '../../../i18n/translations.g.dart';
 import '../application/diagnostics_provider_choice.dart';
 import 'check_addresses_section.dart';
 
+/// Makes an element of the wizard a stop for the television's D-pad: draws
+/// what [builder] returns, told whether the remote is on it, and runs
+/// [onSelect] on OK. [autofocus] asks for the focus when the screen opens.
+typedef DiagnosticsStop =
+    Widget Function({
+      required String label,
+      required double radius,
+      required VoidCallback? onSelect,
+      required Widget Function(bool focused) builder,
+      bool autofocus,
+    });
+
 /// K26, the body of the diagnostics wizard's first step: the providers as K10's
 /// choice rows, then the collapsible check addresses. The panel that
 /// hosts it draws the step bars above and [DiagnosticsRunFooter] below.
 ///
-/// [now] is the moment the providers' facts are read against.
+/// [now] is the moment the providers' facts are read against. [stop] makes the
+/// rows and the check addresses' head stops for a remote.
 class DiagnosticsProviderStep extends ConsumerWidget {
-  const DiagnosticsProviderStep({required this.now, super.key});
+  const DiagnosticsProviderStep({required this.now, this.stop, super.key});
 
   final DateTime now;
+  final DiagnosticsStop? stop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,8 +54,8 @@ class DiagnosticsProviderStep extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingLg,
       children: [
-        DiagnosticsProviderList(now: now),
-        const CheckAddressesSection(),
+        DiagnosticsProviderList(now: now, stop: stop),
+        CheckAddressesSection(stop: stop),
       ],
     );
   }
@@ -53,9 +65,10 @@ class DiagnosticsProviderStep extends ConsumerWidget {
 /// provider like the others; a provider with no servers has nothing to check
 /// and is not listed.
 class DiagnosticsProviderList extends ConsumerWidget {
-  const DiagnosticsProviderList({required this.now, super.key});
+  const DiagnosticsProviderList({required this.now, this.stop, super.key});
 
   final DateTime now;
+  final DiagnosticsStop? stop;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,6 +93,7 @@ class DiagnosticsProviderList extends ConsumerWidget {
             group: group,
             subscription: subscriptions[group.provider.id],
             now: now,
+            stop: stop,
             picked: chosen == group.provider.id,
             onPicked:
                 () => ref
@@ -96,6 +110,7 @@ class _ProviderChoice extends StatelessWidget {
     required this.group,
     required this.subscription,
     required this.now,
+    required this.stop,
     required this.picked,
     required this.onPicked,
   });
@@ -103,6 +118,7 @@ class _ProviderChoice extends StatelessWidget {
   final ProviderWithServers group;
   final SubscriptionWithProvider? subscription;
   final DateTime now;
+  final DiagnosticsStop? stop;
   final bool picked;
   final VoidCallback onPicked;
 
@@ -133,19 +149,16 @@ class _ProviderChoice extends StatelessWidget {
       ],
     );
 
-    // On the television a row is one stop for the D-pad, which opens on the
-    // provider picked.
-    if (context.shellMode.isTelevision) {
+    if (stop case final stop?) {
       return Semantics(
         inMutuallyExclusiveGroup: true,
         checked: picked,
-        child: TvFocusBox(
+        child: stop(
           label: name,
           radius: tokens.metrics.roundCard,
           autofocus: picked,
           onSelect: onPicked,
-          builder:
-              (context, focused) => IgnorePointer(child: row(lifted: focused)),
+          builder: (focused) => row(lifted: focused),
         ),
       );
     }
@@ -163,7 +176,9 @@ class _ProviderChoice extends StatelessWidget {
 /// picked and while the check list is empty. The button is inset by its
 /// aberration's 3, so the shadow stays in the column.
 class DiagnosticsRunFooter extends ConsumerWidget {
-  const DiagnosticsRunFooter({required this.onRun, super.key});
+  const DiagnosticsRunFooter({required this.onRun, this.stop, super.key});
+
+  final DiagnosticsStop? stop;
 
   /// The provider to run over, as the stored groups hold it now.
   final ValueChanged<ProviderWithServers> onRun;
@@ -195,15 +210,13 @@ class DiagnosticsRunFooter extends ConsumerWidget {
         horizontal: GlitchEffects.buttonPrimaryReach * tokens.metrics.scale,
       ),
       child:
-          context.shellMode.isTelevision
-              ? TvFocusBox(
-                label: context.t.diagnostics.run,
-                radius: tokens.metrics.roundControl,
-                enabled: run != null,
-                onSelect: run,
-                builder: (context, focused) => IgnorePointer(child: button()),
-              )
-              : button(),
+          stop?.call(
+            label: context.t.diagnostics.run,
+            radius: tokens.metrics.roundControl,
+            onSelect: run,
+            builder: (focused) => button(),
+          ) ??
+          button(),
     );
   }
 }

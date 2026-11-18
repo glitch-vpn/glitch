@@ -14,7 +14,6 @@ import '../../../core/ui/badges/ping_badge.dart';
 import '../../../core/ui/country_flag.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_button_loader.dart';
-import '../../../core/ui/tv_settings_rows.dart';
 import '../../../core/utils/untrusted_input.dart';
 import '../../../data/vpn/diagnostics.dart';
 import '../../../i18n/translations.g.dart';
@@ -284,15 +283,14 @@ class _ChecksPassed extends StatelessWidget {
 /// gives and shows a whole number of rows, so both cuts fall between rows. The
 /// row being checked stays in view with two rows after it. [inBody] lays every
 /// row out in the host's own scrolling body, with no scroller of its own (the
-/// phone's result). [focusable] makes each row a stop for the television's
-/// D-pad, the list keeping [bottomInset] free under the last one for the fade
-/// it ends in.
+/// phone's result). [rowBuilder] draws each row in place of the plain one, and
+/// the list keeps [bottomInset] free under the last row for a fade it ends in.
 class DiagnosticsServerList extends StatefulWidget {
   const DiagnosticsServerList({
     required this.servers,
     this.visibleRows,
     this.inBody = false,
-    this.focusable = false,
+    this.rowBuilder,
     this.bottomInset = 0,
     super.key,
   });
@@ -300,7 +298,7 @@ class DiagnosticsServerList extends StatefulWidget {
   final List<ServerCheck> servers;
   final int? visibleRows;
   final bool inBody;
-  final bool focusable;
+  final Widget Function(BuildContext context, ServerCheck check)? rowBuilder;
   final double bottomInset;
 
   @override
@@ -360,17 +358,8 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
               itemCount: widget.servers.length,
               itemBuilder:
                   (context, index) =>
-                      widget.focusable
-                          ? TvFocusBox(
-                            radius: metrics.roundCard,
-                            clearBelow: widget.bottomInset,
-                            builder:
-                                (context, focused) => DiagnosticServerRow(
-                                  check: widget.servers[index],
-                                  lifted: focused,
-                                ),
-                          )
-                          : DiagnosticServerRow(check: widget.servers[index]),
+                      widget.rowBuilder?.call(context, widget.servers[index]) ??
+                      DiagnosticServerRow(check: widget.servers[index]),
             ),
           ),
         ),

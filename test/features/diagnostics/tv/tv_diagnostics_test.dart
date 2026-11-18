@@ -6,11 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
-import '../../support/diagnostics_run.dart';
-import '../../support/fake_diagnostics_run.dart';
-import '../../support/pump_screen.dart';
-import '../../support/tv_harness.dart';
-import '../../support/tv_settings_harness.dart';
+import '../../../support/diagnostics_run.dart';
+import '../../../support/fake_diagnostics_run.dart';
+import '../../../support/pump_screen.dart';
+import '../../../support/tv_harness.dart';
+import '../../../support/tv_settings_harness.dart';
 
 // The television's diagnostics (TV37, TV38, TV28) opened from About: the
 // D-pad's order on the first step and the ways out of a run. A run is a fake.
@@ -35,14 +35,7 @@ void main() {
   );
 
   Future<void> startRun(WidgetTester tester) async {
-    for (
-      var step = 0;
-      step < 20 && focusedSpot() != _labels.diagnostics.run;
-      step++
-    ) {
-      await pressKeys(tester, [_down]);
-    }
-    expect(focusedSpot(), _labels.diagnostics.run);
+    await downTo(tester, _labels.diagnostics.run);
     await pressKeys(tester, [_select]);
   }
 
@@ -119,18 +112,19 @@ void main() {
     });
   });
 
-  testWidgets('the remote\'s Back during the run does the same', (
-    tester,
-  ) async {
-    await underAndroid(() async {
-      await open(tester);
-      await startRun(tester);
+  testWidgets(
+    'the remote\'s Back during the run stops it and shows the result',
+    (tester) async {
+      await underAndroid(() async {
+        await open(tester);
+        await startRun(tester);
 
-      await pressBack(tester);
-      await settleTv(tester);
+        await pressBack(tester);
+        await settleTv(tester);
 
-      expect(run.stops, 1);
-      expect(find.text(_labels.diagnostics.title), findsOneWidget);
-    });
-  });
+        expect(run.stops, 1);
+        expect(find.text(_labels.diagnostics.title), findsOneWidget);
+      });
+    },
+  );
 }

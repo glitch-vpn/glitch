@@ -30,15 +30,6 @@ import '../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
 
-const _cities = [
-  ('Amsterdam', 'nl'),
-  ('Frankfurt', 'de'),
-  ('Helsinki', 'fi'),
-  ('London', 'gb'),
-  ('New York', 'us'),
-  ('Istanbul', 'tr'),
-];
-
 const _addresses = 6;
 
 typedef _Case =
@@ -51,7 +42,7 @@ final _cases = <_Case>[
     run: sampleRun(
       count: 30,
       checked: 0,
-      places: _cities,
+      places: sampleCities,
       checksPerServer: _addresses,
     ),
     stop: false,
@@ -60,18 +51,7 @@ final _cases = <_Case>[
   // DS3, DP2, DM3: twelve servers answered, one is being checked.
   (
     name: 'mixed',
-    run: sampleRun(
-      count: 30,
-      checked: 12,
-      checking: true,
-      places: _cities,
-      checksPerServer: _addresses,
-      failures: {
-        3: DiagnosticFailureKind.timedOut,
-        8: DiagnosticFailureKind.tlsHandshake,
-      },
-      passedChecks: {6: 4},
-    ),
+    run: sampleMixedRun(checking: true),
     stop: false,
     shells: {'simple', 'advanced', 'mobile'},
   ),
@@ -82,7 +62,7 @@ final _cases = <_Case>[
       count: 30,
       checked: 12,
       checking: true,
-      places: _cities,
+      places: sampleCities,
       checksPerServer: _addresses,
       failures: {3: DiagnosticFailureKind.timedOut},
       passedChecks: {6: 4},

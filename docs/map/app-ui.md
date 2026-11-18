@@ -856,8 +856,8 @@ after a hand-over it closes. The server list scrolls by itself, so it absorbs it
 sheet's «more below» fade must not hear them. `diagnosticsStarterProvider` is the seam a test replaces with a
 fake run (`test/support/fake_diagnostics_run.dart`).
 On the television (TV37, TV38, TV28) `pushTvDiagnostics` lays the same three steps in a `TvScreen` under
-Settings, one screen per controller state: the steps read `context.shellMode.isTelevision` to become D-pad stops
-(provider rows, the check addresses' head, Run, the result's rows), Stop sits in the band and holds the D-pad,
+Settings, one screen per controller state. The shared steps stay blind to the shell: the TV screen hands them a
+`DiagnosticsStop` (provider rows, the check addresses' head, Run) and a `rowBuilder` (the result's rows), Stop sits in the band and holds the D-pad,
 and a pop during the run stops it and shows the result. The result has no Send until the device link exists.
 Share writes the report itself into `<temporary directory>/diagnostics/` and shares the path, since
 `share_plus` never deletes the copy it makes of in-memory bytes. The folder is emptied before each share

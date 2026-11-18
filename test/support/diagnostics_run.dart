@@ -11,6 +11,32 @@ import 'package:glitch_vpn/data/vpn/routing_plan.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
+/// The cities a made-up run names its servers after, in turn.
+const sampleCities = [
+  ('Amsterdam', 'nl'),
+  ('Frankfurt', 'de'),
+  ('Helsinki', 'fi'),
+  ('London', 'gb'),
+  ('New York', 'us'),
+  ('Istanbul', 'tr'),
+];
+
+/// Thirty servers named after [sampleCities], six checks each: the first
+/// [checked] answered, two of them failing and one passing four checks.
+DiagnosticsProgress sampleMixedRun({int checked = 12, bool checking = false}) =>
+    sampleRun(
+      count: 30,
+      checked: checked,
+      checking: checking,
+      places: sampleCities,
+      checksPerServer: 6,
+      failures: {
+        3: DiagnosticFailureKind.timedOut,
+        8: DiagnosticFailureKind.tlsHandshake,
+      },
+      passedChecks: {6: 4},
+    );
+
 /// A run of [count] servers: the first [checked] have a result, the one after
 /// is being checked when [checking], the ones named in [failures] failed with
 /// that kind, the rest still wait.

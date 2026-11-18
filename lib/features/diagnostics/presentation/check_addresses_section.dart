@@ -16,15 +16,20 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/list_edit_button.dart';
-import '../../../core/ui/tv_settings_rows.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
+import 'diagnostics_provider_step.dart' show DiagnosticsStop;
 
 /// K26's «Check addresses»: a section with no card, collapsed until opened. The
 /// list is the stored one; every change is written through at once.
 class CheckAddressesSection extends ConsumerStatefulWidget {
-  const CheckAddressesSection({super.key});
+  const CheckAddressesSection({this.stop, super.key});
+
+  /// Makes the head a stop for a remote, which also has no long press to start
+  /// editing: the remove buttons then stand beside the fields, as on the
+  /// desktop.
+  final DiagnosticsStop? stop;
 
   @override
   ConsumerState<CheckAddressesSection> createState() =>
@@ -48,8 +53,8 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final stored = ref.watch(preferencesProvider).value?.checkAddresses;
-    final television = context.shellMode.isTelevision;
-    final phone = !context.shellMode.isDesktop && !television;
+    final remote = widget.stop != null;
+    final phone = !context.shellMode.isDesktop && !remote;
 
     Widget head() => SizedBox(
       height: _headExtent * metrics.scale,
@@ -96,17 +101,19 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
-        if (television)
-          TvFocusBox(
-            label: context.t.diagnostics.checkAddresses,
-            radius: metrics.roundControl,
-            onSelect: _toggle,
-            builder: (context, focused) => IgnorePointer(child: head()),
-          )
-        else
-          head(),
+        widget.stop?.call(
+              label: context.t.diagnostics.checkAddresses,
+              radius: metrics.roundControl,
+              onSelect: _toggle,
+              builder: (focused) => head(),
+            ) ??
+            head(),
         if (_expanded && stored != null)
-          _AddressEditor(stored: stored, editing: _editing),
+          _AddressEditor(
+            stored: stored,
+            editing: _editing,
+            removeBesideField: remote,
+          ),
       ],
     );
   }
@@ -129,10 +136,15 @@ class _Address {
 /// own rows from then on, so a row being typed in is not rebuilt under the
 /// cursor by the write that follows each change.
 class _AddressEditor extends ConsumerStatefulWidget {
-  const _AddressEditor({required this.stored, required this.editing});
+  const _AddressEditor({
+    required this.stored,
+    required this.editing,
+    required this.removeBesideField,
+  });
 
   final List<String> stored;
   final bool editing;
+  final bool removeBesideField;
 
   @override
   ConsumerState<_AddressEditor> createState() => _AddressEditorState();
@@ -232,14 +244,12 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
-    // A remote has no long press to start editing: the remove buttons stand
-    // beside the fields, as on the desktop.
-    final desktop =
-        context.shellMode.isDesktop || context.shellMode.isTelevision;
+    final removeBesideField =
+        context.shellMode.isDesktop || widget.removeBesideField;
     final labels = context.t;
 
     Widget? remover(_Address row) {
-      if (desktop) {
+      if (removeBesideField) {
         return GlitchButton.icon(
           icon: tokens.icons.delete,
           semanticLabel: labels.common.delete,

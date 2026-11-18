@@ -154,6 +154,7 @@ Future<void> pumpTvDiagnostics(
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowRight,
-    LogicalKeyboardKey.select,
   ]);
+  await downTo(tester, 'Collect diagnostics');
+  await pressKeys(tester, [LogicalKeyboardKey.select]);
 }

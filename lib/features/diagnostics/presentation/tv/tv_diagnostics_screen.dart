@@ -9,7 +9,6 @@ import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
-import '../../../../core/ui/glitch_step_bars.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
@@ -17,11 +16,10 @@ import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/diagnostics_controller.dart';
+import '../diagnostics_panel.dart' show DiagnosticsStepBars;
 import '../diagnostics_provider_step.dart';
 import '../diagnostics_result.dart';
 import '../diagnostics_run_step.dart';
-
-const _steps = 3;
 
 /// The diagnostics wizard on the television (TV37, TV38, TV28): the phone's
 /// three steps, one screen each under Settings, the controller's state saying
@@ -42,13 +40,21 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
   /// The moment the providers' facts are read against.
   final _now = DateTime.now();
 
-  Widget _stepBars(int step) => GlitchStepBars(
-    step: step,
-    steps: _steps,
-    semanticLabel: context.t.settings.routing.wizard.step(
-      step: step,
-      steps: _steps,
-    ),
+  /// An element the D-pad stands on, drawn by [builder]; without an
+  /// [onSelect] it is no stop.
+  Widget _stop({
+    required String label,
+    required double radius,
+    required VoidCallback? onSelect,
+    required Widget Function(bool focused) builder,
+    bool autofocus = false,
+  }) => TvFocusBox(
+    label: label,
+    radius: radius,
+    enabled: onSelect != null,
+    autofocus: autofocus,
+    onSelect: onSelect,
+    builder: (context, focused) => IgnorePointer(child: builder(focused)),
   );
 
   @override
@@ -74,9 +80,10 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: metrics.spacingSm,
               children: [
-                _stepBars(1),
-                DiagnosticsProviderStep(now: _now),
+                const DiagnosticsStepBars(step: 1),
+                DiagnosticsProviderStep(now: _now, stop: _stop),
                 DiagnosticsRunFooter(
+                  stop: _stop,
                   onRun:
                       (provider) => controller.run(
                         provider,
@@ -98,17 +105,15 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
           backLabel: t.navigation.settings,
           title: t.diagnostics.title,
           actions: [
-            TvFocusBox(
+            _stop(
               label: t.diagnostics.stop,
               radius: metrics.roundControl,
               autofocus: true,
               onSelect: controller.stop,
               builder:
-                  (context, focused) => IgnorePointer(
-                    child: GlitchButton.secondary(
-                      label: t.diagnostics.stop,
-                      onPressed: () {},
-                    ),
+                  (focused) => GlitchButton.secondary(
+                    label: t.diagnostics.stop,
+                    onPressed: controller.stop,
                   ),
             ),
           ],
@@ -116,7 +121,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: metrics.spacingSm,
             children: [
-              _stepBars(2),
+              const DiagnosticsStepBars(step: 2),
               DiagnosticsProgressLine(
                 finished: progress?.finished ?? 0,
                 total: progress?.servers.length ?? provider.servers.length,
@@ -143,7 +148,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: metrics.spacingSm,
                   children: [
-                    _stepBars(3),
+                    const DiagnosticsStepBars(step: 3),
                     DiagnosticsSummary(run: progress),
                     Expanded(
                       child: DiagnosticsServerList(
@@ -151,8 +156,17 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
                             progress.servers
                                 .where((check) => check.hasOutcome)
                                 .toList(),
-                        focusable: true,
                         bottomInset: fade,
+                        rowBuilder:
+                            (context, check) => TvFocusBox(
+                              radius: metrics.roundCard,
+                              clearBelow: fade,
+                              builder:
+                                  (context, focused) => DiagnosticServerRow(
+                                    check: check,
+                                    lifted: focused,
+                                  ),
+                            ),
                       ),
                     ),
                   ],
