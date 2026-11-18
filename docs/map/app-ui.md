@@ -829,7 +829,7 @@ and what the core owns*). Its detail panel says when the matched rule is not sup
 engine. Logs can be shared and the inspector shows visited hosts — both send user data off the device,
 so they redact by construction, before the string is built.
 
-Logs (K23): `LogsController` (`connection_info/application`) holds the newest 500 lines of `VpnService.onLog`,
+Logs (K23): `LogsController` (`connection_info/application`) holds the newest 2000 lines (`VpnService.logCapacity`, also the plugin's ring) of `VpnService.onLog`,
 the level, the search and the pause. Pause freezes the list while lines keep arriving; Resume shows them.
 Clear empties it, and `LogsClearedMark` (kept alive for the session) remembers the newest line it
 emptied, so reopening Logs seeds only what came after. The level is not stored: `VpnService.setLogLevel` takes it and Off is the launch state.

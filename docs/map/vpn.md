@@ -99,8 +99,9 @@ Native libraries are fetched by the platform builds, pinned by `libglitchcore_ve
   `0` errors, `1` info and warnings, `2` all — the OFF / ERRORS / INFO / DEBUG control. The level is
   held in memory and is Off at every launch: the first `initialize()` that succeeds sends verbosity `-1`
   and the inspector off, since the core keeps both as globals across an isolate restart and the Windows
-  service keeps them for its next client. The plugin's file logging (`configureLogging(toFile:)`) is
-  never turned on, so a log never reaches a file.
+  service keeps them for its next client. That first `initialize()` also sets the plugin's ring to
+  `VpnService.logCapacity` (2000) lines through `configureLogging(maxLogLines:)`. The plugin's file
+  logging (`configureLogging(toFile:)`) is never turned on, so a log never reaches a file.
 - A status `error` with a reason is an engine refusal: `VpnService.onEngineRefused` reads its kind from
   the reason (`engineRefusalKindOf`) and carries the reason redacted with the hosts and proxy names of
   the last connect, and the engine that connect chose (null for a session older than the process). A

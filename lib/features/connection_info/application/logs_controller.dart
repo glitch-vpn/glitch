@@ -10,6 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/vpn/record_redaction.dart';
 import '../../../data/vpn/session_records.dart';
+import '../../../data/vpn/vpn_service.dart';
 
 part 'logs_controller.g.dart';
 
@@ -86,7 +87,7 @@ class LogsClearedMark extends _$LogsClearedMark {
 @riverpod
 class LogsController extends _$LogsController {
   /// What the plugin's own ring holds.
-  static const capacity = 500;
+  static const capacity = VpnService.logCapacity;
 
   @override
   LogsState build() {

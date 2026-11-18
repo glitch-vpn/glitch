@@ -536,16 +536,44 @@ void main() {
     });
   });
 
-  test("the plugin's file logging is never turned on", () {
-    final offenders = [
-      for (final entity in Directory('lib').listSync(recursive: true))
-        if (entity is File &&
-            entity.path.endsWith('.dart') &&
-            RegExp(
-              r'configureLogging\(|fileLogging',
-            ).hasMatch(entity.readAsStringSync()))
-          entity.path,
-    ];
-    expect(offenders, isEmpty);
+  group("the plugin's file logging is never turned on", () {
+    // A `configureLogging(` call that sets the ring is allowed; one that names
+    // `toFile`, or any `fileLogging`, is not.
+    final forbidden = RegExp(r'configureLogging\([^)]*\btoFile\b|fileLogging');
+
+    test('lib holds no such call', () {
+      final offenders = [
+        for (final entity in Directory('lib').listSync(recursive: true))
+          if (entity is File &&
+              entity.path.endsWith('.dart') &&
+              forbidden.hasMatch(entity.readAsStringSync()))
+            entity.path,
+      ];
+      expect(offenders, isEmpty);
+    });
+
+    test(
+      'a call that sets the ring passes and one that sets the file fails',
+      () {
+        expect(
+          forbidden.hasMatch('c.configureLogging(maxLogLines: 2000)'),
+          isFalse,
+        );
+        expect(
+          forbidden.hasMatch(
+            r'c.configureLogging(maxLogLines: 1, toFile: true)',
+          ),
+          isTrue,
+        );
+        expect(
+          forbidden.hasMatch(
+            'c.configureLogging(\n maxLogLines: 1,\n toFile: true)',
+          ),
+          isTrue,
+        );
+        expect(forbidden.hasMatch('c.configureLogging(toFile: false)'), isTrue);
+        expect(forbidden.hasMatch('var fileLogging = true;'), isTrue);
+      },
+    );
   });
 }

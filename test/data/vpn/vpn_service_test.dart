@@ -591,6 +591,23 @@ void main() {
       },
     );
 
+    test('the log ring is set to the Logs screen length once', () async {
+      final lengths = <int>[];
+      final service = VpnService(
+        core: core,
+        initializeCore: () async {},
+        setLogsVerbosity: (_) async {},
+        setLogRingLength: (lines) async => lengths.add(lines),
+        setConnectionInspector: (_) async {},
+      );
+
+      await service.initialize();
+      await service.initialize();
+
+      expect(lengths, [2000]);
+      expect(VpnService.logCapacity, 2000);
+    });
+
     test('nothing is sent to a core that did not initialise', () async {
       final calls = <String>[];
       final service = VpnService(

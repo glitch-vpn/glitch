@@ -201,6 +201,9 @@ Future<void> _askNotificationPermission() async {
 }
 
 class VpnService {
+  /// How many log lines the plugin's ring keeps, and so how many Logs shows.
+  static const logCapacity = 2000;
+
   VpnService({
     GlitchVpnCore? core,
     LinkedEngineReader? readLinkedEngines,
@@ -210,10 +213,16 @@ class VpnService {
     InstalledAppsSource? installedAppsSource,
     Future<void> Function()? initializeCore,
     Future<void> Function(int level)? setLogsVerbosity,
+    Future<void> Function(int lines)? setLogRingLength,
     Future<void> Function(bool on)? setConnectionInspector,
   }) : _core = core ?? GlitchVpnCore.instance,
        _initializeCore = initializeCore ?? GlitchVpnCore.initialize,
        _setLogsVerbosity = setLogsVerbosity ?? GlitchVpnCore.setLogsVerbosity,
+       _setLogRingLength =
+           setLogRingLength ??
+           ((lines) => (core ?? GlitchVpnCore.instance).configureLogging(
+             maxLogLines: lines,
+           )),
        _setConnectionInspector =
            setConnectionInspector ?? GlitchVpnCore.setConnectionInspector,
        _readLinkedEngines = readLinkedEngines ?? _linkedEngines,
@@ -228,6 +237,7 @@ class VpnService {
   final GlitchVpnCore _core;
   final Future<void> Function() _initializeCore;
   final Future<void> Function(int level) _setLogsVerbosity;
+  final Future<void> Function(int lines) _setLogRingLength;
   final Future<void> Function(bool on) _setConnectionInspector;
   final LinkedEngineReader _readLinkedEngines;
   final CoreVersionsReader _readCoreVersions;
@@ -337,8 +347,8 @@ class VpnService {
   /// The core's lines, scrubbed by the core, at the level [setLogLevel] set.
   Stream<VpnLog> get onLog => _core.onLogsChanged;
 
-  /// The last lines the plugin kept (500). Held in memory only: the plugin's
-  /// file logging is never turned on.
+  /// The last lines the plugin kept ([logCapacity]). Held in memory only: the
+  /// plugin's file logging is never turned on.
   List<VpnLog> get recentLogs => _core.recentLogs;
 
   LogLevelChoice _logLevel = LogLevelChoice.off;
@@ -408,9 +418,15 @@ class VpnService {
 
   /// The core keeps its log level and the inspector as globals across an
   /// isolate restart, and the Windows service keeps them for its next client,
-  /// so a launch asks for both off instead of trusting what it finds.
+  /// so a launch asks for both off instead of trusting what it finds. The ring
+  /// length is set here too, once, since the plugin starts at its own default.
   Future<void> _silenceCore() async {
     _logLevel = LogLevelChoice.off;
+    try {
+      await _setLogRingLength(logCapacity);
+    } catch (_) {
+      // The ring keeps its own length; Logs still bounds its list.
+    }
     try {
       await _setLogsVerbosity(LogLevelChoice.off.verbosity);
       await _setConnectionInspector(false);
