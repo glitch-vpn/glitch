@@ -67,6 +67,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0507](backlog/B-0507-hotspot-count-blocked-away.md) `vpn` `app-ui` The hotspot counts a blocked device that left as on the network
 - [B-0506](backlog/B-0506-plugin-stops-foreign-hotspot.md) `vpn` The plugin's hotspot stop turns off a Mobile hotspot it did not start
 - [B-0505](backlog/B-0505-core-tests-flaky-under-load.md) `vpn` Core tests fail when several compositions run at once
 - [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
