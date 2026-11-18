@@ -275,6 +275,8 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abo hinzugefügt';
 	@override String get fieldPlaceholder => 'Konfiguration oder Abo-Link einfügen';
+	@override String get tvTypeLink => 'Link eingeben';
+	@override String get tvFieldPlaceholder => 'Konfiguration oder Abo-Link';
 	@override String get insecureLink => 'unsicherer http-Link';
 	@override String get localLink => 'Link zu einer lokalen Adresse';
 	@override String get fetching => 'Server werden abgerufen…';
@@ -2054,6 +2056,8 @@ extension on TranslationsDe {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abo hinzugefügt',
 			'addConfig.fieldPlaceholder' => 'Konfiguration oder Abo-Link einfügen',
+			'addConfig.tvTypeLink' => 'Link eingeben',
+			'addConfig.tvFieldPlaceholder' => 'Konfiguration oder Abo-Link',
 			'addConfig.insecureLink' => 'unsicherer http-Link',
 			'addConfig.localLink' => 'Link zu einer lokalen Adresse',
 			'addConfig.fetching' => 'Server werden abgerufen…',
@@ -2454,10 +2458,10 @@ extension on TranslationsDe {
 			'diagnostics.title' => 'Diagnose',
 			'diagnostics.checkAddresses' => 'Prüfadressen',
 			'diagnostics.addAddress' => 'Adresse hinzufügen',
-			'diagnostics.addressRemoved' => 'Adresse entfernt',
-			'diagnostics.run' => 'Starten',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addressRemoved' => 'Adresse entfernt',
+			'diagnostics.run' => 'Starten',
 			'diagnostics.stop' => 'Stoppen',
 			'diagnostics.waiting' => 'Wartet',
 			'diagnostics.connect' => 'Aufbau',

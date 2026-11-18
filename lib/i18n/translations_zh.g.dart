@@ -275,6 +275,8 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
 	@override String get addedTitle => '订阅已添加';
 	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
+	@override String get tvTypeLink => '输入链接';
+	@override String get tvFieldPlaceholder => '配置或订阅链接';
 	@override String get insecureLink => '不安全的 http 链接';
 	@override String get localLink => '指向本地地址的链接';
 	@override String get fetching => '正在获取服务器…';
@@ -2040,6 +2042,8 @@ extension on TranslationsZh {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
 			'addConfig.addedTitle' => '订阅已添加',
 			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
+			'addConfig.tvTypeLink' => '输入链接',
+			'addConfig.tvFieldPlaceholder' => '配置或订阅链接',
 			'addConfig.insecureLink' => '不安全的 http 链接',
 			'addConfig.localLink' => '指向本地地址的链接',
 			'addConfig.fetching' => '正在获取服务器…',
@@ -2440,10 +2444,10 @@ extension on TranslationsZh {
 			'diagnostics.title' => '诊断',
 			'diagnostics.checkAddresses' => '检测地址',
 			'diagnostics.addAddress' => '添加地址',
-			'diagnostics.addressRemoved' => '地址已移除',
-			'diagnostics.run' => '运行',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addressRemoved' => '地址已移除',
+			'diagnostics.run' => '运行',
 			'diagnostics.stop' => '停止',
 			'diagnostics.waiting' => '等待中',
 			'diagnostics.connect' => '连接',

@@ -451,6 +451,12 @@ class Translations$addConfig$en {
 	/// en: 'Paste config or subscription link'
 	String get fieldPlaceholder => 'Paste config or subscription link';
 
+	/// en: 'Type a link'
+	String get tvTypeLink => 'Type a link';
+
+	/// en: 'Config or subscription link'
+	String get tvFieldPlaceholder => 'Config or subscription link';
+
 	/// en: 'insecure http link'
 	String get insecureLink => 'insecure http link';
 
@@ -3358,6 +3364,8 @@ extension on Translations {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
+			'addConfig.tvTypeLink' => 'Type a link',
+			'addConfig.tvFieldPlaceholder' => 'Config or subscription link',
 			'addConfig.insecureLink' => 'insecure http link',
 			'addConfig.localLink' => 'link to a local address',
 			'addConfig.fetching' => 'Fetching server configs…',
@@ -3758,10 +3766,10 @@ extension on Translations {
 			'diagnostics.title' => 'Diagnostics',
 			'diagnostics.checkAddresses' => 'Check addresses',
 			'diagnostics.addAddress' => 'Add address',
-			'diagnostics.addressRemoved' => 'Address removed',
-			'diagnostics.run' => 'Run',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addressRemoved' => 'Address removed',
+			'diagnostics.run' => 'Run',
 			'diagnostics.stop' => 'Stop',
 			'diagnostics.waiting' => 'Waiting',
 			'diagnostics.connect' => 'Connect',

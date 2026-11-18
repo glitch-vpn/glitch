@@ -153,6 +153,8 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Subscription added",
     "fieldPlaceholder": "Paste config or subscription link",
+    "tvTypeLink": "Type a link",
+    "tvFieldPlaceholder": "Config or subscription link",
     "insecureLink": "insecure http link",
     "localLink": "link to a local address",
     "fetching": "Fetching server configs…",

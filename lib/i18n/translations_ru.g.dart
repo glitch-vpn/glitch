@@ -275,6 +275,8 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Подписка добавлена';
 	@override String get fieldPlaceholder => 'Вставьте конфиг или ссылку подписки';
+	@override String get tvTypeLink => 'Ввести ссылку';
+	@override String get tvFieldPlaceholder => 'Конфиг или ссылка подписки';
 	@override String get insecureLink => 'небезопасная http-ссылка';
 	@override String get localLink => 'ссылка на локальный адрес';
 	@override String get fetching => 'Загрузка серверов…';
@@ -2096,6 +2098,8 @@ extension on TranslationsRu {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Подписка добавлена',
 			'addConfig.fieldPlaceholder' => 'Вставьте конфиг или ссылку подписки',
+			'addConfig.tvTypeLink' => 'Ввести ссылку',
+			'addConfig.tvFieldPlaceholder' => 'Конфиг или ссылка подписки',
 			'addConfig.insecureLink' => 'небезопасная http-ссылка',
 			'addConfig.localLink' => 'ссылка на локальный адрес',
 			'addConfig.fetching' => 'Загрузка серверов…',
@@ -2496,10 +2500,10 @@ extension on TranslationsRu {
 			'diagnostics.title' => 'Диагностика',
 			'diagnostics.checkAddresses' => 'Адреса проверки',
 			'diagnostics.addAddress' => 'Добавить адрес',
-			'diagnostics.addressRemoved' => 'Адрес удалён',
-			'diagnostics.run' => 'Запустить',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addressRemoved' => 'Адрес удалён',
+			'diagnostics.run' => 'Запустить',
 			'diagnostics.stop' => 'Остановить',
 			'diagnostics.waiting' => 'Ожидание',
 			'diagnostics.connect' => 'Коннект',

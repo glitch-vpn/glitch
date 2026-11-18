@@ -152,6 +152,8 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",
+    "tvTypeLink": "Bağlantı yaz",
+    "tvFieldPlaceholder": "Yapılandırma veya abonelik bağlantısı",
     "insecureLink": "güvensiz http bağlantısı",
     "localLink": "yerel adrese bağlantı",
     "fetching": "Sunucular getiriliyor…",

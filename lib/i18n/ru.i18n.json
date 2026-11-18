@@ -156,6 +156,8 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Подписка добавлена",
     "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",
+    "tvTypeLink": "Ввести ссылку",
+    "tvFieldPlaceholder": "Конфиг или ссылка подписки",
     "insecureLink": "небезопасная http-ссылка",
     "localLink": "ссылка на локальный адрес",
     "fetching": "Загрузка серверов…",

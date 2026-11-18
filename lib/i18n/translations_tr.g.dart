@@ -275,6 +275,8 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abonelik eklendi';
 	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
+	@override String get tvTypeLink => 'Bağlantı yaz';
+	@override String get tvFieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı';
 	@override String get insecureLink => 'güvensiz http bağlantısı';
 	@override String get localLink => 'yerel adrese bağlantı';
 	@override String get fetching => 'Sunucular getiriliyor…';
@@ -2041,6 +2043,8 @@ extension on TranslationsTr {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abonelik eklendi',
 			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
+			'addConfig.tvTypeLink' => 'Bağlantı yaz',
+			'addConfig.tvFieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı',
 			'addConfig.insecureLink' => 'güvensiz http bağlantısı',
 			'addConfig.localLink' => 'yerel adrese bağlantı',
 			'addConfig.fetching' => 'Sunucular getiriliyor…',
@@ -2441,10 +2445,10 @@ extension on TranslationsTr {
 			'diagnostics.title' => 'Tanılama',
 			'diagnostics.checkAddresses' => 'Kontrol adresleri',
 			'diagnostics.addAddress' => 'Adres ekle',
-			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
-			'diagnostics.run' => 'Çalıştır',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
+			'diagnostics.run' => 'Çalıştır',
 			'diagnostics.stop' => 'Durdur',
 			'diagnostics.waiting' => 'Bekliyor',
 			'diagnostics.connect' => 'Bağlantı',

@@ -153,6 +153,8 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Suscripción añadida",
     "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",
+    "tvTypeLink": "Escribir un enlace",
+    "tvFieldPlaceholder": "Configuración o enlace de suscripción",
     "insecureLink": "enlace http inseguro",
     "localLink": "enlace a una dirección local",
     "fetching": "Obteniendo servidores…",

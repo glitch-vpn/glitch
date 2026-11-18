@@ -153,6 +153,8 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abo hinzugefügt",
     "fieldPlaceholder": "Konfiguration oder Abo-Link einfügen",
+    "tvTypeLink": "Link eingeben",
+    "tvFieldPlaceholder": "Konfiguration oder Abo-Link",
     "insecureLink": "unsicherer http-Link",
     "localLink": "Link zu einer lokalen Adresse",
     "fetching": "Server werden abgerufen…",
