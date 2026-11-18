@@ -59,20 +59,6 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
     builder: (context, focused) => IgnorePointer(child: builder(focused)),
   );
 
-  /// A text field the D-pad passes without raising the keyboard.
-  Widget _fieldTarget({
-    required String label,
-    required double radius,
-    required Widget Function(FocusNode fieldNode, VoidCallback endTyping)
-    builder,
-    bool startTyping = false,
-  }) => _TvTypingTarget(
-    label: label,
-    radius: radius,
-    startTyping: startTyping,
-    builder: builder,
-  );
-
   @override
   Widget build(BuildContext context) {
     final t = context.t;
@@ -100,7 +86,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
                 DiagnosticsProviderStep(
                   now: _now,
                   focusTarget: _focusTarget,
-                  fieldTarget: _fieldTarget,
+                  fieldTarget: _TvTypingTarget.new,
                 ),
                 DiagnosticsRunFooter(
                   focusTarget: _focusTarget,
@@ -211,8 +197,8 @@ class _TvTypingTarget extends StatefulWidget {
   const _TvTypingTarget({
     required this.label,
     required this.radius,
-    required this.startTyping,
     required this.builder,
+    this.startTyping = false,
   });
 
   final String label;
@@ -275,14 +261,10 @@ class _TvTypingTargetState extends State<_TvTypingTarget> {
     child: TvFocusBox(
       label: widget.label,
       radius: widget.radius,
-      holdsInput: true,
+      holdsInput: _typing,
       focusNode: _stop,
       onSelect: _startTyping,
-      builder:
-          (context, focused) => ExcludeFocus(
-            excluding: !_typing,
-            child: widget.builder(_field, _endTyping),
-          ),
+      builder: (context, focused) => widget.builder(_field, _endTyping),
     ),
   );
 }

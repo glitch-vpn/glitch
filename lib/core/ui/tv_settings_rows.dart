@@ -73,10 +73,10 @@ class TvFocusBox extends StatefulWidget {
   /// section shown.
   final bool selected;
 
-  /// The control [builder] draws takes the focus itself once the page hands it
-  /// over, such as a text field the remote types in after OK. The element is
-  /// then focused, ringed and lifted only while it holds the focus itself, and
-  /// the control inside is left to decide for itself whether it can take it.
+  /// The control [builder] draws takes the focus itself while this is true,
+  /// such as a text field the remote types in after OK. The element is then
+  /// focused, ringed and lifted only while it holds the focus itself; while
+  /// false the control inside cannot take the focus.
   final bool holdsInput;
 
   /// How much of its scroll view the element keeps free under it once it is

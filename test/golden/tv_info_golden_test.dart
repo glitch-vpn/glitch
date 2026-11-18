@@ -69,11 +69,7 @@ void main() {
   _frames('tv32_first_row', 'Logs, the first row', (tester, variant) async {
     await pumpTvInfo(tester, variant: variant);
     await pressKeys(tester, [LogicalKeyboardKey.select]);
-    tester
-        .state<ScrollableState>(find.byType(Scrollable).last)
-        .position
-        .jumpTo(0);
-    await pumpFrames(tester, frames: 3);
+    await scrollListToStart(tester);
     await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
   });
 

@@ -312,7 +312,17 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: metrics.spacingXs,
                 children: [
-                  Expanded(child: _field(row, labels)),
+                  Expanded(
+                    child: _AddressField(
+                      row: row,
+                      fieldTarget: widget.fieldTarget,
+                      startTyping: _startedTyping.remove(row),
+                      onCommit: () => _commit(row),
+                      onEdited: () {
+                        if (row.invalid) setState(() => row.invalid = false);
+                      },
+                    ),
+                  ),
                   if (remover(row) case final button?)
                     SizedBox(
                       height: GlitchField.regularHeight * metrics.scale,
@@ -336,13 +346,32 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       ],
     );
   }
+}
 
-  /// The field of [row], saved when the focus leaves it. A remote reaches it
-  /// through [RemoteFieldTarget], whose Done ends typing and so leaves it.
-  Widget _field(_Address row, Translations labels) {
+/// The field of an [_Address], saved when the focus leaves it. A remote reaches
+/// it through [RemoteFieldTarget], whose Done ends typing and so leaves it.
+class _AddressField extends StatelessWidget {
+  const _AddressField({
+    required this.row,
+    required this.fieldTarget,
+    required this.startTyping,
+    required this.onCommit,
+    required this.onEdited,
+  });
+
+  final _Address row;
+  final RemoteFieldTarget? fieldTarget;
+  final bool startTyping;
+  final VoidCallback onCommit;
+  final VoidCallback onEdited;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = context.t;
+
     Widget field({FocusNode? focusNode, VoidCallback? endTyping}) => Focus(
       onFocusChange: (focused) {
-        if (!focused) _commit(row);
+        if (!focused) onCommit();
       },
       child: GlitchField(
         type: GlitchFieldType.config,
@@ -352,20 +381,18 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
         minLines: 1,
         tone: row.invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
         message: row.invalid ? labels.url.schemeUnsupported : null,
-        onChanged: (_) {
-          if (row.invalid) setState(() => row.invalid = false);
-        },
-        onSubmitted: (_) => endTyping == null ? _commit(row) : endTyping(),
+        onChanged: (_) => onEdited(),
+        onSubmitted: (_) => endTyping == null ? onCommit() : endTyping(),
       ),
     );
 
-    final target = widget.fieldTarget;
+    final target = fieldTarget;
     if (target == null) return field();
 
     return target(
       label: row.saved ?? labels.diagnostics.addAddress,
       radius: context.tokens.metrics.roundControl,
-      startTyping: _startedTyping.remove(row),
+      startTyping: startTyping,
       builder:
           (fieldNode, endTyping) =>
               field(focusNode: fieldNode, endTyping: endTyping),

@@ -197,11 +197,7 @@ void main() {
   ) async {
     await underAndroid(() async {
       await _openLogs(tester);
-      tester
-          .state<ScrollableState>(find.byType(Scrollable).last)
-          .position
-          .jumpTo(0);
-      await pumpFrames(tester, frames: 3);
+      await scrollListToStart(tester);
       await pressKeys(tester, [_down]);
 
       final row = tester.getRect(find.byType(LogRow).first);

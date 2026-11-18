@@ -251,6 +251,16 @@ Future<void> pressBack(WidgetTester tester) async {
   await pumpFrames(tester, frames: 3);
 }
 
+/// Scrolls the screen's list to its start, where its first row has no room
+/// above it.
+Future<void> scrollListToStart(WidgetTester tester) async {
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).last)
+      .position
+      .jumpTo(0);
+  await pumpFrames(tester, frames: 3);
+}
+
 /// Where the D-pad stands, by the label the hub gave the node.
 String? focusedSpot() => FocusManager.instance.primaryFocus?.debugLabel;
 
