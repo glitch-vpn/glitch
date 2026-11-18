@@ -20,6 +20,18 @@ The person, 2026-11-18, for Logs and the request inspector alike:
    off; the screen still holds only its setting's number.
 3. Saving what the screen holds to a file.
 
+## Decided (the person, 2026-11-18)
+
+- Recording: a «Record» button on the screen opens a drawer where the user picks the file (folder and
+  name, or one path) and whether the lines are filtered (redacted the way Share redacts). Recording lasts
+  the session: a restart does not resume it.
+- Once recording, «Record» reads «Stop». Stop asks for confirmation in a dialog; once confirmed, a toast
+  says the recording stopped, with an action that opens the file's folder.
+- The same for the request inspector.
+
+Proposed, for the person when the card is taken: «filtered» on by default; the default name carries the
+screen and the start time (`glitch-logs-<date>-<time>.txt`, `glitch-requests-…`) in the user's Documents.
+
 ## Notes
 
 - The plugin already bounds both rings and can mirror logs to a file:
