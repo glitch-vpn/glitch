@@ -196,3 +196,27 @@ route): the fork's clear skipped NetMgmt routes whose destination is multicast, 
 there. Windows' own routes on the idle adapter are all Local (255.255.255.255/32, 224.0.0.0/4,
 169.254.0.0/16 and an APIPA /32, ff00::/8, fe80::/64). No leak: the route sat on a disconnected adapter.
 Fixed in the fork (14b956d): the protocol alone decides.
+
+## Done, 2026-11-18
+
+The person's walk on a local build (core e9d20ca with fork glitch.9, linked through
+`LIBGLITCHCORE_LOCAL`): four xray cycles and three mihomo cycles in a row, every connect through. The
+TUN layer's start took 26-82 ms on xray (from 2.8-5.7 s) and mihomo's whole `ApplyConfig` 104-253 ms; a
+stop took 8-83 ms on xray (from 0.1-2.9 s) and 32-55 ms on mihomo. After a stop the adapter holds only
+Windows' own routes (Protocol Local) and addresses (WellKnown). The hotspot shares and blocks as before;
+quitting the app removes «GlitchVPN». The mid-connect Disconnected was fixed in plugin v0.2.30.
+
+Released as sing-tun fork v0.4.28-glitch.9, core v0.2.32 (e9d20ca), plugin v0.2.34 and the app's pin.
+Found along the way and filed: B-0504 (reopened), B-0505, B-0513, B-0514.
+
+## Cost
+
+Diagnosis: the connect flicker domain-dev (Sonnet) 174k tokens, 68 calls, 6 minutes; the time budget
+domain-dev (Sonnet) 221k, 68 calls, 7 minutes. Timing lines in the core and the fork, domain-dev
+(Sonnet) about 336k over three rounds, 73 calls, 30 minutes; its review (Opus, high) 124k, 54 calls, 10
+minutes, none blocking. The kept adapter, domain-dev (Sonnet) about 1.03M over four rounds (the build,
+two reviews' fixes, the CI log leak), 131 calls, 45 minutes; reviews (Opus): design (xhigh) 212k, 70
+calls, 16 minutes, one blocking; security 144k, 30 calls, 8 minutes, none blocking; re-review (xhigh)
+243k, 81 calls, 19 minutes, none blocking; the route clear (high) 60k, 12 calls, 2 minutes, none
+blocking. The live walk found the leftover route the reviews and tests had not; the coordinator fixed
+it and the route-add loop in the fork.
