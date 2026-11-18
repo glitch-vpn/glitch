@@ -26,3 +26,10 @@ it; the live tests wait on real sockets with fixed timeouts. Not looked at beyon
 (no_mihomo), main»): «open fds went from 22 to 20 over 25 sessions». It fails on any change, but a leak is
 growth; the count before it varies from run to run (19 and 23 in four full no_mihomo runs in WSL, all
 passing), so another test's descriptors closing during its count make it fail. It should fail on growth only.
+
+The cause, found 2026-11-18 (core 2d61b33): the test before it, `TestXrayTunLayer_CarriesTCPOverThePlatformsFd`,
+left xray's outbound socket, the echo server's socket and a splice-pool pipe (closed by a GC finalizer) to
+close late, and destroyed nothing of its app-side stack. Pinned to 2 CPUs in WSL the pair failed 15 runs in
+30, at 7a53bcd too; 2d61b33 destroys the stack, closes its end and waits for its files to settle (0 in 40).
+The other `TestXrayTun_*` tests that echo through `tcpEcho` leave the same late closes and would move the
+count again if they came to run just before it.
