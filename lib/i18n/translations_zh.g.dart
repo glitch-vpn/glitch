@@ -695,7 +695,11 @@ class _Translations$hotspot$zh extends Translations$hotspot$en {
 	@override String get network => 'Wi-Fi 网络';
 	@override String get name => '网络名称';
 	@override String get password => '密码';
-	@override String get passwordShort => '至少 8 个字符';
+	@override String passwordShort({required Object min}) => '至少 ${min} 个字符';
+	@override String passwordLong({required Object max}) => '最多 ${max} 个字符';
+	@override String get passwordChars => '仅限拉丁字母、数字和符号';
+	@override String nameLong({required Object max}) => '最多 ${max} 字节';
+	@override String blockLimit({required Object max}) => '最多可阻止 ${max} 台设备';
 	@override String get band => '频段';
 	@override String get bandAuto => '自动';
 	@override String get band24 => '2.4 GHz';
@@ -2543,7 +2547,11 @@ extension on TranslationsZh {
 			'hotspot.network' => 'Wi-Fi 网络',
 			'hotspot.name' => '网络名称',
 			'hotspot.password' => '密码',
-			'hotspot.passwordShort' => '至少 8 个字符',
+			'hotspot.passwordShort' => ({required Object min}) => '至少 ${min} 个字符',
+			'hotspot.passwordLong' => ({required Object max}) => '最多 ${max} 个字符',
+			'hotspot.passwordChars' => '仅限拉丁字母、数字和符号',
+			'hotspot.nameLong' => ({required Object max}) => '最多 ${max} 字节',
+			'hotspot.blockLimit' => ({required Object max}) => '最多可阻止 ${max} 台设备',
 			'hotspot.band' => '频段',
 			'hotspot.bandAuto' => '自动',
 			'hotspot.band24' => '2.4 GHz',

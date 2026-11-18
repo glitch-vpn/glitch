@@ -1205,8 +1205,20 @@ class Translations$hotspot$en {
 	/// en: 'Password'
 	String get password => 'Password';
 
-	/// en: 'At least 8 characters'
-	String get passwordShort => 'At least 8 characters';
+	/// en: 'At least $min characters'
+	String passwordShort({required Object min}) => 'At least ${min} characters';
+
+	/// en: 'At most $max characters'
+	String passwordLong({required Object max}) => 'At most ${max} characters';
+
+	/// en: 'Latin letters, digits and symbols only'
+	String get passwordChars => 'Latin letters, digits and symbols only';
+
+	/// en: 'At most $max bytes'
+	String nameLong({required Object max}) => 'At most ${max} bytes';
+
+	/// en: 'Up to $max devices can be blocked'
+	String blockLimit({required Object max}) => 'Up to ${max} devices can be blocked';
 
 	/// en: 'Band'
 	String get band => 'Band';
@@ -3855,7 +3867,11 @@ extension on Translations {
 			'hotspot.network' => 'Wi-Fi network',
 			'hotspot.name' => 'Network name',
 			'hotspot.password' => 'Password',
-			'hotspot.passwordShort' => 'At least 8 characters',
+			'hotspot.passwordShort' => ({required Object min}) => 'At least ${min} characters',
+			'hotspot.passwordLong' => ({required Object max}) => 'At most ${max} characters',
+			'hotspot.passwordChars' => 'Latin letters, digits and symbols only',
+			'hotspot.nameLong' => ({required Object max}) => 'At most ${max} bytes',
+			'hotspot.blockLimit' => ({required Object max}) => 'Up to ${max} devices can be blocked',
 			'hotspot.band' => 'Band',
 			'hotspot.bandAuto' => 'Auto',
 			'hotspot.band24' => '2.4 GHz',

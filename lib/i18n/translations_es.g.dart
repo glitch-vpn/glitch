@@ -702,7 +702,11 @@ class _Translations$hotspot$es extends Translations$hotspot$en {
 	@override String get network => 'Red Wi-Fi';
 	@override String get name => 'Nombre de red';
 	@override String get password => 'Contraseña';
-	@override String get passwordShort => 'Al menos 8 caracteres';
+	@override String passwordShort({required Object min}) => 'Al menos ${min} caracteres';
+	@override String passwordLong({required Object max}) => 'Como máximo ${max} caracteres';
+	@override String get passwordChars => 'Solo letras latinas, números y símbolos';
+	@override String nameLong({required Object max}) => 'Como máximo ${max} bytes';
+	@override String blockLimit({required Object max}) => 'Se pueden bloquear hasta ${max} dispositivos';
 	@override String get band => 'Banda';
 	@override String get bandAuto => 'Auto';
 	@override String get band24 => '2,4 GHz';
@@ -2557,7 +2561,11 @@ extension on TranslationsEs {
 			'hotspot.network' => 'Red Wi-Fi',
 			'hotspot.name' => 'Nombre de red',
 			'hotspot.password' => 'Contraseña',
-			'hotspot.passwordShort' => 'Al menos 8 caracteres',
+			'hotspot.passwordShort' => ({required Object min}) => 'Al menos ${min} caracteres',
+			'hotspot.passwordLong' => ({required Object max}) => 'Como máximo ${max} caracteres',
+			'hotspot.passwordChars' => 'Solo letras latinas, números y símbolos',
+			'hotspot.nameLong' => ({required Object max}) => 'Como máximo ${max} bytes',
+			'hotspot.blockLimit' => ({required Object max}) => 'Se pueden bloquear hasta ${max} dispositivos',
 			'hotspot.band' => 'Banda',
 			'hotspot.bandAuto' => 'Auto',
 			'hotspot.band24' => '2,4 GHz',

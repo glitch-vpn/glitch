@@ -695,7 +695,11 @@ class _Translations$hotspot$tr extends Translations$hotspot$en {
 	@override String get network => 'Wi-Fi ağı';
 	@override String get name => 'Ağ adı';
 	@override String get password => 'Parola';
-	@override String get passwordShort => 'En az 8 karakter';
+	@override String passwordShort({required Object min}) => 'En az ${min} karakter';
+	@override String passwordLong({required Object max}) => 'En fazla ${max} karakter';
+	@override String get passwordChars => 'Yalnızca Latin harfleri, rakamlar ve simgeler';
+	@override String nameLong({required Object max}) => 'En fazla ${max} bayt';
+	@override String blockLimit({required Object max}) => 'En fazla ${max} cihaz engellenebilir';
 	@override String get band => 'Bant';
 	@override String get bandAuto => 'Otomatik';
 	@override String get band24 => '2,4 GHz';
@@ -2544,7 +2548,11 @@ extension on TranslationsTr {
 			'hotspot.network' => 'Wi-Fi ağı',
 			'hotspot.name' => 'Ağ adı',
 			'hotspot.password' => 'Parola',
-			'hotspot.passwordShort' => 'En az 8 karakter',
+			'hotspot.passwordShort' => ({required Object min}) => 'En az ${min} karakter',
+			'hotspot.passwordLong' => ({required Object max}) => 'En fazla ${max} karakter',
+			'hotspot.passwordChars' => 'Yalnızca Latin harfleri, rakamlar ve simgeler',
+			'hotspot.nameLong' => ({required Object max}) => 'En fazla ${max} bayt',
+			'hotspot.blockLimit' => ({required Object max}) => 'En fazla ${max} cihaz engellenebilir',
 			'hotspot.band' => 'Bant',
 			'hotspot.bandAuto' => 'Otomatik',
 			'hotspot.band24' => '2,4 GHz',

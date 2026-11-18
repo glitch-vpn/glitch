@@ -723,7 +723,11 @@ class _Translations$hotspot$ru extends Translations$hotspot$en {
 	@override String get network => 'Сеть Wi-Fi';
 	@override String get name => 'Имя сети';
 	@override String get password => 'Пароль';
-	@override String get passwordShort => 'Не короче 8 символов';
+	@override String passwordShort({required Object min}) => 'Не короче ${min} символов';
+	@override String passwordLong({required Object max}) => 'Не длиннее ${max} символов';
+	@override String get passwordChars => 'Только латиница, цифры и символы';
+	@override String nameLong({required Object max}) => 'Не длиннее ${max} байт';
+	@override String blockLimit({required Object max}) => 'Можно заблокировать не больше ${max} устройств';
 	@override String get band => 'Диапазон';
 	@override String get bandAuto => 'Авто';
 	@override String get band24 => '2,4 ГГц';
@@ -2599,7 +2603,11 @@ extension on TranslationsRu {
 			'hotspot.network' => 'Сеть Wi-Fi',
 			'hotspot.name' => 'Имя сети',
 			'hotspot.password' => 'Пароль',
-			'hotspot.passwordShort' => 'Не короче 8 символов',
+			'hotspot.passwordShort' => ({required Object min}) => 'Не короче ${min} символов',
+			'hotspot.passwordLong' => ({required Object max}) => 'Не длиннее ${max} символов',
+			'hotspot.passwordChars' => 'Только латиница, цифры и символы',
+			'hotspot.nameLong' => ({required Object max}) => 'Не длиннее ${max} байт',
+			'hotspot.blockLimit' => ({required Object max}) => 'Можно заблокировать не больше ${max} устройств',
 			'hotspot.band' => 'Диапазон',
 			'hotspot.bandAuto' => 'Авто',
 			'hotspot.band24' => '2,4 ГГц',
