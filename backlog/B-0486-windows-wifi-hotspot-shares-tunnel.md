@@ -409,3 +409,20 @@ adapter's operational state while a hotspot runs; the per-client block's effect.
   rounds; plugin domain-reviewer (Opus, xhigh) about 366k by its last count, 92 calls, 30 minutes over two
   rounds, one blocking finding in the first. A core domain-dev (Sonnet, high) for the reattach event and the
   fd test: about 504k by its last count, 53 calls, 36 minutes.
+
+## Run 4, the app, sharpened 2026-11-18
+
+Contract (data + vpn, first): the hotspot's settings persisted — the switch, the block while the VPN is off
+(on by default), the name, the passphrase and the band, the blocked devices (MAC and last name); a wrapper in
+`lib/data/vpn/` over the plugin's `VpnHotspotChannel` (only `lib/data/vpn/` touches the plugin) with the
+state, the devices, the capability and the actions, and the plugin's reasons mapped to the app's own reason
+type; providers the screens read; the lifecycle: on start with the switch on, reconcile and start; the switch
+off stops; quitting the app stops (`docs/map/platform.md` gains what quit and start do); not on Android.
+Copy (beside it): the plugin's reasons onto `hotspot.reason.*` — unsupported → `noAdapter` or `cannotHost` by
+its code; `noConnection` → a new `noConnection`; `wifiOff`; `operationInProgress` → `busy`;
+`bandUnsupported` → `bandUnavailable`; `sharingFailed` and `sharingRepairFailed` → `sharingBroken`;
+`coreUnreachable` and `sharingNeedsElevation` → the app's existing words for the service not answering and for
+administrator rights where they exist; start, configure, stop failures and unknown → `state.failed` with no
+reason. The capability's codes onto `hotspot.unavailable.*`, with `noConnection`; `unavailable.policy`,
+`unavailable.edition` and any reason nothing produces leave.
+UI (after both merge): K37, HS1–HS7, HP1, HP2, NS14, NS15, NP36, the rail item in K2, the switch row in K15.
