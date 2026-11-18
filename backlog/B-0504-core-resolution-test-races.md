@@ -37,3 +37,10 @@ test only; a hundred shuffled race runs at several CPU counts pass). If it comes
 once in `TestMain` and never restore it. Other races the same run found: B-0514.
 
 Cost: one domain-dev (Sonnet) 102k tokens, 32 calls, 23 minutes; the coordinator read the diff.
+
+## Reopened, 2026-11-18 evening
+
+The race came back with the fix in: CI run 44359852940 on libglitchcore e9d20ca (which holds 18c9b2d),
+«full (xray+mihomo), main», `WARNING: DATA RACE` in the same test. Next, as the fix's author proposed: set
+`DisableIPv6` once for the package (`TestMain`) and never restore it, so no write races mihomo's late
+lookup goroutine; read the new race report's stacks first.
