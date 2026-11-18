@@ -44,3 +44,15 @@ The race came back with the fix in: CI run 44359852940 on libglitchcore e9d20ca 
 «full (xray+mihomo), main», `WARNING: DATA RACE` in the same test. Next, as the fix's author proposed: set
 `DisableIPv6` once for the package (`TestMain`) and never restore it, so no write races mihomo's late
 lookup goroutine; read the new race report's stacks first.
+
+## Done again, 2026-11-18 night
+
+The race report of run 44359852940 named the same pair: the test's cleanup restoring
+`mihomoResolver.DisableIPv6` (`resolution_mihomo_test.go:71`) against a late mihomo lookup goroutine
+reading it (`resolver.go:165` under `batchExchange`); the first fix's wait did not order them. The
+package now sets the switch once, in an `init` beside the tests (`internal/core/mihomo_resolver_test.go`,
+`!no_mihomo`), and no test writes it; the wait went with the write (libglitchcore f5297da, test only). A
+50-run race loop at 1, 2 and 4 CPUs, shuffled, passes on the resolution, echo and mihomo tests; the full
+package passes under `-race`. The loop's other failure is B-0514's `log.SetLevel` race.
+
+Cost: domain-dev (Sonnet) 81k tokens, 16 calls, 15 minutes; the coordinator read the diff.

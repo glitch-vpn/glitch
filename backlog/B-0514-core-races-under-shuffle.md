@@ -29,6 +29,12 @@ The package passes `-race -shuffle=on -count=3`; CI's race job is not a coin tos
 
 The run's output: `C:\Users\user\AppData\Local\Temp\claude\F--projects-Glitch-VPN-mobile\9bdfd0cc-5044-4262-8215-823c7b529dd3\scratchpad\B-0504-vpn\` (`o*.txt`, `e*.txt`, `run*.txt`; a scratch folder, may be gone).
 
+2026-11-18 night, the B-0504 loop: `TestMihomoLogBridge_KeepsMihomosLevel` fails under `-race` twice in
+fifty shuffled runs — `silenceMihomoPrinter` (`internal/core/engine_mihomo.go:104`) calling mihomo's
+`log.SetLevel` against `log.Debugln` read by a late `dns.batchExchange` goroutine from an earlier test.
+`silenceMihomoPrinter` is production code, so the same write can race a lookup still running from the
+previous session when mihomo starts again; it will keep showing in CI's race job until fixed.
+
 ## Notes
 
 mihomo's `DisableIPv6` is a plain bool its executor writes on a config reload while lookup goroutines read

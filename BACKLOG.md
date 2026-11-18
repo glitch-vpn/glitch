@@ -16,7 +16,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0160](backlog/B-0160-cut-v1-0-0.md) `release` Cut v1.0.0
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
-- [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 
 ## Next
 
@@ -126,6 +125,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 - [B-0509](backlog/B-0509-windows-connect-slow-reads-disconnected.md) `vpn` `app-ui` On Windows a connect and a disconnect take long, and a connect reads Disconnected midway
 - [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts
 - [B-0486](backlog/B-0486-windows-wifi-hotspot-shares-tunnel.md) `platform` `vpn` `app-ui` `copy` Windows shares the VPN over a Wi-Fi hotspot (M11)
