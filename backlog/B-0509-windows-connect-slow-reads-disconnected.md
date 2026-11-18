@@ -118,3 +118,12 @@ A second cycle the same day: the TUN layer's start 5.35 s and 2.85 s, its close 
 config and xray again about 0.1 s. Across both logs the start runs 2.8 to 5.4 s and the close 0.1 to 2.9 s,
 which is Windows' time, not the engine's. Taken into work: timing lines inside the TUN layer's start and
 stop in the core, then a decision on keeping the adapter between sessions.
+
+## Released, 2026-11-18: timing inside the TUN layer
+
+sing-tun fork v0.4.28-glitch.7 (3b25390), core v0.2.30 (a9c9f76), plugin v0.2.32 (601184b), app pin
+55887387, with Logs keeping 2000 lines (a17244e9). At Info the log now has `[tun] <step> in <N>ms` for the
+server lookup, the adapter gate, the Wintun create (or open) and session start, each part of `configure()`,
+the stack's start; on a stop the stack's close, the UDP flows, each part of `NativeTun.Close` and xray's
+close; mihomo's ApplyConfig and teardown; and Wintun's own messages as `[tun] wintun HH:MM:SS.mmm: …`.
+Two reviews, none blocking. Waits on: one cycle timed by the person.
