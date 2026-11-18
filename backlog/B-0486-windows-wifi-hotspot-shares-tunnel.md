@@ -426,3 +426,7 @@ administrator rights where they exist; start, configure, stop failures and unkno
 reason. The capability's codes onto `hotspot.unavailable.*`, with `noConnection`; `unavailable.policy`,
 `unavailable.edition` and any reason nothing produces leave.
 UI (after both merge): K37, HS1–HS7, HP1, HP2, NS14, NS15, NP36, the rail item in K2, the switch row in K15.
+- Decided 2026-11-18 (the coordinator): a hard kill of the app leaves the hotspot running; with the service
+  the core's block holds, and with the in-process core ICS is left on the gone tunnel or with forwarding
+  off, both closed; the next start adopts the hotspot. The band choice offers only the bands the adapter
+  reports.
