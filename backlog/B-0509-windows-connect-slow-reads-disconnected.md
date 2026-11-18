@@ -95,3 +95,21 @@ decision, since the hotspot reads the adapter's presence.
 
 In the tun2socks layer only (not shipped by default): a stop's `cleanupTun` waits 50 × 200 ms for an
 adapter `engine.Stop` already removed (`tun_windows_config.go:56-78`, `:340`).
+
+## Timings from the core's Info log, 2026-11-18 (the person, xray over VLESS/XHTTP, oss a1f7e78c)
+
+A stop, a start and a stop, from the log screen's Share:
+- Stop 1: `stopStats` 29.441 → `sing-tun stack stopped` 32.032 (2.59 s, the TUN close) → `Core stopped`
+  at once.
+- 0.89 s from `Core stopped` to `Initializing core`: the plugin's wait for the stop's report and the app's
+  work before the core is called.
+- Start: `Parsing link(s)` → `Starting core` 0.06 s (BuildConfig, pre-resolve included); `Core
+  initialized` at once; `Starting the TUN layer` 32.981 → `sing-tun stack started` 35.783 (2.80 s: the
+  adapter gate, the Wintun create and `configure()`); liveness up 0.28 s later.
+- Stop 2: `stopStats` 42.806 → `sing-tun stack stopped` 42.919 (0.11 s).
+The first connect fell out of the 500-line ring. Nearly all of a connect is the TUN layer's start, and a
+stop's TUN close ranges from 0.1 to 2.6 s; whether ICS holding the adapter (the hotspot on) made the slow
+one is not known.
+
+Next, proposed to the person: log lines around the Wintun create, `configure()`'s steps and the adapter's
+close in the next core release, then decide on keeping the adapter between sessions with numbers.
