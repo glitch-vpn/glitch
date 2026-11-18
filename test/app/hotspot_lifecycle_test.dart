@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show AppExitResponse;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/hotspot_lifecycle.dart';
@@ -77,4 +79,40 @@ void main() {
 
     expect(native.calls, isEmpty);
   });
+
+  test(
+    'a start that fails leaves no unhandled error, and quit goes on',
+    () async {
+      final container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(FakeVpnService()),
+          hotspotServiceProvider.overrideWith(
+            (ref) => HotspotService(
+              repository: _BrokenRepository(db),
+              isSupportedPlatform: true,
+              channel: VpnHotspotChannel.withNative(
+                native,
+                core: FakeHotspotCore(),
+              ),
+            ),
+          ),
+        ],
+      );
+
+      container.read(hotspotLifecycleProvider);
+      await pumpEventQueue();
+
+      final response = await WidgetsBinding.instance.handleRequestAppExit();
+
+      expect(response, AppExitResponse.exit);
+    },
+  );
+}
+
+class _BrokenRepository extends HotspotRepository {
+  _BrokenRepository(super.db);
+
+  @override
+  Future<HotspotSettings> read() => throw StateError('unreadable');
 }

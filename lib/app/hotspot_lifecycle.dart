@@ -10,6 +10,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../core/result.dart';
 import '../data/data_providers.dart';
+import '../data/vpn/hotspot_service.dart';
 
 part 'hotspot_lifecycle.g.dart';
 
@@ -24,21 +25,26 @@ const hotspotQuitGrace = Duration(seconds: 10);
 void hotspotLifecycle(Ref ref) {
   final service = ref.watch(hotspotServiceProvider);
   if (!service.isSupportedPlatform) return;
-  unawaited(
-    ref
-        .watch(vpnInitializationProvider.future)
-        .then((initialized) async {
-          if (initialized is Ok) await service.start();
-        }, onError: (Object _) {}),
-  );
+  unawaited(_startOnceCoreLoaded(service, ref));
   final listener = AppLifecycleListener(
     onExitRequested: () async {
-      await service.stopForQuit().timeout(
-        hotspotQuitGrace,
-        onTimeout: () {},
-      );
+      try {
+        await service.stopForQuit().timeout(hotspotQuitGrace);
+      } on Object catch (error) {
+        // Quitting goes on whatever the stop did; the kind alone is logged.
+        debugPrint('hotspot stop on quit failed: ${error.runtimeType}');
+      }
       return AppExitResponse.exit;
     },
   );
   ref.onDispose(listener.dispose);
+}
+
+Future<void> _startOnceCoreLoaded(HotspotService service, Ref ref) async {
+  try {
+    final initialized = await ref.watch(vpnInitializationProvider.future);
+    if (initialized is Ok) await service.start();
+  } on Object catch (error) {
+    debugPrint('hotspot start failed: ${error.runtimeType}');
+  }
 }

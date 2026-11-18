@@ -61,4 +61,4 @@ final class HotspotLifecycleProvider
   }
 }
 
-String _$hotspotLifecycleHash() => r'adc2c21aa21ad57f7971c06ae18c457bf99b2912';
+String _$hotspotLifecycleHash() => r'50e9a5dfd6ad030a1030019bbddbf80f899b89e6';

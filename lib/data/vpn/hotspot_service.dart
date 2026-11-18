@@ -12,6 +12,7 @@ import '../../core/result.dart';
 import '../db/tables.dart' show HotspotBandChoice;
 import '../repositories/hotspot_repository.dart';
 import '../repositories/repository_failure.dart';
+import '../repositories/store_failure.dart';
 
 enum HotspotPhase { off, starting, on, failed }
 
@@ -26,12 +27,12 @@ enum HotspotReason {
   busy,
   bandUnavailable,
   sharingBroken,
-  serviceNotAnswering,
-  needsAdministrator,
+  serviceUnavailable,
+  needsAdmin,
 }
 
 /// Why the system cannot host a hotspot now.
-enum HotspotUnavailableReason { noAdapter, cannotHost, noConnection }
+enum HotspotUnavailableReason { noAdapter, hardware, noConnection }
 
 class HotspotStatus {
   const HotspotStatus(this.phase, [this.reason]);
@@ -42,6 +43,13 @@ class HotspotStatus {
   final HotspotReason? reason;
 
   static const off = HotspotStatus(HotspotPhase.off);
+
+  @override
+  bool operator ==(Object other) =>
+      other is HotspotStatus && other.phase == phase && other.reason == reason;
+
+  @override
+  int get hashCode => Object.hash(phase, reason);
 }
 
 /// One device on the hotspot, or a blocked one that is away: [name] and
@@ -59,6 +67,17 @@ class HotspotDevice {
   final String? name;
   final String? ipv4;
   final bool blocked;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HotspotDevice &&
+      other.mac == mac &&
+      other.name == name &&
+      other.ipv4 == ipv4 &&
+      other.blocked == blocked;
+
+  @override
+  int get hashCode => Object.hash(mac, name, ipv4, blocked);
 }
 
 class HotspotAvailability {
@@ -75,6 +94,17 @@ class HotspotAvailability {
 
   /// The bands the adapter offers, [HotspotBandChoice.auto] first.
   final List<HotspotBandChoice> bands;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HotspotAvailability &&
+      other.supported == supported &&
+      other.unavailableReason == unavailableReason &&
+      listEquals(other.bands, bands);
+
+  @override
+  int get hashCode =>
+      Object.hash(supported, unavailableReason, Object.hashAll(bands));
 }
 
 /// Everything a screen reads about the hotspot, replaced whole on a change.
@@ -83,6 +113,7 @@ class HotspotSnapshot {
     required this.status,
     required this.devices,
     required this.availability,
+    this.canBlockMore = true,
   });
 
   final HotspotStatus status;
@@ -91,11 +122,42 @@ class HotspotSnapshot {
   /// Null until the system has been asked.
   final HotspotAvailability? availability;
 
+  /// Whether another device can be blocked: the core takes a fixed number.
+  final bool canBlockMore;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HotspotSnapshot &&
+      other.status == status &&
+      other.availability == availability &&
+      other.canBlockMore == canBlockMore &&
+      listEquals(other.devices, devices);
+
+  @override
+  int get hashCode =>
+      Object.hash(status, availability, canBlockMore, Object.hashAll(devices));
+
   static const idle = HotspotSnapshot(
     status: HotspotStatus.off,
     devices: [],
     availability: null,
   );
+}
+
+/// Why a device was not blocked.
+sealed class HotspotBlockFailure {
+  const HotspotBlockFailure();
+}
+
+/// The core blocks at most [HotspotService.maxBlockedDevices] devices.
+final class BlockLimitReached extends HotspotBlockFailure {
+  const BlockLimitReached();
+}
+
+final class BlockNotStored extends HotspotBlockFailure {
+  const BlockNotStored(this.failure);
+
+  final RepositoryFailure failure;
 }
 
 /// The only code that touches the plugin's hotspot channel. It keeps the
@@ -137,42 +199,43 @@ class HotspotService {
 
   /// At app start: adopts a hotspot a previous run left, then starts one when
   /// the switch is on, or stops an adopted one when it is off.
-  Future<void> start() => _guarded(() async {
+  Future<Result<void, RepositoryFailure>> start() => _run(() async {
     await _channel.refreshCapability();
     await _channel.reconcile();
     final settings = await _repository.read();
     _blocked = settings.blockedDevices;
     _publish();
     if (settings.enabled) {
-      await _apply();
-    } else if (_channel.value.state != HotspotState.off) {
-      await _channel.stop();
+      await _apply(settings);
+    } else {
+      await _stopIfRunning();
     }
   });
 
   /// Stops the hotspot and puts the user's own Mobile hotspot settings back,
   /// for the app quitting. The switch stays as it was, so the next start
-  /// brings the hotspot back.
-  Future<void> stopForQuit() => _guarded(_channel.stop);
+  /// brings the hotspot back. A hotspot that is not ours is left running.
+  Future<void> stopForQuit() => _run(_stopIfRunning);
 
   Future<Result<void, RepositoryFailure>> setEnabled(bool enabled) async {
     final stored = await _repository.setEnabled(enabled);
     if (stored is Err || !isSupportedPlatform) return stored;
-    await _guarded(() async {
+    return _run(() async {
       if (enabled) {
-        _blocked = (await _repository.read()).blockedDevices;
-        await _apply();
+        final settings = await _repository.read();
+        _blocked = settings.blockedDevices;
+        await _apply(settings);
       } else {
-        await _channel.stop();
+        await _stopIfRunning();
       }
     });
-    return stored;
   }
 
   /// Starts again after a failure, with what is stored.
-  Future<void> retry() => _guarded(() async {
-    _blocked = (await _repository.read()).blockedDevices;
-    await _apply();
+  Future<Result<void, RepositoryFailure>> retry() => _run(() async {
+    final settings = await _repository.read();
+    _blocked = settings.blockedDevices;
+    await _apply(settings);
   });
 
   /// Throws [ArgumentError] on a name or a passphrase the adapter cannot take:
@@ -193,7 +256,7 @@ class HotspotService {
       band: band,
     );
     if (stored is Err || !isSupportedPlatform) return stored;
-    await _guarded(() async {
+    return _run(() async {
       _credentialsRefused = false;
       await _channel.configure(
         ssid: name,
@@ -201,7 +264,6 @@ class HotspotService {
         band: _bandOf(band),
       );
     });
-    return stored;
   }
 
   Future<Result<void, RepositoryFailure>> setBlockWhileVpnOff(
@@ -214,18 +276,32 @@ class HotspotService {
     return stored;
   }
 
-  /// Blocks the device and keeps it blocked across launches.
-  Future<Result<void, RepositoryFailure>> block(String mac) async {
+  /// Blocks the device and keeps it blocked across launches: it is blocked on
+  /// the channel and in the store, or in neither. A ninth device is refused.
+  Future<Result<void, HotspotBlockFailure>> block(String mac) async {
     final normalized = HotspotClient.normalizeMac(mac);
     if (normalized == null || !isSupportedPlatform) return const Ok(null);
+    final HotspotSettings settings;
+    try {
+      settings = await _repository.read();
+    } on StoreFailure catch (failure) {
+      return Err(BlockNotStored(StoreUnavailable(failure)));
+    }
+    final already = settings.blockedDevices.any((d) => d.mac == normalized);
+    if (!already && settings.blockedDevices.length >= maxBlockedDevices) {
+      return const Err(BlockLimitReached());
+    }
     final name = _listedName(normalized);
     final stored = await _repository.block(normalized, lastName: name);
-    if (stored is Ok) {
-      _blocked = (await _repository.read()).blockedDevices;
-      _channel.blockClient(normalized);
-      _publish();
-    }
-    return stored;
+    if (stored case Err(:final failure)) return Err(BlockNotStored(failure));
+    _blocked = [
+      for (final device in settings.blockedDevices)
+        if (device.mac != normalized) device,
+      BlockedDevice(mac: normalized, lastName: name),
+    ];
+    _channel.blockClient(normalized);
+    _publish();
+    return const Ok(null);
   }
 
   Future<Result<void, RepositoryFailure>> unblock(String mac) async {
@@ -244,9 +320,9 @@ class HotspotService {
   }
 
   /// Reads the devices now rather than at the channel's next poll.
-  Future<void> refreshDevices() => _guarded(_channel.refreshClients);
+  Future<void> refreshDevices() => _run(_channel.refreshClients);
 
-  Future<void> refreshCapability() => _guarded(_channel.refreshCapability);
+  Future<void> refreshCapability() => _run(_channel.refreshCapability);
 
   void dispose() {
     if (_disposed) return;
@@ -259,10 +335,17 @@ class HotspotService {
     _snapshot.dispose();
   }
 
+  /// Stops the channel's hotspot only when it is ours: its state leaves `off`
+  /// only through our own start or through `reconcile()` adopting ours, and
+  /// the plugin's stop ends whatever hotspot runs.
+  Future<void> _stopIfRunning() async {
+    if (_channel.value.state != HotspotState.off) await _channel.stop();
+  }
+
   /// Hands the channel what is stored and starts it. A name or a passphrase
   /// that was never minted is minted first.
-  Future<void> _apply() async {
-    var settings = await _repository.read();
+  Future<void> _apply(HotspotSettings stored) async {
+    var settings = stored;
     if (settings.name == null || settings.passphrase == null) {
       await _repository.setEnabled(true);
       settings = await _repository.read();
@@ -286,16 +369,22 @@ class HotspotService {
     await _channel.start();
   }
 
-  /// A call into the channel may fail at the platform; the next poll or
-  /// the user's retry reads again, and nothing about the failure is shown
-  /// beyond what the channel reports.
-  Future<void> _guarded(Future<void> Function() call) async {
-    if (!isSupportedPlatform) return;
+  /// A call into the channel may fail at the platform; the next poll or the
+  /// user's retry reads again, and nothing about the failure is shown beyond
+  /// what the channel reports. A store that cannot be read is the caller's
+  /// failure to show.
+  Future<Result<void, RepositoryFailure>> _run(
+    Future<void> Function() call,
+  ) async {
+    if (!isSupportedPlatform) return const Ok(null);
     try {
       await call();
     } on PlatformException catch (error) {
       debugPrint('hotspot call failed: PlatformException(${error.code})');
+    } on StoreFailure catch (failure) {
+      return Err(StoreUnavailable(failure));
     }
+    return const Ok(null);
   }
 
   String? _listedName(String mac) {
@@ -329,14 +418,16 @@ class HotspotService {
     if (_disposed) return;
     final capability = _channel.capability.value;
     final update = _channel.value;
-    _snapshot.value = HotspotSnapshot(
+    final next = HotspotSnapshot(
       status:
           _credentialsRefused
               ? const HotspotStatus(HotspotPhase.failed)
               : _statusOf(update, capability),
       devices: _devices(),
+      canBlockMore: _blocked.length < maxBlockedDevices,
       availability: capability == null ? null : _availabilityOf(capability),
     );
+    if (next != _snapshot.value) _snapshot.value = next;
   }
 
   List<HotspotDevice> _devices() {
@@ -385,9 +476,8 @@ class HotspotService {
     HotspotFailureReason.bandUnsupported => HotspotReason.bandUnavailable,
     HotspotFailureReason.sharingFailed ||
     HotspotFailureReason.sharingRepairFailed => HotspotReason.sharingBroken,
-    HotspotFailureReason.coreUnreachable => HotspotReason.serviceNotAnswering,
-    HotspotFailureReason.sharingNeedsElevation =>
-      HotspotReason.needsAdministrator,
+    HotspotFailureReason.coreUnreachable => HotspotReason.serviceUnavailable,
+    HotspotFailureReason.sharingNeedsElevation => HotspotReason.needsAdmin,
     HotspotFailureReason.startFailed ||
     HotspotFailureReason.configureFailed ||
     HotspotFailureReason.invalidCredentials ||
@@ -404,7 +494,7 @@ class HotspotService {
       HotspotUnsupportedReason.noAdapter => HotspotUnavailableReason.noAdapter,
       HotspotUnsupportedReason.noConnection =>
         HotspotUnavailableReason.noConnection,
-      _ => HotspotUnavailableReason.cannotHost,
+      _ => HotspotUnavailableReason.hardware,
     };
   }
 

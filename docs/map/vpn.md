@@ -675,11 +675,18 @@ types). What the user stored is `HotspotRepository` (`app_settings` and `hotspot
   database. At most eight devices are blocked (`HotspotService.maxBlockedDevices`); Windows cannot
   disconnect a device, so a block is the core dropping its traffic, and a blocked device stays listed
   while away by the name and address it last had.
-- The plugin's failure reasons are mapped once, in `HotspotService`, to `HotspotReason`; a start,
+- The plugin's failure reasons are mapped once, in `HotspotService`, to `HotspotReason` (named as the `hotspot.reason.*` keys); a start,
   configure or stop failure, or one nothing names, is a failed status with no reason. The capability's
   codes map to `HotspotUnavailableReason`. Screens give both their words.
-- Core changes the plugin makes (the state resent on a reattach, a retry of a state the core did not take)
-  are the plugin's; the app calls `refreshCapability`, `reconcile`, `configure`, `start` and `stop` only.
+- The plugin's native stop ends whatever hotspot runs, whoever started it, so the app stops only when
+  the channel's state is not `off`: that state leaves `off` only through our own start or `reconcile()`
+  adopting ours. A quit or a switch-off with the user's own Mobile hotspot running leaves it running.
+- What the app calls on the channel: `refreshCapability`, `reconcile`, `configure`, `start`, `stop`,
+  `refreshClients`, `setBlockWhileTunnelDown`, `blockClient` and `unblockClient`. The state resent on a
+  reattach and the retry of a state the core did not take are the plugin's.
+- A device is blocked in the store and on the channel, or in neither: `block()` reads, refuses a ninth
+  (`BlockLimitReached`), writes, then tells the channel. A store that cannot be read is a failure
+  `Result` from `start`, `retry`, `setEnabled` and `block`, never an exception.
 
 ### Its tests
 
