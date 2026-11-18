@@ -430,3 +430,28 @@ UI (after both merge): K37, HS1–HS7, HP1, HP2, NS14, NS15, NP36, the rail item
   the core's block holds, and with the in-process core ICS is left on the gone tunnel or with forwarding
   off, both closed; the next start adopts the hotspot. The band choice offers only the bands the adapter
   reports.
+
+## Progress, 2026-11-18: the app
+
+On oss at bdfa525a: the settings in the database (schema 38: the switch, the block on by default, name,
+passphrase, band, the blocked devices), `HotspotService` the only reader of the plugin's channel, the
+providers, the lifecycle (started after the core loads with the switch on; quitting stops only a hotspot of
+ours, the user's own Mobile hotspot stays), and the screens: K37, HS1–HS7, HP1, HP2, the switch row
+(NS14, NS15, NP36), the rail item, the kit's facts row, `GlitchSettingsRow.detail`, `GlitchField`'s
+`obscured` and byte limit with F2's counter, `settingsColumnWidth`. 76 goldens, read whole by one reader.
+Whole suite 5745 green. Reviews: data/vpn one blocking (quit turned off the user's own hotspot), the UI none
+blocking.
+
+For the next design pass: the switch stands alone in a block until B-0030's mode block exists (K37 rejects a
+block of one row); the rail's text on the pages still hides the item in the proxy modes; the unavailable
+state «No internet connection» has no frame, and «policy» and «edition» left the code; the block limit is
+the disabled Block's tooltip; a masked password shows a dot per character while typed. B-0507: the count
+holds a blocked device that left.
+
+Waits on: the person's walk, elevated, with B-0503's.
+
+- Cost: data/vpn domain-dev (Sonnet) about 249k tokens by its last count, 97 calls, 21 minutes over three
+  rounds; its review (Opus, high) 196k, 81 calls, 12 minutes, one blocking; style-reviewer (Sonnet) 108k, 12
+  calls, 2 minutes. UI domain-dev (Sonnet) about 517k by its last count, 305 calls, 66 minutes over three
+  rounds; its review (Opus, high) 322k, 54 calls, 7 minutes, none blocking; golden reader (Sonnet) 185k, 93
+  calls, 3 minutes. Copywriters (Sonnet, medium) 77k and 80k, 61 calls, 6 minutes.
