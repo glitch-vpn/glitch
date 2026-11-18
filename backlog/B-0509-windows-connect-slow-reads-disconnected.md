@@ -171,3 +171,17 @@ TUN layer and a stop's close each in tens of milliseconds, the adapter disconnec
 or routes after a stop, the hotspot sharing and blocking as before, and quitting the app removing the
 adapter where the app owns it.
 Base: core origin/main a9c9f76 (v0.2.30), fork v0.4.28-glitch.7, app oss at the commit that adds this card.
+
+## Released, 2026-11-18: the kept adapter
+
+sing-tun fork v0.4.28-glitch.8 (74b848d), core v0.2.31 (a6a24d0), plugin v0.2.33 (2c3059b), app pin
+71ddfd16. The core keeps «GlitchVPN» for its process (the service, or an elevated in-process core),
+created in the background at init; sessions start on the creating handle (no open by name); a stop clears
+the routes and addresses the session set (NetMgmt routes, manual addresses) and its DNS; a name another
+process holds fails the connect before either engine builds, with the reason in the status; a lost
+adapter is created again within one connect; strict route finds the adapter by LUID; the hotspot counts
+the tunnel only while a session runs. Reviews: design (xhigh) and security, then a re-review — one
+blocking (the keeper in the tun2socks build), the rest fixed; the last round's fixes were not reviewed
+again. Nothing of it has run against a real adapter.
+
+Waits on: the person's walk (below).
