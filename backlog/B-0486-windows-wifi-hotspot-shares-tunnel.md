@@ -495,3 +495,11 @@ the tunnel with it up and directly with it down. ICS's NAT works at the forwardi
 address reached the core and the filter went in, so the IPv4 and the install are not the fault. Next: a
 throwaway probe tries the MAC frame layer, the inbound IP packet layer and the forwarded replies, one at a
 time on the person's machine, before the core's filter moves.
+
+The probe, one filter at a time for 45 s with the tunnel down and the phone pinging: `INBOUND_IPPACKET_V4`
+with the phone as the remote address dropped nothing; `IPFORWARD_V4` with the phone as the destination
+dropped every ping while it stood and the phone stayed on Wi-Fi; `INBOUND_MAC_FRAME_ETHERNET` by the
+phone's MAC cut it off Wi-Fi altogether; the native MAC layer refused the condition. The core now blocks
+by destination (libglitchcore ba735d7, 982b51c). What a blocked device sends that needs no answer still
+leaves, and it still reaches the PC's own DNS proxy; blocking those is a decision for later, not this fix.
+B-0510: a device given a blocked device's old address.
