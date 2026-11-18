@@ -34,3 +34,29 @@ Suspects, none checked: the start held until the previous adapter's close return
 gate) and how long Wintun takes to close and create; a status the plugin or the core emits between
 `connecting` and `connected` (a failed first attempt retried, a reattach replaying `disconnected`); the
 hotspot's work on the connecting event; how the home maps the statuses to the button.
+
+## Diagnosis, 2026-11-18 (read from the code, not seen live)
+
+The mid-connect Disconnected comes from a connect made while a stop is still running. The plugin's
+`disconnect()` emits `disconnecting`, tells the core to stop and returns; the core stops in a goroutine
+(`internal/core/engine_session.go:186-203` at b6b50e9: the tun2socks stop and the xray close, each waited
+on up to 5 s, then the adapter's close) and emits 505 only at the end. A `connect()` in between found
+`disconnecting`, forced `disconnected` and went on (`lib/glitch_vpn_core.dart` ~1198 at v0.2.29); the old
+stop's 505 then arrived during the new connect, and `_onCoreEvent` emitted it as `disconnected` with no
+check that it belonged to the replaced session. The home's `_reconnect` (a server picked while connected,
+a routing change) disconnects and connects at once, and a connect tapped while the button reads
+Disconnecting takes the same path. A connect from a settled Disconnected has no such source.
+
+The time a connect takes on Windows goes to: the adapter gate (a start waits up to 30 s for the previous
+adapter's close), the wait for the new interface (`configureTunV3`, up to 50 × 200 ms), and the
+pre-resolve of each server host one after another (up to 3 s each). A disconnect: the two 5 s waits and
+the adapter's close. None of these was timed.
+
+Fixed in the plugin (006739f): a connect waits up to 15 s for a stop in progress to report its end before
+it starts, and forces the cleanup as before only when no report comes. An app-side wait for the same was
+built and dropped, since the plugin owns the status.
+
+Still open: the slowness, which needs timings from a live run — the core log's `[tun]`, `[tun2socks]`,
+«stop timed out after 5s», «interface … not present yet (n/50)» and pre-resolve lines, with the status
+events' times; and whether the hotspot's sharing changes at connecting add to it (repeat with its switch
+off). Proposed for the core: tag 505 with the session it ends, so a late one can never end a newer session.
