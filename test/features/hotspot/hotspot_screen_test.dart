@@ -17,6 +17,9 @@ import '../../support/hotspot_host.dart';
 import '../../support/pump_screen.dart';
 
 final _labels = AppLocale.en.buildSync();
+final _shortMessage = _labels.hotspot.passwordShort(
+  min: HotspotService.passphraseMinLength,
+);
 
 /// The hotspot's screen acts through the service and shows what it reports.
 void main() {
@@ -38,6 +41,32 @@ void main() {
       'block 78:C8:81:0A:3C:91',
       'unblock A4:6C:F1:9B:02:5E',
     ]);
+  });
+
+  testWidgets('the limit is told on the disabled Block', (tester) async {
+    await pumpHotspotScreen(
+      tester,
+      snapshot: hotspotSnapshot(canBlockMore: false),
+    );
+
+    expect(
+      find.byTooltip(
+        _labels.hotspot.blockLimit(max: HotspotService.maxBlockedDevices),
+      ),
+      findsNWidgets(3),
+    );
+  });
+
+  test('the limits the service names are the ones its checks hold', () {
+    bool name(int bytes) => HotspotService.isValidName('a' * bytes);
+    bool password(int length) => HotspotService.isValidPassphrase('a' * length);
+
+    expect(name(HotspotService.nameMaxBytes), isTrue);
+    expect(name(HotspotService.nameMaxBytes + 1), isFalse);
+    expect(password(HotspotService.passphraseMinLength), isTrue);
+    expect(password(HotspotService.passphraseMinLength - 1), isFalse);
+    expect(password(HotspotService.passphraseMaxLength), isTrue);
+    expect(password(HotspotService.passphraseMaxLength + 1), isFalse);
   });
 
   testWidgets('Block is disabled once no more can be blocked', (tester) async {
@@ -179,11 +208,11 @@ void main() {
 
       await tester.enterText(find.byType(EditableText).last, 'k7rm2x');
       await pumpFrames(tester);
-      expect(find.text(_labels.hotspot.passwordShort), findsNothing);
+      expect(find.text(_shortMessage), findsNothing);
       FocusManager.instance.primaryFocus?.unfocus();
       await pumpFrames(tester);
 
-      expect(find.text(_labels.hotspot.passwordShort), findsOneWidget);
+      expect(find.text(_shortMessage), findsOneWidget);
       expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
     });
 
@@ -203,6 +232,62 @@ void main() {
       await tester.tap(find.bySemanticsLabel(_labels.hotspot.showPassword));
       await pumpFrames(tester);
       expect(password().obscureText, isFalse);
+    });
+
+    Future<void> typeAndLeave(
+      WidgetTester tester, {
+      required int field,
+      required String text,
+    }) async {
+      await tester.enterText(find.byType(EditableText).at(field), text);
+      await pumpFrames(tester);
+      FocusManager.instance.primaryFocus?.unfocus();
+      await pumpFrames(tester);
+    }
+
+    testWidgets('a name over the limit says how long it may be', (
+      tester,
+    ) async {
+      await openPanel(tester);
+
+      await typeAndLeave(tester, field: 0, text: 'ж' * 17);
+
+      expect(
+        find.text(_labels.hotspot.nameLong(max: HotspotService.nameMaxBytes)),
+        findsOneWidget,
+      );
+      expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
+    });
+
+    testWidgets('a password over the limit says how long it may be', (
+      tester,
+    ) async {
+      await openPanel(tester);
+
+      await typeAndLeave(
+        tester,
+        field: 1,
+        text: 'a' * (HotspotService.passphraseMaxLength + 1),
+      );
+
+      expect(
+        find.text(
+          _labels.hotspot.passwordLong(max: HotspotService.passphraseMaxLength),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
+    });
+
+    testWidgets('a password with other characters names the ones it takes', (
+      tester,
+    ) async {
+      await openPanel(tester);
+
+      await typeAndLeave(tester, field: 1, text: 'пароль-пароль');
+
+      expect(find.text(_labels.hotspot.passwordChars), findsOneWidget);
+      expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
     });
 
     testWidgets('a new password is minted and shown', (tester) async {

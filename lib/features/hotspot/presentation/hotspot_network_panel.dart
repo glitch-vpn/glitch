@@ -72,6 +72,8 @@ Future<void> showHotspotNetworkPanel(
   );
 }
 
+enum _NameProblem { empty, tooLong }
+
 enum _PassphraseProblem { tooShort, tooLong, characters }
 
 /// What the panel holds before Save.
@@ -112,16 +114,20 @@ class _NetworkDraft extends ChangeNotifier {
 
   bool get passphraseReads => HotspotService.isValidPassphrase(passphrase.text);
 
-  /// Why the password does not read, told through the service's own rule
-  /// rather than a length of this file's: a text of the same length in plain
-  /// letters says whether the length is what is wrong.
+  _NameProblem? get nameProblem {
+    if (nameReads) return null;
+    return name.text.isEmpty ? _NameProblem.empty : _NameProblem.tooLong;
+  }
+
+  /// Why the password does not read: characters the adapter does not take come
+  /// first, since no length mends them.
   _PassphraseProblem? get passphraseProblem {
-    final length = passphrase.text.length;
+    final text = passphrase.text;
     if (passphraseReads) return null;
-    if (HotspotService.isValidPassphrase('a' * length)) {
+    if (!HotspotService.hasPassphraseCharacters(text)) {
       return _PassphraseProblem.characters;
     }
-    return length < _shortestReading
+    return text.length < HotspotService.passphraseMinLength
         ? _PassphraseProblem.tooShort
         : _PassphraseProblem.tooLong;
   }
@@ -132,15 +138,6 @@ class _NetworkDraft extends ChangeNotifier {
       band != _stored.band;
 
   bool get canSave => changed && nameReads && passphraseReads;
-
-  /// The shortest length the service takes, found by asking it.
-  static final int _shortestReading = () {
-    var length = 1;
-    while (!HotspotService.isValidPassphrase('a' * length)) {
-      length++;
-    }
-    return length;
-  }();
 
   @override
   void dispose() {
@@ -218,6 +215,8 @@ class _NetworkBodyState extends State<_NetworkBody> {
                 focusNode: _nameFocus,
                 autofocus: true,
                 tone: nameBad ? GlitchFieldTone.error : GlitchFieldTone.none,
+                message:
+                    nameBad ? _nameMessage(context.t, draft.nameProblem) : '',
               ),
             ),
             GlitchSettingsValueRow(
@@ -292,15 +291,26 @@ class _NetworkBodyState extends State<_NetworkBody> {
     );
   }
 
-  /// The words a problem is named in. Only a short password has them so far:
-  /// a name that is empty or too long, and a password that is too long or holds
-  /// characters the adapter does not take, show the error ring and no words
-  /// until the copywriter's keys arrive (B-0486) — add them to these switches.
+  /// An empty name has no words: the error ring says it.
+  static String _nameMessage(Translations t, _NameProblem? problem) =>
+      switch (problem) {
+        _NameProblem.tooLong => t.hotspot.nameLong(
+          max: HotspotService.nameMaxBytes,
+        ),
+        _NameProblem.empty || null => '',
+      };
+
   static String _passphraseMessage(
-    Translations labels,
+    Translations t,
     _PassphraseProblem? problem,
   ) => switch (problem) {
-    _PassphraseProblem.tooShort => labels.hotspot.passwordShort,
-    _PassphraseProblem.tooLong || _PassphraseProblem.characters || null => '',
+    _PassphraseProblem.tooShort => t.hotspot.passwordShort(
+      min: HotspotService.passphraseMinLength,
+    ),
+    _PassphraseProblem.tooLong => t.hotspot.passwordLong(
+      max: HotspotService.passphraseMaxLength,
+    ),
+    _PassphraseProblem.characters => t.hotspot.passwordChars,
+    null => '',
   };
 }

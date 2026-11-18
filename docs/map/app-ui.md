@@ -77,7 +77,8 @@ components and the containers, and this file does not repeat them.
   them as a draft and writes them together on Save (a running hotspot restarts on every write); Save is enabled for a
   changed, valid name and password, the band offers only what the adapter reports, and the password stays masked
   until its eye is pressed or it fails to read.
-- Block is disabled once `canBlockMore` is false; the pages draw no words for the limit.
+- Block is disabled once `canBlockMore` is false; the pages draw no words for the limit, so `hotspot.blockLimit`
+  is the disabled button's tooltip. The panel's limits are `HotspotService`'s constants, held to the plugin's checks by a test.
 - A screen test gives `pumpScreen` a `FakeHotspotService.supported(...)` as `hotspot:`; without one every screen
   sees an unsupported service, whatever machine the test runs on.
 

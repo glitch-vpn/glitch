@@ -279,10 +279,18 @@ class _DeviceRow extends ConsumerWidget {
           Text(device.mac, style: code),
         ],
       ),
-      control: GlitchButton.secondary(
-        label: device.blocked ? labels.unblock : labels.block,
-        size: GlitchButtonSize.compact,
-        onPressed: device.blocked || canBlock ? toggle : null,
+      control: Tooltip(
+        // The limit is told where Block is refused, since the pages draw no
+        // line of its own for it.
+        message:
+            device.blocked || canBlock
+                ? ''
+                : labels.blockLimit(max: HotspotService.maxBlockedDevices),
+        child: GlitchButton.secondary(
+          label: device.blocked ? labels.unblock : labels.block,
+          size: GlitchButtonSize.compact,
+          onPressed: device.blocked || canBlock ? toggle : null,
+        ),
       ),
     );
   }

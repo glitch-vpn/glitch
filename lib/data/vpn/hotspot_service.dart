@@ -186,7 +186,18 @@ class HotspotService {
 
   ValueListenable<HotspotSnapshot> get snapshot => _snapshot;
 
+  /// The limits `VpnHotspotChannel.isValidSsid` and `isValidPassphrase` hold,
+  /// which the plugin states only inside its checks; a test holds these to them.
+  static const nameMaxBytes = 32;
+  static const passphraseMinLength = 8;
+  static const passphraseMaxLength = 63;
+
   static bool isValidName(String name) => VpnHotspotChannel.isValidSsid(name);
+
+  /// Whether every character is one the adapter takes in a password: printable
+  /// ASCII.
+  static bool hasPassphraseCharacters(String passphrase) =>
+      RegExp(r'^[ -~]*$').hasMatch(passphrase);
 
   static bool isValidPassphrase(String passphrase) =>
       VpnHotspotChannel.isValidPassphrase(passphrase);
