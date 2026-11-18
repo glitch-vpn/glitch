@@ -263,6 +263,8 @@ flicker next to one that does not. A control reads the state duration and curve 
 the widget whose layout moves. Neither is a literal at the use site.
 The television is the exception: a remote steps faster than the fade runs, so `GlitchSurface` changes
 its fill at once there (`GlitchDensity.television`).
+A shared widget does not wrap itself for the television's D-pad: the TV screen wraps it in `TvFocusBox`
+and passes what it needs (a `lifted` flag, a `rowBuilder`, a focus-target wrapper) as parameters.
 
 ```dart
 // Bad
