@@ -118,13 +118,16 @@ Future<LinkSession> _handshake(
     responderShare: responderShare,
   );
   if (session == null) throw const LinkAbort(LinkClosed());
-  wire.write(await session.tag('initiator'));
+  wire.write(await session.tag(LinkKeyPurpose.initiator));
   final status = (await wire.read(1)).single;
   if (status != 0) {
     // The count is the listener's word and only a hint; the refusal is not.
     throw LinkAbort(LinkWrongCode(triesLeft: status - 1));
   }
-  if (!await session.verifyTag('responder', await wire.read(tagBytes))) {
+  if (!await session.verifyTag(
+    LinkKeyPurpose.responder,
+    await wire.read(tagBytes),
+  )) {
     throw const LinkAbort(LinkClosed());
   }
   return session;
@@ -138,13 +141,16 @@ Future<Result<Uint8List?, LinkFailure>> _transfer(
   if (payload != null) {
     wire.write(await session.sealFrame(payload));
     await wire.flush();
-    if (!await session.verifyTag('receipt', await wire.read(tagBytes))) {
+    if (!await session.verifyTag(
+      LinkKeyPurpose.receipt,
+      await wire.read(tagBytes),
+    )) {
       throw const LinkAbort(LinkClosed());
     }
     return const Ok(null);
   }
   final received = await session.readFrame(wire);
-  wire.write(await session.tag('receipt'));
+  wire.write(await session.tag(LinkKeyPurpose.receipt));
   await wire.flush();
   return Ok(received);
 }

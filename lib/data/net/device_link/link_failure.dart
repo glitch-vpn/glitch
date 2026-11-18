@@ -21,7 +21,7 @@ final class LinkCodeExpired extends LinkFailure {
   const LinkCodeExpired();
 }
 
-/// Three handshakes were refused: the listener closed itself.
+/// The listener refused its limit of handshakes and closed itself.
 final class LinkAttemptsExhausted extends LinkFailure {
   const LinkAttemptsExhausted();
 }

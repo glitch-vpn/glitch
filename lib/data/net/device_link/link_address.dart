@@ -4,13 +4,12 @@
 
 import 'dart:io';
 
-/// An interface as the platform lists it.
 typedef LinkInterface = ({String name, List<InternetAddress> addresses});
 
 /// The address a listener binds to: the device's own IPv4 address on its Wi-Fi
 /// or Ethernet LAN, or null when it has none.
 ///
-/// The tunnel's interface also holds a private address (the TUN's 10.0.0.2),
+/// The tunnel's interface also holds a private address,
 /// so "a private address" would let the listener sit inside the tunnel. A
 /// candidate must be private and on an interface that is not a tunnel,
 /// virtual machine or container bridge by its name, and a LAN interface by

@@ -206,7 +206,8 @@ final class LinkListener {
     }
     final initiatorTag = await wire.read(tagBytes);
     final proven =
-        session != null && await session.verifyTag('initiator', initiatorTag);
+        session != null &&
+        await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
     // From here the peer has made a guess at the code, and it is counted
     // whether or not it was right. The count and the decision to close are
     // taken before anything is written or awaited, so a deadline cannot land
@@ -224,7 +225,7 @@ final class LinkListener {
       await wire.flush();
       return null;
     }
-    wire.write([0, ...await session.tag('responder')]);
+    wire.write([0, ...await session.tag(LinkKeyPurpose.responder)]);
     return session;
   }
 
@@ -238,7 +239,10 @@ final class LinkListener {
       if (_outcome.isCompleted) throw const LinkAbort(LinkClosed());
       wire.write(await session.sealFrame(outgoing));
       await wire.flush();
-      if (!await session.verifyTag('receipt', await wire.read(tagBytes))) {
+      if (!await session.verifyTag(
+        LinkKeyPurpose.receipt,
+        await wire.read(tagBytes),
+      )) {
         throw const LinkAbort(LinkClosed());
       }
       _finish(const Ok(null), keeping: wire);
@@ -250,15 +254,21 @@ final class LinkListener {
     } on LinkAbort catch (abort) {
       // The peer proved the code, so an oversize announcement is told, not
       // dropped as noise.
-      if (abort.failure is LinkPayloadTooLarge) {
-        _finish(Err(abort.failure), keeping: wire);
-        return;
+      switch (abort.failure) {
+        case LinkPayloadTooLarge():
+          _finish(Err(abort.failure), keeping: wire);
+          return;
+        case LinkWrongCode() ||
+            LinkCodeExpired() ||
+            LinkAttemptsExhausted() ||
+            LinkPeerNotReached() ||
+            LinkClosed():
+          rethrow;
       }
-      rethrow;
     }
     if (_outcome.isCompleted) throw const LinkAbort(LinkClosed());
     _finish(Ok(payload), keeping: wire);
-    wire.write(await session.tag('receipt'));
+    wire.write(await session.tag(LinkKeyPurpose.receipt));
     await wire.flush();
   }
 

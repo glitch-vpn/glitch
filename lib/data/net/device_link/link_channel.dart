@@ -30,6 +30,19 @@ enum LinkDirection {
   final String label;
 }
 
+/// What a key of the exchange is for. Each purpose has its own key, and the
+/// label is part of the wire format.
+enum LinkKeyPurpose {
+  initiator('initiator'),
+  responder('responder'),
+  receipt('receipt'),
+  payload('payload');
+
+  const LinkKeyPurpose(this.label);
+
+  final String label;
+}
+
 /// A step of the exchange that cannot continue; carries the failure the end
 /// reports.
 final class LinkAbort implements Exception {
@@ -38,7 +51,7 @@ final class LinkAbort implements Exception {
   final LinkFailure failure;
 }
 
-const shareBytes = 32;
+const shareBytes = fieldSizeBytes;
 const tagBytes = 16;
 const _lengthPrefixBytes = 4;
 
@@ -123,8 +136,9 @@ final class LinkWire {
 }
 
 /// A random 32-byte scalar for CPace's `sample_scalar`.
-Uint8List sampleScalar(Random random) =>
-    Uint8List.fromList([for (var i = 0; i < 32; i++) random.nextInt(256)]);
+Uint8List sampleScalar(Random random) => Uint8List.fromList([
+  for (var i = 0; i < fieldSizeBytes; i++) random.nextInt(256),
+]);
 
 /// The channel identifier of CPace for a link: the protocol and the direction.
 Uint8List channelIdentifierFor(LinkDirection direction) =>
@@ -175,15 +189,15 @@ final class LinkSession {
     _intermediateSessionKey.fillRange(0, _intermediateSessionKey.length, 0);
   }
 
-  Future<SecretKey> _keyFor(String purpose) => _derivation.deriveKey(
+  Future<SecretKey> _keyFor(LinkKeyPurpose purpose) => _derivation.deriveKey(
     secretKey: SecretKey(_intermediateSessionKey),
     nonce: const [],
-    info: utf8.encode('glitch-link/1 $purpose'),
+    info: utf8.encode('glitch-link/1 ${purpose.label}'),
   );
 
   /// An authentication tag over the transcript under the purpose's key: the
   /// proof that its maker holds the same code.
-  Future<Uint8List> tag(String purpose) async {
+  Future<Uint8List> tag(LinkKeyPurpose purpose) async {
     final box = await _cipher.encrypt(
       const <int>[],
       secretKey: await _keyFor(purpose),
@@ -193,7 +207,7 @@ final class LinkSession {
     return Uint8List.fromList(box.mac.bytes);
   }
 
-  Future<bool> verifyTag(String purpose, Uint8List received) async {
+  Future<bool> verifyTag(LinkKeyPurpose purpose, Uint8List received) async {
     try {
       await _cipher.decrypt(
         SecretBox(const <int>[], nonce: _zeroNonce, mac: Mac(received)),
@@ -214,7 +228,7 @@ final class LinkSession {
     }
     final box = await _cipher.encrypt(
       payload,
-      secretKey: await _keyFor('payload'),
+      secretKey: await _keyFor(LinkKeyPurpose.payload),
       nonce: _zeroNonce,
       aad: _transcript,
     );
@@ -247,7 +261,7 @@ final class LinkSession {
           nonce: _zeroNonce,
           mac: Mac(Uint8List.sublistView(body, length - tagBytes)),
         ),
-        secretKey: await _keyFor('payload'),
+        secretKey: await _keyFor(LinkKeyPurpose.payload),
         aad: _transcript,
       );
       return Uint8List.fromList(clear);

@@ -89,7 +89,7 @@ Future<({Socket socket, LinkSession session, LinkWire wire})> _provenPeer(
         initiatorShare: share,
         responderShare: responderShare,
       ))!;
-  wire.write(await session.tag('initiator'));
+  wire.write(await session.tag(LinkKeyPurpose.initiator));
   expect((await wire.read(1)).single, 0);
   await wire.read(tagBytes);
   return (socket: socket, session: session, wire: wire);

@@ -2,21 +2,22 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
 
-/// CPace, the balanced password-authenticated key exchange of
-/// draft-irtf-cfrg-cpace-21, on the suite CPACE-X25519-SHA512 and in its
-/// initiator/responder form (`transcript_ir`).
-///
-/// The functions are the draft's steps one by one, under its names, so that a
-/// reader can hold them against sections 7 and 8.2 and appendices A and B. The
-/// draft's test vectors for this suite are `test/data/net/device_link/cpace_test.dart`.
+// CPace, the balanced password-authenticated key exchange of
+// draft-irtf-cfrg-cpace-21, on the suite CPACE-X25519-SHA512 and in its
+// initiator/responder form (`transcript_ir`).
+//
+// The functions are the draft's steps one by one, under its names, so that a
+// reader can hold them against sections 7 and 8.2 and appendices A and B. The
+// draft's test vectors for this suite are `test/data/net/device_link/cpace_test.dart`.
 
-/// `G_X25519.field_size_bytes`.
-const _fieldSizeBytes = 32;
+/// `G_X25519.field_size_bytes`: the size of a scalar and of a share.
+const fieldSizeBytes = 32;
 
 /// `H.s_in_bytes` of SHA-512.
 const _hashInputBlockBytes = 128;
@@ -64,7 +65,7 @@ Uint8List generatorString({
   required List<int> channelIdentifier,
   required List<int> sessionId,
 }) {
-  final paddingLength = _max(
+  final paddingLength = max(
     0,
     _hashInputBlockBytes -
         1 -
@@ -80,15 +81,13 @@ Uint8List generatorString({
   ]);
 }
 
-int _max(int first, int second) => first > second ? first : second;
-
 /// A.4 `decodeUCoordinate`, RFC 7748, for 255 bits: little endian, with the
 /// top bit dropped.
 BigInt _decodeUCoordinate(List<int> bytes) {
   var value = BigInt.zero;
-  for (var index = _fieldSizeBytes - 1; index >= 0; index--) {
+  for (var index = fieldSizeBytes - 1; index >= 0; index--) {
     final byte =
-        index == _fieldSizeBytes - 1 ? bytes[index] & 0x7f : bytes[index];
+        index == fieldSizeBytes - 1 ? bytes[index] & 0x7f : bytes[index];
     value = (value << 8) | BigInt.from(byte);
   }
   return value;
@@ -96,10 +95,10 @@ BigInt _decodeUCoordinate(List<int> bytes) {
 
 /// A.4 `encodeUCoordinate`.
 Uint8List _encodeUCoordinate(BigInt value) {
-  final result = Uint8List(_fieldSizeBytes);
+  final result = Uint8List(fieldSizeBytes);
   var remaining = value;
   final mask = BigInt.from(0xff);
-  for (var index = 0; index < _fieldSizeBytes; index++) {
+  for (var index = 0; index < fieldSizeBytes; index++) {
     result[index] = (remaining & mask).toInt();
     remaining >>= 8;
   }
@@ -153,7 +152,7 @@ Uint8List calculateGenerator({
   final hashed = crypto.sha512
       .convert(generatorInput)
       .bytes
-      .sublist(0, _fieldSizeBytes);
+      .sublist(0, fieldSizeBytes);
   return _elligator2(_decodeUCoordinate(hashed));
 }
 
