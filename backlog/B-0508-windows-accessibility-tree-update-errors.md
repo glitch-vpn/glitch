@@ -31,6 +31,15 @@ machine had one (the person's machine, 2026-11-18).
 Seven of the lines above before «Warning: Failed to respond to a message. This is a memory leak.» and
 «Lost connection to device.» at quit.
 
+2026-11-18, later: the same error with ids 158, 196, 198, 200 on oss a1f7e78c (the person's run).
+
+Upstream, the message is a generic symptom of an update holding an orphan node; the reported triggers are
+adjacent Tooltips or two OverlayPortal anchors merged into one semantics config (flutter/flutter#182444,
+fix PR #190344), a Slider in a pushed route (#190357), nested reparenting with unordered removals
+(#175041, fix PR #195448, which also notes the bridge never clears its error state, so every later update
+fails and a screen reader keeps a frozen tree), orphan fragments (PR #190431) and OverlayPortal or
+MenuAnchor (#187198). Taken into work: which of these Flutter 3.44.6 has fixed, and which the app uses.
+
 ## Notes
 
 Not looked at yet. Find which widget node 1254 is (the semantics tree dump, `debugDumpSemanticsTree`) and
