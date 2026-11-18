@@ -18,6 +18,7 @@ import '../data/data_providers.dart';
 import '../data/pending_removal_sweeper.dart';
 import '../i18n/translations.g.dart';
 import 'home_shell.dart';
+import 'hotspot_lifecycle.dart';
 import 'os_link_listener.dart';
 import 'route_observer.dart';
 import 'refresh_lifecycle.dart';
@@ -62,6 +63,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(vpnStoredRecordsProvider);
     ref.watch(geoSourceSweeperProvider);
     ref.watch(windowSizerProvider);
+    ref.watch(hotspotLifecycleProvider);
 
     // Applied off the preferences stream rather than watched into the tree: the
     // theme is a pure value MaterialApp takes, but the locale reaches the tree

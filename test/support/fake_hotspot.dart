@@ -1,0 +1,55 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:convert';
+
+import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
+
+/// The platform side of the plugin's hotspot channel, answering as Windows does.
+class FakeHotspotNative implements HotspotNative {
+  final calls = <String>[];
+  final started = <Map<String, Object?>>[];
+  Map<Object?, Object?> capability = {
+    'supported': true,
+    'bands': ['auto', '2.4', '5'],
+  };
+  Map<Object?, Object?> startAnswer = {'running': true};
+  Map<Object?, Object?> status = {'ours': false};
+  List<Map<String, String>> clients = [];
+
+  @override
+  Future<Map<Object?, Object?>?> invoke(
+    String method, [
+    Map<String, Object?>? arguments,
+  ]) async {
+    calls.add(method);
+    switch (method) {
+      case 'hotspotCapability':
+        return capability;
+      case 'hotspotStart':
+        started.add(arguments!);
+        return startAnswer;
+      case 'hotspotStop':
+        return {'running': false};
+      case 'hotspotStatus':
+        return status;
+      case 'hotspotClients':
+        return {'clients': clients};
+    }
+    return null;
+  }
+}
+
+class FakeHotspotCore implements HotspotCore {
+  final sent = <Map<String, Object?>>[];
+
+  @override
+  Future<int> prepare() async => 0;
+
+  @override
+  Future<int> setSharing(String json) async {
+    sent.add(jsonDecode(json) as Map<String, Object?>);
+    return 0;
+  }
+}

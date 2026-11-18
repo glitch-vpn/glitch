@@ -1918,3 +1918,204 @@ final class InterfaceScaleProvider
 }
 
 String _$interfaceScaleHash() => r'7f7254deef1b52f5822ee0f214d4f4edb259aa22';
+
+@ProviderFor(hotspotRepository)
+final hotspotRepositoryProvider = HotspotRepositoryProvider._();
+
+final class HotspotRepositoryProvider
+    extends
+        $FunctionalProvider<
+          HotspotRepository,
+          HotspotRepository,
+          HotspotRepository
+        >
+    with $Provider<HotspotRepository> {
+  HotspotRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hotspotRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hotspotRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<HotspotRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HotspotRepository create(Ref ref) {
+    return hotspotRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HotspotRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HotspotRepository>(value),
+    );
+  }
+}
+
+String _$hotspotRepositoryHash() => r'643953231d703e55cbc53f160f09a7e562034605';
+
+@ProviderFor(hotspotSettings)
+final hotspotSettingsProvider = HotspotSettingsProvider._();
+
+final class HotspotSettingsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<HotspotSettings>,
+          HotspotSettings,
+          Stream<HotspotSettings>
+        >
+    with $FutureModifier<HotspotSettings>, $StreamProvider<HotspotSettings> {
+  HotspotSettingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hotspotSettingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hotspotSettingsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<HotspotSettings> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<HotspotSettings> create(Ref ref) {
+    return hotspotSettings(ref);
+  }
+}
+
+String _$hotspotSettingsHash() => r'6d85db0973a7484154f8d5315f5267e6a17971e2';
+
+/// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+/// stays idle, and the screens draw no hotspot.
+
+@ProviderFor(hotspotService)
+final hotspotServiceProvider = HotspotServiceProvider._();
+
+/// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+/// stays idle, and the screens draw no hotspot.
+
+final class HotspotServiceProvider
+    extends $FunctionalProvider<HotspotService, HotspotService, HotspotService>
+    with $Provider<HotspotService> {
+  /// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+  /// stays idle, and the screens draw no hotspot.
+  HotspotServiceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hotspotServiceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hotspotServiceHash();
+
+  @$internal
+  @override
+  $ProviderElement<HotspotService> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  HotspotService create(Ref ref) {
+    return hotspotService(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HotspotService value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HotspotService>(value),
+    );
+  }
+}
+
+String _$hotspotServiceHash() => r'841fd51082d06a5b0eb88104aa813d2464d6269a';
+
+/// The hotspot's state, devices and capability as one value, held as state
+/// rather than relayed (see `docs/map/data.md`, *A live stream is held as
+/// state*).
+
+@ProviderFor(HotspotLive)
+final hotspotLiveProvider = HotspotLiveProvider._();
+
+/// The hotspot's state, devices and capability as one value, held as state
+/// rather than relayed (see `docs/map/data.md`, *A live stream is held as
+/// state*).
+final class HotspotLiveProvider
+    extends $NotifierProvider<HotspotLive, HotspotSnapshot> {
+  /// The hotspot's state, devices and capability as one value, held as state
+  /// rather than relayed (see `docs/map/data.md`, *A live stream is held as
+  /// state*).
+  HotspotLiveProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'hotspotLiveProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$hotspotLiveHash();
+
+  @$internal
+  @override
+  HotspotLive create() => HotspotLive();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HotspotSnapshot value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HotspotSnapshot>(value),
+    );
+  }
+}
+
+String _$hotspotLiveHash() => r'1f85a79de0bd7de851226793c29d6e84b13f592d';
+
+/// The hotspot's state, devices and capability as one value, held as state
+/// rather than relayed (see `docs/map/data.md`, *A live stream is held as
+/// state*).
+
+abstract class _$HotspotLive extends $Notifier<HotspotSnapshot> {
+  HotspotSnapshot build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<HotspotSnapshot, HotspotSnapshot>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<HotspotSnapshot, HotspotSnapshot>,
+              HotspotSnapshot,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

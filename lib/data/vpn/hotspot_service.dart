@@ -1,0 +1,433 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
+
+import '../../core/result.dart';
+import '../db/tables.dart' show HotspotBandChoice;
+import '../repositories/hotspot_repository.dart';
+import '../repositories/repository_failure.dart';
+
+enum HotspotPhase { off, starting, on, failed }
+
+/// Why a hotspot did not start or stopped, for the screens to give words to.
+/// A failure with no entry here (a start, a configure or a stop that Windows
+/// refused, or one nothing names) is a [HotspotStatus] with no reason.
+enum HotspotReason {
+  noAdapter,
+  cannotHost,
+  noConnection,
+  wifiOff,
+  busy,
+  bandUnavailable,
+  sharingBroken,
+  serviceNotAnswering,
+  needsAdministrator,
+}
+
+/// Why the system cannot host a hotspot now.
+enum HotspotUnavailableReason { noAdapter, cannotHost, noConnection }
+
+class HotspotStatus {
+  const HotspotStatus(this.phase, [this.reason]);
+
+  final HotspotPhase phase;
+
+  /// Set only on [HotspotPhase.failed], and not always then.
+  final HotspotReason? reason;
+
+  static const off = HotspotStatus(HotspotPhase.off);
+}
+
+/// One device on the hotspot, or a blocked one that is away: [name] and
+/// [ipv4] are then what it last had, or null.
+class HotspotDevice {
+  const HotspotDevice({
+    required this.mac,
+    required this.blocked,
+    this.name,
+    this.ipv4,
+  });
+
+  /// Upper case, colon-separated.
+  final String mac;
+  final String? name;
+  final String? ipv4;
+  final bool blocked;
+}
+
+class HotspotAvailability {
+  const HotspotAvailability({
+    required this.supported,
+    this.unavailableReason,
+    this.bands = const [HotspotBandChoice.auto],
+  });
+
+  final bool supported;
+
+  /// Set exactly when [supported] is false.
+  final HotspotUnavailableReason? unavailableReason;
+
+  /// The bands the adapter offers, [HotspotBandChoice.auto] first.
+  final List<HotspotBandChoice> bands;
+}
+
+/// Everything a screen reads about the hotspot, replaced whole on a change.
+class HotspotSnapshot {
+  const HotspotSnapshot({
+    required this.status,
+    required this.devices,
+    required this.availability,
+  });
+
+  final HotspotStatus status;
+  final List<HotspotDevice> devices;
+
+  /// Null until the system has been asked.
+  final HotspotAvailability? availability;
+
+  static const idle = HotspotSnapshot(
+    status: HotspotStatus.off,
+    devices: [],
+    availability: null,
+  );
+}
+
+/// The only code that touches the plugin's hotspot channel. It keeps the
+/// channel in step with what the user stored, and answers with app-level types.
+/// Where the platform has no hotspot every call does nothing and the snapshot
+/// stays [HotspotSnapshot.idle].
+class HotspotService {
+  HotspotService({
+    required HotspotRepository repository,
+    required this.isSupportedPlatform,
+    VpnHotspotChannel? channel,
+  }) : _repository = repository,
+       _channel = channel ?? VpnHotspotChannel.instance {
+    if (!isSupportedPlatform) return;
+    _channel.listenable.addListener(_publish);
+    _channel.clients.addListener(_onClients);
+    _channel.capability.addListener(_publish);
+  }
+
+  /// How many devices the core can block at once.
+  static const maxBlockedDevices = VpnHotspotChannel.maxBlockedClients;
+
+  final HotspotRepository _repository;
+  final VpnHotspotChannel _channel;
+  final bool isSupportedPlatform;
+
+  final _snapshot = ValueNotifier<HotspotSnapshot>(HotspotSnapshot.idle);
+
+  List<BlockedDevice> _blocked = const [];
+  bool _credentialsRefused = false;
+  bool _disposed = false;
+
+  ValueListenable<HotspotSnapshot> get snapshot => _snapshot;
+
+  static bool isValidName(String name) => VpnHotspotChannel.isValidSsid(name);
+
+  static bool isValidPassphrase(String passphrase) =>
+      VpnHotspotChannel.isValidPassphrase(passphrase);
+
+  /// At app start: adopts a hotspot a previous run left, then starts one when
+  /// the switch is on, or stops an adopted one when it is off.
+  Future<void> start() => _guarded(() async {
+    await _channel.refreshCapability();
+    await _channel.reconcile();
+    final settings = await _repository.read();
+    _blocked = settings.blockedDevices;
+    _publish();
+    if (settings.enabled) {
+      await _apply();
+    } else if (_channel.value.state != HotspotState.off) {
+      await _channel.stop();
+    }
+  });
+
+  /// Stops the hotspot and puts the user's own Mobile hotspot settings back,
+  /// for the app quitting. The switch stays as it was, so the next start
+  /// brings the hotspot back.
+  Future<void> stopForQuit() => _guarded(_channel.stop);
+
+  Future<Result<void, RepositoryFailure>> setEnabled(bool enabled) async {
+    final stored = await _repository.setEnabled(enabled);
+    if (stored is Err || !isSupportedPlatform) return stored;
+    await _guarded(() async {
+      if (enabled) {
+        _blocked = (await _repository.read()).blockedDevices;
+        await _apply();
+      } else {
+        await _channel.stop();
+      }
+    });
+    return stored;
+  }
+
+  /// Starts again after a failure, with what is stored.
+  Future<void> retry() => _guarded(() async {
+    _blocked = (await _repository.read()).blockedDevices;
+    await _apply();
+  });
+
+  /// Throws [ArgumentError] on a name or a passphrase the adapter cannot take:
+  /// the screen holds Save until both are valid. A running hotspot restarts
+  /// with the new network.
+  Future<Result<void, RepositoryFailure>> saveNetwork({
+    required String name,
+    required String passphrase,
+    required HotspotBandChoice band,
+  }) async {
+    if (!isValidName(name)) throw ArgumentError.value(name, 'name');
+    if (!isValidPassphrase(passphrase)) {
+      throw ArgumentError.value('(hidden)', 'passphrase');
+    }
+    final stored = await _repository.setNetwork(
+      name: name,
+      passphrase: passphrase,
+      band: band,
+    );
+    if (stored is Err || !isSupportedPlatform) return stored;
+    await _guarded(() async {
+      _credentialsRefused = false;
+      await _channel.configure(
+        ssid: name,
+        passphrase: passphrase,
+        band: _bandOf(band),
+      );
+    });
+    return stored;
+  }
+
+  Future<Result<void, RepositoryFailure>> setBlockWhileVpnOff(
+    bool block,
+  ) async {
+    final stored = await _repository.setBlockWhileVpnOff(block);
+    if (stored is Ok && isSupportedPlatform) {
+      _channel.setBlockWhileTunnelDown(block);
+    }
+    return stored;
+  }
+
+  /// Blocks the device and keeps it blocked across launches.
+  Future<Result<void, RepositoryFailure>> block(String mac) async {
+    final normalized = HotspotClient.normalizeMac(mac);
+    if (normalized == null || !isSupportedPlatform) return const Ok(null);
+    final name = _listedName(normalized);
+    final stored = await _repository.block(normalized, lastName: name);
+    if (stored is Ok) {
+      _blocked = (await _repository.read()).blockedDevices;
+      _channel.blockClient(normalized);
+      _publish();
+    }
+    return stored;
+  }
+
+  Future<Result<void, RepositoryFailure>> unblock(String mac) async {
+    final normalized = HotspotClient.normalizeMac(mac);
+    if (normalized == null || !isSupportedPlatform) return const Ok(null);
+    final stored = await _repository.unblock(normalized);
+    if (stored is Ok) {
+      _blocked = [
+        for (final device in _blocked)
+          if (device.mac != normalized) device,
+      ];
+      _channel.unblockClient(normalized);
+      _publish();
+    }
+    return stored;
+  }
+
+  /// Reads the devices now rather than at the channel's next poll.
+  Future<void> refreshDevices() => _guarded(_channel.refreshClients);
+
+  Future<void> refreshCapability() => _guarded(_channel.refreshCapability);
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    if (isSupportedPlatform) {
+      _channel.listenable.removeListener(_publish);
+      _channel.clients.removeListener(_onClients);
+      _channel.capability.removeListener(_publish);
+    }
+    _snapshot.dispose();
+  }
+
+  /// Hands the channel what is stored and starts it. A name or a passphrase
+  /// that was never minted is minted first.
+  Future<void> _apply() async {
+    var settings = await _repository.read();
+    if (settings.name == null || settings.passphrase == null) {
+      await _repository.setEnabled(true);
+      settings = await _repository.read();
+    }
+    _channel.setBlockWhileTunnelDown(settings.blockWhileVpnOff);
+    for (final device in settings.blockedDevices) {
+      _channel.blockClient(device.mac);
+    }
+    try {
+      await _channel.configure(
+        ssid: settings.name!,
+        passphrase: settings.passphrase!,
+        band: _bandOf(settings.band),
+      );
+    } on ArgumentError {
+      _credentialsRefused = true;
+      _publish();
+      return;
+    }
+    _credentialsRefused = false;
+    await _channel.start();
+  }
+
+  /// A call into the channel may fail at the platform; the next poll or
+  /// the user's retry reads again, and nothing about the failure is shown
+  /// beyond what the channel reports.
+  Future<void> _guarded(Future<void> Function() call) async {
+    if (!isSupportedPlatform) return;
+    try {
+      await call();
+    } on PlatformException catch (error) {
+      debugPrint('hotspot call failed: PlatformException(${error.code})');
+    }
+  }
+
+  String? _listedName(String mac) {
+    for (final client in _channel.clients.value) {
+      if (client.mac == mac) return client.name;
+    }
+    return null;
+  }
+
+  /// A blocked device that tells the router a new name keeps it in the store,
+  /// so the list can still name it once it has gone.
+  void _onClients() {
+    for (final client in _channel.clients.value) {
+      final name = client.name;
+      if (!client.blocked || name == null) continue;
+      final known = _blocked.where((device) => device.mac == client.mac);
+      if (known.isEmpty || known.first.lastName == name) continue;
+      _blocked = [
+        for (final device in _blocked)
+          if (device.mac == client.mac)
+            BlockedDevice(mac: device.mac, lastName: name)
+          else
+            device,
+      ];
+      unawaited(_repository.rememberName(client.mac, name));
+    }
+    _publish();
+  }
+
+  void _publish() {
+    if (_disposed) return;
+    final capability = _channel.capability.value;
+    final update = _channel.value;
+    _snapshot.value = HotspotSnapshot(
+      status:
+          _credentialsRefused
+              ? const HotspotStatus(HotspotPhase.failed)
+              : _statusOf(update, capability),
+      devices: _devices(),
+      availability: capability == null ? null : _availabilityOf(capability),
+    );
+  }
+
+  List<HotspotDevice> _devices() {
+    final listed = _channel.clients.value;
+    final listedMacs = {for (final client in listed) client.mac};
+    final names = {for (final device in _blocked) device.mac: device.lastName};
+    return [
+      for (final client in listed)
+        HotspotDevice(
+          mac: client.mac,
+          name: client.name ?? names[client.mac],
+          ipv4: client.ipv4,
+          blocked: client.blocked,
+        ),
+      for (final device in _blocked)
+        if (!listedMacs.contains(device.mac))
+          HotspotDevice(mac: device.mac, name: device.lastName, blocked: true),
+    ];
+  }
+
+  static HotspotStatus _statusOf(
+    HotspotUpdate update,
+    HotspotCapability? capability,
+  ) => switch (update.state) {
+    HotspotState.off => HotspotStatus.off,
+    HotspotState.starting => const HotspotStatus(HotspotPhase.starting),
+    HotspotState.on => const HotspotStatus(HotspotPhase.on),
+    HotspotState.failed => HotspotStatus(
+      HotspotPhase.failed,
+      _reasonOf(update.failure?.reason, capability),
+    ),
+  };
+
+  static HotspotReason? _reasonOf(
+    HotspotFailureReason? reason,
+    HotspotCapability? capability,
+  ) => switch (reason) {
+    HotspotFailureReason.unsupported => switch (_unavailableOf(capability)) {
+      HotspotUnavailableReason.noAdapter => HotspotReason.noAdapter,
+      HotspotUnavailableReason.noConnection => HotspotReason.noConnection,
+      _ => HotspotReason.cannotHost,
+    },
+    HotspotFailureReason.noConnection => HotspotReason.noConnection,
+    HotspotFailureReason.wifiOff => HotspotReason.wifiOff,
+    HotspotFailureReason.operationInProgress => HotspotReason.busy,
+    HotspotFailureReason.bandUnsupported => HotspotReason.bandUnavailable,
+    HotspotFailureReason.sharingFailed ||
+    HotspotFailureReason.sharingRepairFailed => HotspotReason.sharingBroken,
+    HotspotFailureReason.coreUnreachable => HotspotReason.serviceNotAnswering,
+    HotspotFailureReason.sharingNeedsElevation =>
+      HotspotReason.needsAdministrator,
+    HotspotFailureReason.startFailed ||
+    HotspotFailureReason.configureFailed ||
+    HotspotFailureReason.invalidCredentials ||
+    HotspotFailureReason.stopFailed ||
+    HotspotFailureReason.unknown ||
+    null => null,
+  };
+
+  static HotspotUnavailableReason? _unavailableOf(
+    HotspotCapability? capability,
+  ) {
+    if (capability == null || capability.supported) return null;
+    return switch (capability.unsupportedReason) {
+      HotspotUnsupportedReason.noAdapter => HotspotUnavailableReason.noAdapter,
+      HotspotUnsupportedReason.noConnection =>
+        HotspotUnavailableReason.noConnection,
+      _ => HotspotUnavailableReason.cannotHost,
+    };
+  }
+
+  static HotspotAvailability _availabilityOf(HotspotCapability capability) =>
+      HotspotAvailability(
+        supported: capability.supported,
+        unavailableReason: _unavailableOf(capability),
+        bands: [
+          HotspotBandChoice.auto,
+          for (final band in capability.bands)
+            if (band != HotspotBand.auto) _choiceOf(band),
+        ],
+      );
+
+  static HotspotBandChoice _choiceOf(HotspotBand band) => switch (band) {
+    HotspotBand.auto => HotspotBandChoice.auto,
+    HotspotBand.ghz2_4 => HotspotBandChoice.ghz2_4,
+    HotspotBand.ghz5 => HotspotBandChoice.ghz5,
+  };
+
+  static HotspotBand _bandOf(HotspotBandChoice choice) => switch (choice) {
+    HotspotBandChoice.auto => HotspotBand.auto,
+    HotspotBandChoice.ghz2_4 => HotspotBand.ghz2_4,
+    HotspotBandChoice.ghz5 => HotspotBand.ghz5,
+  };
+}

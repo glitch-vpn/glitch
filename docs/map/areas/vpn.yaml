@@ -26,6 +26,22 @@ areas:
     checklists: [UC-03, UC-07]
     risk: high
 
+  - id: vpn/hotspot
+    what: The Windows hotspot — HotspotService over the plugin's channel, the stored settings and blocked devices, and the start and quit lifecycle
+    paths:
+      - lib/data/vpn/hotspot_service.dart
+      - lib/data/repositories/hotspot_repository.dart
+      - lib/app/hotspot_lifecycle.dart
+      - lib/app/hotspot_lifecycle.g.dart
+      - test/data/vpn/hotspot_service_test.dart
+      - test/data/repositories/hotspot_repository_test.dart
+      - test/app/hotspot_lifecycle_test.dart
+      - test/support/fake_hotspot.dart
+    tests:
+      - flutter test test/data/vpn/hotspot_service_test.dart test/data/repositories/hotspot_repository_test.dart test/app/hotspot_lifecycle_test.dart
+    checks: []
+    checklists: []
+
   - id: vpn/server-relay
     what: The loopback relay a download leaves through one server by (openRelay, ServerRelay and its refusals)
     paths:

@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:io' show Platform;
+
 import 'package:glitch_vpn_core/glitch_vpn_core.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -28,10 +30,12 @@ import 'repositories/config_repository.dart';
 import 'repositories/server_group.dart';
 import 'repositories/geo_repository.dart';
 import 'repositories/rule_repository.dart';
+import 'repositories/hotspot_repository.dart';
 import 'repositories/settings_repository.dart';
 import 'repositories/servers_table_column_widths.dart';
 import 'repositories/subscription_repository.dart';
 import 'repositories/update_route_resetter.dart';
+import 'vpn/hotspot_service.dart';
 import 'vpn/installed_apps_source.dart';
 import 'vpn/running_processes.dart';
 import 'vpn/system_kill_switch.dart';
@@ -378,3 +382,38 @@ ThemeVariant themeVariant(Ref ref) =>
 @Riverpod(keepAlive: true)
 double interfaceScale(Ref ref) =>
     ref.watch(preferencesProvider).value?.interfaceScale ?? 1;
+
+@Riverpod(keepAlive: true)
+HotspotRepository hotspotRepository(Ref ref) =>
+    HotspotRepository(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+Stream<HotspotSettings> hotspotSettings(Ref ref) =>
+    ref.watch(hotspotRepositoryProvider).watch();
+
+/// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+/// stays idle, and the screens draw no hotspot.
+@Riverpod(keepAlive: true)
+HotspotService hotspotService(Ref ref) {
+  final service = HotspotService(
+    repository: ref.watch(hotspotRepositoryProvider),
+    isSupportedPlatform: Platform.isWindows,
+  );
+  ref.onDispose(service.dispose);
+  return service;
+}
+
+/// The hotspot's state, devices and capability as one value, held as state
+/// rather than relayed (see `docs/map/data.md`, *A live stream is held as
+/// state*).
+@Riverpod(keepAlive: true)
+class HotspotLive extends _$HotspotLive {
+  @override
+  HotspotSnapshot build() {
+    final listenable = ref.watch(hotspotServiceProvider).snapshot;
+    void adopt() => state = listenable.value;
+    listenable.addListener(adopt);
+    ref.onDispose(() => listenable.removeListener(adopt));
+    return listenable.value;
+  }
+}

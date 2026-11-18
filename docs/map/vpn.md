@@ -652,6 +652,35 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 - Nothing leaves the device until the user saves or shares the file. When the provider set a
   `support-url`, the last step offers «Open provider support», a browser link on a tap.
 
+### The Windows hotspot
+
+Windows only; Android and the other platforms see no hotspot. `HotspotService`
+(`lib/data/vpn/hotspot_service.dart`) is the only code that touches the plugin's `VpnHotspotChannel`, and
+the screens read its `HotspotSnapshot` through `hotspotLiveProvider` (status, devices, capability as app
+types). What the user stored is `HotspotRepository` (`app_settings` and `hotspot_blocked_devices`).
+
+- The hotspot's clients never go outside the tunnel while the VPN is up; while it is down they are blocked
+  or go out directly by the stored «block while the VPN is off» (on by default). The core applies that on
+  its own tunnel events, so the app sends only the wanted state through the channel
+  (`setBlockWhileTunnelDown`, `blockClient`); it never signals a tunnel event itself.
+- The hotspot is the Windows Mobile hotspot through WinRT, started unelevated; sharing and the block are
+  the core's, elevated. A hotspot the core cannot block is stopped by the plugin and reported
+  `sharingFailed`, never left running. Hotspot clients are IPv4 only.
+- The order at start is `reconcile()` (adopt a hotspot a previous process left, or put the user's own
+  Mobile hotspot settings back), `configure()`, `start()`. `configure()` while the hotspot runs restarts the
+  access point, so a saved network applies at once. Stopping puts the user's own settings back.
+- The switch is stored, so quitting stops the hotspot and the next start brings it back; the switch off
+  stops it and the stored network stays. A name and a passphrase are minted on the first switch-on
+  (`Glitch 7F3A`, twelve lower-case letters and digits); the passphrase is stored in the encrypted
+  database. At most eight devices are blocked (`HotspotService.maxBlockedDevices`); Windows cannot
+  disconnect a device, so a block is the core dropping its traffic, and a blocked device stays listed
+  while away by the name and address it last had.
+- The plugin's failure reasons are mapped once, in `HotspotService`, to `HotspotReason`; a start,
+  configure or stop failure, or one nothing names, is a failed status with no reason. The capability's
+  codes map to `HotspotUnavailableReason`. Screens give both their words.
+- Core changes the plugin makes (the state resent on a reattach, a retry of a state the core did not take)
+  are the plugin's; the app calls `refreshCapability`, `reconcile`, `configure`, `start` and `stop` only.
+
 ### Its tests
 
 Routing assembly and split-tunnel derivation decide what leaves the device outside the tunnel, so
@@ -693,6 +722,8 @@ Areas: `docs/map/areas/vpn.yaml`.
 - `lib/data/vpn/routing_plan.dart` — `groupsInForce`, `planRouting`, `RoutingPlan`, `ServerScope`,
   `RoutingDepth`: what a session reads and where each DNS field comes from.
 - `lib/data/vpn/engine_support.dart` — the per-engine lists and engine selection.
+- `lib/data/vpn/hotspot_service.dart` — `HotspotService`, `HotspotSnapshot`, `HotspotReason`: the hotspot
+  (above). `lib/app/hotspot_lifecycle.dart` starts it with the app and stops it on quit.
 - `lib/data/vpn/installed_apps_source.dart` — `listInstalledApps()` for the app and process pickers.
 - `lib/data/vpn/running_processes.dart` — what runs on Windows now, for the process picker's Running tab:
   `dart:ffi` over `psapi` `EnumProcesses`, `OpenProcess` with `PROCESS_QUERY_LIMITED_INFORMATION`,
@@ -717,7 +748,7 @@ Areas: `docs/map/areas/vpn.yaml`.
 ### Tests
 
 - `test/data/vpn/` — `vpn_service_test`, `routing_rules_service_test`, `engine_support_test`,
-  `installed_apps_source_test`.
+  `installed_apps_source_test`, `hotspot_service_test`.
 - `test/data/geo/` — one file per `lib/data/geo` source.
 - `test/support/fake_vpn_service.dart`, `routing_fixtures.dart`, `geo_dat_fixtures.dart`.
 

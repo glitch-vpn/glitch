@@ -123,6 +123,13 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   executables and do not forward to each other.
 - Closing the window quits the app until the tray exists; what it does then is decided with the tray
   (B-0042).
+- The Wi-Fi hotspot follows the app's life (`lib/app/hotspot_lifecycle.dart`, rules in `docs/map/vpn.md`,
+  *The Windows hotspot*). At start, once the core has loaded and with the switch on, it adopts a hotspot a
+  previous run left and starts it; with the switch off it stops an adopted one. A quit stops it through
+  `AppLifecycleListener.onExitRequested` (`windowManager.close()` posts `WM_CLOSE`, which the engine turns
+  into an exit request), waiting at most ten seconds, and the switch stays on so the next start brings it
+  back. A process killed outright leaves the hotspot running: the next start adopts it, and until then the
+  core's block holds only while the core lives.
 
 ### Pickers and plugins
 

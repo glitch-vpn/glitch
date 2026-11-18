@@ -1,0 +1,44 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:ui' show AppExitResponse;
+
+import 'package:flutter/widgets.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../core/result.dart';
+import '../data/data_providers.dart';
+
+part 'hotspot_lifecycle.g.dart';
+
+/// How long quitting waits for the hotspot to stop before it quits anyway.
+const hotspotQuitGrace = Duration(seconds: 10);
+
+/// Brings the Windows hotspot back when the app starts with its switch on, and
+/// stops it when the app quits, so a hotspot never outlives the app that owns
+/// its block. Waits for the core to load first: starting asks it to repair
+/// Windows' sharing. Watched from the composition root; nothing else reads it.
+@Riverpod(keepAlive: true)
+void hotspotLifecycle(Ref ref) {
+  final service = ref.watch(hotspotServiceProvider);
+  if (!service.isSupportedPlatform) return;
+  unawaited(
+    ref
+        .watch(vpnInitializationProvider.future)
+        .then((initialized) async {
+          if (initialized is Ok) await service.start();
+        }, onError: (Object _) {}),
+  );
+  final listener = AppLifecycleListener(
+    onExitRequested: () async {
+      await service.stopForQuit().timeout(
+        hotspotQuitGrace,
+        onTimeout: () {},
+      );
+      return AppExitResponse.exit;
+    },
+  );
+  ref.onDispose(listener.dispose);
+}
