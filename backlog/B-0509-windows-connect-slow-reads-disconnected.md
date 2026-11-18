@@ -144,3 +144,30 @@ for a connect of about 0.4 s and a stop of about 0.1 s. The cost: a disconnected
 Network Connections while the app runs with the VPN off (no network named for it without a session); one
 adapter shared by xray's and mihomo's paths (core and the sing-tun fork); the hotspot's tunnel check
 reading the session, not the adapter. Waits on the person's decision.
+
+## Card
+
+Goal: a connect and a stop on Windows take well under a second, by keeping the tunnel's adapter for the
+life of the process that runs the core — the GlitchVpnCore service from boot to shutdown, or the app
+itself while it runs — created in the background when the core starts, never on a connect. Decided by
+the person, 2026-11-18: a disconnected «GlitchVPN» adapter stays visible in Network Connections.
+Out of scope: Android and the TV; a Wintun build of our own (Wintun's software device lives as long as
+the handle that created it, `SwDeviceCreate` in wintun `api/adapter.c`, so «forever» means the process's
+life); the hotspot's own features.
+Domains: vpn — the core (an adapter keeper: create at init on Windows when elevated or in the service,
+hold the creating handle, close it when the process ends; xray's and mihomo's sessions open the kept
+adapter, start and end a session on it, and leave no address, route, DNS or WFP filter behind on a stop;
+`desktopAdapterGate` and B-0503's one identity stay), the sing-tun fork (open an existing adapter rather
+than create, and close only what a session opened; today `New` already opens one that exists), and the
+core's hotspot tunnel check (`hotspot_sharing.go`: the tunnel counts while a session runs, not while the
+adapter exists). The plugin and the app change only if the core's init needs a call it does not get today.
+Contract: none outside the core; the plugin's and the app's calls stay.
+Design: none.
+Copy: none.
+Flows: the person's walk on Windows, elevated (no adapter can be created in this session).
+Done when: the core's gate and smoke pass; a test with a fake Wintun shows one create per process and a
+session per connect on the same adapter for xray and mihomo; the person's timed cycle shows a connect's
+TUN layer and a stop's close each in tens of milliseconds, the adapter disconnected and without addresses
+or routes after a stop, the hotspot sharing and blocking as before, and quitting the app removing the
+adapter where the app owns it.
+Base: core origin/main a9c9f76 (v0.2.30), fork v0.4.28-glitch.7, app oss at the commit that adds this card.
