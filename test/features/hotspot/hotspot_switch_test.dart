@@ -2,21 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/hotspot_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
-import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../support/fake_hotspot_service.dart';
-import '../../support/fake_system_kill_switch.dart';
-import '../../support/fixtures.dart';
 import '../../support/hotspot_host.dart';
 import '../../support/pump_screen.dart';
 
@@ -27,49 +22,9 @@ final _labels = AppLocale.en.buildSync();
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<FakeHotspotService> pumpConnection(
-    WidgetTester tester, {
-    required ShellMode mode,
-    HotspotSnapshot? snapshot,
-    HotspotSettings? settings,
-    bool supported = true,
-  }) async {
-    final service = FakeHotspotService(
-      isSupportedPlatform: supported,
-      snapshot: snapshot ?? hotspotSnapshot(status: HotspotStatus.off),
-    );
-    final List<Override> overrides = [
-      ...hotspotOverrides(
-        settings: settings ?? storedHotspotSettings(enabled: false),
-      ),
-      systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
-      subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-      preferencesProvider.overrideWith(
-        (ref) => Stream.value(
-          preferences(desktopAdvanced: mode == ShellMode.desktopAdvanced),
-        ),
-      ),
-    ];
-    await pumpScreen(
-      tester,
-      framed(const SettingsScreen()),
-      mode: mode,
-      hotspot: service,
-      overrides: overrides,
-      settle: false,
-      tickersEnabled: true,
-    );
-    await pumpFrames(tester);
-    if (supported) {
-      await tester.tap(find.text(_labels.settings.tab.connection));
-      await pumpFrames(tester);
-    }
-    return service;
-  }
-
   for (final mode in [ShellMode.desktopSimple, ShellMode.desktopAdvanced]) {
     testWidgets('the switch turns the hotspot on ($mode)', (tester) async {
-      final service = await pumpConnection(tester, mode: mode);
+      final service = await pumpHotspotConnection(tester, mode: mode);
 
       await tester.tap(find.text(_labels.hotspot.title));
       await pumpFrames(tester);
@@ -80,7 +35,7 @@ void main() {
     testWidgets(
       'an unavailable hotspot is locked off with its reason ($mode)',
       (tester) async {
-        final service = await pumpConnection(
+        final service = await pumpHotspotConnection(
           tester,
           mode: mode,
           snapshot: hotspotSnapshot(
@@ -111,7 +66,7 @@ void main() {
   testWidgets('simple has a Connection tab only where there is a hotspot', (
     tester,
   ) async {
-    await pumpConnection(
+    await pumpHotspotConnection(
       tester,
       mode: ShellMode.desktopSimple,
       supported: false,
@@ -130,6 +85,8 @@ void main() {
         isSupportedPlatform: supported,
         snapshot: hotspotSnapshot(availability: availability),
       );
+      // A container with no database, unlike `makeContainer`'s: the rail's
+      // provider reads only the service and the stored settings, both given here.
       final container = ProviderContainer(
         overrides: [
           hotspotServiceProvider.overrideWith((ref) => service),

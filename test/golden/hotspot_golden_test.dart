@@ -3,26 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/glitch_shell.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/db/tables.dart' show HotspotBandChoice;
-import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
-import 'package:glitch_vpn/features/hotspot/presentation/hotspot_screen.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
-import '../support/fake_hotspot_service.dart';
-import '../support/fake_system_kill_switch.dart';
-import '../support/fixtures.dart';
 import '../support/hotspot_host.dart';
 import '../support/pump_screen.dart';
-
-import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 
 final _labels = AppLocale.en.buildSync();
 
@@ -37,37 +28,13 @@ final _desktopShells = Map.fromEntries(
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<void> pumpHotspot(
-    WidgetTester tester,
-    ShellMode mode,
-    ThemeVariant variant, {
-    HotspotSnapshot? snapshot,
-    HotspotSettings? settings,
-    bool tunnelUp = true,
-  }) async {
-    final service = FakeHotspotService.supported(
-      snapshot: snapshot ?? hotspotSnapshot(),
-    );
-    await pumpScreen(
-      tester,
-      framed(const HotspotScreen()),
-      mode: mode,
-      variant: variant,
-      hotspot: service,
-      overrides: hotspotOverrides(settings: settings, tunnelUp: tunnelUp),
-      settle: false,
-      tickersEnabled: true,
-    );
-    await pumpFrames(tester);
-  }
-
   final screens =
       <String, Future<void> Function(WidgetTester, ShellMode, ThemeVariant)>{
         'running':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               settings: storedHotspotSettings(
                 band:
                     mode == ShellMode.desktopAdvanced
@@ -76,38 +43,42 @@ void main() {
               ),
             ),
         'nobody':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               snapshot: hotspotSnapshot(devices: const []),
             ),
         'vpn_off_blocked':
-            (tester, mode, variant) =>
-                pumpHotspot(tester, mode, variant, tunnelUp: false),
-        'vpn_off_direct':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
+              tunnelUp: false,
+            ),
+        'vpn_off_direct':
+            (tester, mode, variant) => pumpHotspotScreen(
+              tester,
+              mode: mode,
+              variant: variant,
               tunnelUp: false,
               settings: storedHotspotSettings(blockWhileVpnOff: false),
             ),
         'starting':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               snapshot: hotspotSnapshot(
                 status: const HotspotStatus(HotspotPhase.starting),
                 devices: const [],
               ),
             ),
         'failed_reason':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               snapshot: hotspotSnapshot(
                 status: const HotspotStatus(
                   HotspotPhase.failed,
@@ -117,29 +88,29 @@ void main() {
               ),
             ),
         'failed_plain':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               snapshot: hotspotSnapshot(
                 status: const HotspotStatus(HotspotPhase.failed),
                 devices: [hotspotTestDevices.last],
               ),
             ),
         'one_band':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               snapshot: hotspotSnapshot(
                 availability: const HotspotAvailability(),
               ),
             ),
         'block_limit':
-            (tester, mode, variant) => pumpHotspot(
+            (tester, mode, variant) => pumpHotspotScreen(
               tester,
-              mode,
-              variant,
+              mode: mode,
+              variant: variant,
               snapshot: hotspotSnapshot(canBlockMore: false),
             ),
       };
@@ -160,7 +131,11 @@ void main() {
       }
 
       testWidgets('hotspot network panel $suffix', (tester) async {
-        await pumpHotspot(tester, shell.value, variant.value);
+        await pumpHotspotScreen(
+          tester,
+          mode: shell.value,
+          variant: variant.value,
+        );
         await tester.tap(find.text(_labels.hotspot.password));
         await pumpFrames(tester);
         await tester.enterText(
@@ -178,10 +153,10 @@ void main() {
       testWidgets('hotspot network panel short password $suffix', (
         tester,
       ) async {
-        await pumpHotspot(
+        await pumpHotspotScreen(
           tester,
-          shell.value,
-          variant.value,
+          mode: shell.value,
+          variant: variant.value,
           settings: storedHotspotSettings(band: HotspotBandChoice.ghz5),
         );
         await tester.tap(find.text(_labels.hotspot.password));
@@ -202,7 +177,11 @@ void main() {
       });
 
       testWidgets('hotspot share panel $suffix', (tester) async {
-        await pumpHotspot(tester, shell.value, variant.value);
+        await pumpHotspotScreen(
+          tester,
+          mode: shell.value,
+          variant: variant.value,
+        );
         await tester.tap(find.text(_labels.hotspot.share));
         await pumpFrames(tester);
 
@@ -234,44 +213,13 @@ void main() {
         );
       });
 
-      Future<void> pumpConnection(
-        WidgetTester tester, {
-        required FakeHotspotService service,
-        HotspotSettings? settings,
-      }) async {
-        final List<Override> overrides = [
-          ...hotspotOverrides(settings: settings),
-          systemKillSwitchProvider.overrideWithValue(
-            FakeSystemKillSwitch(false),
-          ),
-          subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
-          preferencesProvider.overrideWith(
-            (ref) => Stream.value(
-              preferences(
-                desktopAdvanced: shell.value == ShellMode.desktopAdvanced,
-              ),
-            ),
-          ),
-        ];
-        await pumpScreen(
+      testWidgets('hotspot switch on $suffix', (tester) async {
+        await pumpHotspotConnection(
           tester,
-          framed(const SettingsScreen()),
           mode: shell.value,
           variant: variant.value,
-          hotspot: service,
-          overrides: overrides,
-          settle: false,
-          tickersEnabled: true,
-        );
-        await pumpFrames(tester);
-        await tester.tap(find.text(_labels.settings.tab.connection));
-        await pumpFrames(tester);
-      }
-
-      testWidgets('hotspot switch on $suffix', (tester) async {
-        await pumpConnection(
-          tester,
-          service: FakeHotspotService.supported(snapshot: hotspotSnapshot()),
+          snapshot: hotspotSnapshot(),
+          settings: storedHotspotSettings(),
         );
 
         await expectLater(
@@ -281,12 +229,10 @@ void main() {
       });
 
       testWidgets('hotspot switch off $suffix', (tester) async {
-        await pumpConnection(
+        await pumpHotspotConnection(
           tester,
-          service: FakeHotspotService.supported(
-            snapshot: hotspotSnapshot(status: HotspotStatus.off),
-          ),
-          settings: storedHotspotSettings(enabled: false),
+          mode: shell.value,
+          variant: variant.value,
         );
 
         await expectLater(
@@ -303,15 +249,14 @@ void main() {
         testWidgets('hotspot switch unavailable ${reason.name} $suffix', (
           tester,
         ) async {
-          await pumpConnection(
+          await pumpHotspotConnection(
             tester,
-            service: FakeHotspotService.supported(
-              snapshot: hotspotSnapshot(
-                status: HotspotStatus.off,
-                availability: HotspotAvailability(unavailableReason: reason),
-              ),
+            mode: shell.value,
+            variant: variant.value,
+            snapshot: hotspotSnapshot(
+              status: HotspotStatus.off,
+              availability: HotspotAvailability(unavailableReason: reason),
             ),
-            settings: storedHotspotSettings(enabled: false),
           );
 
           await expectLater(

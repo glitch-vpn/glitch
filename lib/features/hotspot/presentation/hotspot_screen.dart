@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/result.dart';
+import '../../../core/layout/settings_column.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -31,9 +32,6 @@ const hotspotPasswordMask = '********';
 class HotspotScreen extends ConsumerWidget {
   const HotspotScreen({super.key});
 
-  /// The settings pages' column, the same width as Settings' tabs.
-  static const column = 640.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hotspotScreenStateProvider);
@@ -47,7 +45,9 @@ class HotspotScreen extends ConsumerWidget {
           child: Align(
             alignment: Alignment.topLeft,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: column * metrics.scale),
+              constraints: BoxConstraints(
+                maxWidth: settingsColumnWidth * metrics.scale,
+              ),
               child:
                   state == null
                       ? const SizedBox.shrink()

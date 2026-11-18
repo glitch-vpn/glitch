@@ -67,6 +67,7 @@ class GlitchField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.singleValue = false,
+    this.obscured = false,
     this.onChanged,
     this.onSubmitted,
     this.onCancelled,
@@ -94,6 +95,10 @@ class GlitchField extends StatefulWidget {
        assert(
          !singleValue || type == GlitchFieldType.config,
          'only a config can be a single value',
+       ),
+       assert(
+         !obscured || (singleValue && type == GlitchFieldType.config),
+         'only a single-value config can be obscured',
        ),
        configEditor = false;
 
@@ -124,6 +129,7 @@ class GlitchField extends StatefulWidget {
        keyboardType = null,
        textInputAction = null,
        singleValue = false,
+       obscured = false,
        onSubmitted = null,
        onCancelled = null,
        configEditor = true;
@@ -191,6 +197,11 @@ class GlitchField extends StatefulWidget {
   /// or pasted. Enter calls [onSubmitted] where one is given and does nothing
   /// otherwise.
   final bool singleValue;
+
+  /// A single-value config that shows its characters as dots while the user
+  /// types, such as the hotspot's password. It stays on one line, since the
+  /// dots do not wrap.
+  final bool obscured;
   final ValueChanged<String>? onChanged;
 
   /// Enter, and the rename's check.
@@ -610,8 +621,9 @@ class _Editor extends StatelessWidget {
       cursorColor: colors.accentBlueFg,
       cursorWidth: tokens.metrics.scale,
       cursorHeight: GlitchField.caretHeight * tokens.metrics.scale,
+      obscureText: field.obscured,
       minLines: multiline ? field.minLines ?? 1 : null,
-      maxLines: multiline ? null : 1,
+      maxLines: multiline && !field.obscured ? null : 1,
       keyboardType: field.keyboardType,
       textInputAction:
           field.singleValue ? TextInputAction.done : field.textInputAction,

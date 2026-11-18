@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/balancer_text.dart';
+import '../../../core/layout/settings_column.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/glitch_settings_group.dart';
@@ -39,8 +40,6 @@ class DesktopSettings extends ConsumerStatefulWidget {
 
   final AppPreferences preferences;
   final VoidCallback? onCollectDiagnostics;
-
-  static const column = 640.0;
 
   @override
   ConsumerState<DesktopSettings> createState() => _DesktopSettingsState();
@@ -136,7 +135,7 @@ class _TabPage extends StatelessWidget {
           alignment: Alignment.topLeft,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: DesktopSettings.column * metrics.scale,
+              maxWidth: settingsColumnWidth * metrics.scale,
             ),
             child: child,
           ),

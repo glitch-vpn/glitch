@@ -3,11 +3,22 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/tables.dart' show HotspotBandChoice;
 import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
+import 'package:glitch_vpn/features/hotspot/presentation/hotspot_screen.dart';
+import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
+
+import 'fake_hotspot_service.dart';
+import 'fake_system_kill_switch.dart';
+import 'fixtures.dart';
+import 'pump_screen.dart';
 
 const hotspotTestName = 'Glitch 7F3A';
 const hotspotTestPassphrase = 'k7rm2xqp9vtd';
@@ -83,3 +94,81 @@ List<Override> hotspotOverrides({
     tunnelUp ? ConnectionPhase.connected : ConnectionPhase.disconnected,
   ),
 ];
+
+/// The hotspot's screen over a supported service in the state [snapshot] says.
+///
+/// `tickersEnabled: true` because the stored settings arrive through a stream
+/// provider, which Riverpod rebuilds on a ticker; `settle: false` because a
+/// drawer's autofocused field blinks its caret for as long as it is open, which
+/// `pumpAndSettle` would wait on.
+Future<FakeHotspotService> pumpHotspotScreen(
+  WidgetTester tester, {
+  ShellMode mode = ShellMode.desktopSimple,
+  ThemeVariant variant = ThemeVariant.dark,
+  HotspotSnapshot? snapshot,
+  HotspotSettings? settings,
+  bool tunnelUp = true,
+}) async {
+  final service = FakeHotspotService.supported(
+    snapshot: snapshot ?? hotspotSnapshot(),
+  );
+  await pumpScreen(
+    tester,
+    framed(const HotspotScreen()),
+    mode: mode,
+    variant: variant,
+    hotspot: service,
+    overrides: hotspotOverrides(settings: settings, tunnelUp: tunnelUp),
+    settle: false,
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester);
+  return service;
+}
+
+/// Settings with its Connection tab open, over a service that is [supported]
+/// or not and in the state [snapshot] says (off, with the switch off, unless
+/// given). The flags are [pumpHotspotScreen]'s.
+Future<FakeHotspotService> pumpHotspotConnection(
+  WidgetTester tester, {
+  required ShellMode mode,
+  ThemeVariant variant = ThemeVariant.dark,
+  HotspotSnapshot? snapshot,
+  HotspotSettings? settings,
+  bool supported = true,
+}) async {
+  final service = FakeHotspotService(
+    isSupportedPlatform: supported,
+    snapshot: snapshot ?? hotspotSnapshot(status: HotspotStatus.off),
+  );
+  final List<Override> overrides = [
+    ...hotspotOverrides(
+      settings: settings ?? storedHotspotSettings(enabled: false),
+    ),
+    systemKillSwitchProvider.overrideWithValue(FakeSystemKillSwitch(false)),
+    subscriptionsProvider.overrideWith((ref) => Stream.value(const {})),
+    preferencesProvider.overrideWith(
+      (ref) => Stream.value(
+        preferences(desktopAdvanced: mode == ShellMode.desktopAdvanced),
+      ),
+    ),
+  ];
+  await pumpScreen(
+    tester,
+    framed(const SettingsScreen()),
+    mode: mode,
+    variant: variant,
+    hotspot: service,
+    overrides: overrides,
+    settle: false,
+    tickersEnabled: true,
+  );
+  await pumpFrames(tester);
+  if (supported) {
+    await tester.tap(
+      find.text(AppLocale.en.buildSync().settings.tab.connection),
+    );
+    await pumpFrames(tester);
+  }
+  return service;
+}

@@ -4,14 +4,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/db/tables.dart' show HotspotBandChoice;
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
 import 'package:glitch_vpn/features/hotspot/application/hotspot_screen_state.dart';
 import 'package:glitch_vpn/features/hotspot/application/wifi_join_payload.dart';
-import 'package:glitch_vpn/features/hotspot/presentation/hotspot_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fake_hotspot_service.dart';
@@ -24,35 +22,13 @@ final _labels = AppLocale.en.buildSync();
 void main() {
   setUpAll(loadAppFonts);
 
-  Future<FakeHotspotService> pumpHotspot(
-    WidgetTester tester, {
-    HotspotSnapshot? snapshot,
-    bool tunnelUp = true,
-    ShellMode mode = ShellMode.desktopSimple,
-  }) async {
-    final service = FakeHotspotService.supported(
-      snapshot: snapshot ?? hotspotSnapshot(),
-    );
-    await pumpScreen(
-      tester,
-      framed(const HotspotScreen()),
-      mode: mode,
-      hotspot: service,
-      overrides: hotspotOverrides(tunnelUp: tunnelUp),
-      settle: false,
-      tickersEnabled: true,
-    );
-    await pumpFrames(tester);
-    return service;
-  }
-
   Finder button(String label) =>
       find.widgetWithText(GlitchButton, label, skipOffstage: false);
 
   testWidgets('Block blocks the device of its row, Unblock unblocks', (
     tester,
   ) async {
-    final service = await pumpHotspot(tester);
+    final service = await pumpHotspotScreen(tester);
 
     await tester.tap(button(_labels.hotspot.block).at(1));
     await tester.tap(button(_labels.hotspot.unblock));
@@ -65,7 +41,7 @@ void main() {
   });
 
   testWidgets('Block is disabled once no more can be blocked', (tester) async {
-    final service = await pumpHotspot(
+    final service = await pumpHotspotScreen(
       tester,
       snapshot: hotspotSnapshot(canBlockMore: false),
     );
@@ -80,7 +56,7 @@ void main() {
   });
 
   testWidgets('the block switch writes the opposite', (tester) async {
-    final service = await pumpHotspot(tester);
+    final service = await pumpHotspotScreen(tester);
 
     await tester.tap(find.text(_labels.hotspot.blockWithoutVpn));
     await pumpFrames(tester);
@@ -89,7 +65,7 @@ void main() {
   });
 
   testWidgets('a failed start offers Retry, and says why', (tester) async {
-    final service = await pumpHotspot(
+    final service = await pumpHotspotScreen(
       tester,
       snapshot: hotspotSnapshot(
         status: const HotspotStatus(HotspotPhase.failed, HotspotReason.busy),
@@ -113,7 +89,7 @@ void main() {
   testWidgets('starting keeps Share Wi-Fi in its place, disabled', (
     tester,
   ) async {
-    await pumpHotspot(
+    await pumpHotspotScreen(
       tester,
       snapshot: hotspotSnapshot(
         status: const HotspotStatus(HotspotPhase.starting),
@@ -129,13 +105,16 @@ void main() {
   testWidgets('with the tunnel down the state says what the devices get', (
     tester,
   ) async {
-    await pumpHotspot(tester, tunnelUp: false);
+    await pumpHotspotScreen(tester, tunnelUp: false);
 
     expect(find.text(_labels.hotspot.state.runningNoInternet), findsOneWidget);
   });
 
   testWidgets('no devices is one line and no count', (tester) async {
-    await pumpHotspot(tester, snapshot: hotspotSnapshot(devices: const []));
+    await pumpHotspotScreen(
+      tester,
+      snapshot: hotspotSnapshot(devices: const []),
+    );
 
     expect(find.text(_labels.hotspot.noDevices), findsOneWidget);
     expect(find.textContaining(' of 8'), findsNothing);
@@ -144,7 +123,7 @@ void main() {
   testWidgets('the band line is there only where the adapter has bands', (
     tester,
   ) async {
-    await pumpHotspot(
+    await pumpHotspotScreen(
       tester,
       snapshot: hotspotSnapshot(availability: const HotspotAvailability()),
     );
@@ -154,7 +133,7 @@ void main() {
 
   group('the network panel', () {
     Future<FakeHotspotService> openPanel(WidgetTester tester) async {
-      final service = await pumpHotspot(tester);
+      final service = await pumpHotspotScreen(tester);
       await tester.tap(find.text(_labels.hotspot.password));
       await pumpFrames(tester);
       return service;
@@ -208,6 +187,24 @@ void main() {
       expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
     });
 
+    testWidgets('the password is typed masked until the eye is pressed', (
+      tester,
+    ) async {
+      await openPanel(tester);
+
+      EditableText password() =>
+          tester.widget<EditableText>(find.byType(EditableText).last);
+      expect(password().obscureText, isTrue);
+      await tester.enterText(find.byType(EditableText).last, 'correct horse');
+      await pumpFrames(tester);
+      expect(password().controller.text, 'correct horse');
+      expect(password().obscureText, isTrue);
+
+      await tester.tap(find.bySemanticsLabel(_labels.hotspot.showPassword));
+      await pumpFrames(tester);
+      expect(password().obscureText, isFalse);
+    });
+
     testWidgets('a new password is minted and shown', (tester) async {
       await openPanel(tester);
 
@@ -221,23 +218,14 @@ void main() {
     });
 
     testWidgets('a band the adapter lacks is not offered', (tester) async {
-      final service = FakeHotspotService.supported(
+      await pumpHotspotScreen(
+        tester,
         snapshot: hotspotSnapshot(
           availability: const HotspotAvailability(
             bands: [HotspotBandChoice.auto, HotspotBandChoice.ghz2_4],
           ),
         ),
       );
-      await pumpScreen(
-        tester,
-        framed(const HotspotScreen()),
-        mode: ShellMode.desktopSimple,
-        hotspot: service,
-        overrides: hotspotOverrides(),
-        settle: false,
-        tickersEnabled: true,
-      );
-      await pumpFrames(tester);
       await tester.tap(find.text(_labels.hotspot.password));
       await pumpFrames(tester);
 
@@ -248,7 +236,7 @@ void main() {
 
   group('Share Wi-Fi', () {
     testWidgets('names the network and its password whole', (tester) async {
-      await pumpHotspot(tester);
+      await pumpHotspotScreen(tester);
 
       await tester.tap(find.text(_labels.hotspot.share));
       await pumpFrames(tester);
@@ -316,7 +304,7 @@ void main() {
   testWidgets('the toggle of the block switch follows the stored value', (
     tester,
   ) async {
-    await pumpHotspot(tester);
+    await pumpHotspotScreen(tester);
 
     expect(
       tester.widget<GlitchToggle>(find.byType(GlitchToggle)).value,

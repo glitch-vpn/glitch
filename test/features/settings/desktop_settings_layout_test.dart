@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart' show Rect;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/layout/settings_column.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_metrics.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
@@ -14,7 +15,6 @@ import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
-import 'package:glitch_vpn/features/settings/presentation/desktop_settings.dart';
 import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
@@ -80,7 +80,7 @@ void main() {
     final group = firstGroup(tester);
 
     expect(group.left, strip.left + metrics(tester).spacingLg);
-    expect(group.width, DesktopSettings.column);
+    expect(group.width, settingsColumnWidth);
   });
 
   testWidgets('both windows hold every tab to the same column', (tester) async {
@@ -100,7 +100,7 @@ void main() {
 
     for (final rect in [...simple, ...advanced]) {
       expect(rect.left, simple.first.left);
-      expect(rect.width, DesktopSettings.column);
+      expect(rect.width, settingsColumnWidth);
     }
   });
 
