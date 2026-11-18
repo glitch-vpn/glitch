@@ -704,3 +704,28 @@ is clipped to the scroll view's rect, `_ViewportClipper` in `keyboard_focus.dart
 committed `tv_info_tv32_row` and `tv36_row` goldens show it); the focused last visible row sits under the
 bottom fade. Both go to a fix run. Seen in passing: an awg session read connected with rx barely moving
 (ICMP is dropped by design; not looked into).
+
+## Card (code, slice 9: the diagnostics on the TV)
+Goal: Settings › About › Collect diagnostics on the TV opens the TV's own diagnostics, read with the
+remote: TV37 (the providers as choice rows, the check addresses, Run), TV38 (the progress and the list
+following the server being checked, Stop at the band's right), TV28 (the summary and the list).
+Out of scope: Send on TV28 and what it opens (TV29, TV30: the device link, B-0473), so the band's right
+on TV28 stays empty until then; the phone's and the desktop's diagnostics, unchanged.
+Domains: app-ui (diagnostics presentation, the TV shell's Settings).
+Contract: none. One mechanism: the TV's three steps are the phone's three steps
+(`diagnostics_provider_step.dart`, `diagnostics_run_step.dart`, `diagnostics_result.dart`, driven by
+`diagnostics_controller.dart`) laid in a `TvScreen` under Settings through `pushTvScreen`, the way
+`tv_logs_screen.dart` lays K23. No second wizard and no second controller; where a step's body needs a
+TV variant, it takes a parameter.
+Design: TV37, TV38 and TV28 in `design/cross-platform/screens-tv-settings.jsx` (about lines 100–150),
+K35, K32's band (`TvScreen`: back «Settings», title «Diagnostics», actions at the band's right). TV37:
+the D-pad starts on the picked provider and ends on Run, under the check addresses. TV38: Stop holds the
+D-pad; Stop or the way up ends the run and leads to the result. TV28: the summary, the list,
+`TvMoreBelow`; Back returns to About's row. The pages win where they disagree.
+Copy: none expected; the phone's strings exist. A builder that needs one stops and says so.
+Flows: on the stick, Settings › About › Collect diagnostics, a provider by ↑/↓, Run, Stop, the result,
+Back to About and to the pill.
+Done when: goldens of TV37, TV38 and TV28 in the four themes; widget tests of the D-pad order and the
+Back chain (the way up from the run stops it and shows the result); `flutter analyze` clean; the tests
+`tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
+Base: oss at 1bb217d1.
