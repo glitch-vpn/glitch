@@ -187,3 +187,32 @@ excludes tunnels by name, a guess until seen); phone to stick; Android's always-
 vendor's VPN, Wi-Fi client isolation.
 
 - Cost: domain-dev (Sonnet), about 176k tokens, 77 tool calls, 18 minutes.
+
+## Part 1 reviewed, 2026-11-18
+
+security-reviewer (Opus), two rounds with probes: the attempt limit could be beaten by a tag landing at
+the deadline (reproduced, fixed and rechecked: 0 hits), the client connected to any address (fixed:
+private IPv4 only, no loopback), and smaller holds on bind, stalled peers, close, wiping and errors;
+nothing blocking after the second round. Accepted: a private address outside the LAN (Dart gives no
+prefix length), reached only by a CPace share.
+
+domain-reviewer (Opus, xhigh): the contract cannot carry the approved flow (choice 3: the link opens
+as soon as the code is read and both ends name each other before the config is chosen); «Code expired»
+never reaches the client; the TV's payload is fixed at bind while TV33 toggles Hide app names beside a
+live code; a client cannot cancel; `bind` lets a `SocketException` escape; public test parameters can
+loosen the three security properties; `LinkAbort` is a second way to carry a failure; no shared
+format for the QR and the typed address; and smaller points.
+
+Decided by the coordinator, for the next round:
+- A connection, not one call: the client opens and gets the peer's name, then sends or receives, and
+  can close at any point, after which nothing is delivered and no receipt is sent. Each end sends its
+  device name inside the encrypted channel after the handshake, never in the clear. Once a peer is
+  proven, the listener's two minutes stop counting and the person has two minutes to choose.
+- A refused connection reads as «Code expired»; no route or no answer as «TV not reached».
+- The TV's outgoing payload is asked for when a proven peer wants it, so TV33's switch needs no new code.
+- The device's name comes from the platform (Android's device name, the Windows computer name),
+  through the app's own platform channel or a licence-checked package.
+- Failures are thrown and caught as `LinkFailure` itself, as `StoreFailure` is; a test seam that can
+  loosen a security property is `@visibleForTesting`, and that rule goes to `docs/code-style.md`.
+- The QR's content and the typed address each get one read and one write in the link's folder; the QR
+  carries the direction.
