@@ -72,3 +72,8 @@ disconnect: one adapter «GlitchVPN», one network).
 
 - Cost: domain-dev (Sonnet), about 294k tokens, 55 calls, 26 minutes over two rounds; review (Opus, high)
   about 316k, 72 calls, 21 minutes over two rounds, one blocking finding (gofmt) in the second.
+
+## Done, 2026-11-18
+
+The person switched engines on the hotspot's walks and saw one adapter («seems so»); Windows' network
+profile log for the day holds nine connects, every one to a network named «GlitchVPN» and none numbered.

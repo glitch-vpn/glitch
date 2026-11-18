@@ -528,3 +528,24 @@ B-0510: a device given a blocked device's old address.
 
 Waits on: the person's walk of the MAC block (with the tunnel up and down, and a second client), the quit,
 and B-0503's engine switch.
+
+## Done, 2026-11-18
+
+The person's third walk, elevated, on oss 60603032 (core v0.2.29, plugin v0.2.31): the block by MAC cuts
+a phone's internet; quitting with the hotspot on takes the window away at once. Earlier walks the same day:
+the hotspot stops with the app and comes back with it, the user's own Mobile hotspot settings return, and
+the rest works as decided. A blocked phone that tries to join still shows in the device list (B-0507).
+
+Commits: core 7a53bcd … b6b50e9, ba735d7, 982b51c, 2f6a23f, df089fb, 427a3aa (v0.2.26–v0.2.29); plugin
+153040a … da62488, 1d8a8b9 … e51d3df, 0495af7 … 8e613b9 (v0.2.28–v0.2.31); the app's runs on oss up to
+60603032. Left for later: B-0505 to B-0511.
+
+## Cost, 2026-11-18 after the first walk
+
+Diagnosis and fixes: shell and first layout fullstack (Sonnet) 110k tokens, 46 calls, 9 minutes; quit hide
+fullstack (Sonnet) 79k, 15 calls, 4 minutes; block diagnosis domain-dev (Sonnet) 108k, 16 calls, 2 minutes;
+probe builder domain-dev (Sonnet) 87k, 17 calls, 3 minutes; MAC block domain-dev (Sonnet) about 251k over two
+rounds, 38 calls, 12 minutes. Reviews (Opus, high): the plugin's quit fix 106k, 26 calls, 5 minutes, none
+blocking; the connect wait 94k, 30 calls, 4 minutes, none blocking; the destination filter 91k, 16 calls, 3
+minutes, none blocking; the MAC block 139k, 35 calls, 5 minutes, two should-fix; its re-review 83k, 23 calls,
+4 minutes, none blocking.

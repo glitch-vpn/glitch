@@ -16,8 +16,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0160](backlog/B-0160-cut-v1-0-0.md) `release` Cut v1.0.0
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
-- [B-0503](backlog/B-0503-one-adapter-every-engine.md) `vpn` Every engine brings up the same adapter on Windows
-- [B-0486](backlog/B-0486-windows-wifi-hotspot-shares-tunnel.md) `platform` `vpn` `app-ui` `copy` Windows shares the VPN over a Wi-Fi hotspot (M11)
 - [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts
 - [B-0509](backlog/B-0509-windows-connect-slow-reads-disconnected.md) `vpn` `app-ui` On Windows a connect and a disconnect take long, and a connect reads Disconnected midway
 
@@ -127,6 +125,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0486](backlog/B-0486-windows-wifi-hotspot-shares-tunnel.md) `platform` `vpn` `app-ui` `copy` Windows shares the VPN over a Wi-Fi hotspot (M11)
+- [B-0503](backlog/B-0503-one-adapter-every-engine.md) `vpn` Every engine brings up the same adapter on Windows
 - [B-0496](backlog/B-0496-core-loads-wintun-beside-it.md) `vpn` `release` The core loads the wintun.dll beside it, not a copy built into sing-tun
 - [B-0497](backlog/B-0497-xray-tun-inbound-tagged-tun2socks.md) `vpn` xray's TUN inbound is still tagged `tun2socks`
 - [B-0502](backlog/B-0502-tunnel-adapter-new-each-connect.md) `vpn` Every connect on Windows leaves a new adapter in the system's records
