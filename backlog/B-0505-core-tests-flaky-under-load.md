@@ -33,3 +33,9 @@ close late, and destroyed nothing of its app-side stack. Pinned to 2 CPUs in WSL
 30, at 7a53bcd too; 2d61b33 destroys the stack, closes its end and waits for its files to settle (0 in 40).
 The other `TestXrayTun_*` tests that echo through `tcpEcho` leave the same late closes and would move the
 count again if they came to run just before it.
+
+Also in CI on 2d61b33 (run 44218960550, «xray-only (no_mihomo), tun2socks»):
+`TestSetServerSelection_TheFirstServerAGroupNamesAsksIPv6Again` — «state right after the group named its
+server = 3, want pending» (`exit_ipv6_test.go:299`). It reads the state right after `setServerSelection`
+starts the new echo, which can already have answered; the test beside it holds the echo with
+`beforeV6Fails` before it reads. It came in with 2fb8e94 (2026-11-16).
