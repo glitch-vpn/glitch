@@ -137,6 +137,7 @@ class _GalleryAddStepperState extends State<GalleryAddStepper> {
               flow: _flow,
               onSubmit: () {},
               onDeleteUnfetched: () {},
+              onClose: () {},
             ),
           ],
         ),

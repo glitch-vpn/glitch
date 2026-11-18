@@ -13,6 +13,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
@@ -110,45 +111,19 @@ Future<void> showAddConfigPanel(
     rebuildOn: flow,
     builder: (panelContext) {
       void close() => closeGlitchPanel(panelContext);
-
-      Future<void> submit() async {
-        final submission = await flow.submit();
-        switch (submission) {
-          case NothingSubmitted() ||
-              SubscriptionAdded() ||
-              SubscriptionNotFetched():
-            return;
-          case SubscriptionRefused(:final failure):
-            close();
-            report(Err(failure));
-          case ConfigsStored(:final outcome):
-            close();
-            final message = _outcomeMessage(translations, outcome);
-            if (message == null) return;
-            toasts?.show(
-              type:
-                  outcome.added > 0
-                      ? GlitchToastType.success
-                      : GlitchToastType.warning,
-              message: message,
-            );
-        }
-      }
-
-      Future<void> deleteUnfetched() async {
-        final deleted = await flow.deleteUnfetched();
-        if (deleted case Err()) {
-          report(deleted);
-          return;
-        }
-        close();
-      }
+      final actions = AddConfigActions(
+        flow: flow,
+        close: close,
+        toasts: toasts,
+        translations: translations,
+        report: report,
+      );
 
       final content = addConfigStepperContent(
         panelContext,
         flow,
-        onSubmit: submit,
-        onDeleteUnfetched: deleteUnfetched,
+        onSubmit: actions.submit,
+        onDeleteUnfetched: actions.deleteUnfetched,
         fillSheet: !mode.isDesktop,
       );
       return GlitchPanelContent(
@@ -162,6 +137,57 @@ Future<void> showAddConfigPanel(
       );
     },
   );
+}
+
+/// What the stepper's Add and Delete do once the flow has answered, for
+/// whichever container holds it: [close] ends the container.
+class AddConfigActions {
+  const AddConfigActions({
+    required this.flow,
+    required this.close,
+    required this.toasts,
+    required this.translations,
+    required this.report,
+  });
+
+  final AddConfigFlow flow;
+  final VoidCallback close;
+  final GlitchToastMessenger? toasts;
+  final Translations translations;
+  final FailureReport<RepositoryFailure> report;
+
+  Future<void> submit() async {
+    final submission = await flow.submit();
+    switch (submission) {
+      case NothingSubmitted() ||
+          SubscriptionAdded() ||
+          SubscriptionNotFetched():
+        return;
+      case SubscriptionRefused(:final failure):
+        close();
+        report(Err(failure));
+      case ConfigsStored(:final outcome):
+        close();
+        final message = _outcomeMessage(translations, outcome);
+        if (message == null) return;
+        toasts?.show(
+          type:
+              outcome.added > 0
+                  ? GlitchToastType.success
+                  : GlitchToastType.warning,
+          message: message,
+        );
+    }
+  }
+
+  Future<void> deleteUnfetched() async {
+    final deleted = await flow.deleteUnfetched();
+    if (deleted case Err()) {
+      report(deleted);
+      return;
+    }
+    close();
+  }
 }
 
 String? _outcomeMessage(Translations translations, AddConfigOutcome outcome) {
@@ -205,44 +231,9 @@ class _AddConfigExitGuardState extends State<AddConfigExitGuard> {
 
   Future<void> _askBeforeClosing(bool didPop, Object? result) async {
     if (didPop) return;
-
-    final translations = context.t;
-    final flow = widget.flow;
-    final failed = flow.step == AddConfigStep.fetchFailed;
-    final fetching = flow.step == AddConfigStep.fetching;
-    final report = repositoryFailureReporter(context);
-    final (title, body, verb) =
-        failed
-            ? (
-              translations.addConfig.exitFailed.title,
-              translations.addConfig.exitFailed.body,
-              translations.home.delete,
-            )
-            : (
-              translations.addConfig.exit.title,
-              translations.addConfig.exit.body,
-              translations.addConfig.exit.verb,
-            );
-    final discard = await showGlitchDialog(
-      context,
-      title: title,
-      body: body,
-      cancel: translations.common.cancel,
-      verb: verb,
-      icon: context.tokens.icons.discardPending,
-      mode: context.shellMode,
-    );
-    if (!discard || !mounted) return;
-
-    if (failed || fetching) {
-      final deleted =
-          await (failed ? flow.deleteUnfetched() : flow.stopFetching());
-      if (deleted case Err()) {
-        report(deleted);
-        return;
-      }
+    if (await confirmAddConfigExit(context, widget.flow) && mounted) {
+      closeGlitchPanel(context);
     }
-    if (mounted) closeGlitchPanel(context);
   }
 
   @override
@@ -251,4 +242,50 @@ class _AddConfigExitGuardState extends State<AddConfigExitGuard> {
     onPopInvokedWithResult: _askBeforeClosing,
     child: widget.child,
   );
+}
+
+/// Asks, in F13's dialog, whether to throw away what the stepper holds, and
+/// when the answer is yes ends it as the step needs: a running first fetch is
+/// stopped and a group whose first fetch failed is deleted. True when the
+/// container may close; a refused deletion is reported and leaves it open.
+Future<bool> confirmAddConfigExit(
+  BuildContext context,
+  AddConfigFlow flow,
+) async {
+  final translations = context.t;
+  final failed = flow.step == AddConfigStep.fetchFailed;
+  final fetching = flow.step == AddConfigStep.fetching;
+  final report = repositoryFailureReporter(context);
+  final (title, body, verb) =
+      failed
+          ? (
+            translations.addConfig.exitFailed.title,
+            translations.addConfig.exitFailed.body,
+            translations.home.delete,
+          )
+          : (
+            translations.addConfig.exit.title,
+            translations.addConfig.exit.body,
+            translations.addConfig.exit.verb,
+          );
+  final discard = await showGlitchDialog(
+    context,
+    title: title,
+    body: body,
+    cancel: translations.common.cancel,
+    verb: verb,
+    icon: context.tokens.icons.discardPending,
+    mode: context.shellMode,
+  );
+  if (!discard || !context.mounted) return false;
+
+  if (failed || fetching) {
+    final deleted =
+        await (failed ? flow.deleteUnfetched() : flow.stopFetching());
+    if (deleted case Err()) {
+      report(deleted);
+      return false;
+    }
+  }
+  return true;
 }

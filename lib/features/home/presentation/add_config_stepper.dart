@@ -58,14 +58,38 @@ GlitchPanelContent addConfigStepperContent(
       flow: flow,
       onSubmit: onSubmit,
       onDeleteUnfetched: onDeleteUnfetched,
+      onClose: () => closeGlitchPanel(context),
     ),
   );
 }
+
+Widget _wrapForRemote(
+  AddConfigFocusTarget? focusTarget,
+  String label,
+  VoidCallback? onSelect,
+  Widget button,
+) {
+  if (focusTarget != null && onSelect != null) {
+    return focusTarget(label: label, onSelect: onSelect, button: button);
+  }
+  return button;
+}
+
+/// Wraps one of the stepper's buttons for a remote's D-pad: the television's
+/// screen stands the button in a focus target that [onSelect] answers, and the
+/// stepper stays a plain widget.
+typedef AddConfigFocusTarget =
+    Widget Function({
+      required String label,
+      required VoidCallback onSelect,
+      required Widget button,
+    });
 
 class AddConfigStepperBody extends StatelessWidget {
   const AddConfigStepperBody({
     required this.flow,
     this.fillSheet = false,
+    this.showPaste = true,
     super.key,
   });
 
@@ -77,6 +101,9 @@ class AddConfigStepperBody extends StatelessWidget {
 
   final AddConfigFlow flow;
   final bool fillSheet;
+
+  /// False where there is no clipboard to take from (the television).
+  final bool showPaste;
 
   @override
   Widget build(BuildContext context) {
@@ -119,20 +146,22 @@ class AddConfigStepperBody extends StatelessWidget {
                       GlitchField.minimumCodeLines *
                           GlitchField.codeLineHeight) *
                   metrics.scale,
-              stretching: _PasteField(flow: flow),
+              stretching: AddConfigField(flow: flow),
               fixed: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(height: metrics.spacingMd),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GlitchButton.secondary(
-                      label: context.t.accessibility.paste,
-                      icon: tokens.icons.paste,
-                      onPressed: flow.fieldLocked ? null : flow.paste,
+                  if (showPaste) ...[
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: GlitchButton.secondary(
+                        label: context.t.accessibility.paste,
+                        icon: tokens.icons.paste,
+                        onPressed: flow.fieldLocked ? null : flow.paste,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: metrics.spacingMd),
+                    SizedBox(height: metrics.spacingMd),
+                  ],
                   if (flow.fieldLocked)
                     const _FetchingKind()
                   else
@@ -208,10 +237,22 @@ class _ScannerViewState extends State<_ScannerView> {
   }
 }
 
-class _PasteField extends StatelessWidget {
-  const _PasteField({required this.flow});
+/// The stepper's field: K7's config editor, or, as [AddConfigField.singleValue],
+/// one link typed on a keyboard that Enter hands on.
+class AddConfigField extends StatelessWidget {
+  const AddConfigField({required this.flow, this.autofocus = false, super.key})
+    : onSubmitted = null;
+
+  const AddConfigField.singleValue({
+    required this.flow,
+    required ValueChanged<String> this.onSubmitted,
+    this.autofocus = false,
+    super.key,
+  });
 
   final AddConfigFlow flow;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -234,6 +275,22 @@ class _PasteField extends StatelessWidget {
       _ => (GlitchFieldTone.none, null),
     };
 
+    if (onSubmitted case final submitted?) {
+      return GlitchField(
+        type: GlitchFieldType.config,
+        controller: flow.input,
+        placeholder: translations.tvFieldPlaceholder,
+        tone: tone,
+        message: message,
+        messageLine: message != null,
+        singleValue: true,
+        autofocus: autofocus,
+        keyboardType: TextInputType.url,
+        textInputAction: TextInputAction.done,
+        onSubmitted: submitted,
+      );
+    }
+
     return GlitchField.configEditor(
       controller: flow.input,
       placeholder: translations.fieldPlaceholder,
@@ -241,6 +298,7 @@ class _PasteField extends StatelessWidget {
       message: message,
       messageLine: message != null,
       enabled: !flow.fieldLocked,
+      autofocus: autofocus,
     );
   }
 }
@@ -371,6 +429,8 @@ class AddConfigStepperActions extends StatelessWidget {
     required this.flow,
     required this.onSubmit,
     required this.onDeleteUnfetched,
+    required this.onClose,
+    this.focusTarget,
     super.key,
   });
 
@@ -404,6 +464,12 @@ class AddConfigStepperActions extends StatelessWidget {
   final VoidCallback onSubmit;
   final VoidCallback onDeleteUnfetched;
 
+  /// Step 3.1's Keep and the summary's Done: the container is closed.
+  final VoidCallback onClose;
+
+  /// Wraps each button the D-pad can reach; null leaves them as they are.
+  final AddConfigFocusTarget? focusTarget;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -435,20 +501,31 @@ class AddConfigStepperActions extends StatelessWidget {
       AddConfigStep.fetchFailed => _FetchFailedActions(
         failure: flow.fetchFailure!,
         onDelete: onDeleteUnfetched,
-        onKeep: () => closeGlitchPanel(context),
+        onKeep: onClose,
+        focusTarget: focusTarget,
       ),
-      AddConfigStep.added => GlitchButton.secondary(
-        label: translations.done,
-        icon: tokens.icons.check,
-        block: true,
-        onPressed: () => closeGlitchPanel(context),
+      AddConfigStep.added => _wrapForRemote(
+        focusTarget,
+        translations.done,
+        onClose,
+        GlitchButton.secondary(
+          label: translations.done,
+          icon: tokens.icons.check,
+          block: true,
+          onPressed: onClose,
+        ),
       ),
-      _ => GlitchButton.secondary(
-        label: translations.submit,
-        icon: tokens.icons.add,
-        block: true,
-        loading: flow.storing,
-        onPressed: flow.canSubmit ? onSubmit : null,
+      _ => _wrapForRemote(
+        focusTarget,
+        translations.submit,
+        flow.canSubmit ? onSubmit : null,
+        GlitchButton.secondary(
+          label: translations.submit,
+          icon: tokens.icons.add,
+          block: true,
+          loading: flow.storing,
+          onPressed: flow.canSubmit ? onSubmit : null,
+        ),
       ),
     };
   }
@@ -495,11 +572,13 @@ class _FetchFailedActions extends StatelessWidget {
     required this.failure,
     required this.onDelete,
     required this.onKeep,
+    required this.focusTarget,
   });
 
   final FetchFailure failure;
   final VoidCallback onDelete;
   final VoidCallback onKeep;
+  final AddConfigFocusTarget? focusTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -537,19 +616,29 @@ class _FetchFailedActions extends StatelessWidget {
           spacing: metrics.spacingSm,
           children: [
             Expanded(
-              child: GlitchButton.secondary(
-                label: context.t.home.delete,
-                icon: tokens.icons.delete,
-                block: true,
-                onPressed: onDelete,
+              child: _wrapForRemote(
+                focusTarget,
+                context.t.home.delete,
+                onDelete,
+                GlitchButton.secondary(
+                  label: context.t.home.delete,
+                  icon: tokens.icons.delete,
+                  block: true,
+                  onPressed: onDelete,
+                ),
               ),
             ),
             Expanded(
-              child: GlitchButton.secondary(
-                label: translations.keep,
-                icon: tokens.icons.check,
-                block: true,
-                onPressed: onKeep,
+              child: _wrapForRemote(
+                focusTarget,
+                translations.keep,
+                onKeep,
+                GlitchButton.secondary(
+                  label: translations.keep,
+                  icon: tokens.icons.check,
+                  block: true,
+                  onPressed: onKeep,
+                ),
               ),
             ),
           ],
