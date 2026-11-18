@@ -9,14 +9,20 @@ import 'dart:typed_data';
 
 import '../../../core/result.dart';
 import 'cpace.dart';
-import 'link_channel.dart';
 import 'link_address.dart';
+import 'link_channel.dart';
 import 'link_code.dart';
 import 'link_failure.dart';
-import 'link_listener.dart';
 
-/// How long a client waits for the listener to take its connection.
-const linkQueueDeadline = Duration(seconds: 30);
+/// How a client opens its connection; `Socket.connect` outside tests.
+typedef LinkConnect =
+    Future<Socket> Function(
+      dynamic host,
+      int port, {
+      dynamic sourceAddress,
+      int sourcePort,
+      Duration? timeout,
+    });
 
 /// The end of the link that connects: the phone or the desktop. Opens one
 /// connection to a listener, proves the code, and moves the one payload.
@@ -27,12 +33,9 @@ const linkQueueDeadline = Duration(seconds: 30);
 /// whatever was typed or scanned and is read with [normalizeLinkCode]; one
 /// that is not a code throws [ArgumentError], since the screens check it first.
 ///
-/// [address] comes from a scanned code or from typing, so it is untrusted: only
-/// a private IPv4 address (`isLinkAddress`) is connected to. On Android the
-/// app's own package is outside its tunnel, so a connection to any other
-/// address would leave from the device's real address while the VPN reads
-/// connected. Any other address is [LinkPeerNotReached], with no connection
-/// made.
+/// [address] comes from a scanned code or from typing: only `isLinkAddress`
+/// addresses are connected to, and any other is [LinkPeerNotReached] with no
+/// connection made.
 ///
 /// The listener serves one connection at a time, so [queueDeadline] is how
 /// long the client waits for its turn; [connectionDeadline] bounds the rest of
@@ -47,16 +50,18 @@ Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
   Duration queueDeadline = linkQueueDeadline,
   Duration transferDeadline = linkTransferDeadline,
   Random? random,
+  LinkAddressRule addressRule = isLinkAddress,
+  LinkConnect connect = Socket.connect,
 }) async {
   final normalized = normalizeLinkCode(code);
   if (normalized == null) throw ArgumentError('The code is not a link code');
   if ((direction == LinkDirection.toListener) != (payload != null)) {
     throw ArgumentError('A payload is given exactly when the client sends');
   }
-  if (!isLinkAddress(address)) return const Err(LinkPeerNotReached());
+  if (!addressRule(address)) return const Err(LinkPeerNotReached());
   final Socket socket;
   try {
-    socket = await Socket.connect(address, port, timeout: connectionDeadline);
+    socket = await connect(address, port, timeout: connectionDeadline);
   } on Object {
     return const Err(LinkPeerNotReached());
   }
@@ -82,8 +87,8 @@ Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
   } on Object {
     return const Err(LinkClosed());
   } finally {
-    session?.wipe();
     wire.destroy();
+    session?.wipe();
   }
 }
 
@@ -120,9 +125,8 @@ Future<LinkSession> _handshake(
   if (session == null) throw const LinkAbort(LinkClosed());
   wire.write(await session.tag(LinkKeyPurpose.initiator));
   final status = (await wire.read(1)).single;
-  if (status != 0) {
-    // The count is the listener's word and only a hint; the refusal is not.
-    throw LinkAbort(LinkWrongCode(triesLeft: status - 1));
+  if (status != linkProven) {
+    throw LinkAbort(LinkWrongCode(triesLeft: triesLeftFrom(status)));
   }
   if (!await session.verifyTag(
     LinkKeyPurpose.responder,

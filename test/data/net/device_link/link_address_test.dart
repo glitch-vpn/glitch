@@ -17,13 +17,12 @@ Future<String?> _find(List<LinkInterface> interfaces) async =>
 
 void main() {
   group('isLinkAddress', () {
-    test('takes private IPv4 and loopback', () {
+    test('takes private IPv4', () {
       for (final text in [
         '10.1.2.3',
         '172.16.0.1',
         '172.31.255.254',
         '192.168.0.9',
-        '127.0.0.1',
       ]) {
         expect(isLinkAddress(InternetAddress(text)), isTrue, reason: text);
       }
@@ -32,6 +31,7 @@ void main() {
     test('refuses everything else', () {
       for (final text in [
         '8.8.8.8',
+        '127.0.0.1',
         '172.32.0.1',
         '172.15.0.1',
         '169.254.1.1',

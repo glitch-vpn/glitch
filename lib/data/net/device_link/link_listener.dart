@@ -15,20 +15,6 @@ import 'link_channel.dart';
 import 'link_code.dart';
 import 'link_failure.dart';
 
-/// How long a listener stays open.
-const linkLifetime = Duration(minutes: 2);
-
-/// How long a connection has to finish its handshake.
-const linkConnectionDeadline = Duration(seconds: 10);
-
-/// How long a connection has to send its share. A real client sends it the
-/// moment it connects, so a silent connection is dropped sooner than a slow
-/// one.
-const linkShareDeadline = Duration(seconds: 2);
-
-/// How long a proven peer has to move the payload.
-const linkTransferDeadline = Duration(seconds: 60);
-
 /// Handshakes the listener refuses before it closes itself.
 const linkAttemptLimit = 3;
 
@@ -47,6 +33,7 @@ final class LinkListener {
     required Uint8List generator,
     required Uint8List? outgoing,
     required Duration shareDeadline,
+    required Duration tagDeadline,
     required Duration connectionDeadline,
     required Duration transferDeadline,
     required int attemptLimit,
@@ -57,13 +44,15 @@ final class LinkListener {
        _generator = generator,
        _outgoing = outgoing,
        _shareDeadline = shareDeadline,
+       _tagDeadline = tagDeadline,
        _connectionDeadline = connectionDeadline,
        _transferDeadline = transferDeadline,
        _attemptsLeft = attemptLimit,
        _random = random;
 
   /// Opens a listener on [address], which is the device's own address on its
-  /// LAN: a private or loopback IPv4 address (`isLinkAddress`), never the
+  /// LAN: a private IPv4 address (`isLinkAddress`, or [addressRule] where a
+  /// test needs loopback), never the
   /// unspecified one, which every interface would answer, and never a
   /// tunnel's. [outgoing] is the payload to send for
   /// [LinkDirection.fromListener], copied, and absent for
@@ -74,13 +63,15 @@ final class LinkListener {
     Uint8List? outgoing,
     Duration lifetime = linkLifetime,
     Duration shareDeadline = linkShareDeadline,
+    Duration tagDeadline = linkTagDeadline,
     Duration connectionDeadline = linkConnectionDeadline,
     Duration transferDeadline = linkTransferDeadline,
     int attemptLimit = linkAttemptLimit,
     String? code,
     Random? random,
+    LinkAddressRule addressRule = isLinkAddress,
   }) async {
-    if (!isLinkAddress(address)) {
+    if (!addressRule(address)) {
       throw ArgumentError('A link listens on a private IPv4 address only');
     }
     if ((direction == LinkDirection.fromListener) != (outgoing != null)) {
@@ -106,6 +97,7 @@ final class LinkListener {
       generator: generator,
       outgoing: outgoing == null ? null : Uint8List.fromList(outgoing),
       shareDeadline: shareDeadline,
+      tagDeadline: tagDeadline,
       connectionDeadline: connectionDeadline,
       transferDeadline: transferDeadline,
       attemptLimit: attemptLimit,
@@ -127,6 +119,7 @@ final class LinkListener {
   final Uint8List _generator;
   final Uint8List? _outgoing;
   final Duration _shareDeadline;
+  final Duration _tagDeadline;
   final Duration _connectionDeadline;
   final Duration _transferDeadline;
   final Random _random;
@@ -171,8 +164,8 @@ final class LinkListener {
       // before naming a code costs no attempt; the deadlines bound how long it
       // holds the listener.
     } finally {
-      session?.wipe();
       wire.destroy();
+      session?.wipe();
       if (identical(_active, wire)) _active = null;
       if (!_outcome.isCompleted) _connections.resume();
     }
@@ -204,7 +197,12 @@ final class LinkListener {
     } finally {
       scalar.fillRange(0, scalar.length, 0);
     }
-    final initiatorTag = await wire.read(tagBytes);
+    final initiatorTag = await wire
+        .read(tagBytes)
+        .timeout(
+          _tagDeadline,
+          onTimeout: () => throw const LinkAbort(LinkClosed()),
+        );
     final proven =
         session != null &&
         await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
@@ -219,13 +217,11 @@ final class LinkListener {
       if (_attemptsLeft <= 0) {
         _finish(const Err(LinkAttemptsExhausted()), keeping: wire);
       }
-      // A refusal is never zero: the client reads the tries left from it.
-      final triesLeft = _attemptsLeft < 0 ? 0 : min(_attemptsLeft, 254);
-      wire.write([1 + triesLeft]);
+      wire.write([refusalStatus(_attemptsLeft)]);
       await wire.flush();
       return null;
     }
-    wire.write([0, ...await session.tag(LinkKeyPurpose.responder)]);
+    wire.write([linkProven, ...await session.tag(LinkKeyPurpose.responder)]);
     return session;
   }
 
@@ -245,7 +241,7 @@ final class LinkListener {
       )) {
         throw const LinkAbort(LinkClosed());
       }
-      _finish(const Ok(null), keeping: wire);
+      _settle(wire, const Ok(null));
       return;
     }
     final Uint8List payload;
@@ -256,7 +252,7 @@ final class LinkListener {
       // dropped as noise.
       switch (abort.failure) {
         case LinkPayloadTooLarge():
-          _finish(Err(abort.failure), keeping: wire);
+          _settle(wire, Err(abort.failure));
           return;
         case LinkWrongCode() ||
             LinkCodeExpired() ||
@@ -267,9 +263,17 @@ final class LinkListener {
       }
     }
     if (_outcome.isCompleted) throw const LinkAbort(LinkClosed());
-    _finish(Ok(payload), keeping: wire);
+    _settle(wire, Ok(payload));
     wire.write(await session.tag(LinkKeyPurpose.receipt));
     await wire.flush();
+  }
+
+  /// Settles the listener with a connection's result, if that connection is
+  /// still the one being served: a transfer abandoned at its deadline may wake
+  /// later and must not settle a listener that has gone on.
+  void _settle(LinkWire wire, Result<Uint8List?, LinkFailure> result) {
+    if (!identical(_active, wire)) throw const LinkAbort(LinkClosed());
+    _finish(result, keeping: wire);
   }
 
   /// Settles the listener and stops it listening. The connection in progress

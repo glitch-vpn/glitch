@@ -53,7 +53,47 @@ final class LinkAbort implements Exception {
 
 const shareBytes = fieldSizeBytes;
 const tagBytes = 16;
-const _lengthPrefixBytes = 4;
+const lengthPrefixBytes = 4;
+
+/// How long a listener stays open.
+const linkLifetime = Duration(minutes: 2);
+
+/// How long a connection has to send its share. A real client sends it the
+/// moment it connects, so a silent connection is dropped sooner than a slow
+/// one.
+const linkShareDeadline = Duration(seconds: 2);
+
+/// How long a peer that has its share answered has to send its proof.
+const linkTagDeadline = Duration(seconds: 3);
+
+/// How long a connection has to finish its handshake.
+const linkConnectionDeadline = Duration(seconds: 10);
+
+/// How long a proven peer has to move the payload.
+const linkTransferDeadline = Duration(seconds: 60);
+
+/// How long a client waits for the listener to take its connection: the
+/// listener serves one at a time.
+const linkQueueDeadline = Duration(seconds: 30);
+
+/// The status byte a listener answers a proof with: zero for a proven peer,
+/// otherwise one more than the tries it has left, so a refusal is never zero.
+const linkProven = 0;
+
+int refusalStatus(int triesLeft) =>
+    1 + (triesLeft < 0 ? 0 : min(triesLeft, 254));
+
+/// The tries left a refusal's [status] says. The count is the listener's word
+/// and a hint, never a proof.
+int triesLeftFrom(int status) => status - 1;
+
+/// A frame's length prefix: four bytes, big endian.
+Uint8List encodeLength(int length) => Uint8List.fromList([
+  length >> 24 & 0xff,
+  length >> 16 & 0xff,
+  length >> 8 & 0xff,
+  length & 0xff,
+]);
 
 /// The bytes of a stream, read by count.
 final class LinkWire {
@@ -157,6 +197,7 @@ final class LinkSession {
 
   final Uint8List _intermediateSessionKey;
   final Uint8List _transcript;
+  var _wiped = false;
 
   static final _cipher = Chacha20.poly1305Aead();
   static final _derivation = Hkdf(hmac: Hmac.sha512(), outputLength: 32);
@@ -186,10 +227,17 @@ final class LinkSession {
 
   /// Overwrites the key this session holds, once nothing more is sent under it.
   void wipe() {
+    _wiped = true;
     _intermediateSessionKey.fillRange(0, _intermediateSessionKey.length, 0);
   }
 
-  Future<SecretKey> _keyFor(LinkKeyPurpose purpose) => _derivation.deriveKey(
+  Future<SecretKey> _keyFor(LinkKeyPurpose purpose) async {
+    // A step abandoned at a deadline must not go on under a zeroed key.
+    if (_wiped) throw const LinkAbort(LinkClosed());
+    return _derive(purpose);
+  }
+
+  Future<SecretKey> _derive(LinkKeyPurpose purpose) => _derivation.deriveKey(
     secretKey: SecretKey(_intermediateSessionKey),
     nonce: const [],
     info: utf8.encode('glitch-link/1 ${purpose.label}'),
@@ -234,10 +282,7 @@ final class LinkSession {
     );
     final length = box.cipherText.length + tagBytes;
     return Uint8List.fromList([
-      length >> 24 & 0xff,
-      length >> 16 & 0xff,
-      length >> 8 & 0xff,
-      length & 0xff,
+      ...encodeLength(length),
       ...box.cipherText,
       ...box.mac.bytes,
     ]);
@@ -246,7 +291,7 @@ final class LinkSession {
   /// Reads one frame. The length prefix is checked against the payload ceiling
   /// before a byte of the body is read.
   Future<Uint8List> readFrame(LinkWire wire) async {
-    final prefix = await wire.read(_lengthPrefixBytes);
+    final prefix = await wire.read(lengthPrefixBytes);
     final length =
         prefix[0] << 24 | prefix[1] << 16 | prefix[2] << 8 | prefix[3];
     if (length < tagBytes) throw const LinkAbort(LinkClosed());

@@ -58,13 +58,16 @@ bool _isPrivate(InternetAddress address) {
 }
 
 /// Whether a link may bind to or connect to [address]: a private IPv4 address
-/// (10/8, 172.16/12, 192.168/16), or loopback for tests.
+/// (10/8, 172.16/12, 192.168/16). Loopback is not one: a scanned code could
+/// aim the device at any of its own local ports.
 ///
 /// The link is a LAN protocol. A listener on another address would answer from
 /// beyond the LAN, and a client sent to one by a scanned code would leave from
 /// the device's real address while a tunnel reads connected, since on Android
 /// the app's own package is outside its tunnel. An IPv4-mapped IPv6 address is
 /// not IPv4 here: `::ffff:0.0.0.0` binds every interface.
-bool isLinkAddress(InternetAddress address) =>
-    address.type == InternetAddressType.IPv4 &&
-    (address.isLoopback || _isPrivate(address));
+bool isLinkAddress(InternetAddress address) => _isPrivate(address);
+
+/// What decides whether a link may use an address; `isLinkAddress` outside
+/// tests.
+typedef LinkAddressRule = bool Function(InternetAddress address);

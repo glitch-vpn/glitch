@@ -35,13 +35,13 @@ final _scalarB = _hex(
 
 void main() {
   group('string utilities (A.1)', () {
-    test('prepend_len', () {
+    test('a length of 127 or less is one byte and more is LEB128', () {
       expect(_toHex(prependLength(<int>[])), '00');
       expect(_toHex(prependLength(_ascii('1234'))), '0431323334');
       expect(prependLength(Uint8List(200)).take(2).toList(), [0xc8, 0x01]);
     });
 
-    test('lv_cat', () {
+    test('lv_cat prefixes each part with its length', () {
       expect(
         _toHex(
           lengthValueConcatenation([
@@ -55,7 +55,7 @@ void main() {
       );
     });
 
-    test('transcript_ir', () {
+    test('the initiator-responder transcript joins both messages', () {
       expect(
         _toHex(
           transcriptInitiatorResponder(
@@ -81,7 +81,7 @@ void main() {
       );
     });
 
-    test('generator_string', () {
+    test('the generator string pads PRS to the first hash block', () {
       final text = generatorString(
         passwordRelatedString: _prs,
         channelIdentifier: _channelIdentifier,
@@ -100,7 +100,7 @@ void main() {
       );
     });
 
-    test('generator g', () {
+    test('the generator is the Elligator2 image of the hashed string', () {
       expect(
         _toHex(generator),
         'd04bf6d41f6a289632a2e929fa29bebd51092512a7829fdde7d314b62f05a73f',
