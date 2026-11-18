@@ -243,7 +243,10 @@ void main() {
       for (var attempt = 0; attempt < 3; attempt++) {
         final peer = await _sharedPeer(listener, code: 'AAAAAA');
         peer.wire.write(Uint8List(tagBytes));
-        expect((await peer.wire.read(1)).single, 3 - attempt);
+        expect(
+          (await peer.wire.read(1)).single,
+          refusalStatus(linkAttemptLimit - 1 - attempt),
+        );
         peer.wire.destroy();
       }
     });
@@ -595,32 +598,34 @@ void main() {
       }
     });
 
-    test('an error never carries the code or the payload', () async {
-      Object? caught;
-      try {
-        await exchangeWithListener(
+    test('an error never carries the code or the payload', () {
+      Matcher withoutText(String text) => throwsA(
+        isA<ArgumentError>().having(
+          (error) => error.toString(),
+          'text',
+          isNot(contains(text)),
+        ),
+      );
+      expect(
+        () => exchangeWithListener(
           address: _loopback,
           port: 1,
           code: 'secret-code-text',
           direction: LinkDirection.toListener,
           payload: _bytes('x'),
-        );
-      } on ArgumentError catch (error) {
-        caught = error;
-      }
-      expect(caught.toString(), isNot(contains('secret-code-text')));
-      try {
-        await exchangeWithListener(
+        ),
+        withoutText('secret-code-text'),
+      );
+      expect(
+        () => exchangeWithListener(
           address: _loopback,
           port: 1,
           code: 'K7QM2X',
           direction: LinkDirection.fromListener,
           payload: _bytes('vless://made-up-secret'),
-        );
-      } on ArgumentError catch (error) {
-        caught = error;
-      }
-      expect(caught.toString(), isNot(contains('made-up-secret')));
+        ),
+        withoutText('made-up-secret'),
+      );
     });
 
     test('a payload is given exactly when the sender is the client', () {

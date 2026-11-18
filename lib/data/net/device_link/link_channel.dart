@@ -43,6 +43,13 @@ enum LinkKeyPurpose {
   final String label;
 }
 
+/// A deadline of the link: what it does not finish in time ends in
+/// [LinkClosed].
+extension LinkDeadline<T> on Future<T> {
+  Future<T> within(Duration deadline) =>
+      timeout(deadline, onTimeout: () => throw const LinkAbort(LinkClosed()));
+}
+
 /// A step of the exchange that cannot continue; carries the failure the end
 /// reports.
 final class LinkAbort implements Exception {
@@ -80,6 +87,7 @@ const linkQueueDeadline = Duration(seconds: 30);
 /// otherwise one more than the tries it has left, so a refusal is never zero.
 const linkProven = 0;
 
+// The status is one byte, so the tries a refusal can carry stop at 254.
 int refusalStatus(int triesLeft) =>
     1 + (triesLeft < 0 ? 0 : min(triesLeft, 254));
 

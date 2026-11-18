@@ -16,7 +16,7 @@ Future<String?> _find(List<LinkInterface> interfaces) async =>
     (await findLinkAddress(listInterfaces: () async => interfaces))?.address;
 
 void main() {
-  group('isLinkAddress', () {
+  group('the address a link may use', () {
     test('takes private IPv4', () {
       for (final text in [
         '10.1.2.3',

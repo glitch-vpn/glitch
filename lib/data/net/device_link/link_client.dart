@@ -74,14 +74,8 @@ Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
       direction,
       random ?? Random.secure(),
       queueDeadline,
-    ).timeout(
-      queueDeadline + connectionDeadline,
-      onTimeout: () => throw const LinkAbort(LinkClosed()),
-    );
-    return await _transfer(wire, session, payload).timeout(
-      transferDeadline,
-      onTimeout: () => throw const LinkAbort(LinkClosed()),
-    );
+    ).within(queueDeadline + connectionDeadline);
+    return await _transfer(wire, session, payload).within(transferDeadline);
   } on LinkAbort catch (abort) {
     return Err(abort.failure);
   } on Object {
@@ -110,12 +104,7 @@ Future<LinkSession> _handshake(
     generator: generator,
   );
   wire.write(initiatorShare);
-  final responderShare = await wire
-      .read(shareBytes)
-      .timeout(
-        queueDeadline,
-        onTimeout: () => throw const LinkAbort(LinkClosed()),
-      );
+  final responderShare = await wire.read(shareBytes).within(queueDeadline);
   final session = await LinkSession.derive(
     ownScalar: scalar,
     peerShare: responderShare,

@@ -50,11 +50,8 @@ final class LinkListener {
        _attemptsLeft = attemptLimit,
        _random = random;
 
-  /// Opens a listener on [address], which is the device's own address on its
-  /// LAN: a private IPv4 address (`isLinkAddress`, or [addressRule] where a
-  /// test needs loopback), never the
-  /// unspecified one, which every interface would answer, and never a
-  /// tunnel's. [outgoing] is the payload to send for
+  /// Opens a listener on [address], a private IPv4 address of this device
+  /// (`isLinkAddress`). [outgoing] is the payload to send for
   /// [LinkDirection.fromListener], copied, and absent for
   /// [LinkDirection.toListener].
   static Future<LinkListener> bind({
@@ -149,15 +146,9 @@ final class LinkListener {
     _active = wire;
     LinkSession? session;
     try {
-      session = await _handshake(wire).timeout(
-        _connectionDeadline,
-        onTimeout: () => throw const LinkAbort(LinkClosed()),
-      );
+      session = await _handshake(wire).within(_connectionDeadline);
       if (session != null) {
-        await _transfer(wire, session).timeout(
-          _transferDeadline,
-          onTimeout: () => throw const LinkAbort(LinkClosed()),
-        );
+        await _transfer(wire, session).within(_transferDeadline);
       }
     } on Object {
       // A peer that gave up, stalled, spoke nonsense or was cut off by a close
@@ -174,12 +165,7 @@ final class LinkListener {
   /// The key exchange and the proof of the code. Returns the session when the
   /// peer proved the code, and null when it did not.
   Future<LinkSession?> _handshake(LinkWire wire) async {
-    final initiatorShare = await wire
-        .read(shareBytes)
-        .timeout(
-          _shareDeadline,
-          onTimeout: () => throw const LinkAbort(LinkClosed()),
-        );
+    final initiatorShare = await wire.read(shareBytes).within(_shareDeadline);
     final scalar = sampleScalar(_random);
     final LinkSession? session;
     try {
@@ -197,12 +183,7 @@ final class LinkListener {
     } finally {
       scalar.fillRange(0, scalar.length, 0);
     }
-    final initiatorTag = await wire
-        .read(tagBytes)
-        .timeout(
-          _tagDeadline,
-          onTimeout: () => throw const LinkAbort(LinkClosed()),
-        );
+    final initiatorTag = await wire.read(tagBytes).within(_tagDeadline);
     final proven =
         session != null &&
         await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);

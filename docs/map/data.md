@@ -658,13 +658,16 @@ payload (null for the end that sent) or a `LinkFailure`. It is the app's own, in
   refused close the listener (`LinkAttemptsExhausted`); the count and the close are decided before the status
   is written, so no deadline can land between a refusal and its count, and the status is never zero. A
   connection that drops or stalls before its tag costs nothing, since it learned nothing: a connection has
-  about 2 s for its share (`linkShareDeadline`) and 10 s for the handshake, and a client waits for its turn
-  for `queueDeadline`.
+  a short time for its share (`linkShareDeadline`), then for its proof (`linkTagDeadline`), inside the handshake
+  deadline (`linkConnectionDeadline`), and a client waits for its turn for `linkQueueDeadline`. The deadlines both
+  ends read are in `link_channel.dart`. A test seam is a defaulted parameter (`addressRule`, `connect`), so
+  production code reads no flag.
 - Connections are served one after another, and a close or the expiry cuts the one in progress; the outcome
   is settled before a peer is told its payload was taken. A connection's scalar and key, and the listener's
   copy of what it sends, are overwritten after use. The payload is one frame whose length prefix is checked against
   `maximumPayloadBytes` before the body is read; the receiver sends a receipt tag.
-- Both ends take a private IPv4 or loopback address only (`isLinkAddress`): a listener on `::ffff:0.0.0.0`
+- Both ends take a private IPv4 address only (`isLinkAddress`; loopback is refused too, since a scanned code
+  could aim the phone at its own local ports, and tests reach loopback through `addressRule`): a listener on `::ffff:0.0.0.0`
   would answer on every interface, and a client sent to a public address by a scanned code would leave from
   the device's real address (on Android the app is outside its tunnel). The client answers
   `LinkPeerNotReached` without connecting. Errors carry no code or payload.
