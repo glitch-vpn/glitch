@@ -503,3 +503,14 @@ phone's MAC cut it off Wi-Fi altogether; the native MAC layer refused the condit
 by destination (libglitchcore ba735d7, 982b51c). What a blocked device sends that needs no answer still
 leaves, and it still reaches the PC's own DNS proxy; blocking those is a decision for later, not this fix.
 B-0510: a device given a blocked device's old address.
+
+## Contract, amended after the block was measured, 2026-11-18
+
+- `SetHotspotSharing`'s `blockedClients` carries MAC addresses, `"aa:bb:cc:dd:ee:ff"`, at most eight; an
+  IPv4 is refused as a bad request. The core blocks each at `FWPM_LAYER_INBOUND_MAC_FRAME_ETHERNET` with
+  `FWPM_CONDITION_MAC_REMOTE_ADDRESS` equal to it, in its dynamic session: every frame the device sends
+  is dropped, so it gets nothing through the PC, and Android leaves the network after a while (the
+  person, 2026-11-18: «блокировка» means exactly that). The forward-layer filter by address goes.
+- The plugin sends the blocked devices' MACs as they are; it keeps no address for a blocked device, and a
+  device Windows does not list is blocked all the same.
+- Supersedes the IPv4 lines of «Contract, fixed 2026-11-17» and «amended after the plugin's review».
