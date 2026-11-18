@@ -698,7 +698,6 @@ class _Translations$hotspot$zh extends Translations$hotspot$en {
 	@override String passwordShort({required Object min}) => '至少 ${min} 个字符';
 	@override String passwordLong({required Object max}) => '最多 ${max} 个字符';
 	@override String get passwordChars => '仅限拉丁字母、数字和符号';
-	@override String nameLong({required Object max}) => '最多 ${max} 字节';
 	@override String blockLimit({required Object max}) => '最多可阻止 ${max} 台设备';
 	@override String get band => '频段';
 	@override String get bandAuto => '自动';
@@ -2550,7 +2549,6 @@ extension on TranslationsZh {
 			'hotspot.passwordShort' => ({required Object min}) => '至少 ${min} 个字符',
 			'hotspot.passwordLong' => ({required Object max}) => '最多 ${max} 个字符',
 			'hotspot.passwordChars' => '仅限拉丁字母、数字和符号',
-			'hotspot.nameLong' => ({required Object max}) => '最多 ${max} 字节',
 			'hotspot.blockLimit' => ({required Object max}) => '最多可阻止 ${max} 台设备',
 			'hotspot.band' => '频段',
 			'hotspot.bandAuto' => '自动',

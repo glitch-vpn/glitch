@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -68,6 +70,7 @@ class GlitchField extends StatefulWidget {
     this.textInputAction,
     this.singleValue = false,
     this.obscured = false,
+    this.byteLimit,
     this.onChanged,
     this.onSubmitted,
     this.onCancelled,
@@ -95,6 +98,10 @@ class GlitchField extends StatefulWidget {
        assert(
          !singleValue || type == GlitchFieldType.config,
          'only a config can be a single value',
+       ),
+       assert(
+         byteLimit == null || type != GlitchFieldType.search,
+         'a search has no limit',
        ),
        assert(
          !obscured || (singleValue && type == GlitchFieldType.config),
@@ -130,6 +137,7 @@ class GlitchField extends StatefulWidget {
        textInputAction = null,
        singleValue = false,
        obscured = false,
+       byteLimit = null,
        onSubmitted = null,
        onCancelled = null,
        configEditor = true;
@@ -202,6 +210,13 @@ class GlitchField extends StatefulWidget {
   /// types, such as the hotspot's password. It stays on one line, since the
   /// dots do not wrap.
   final bool obscured;
+
+  /// The most UTF-8 bytes the value may hold, such as a Wi-Fi name's 32. Input
+  /// past it is refused (a paste is cut at the last character that fits); from
+  /// 80 % of it a counter stands at the right of the message line, and at the
+  /// limit the ring takes the warning tone and the counter its words (F2,
+  /// «Character limit»).
+  final int? byteLimit;
   final ValueChanged<String>? onChanged;
 
   /// Enter, and the rename's check.
@@ -266,8 +281,23 @@ class _GlitchFieldState extends State<GlitchField> {
 
   /// The search's clear appears with the first character.
   void _onTextChange() {
-    if (_isSearch) setState(() {});
+    if (_isSearch || widget.byteLimit != null) setState(() {});
   }
+
+  int get _bytes => utf8.encode(widget.controller.text).length;
+
+  bool get _atLimit => widget.byteLimit != null && _bytes >= widget.byteLimit!;
+
+  /// A value at its limit is warned by the ring unless the caller's own tone
+  /// says more.
+  GlitchFieldTone get _tone =>
+      widget.tone == GlitchFieldTone.none && _atLimit
+          ? GlitchFieldTone.warning
+          : widget.tone;
+
+  /// The counter shows from 80 % of the limit.
+  bool get _showsCounter =>
+      widget.byteLimit != null && _bytes * 5 >= widget.byteLimit! * 4;
 
   void _clear() {
     widget.controller.clear();
@@ -283,7 +313,7 @@ class _GlitchFieldState extends State<GlitchField> {
         _focused || (_hovered && widget.enabled)
             ? colors.fg
             : colors.strongMuted;
-    return widget.tone.ringColor(colors) ?? interactive;
+    return _tone.ringColor(colors) ?? interactive;
   }
 
   Color _fillColor(GlitchColors colors) {
@@ -518,11 +548,29 @@ class _GlitchFieldState extends State<GlitchField> {
                   constraints: BoxConstraints(
                     minHeight: GlitchField.messageHeight * scale,
                   ),
-                  child: Text(
-                    widget.message ?? '',
-                    style: tokens.typography.bodyS.copyWith(
-                      color: widget.tone.messageColor(tokens.colors),
-                    ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: metrics.spacingXs,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.message ?? '',
+                          style: tokens.typography.bodyS.copyWith(
+                            color: widget.tone.messageColor(tokens.colors),
+                          ),
+                        ),
+                      ),
+                      if (_showsCounter)
+                        Text(
+                          '$_bytes/${widget.byteLimit}',
+                          style: tokens.typography.bodyS.copyWith(
+                            color:
+                                _atLimit
+                                    ? tokens.colors.warningFg
+                                    : tokens.colors.mutedFg,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -629,6 +677,7 @@ class _Editor extends StatelessWidget {
           field.singleValue ? TextInputAction.done : field.textInputAction,
       inputFormatters: [
         if (field.singleValue) FilteringTextInputFormatter.deny(_lineBreak),
+        if (field.byteLimit case final limit?) _ByteLimit(limit),
       ],
       // What is typed into a paste field is a UUID or a private key, which the
       // defaults hand to the platform keyboard's personalised dictionary.
@@ -810,6 +859,35 @@ class _TouchAction extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Refuses what would take a value past [limit] UTF-8 bytes: typing past it
+/// changes nothing, and a paste is cut at the last character that fits.
+class _ByteLimit extends TextInputFormatter {
+  const _ByteLimit(this.limit);
+
+  final int limit;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (utf8.encode(newValue.text).length <= limit) return newValue;
+    final kept = StringBuffer();
+    var bytes = 0;
+    for (final rune in newValue.text.runes) {
+      final character = String.fromCharCode(rune);
+      bytes += utf8.encode(character).length;
+      if (bytes > limit) break;
+      kept.write(character);
+    }
+    final text = kept.toString();
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
   }
 }

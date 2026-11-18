@@ -4,9 +4,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/l10n/failure_text.dart';
+import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
 import 'package:glitch_vpn/data/db/tables.dart' show HotspotBandChoice;
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
 import 'package:glitch_vpn/features/hotspot/application/hotspot_screen_state.dart';
 import 'package:glitch_vpn/features/hotspot/application/wifi_join_payload.dart';
@@ -41,6 +45,25 @@ void main() {
       'block 78:C8:81:0A:3C:91',
       'unblock A4:6C:F1:9B:02:5E',
     ]);
+  });
+
+  testWidgets('a failed Retry is reported', (tester) async {
+    final service = await pumpHotspotScreen(
+      tester,
+      snapshot: hotspotSnapshot(
+        status: const HotspotStatus(HotspotPhase.failed),
+        devices: const [],
+      ),
+    );
+    service.retryResult = const Err(StoreUnavailable(StoreUnreadable()));
+
+    await tester.tap(button(_labels.hotspot.retry));
+    await pumpFrames(tester);
+
+    expect(
+      find.text(const StoreUnavailable(StoreUnreadable()).localized(_labels)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the limit is told on the disabled Block', (tester) async {
@@ -245,19 +268,66 @@ void main() {
       await pumpFrames(tester);
     }
 
-    testWidgets('a name over the limit says how long it may be', (
+    testWidgets('a name stops at its byte limit and counts toward it', (
       tester,
     ) async {
       await openPanel(tester);
+      EditableText name() =>
+          tester.widget<EditableText>(find.byType(EditableText).first);
 
-      await typeAndLeave(tester, field: 0, text: 'ж' * 17);
+      await tester.enterText(find.byType(EditableText).first, 'a' * 25);
+      await pumpFrames(tester);
+      expect(find.text('25/32'), findsNothing);
 
-      expect(
-        find.text(_labels.hotspot.nameLong(max: HotspotService.nameMaxBytes)),
-        findsOneWidget,
-      );
+      await tester.enterText(find.byType(EditableText).first, 'a' * 26);
+      await pumpFrames(tester);
+      expect(find.text('26/32'), findsOneWidget);
+
+      // Seventeen two-byte letters would be 34 bytes: the last is refused.
+      await tester.enterText(find.byType(EditableText).first, 'ж' * 17);
+      await pumpFrames(tester);
+      expect(name().controller.text, 'ж' * 16);
+      expect(find.text('32/32'), findsOneWidget);
+      expect(tester.widget<GlitchButton>(save()).onPressed, isNotNull);
+    });
+
+    testWidgets('an empty name holds Save', (tester) async {
+      await openPanel(tester);
+
+      await tester.enterText(find.byType(EditableText).first, '');
+      await pumpFrames(tester);
+
       expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
     });
+
+    testWidgets(
+      'a band the adapter lacks neither changes the panel nor is lost',
+      (tester) async {
+        await pumpHotspotScreen(
+          tester,
+          settings: storedHotspotSettings(band: HotspotBandChoice.ghz5),
+          snapshot: hotspotSnapshot(
+            availability: const HotspotAvailability(
+              bands: [HotspotBandChoice.auto, HotspotBandChoice.ghz2_4],
+            ),
+          ),
+        );
+        await tester.tap(find.text(_labels.hotspot.password));
+        await pumpFrames(tester);
+        expect(tester.widget<GlitchButton>(save()).onPressed, isNull);
+
+        await tester.enterText(find.byType(EditableText).first, 'Living room');
+        await pumpFrames(tester);
+        await tester.tap(save());
+        await pumpFrames(tester);
+
+        expect(
+          find.byType(EditableText),
+          findsNothing,
+          reason: 'Save closed the panel',
+        );
+      },
+    );
 
     testWidgets('a password over the limit says how long it may be', (
       tester,
@@ -357,6 +427,23 @@ void main() {
         lookOf(hotspotSnapshot(status: HotspotStatus.off)),
         HotspotLook.starting,
       );
+    });
+
+    test('a blocked device stands after the others', () {
+      final state = hotspotScreenStateOf(
+        snapshot: hotspotSnapshot(
+          devices: [hotspotTestDevices.last, ...hotspotTestDevices.take(3)],
+        ),
+        settings: settings,
+        tunnelUp: true,
+      );
+
+      expect(state.devices.map((device) => device.blocked), [
+        false,
+        false,
+        false,
+        true,
+      ]);
     });
 
     test('a blocked device that is away holds no place', () {

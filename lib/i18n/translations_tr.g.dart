@@ -698,7 +698,6 @@ class _Translations$hotspot$tr extends Translations$hotspot$en {
 	@override String passwordShort({required Object min}) => 'En az ${min} karakter';
 	@override String passwordLong({required Object max}) => 'En fazla ${max} karakter';
 	@override String get passwordChars => 'Yalnızca Latin harfleri, rakamlar ve simgeler';
-	@override String nameLong({required Object max}) => 'En fazla ${max} bayt';
 	@override String blockLimit({required Object max}) => 'En fazla ${max} cihaz engellenebilir';
 	@override String get band => 'Bant';
 	@override String get bandAuto => 'Otomatik';
@@ -2551,7 +2550,6 @@ extension on TranslationsTr {
 			'hotspot.passwordShort' => ({required Object min}) => 'En az ${min} karakter',
 			'hotspot.passwordLong' => ({required Object max}) => 'En fazla ${max} karakter',
 			'hotspot.passwordChars' => 'Yalnızca Latin harfleri, rakamlar ve simgeler',
-			'hotspot.nameLong' => ({required Object max}) => 'En fazla ${max} bayt',
 			'hotspot.blockLimit' => ({required Object max}) => 'En fazla ${max} cihaz engellenebilir',
 			'hotspot.band' => 'Bant',
 			'hotspot.bandAuto' => 'Otomatik',

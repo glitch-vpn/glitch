@@ -176,6 +176,30 @@ void main() {
         );
       });
 
+      testWidgets('hotspot network panel name at its limit $suffix', (
+        tester,
+      ) async {
+        await pumpHotspotScreen(
+          tester,
+          mode: shell.value,
+          variant: variant.value,
+        );
+        await tester.tap(find.text(_labels.hotspot.password));
+        await pumpFrames(tester);
+        await tester.enterText(
+          find.byType(EditableText).first,
+          'Glitch hotspot, living room TV 2 and more',
+        );
+        await pumpFrames(tester);
+
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile(
+            'goldens/hotspot_network_panel_name_limit_$suffix.png',
+          ),
+        );
+      });
+
       testWidgets('hotspot share panel $suffix', (tester) async {
         await pumpHotspotScreen(
           tester,

@@ -726,7 +726,6 @@ class _Translations$hotspot$ru extends Translations$hotspot$en {
 	@override String passwordShort({required Object min}) => 'Не короче ${min} символов';
 	@override String passwordLong({required Object max}) => 'Не длиннее ${max} символов';
 	@override String get passwordChars => 'Только латиница, цифры и символы';
-	@override String nameLong({required Object max}) => 'Не длиннее ${max} байт';
 	@override String blockLimit({required Object max}) => 'Можно заблокировать не больше ${max} устройств';
 	@override String get band => 'Диапазон';
 	@override String get bandAuto => 'Авто';
@@ -2606,7 +2605,6 @@ extension on TranslationsRu {
 			'hotspot.passwordShort' => ({required Object min}) => 'Не короче ${min} символов',
 			'hotspot.passwordLong' => ({required Object max}) => 'Не длиннее ${max} символов',
 			'hotspot.passwordChars' => 'Только латиница, цифры и символы',
-			'hotspot.nameLong' => ({required Object max}) => 'Не длиннее ${max} байт',
 			'hotspot.blockLimit' => ({required Object max}) => 'Можно заблокировать не больше ${max} устройств',
 			'hotspot.band' => 'Диапазон',
 			'hotspot.bandAuto' => 'Авто',

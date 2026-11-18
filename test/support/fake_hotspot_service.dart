@@ -30,6 +30,9 @@ class FakeHotspotService implements HotspotService {
 
   final calls = <String>[];
 
+  /// What [retry] answers.
+  Result<void, RepositoryFailure> retryResult = const Ok(null);
+
   @override
   Future<Result<void, RepositoryFailure>> setEnabled(bool enabled) async {
     calls.add('setEnabled $enabled');
@@ -39,7 +42,7 @@ class FakeHotspotService implements HotspotService {
   @override
   Future<Result<void, RepositoryFailure>> retry() async {
     calls.add('retry');
-    return const Ok(null);
+    return retryResult;
   }
 
   @override

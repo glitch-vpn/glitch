@@ -124,7 +124,13 @@ HotspotScreenState hotspotScreenStateOf({
     band: settings.band,
     bands: snapshot.availability?.bands ?? const [HotspotBandChoice.auto],
     blockWithoutVpn: settings.blockWhileVpnOff,
-    devices: snapshot.devices,
+    // A blocked device stands after the others, whatever order the plugin lists.
+    devices: [
+      for (final device in snapshot.devices)
+        if (!device.blocked) device,
+      for (final device in snapshot.devices)
+        if (device.blocked) device,
+    ],
     canBlockMore: snapshot.canBlockMore,
   );
 }

@@ -5,8 +5,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/result.dart';
+import '../../../core/l10n/hotspot_text.dart';
 import '../../../core/layout/settings_column.dart';
+import '../../../core/result.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
@@ -19,7 +20,6 @@ import '../../../data/data_providers.dart';
 import '../../../data/vpn/hotspot_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/hotspot_screen_state.dart';
-import '../../../core/l10n/hotspot_text.dart';
 import 'hotspot_network_panel.dart';
 import 'hotspot_share_panel.dart';
 
@@ -103,7 +103,10 @@ class _HotspotBlock extends ConsumerWidget {
     final action = switch (state.look) {
       HotspotLook.failed => GlitchButton.secondary(
         label: labels.retry,
-        onPressed: service.retry,
+        onPressed: () async {
+          final report = repositoryFailureReporter(context);
+          report(await service.retry());
+        },
       ),
       HotspotLook.starting => GlitchButton.secondary(
         label: labels.share,
@@ -164,8 +167,6 @@ class _Devices extends StatelessWidget {
 
   final HotspotScreenState state;
 
-  static const _titleLine = 16.0;
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -186,23 +187,18 @@ class _Devices extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: tokens.metrics.spacingSm,
       children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: _titleLine * tokens.metrics.scale,
-          ),
-          child: Row(
-            spacing: tokens.metrics.spacingSm,
-            children: [
-              Expanded(child: GlitchSectionTitle(labels.devices)),
-              if (onAir && onNetwork > 0)
-                Text(
-                  labels.deviceCount(count: onNetwork, max: hotspotDeviceLimit),
-                  style: tokens.typography.bodyS.copyWith(
-                    color: tokens.colors.mutedFg,
-                  ),
+        Row(
+          spacing: tokens.metrics.spacingSm,
+          children: [
+            Expanded(child: GlitchSectionTitle(labels.devices)),
+            if (onAir && onNetwork > 0)
+              Text(
+                labels.deviceCount(count: onNetwork, max: hotspotDeviceLimit),
+                style: tokens.typography.bodyS.copyWith(
+                  color: tokens.colors.mutedFg,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
         if (listed.isEmpty)
           Text(

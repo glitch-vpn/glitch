@@ -887,7 +887,6 @@
     "passwordShort": "至少 $min 个字符",
     "passwordLong": "最多 $max 个字符",
     "passwordChars": "仅限拉丁字母、数字和符号",
-    "nameLong": "最多 $max 字节",
     "blockLimit": "最多可阻止 $max 台设备",
     "band": "频段",
     "bandAuto": "自动",

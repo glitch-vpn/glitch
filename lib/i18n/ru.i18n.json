@@ -943,7 +943,6 @@
     "passwordShort": "Не короче $min символов",
     "passwordLong": "Не длиннее $max символов",
     "passwordChars": "Только латиница, цифры и символы",
-    "nameLong": "Не длиннее $max байт",
     "blockLimit": "Можно заблокировать не больше $max устройств",
     "band": "Диапазон",
     "bandAuto": "Авто",

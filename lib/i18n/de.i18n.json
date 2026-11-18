@@ -901,7 +901,6 @@
     "passwordShort": "Mindestens $min Zeichen",
     "passwordLong": "Höchstens $max Zeichen",
     "passwordChars": "Nur lateinische Buchstaben, Ziffern und Symbole",
-    "nameLong": "Höchstens $max Bytes",
     "blockLimit": "Es können höchstens $max Geräte blockiert werden",
     "band": "Band",
     "bandAuto": "Auto",

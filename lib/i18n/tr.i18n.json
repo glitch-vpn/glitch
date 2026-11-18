@@ -888,7 +888,6 @@
     "passwordShort": "En az $min karakter",
     "passwordLong": "En fazla $max karakter",
     "passwordChars": "Yalnızca Latin harfleri, rakamlar ve simgeler",
-    "nameLong": "En fazla $max bayt",
     "blockLimit": "En fazla $max cihaz engellenebilir",
     "band": "Bant",
     "bandAuto": "Otomatik",

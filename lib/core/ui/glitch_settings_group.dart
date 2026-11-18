@@ -253,7 +253,10 @@ class GlitchSettingsRow extends StatelessWidget {
     this.childBleeds = false,
     this.fill,
     super.key,
-  });
+  }) : assert(
+         value == null || detail == null,
+         'a row has a value string or a line of its own, not both',
+       );
 
   static const iconSize = 16.0;
   static const trailSize = 12.0;

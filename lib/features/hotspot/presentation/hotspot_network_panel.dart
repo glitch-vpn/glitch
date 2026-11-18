@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/hotspot_text.dart';
 import '../../../core/layout/shell_mode.dart';
 import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/disposes_with.dart';
@@ -22,7 +23,6 @@ import '../../../data/repositories/hotspot_repository.dart'
 import '../../../data/vpn/hotspot_service.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/hotspot_screen_state.dart';
-import '../../../core/l10n/hotspot_text.dart';
 
 /// HS6: «Wi-Fi network», a drawer over the hotspot's screen. Name, password and
 /// band are written together by Save, since Windows restarts a running
@@ -72,8 +72,6 @@ Future<void> showHotspotNetworkPanel(
   );
 }
 
-enum _NameProblem { empty, tooLong }
-
 enum _PassphraseProblem { tooShort, tooLong, characters }
 
 /// What the panel holds before Save.
@@ -82,10 +80,7 @@ class _NetworkDraft extends ChangeNotifier {
     : _stored = state,
       name = TextEditingController(text: state.name),
       passphrase = TextEditingController(text: state.passphrase),
-      band =
-          state.bands.contains(state.band)
-              ? state.band
-              : HotspotBandChoice.auto {
+      band = state.band {
     name.addListener(notifyListeners);
     passphrase.addListener(notifyListeners);
   }
@@ -113,11 +108,6 @@ class _NetworkDraft extends ChangeNotifier {
   bool get nameReads => HotspotService.isValidName(name.text);
 
   bool get passphraseReads => HotspotService.isValidPassphrase(passphrase.text);
-
-  _NameProblem? get nameProblem {
-    if (nameReads) return null;
-    return name.text.isEmpty ? _NameProblem.empty : _NameProblem.tooLong;
-  }
 
   /// Why the password does not read: characters the adapter does not take come
   /// first, since no length mends them.
@@ -214,9 +204,10 @@ class _NetworkBodyState extends State<_NetworkBody> {
                 controller: draft.name,
                 focusNode: _nameFocus,
                 autofocus: true,
+                // What is typed cannot pass the limit, so only an empty name
+                // does not read, and the ring says it.
+                byteLimit: HotspotService.nameMaxBytes,
                 tone: nameBad ? GlitchFieldTone.error : GlitchFieldTone.none,
-                message:
-                    nameBad ? _nameMessage(context.t, draft.nameProblem) : '',
               ),
             ),
             GlitchSettingsValueRow(
@@ -290,15 +281,6 @@ class _NetworkBodyState extends State<_NetworkBody> {
       },
     );
   }
-
-  /// An empty name has no words: the error ring says it.
-  static String _nameMessage(Translations t, _NameProblem? problem) =>
-      switch (problem) {
-        _NameProblem.tooLong => t.hotspot.nameLong(
-          max: HotspotService.nameMaxBytes,
-        ),
-        _NameProblem.empty || null => '',
-      };
 
   static String _passphraseMessage(
     Translations t,
