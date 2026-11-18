@@ -22,7 +22,7 @@ Object.assign(XP.screens, {
   AM25: () => sendPhone({ step: 'choose', selected: 'router' }),
   AM26: () => sendPhone({ step: 'sent', what: 'Home router' }),
   AM27: () => sendPhone({ step: 'failure', failure: { kind: 'expired' } }),
-  AM28: () => sendPhone({ step: 'failure', failure: { kind: 'unreached', vpn: true } }, 'connected'),
+  AM28: () => sendPhone({ step: 'failure', failure: { kind: 'unreached' } }),
   AM29: () => sendPhone({ step: 'form', form: { code: 'K7Q-M2B', codeError: LINK_ERROR.wrongCode } }),
 });
 

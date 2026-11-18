@@ -71,20 +71,19 @@ const LINK_ERROR = {
 };
 const LINK_NOTES = {
   network: 'Both devices must be on the same network',
-  vpn: 'The VPN on this device may keep the TV out of reach',
 };
 
 // A link that did not open after the camera read the code, in the camera's place: the glyph 32 muted-fg, 12, what
 // happened in title, 4, what to do in body muted-fg, centred and balanced (LINK_STATE). expired: the TV's listener has closed (the time ran out, or three wrong codes); unreached: nothing
-// answered at the address. `vpn` adds the line about this device's own tunnel, while it is up.
+// answered at the address.
 const LINK_FAILURE = {
   expired: { icon: 'timer_off', title: 'Code expired', lines: ['Press New code on the TV'] },
   unreached: { icon: 'lan', title: 'TV not reached', lines: [LINK_NOTES.network] },
 };
 
-function LinkFailure({ kind = 'expired', vpn = false }) {
+function LinkFailure({ kind = 'expired' }) {
   const f = LINK_FAILURE[kind];
-  const lines = vpn ? [...f.lines, LINK_NOTES.vpn] : f.lines;
+  const lines = f.lines;
   return (
     <div style={LINK_STATE}>
       <Icon name={f.icon} size={32} color="var(--muted-fg)" />
@@ -181,7 +180,7 @@ const linkAction = (label, state = 'calm', icon) => <BtnSecondary label={label} 
 // Send to TV, step by step. scan (phone) — the camera; form — the two fields and Connect, disabled until both hold a
 // value, loading while the link opens; choose — the TV and the configs, Send disabled until one is picked, loading
 // while it goes; sent; failure — after a scan, LinkFailure and «Scan again».
-// form: LinkCodeForm's props; failure: { kind, vpn }; connect / send: the button's state.
+// form: LinkCodeForm's props; failure: { kind }; connect / send: the button's state.
 function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what }) {
   const steps = {
     scan: { body: <LinkScanner /> },
@@ -262,9 +261,9 @@ XP.specs.K38 = () => (
       <Specimen caption="desktop · адрес и код, как их подписывает ТВ">{linkDrawerStage(<LinkCodeForm />)}</Specimen>
       <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q-M2B" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
       <Specimen caption="код истёк — на поле Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
-      <Specimen caption="ТВ не ответил — на поле Address, под полями что проверить; VPN этого устройства поднят">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network, LINK_NOTES.vpn]} />)}</Specimen>
+      <Specimen caption="ТВ не ответил — на поле Address, под полями что проверить">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network]} />)}</Specimen>
       <Specimen caption="телефон после камеры · код истёк">{linkSheetStage(<LinkFailure kind="expired" />)}</Specimen>
-      <Specimen caption="телефон после камеры · ТВ не ответил, VPN поднят">{linkSheetStage(<LinkFailure kind="unreached" vpn />)}</Specimen>
+      <Specimen caption="телефон после камеры · ТВ не ответил">{linkSheetStage(<LinkFailure kind="unreached" />)}</Specimen>
       <Specimen caption="связь открыта · что отправить">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
       <Specimen caption="отправлено">{linkSheetStage(<LinkSent />)}</Specimen>
       <Specimen caption="приём">{linkSheetStage(<LinkReceiving />)}</Specimen>
@@ -301,7 +300,7 @@ XP.specs.K38 = () => (
           items: [
             'Неверный код — только набранный: ошибка на поле Code, «Wrong code, 2 tries left»; третья неверная попытка закрывает слушатель ТВ, дальше — «Code expired». Код из QR тот же, но камера в нём не ошибается.',
             'Код истёк — ТВ ответил по адресу, но его слушатель закрыт (время вышло или три неверных кода): соединение отклонено. В форме — на поле Code «Code expired. Press New code on the TV»; после камеры — timer_off на месте камеры и «Scan again».',
-            'ТВ не ответил — по адресу никто не отвечает: другая сеть или туннель, который не пускает в локальную сеть. В форме — на поле Address «TV not reached», под полями «Both devices must be on the same network»; после камеры — lan на месте камеры. Пока на этом устройстве поднят VPN, добавляется «The VPN on this device may keep the TV out of reach»: туннель ТВ отсюда не виден, свой — виден. Свой туннель локальную сеть не забирает (на Android приложение вне туннеля, на Windows частные сети идут мимо TUN); мешают чужой VPN и изоляция клиентов Wi-Fi.',
+            'ТВ не ответил — по адресу никто не отвечает: другая сеть, чужой VPN или изоляция клиентов Wi-Fi. В форме — на поле Address «TV not reached», под полями «Both devices must be on the same network»; после камеры — lan на месте камеры. Строки про VPN нет: свой туннель локальную сеть не забирает (на Android приложение вне туннеля, на Windows частные сети идут мимо TUN), так что поднятый VPN причиной не бывает; отвергнуто — подсказка про VPN при поднятом туннеле: она неправдива и уводит от настоящей причины.',
             'Ошибка формы стоит в строке сообщения своего поля (F2), значения остаются — исправить и нажать Connect снова. После камеры сбой встаёт на место камеры, как пустое состояние K3; «Scan again» возвращает камеру. Отвергнуто: сбой тостом F8 — он уходит, а человеку нужно прочитать, что проверить; диалог F13 — он для разрушительного.',
             'Строки — ЧЕРНОВИКИ до копирайтера; термины B-0469: Send to TV, Receive from TV, Address, Code, Code expired, Sent to ….',
           ],
