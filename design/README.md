@@ -22,7 +22,7 @@ of the project. Compared with the project as it was downloaded:
   `--accent-green`, `--brand-blue`…, four themes). All three pages share one token block. The
   light themes' `--overlay` deliberately dims, unlike Figma's white veil.
 - **Product pages hold only what is unique to their platform.** "Extension New" has the extension's
-  screens. "Cross-platform app" has the app's own components (K1–K30) and its screens. A component
+  screens. "Cross-platform app" has the app's own components (K1–K38) and its screens. A component
   the UI-kit already has is used there, not redrawn.
 - **One geometry scale on every page** (UI-kit S2 «Геометрия»):
   - spacing 4/8/12/16/24/32/48;
