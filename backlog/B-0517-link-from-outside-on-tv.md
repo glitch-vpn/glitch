@@ -31,3 +31,9 @@ debug build.
 
 `pushTvAddConfig` (`lib/features/home/presentation/tv/tv_add_config.dart`) is the TV's entry; the
 incoming path needs one that starts at TV21 with the text already read.
+
+2026-11-18, the review of B-0469 slice 10: while TV18–TV21 are open, `pushTvAddConfig` registers its
+flow in `openAddConfigProvider`, so `showAddConfig` takes the existing-flow branch
+(`add_config_panel.dart:61-67`) and silently feeds the outside link into the TV's flow
+(`confirmIncoming` or `fillIncomingServers`): no panel opens, and the next TV21 shows the outside
+link's confirmation instead of what the user typed.
