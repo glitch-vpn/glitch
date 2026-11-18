@@ -28,9 +28,10 @@ The person, 2026-11-18, for Logs and the request inspector alike:
 - Once recording, «Record» reads «Stop». Stop asks for confirmation in a dialog; once confirmed, a toast
   says the recording stopped, with an action that opens the file's folder.
 - The same for the request inspector.
-
-Proposed, for the person when the card is taken: «filtered» on by default; the default name carries the
-screen and the start time (`glitch-logs-<date>-<time>.txt`, `glitch-requests-…`) in the user's Documents.
+- «Filtered» is on by default.
+- The default file is `glitch-vpn-<date>-<time>.log`: in Downloads on Windows, and on Android wherever
+  the system's save dialog puts it. The inspector's file needs a name of its own so the two recordings
+  are not mixed up; `glitch-vpn-requests-<date>-<time>.log` is proposed, not yet confirmed.
 
 ## Notes
 
