@@ -478,3 +478,10 @@ What did not:
   calls, 2 minutes. UI domain-dev (Sonnet) about 517k by its last count, 305 calls, 66 minutes over three
   rounds; its review (Opus, high) 322k, 54 calls, 7 minutes, none blocking; golden reader (Sonnet) 185k, 93
   calls, 3 minutes. Copywriters (Sonnet, medium) 77k and 80k, 61 calls, 6 minutes.
+
+## Second walk, 2026-11-18: the person, elevated, oss a0ad8a16 with plugin v0.2.30
+
+- Blocking a connected device does not work: the phone keeps its internet after Block. Under diagnosis.
+- Quitting with the hotspot on takes 5 to 8 seconds, and the window stays on screen the whole time, so
+  the click reads as ignored. The wait stays; the window is to go at once.
+- No abort at quit was reported.

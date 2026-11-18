@@ -60,3 +60,10 @@ Still open: the slowness, which needs timings from a live run — the core log's
 «stop timed out after 5s», «interface … not present yet (n/50)» and pre-resolve lines, with the status
 events' times; and whether the hotspot's sharing changes at connecting add to it (repeat with its switch
 off). Proposed for the core: tag 505 with the session it ends, so a late one can never end a newer session.
+
+## Timings, 2026-11-18 (the person, oss a0ad8a16, plugin v0.2.30)
+
+A connect takes about 5 seconds and a disconnect about 3, by the person's count. Whether the hotspot was
+on is being asked: with it on, the core moves Windows' sharing to the tunnel and back on each of them.
+The plugin's review left one gap open: a stop that outlives the 15 s wait still lets its late report
+land in the next connect; the core tagging 505 with its session closes it whatever the timing.
