@@ -17,6 +17,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
 - [B-0509](backlog/B-0509-windows-connect-slow-reads-disconnected.md) `vpn` `app-ui` On Windows a connect and a disconnect take long, and a connect reads Disconnected midway
+- [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 
 ## Next
 
@@ -70,7 +71,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0507](backlog/B-0507-hotspot-count-blocked-away.md) `vpn` `app-ui` The hotspot counts a blocked device that left as on the network
 - [B-0506](backlog/B-0506-plugin-stops-foreign-hotspot.md) `vpn` The plugin's hotspot stop turns off a Mobile hotspot it did not start
 - [B-0505](backlog/B-0505-core-tests-flaky-under-load.md) `vpn` Core tests fail when several compositions run at once
-- [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 - [B-0490](backlog/B-0490-mihomo-windows-local-ipv6-strict-route.md) `vpn` On Windows, native mihomo on a host without global IPv6 blocks local IPv6
 - [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
 - [B-0493](backlog/B-0493-sing-tun-fork-mips-test-panics.md) `vpn` A test of the sing-tun fork panics on every base
