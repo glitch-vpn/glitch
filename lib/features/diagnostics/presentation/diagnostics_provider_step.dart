@@ -34,21 +34,37 @@ typedef RemoteFocusTarget =
       bool autofocus,
     });
 
+/// What a remote needs of a text field in a list: a stop the D-pad passes with
+/// no keyboard, where OK starts typing. [builder] draws the field on
+/// [fieldNode], which takes the focus only while typing, and gets [endTyping]
+/// for the field's Done. A row [startTyping] opens ready for text.
+typedef RemoteFieldTarget =
+    Widget Function({
+      required String label,
+      required double radius,
+      required Widget Function(FocusNode fieldNode, VoidCallback endTyping)
+      builder,
+      bool startTyping,
+    });
+
 /// K26, the body of the diagnostics wizard's first step: the providers as K10's
 /// choice rows, then the collapsible check addresses. The panel that
 /// hosts it draws the step bars above and [DiagnosticsRunFooter] below.
 ///
 /// [now] is the moment the providers' facts are read against. [focusTarget] makes the
-/// rows and the check addresses' head focus targets for a remote.
+/// rows and the check addresses' head and buttons focus targets for a remote,
+/// and [fieldTarget] its fields.
 class DiagnosticsProviderStep extends ConsumerWidget {
   const DiagnosticsProviderStep({
     required this.now,
     this.focusTarget,
+    this.fieldTarget,
     super.key,
   });
 
   final DateTime now;
   final RemoteFocusTarget? focusTarget;
+  final RemoteFieldTarget? fieldTarget;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +75,10 @@ class DiagnosticsProviderStep extends ConsumerWidget {
       spacing: metrics.spacingLg,
       children: [
         DiagnosticsProviderList(now: now, focusTarget: focusTarget),
-        CheckAddressesSection(focusTarget: focusTarget),
+        CheckAddressesSection(
+          focusTarget: focusTarget,
+          fieldTarget: fieldTarget,
+        ),
       ],
     );
   }

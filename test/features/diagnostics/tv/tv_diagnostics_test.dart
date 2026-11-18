@@ -6,6 +6,8 @@ import 'dart:ui' show CheckedState;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_field.dart';
+import 'package:glitch_vpn/data/net/check_addresses.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../../support/diagnostics_run.dart';
@@ -160,4 +162,73 @@ void main() {
       });
     },
   );
+
+  group('the check addresses under the remote', () {
+    final firstAddress = defaultCheckAddresses.first;
+
+    Future<void> openAddresses(WidgetTester tester) async {
+      await open(tester);
+      await downTo(tester, _labels.diagnostics.checkAddresses);
+      await pressKeys(tester, [_select]);
+    }
+
+    testWidgets('the D-pad passes a field with no keyboard', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down]);
+
+        expect(focusedSpot(), firstAddress);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+
+        await pressKeys(tester, [_down, _down]);
+        expect(focusedSpot(), defaultCheckAddresses[1]);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+      });
+    });
+
+    testWidgets('OK on a field types in it, and Back ends typing and stays on '
+        'the row', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+
+        await pressBack(tester);
+        await settleTv(tester);
+
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(find.text(_labels.diagnostics.title), findsOneWidget);
+        expect(focusedSpot(), firstAddress);
+      });
+    });
+
+    testWidgets('Done ends typing and stays on the row', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settleTv(tester);
+
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(focusedSpot(), firstAddress);
+      });
+    });
+
+    testWidgets('«Add address» takes the D-pad and OK adds a row to type in', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await downTo(tester, _labels.diagnostics.addAddress);
+        final rows = find.byType(GlitchField).evaluate().length;
+
+        await pressKeys(tester, [_select]);
+
+        expect(find.byType(GlitchField), findsNWidgets(rows + 1));
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+      });
+    });
+  });
 }

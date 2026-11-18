@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
 import '../support/fake_diagnostics_run.dart';
@@ -18,6 +19,8 @@ import '../support/tv_settings_harness.dart';
 // sections in the lead, a section's rows in main, and the screens under
 // Settings (Language, the DNS server, the licences and a licence's text).
 
+final _labels = AppLocale.en.buildSync();
+
 const _down = LogicalKeyboardKey.arrowDown;
 const _right = LogicalKeyboardKey.arrowRight;
 const _select = LogicalKeyboardKey.select;
@@ -27,6 +30,12 @@ Future<void> _expectGolden(WidgetTester tester, String name, String theme) =>
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/tv_settings_${name}_$theme.png'),
     );
+
+Future<void> _openAddresses(WidgetTester tester, ThemeVariant variant) async {
+  await pumpTvDiagnostics(tester, variant: variant);
+  await downTo(tester, _labels.diagnostics.checkAddresses);
+  await pressKeys(tester, [_select]);
+}
 
 void _frames(
   String name,
@@ -121,6 +130,26 @@ void main() {
   _frames('tv37', 'the diagnostics providers', (tester, variant) async {
     await pumpTvDiagnostics(tester, variant: variant);
     await pressKeys(tester, [_down]);
+  });
+
+  // TV37 with Check addresses open: the D-pad on the first address, its stop
+  // ringed and no keyboard.
+  _frames('tv37_field', 'the check addresses, an address', (
+    tester,
+    variant,
+  ) async {
+    await _openAddresses(tester, variant);
+    await pressKeys(tester, [_down]);
+  });
+
+  // TV37 with Check addresses open, the D-pad on «Add address», scrolled into
+  // view with the ring round it.
+  _frames('tv37_add', 'the check addresses, add address', (
+    tester,
+    variant,
+  ) async {
+    await _openAddresses(tester, variant);
+    await downTo(tester, _labels.diagnostics.addAddress);
   });
 
   // TV38: twelve of thirty servers checked and one being checked, Stop holding

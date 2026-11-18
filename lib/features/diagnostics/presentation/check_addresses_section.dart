@@ -19,17 +19,21 @@ import '../../../core/ui/list_edit_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
-import 'diagnostics_provider_step.dart' show RemoteFocusTarget;
+import 'diagnostics_provider_step.dart'
+    show RemoteFieldTarget, RemoteFocusTarget;
 
 /// K26's «Check addresses»: a section with no card, collapsed until opened. The
 /// list is the stored one; every change is written through at once.
 class CheckAddressesSection extends ConsumerStatefulWidget {
-  const CheckAddressesSection({this.focusTarget, super.key});
+  const CheckAddressesSection({this.focusTarget, this.fieldTarget, super.key});
 
-  /// Makes the head a focus target for a remote, which also has no long press to start
-  /// editing: the remove buttons then stand beside the fields, as on the
-  /// desktop.
+  /// Makes the head and the buttons focus targets for a remote, which also has
+  /// no long press to start editing: the remove buttons then stand beside the
+  /// fields, as on the desktop.
   final RemoteFocusTarget? focusTarget;
+
+  /// Makes each field a stop a remote passes without raising a keyboard.
+  final RemoteFieldTarget? fieldTarget;
 
   @override
   ConsumerState<CheckAddressesSection> createState() =>
@@ -113,6 +117,8 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
             stored: stored,
             editing: _editing,
             removeBesideField: remote,
+            focusTarget: widget.focusTarget,
+            fieldTarget: widget.fieldTarget,
           ),
       ],
     );
@@ -140,11 +146,15 @@ class _AddressEditor extends ConsumerStatefulWidget {
     required this.stored,
     required this.editing,
     required this.removeBesideField,
+    this.focusTarget,
+    this.fieldTarget,
   });
 
   final List<String> stored;
   final bool editing;
   final bool removeBesideField;
+  final RemoteFocusTarget? focusTarget;
+  final RemoteFieldTarget? fieldTarget;
 
   @override
   ConsumerState<_AddressEditor> createState() => _AddressEditorState();
@@ -154,6 +164,10 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   late final List<_Address> _rows = [
     for (final address in widget.stored) _Address(address),
   ];
+
+  /// Rows added by the remote, which open ready for text; a row is taken out
+  /// when its field target is built.
+  final _startedTyping = <_Address>{};
 
   @override
   void dispose() {
@@ -208,7 +222,11 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     _write();
   }
 
-  void _add() => setState(() => _rows.add(_Address(null)));
+  void _add() => setState(() {
+    final row = _Address(null);
+    _rows.add(row);
+    if (widget.fieldTarget != null) _startedTyping.add(row);
+  });
 
   void _remove(_Address row) {
     final index = _rows.indexOf(row);
@@ -250,11 +268,19 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 
     Widget? remover(_Address row) {
       if (removeBesideField) {
-        return GlitchButton.icon(
+        Widget button() => GlitchButton.icon(
           icon: tokens.icons.delete,
           semanticLabel: labels.common.delete,
           onPressed: () => _remove(row),
         );
+
+        return widget.focusTarget?.call(
+              label: labels.common.delete,
+              radius: metrics.roundControl,
+              onSelect: () => _remove(row),
+              builder: (focused) => button(),
+            ) ??
+            button();
       }
       if (widget.editing) {
         return GlitchButton.dismiss(
@@ -265,6 +291,12 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       }
       return null;
     }
+
+    final addButton = GlitchButton.link(
+      label: labels.diagnostics.addAddress,
+      icon: tokens.icons.add,
+      onPressed: _rows.length >= maxCheckAddresses ? null : _add,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -280,28 +312,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: metrics.spacingXs,
                 children: [
-                  Expanded(
-                    child: Focus(
-                      onFocusChange: (focused) {
-                        if (!focused) _commit(row);
-                      },
-                      child: GlitchField(
-                        type: GlitchFieldType.config,
-                        controller: row.controller,
-                        minLines: 1,
-                        tone:
-                            row.invalid
-                                ? GlitchFieldTone.error
-                                : GlitchFieldTone.none,
-                        message:
-                            row.invalid ? labels.url.schemeUnsupported : null,
-                        onChanged: (_) {
-                          if (row.invalid) setState(() => row.invalid = false);
-                        },
-                        onSubmitted: (_) => _commit(row),
-                      ),
-                    ),
-                  ),
+                  Expanded(child: _field(row, labels)),
                   if (remover(row) case final button?)
                     SizedBox(
                       height: GlitchField.regularHeight * metrics.scale,
@@ -313,13 +324,51 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
         ),
         Align(
           alignment: Alignment.centerLeft,
-          child: GlitchButton.link(
-            label: labels.diagnostics.addAddress,
-            icon: tokens.icons.add,
-            onPressed: _rows.length >= maxCheckAddresses ? null : _add,
-          ),
+          child:
+              widget.focusTarget?.call(
+                label: labels.diagnostics.addAddress,
+                radius: metrics.roundControl,
+                onSelect: _rows.length >= maxCheckAddresses ? null : _add,
+                builder: (focused) => addButton,
+              ) ??
+              addButton,
         ),
       ],
+    );
+  }
+
+  /// The field of [row], saved when the focus leaves it. A remote reaches it
+  /// through [RemoteFieldTarget], whose Done ends typing and so leaves it.
+  Widget _field(_Address row, Translations labels) {
+    Widget field({FocusNode? focusNode, VoidCallback? endTyping}) => Focus(
+      onFocusChange: (focused) {
+        if (!focused) _commit(row);
+      },
+      child: GlitchField(
+        type: GlitchFieldType.config,
+        controller: row.controller,
+        focusNode: focusNode,
+        messageLine: endTyping == null || row.invalid,
+        minLines: 1,
+        tone: row.invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
+        message: row.invalid ? labels.url.schemeUnsupported : null,
+        onChanged: (_) {
+          if (row.invalid) setState(() => row.invalid = false);
+        },
+        onSubmitted: (_) => endTyping == null ? _commit(row) : endTyping(),
+      ),
+    );
+
+    final target = widget.fieldTarget;
+    if (target == null) return field();
+
+    return target(
+      label: row.saved ?? labels.diagnostics.addAddress,
+      radius: context.tokens.metrics.roundControl,
+      startTyping: _startedTyping.remove(row),
+      builder:
+          (fieldNode, endTyping) =>
+              field(focusNode: fieldNode, endTyping: endTyping),
     );
   }
 }
