@@ -13,6 +13,7 @@ import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
 /// The platform side of the plugin's hotspot channel, answering as Windows does.
 class FakeHotspotNative implements HotspotNative {
   final calls = <String>[];
+  void Function(String method)? onInvoke;
   final started = <Map<String, Object?>>[];
   Map<Object?, Object?> capability = {
     'supported': true,
@@ -28,6 +29,7 @@ class FakeHotspotNative implements HotspotNative {
     Map<String, Object?>? arguments,
   ]) async {
     calls.add(method);
+    onInvoke?.call(method);
     switch (method) {
       case 'hotspotCapability':
         return capability;

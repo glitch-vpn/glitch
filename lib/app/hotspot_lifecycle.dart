@@ -11,11 +11,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/result.dart';
 import '../data/data_providers.dart';
 import '../data/vpn/hotspot_service.dart';
+import 'desktop_window.dart';
 
 part 'hotspot_lifecycle.g.dart';
 
 /// How long quitting waits for the hotspot to stop before it quits anyway.
 const hotspotQuitGrace = Duration(seconds: 10);
+
+/// Takes the window off the screen when a quit has to wait for the hotspot, so
+/// the seconds the stop takes read as the app already gone. A seam for tests.
+@Riverpod(keepAlive: true)
+Future<void> Function() quitWindowHider(Ref ref) => hideWindow;
 
 /// Brings the Windows hotspot back when the app starts with its switch on, and
 /// stops it when the app quits, so a hotspot never outlives the app that owns
@@ -28,6 +34,15 @@ void hotspotLifecycle(Ref ref) {
   unawaited(_startOnceCoreLoaded(service, ref));
   final listener = AppLifecycleListener(
     onExitRequested: () async {
+      try {
+        // Every way of quitting the window ends here, so the hide is here too.
+        if (ref.read(reportedHotspotProvider).status.phase !=
+            HotspotPhase.off) {
+          await ref.read(quitWindowHiderProvider)();
+        }
+      } on Object catch (error) {
+        debugPrint('window hide on quit failed: ${error.runtimeType}');
+      }
       try {
         await service.stopForQuit().timeout(hotspotQuitGrace);
       } on Object catch (error) {

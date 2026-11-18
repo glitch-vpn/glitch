@@ -153,3 +153,7 @@ Future<void> minimizeWindow() async {
 Future<void> closeWindow() async {
   if (hasDesktopWindow) await windowManager.close();
 }
+
+Future<void> hideWindow() async {
+  if (hasDesktopWindow) await windowManager.hide();
+}

@@ -68,6 +68,52 @@ void main() {
     },
   );
 
+  test('a quit hides the window before the hotspot stop completes', () async {
+    await HotspotRepository(db).setEnabled(true);
+    final events = <String>[];
+    final container = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
+        hotspotServiceProvider.overrideWith(
+          (ref) => serviceOn(supported: true),
+        ),
+        quitWindowHiderProvider.overrideWithValue(() async {
+          events.add('hide');
+        }),
+      ],
+    );
+    container.read(hotspotLifecycleProvider);
+    await pumpEventQueue();
+    native.onInvoke = (method) {
+      if (method == 'hotspotStop') events.add('stop');
+    };
+
+    await WidgetsBinding.instance.handleRequestAppExit();
+
+    expect(events, ['hide', 'stop']);
+  });
+
+  test('a quit with the hotspot off leaves the window alone', () async {
+    var hidden = false;
+    final container = makeContainer(
+      db,
+      overrides: [
+        vpnServiceProvider.overrideWithValue(FakeVpnService()),
+        hotspotServiceProvider.overrideWith(
+          (ref) => serviceOn(supported: true),
+        ),
+        quitWindowHiderProvider.overrideWithValue(() async => hidden = true),
+      ],
+    );
+    container.read(hotspotLifecycleProvider);
+    await pumpEventQueue();
+
+    await WidgetsBinding.instance.handleRequestAppExit();
+
+    expect(hidden, isFalse);
+  });
+
   test('does nothing where there is no hotspot', () async {
     final container = makeContainer(
       db,
