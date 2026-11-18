@@ -123,6 +123,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
 - [B-0508](backlog/B-0508-windows-accessibility-tree-update-errors.md) `app-ui` `platform` The Windows engine logs accessibility tree errors on the hotspot screen and on quitting
 - [B-0510](backlog/B-0510-hotspot-block-hits-next-holder-of-address.md) `vpn` A device given a blocked device's old address is cut off until the next poll
+- [B-0511](backlog/B-0511-hotspot-blocked-page.md) `vpn` `platform` `copy` `design` A blocked hotspot device sees a «You are blocked» page
 
 ## Done
 
