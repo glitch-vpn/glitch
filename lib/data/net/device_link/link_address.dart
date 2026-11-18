@@ -23,9 +23,7 @@ Future<InternetAddress?> findLinkAddress({
     final name = interface.name.toLowerCase();
     if (_excluded.hasMatch(name)) continue;
     for (final address in interface.addresses) {
-      if (address.type != InternetAddressType.IPv4 || !_isPrivate(address)) {
-        continue;
-      }
+      if (!_isPrivate(address)) continue;
       candidates.add((_lan.hasMatch(name) ? 0 : 1, address));
     }
   }
@@ -54,8 +52,20 @@ final _lan = RegExp(r'^(wlan|eth|en\d|wi-fi|wifi|ethernet|wl)');
 
 bool _isPrivate(InternetAddress address) {
   final bytes = address.rawAddress;
-  if (bytes.length != 4) return false;
+  if (address.type != InternetAddressType.IPv4) return false;
   return bytes[0] == 10 ||
       (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
       (bytes[0] == 192 && bytes[1] == 168);
 }
+
+/// Whether a link may bind to or connect to [address]: a private IPv4 address
+/// (10/8, 172.16/12, 192.168/16), or loopback for tests.
+///
+/// The link is a LAN protocol. A listener on another address would answer from
+/// beyond the LAN, and a client sent to one by a scanned code would leave from
+/// the device's real address while a tunnel reads connected, since on Android
+/// the app's own package is outside its tunnel. An IPv4-mapped IPv6 address is
+/// not IPv4 here: `::ffff:0.0.0.0` binds every interface.
+bool isLinkAddress(InternetAddress address) =>
+    address.type == InternetAddressType.IPv4 &&
+    (address.isLoopback || _isPrivate(address));

@@ -112,8 +112,11 @@ final class LinkWire {
 
   Future<void> flush() => _socket.flush();
 
-  /// Drops the connection without waiting for the peer.
+  /// Drops the connection without waiting for the peer. A read still pending
+  /// ends in [LinkClosed], so a step abandoned at a deadline does not run on.
   void destroy() {
+    _closed = true;
+    _wake();
     unawaited(_subscription.cancel());
     _socket.destroy();
   }
@@ -165,6 +168,11 @@ final class LinkSession {
       transcript: transcript,
     );
     return key == null ? null : LinkSession._(key, transcript);
+  }
+
+  /// Overwrites the key this session holds, once nothing more is sent under it.
+  void wipe() {
+    _intermediateSessionKey.fillRange(0, _intermediateSessionKey.length, 0);
   }
 
   Future<SecretKey> _keyFor(String purpose) => _derivation.deriveKey(

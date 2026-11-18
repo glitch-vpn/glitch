@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -25,6 +26,7 @@ Future<LinkListener> _listen(
   LinkDirection direction, {
   Uint8List? outgoing,
   Duration lifetime = const Duration(seconds: 30),
+  Duration shareDeadline = const Duration(seconds: 5),
   Duration connectionDeadline = const Duration(seconds: 5),
   String? code,
 }) => LinkListener.bind(
@@ -32,6 +34,7 @@ Future<LinkListener> _listen(
   direction: direction,
   outgoing: outgoing,
   lifetime: lifetime,
+  shareDeadline: shareDeadline,
   connectionDeadline: connectionDeadline,
   code: code ?? 'K7QM2X',
   random: Random(1),
@@ -266,7 +269,7 @@ void main() {
     test('a silent connection is dropped at the deadline for free', () async {
       final listener = await _listen(
         LinkDirection.toListener,
-        connectionDeadline: const Duration(milliseconds: 300),
+        shareDeadline: const Duration(milliseconds: 300),
       );
       final silent = await Socket.connect(listener.address, listener.port);
       final closed = silent.drain<void>();
@@ -284,7 +287,7 @@ void main() {
     test('a second connection waits while one is held', () async {
       final listener = await _listen(
         LinkDirection.toListener,
-        connectionDeadline: const Duration(milliseconds: 600),
+        shareDeadline: const Duration(milliseconds: 600),
       );
       final held = await Socket.connect(listener.address, listener.port);
       final clock = Stopwatch()..start();
@@ -304,7 +307,7 @@ void main() {
         code: 'K7QM2X',
         direction: LinkDirection.toListener,
         payload: _bytes('x'),
-        connectionDeadline: const Duration(milliseconds: 300),
+        queueDeadline: const Duration(milliseconds: 300),
       );
       expect(_failure<LinkClosed>(result), isA<LinkClosed>());
       await server.close();
@@ -359,6 +362,185 @@ void main() {
         ),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('the limit and the connections in progress', () {
+    test('the third refusal settles the listener before it is told', () async {
+      final listener = await _listen(LinkDirection.toListener);
+      var settled = false;
+      unawaited(listener.outcome.then((_) => settled = true));
+      for (var attempt = 0; attempt < 2; attempt++) {
+        await _exchange(listener, code: 'AAAAAA', payload: _bytes('x'));
+        expect(settled, isFalse);
+      }
+      final last = await _exchange(
+        listener,
+        code: 'AAAAAA',
+        payload: _bytes('x'),
+      );
+      expect(_failure<LinkWrongCode>(last).triesLeft, 0);
+      expect(settled, isTrue);
+      expect(await listener.outcome, isA<Err<Uint8List?, LinkFailure>>());
+    });
+
+    test('a refusal is never a zero status', () async {
+      final listener = await _listen(LinkDirection.toListener);
+      for (var attempt = 0; attempt < 3; attempt++) {
+        final socket = await Socket.connect(listener.address, listener.port);
+        final wire = LinkWire(socket);
+        final generator = calculateGenerator(
+          passwordRelatedString: 'AAAAAA'.codeUnits,
+          channelIdentifier: channelIdentifierFor(LinkDirection.toListener),
+          sessionId: const [],
+        );
+        wire.write(
+          await publicShare(
+            scalar: sampleScalar(Random(5)),
+            generator: generator,
+          ),
+        );
+        await wire.read(shareBytes);
+        wire.write(Uint8List(tagBytes));
+        expect((await wire.read(1)).single, 3 - attempt);
+        wire.destroy();
+      }
+    });
+
+    test('silent connections ahead do not make the right code fail', () async {
+      final listener = await _listen(
+        LinkDirection.toListener,
+        shareDeadline: const Duration(milliseconds: 200),
+        connectionDeadline: const Duration(milliseconds: 200),
+      );
+      final silent = [
+        await Socket.connect(listener.address, listener.port),
+        await Socket.connect(listener.address, listener.port),
+      ];
+      final result = await _exchange(
+        listener,
+        payload: _bytes('through'),
+        connectionDeadline: const Duration(milliseconds: 200),
+      );
+      expect(result, isA<Ok<Uint8List?, LinkFailure>>());
+      expect(utf8.decode(_payload(await listener.outcome)), 'through');
+      for (final socket in silent) {
+        socket.destroy();
+      }
+    });
+
+    test('closing cuts a proven peer', () async {
+      final listener = await _listen(LinkDirection.toListener);
+      final peer = await _provenPeer(listener);
+      await listener.close();
+      await expectLater(
+        peer.wire.read(1),
+        throwsA(
+          isA<LinkAbort>().having(
+            (abort) => abort.failure,
+            'failure',
+            isA<LinkClosed>(),
+          ),
+        ),
+      );
+      peer.wire.destroy();
+    });
+
+    test('expiry cuts a proven peer', () async {
+      final listener = await _listen(
+        LinkDirection.fromListener,
+        outgoing: _bytes('report'),
+        lifetime: const Duration(milliseconds: 400),
+      );
+      final peer = await _provenPeer(listener);
+      // The frame is already on its way; what follows is the receipt, which a
+      // peer that stays silent never sends.
+      expect(
+        _failure<LinkCodeExpired>(await listener.outcome),
+        isA<LinkCodeExpired>(),
+      );
+      peer.wire.destroy();
+    });
+
+    test('the caller keeps its own payload after a send', () async {
+      final report = _bytes('report body');
+      final listener = await _listen(
+        LinkDirection.fromListener,
+        outgoing: report,
+      );
+      await _exchange(listener);
+      await listener.outcome;
+      expect(utf8.decode(report), 'report body');
+    });
+  });
+
+  group('untrusted addresses and secrets in errors', () {
+    test('a client never connects to a public or link-local address', () async {
+      for (final address in ['8.8.8.8', '169.254.10.20', '100.64.1.2']) {
+        final clock = Stopwatch()..start();
+        final result = await exchangeWithListener(
+          address: InternetAddress(address),
+          port: 9,
+          code: 'K7QM2X',
+          direction: LinkDirection.toListener,
+          payload: _bytes('x'),
+          connectionDeadline: const Duration(seconds: 20),
+        );
+        expect(_failure<LinkPeerNotReached>(result), isA<LinkPeerNotReached>());
+        expect(clock.elapsedMilliseconds, lessThan(1000), reason: address);
+      }
+    });
+
+    test('a client refuses a mapped or IPv6 address', () async {
+      final result = await exchangeWithListener(
+        address: InternetAddress('::ffff:8.8.8.8'),
+        port: 9,
+        code: 'K7QM2X',
+        direction: LinkDirection.toListener,
+        payload: _bytes('x'),
+      );
+      expect(_failure<LinkPeerNotReached>(result), isA<LinkPeerNotReached>());
+    });
+
+    test('a listener refuses public and mapped addresses', () async {
+      for (final address in ['::ffff:0.0.0.0', '::', '8.8.8.8', '0.0.0.0']) {
+        await expectLater(
+          LinkListener.bind(
+            address: InternetAddress(address),
+            direction: LinkDirection.toListener,
+          ),
+          throwsArgumentError,
+          reason: address,
+        );
+      }
+    });
+
+    test('an error never carries the code or the payload', () async {
+      Object? caught;
+      try {
+        await exchangeWithListener(
+          address: _loopback,
+          port: 1,
+          code: 'secret-code-text',
+          direction: LinkDirection.toListener,
+          payload: _bytes('x'),
+        );
+      } on ArgumentError catch (error) {
+        caught = error;
+      }
+      expect(caught.toString(), isNot(contains('secret-code-text')));
+      try {
+        await exchangeWithListener(
+          address: _loopback,
+          port: 1,
+          code: 'K7QM2X',
+          direction: LinkDirection.fromListener,
+          payload: _bytes('vless://made-up-secret'),
+        );
+      } on ArgumentError catch (error) {
+        caught = error;
+      }
+      expect(caught.toString(), isNot(contains('made-up-secret')));
     });
   });
 

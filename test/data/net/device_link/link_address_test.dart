@@ -16,6 +16,38 @@ Future<String?> _find(List<LinkInterface> interfaces) async =>
     (await findLinkAddress(listInterfaces: () async => interfaces))?.address;
 
 void main() {
+  group('isLinkAddress', () {
+    test('takes private IPv4 and loopback', () {
+      for (final text in [
+        '10.1.2.3',
+        '172.16.0.1',
+        '172.31.255.254',
+        '192.168.0.9',
+        '127.0.0.1',
+      ]) {
+        expect(isLinkAddress(InternetAddress(text)), isTrue, reason: text);
+      }
+    });
+
+    test('refuses everything else', () {
+      for (final text in [
+        '8.8.8.8',
+        '172.32.0.1',
+        '172.15.0.1',
+        '169.254.1.1',
+        '100.64.0.1',
+        '0.0.0.0',
+        '::',
+        '::1',
+        '::ffff:0.0.0.0',
+        '::ffff:192.168.1.5',
+        'fe80::1',
+      ]) {
+        expect(isLinkAddress(InternetAddress(text)), isFalse, reason: text);
+      }
+    });
+  });
+
   test('the Wi-Fi address is taken', () async {
     expect(
       await _find([

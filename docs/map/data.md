@@ -655,10 +655,19 @@ payload (null for the end that sent) or a `LinkFailure`. It is the app's own, in
   ChaCha20-Poly1305 and HKDF come from the `cryptography` package, SHA-512 from `crypto`.
 - Both ends prove the code with a tag over the transcript, the client first, so a listener answers a guess
   with a status byte and nothing keyed. Every guess that reaches the tag is counted, right or wrong; three
-  refused close the listener (`LinkAttemptsExhausted`). A connection that drops or stalls before its tag costs
-  nothing, since it learned nothing, and the connection deadline bounds how long it holds the listener.
-- Connections are served one after another. The payload is one frame whose length prefix is checked against
+  refused close the listener (`LinkAttemptsExhausted`); the count and the close are decided before the status
+  is written, so no deadline can land between a refusal and its count, and the status is never zero. A
+  connection that drops or stalls before its tag costs nothing, since it learned nothing: a connection has
+  about 2 s for its share (`linkShareDeadline`) and 10 s for the handshake, and a client waits for its turn
+  for `queueDeadline`.
+- Connections are served one after another, and a close or the expiry cuts the one in progress; the outcome
+  is settled before a peer is told its payload was taken. A connection's scalar and key, and the listener's
+  copy of what it sends, are overwritten after use. The payload is one frame whose length prefix is checked against
   `maximumPayloadBytes` before the body is read; the receiver sends a receipt tag.
+- Both ends take a private IPv4 or loopback address only (`isLinkAddress`): a listener on `::ffff:0.0.0.0`
+  would answer on every interface, and a client sent to a public address by a scanned code would leave from
+  the device's real address (on Android the app is outside its tunnel). The client answers
+  `LinkPeerNotReached` without connecting. Errors carry no code or payload.
 - The listener binds the device's own LAN address, never the unspecified one: `findLinkAddress` takes a private
   IPv4 address from an interface whose name is not a tunnel, a virtual machine or a container (the TUN's
   10.0.0.2 is private too), LAN names first. Dart's `NetworkInterface.list` lists interfaces on Android 13

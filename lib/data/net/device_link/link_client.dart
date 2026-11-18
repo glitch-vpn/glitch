@@ -10,9 +10,13 @@ import 'dart:typed_data';
 import '../../../core/result.dart';
 import 'cpace.dart';
 import 'link_channel.dart';
+import 'link_address.dart';
 import 'link_code.dart';
 import 'link_failure.dart';
 import 'link_listener.dart';
+
+/// How long a client waits for the listener to take its connection.
+const linkQueueDeadline = Duration(seconds: 30);
 
 /// The end of the link that connects: the phone or the desktop. Opens one
 /// connection to a listener, proves the code, and moves the one payload.
@@ -22,6 +26,17 @@ import 'link_listener.dart';
 /// [LinkDirection.fromListener] the result is the payload received. [code] is
 /// whatever was typed or scanned and is read with [normalizeLinkCode]; one
 /// that is not a code throws [ArgumentError], since the screens check it first.
+///
+/// [address] comes from a scanned code or from typing, so it is untrusted: only
+/// a private IPv4 address (`isLinkAddress`) is connected to. On Android the
+/// app's own package is outside its tunnel, so a connection to any other
+/// address would leave from the device's real address while the VPN reads
+/// connected. Any other address is [LinkPeerNotReached], with no connection
+/// made.
+///
+/// The listener serves one connection at a time, so [queueDeadline] is how
+/// long the client waits for its turn; [connectionDeadline] bounds the rest of
+/// the handshake.
 Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
   required InternetAddress address,
   required int port,
@@ -29,18 +44,16 @@ Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
   required LinkDirection direction,
   Uint8List? payload,
   Duration connectionDeadline = linkConnectionDeadline,
+  Duration queueDeadline = linkQueueDeadline,
   Duration transferDeadline = linkTransferDeadline,
   Random? random,
 }) async {
   final normalized = normalizeLinkCode(code);
-  if (normalized == null) throw ArgumentError.value(code, 'code');
+  if (normalized == null) throw ArgumentError('The code is not a link code');
   if ((direction == LinkDirection.toListener) != (payload != null)) {
-    throw ArgumentError.value(
-      payload,
-      'payload',
-      'is given exactly when the client sends',
-    );
+    throw ArgumentError('A payload is given exactly when the client sends');
   }
+  if (!isLinkAddress(address)) return const Err(LinkPeerNotReached());
   final Socket socket;
   try {
     socket = await Socket.connect(address, port, timeout: connectionDeadline);
@@ -48,14 +61,16 @@ Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
     return const Err(LinkPeerNotReached());
   }
   final wire = LinkWire(socket);
+  LinkSession? session;
   try {
-    final session = await _handshake(
+    session = await _handshake(
       wire,
       normalized,
       direction,
       random ?? Random.secure(),
+      queueDeadline,
     ).timeout(
-      connectionDeadline,
+      queueDeadline + connectionDeadline,
       onTimeout: () => throw const LinkAbort(LinkClosed()),
     );
     return await _transfer(wire, session, payload).timeout(
@@ -67,6 +82,7 @@ Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
   } on Object {
     return const Err(LinkClosed());
   } finally {
+    session?.wipe();
     wire.destroy();
   }
 }
@@ -76,6 +92,7 @@ Future<LinkSession> _handshake(
   String code,
   LinkDirection direction,
   Random random,
+  Duration queueDeadline,
 ) async {
   final generator = calculateGenerator(
     passwordRelatedString: code.codeUnits,
@@ -88,7 +105,12 @@ Future<LinkSession> _handshake(
     generator: generator,
   );
   wire.write(initiatorShare);
-  final responderShare = await wire.read(shareBytes);
+  final responderShare = await wire
+      .read(shareBytes)
+      .timeout(
+        queueDeadline,
+        onTimeout: () => throw const LinkAbort(LinkClosed()),
+      );
   final session = await LinkSession.derive(
     ownScalar: scalar,
     peerShare: responderShare,
