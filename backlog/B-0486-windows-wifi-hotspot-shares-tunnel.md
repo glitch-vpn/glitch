@@ -373,8 +373,8 @@ adapter's operational state while a hotspot runs; the per-client block's effect.
 
 - `on` follows WinRT's operational state strictly: `on: false` only once WinRT confirms the hotspot off (a
   stop that turned it off, whatever the restore of the user's settings then did; Windows' own report). A
-  reconfigure keeps `on: true` until WinRT reports off, then sends `on: false`, and `on: true` again once it
-  reports on; a reconfigure Windows refuses before stopping leaves the hotspot on and the state `on: true`. A
+  reconfigure that restarts the access point within one call never sends `on: false`: once WinRT reports it
+  on again the plugin sends the whole state again (`on: true`), and the core shares again on the adapter; a reconfigure Windows refuses before stopping leaves the hotspot on and the state `on: true`. A
   Save that changes nothing changes nothing. A state the core has not taken is retried whatever the hotspot
   is doing, until it is.
 - `restartOn` goes from the core's event 600 and from the plugin: a refused share is `shared: "none"` with an
