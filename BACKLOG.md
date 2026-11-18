@@ -63,6 +63,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - B-0279 private
   - [B-0154](backlog/B-0154-elevation-machine-without-service.md) `platform` Elevation on a machine without the service
   - [B-0187](backlog/B-0187-app-turns-on-kill-switch-windows.md) `platform` `app-ui` `vpn` `copy` The user turns on the kill switch on Windows
+- [B-0512](backlog/B-0512-logs-length-setting-and-files.md) `app-ui` `data` `vpn` `copy` `design` Logs and the request inspector keep as many lines as the user sets, and write to a file
 
 ## Later
 
