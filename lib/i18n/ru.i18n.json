@@ -923,16 +923,17 @@
       "wifiOff": "Wi-Fi выключен",
       "busy": "Адаптер Wi-Fi занят",
       "noAdapter": "Нет адаптера Wi-Fi",
+      "noConnection": "Нет подключения к интернету",
       "cannotHost": "Адаптер не поддерживает точку доступа",
       "bandUnavailable": "Диапазон недоступен рядом с вашим Wi-Fi",
       "sharingBroken": "Служба общего доступа Windows не работает",
-      "timedOut": "Время ожидания истекло"
+      "serviceUnavailable": "Служба VPN не отвечает",
+      "needsAdmin": "Нужны права администратора"
     },
     "unavailable": {
       "noAdapter": "Нет адаптера Wi-Fi",
       "hardware": "Не поддерживается адаптером Wi-Fi",
-      "policy": "Отключено вашей организацией",
-      "edition": "Недоступно в этой редакции Windows"
+      "noConnection": "Нет подключения к интернету"
     },
     "retry": "Повторить",
     "share": "Поделиться Wi-Fi",

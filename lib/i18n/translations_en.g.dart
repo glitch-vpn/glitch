@@ -2412,6 +2412,9 @@ class Translations$hotspot$reason$en {
 	/// en: 'No Wi-Fi adapter'
 	String get noAdapter => 'No Wi-Fi adapter';
 
+	/// en: 'No internet connection'
+	String get noConnection => 'No internet connection';
+
 	/// en: 'Adapter can't host a hotspot'
 	String get cannotHost => 'Adapter can\'t host a hotspot';
 
@@ -2421,8 +2424,11 @@ class Translations$hotspot$reason$en {
 	/// en: 'Windows sharing service is broken'
 	String get sharingBroken => 'Windows sharing service is broken';
 
-	/// en: 'Timed out'
-	String get timedOut => 'Timed out';
+	/// en: 'VPN service isn't responding'
+	String get serviceUnavailable => 'VPN service isn\'t responding';
+
+	/// en: 'Administrator rights required'
+	String get needsAdmin => 'Administrator rights required';
 }
 
 // Path: hotspot.unavailable
@@ -2439,11 +2445,8 @@ class Translations$hotspot$unavailable$en {
 	/// en: 'Not supported by the Wi-Fi adapter'
 	String get hardware => 'Not supported by the Wi-Fi adapter';
 
-	/// en: 'Turned off by your organization'
-	String get policy => 'Turned off by your organization';
-
-	/// en: 'Not available in this edition of Windows'
-	String get edition => 'Not available in this edition of Windows';
+	/// en: 'No internet connection'
+	String get noConnection => 'No internet connection';
 }
 
 // Path: settings.routing.catchAll
@@ -3838,14 +3841,15 @@ extension on Translations {
 			'hotspot.reason.wifiOff' => 'Wi-Fi is off',
 			'hotspot.reason.busy' => 'Wi-Fi adapter is busy',
 			'hotspot.reason.noAdapter' => 'No Wi-Fi adapter',
+			'hotspot.reason.noConnection' => 'No internet connection',
 			'hotspot.reason.cannotHost' => 'Adapter can\'t host a hotspot',
 			'hotspot.reason.bandUnavailable' => 'Band unavailable beside your Wi-Fi',
 			'hotspot.reason.sharingBroken' => 'Windows sharing service is broken',
-			'hotspot.reason.timedOut' => 'Timed out',
+			'hotspot.reason.serviceUnavailable' => 'VPN service isn\'t responding',
+			'hotspot.reason.needsAdmin' => 'Administrator rights required',
 			'hotspot.unavailable.noAdapter' => 'No Wi-Fi adapter',
 			'hotspot.unavailable.hardware' => 'Not supported by the Wi-Fi adapter',
-			'hotspot.unavailable.policy' => 'Turned off by your organization',
-			'hotspot.unavailable.edition' => 'Not available in this edition of Windows',
+			'hotspot.unavailable.noConnection' => 'No internet connection',
 			'hotspot.retry' => 'Retry',
 			'hotspot.share' => 'Share Wi-Fi',
 			'hotspot.network' => 'Wi-Fi network',

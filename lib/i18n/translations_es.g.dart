@@ -1445,10 +1445,12 @@ class _Translations$hotspot$reason$es extends Translations$hotspot$reason$en {
 	@override String get wifiOff => 'Wi-Fi desactivado';
 	@override String get busy => 'Adaptador Wi-Fi ocupado';
 	@override String get noAdapter => 'Sin adaptador Wi-Fi';
+	@override String get noConnection => 'Sin conexión a internet';
 	@override String get cannotHost => 'El adaptador no admite punto de acceso';
 	@override String get bandUnavailable => 'Banda no disponible junto a tu Wi-Fi';
 	@override String get sharingBroken => 'El servicio de uso compartido de Windows falla';
-	@override String get timedOut => 'Tiempo agotado';
+	@override String get serviceUnavailable => 'El servicio de VPN no responde';
+	@override String get needsAdmin => 'Se requieren permisos de administrador';
 }
 
 // Path: hotspot.unavailable
@@ -1460,8 +1462,7 @@ class _Translations$hotspot$unavailable$es extends Translations$hotspot$unavaila
 	// Translations
 	@override String get noAdapter => 'Sin adaptador Wi-Fi';
 	@override String get hardware => 'No compatible con el adaptador Wi-Fi';
-	@override String get policy => 'Desactivado por tu organización';
-	@override String get edition => 'No disponible en esta edición de Windows';
+	@override String get noConnection => 'Sin conexión a internet';
 }
 
 // Path: settings.routing.catchAll
@@ -2542,14 +2543,15 @@ extension on TranslationsEs {
 			'hotspot.reason.wifiOff' => 'Wi-Fi desactivado',
 			'hotspot.reason.busy' => 'Adaptador Wi-Fi ocupado',
 			'hotspot.reason.noAdapter' => 'Sin adaptador Wi-Fi',
+			'hotspot.reason.noConnection' => 'Sin conexión a internet',
 			'hotspot.reason.cannotHost' => 'El adaptador no admite punto de acceso',
 			'hotspot.reason.bandUnavailable' => 'Banda no disponible junto a tu Wi-Fi',
 			'hotspot.reason.sharingBroken' => 'El servicio de uso compartido de Windows falla',
-			'hotspot.reason.timedOut' => 'Tiempo agotado',
+			'hotspot.reason.serviceUnavailable' => 'El servicio de VPN no responde',
+			'hotspot.reason.needsAdmin' => 'Se requieren permisos de administrador',
 			'hotspot.unavailable.noAdapter' => 'Sin adaptador Wi-Fi',
 			'hotspot.unavailable.hardware' => 'No compatible con el adaptador Wi-Fi',
-			'hotspot.unavailable.policy' => 'Desactivado por tu organización',
-			'hotspot.unavailable.edition' => 'No disponible en esta edición de Windows',
+			'hotspot.unavailable.noConnection' => 'Sin conexión a internet',
 			'hotspot.retry' => 'Reintentar',
 			'hotspot.share' => 'Compartir Wi-Fi',
 			'hotspot.network' => 'Red Wi-Fi',

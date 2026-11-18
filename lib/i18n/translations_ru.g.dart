@@ -1484,10 +1484,12 @@ class _Translations$hotspot$reason$ru extends Translations$hotspot$reason$en {
 	@override String get wifiOff => 'Wi-Fi выключен';
 	@override String get busy => 'Адаптер Wi-Fi занят';
 	@override String get noAdapter => 'Нет адаптера Wi-Fi';
+	@override String get noConnection => 'Нет подключения к интернету';
 	@override String get cannotHost => 'Адаптер не поддерживает точку доступа';
 	@override String get bandUnavailable => 'Диапазон недоступен рядом с вашим Wi-Fi';
 	@override String get sharingBroken => 'Служба общего доступа Windows не работает';
-	@override String get timedOut => 'Время ожидания истекло';
+	@override String get serviceUnavailable => 'Служба VPN не отвечает';
+	@override String get needsAdmin => 'Нужны права администратора';
 }
 
 // Path: hotspot.unavailable
@@ -1499,8 +1501,7 @@ class _Translations$hotspot$unavailable$ru extends Translations$hotspot$unavaila
 	// Translations
 	@override String get noAdapter => 'Нет адаптера Wi-Fi';
 	@override String get hardware => 'Не поддерживается адаптером Wi-Fi';
-	@override String get policy => 'Отключено вашей организацией';
-	@override String get edition => 'Недоступно в этой редакции Windows';
+	@override String get noConnection => 'Нет подключения к интернету';
 }
 
 // Path: settings.routing.catchAll
@@ -2584,14 +2585,15 @@ extension on TranslationsRu {
 			'hotspot.reason.wifiOff' => 'Wi-Fi выключен',
 			'hotspot.reason.busy' => 'Адаптер Wi-Fi занят',
 			'hotspot.reason.noAdapter' => 'Нет адаптера Wi-Fi',
+			'hotspot.reason.noConnection' => 'Нет подключения к интернету',
 			'hotspot.reason.cannotHost' => 'Адаптер не поддерживает точку доступа',
 			'hotspot.reason.bandUnavailable' => 'Диапазон недоступен рядом с вашим Wi-Fi',
 			'hotspot.reason.sharingBroken' => 'Служба общего доступа Windows не работает',
-			'hotspot.reason.timedOut' => 'Время ожидания истекло',
+			'hotspot.reason.serviceUnavailable' => 'Служба VPN не отвечает',
+			'hotspot.reason.needsAdmin' => 'Нужны права администратора',
 			'hotspot.unavailable.noAdapter' => 'Нет адаптера Wi-Fi',
 			'hotspot.unavailable.hardware' => 'Не поддерживается адаптером Wi-Fi',
-			'hotspot.unavailable.policy' => 'Отключено вашей организацией',
-			'hotspot.unavailable.edition' => 'Недоступно в этой редакции Windows',
+			'hotspot.unavailable.noConnection' => 'Нет подключения к интернету',
 			'hotspot.retry' => 'Повторить',
 			'hotspot.share' => 'Поделиться Wi-Fi',
 			'hotspot.network' => 'Сеть Wi-Fi',

@@ -881,16 +881,17 @@
       "wifiOff": "Wi-Fi is off",
       "busy": "Wi-Fi adapter is busy",
       "noAdapter": "No Wi-Fi adapter",
+      "noConnection": "No internet connection",
       "cannotHost": "Adapter can't host a hotspot",
       "bandUnavailable": "Band unavailable beside your Wi-Fi",
       "sharingBroken": "Windows sharing service is broken",
-      "timedOut": "Timed out"
+      "serviceUnavailable": "VPN service isn't responding",
+      "needsAdmin": "Administrator rights required"
     },
     "unavailable": {
       "noAdapter": "No Wi-Fi adapter",
       "hardware": "Not supported by the Wi-Fi adapter",
-      "policy": "Turned off by your organization",
-      "edition": "Not available in this edition of Windows"
+      "noConnection": "No internet connection"
     },
     "retry": "Retry",
     "share": "Share Wi-Fi",

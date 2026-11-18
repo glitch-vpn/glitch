@@ -881,16 +881,17 @@
       "wifiOff": "Wi-Fi desactivado",
       "busy": "Adaptador Wi-Fi ocupado",
       "noAdapter": "Sin adaptador Wi-Fi",
+      "noConnection": "Sin conexión a internet",
       "cannotHost": "El adaptador no admite punto de acceso",
       "bandUnavailable": "Banda no disponible junto a tu Wi-Fi",
       "sharingBroken": "El servicio de uso compartido de Windows falla",
-      "timedOut": "Tiempo agotado"
+      "serviceUnavailable": "El servicio de VPN no responde",
+      "needsAdmin": "Se requieren permisos de administrador"
     },
     "unavailable": {
       "noAdapter": "Sin adaptador Wi-Fi",
       "hardware": "No compatible con el adaptador Wi-Fi",
-      "policy": "Desactivado por tu organización",
-      "edition": "No disponible en esta edición de Windows"
+      "noConnection": "Sin conexión a internet"
     },
     "retry": "Reintentar",
     "share": "Compartir Wi-Fi",

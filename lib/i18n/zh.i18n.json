@@ -867,16 +867,17 @@
       "wifiOff": "Wi-Fi 已关闭",
       "busy": "Wi-Fi 适配器正忙",
       "noAdapter": "没有 Wi-Fi 适配器",
+      "noConnection": "没有网络连接",
       "cannotHost": "适配器不支持热点",
       "bandUnavailable": "该频段无法与当前 Wi-Fi 同时使用",
       "sharingBroken": "Windows 共享服务已损坏",
-      "timedOut": "超时"
+      "serviceUnavailable": "VPN 服务无响应",
+      "needsAdmin": "需要管理员权限"
     },
     "unavailable": {
       "noAdapter": "没有 Wi-Fi 适配器",
       "hardware": "Wi-Fi 适配器不支持",
-      "policy": "已被你的组织关闭",
-      "edition": "此版本的 Windows 不可用"
+      "noConnection": "没有网络连接"
     },
     "retry": "重试",
     "share": "分享 Wi-Fi",

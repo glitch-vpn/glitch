@@ -1445,10 +1445,12 @@ class _Translations$hotspot$reason$de extends Translations$hotspot$reason$en {
 	@override String get wifiOff => 'WLAN ist aus';
 	@override String get busy => 'WLAN-Adapter ist belegt';
 	@override String get noAdapter => 'Kein WLAN-Adapter';
+	@override String get noConnection => 'Keine Internetverbindung';
 	@override String get cannotHost => 'Adapter kann keinen Hotspot hosten';
 	@override String get bandUnavailable => 'Band neben deinem WLAN nicht verfügbar';
 	@override String get sharingBroken => 'Windows-Freigabedienst defekt';
-	@override String get timedOut => 'Zeitüberschreitung';
+	@override String get serviceUnavailable => 'VPN-Dienst antwortet nicht';
+	@override String get needsAdmin => 'Administratorrechte erforderlich';
 }
 
 // Path: hotspot.unavailable
@@ -1460,8 +1462,7 @@ class _Translations$hotspot$unavailable$de extends Translations$hotspot$unavaila
 	// Translations
 	@override String get noAdapter => 'Kein WLAN-Adapter';
 	@override String get hardware => 'Vom WLAN-Adapter nicht unterstützt';
-	@override String get policy => 'Von deiner Organisation deaktiviert';
-	@override String get edition => 'In dieser Windows-Edition nicht verfügbar';
+	@override String get noConnection => 'Keine Internetverbindung';
 }
 
 // Path: settings.routing.catchAll
@@ -2542,14 +2543,15 @@ extension on TranslationsDe {
 			'hotspot.reason.wifiOff' => 'WLAN ist aus',
 			'hotspot.reason.busy' => 'WLAN-Adapter ist belegt',
 			'hotspot.reason.noAdapter' => 'Kein WLAN-Adapter',
+			'hotspot.reason.noConnection' => 'Keine Internetverbindung',
 			'hotspot.reason.cannotHost' => 'Adapter kann keinen Hotspot hosten',
 			'hotspot.reason.bandUnavailable' => 'Band neben deinem WLAN nicht verfügbar',
 			'hotspot.reason.sharingBroken' => 'Windows-Freigabedienst defekt',
-			'hotspot.reason.timedOut' => 'Zeitüberschreitung',
+			'hotspot.reason.serviceUnavailable' => 'VPN-Dienst antwortet nicht',
+			'hotspot.reason.needsAdmin' => 'Administratorrechte erforderlich',
 			'hotspot.unavailable.noAdapter' => 'Kein WLAN-Adapter',
 			'hotspot.unavailable.hardware' => 'Vom WLAN-Adapter nicht unterstützt',
-			'hotspot.unavailable.policy' => 'Von deiner Organisation deaktiviert',
-			'hotspot.unavailable.edition' => 'In dieser Windows-Edition nicht verfügbar',
+			'hotspot.unavailable.noConnection' => 'Keine Internetverbindung',
 			'hotspot.retry' => 'Erneut versuchen',
 			'hotspot.share' => 'WLAN teilen',
 			'hotspot.network' => 'WLAN-Netzwerk',

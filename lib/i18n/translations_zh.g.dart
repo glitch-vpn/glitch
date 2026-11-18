@@ -1432,10 +1432,12 @@ class _Translations$hotspot$reason$zh extends Translations$hotspot$reason$en {
 	@override String get wifiOff => 'Wi-Fi 已关闭';
 	@override String get busy => 'Wi-Fi 适配器正忙';
 	@override String get noAdapter => '没有 Wi-Fi 适配器';
+	@override String get noConnection => '没有网络连接';
 	@override String get cannotHost => '适配器不支持热点';
 	@override String get bandUnavailable => '该频段无法与当前 Wi-Fi 同时使用';
 	@override String get sharingBroken => 'Windows 共享服务已损坏';
-	@override String get timedOut => '超时';
+	@override String get serviceUnavailable => 'VPN 服务无响应';
+	@override String get needsAdmin => '需要管理员权限';
 }
 
 // Path: hotspot.unavailable
@@ -1447,8 +1449,7 @@ class _Translations$hotspot$unavailable$zh extends Translations$hotspot$unavaila
 	// Translations
 	@override String get noAdapter => '没有 Wi-Fi 适配器';
 	@override String get hardware => 'Wi-Fi 适配器不支持';
-	@override String get policy => '已被你的组织关闭';
-	@override String get edition => '此版本的 Windows 不可用';
+	@override String get noConnection => '没有网络连接';
 }
 
 // Path: settings.routing.catchAll
@@ -2528,14 +2529,15 @@ extension on TranslationsZh {
 			'hotspot.reason.wifiOff' => 'Wi-Fi 已关闭',
 			'hotspot.reason.busy' => 'Wi-Fi 适配器正忙',
 			'hotspot.reason.noAdapter' => '没有 Wi-Fi 适配器',
+			'hotspot.reason.noConnection' => '没有网络连接',
 			'hotspot.reason.cannotHost' => '适配器不支持热点',
 			'hotspot.reason.bandUnavailable' => '该频段无法与当前 Wi-Fi 同时使用',
 			'hotspot.reason.sharingBroken' => 'Windows 共享服务已损坏',
-			'hotspot.reason.timedOut' => '超时',
+			'hotspot.reason.serviceUnavailable' => 'VPN 服务无响应',
+			'hotspot.reason.needsAdmin' => '需要管理员权限',
 			'hotspot.unavailable.noAdapter' => '没有 Wi-Fi 适配器',
 			'hotspot.unavailable.hardware' => 'Wi-Fi 适配器不支持',
-			'hotspot.unavailable.policy' => '已被你的组织关闭',
-			'hotspot.unavailable.edition' => '此版本的 Windows 不可用',
+			'hotspot.unavailable.noConnection' => '没有网络连接',
 			'hotspot.retry' => '重试',
 			'hotspot.share' => '分享 Wi-Fi',
 			'hotspot.network' => 'Wi-Fi 网络',

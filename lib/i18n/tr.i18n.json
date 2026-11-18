@@ -868,16 +868,17 @@
       "wifiOff": "Wi-Fi kapalı",
       "busy": "Wi-Fi bağdaştırıcısı meşgul",
       "noAdapter": "Wi-Fi bağdaştırıcısı yok",
+      "noConnection": "İnternet bağlantısı yok",
       "cannotHost": "Bağdaştırıcı erişim noktası barındıramıyor",
       "bandUnavailable": "Bant, Wi-Fi bağlantınızın yanında kullanılamıyor",
       "sharingBroken": "Windows paylaşım hizmeti bozuk",
-      "timedOut": "Zaman aşımı"
+      "serviceUnavailable": "VPN hizmeti yanıt vermiyor",
+      "needsAdmin": "Yönetici hakları gerekli"
     },
     "unavailable": {
       "noAdapter": "Wi-Fi bağdaştırıcısı yok",
       "hardware": "Wi-Fi bağdaştırıcısı desteklemiyor",
-      "policy": "Kuruluşunuz tarafından kapatıldı",
-      "edition": "Bu Windows sürümünde kullanılamaz"
+      "noConnection": "İnternet bağlantısı yok"
     },
     "retry": "Yeniden dene",
     "share": "Wi-Fi'yi paylaş",

@@ -881,16 +881,17 @@
       "wifiOff": "WLAN ist aus",
       "busy": "WLAN-Adapter ist belegt",
       "noAdapter": "Kein WLAN-Adapter",
+      "noConnection": "Keine Internetverbindung",
       "cannotHost": "Adapter kann keinen Hotspot hosten",
       "bandUnavailable": "Band neben deinem WLAN nicht verfügbar",
       "sharingBroken": "Windows-Freigabedienst defekt",
-      "timedOut": "Zeitüberschreitung"
+      "serviceUnavailable": "VPN-Dienst antwortet nicht",
+      "needsAdmin": "Administratorrechte erforderlich"
     },
     "unavailable": {
       "noAdapter": "Kein WLAN-Adapter",
       "hardware": "Vom WLAN-Adapter nicht unterstützt",
-      "policy": "Von deiner Organisation deaktiviert",
-      "edition": "In dieser Windows-Edition nicht verfügbar"
+      "noConnection": "Keine Internetverbindung"
     },
     "retry": "Erneut versuchen",
     "share": "WLAN teilen",

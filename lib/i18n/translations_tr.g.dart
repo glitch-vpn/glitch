@@ -1433,10 +1433,12 @@ class _Translations$hotspot$reason$tr extends Translations$hotspot$reason$en {
 	@override String get wifiOff => 'Wi-Fi kapalı';
 	@override String get busy => 'Wi-Fi bağdaştırıcısı meşgul';
 	@override String get noAdapter => 'Wi-Fi bağdaştırıcısı yok';
+	@override String get noConnection => 'İnternet bağlantısı yok';
 	@override String get cannotHost => 'Bağdaştırıcı erişim noktası barındıramıyor';
 	@override String get bandUnavailable => 'Bant, Wi-Fi bağlantınızın yanında kullanılamıyor';
 	@override String get sharingBroken => 'Windows paylaşım hizmeti bozuk';
-	@override String get timedOut => 'Zaman aşımı';
+	@override String get serviceUnavailable => 'VPN hizmeti yanıt vermiyor';
+	@override String get needsAdmin => 'Yönetici hakları gerekli';
 }
 
 // Path: hotspot.unavailable
@@ -1448,8 +1450,7 @@ class _Translations$hotspot$unavailable$tr extends Translations$hotspot$unavaila
 	// Translations
 	@override String get noAdapter => 'Wi-Fi bağdaştırıcısı yok';
 	@override String get hardware => 'Wi-Fi bağdaştırıcısı desteklemiyor';
-	@override String get policy => 'Kuruluşunuz tarafından kapatıldı';
-	@override String get edition => 'Bu Windows sürümünde kullanılamaz';
+	@override String get noConnection => 'İnternet bağlantısı yok';
 }
 
 // Path: settings.routing.catchAll
@@ -2529,14 +2530,15 @@ extension on TranslationsTr {
 			'hotspot.reason.wifiOff' => 'Wi-Fi kapalı',
 			'hotspot.reason.busy' => 'Wi-Fi bağdaştırıcısı meşgul',
 			'hotspot.reason.noAdapter' => 'Wi-Fi bağdaştırıcısı yok',
+			'hotspot.reason.noConnection' => 'İnternet bağlantısı yok',
 			'hotspot.reason.cannotHost' => 'Bağdaştırıcı erişim noktası barındıramıyor',
 			'hotspot.reason.bandUnavailable' => 'Bant, Wi-Fi bağlantınızın yanında kullanılamıyor',
 			'hotspot.reason.sharingBroken' => 'Windows paylaşım hizmeti bozuk',
-			'hotspot.reason.timedOut' => 'Zaman aşımı',
+			'hotspot.reason.serviceUnavailable' => 'VPN hizmeti yanıt vermiyor',
+			'hotspot.reason.needsAdmin' => 'Yönetici hakları gerekli',
 			'hotspot.unavailable.noAdapter' => 'Wi-Fi bağdaştırıcısı yok',
 			'hotspot.unavailable.hardware' => 'Wi-Fi bağdaştırıcısı desteklemiyor',
-			'hotspot.unavailable.policy' => 'Kuruluşunuz tarafından kapatıldı',
-			'hotspot.unavailable.edition' => 'Bu Windows sürümünde kullanılamaz',
+			'hotspot.unavailable.noConnection' => 'İnternet bağlantısı yok',
 			'hotspot.retry' => 'Yeniden dene',
 			'hotspot.share' => 'Wi-Fi\'yi paylaş',
 			'hotspot.network' => 'Wi-Fi ağı',
