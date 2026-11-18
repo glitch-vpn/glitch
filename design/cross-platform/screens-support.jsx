@@ -15,7 +15,7 @@ function DesktopDiagnostics({ advanced = false, dialog, ...wizard }) {
 function PhoneDiagnostics({ toast, ...wizard }) {
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
-      <MobileSettings scrollTo="about" sheet={<DiagnosticsWizard container="sheet" {...wizard} />} />
+      <MobileSettings {...ABOUT_CUT} sheet={<DiagnosticsWizard container="sheet" {...wizard} />} />
       {toast && <div style={MOBILE_TOAST_BOX}>{toast}</div>}
     </div>
   );

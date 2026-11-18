@@ -46,20 +46,22 @@ function useScrollToEnd(enabled, short = 0) {
   return scroller;
 }
 
-// Scrolls a body so the section titled `title` starts at its top.
-function useScrollToSection(title) {
+// Scrolls a body so the section titled `title` starts at its top, or `past` px below it (above it when
+// negative): the cut is measured from a section, so it stays between the same rows whatever the sections
+// after it grow to.
+function useScrollToSection(title, past = 0) {
   const scroller = React.useRef(null);
   React.useLayoutEffect(() => {
     const el = scroller.current;
     if (!title || !el) return undefined;
     const apply = () => {
       const target = el.querySelector(`[data-section="${title}"]`);
-      if (target) el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      if (target) el.scrollTop += target.getBoundingClientRect().top - el.getBoundingClientRect().top + past;
     };
     apply();
     const timer = setTimeout(apply, 200);
     return () => clearTimeout(timer);
-  }, [title]);
+  }, [title, past]);
   return scroller;
 }
 
@@ -121,9 +123,14 @@ const PROVIDER_RULES = [
 // preview action, so the action the sheet came from shows under the scrim.
 const PREVIEW_CUT = 76;
 
-// The phone's settings scrolled under the ping address sheet: the cut falls between the balancer rows and
-// TLS fingerprint, so the Ping address row the sheet came from shows under the scrim.
-const PROBE_CUT = 120;
+// The phone's settings scrolled under a sheet, as MobileSettings' `section` and `past`. Under the TLS fingerprint
+// and the ping address sheets the cut falls between the balancer rows and TLS fingerprint, so the row the sheet
+// came from shows under the scrim; under Download updates, between Ping address and Background downloads.
+const FINGERPRINT_CUT = { section: 'Connection', past: 556 };
+const UPDATES_CUT = { section: 'Connection', past: 688 };
+// The settings at ABOUT: the page runs out before ABOUT can reach the top, so the cut falls on the 24 above the
+// Routing row, the block before ABOUT.
+const ABOUT_CUT = { section: 'About', past: -96 };
 
 // The same provider rules on the phone, where Android has no equivalent of the `process:` rule: it is left out.
 const PHONE_PROVIDER_RULES = PROVIDER_RULES.map((r) => (r.type === 'process' ? { ...r, unsupported: RULE_LEFT_OUT.android } : r));
@@ -163,17 +170,14 @@ const AboutPage = () => (
 // The body ends in the nav area plus the 24 section gap, so the last section clears the nav by a gap.
 const PHONE_BODY = { boxSizing: 'border-box', padding: `var(--spacing-md) var(--spacing-md) calc(${MOBILE_NAV_AREA}px + var(--spacing-lg))` };
 
-// Settings main. scrollTo 'connection': the page runs out before CONNECTION can reach the top, so it
-// scrolls to the end, where all of CONNECTION and ABOUT stand above the nav. sheet: the F6 sheet at
+// Settings main. sheet: the F6 sheet at
 // MOBILE_OVERLAY_BOX; toast: an F8 toast where the phone's toast layer puts it (MOBILE_TOAST_BOX);
 // advanced: the mode, which sets INTERFACE's Mode row and CONNECTION's rows; updates, killSwitch and probe:
-// what CONNECTION's rows read (K15); mode and proxy: the connection mode's block (K15). `scrollTo` shows the page at its end (ABOUT), or `short` px before it
-// so a row above the sheet shows with the top cut between rows; `section` instead starts it at that
-// section. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX.
-function MobileSettings({ scrollTo = null, short = 0, section = null, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy }) {
-  const toEnd = useScrollToEnd(Boolean(scrollTo), short);
-  const toSection = useScrollToSection(section);
-  const scroller = section ? toSection : toEnd;
+// what CONNECTION's rows read (K15); mode and proxy: the connection mode's block (K15). `section` starts the
+// page at that section, or `past` px below its top (above it when negative), so a scrolled frame's top cut
+// falls between rows. dialog: an F13 dialog over the page at MOBILE_OVERLAY_BOX.
+function MobileSettings({ section = null, past = 0, sheet, dialog, toast, advanced = false, updates, killSwitch, probe, mode, proxy }) {
+  const scroller = useScrollToSection(section, past);
   return (
     <div style={FILL}>
       <MobileHeader />
@@ -498,7 +502,7 @@ Object.assign(XP.screens, {
   ),
 
   NM1: () => <MobileSettings />,
-  NM2: () => <MobileSettings scrollTo="connection" />,
+  NM2: () => <MobileSettings section="Connection" />,
 
   // Open-source licences (K20): the list in the drawer over About, and one licence's text in its place with ←;
   // on the phone the sheet over the settings' end, the list scrolled into the Flutter packages, then the text.
@@ -512,9 +516,9 @@ Object.assign(XP.screens, {
       <AboutPage />
     </SettingsWindow>
   ),
-  NM44: () => <MobileSettings scrollTo="connection" sheet={<LicencesSheet />} />,
-  NM45: () => <MobileSettings scrollTo="connection" sheet={<LicencesSheet scrolledTo="flutter" />} />,
-  NM46: () => <MobileSettings scrollTo="connection" sheet={<LicencesSheet open="Mihomo" />} />,
+  NM44: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet />} />,
+  NM45: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet scrolledTo="flutter" />} />,
+  NM46: () => <MobileSettings {...ABOUT_CUT} sheet={<LicencesSheet open="Mihomo" />} />,
   NM33: () => <MobileSettings section="Connection" advanced killSwitch />,
   NM3: () => <PhoneRouting />,
   NM4: () => <PhoneRouting sheet={<AddRuleWizard container="sheet" />} />,
@@ -543,16 +547,16 @@ Object.assign(XP.screens, {
   NM32: () => <PhoneAdvanced rules={PHONE_NAMED_RULES} sheet={<RouteTargetSheet tab="chain" />} />,
   NM36: () => <MobileSettings section="Connection" advanced sheet={<EngineSheet />} />,
   NM40: () => <MobileSettings section="Connection" advanced killSwitch sheet={<BalancerStrategySheet engine="mihomo" />} />,
-  NM37: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch sheet={<ProbeAddressSheet />} />,
-  NM38: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch probe={PROBE_SAMPLES.own} sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.own} />} />,
-  NM39: () => <MobileSettings scrollTo="connection" short={PROBE_CUT} advanced killSwitch sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />} />,
-  NM28: () => <MobileSettings scrollTo="connection" advanced sheet={<FingerprintSheet value="chrome" />} />,
-  NM17: () => <MobileSettings scrollTo="connection" advanced sheet={<UpdatesSheet />} />,
-  NM18: () => <MobileSettings scrollTo="connection" advanced updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,
-  NM19: () => <MobileSettings scrollTo="connection" advanced updates="server" sheet={<UpdatesSheet route="server" />} />,
-  NM20: () => <MobileSettings scrollTo="connection" advanced updates="server" sheet={<UpdatesSheet route="server" picker />} />,
-  NM21: () => <MobileSettings scrollTo="connection" advanced updates="server" toast={<Toast tone="warning" title={UPDATES_RESET.provider} width={MOBILE_TOAST_WIDTH} />} />,
-  NM22: () => <MobileSettings scrollTo="connection" advanced toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
+  NM37: () => <MobileSettings {...FINGERPRINT_CUT} advanced killSwitch sheet={<ProbeAddressSheet />} />,
+  NM38: () => <MobileSettings {...FINGERPRINT_CUT} advanced killSwitch probe={PROBE_SAMPLES.own} sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.own} />} />,
+  NM39: () => <MobileSettings {...FINGERPRINT_CUT} advanced killSwitch sheet={<ProbeAddressSheet custom={PROBE_SAMPLES.unreadable} error />} />,
+  NM28: () => <MobileSettings {...FINGERPRINT_CUT} advanced sheet={<FingerprintSheet value="chrome" />} />,
+  NM17: () => <MobileSettings {...UPDATES_CUT} advanced sheet={<UpdatesSheet />} />,
+  NM18: () => <MobileSettings {...UPDATES_CUT} advanced updates="proxy" sheet={<UpdatesSheet route="proxy" />} />,
+  NM19: () => <MobileSettings {...UPDATES_CUT} advanced updates="server" sheet={<UpdatesSheet route="server" />} />,
+  NM20: () => <MobileSettings {...UPDATES_CUT} advanced updates="server" sheet={<UpdatesSheet route="server" picker />} />,
+  NM21: () => <MobileSettings {...UPDATES_CUT} advanced updates="server" toast={<Toast tone="warning" title={UPDATES_RESET.provider} width={MOBILE_TOAST_WIDTH} />} />,
+  NM22: () => <MobileSettings {...UPDATES_CUT} advanced toast={<Toast tone="warning" title={UPDATES_RESET.own} width={MOBILE_TOAST_WIDTH} />} />,
 
   // The connection mode (K15, B-0030): simple's Connection tab holds it alone; advanced keeps its connection rows
   // under it; the phone's CONNECTION starts with it. In a proxy mode the Proxy row opens the proxy's panel: the F12
@@ -608,4 +612,4 @@ Object.assign(XP.screens, {
 });
 
 // The diagnostics flow (screens-support.jsx) opens its wizard over these.
-Object.assign(window, { SettingsWindow, SettingsPage, AboutPage, MobileSettings });
+Object.assign(window, { SettingsWindow, SettingsPage, AboutPage, MobileSettings, ABOUT_CUT });

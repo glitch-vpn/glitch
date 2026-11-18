@@ -200,107 +200,107 @@ and run `apply.py`, never the card's file.
 - **SM20** `design/cross-platform/screens-server-selection.jsx:316` — S Выбор сервера · Mobile · Избранное, выбран Auto
 - **SM21** `design/cross-platform/screens-server-selection.jsx:317` — S Выбор сервера · Mobile · Сервер из избранного, выбор провайдера
 - **SM22** `design/cross-platform/screens-server-selection.jsx:318` — S Выбор сервера · Mobile · Сервер из избранного, избранное открыто
-- **NS1** `design/cross-platform/screens-settings.jsx:278` — N Настройки · Desktop · simple · General
-- **NS8** `design/cross-platform/screens-settings.jsx:250` — N Настройки · Desktop · simple · Language
-- **NS9** `design/cross-platform/screens-settings.jsx:261` — N Настройки · Desktop · simple · Mode
-- **NS2** `design/cross-platform/screens-settings.jsx:285` — N Настройки · Desktop · simple · Routing, Standard
-- **NS3** `design/cross-platform/screens-settings.jsx:292` — N Настройки · Desktop · simple · Add rule, тип
-- **NS4** `design/cross-platform/screens-settings.jsx:299` — N Настройки · Desktop · simple · Add rule, страна
-- **NS5** `design/cross-platform/screens-settings.jsx:306` — N Настройки · Desktop · simple · Add rule, сайт
-- **NS6** `design/cross-platform/screens-settings.jsx:313` — N Настройки · Desktop · simple · Routing, Standard, DNS server
-- **NS7** `design/cross-platform/screens-settings.jsx:320` — N Настройки · Desktop · simple · About
-- **NS10** `design/cross-platform/screens-settings.jsx:505` — N Настройки · Desktop · simple · Open-source licences
-- **NS11** `design/cross-platform/screens-settings.jsx:510` — N Настройки · Desktop · simple · Open-source licences, Mihomo
-- **NS12** `design/cross-platform/screens-settings.jsx:560` — N Настройки · Desktop · simple · Режим подключения, Proxy
-- **NS13** `design/cross-platform/screens-settings.jsx:567` — N Настройки · Desktop · simple · Панель Proxy
-- **NS14** `design/cross-platform/screens-settings.jsx:583` — N Настройки · Desktop · simple · Wi-Fi hotspot
-- **NS15** `design/cross-platform/screens-settings.jsx:590` — N Настройки · Desktop · simple · Wi-Fi hotspot недоступна
-- **NP1** `design/cross-platform/screens-settings.jsx:326` — N Настройки · Desktop · advanced · General
-- **NP18** `design/cross-platform/screens-settings.jsx:255` — N Настройки · Desktop · advanced · Language
-- **NP24** `design/cross-platform/screens-settings.jsx:266` — N Настройки · Desktop · advanced · Mode
-- **NP30** `design/cross-platform/screens-settings.jsx:271` — N Настройки · Desktop · advanced · Стратегия балансировщика
-- **NP2** `design/cross-platform/screens-settings.jsx:333` — N Настройки · Desktop · advanced · Connection
-- **NP19** `design/cross-platform/screens-settings.jsx:361` — N Настройки · Desktop · advanced · TLS fingerprint
-- **NP27** `design/cross-platform/screens-settings.jsx:368` — N Настройки · Desktop · advanced · Ping address
-- **NP28** `design/cross-platform/screens-settings.jsx:375` — N Настройки · Desktop · advanced · Ping address, свой адрес
-- **NP29** `design/cross-platform/screens-settings.jsx:382` — N Настройки · Desktop · advanced · Ping address, адрес не читается
-- **NP15** `design/cross-platform/screens-settings.jsx:340` — N Настройки · Desktop · advanced · Connection, Download updates, свой прокси
-- **NP16** `design/cross-platform/screens-settings.jsx:347` — N Настройки · Desktop · advanced · Connection, Download updates, сервер
-- **NP17** `design/cross-platform/screens-settings.jsx:354` — N Настройки · Desktop · advanced · Connection, Download updates, выбор сервера
-- **NP35** `design/cross-platform/screens-settings.jsx:574` — N Настройки · Desktop · advanced · Режим подключения, System proxy, панель
-- **NP36** `design/cross-platform/screens-settings.jsx:597` — N Настройки · Desktop · advanced · Wi-Fi hotspot недоступна
-- **NP3** `design/cross-platform/screens-settings.jsx:389` — N Настройки · Desktop · advanced · Routing, группа провайдера
-- **NP6** `design/cross-platform/screens-settings.jsx:429` — N Настройки · Desktop · advanced · Routing, My rules, DNS
-- **NP8** `design/cross-platform/screens-settings.jsx:394` — N Настройки · Desktop · advanced · Routing, Geo files
-- **NP33** `design/cross-platform/screens-settings.jsx:399` — N Настройки · Desktop · advanced · Routing, Applies to
-- **NP34** `design/cross-platform/screens-settings.jsx:404` — N Настройки · Desktop · advanced · Routing, DNS группы провайдера
-- **NP4** `design/cross-platform/screens-settings.jsx:409` — N Настройки · Desktop · advanced · Routing, текст
-- **NP5** `design/cross-platform/screens-settings.jsx:414` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование
-- **NP25** `design/cross-platform/screens-settings.jsx:419` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, набранное имя
-- **NP26** `design/cross-platform/screens-settings.jsx:424` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, запущенные
-- **NP9** `design/cross-platform/screens-settings.jsx:434` — N Настройки · Desktop · advanced · Routing, ⋮ своей группы
-- **NP10** `design/cross-platform/screens-settings.jsx:439` — N Настройки · Desktop · advanced · Routing, удаление группы
-- **NP11** `design/cross-platform/screens-settings.jsx:444` — N Настройки · Desktop · advanced · Routing, New group
-- **NP12** `design/cross-platform/screens-settings.jsx:449` — N Настройки · Desktop · advanced · Routing, What applies
-- **NP13** `design/cross-platform/screens-settings.jsx:454` — N Настройки · Desktop · advanced · Routing, профиль по http ждёт Apply
-- **NP14** `design/cross-platform/screens-settings.jsx:459` — N Настройки · Desktop · advanced · Routing, записи за бортом
-- **NP20** `design/cross-platform/screens-settings.jsx:464` — N Настройки · Desktop · advanced · Routing, исход — сервер
-- **NP21** `design/cross-platform/screens-settings.jsx:469` — N Настройки · Desktop · advanced · Routing, Route to
-- **NP22** `design/cross-platform/screens-settings.jsx:474` — N Настройки · Desktop · advanced · Routing, Route to, серверы провайдера
-- **NP23** `design/cross-platform/screens-settings.jsx:479` — N Настройки · Desktop · advanced · Routing, Route to, цепочка
-- **NP31** `design/cross-platform/screens-settings.jsx:484` — N Настройки · Desktop · advanced · Routing, Add rule
-- **NP32** `design/cross-platform/screens-settings.jsx:489` — N Настройки · Desktop · advanced · Routing, Edit rule
-- **NP7** `design/cross-platform/screens-settings.jsx:494` — N Настройки · Desktop · advanced · About
-- **NM1** `design/cross-platform/screens-settings.jsx:500` — N Настройки · Mobile · Интерфейс
-- **NM27** `design/cross-platform/screens-settings.jsx:260` — N Настройки · Mobile · Language
-- **NM34** `design/cross-platform/screens-settings.jsx:276` — N Настройки · Mobile · Mode
-- **NM35** `design/cross-platform/screens-settings.jsx:277` — N Настройки · Mobile · Mimic to app, смена облика
-- **NM2** `design/cross-platform/screens-settings.jsx:501` — N Настройки · Mobile · Подключение
-- **NM33** `design/cross-platform/screens-settings.jsx:518` — N Настройки · Mobile · Подключение, Advanced
-- **NM36** `design/cross-platform/screens-settings.jsx:544` — N Настройки · Mobile · Engine
-- **NM40** `design/cross-platform/screens-settings.jsx:545` — N Настройки · Mobile · Стратегия балансировщика
-- **NM28** `design/cross-platform/screens-settings.jsx:549` — N Настройки · Mobile · TLS fingerprint
-- **NM37** `design/cross-platform/screens-settings.jsx:546` — N Настройки · Mobile · Ping address
-- **NM38** `design/cross-platform/screens-settings.jsx:547` — N Настройки · Mobile · Ping address, свой адрес
-- **NM39** `design/cross-platform/screens-settings.jsx:548` — N Настройки · Mobile · Ping address, адрес не читается
-- **NM3** `design/cross-platform/screens-settings.jsx:519` — N Настройки · Mobile · Routing, Standard
-- **NM4** `design/cross-platform/screens-settings.jsx:520` — N Настройки · Mobile · Add rule, тип
-- **NM5** `design/cross-platform/screens-settings.jsx:521` — N Настройки · Mobile · Add rule, приложение
-- **NM6** `design/cross-platform/screens-settings.jsx:522` — N Настройки · Mobile · Routing, Standard, DNS server
-- **NM7** `design/cross-platform/screens-settings.jsx:523` — N Настройки · Mobile · Routing, Advanced, текст
-- **NM23** `design/cross-platform/screens-settings.jsx:536` — N Настройки · Mobile · Routing, правила
-- **NM8** `design/cross-platform/screens-settings.jsx:524` — N Настройки · Mobile · Routing, Advanced, выбор
-- **NM24** `design/cross-platform/screens-settings.jsx:537` — N Настройки · Mobile · Routing, Add rule
-- **NM25** `design/cross-platform/screens-settings.jsx:538` — N Настройки · Mobile · Routing, Add rule, заполнено
-- **NM26** `design/cross-platform/screens-settings.jsx:539` — N Настройки · Mobile · Routing, Edit rule
-- **NM29** `design/cross-platform/screens-settings.jsx:540` — N Настройки · Mobile · Routing, исход — сервер
-- **NM30** `design/cross-platform/screens-settings.jsx:541` — N Настройки · Mobile · Routing, Add rule, server
-- **NM31** `design/cross-platform/screens-settings.jsx:542` — N Настройки · Mobile · Routing, Route to
-- **NM32** `design/cross-platform/screens-settings.jsx:543` — N Настройки · Mobile · Routing, Route to, цепочка
-- **NM9** `design/cross-platform/screens-settings.jsx:525` — N Настройки · Mobile · Routing, группа провайдера
-- **NM10** `design/cross-platform/screens-settings.jsx:526` — N Настройки · Mobile · Routing, My rules, DNS
-- **NM41** `design/cross-platform/screens-settings.jsx:527` — N Настройки · Mobile · Routing, Applies to
-- **NM42** `design/cross-platform/screens-settings.jsx:528` — N Настройки · Mobile · Routing, DNS группы провайдера
-- **NM43** `design/cross-platform/screens-settings.jsx:529` — N Настройки · Mobile · Routing, Geo files
-- **NM11** `design/cross-platform/screens-settings.jsx:530` — N Настройки · Mobile · Routing, ⋮ своей группы
-- **NM12** `design/cross-platform/screens-settings.jsx:531` — N Настройки · Mobile · Routing, удаление группы
-- **NM13** `design/cross-platform/screens-settings.jsx:532` — N Настройки · Mobile · Routing, New group
-- **NM14** `design/cross-platform/screens-settings.jsx:535` — N Настройки · Mobile · Routing, What applies
-- **NM15** `design/cross-platform/screens-settings.jsx:533` — N Настройки · Mobile · Routing, профиль по http ждёт Apply
-- **NM16** `design/cross-platform/screens-settings.jsx:534` — N Настройки · Mobile · Routing, записи за бортом
-- **NM17** `design/cross-platform/screens-settings.jsx:550` — N Настройки · Mobile · Download updates
-- **NM18** `design/cross-platform/screens-settings.jsx:551` — N Настройки · Mobile · Download updates, свой прокси
-- **NM19** `design/cross-platform/screens-settings.jsx:552` — N Настройки · Mobile · Download updates, сервер
-- **NM20** `design/cross-platform/screens-settings.jsx:553` — N Настройки · Mobile · Download updates, выбор сервера
-- **NM21** `design/cross-platform/screens-settings.jsx:554` — N Настройки · Mobile · Download updates, сброс на Auto
-- **NM22** `design/cross-platform/screens-settings.jsx:555` — N Настройки · Mobile · Download updates, сброс на Direct
-- **NM44** `design/cross-platform/screens-settings.jsx:515` — N Настройки · Mobile · Open-source licences
-- **NM45** `design/cross-platform/screens-settings.jsx:516` — N Настройки · Mobile · Open-source licences, пакеты Flutter
-- **NM46** `design/cross-platform/screens-settings.jsx:517` — N Настройки · Mobile · Open-source licences, Mihomo
-- **NM47** `design/cross-platform/screens-settings.jsx:604` — N Настройки · Mobile · Режим подключения, Proxy
-- **NM49** `design/cross-platform/screens-settings.jsx:605` — N Настройки · Mobile · Панель Proxy
-- **NM48** `design/cross-platform/screens-settings.jsx:606` — N Настройки · Mobile · Выключение Auth
-- **NM50** `design/cross-platform/screens-settings.jsx:607` — N Настройки · Mobile · Android: блокировка без VPN
+- **NS1** `design/cross-platform/screens-settings.jsx:282` — N Настройки · Desktop · simple · General
+- **NS8** `design/cross-platform/screens-settings.jsx:254` — N Настройки · Desktop · simple · Language
+- **NS9** `design/cross-platform/screens-settings.jsx:265` — N Настройки · Desktop · simple · Mode
+- **NS2** `design/cross-platform/screens-settings.jsx:289` — N Настройки · Desktop · simple · Routing, Standard
+- **NS3** `design/cross-platform/screens-settings.jsx:296` — N Настройки · Desktop · simple · Add rule, тип
+- **NS4** `design/cross-platform/screens-settings.jsx:303` — N Настройки · Desktop · simple · Add rule, страна
+- **NS5** `design/cross-platform/screens-settings.jsx:310` — N Настройки · Desktop · simple · Add rule, сайт
+- **NS6** `design/cross-platform/screens-settings.jsx:317` — N Настройки · Desktop · simple · Routing, Standard, DNS server
+- **NS7** `design/cross-platform/screens-settings.jsx:324` — N Настройки · Desktop · simple · About
+- **NS10** `design/cross-platform/screens-settings.jsx:509` — N Настройки · Desktop · simple · Open-source licences
+- **NS11** `design/cross-platform/screens-settings.jsx:514` — N Настройки · Desktop · simple · Open-source licences, Mihomo
+- **NS12** `design/cross-platform/screens-settings.jsx:564` — N Настройки · Desktop · simple · Режим подключения, Proxy
+- **NS13** `design/cross-platform/screens-settings.jsx:571` — N Настройки · Desktop · simple · Панель Proxy
+- **NS14** `design/cross-platform/screens-settings.jsx:587` — N Настройки · Desktop · simple · Wi-Fi hotspot
+- **NS15** `design/cross-platform/screens-settings.jsx:594` — N Настройки · Desktop · simple · Wi-Fi hotspot недоступна
+- **NP1** `design/cross-platform/screens-settings.jsx:330` — N Настройки · Desktop · advanced · General
+- **NP18** `design/cross-platform/screens-settings.jsx:259` — N Настройки · Desktop · advanced · Language
+- **NP24** `design/cross-platform/screens-settings.jsx:270` — N Настройки · Desktop · advanced · Mode
+- **NP30** `design/cross-platform/screens-settings.jsx:275` — N Настройки · Desktop · advanced · Стратегия балансировщика
+- **NP2** `design/cross-platform/screens-settings.jsx:337` — N Настройки · Desktop · advanced · Connection
+- **NP19** `design/cross-platform/screens-settings.jsx:365` — N Настройки · Desktop · advanced · TLS fingerprint
+- **NP27** `design/cross-platform/screens-settings.jsx:372` — N Настройки · Desktop · advanced · Ping address
+- **NP28** `design/cross-platform/screens-settings.jsx:379` — N Настройки · Desktop · advanced · Ping address, свой адрес
+- **NP29** `design/cross-platform/screens-settings.jsx:386` — N Настройки · Desktop · advanced · Ping address, адрес не читается
+- **NP15** `design/cross-platform/screens-settings.jsx:344` — N Настройки · Desktop · advanced · Connection, Download updates, свой прокси
+- **NP16** `design/cross-platform/screens-settings.jsx:351` — N Настройки · Desktop · advanced · Connection, Download updates, сервер
+- **NP17** `design/cross-platform/screens-settings.jsx:358` — N Настройки · Desktop · advanced · Connection, Download updates, выбор сервера
+- **NP35** `design/cross-platform/screens-settings.jsx:578` — N Настройки · Desktop · advanced · Режим подключения, System proxy, панель
+- **NP36** `design/cross-platform/screens-settings.jsx:601` — N Настройки · Desktop · advanced · Wi-Fi hotspot недоступна
+- **NP3** `design/cross-platform/screens-settings.jsx:393` — N Настройки · Desktop · advanced · Routing, группа провайдера
+- **NP6** `design/cross-platform/screens-settings.jsx:433` — N Настройки · Desktop · advanced · Routing, My rules, DNS
+- **NP8** `design/cross-platform/screens-settings.jsx:398` — N Настройки · Desktop · advanced · Routing, Geo files
+- **NP33** `design/cross-platform/screens-settings.jsx:403` — N Настройки · Desktop · advanced · Routing, Applies to
+- **NP34** `design/cross-platform/screens-settings.jsx:408` — N Настройки · Desktop · advanced · Routing, DNS группы провайдера
+- **NP4** `design/cross-platform/screens-settings.jsx:413` — N Настройки · Desktop · advanced · Routing, текст
+- **NP5** `design/cross-platform/screens-settings.jsx:418` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование
+- **NP25** `design/cross-platform/screens-settings.jsx:423` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, набранное имя
+- **NP26** `design/cross-platform/screens-settings.jsx:428` — N Настройки · Desktop · advanced · Routing, раздельное туннелирование, запущенные
+- **NP9** `design/cross-platform/screens-settings.jsx:438` — N Настройки · Desktop · advanced · Routing, ⋮ своей группы
+- **NP10** `design/cross-platform/screens-settings.jsx:443` — N Настройки · Desktop · advanced · Routing, удаление группы
+- **NP11** `design/cross-platform/screens-settings.jsx:448` — N Настройки · Desktop · advanced · Routing, New group
+- **NP12** `design/cross-platform/screens-settings.jsx:453` — N Настройки · Desktop · advanced · Routing, What applies
+- **NP13** `design/cross-platform/screens-settings.jsx:458` — N Настройки · Desktop · advanced · Routing, профиль по http ждёт Apply
+- **NP14** `design/cross-platform/screens-settings.jsx:463` — N Настройки · Desktop · advanced · Routing, записи за бортом
+- **NP20** `design/cross-platform/screens-settings.jsx:468` — N Настройки · Desktop · advanced · Routing, исход — сервер
+- **NP21** `design/cross-platform/screens-settings.jsx:473` — N Настройки · Desktop · advanced · Routing, Route to
+- **NP22** `design/cross-platform/screens-settings.jsx:478` — N Настройки · Desktop · advanced · Routing, Route to, серверы провайдера
+- **NP23** `design/cross-platform/screens-settings.jsx:483` — N Настройки · Desktop · advanced · Routing, Route to, цепочка
+- **NP31** `design/cross-platform/screens-settings.jsx:488` — N Настройки · Desktop · advanced · Routing, Add rule
+- **NP32** `design/cross-platform/screens-settings.jsx:493` — N Настройки · Desktop · advanced · Routing, Edit rule
+- **NP7** `design/cross-platform/screens-settings.jsx:498` — N Настройки · Desktop · advanced · About
+- **NM1** `design/cross-platform/screens-settings.jsx:504` — N Настройки · Mobile · Интерфейс
+- **NM27** `design/cross-platform/screens-settings.jsx:264` — N Настройки · Mobile · Language
+- **NM34** `design/cross-platform/screens-settings.jsx:280` — N Настройки · Mobile · Mode
+- **NM35** `design/cross-platform/screens-settings.jsx:281` — N Настройки · Mobile · Mimic to app, смена облика
+- **NM2** `design/cross-platform/screens-settings.jsx:505` — N Настройки · Mobile · Подключение
+- **NM33** `design/cross-platform/screens-settings.jsx:522` — N Настройки · Mobile · Подключение, Advanced
+- **NM36** `design/cross-platform/screens-settings.jsx:548` — N Настройки · Mobile · Engine
+- **NM40** `design/cross-platform/screens-settings.jsx:549` — N Настройки · Mobile · Стратегия балансировщика
+- **NM28** `design/cross-platform/screens-settings.jsx:553` — N Настройки · Mobile · TLS fingerprint
+- **NM37** `design/cross-platform/screens-settings.jsx:550` — N Настройки · Mobile · Ping address
+- **NM38** `design/cross-platform/screens-settings.jsx:551` — N Настройки · Mobile · Ping address, свой адрес
+- **NM39** `design/cross-platform/screens-settings.jsx:552` — N Настройки · Mobile · Ping address, адрес не читается
+- **NM3** `design/cross-platform/screens-settings.jsx:523` — N Настройки · Mobile · Routing, Standard
+- **NM4** `design/cross-platform/screens-settings.jsx:524` — N Настройки · Mobile · Add rule, тип
+- **NM5** `design/cross-platform/screens-settings.jsx:525` — N Настройки · Mobile · Add rule, приложение
+- **NM6** `design/cross-platform/screens-settings.jsx:526` — N Настройки · Mobile · Routing, Standard, DNS server
+- **NM7** `design/cross-platform/screens-settings.jsx:527` — N Настройки · Mobile · Routing, Advanced, текст
+- **NM23** `design/cross-platform/screens-settings.jsx:540` — N Настройки · Mobile · Routing, правила
+- **NM8** `design/cross-platform/screens-settings.jsx:528` — N Настройки · Mobile · Routing, Advanced, выбор
+- **NM24** `design/cross-platform/screens-settings.jsx:541` — N Настройки · Mobile · Routing, Add rule
+- **NM25** `design/cross-platform/screens-settings.jsx:542` — N Настройки · Mobile · Routing, Add rule, заполнено
+- **NM26** `design/cross-platform/screens-settings.jsx:543` — N Настройки · Mobile · Routing, Edit rule
+- **NM29** `design/cross-platform/screens-settings.jsx:544` — N Настройки · Mobile · Routing, исход — сервер
+- **NM30** `design/cross-platform/screens-settings.jsx:545` — N Настройки · Mobile · Routing, Add rule, server
+- **NM31** `design/cross-platform/screens-settings.jsx:546` — N Настройки · Mobile · Routing, Route to
+- **NM32** `design/cross-platform/screens-settings.jsx:547` — N Настройки · Mobile · Routing, Route to, цепочка
+- **NM9** `design/cross-platform/screens-settings.jsx:529` — N Настройки · Mobile · Routing, группа провайдера
+- **NM10** `design/cross-platform/screens-settings.jsx:530` — N Настройки · Mobile · Routing, My rules, DNS
+- **NM41** `design/cross-platform/screens-settings.jsx:531` — N Настройки · Mobile · Routing, Applies to
+- **NM42** `design/cross-platform/screens-settings.jsx:532` — N Настройки · Mobile · Routing, DNS группы провайдера
+- **NM43** `design/cross-platform/screens-settings.jsx:533` — N Настройки · Mobile · Routing, Geo files
+- **NM11** `design/cross-platform/screens-settings.jsx:534` — N Настройки · Mobile · Routing, ⋮ своей группы
+- **NM12** `design/cross-platform/screens-settings.jsx:535` — N Настройки · Mobile · Routing, удаление группы
+- **NM13** `design/cross-platform/screens-settings.jsx:536` — N Настройки · Mobile · Routing, New group
+- **NM14** `design/cross-platform/screens-settings.jsx:539` — N Настройки · Mobile · Routing, What applies
+- **NM15** `design/cross-platform/screens-settings.jsx:537` — N Настройки · Mobile · Routing, профиль по http ждёт Apply
+- **NM16** `design/cross-platform/screens-settings.jsx:538` — N Настройки · Mobile · Routing, записи за бортом
+- **NM17** `design/cross-platform/screens-settings.jsx:554` — N Настройки · Mobile · Download updates
+- **NM18** `design/cross-platform/screens-settings.jsx:555` — N Настройки · Mobile · Download updates, свой прокси
+- **NM19** `design/cross-platform/screens-settings.jsx:556` — N Настройки · Mobile · Download updates, сервер
+- **NM20** `design/cross-platform/screens-settings.jsx:557` — N Настройки · Mobile · Download updates, выбор сервера
+- **NM21** `design/cross-platform/screens-settings.jsx:558` — N Настройки · Mobile · Download updates, сброс на Auto
+- **NM22** `design/cross-platform/screens-settings.jsx:559` — N Настройки · Mobile · Download updates, сброс на Direct
+- **NM44** `design/cross-platform/screens-settings.jsx:519` — N Настройки · Mobile · Open-source licences
+- **NM45** `design/cross-platform/screens-settings.jsx:520` — N Настройки · Mobile · Open-source licences, пакеты Flutter
+- **NM46** `design/cross-platform/screens-settings.jsx:521` — N Настройки · Mobile · Open-source licences, Mihomo
+- **NM47** `design/cross-platform/screens-settings.jsx:608` — N Настройки · Mobile · Режим подключения, Proxy
+- **NM49** `design/cross-platform/screens-settings.jsx:609` — N Настройки · Mobile · Панель Proxy
+- **NM48** `design/cross-platform/screens-settings.jsx:610` — N Настройки · Mobile · Выключение Auth
+- **NM50** `design/cross-platform/screens-settings.jsx:611` — N Настройки · Mobile · Android: блокировка без VPN
 - **TV42** `design/cross-platform/screens-tv-settings.jsx:34` — N Настройки · Android TV · Settings › Connection, Proxy — D-pad: на строке Proxy, OK открывает экран Proxy (TV43); ↑ — строка режима, ←→ на ней между VPN и Proxy; ← — раздел Connection в lead
 - **TV43** `design/cross-platform/screens-tv-settings.jsx:41` — N Настройки · Android TV · Proxy, экран под Settings — D-pad: на Wi-Fi в LISTEN ON, OK выбирает; ↑↓ по строкам колонки, ← в левую колонку на Auth; порт, логин и пароль — для чтения, у пароля «New password»; Back и «Settings» — строка Proxy
 - **TV40** `design/cross-platform/screens-tv-settings.jsx:87` — N Настройки · Android TV · Open-source licences, экран под Settings — D-pad: ↑↓ строки (OK открывает текст, TV41); ↑ с первой строки — «Settings» в полосе; Back — About, строка лицензий
@@ -1095,18 +1095,18 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/screens-settings.jsx`
 
 - `SettingsWindow` :15 — dialog: an F13 dialog over everything under the top bar, the drawer included. — used by NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11, NS12 and 51 more (0 cards, 63 frames)
-- `useScrollToEnd` :34 — Scrolls a body to `short` px before its end. — used by NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11, NS12 and 120 more (0 cards, 132 frames)
-- `useScrollToSection` :50 — Scrolls a body so the section titled `title` starts at its top. — used by NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38, NM39 and 48 more (0 cards, 60 frames)
-- `SettingsPage` :69 — A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 from the left, in the simple and the advanced window alike. — used by NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11, NS12 and 39 more (0 cards, 51 frames)
-- `GroupsTab` :83 — Advanced Routing: the groups column (256 between 24 paddings, a border line at its right) and the content column with the same 24, each scrolling on its own… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 9 more (0 cards, 21 frames)
-- `AdvancedRoutingTab` :100 — Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected` chosen), the selected group's head and rows, and 24 under th… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 9 more (0 cards, 21 frames)
-- `SplitTunnelingDrawer` :149 — used by NP5, NP25, NP26
-- `AboutPage` :155 — used by NS7, NS10, NS11, NP7, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 4 more (0 cards, 16 frames)
-- `MobileSettings` :173 — Settings main. — used by NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38, NM39 and 23 more (0 cards, 35 frames)
-- `MobileScreen` :207 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30 and 13 more (0 cards, 25 frames)
-- `PhoneRouting` :228 — used by NM3, NM4, NM5, NM6
-- `PhoneAdvanced` :235 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 9 more (0 cards, 21 frames)
-- `GeneralTab` :242 — The General tab: its rows (K14), then 24 under them the providers' notification switches (K30). — used by NS1, NS8, NS9, NP1, NP18, NP24, NP30
+- `useScrollToEnd` :34 — Scrolls a body to `short` px before its end. — used by NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11, NS12 and 85 more (0 cards, 97 frames)
+- `useScrollToSection` :52 — Scrolls a body so the section titled `title` starts at its top, or `past` px below it (above it when negative): the cut is measured from a section, so it sta… — used by NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38, NM39 and 48 more (0 cards, 60 frames)
+- `SettingsPage` :71 — A tab whose content is one column, scrolling inside the body with the page's 24 padding: 640 from the left, in the simple and the advanced window alike. — used by NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11, NS12 and 39 more (0 cards, 51 frames)
+- `GroupsTab` :85 — Advanced Routing: the groups column (256 between 24 paddings, a border line at its right) and the content column with the same 24, each scrolling on its own… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 9 more (0 cards, 21 frames)
+- `AdvancedRoutingTab` :102 — Routing in Advanced: the groups column (Catch All and FakeIp over the ordered groups, `selected` chosen), the selected group's head and rows, and 24 under th… — used by NP3, NP6, NP8, NP33, NP34, NP4, NP5, NP25, NP26, NP9, NP10, NP11 and 9 more (0 cards, 21 frames)
+- `SplitTunnelingDrawer` :156 — used by NP5, NP25, NP26
+- `AboutPage` :162 — used by NS7, NS10, NS11, NP7, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8 and 4 more (0 cards, 16 frames)
+- `MobileSettings` :179 — Settings main. — used by NM1, NM27, NM34, NM35, NM2, NM33, NM36, NM40, NM28, NM37, NM38, NM39 and 23 more (0 cards, 35 frames)
+- `MobileScreen` :211 — A pushed screen: the iOS status bar and the back header, its body scrolling, the bottom nav with settings active. — used by NM3, NM4, NM5, NM6, NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30 and 13 more (0 cards, 25 frames)
+- `PhoneRouting` :232 — used by NM3, NM4, NM5, NM6
+- `PhoneAdvanced` :239 — The phone's Advanced Routing screen, started at the selected group's section unless `scrolled`. — used by NM7, NM23, NM8, NM24, NM25, NM26, NM29, NM30, NM31, NM32, NM9, NM10 and 9 more (0 cards, 21 frames)
+- `GeneralTab` :246 — The General tab: its rows (K14), then 24 under them the providers' notification switches (K30). — used by NS1, NS8, NS9, NP1, NP18, NP24, NP30
 
 ### `design/cross-platform/screens-support.jsx`
 

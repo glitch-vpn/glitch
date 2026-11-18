@@ -36,7 +36,7 @@ function DesktopReceive({ advanced = false, ...receive }) {
   );
 }
 
-const PhoneReceive = (receive) => <MobileSettings scrollTo="about" sheet={<ReceiveFromTv container="sheet" {...receive} />} />;
+const PhoneReceive = (receive) => <MobileSettings {...ABOUT_CUT} sheet={<ReceiveFromTv container="sheet" {...receive} />} />;
 
 Object.assign(XP.screens, {
   DS6: () => <DesktopReceive step="form" form={{ focus: 'code' }} />,
