@@ -33,11 +33,12 @@ areas:
       - test/app/home_shell_test.dart
       - test/app/shell/**
       - test/app/simple_window_width_test.dart
+      - test/app/window_sizer_test.dart
       - test/core/layout/**
       - test/golden/shell_golden_test.dart
       - test/golden/goldens/shell_*
     tests:
-      - flutter test test/app/shell test/app/home_shell_test.dart test/app/simple_window_width_test.dart test/core/layout
+      - flutter test test/app/shell test/app/home_shell_test.dart test/app/simple_window_width_test.dart test/app/window_sizer_test.dart test/core/layout
       - flutter test test/golden/shell_golden_test.dart
     checks: [AF-01/launch, AF-01/shells]
     checklists: [UC-02]

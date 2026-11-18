@@ -8,65 +8,140 @@ part of 'window_sizer.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Holds the window to the shell the user chose. The window opens before a
-/// database exists, so it opens at the simple frame and grows once the stored
-/// shell arrives — an advanced user sees it grow rather than a wrong-sized
-/// first frame of content.
-///
-/// Watched from the composition root; nothing else reads it. The resize
-/// reports its own failure, so nothing waits on it.
+/// Asks the window to take a shell's frame and completes once it has. The
+/// resize reports its own failure, so a caller only waits for it to land.
 
-@ProviderFor(windowSizer)
-final windowSizerProvider = WindowSizerProvider._();
+@ProviderFor(windowResizer)
+final windowResizerProvider = WindowResizerProvider._();
 
-/// Holds the window to the shell the user chose. The window opens before a
-/// database exists, so it opens at the simple frame and grows once the stored
-/// shell arrives — an advanced user sees it grow rather than a wrong-sized
-/// first frame of content.
-///
-/// Watched from the composition root; nothing else reads it. The resize
-/// reports its own failure, so nothing waits on it.
+/// Asks the window to take a shell's frame and completes once it has. The
+/// resize reports its own failure, so a caller only waits for it to land.
 
-final class WindowSizerProvider extends $FunctionalProvider<void, void, void>
-    with $Provider<void> {
-  /// Holds the window to the shell the user chose. The window opens before a
-  /// database exists, so it opens at the simple frame and grows once the stored
-  /// shell arrives — an advanced user sees it grow rather than a wrong-sized
-  /// first frame of content.
-  ///
-  /// Watched from the composition root; nothing else reads it. The resize
-  /// reports its own failure, so nothing waits on it.
-  WindowSizerProvider._()
+final class WindowResizerProvider
+    extends
+        $FunctionalProvider<
+          Future<void> Function(ShellMode mode),
+          Future<void> Function(ShellMode mode),
+          Future<void> Function(ShellMode mode)
+        >
+    with $Provider<Future<void> Function(ShellMode mode)> {
+  /// Asks the window to take a shell's frame and completes once it has. The
+  /// resize reports its own failure, so a caller only waits for it to land.
+  WindowResizerProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'windowSizerProvider',
+        name: r'windowResizerProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$windowSizerHash();
+  String debugGetCreateSourceHash() => _$windowResizerHash();
 
   @$internal
   @override
-  $ProviderElement<void> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
+  $ProviderElement<Future<void> Function(ShellMode mode)> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
 
   @override
-  void create(Ref ref) {
-    return windowSizer(ref);
+  Future<void> Function(ShellMode mode) create(Ref ref) {
+    return windowResizer(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(void value) {
+  Override overrideWithValue(Future<void> Function(ShellMode mode) value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<void>(value),
+      providerOverride:
+          $SyncValueProvider<Future<void> Function(ShellMode mode)>(value),
     );
   }
 }
 
-String _$windowSizerHash() => r'37dbec88fd7c55a38ed70c69d3439e509d41855c';
+String _$windowResizerHash() => r'c53ce33b9a4b4d10689d659849532f6802323cce';
+
+/// The shell the tree draws: the one the user chose, held back until the window
+/// is as large as its frame. The window opens before a database exists, so it
+/// opens at the simple frame and grows once the stored shell arrives — an
+/// advanced user sees it grow rather than a wrong-sized first frame of content.
+///
+/// A smaller shell is drawn at once, and the window shrinks around it. Watched
+/// from the composition root; nothing else reads it.
+
+@ProviderFor(DrawnShellMode)
+final drawnShellModeProvider = DrawnShellModeProvider._();
+
+/// The shell the tree draws: the one the user chose, held back until the window
+/// is as large as its frame. The window opens before a database exists, so it
+/// opens at the simple frame and grows once the stored shell arrives — an
+/// advanced user sees it grow rather than a wrong-sized first frame of content.
+///
+/// A smaller shell is drawn at once, and the window shrinks around it. Watched
+/// from the composition root; nothing else reads it.
+final class DrawnShellModeProvider
+    extends $NotifierProvider<DrawnShellMode, ShellMode> {
+  /// The shell the tree draws: the one the user chose, held back until the window
+  /// is as large as its frame. The window opens before a database exists, so it
+  /// opens at the simple frame and grows once the stored shell arrives — an
+  /// advanced user sees it grow rather than a wrong-sized first frame of content.
+  ///
+  /// A smaller shell is drawn at once, and the window shrinks around it. Watched
+  /// from the composition root; nothing else reads it.
+  DrawnShellModeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'drawnShellModeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$drawnShellModeHash();
+
+  @$internal
+  @override
+  DrawnShellMode create() => DrawnShellMode();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ShellMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ShellMode>(value),
+    );
+  }
+}
+
+String _$drawnShellModeHash() => r'25c3a8b5d689fb0c6f8ff79df5cdee3c578587f9';
+
+/// The shell the tree draws: the one the user chose, held back until the window
+/// is as large as its frame. The window opens before a database exists, so it
+/// opens at the simple frame and grows once the stored shell arrives — an
+/// advanced user sees it grow rather than a wrong-sized first frame of content.
+///
+/// A smaller shell is drawn at once, and the window shrinks around it. Watched
+/// from the composition root; nothing else reads it.
+
+abstract class _$DrawnShellMode extends $Notifier<ShellMode> {
+  ShellMode build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ShellMode, ShellMode>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ShellMode, ShellMode>,
+              ShellMode,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

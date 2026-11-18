@@ -22,7 +22,6 @@ import 'hotspot_lifecycle.dart';
 import 'os_link_listener.dart';
 import 'route_observer.dart';
 import 'refresh_lifecycle.dart';
-import 'shell/shell_mode_provider.dart';
 import 'shell/tv_key_map.dart';
 import 'system_bars.dart';
 import 'update_route_reset_listener.dart';
@@ -62,7 +61,6 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
     ref.watch(pendingRemovalSweeperProvider);
     ref.watch(vpnStoredRecordsProvider);
     ref.watch(geoSourceSweeperProvider);
-    ref.watch(windowSizerProvider);
     ref.watch(hotspotLifecycleProvider);
 
     // Applied off the preferences stream rather than watched into the tree: the
@@ -74,7 +72,7 @@ class _GlitchAppState extends ConsumerState<GlitchApp> {
 
     // Above MaterialApp, not inside `home:`: a pushed route renders in the
     // Navigator's overlay, which does not inherit from the home widget.
-    final shellMode = ref.watch(shellModeProvider);
+    final shellMode = ref.watch(drawnShellModeProvider);
     return ShellModeScope(
       mode: shellMode,
       child: ContainerRegions(
