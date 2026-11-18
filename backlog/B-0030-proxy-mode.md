@@ -53,3 +53,11 @@ Decided with the person, 2026-11-16:
 - Disconnected in a proxy mode reads «Proxy not running».
 - Android's Always-on lockdown: a warning by the mode when the app's network reports blocked
   (`onBlockedStatusChanged`), or when the last VPN session saw lockdown on.
+
+## Note, 2026-11-18 (B-0486)
+
+The hotspot's switch (NS14, K15) is drawn as the last row of the Connection mode block. Until that block is
+built, the app holds the switch alone in simple's Connection tab (Windows only) and as its own block in
+advanced; building the mode block moves the switch into it. The pages and `docs/map/design-index.md` still
+say the rail's hotspot item goes away in the proxy modes; the decision of 2026-11-17 keeps it, and the pages
+follow at the next design pass.
