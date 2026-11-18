@@ -485,3 +485,13 @@ What did not:
 - Quitting with the hotspot on takes 5 to 8 seconds, and the window stays on screen the whole time, so
   the click reads as ignored. The wait stays; the window is to go at once.
 - No abort at quit was reported.
+
+The per-device block, measured (elevated, phone blocked and loading pages, tunnel up and down): the core's
+filter is installed (`netsh wfp show filters`: «Glitch hotspot client block 192.168.137.24»,
+`FWPM_LAYER_IPFORWARD_V4`, `IP_SOURCE_ADDRESS`, block) and never fires. A 20 s `netsh wfp capture` held
+421 drops, none by that filter and none naming 192.168.137.x, while the phone kept its internet, through
+the tunnel with it up and directly with it down. ICS's NAT works at the forwarding layer itself
+(`NatForwardFilter`), so a source-address condition there never sees the client's own address. The
+address reached the core and the filter went in, so the IPv4 and the install are not the fault. Next: a
+throwaway probe tries the MAC frame layer, the inbound IP packet layer and the forwarded replies, one at a
+time on the person's machine, before the core's filter moves.
