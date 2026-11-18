@@ -391,7 +391,7 @@ HotspotRepository hotspotRepository(Ref ref) =>
 Stream<HotspotSettings> hotspotSettings(Ref ref) =>
     ref.watch(hotspotRepositoryProvider).watch();
 
-/// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+/// Windows only: elsewhere the service answers nothing and `reportedHotspotProvider`
 /// stays idle, and the screens draw no hotspot.
 @Riverpod(keepAlive: true)
 HotspotService hotspotService(Ref ref) {
@@ -407,7 +407,7 @@ HotspotService hotspotService(Ref ref) {
 /// rather than relayed (see `docs/map/data.md`, *A live stream is held as
 /// state*).
 @Riverpod(keepAlive: true)
-class HotspotLive extends _$HotspotLive {
+class ReportedHotspot extends _$ReportedHotspot {
   @override
   HotspotSnapshot build() {
     final listenable = ref.watch(hotspotServiceProvider).snapshot;

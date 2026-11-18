@@ -20,7 +20,7 @@ const hotspotQuitGrace = Duration(seconds: 10);
 /// Brings the Windows hotspot back when the app starts with its switch on, and
 /// stops it when the app quits, so a hotspot never outlives the app that owns
 /// its block. Waits for the core to load first: starting asks it to repair
-/// Windows' sharing. Watched from the composition root; nothing else reads it.
+/// Windows' sharing.
 @Riverpod(keepAlive: true)
 void hotspotLifecycle(Ref ref) {
   final service = ref.watch(hotspotServiceProvider);
@@ -31,7 +31,7 @@ void hotspotLifecycle(Ref ref) {
       try {
         await service.stopForQuit().timeout(hotspotQuitGrace);
       } on Object catch (error) {
-        // Quitting goes on whatever the stop did; the kind alone is logged.
+        // Quitting goes on whatever the stop did.
         debugPrint('hotspot stop on quit failed: ${error.runtimeType}');
       }
       return AppExitResponse.exit;

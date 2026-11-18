@@ -19,6 +19,8 @@ first drawing the value it had left. A core stream that is only worth its newest
 `state` (`ReportedStatus`, `ReportedStats` in `live_session.dart`), so nothing queues and a returning
 screen reads the current value as it builds. A stream whose every record matters (logs, connections) is
 listened to the same way by its controller, which keeps its own capped list.
+A service that owns a `ValueListenable` (`HotspotService.snapshot`) is held the same way: a keep-alive
+notifier (`ReportedHotspot`) adopts the listenable's value as its state and removes its listener on dispose.
 
 ### Where a server comes from
 

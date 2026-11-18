@@ -23,8 +23,11 @@ void main() {
   late AppDatabase db;
   late FakeHotspotNative native;
 
-  HotspotService serviceOn({required bool supported}) => HotspotService(
-    repository: HotspotRepository(db),
+  HotspotService serviceOn({
+    required bool supported,
+    HotspotRepository? repository,
+  }) => HotspotService(
+    repository: repository ?? HotspotRepository(db),
     isSupportedPlatform: supported,
     channel: VpnHotspotChannel.withNative(native, core: FakeHotspotCore()),
   );
@@ -54,7 +57,10 @@ void main() {
       await pumpEventQueue();
 
       expect(native.calls, contains('hotspotStart'));
-      expect(container.read(hotspotLiveProvider).status.phase, HotspotPhase.on);
+      expect(
+        container.read(reportedHotspotProvider).status.phase,
+        HotspotPhase.on,
+      );
 
       await WidgetsBinding.instance.handleRequestAppExit();
 
@@ -88,13 +94,9 @@ void main() {
         overrides: [
           vpnServiceProvider.overrideWithValue(FakeVpnService()),
           hotspotServiceProvider.overrideWith(
-            (ref) => HotspotService(
-              repository: _BrokenRepository(db),
-              isSupportedPlatform: true,
-              channel: VpnHotspotChannel.withNative(
-                native,
-                core: FakeHotspotCore(),
-              ),
+            (ref) => serviceOn(
+              supported: true,
+              repository: FailingHotspotRepository(db),
             ),
           ),
         ],
@@ -108,11 +110,4 @@ void main() {
       expect(response, AppExitResponse.exit);
     },
   );
-}
-
-class _BrokenRepository extends HotspotRepository {
-  _BrokenRepository(super.db);
-
-  @override
-  Future<HotspotSettings> read() => throw StateError('unreadable');
 }

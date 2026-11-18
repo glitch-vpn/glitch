@@ -11,7 +11,7 @@ part of 'hotspot_lifecycle.dart';
 /// Brings the Windows hotspot back when the app starts with its switch on, and
 /// stops it when the app quits, so a hotspot never outlives the app that owns
 /// its block. Waits for the core to load first: starting asks it to repair
-/// Windows' sharing. Watched from the composition root; nothing else reads it.
+/// Windows' sharing.
 
 @ProviderFor(hotspotLifecycle)
 final hotspotLifecycleProvider = HotspotLifecycleProvider._();
@@ -19,7 +19,7 @@ final hotspotLifecycleProvider = HotspotLifecycleProvider._();
 /// Brings the Windows hotspot back when the app starts with its switch on, and
 /// stops it when the app quits, so a hotspot never outlives the app that owns
 /// its block. Waits for the core to load first: starting asks it to repair
-/// Windows' sharing. Watched from the composition root; nothing else reads it.
+/// Windows' sharing.
 
 final class HotspotLifecycleProvider
     extends $FunctionalProvider<void, void, void>
@@ -27,7 +27,7 @@ final class HotspotLifecycleProvider
   /// Brings the Windows hotspot back when the app starts with its switch on, and
   /// stops it when the app quits, so a hotspot never outlives the app that owns
   /// its block. Waits for the core to load first: starting asks it to repair
-  /// Windows' sharing. Watched from the composition root; nothing else reads it.
+  /// Windows' sharing.
   HotspotLifecycleProvider._()
     : super(
         from: null,

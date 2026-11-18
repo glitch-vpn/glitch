@@ -74,8 +74,7 @@ class HotspotRepository {
 
   final AppDatabase _db;
 
-  /// Re-reads on a change of either table: the settings row and the blocked
-  /// devices.
+  // `SELECT 1` only names the tables whose change re-reads.
   Stream<HotspotSettings> watch() =>
       _db
           .customSelect(
@@ -209,19 +208,20 @@ const _nameSuffixDigits = '0123456789ABCDEF';
 // No 0, o, 1, l or i: the passphrase is read off a screen and typed on a TV.
 const _passphraseAlphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
 const hotspotPassphraseLength = 12;
+const _nameSuffixLength = 4;
 
 /// A name in the form `Glitch 7F3A`.
 String mintHotspotName({Random? random}) {
   final source = random ?? Random.secure();
   final suffix =
       [
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < _nameSuffixLength; i++)
           _nameSuffixDigits[source.nextInt(_nameSuffixDigits.length)],
       ].join();
   return 'Glitch $suffix';
 }
 
-/// Twelve lower-case letters and digits: valid WPA2 on any adapter.
+/// Lower-case letters and digits: valid WPA2 on any adapter.
 String mintHotspotPassphrase({Random? random}) {
   final source = random ?? Random.secure();
   return [

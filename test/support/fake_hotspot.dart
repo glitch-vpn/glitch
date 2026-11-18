@@ -4,6 +4,10 @@
 
 import 'dart:convert';
 
+import 'package:glitch_vpn/core/result.dart';
+import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
+import 'package:glitch_vpn/data/repositories/repository_failure.dart';
+import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
 
 /// The platform side of the plugin's hotspot channel, answering as Windows does.
@@ -52,4 +56,37 @@ class FakeHotspotCore implements HotspotCore {
     sent.add(jsonDecode(json) as Map<String, Object?>);
     return 0;
   }
+}
+
+/// A hotspot store that refuses to read, and to write once [writesFail] is set.
+/// Clearing [readsFail] lets the real rows be read back.
+class FailingHotspotRepository extends HotspotRepository {
+  FailingHotspotRepository(super.db);
+
+  bool readsFail = true;
+  bool writesFail = false;
+
+  static const _refusal = Err<void, RepositoryFailure>(
+    StoreUnavailable(StoreUnreadable()),
+  );
+
+  @override
+  Future<HotspotSettings> read() async {
+    if (readsFail) throw const StoreUnreadable();
+    return super.read();
+  }
+
+  @override
+  Future<Result<void, RepositoryFailure>> block(
+    String mac, {
+    String? lastName,
+  }) async => writesFail ? _refusal : super.block(mac, lastName: lastName);
+
+  @override
+  Future<Result<void, RepositoryFailure>> unblock(String mac) async =>
+      writesFail ? _refusal : super.unblock(mac);
+
+  @override
+  Future<Result<void, RepositoryFailure>> setEnabled(bool enabled) async =>
+      writesFail ? _refusal : super.setEnabled(enabled);
 }

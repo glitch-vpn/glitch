@@ -656,7 +656,7 @@ domain's (`lib/data/geo/`). Each constraint below fails silently or confusingly 
 
 Windows only; Android and the other platforms see no hotspot. `HotspotService`
 (`lib/data/vpn/hotspot_service.dart`) is the only code that touches the plugin's `VpnHotspotChannel`, and
-the screens read its `HotspotSnapshot` through `hotspotLiveProvider` (status, devices, capability as app
+the screens read its `HotspotSnapshot` through `reportedHotspotProvider` (status, devices, capability as app
 types). What the user stored is `HotspotRepository` (`app_settings` and `hotspot_blocked_devices`).
 
 - The hotspot's clients never go outside the tunnel while the VPN is up; while it is down they are blocked

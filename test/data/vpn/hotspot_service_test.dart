@@ -8,27 +8,24 @@ import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/repositories/hotspot_repository.dart';
 import 'package:glitch_vpn/data/repositories/repository_failure.dart';
-import 'package:glitch_vpn/data/repositories/store_failure.dart';
 import 'package:glitch_vpn/data/vpn/hotspot_service.dart';
 import 'package:glitch_vpn_core/vpn_hotspot_channel.dart';
 
 import '../../support/fake_hotspot.dart';
+import '../../support/results.dart';
 
 void main() {
   late AppDatabase db;
-  late HotspotRepository repository;
+  late HotspotRepository store;
   late FakeHotspotNative native;
   late FakeHotspotCore core;
   late VpnHotspotChannel channel;
   late HotspotService service;
 
-  HotspotService build({
-    bool supported = true,
-    HotspotRepository? withRepository,
-  }) {
+  HotspotService build({bool supported = true, HotspotRepository? repository}) {
     channel = VpnHotspotChannel.withNative(native, core: core);
     return HotspotService(
-      repository: withRepository ?? repository,
+      repository: repository ?? store,
       isSupportedPlatform: supported,
       channel: channel,
     );
@@ -36,7 +33,7 @@ void main() {
 
   setUp(() {
     db = AppDatabase.inMemory();
-    repository = HotspotRepository(db);
+    store = HotspotRepository(db);
     native = FakeHotspotNative();
     core = FakeHotspotCore();
     service = build();
@@ -54,7 +51,7 @@ void main() {
     () async {
       await service.setEnabled(true);
 
-      final stored = await repository.read();
+      final stored = await store.read();
       expect(native.started.single, {
         'ssid': stored.name,
         'passphrase': stored.passphrase,
@@ -66,18 +63,18 @@ void main() {
 
   test('switching off stops it and keeps the network', () async {
     await service.setEnabled(true);
-    final before = await repository.read();
+    final before = await store.read();
 
     await service.setEnabled(false);
 
     expect(native.calls, contains('hotspotStop'));
     expect(snapshot().status.phase, HotspotPhase.off);
-    expect((await repository.read()).name, before.name);
+    expect((await store.read()).name, before.name);
   });
 
   group('at app start', () {
     test('reconciles, then starts, when the switch is on', () async {
-      await repository.setEnabled(true);
+      await store.setEnabled(true);
 
       await service.start();
 
@@ -110,9 +107,9 @@ void main() {
     );
 
     test('puts the stored block and blocked devices on the channel', () async {
-      await repository.setEnabled(true);
-      await repository.setBlockWhileVpnOff(false);
-      await repository.block('AA:BB:CC:DD:EE:FF', lastName: 'TV');
+      await store.setEnabled(true);
+      await store.setBlockWhileVpnOff(false);
+      await store.block('AA:BB:CC:DD:EE:FF', lastName: 'TV');
 
       await service.start();
       await pumpEventQueue();
@@ -132,7 +129,7 @@ void main() {
     await service.stopForQuit();
 
     expect(native.calls.last, 'hotspotStop');
-    expect((await repository.read()).enabled, isTrue);
+    expect((await store.read()).enabled, isTrue);
   });
 
   group('devices', () {
@@ -157,7 +154,7 @@ void main() {
       ]);
       expect(devices.map((d) => d.blocked), [false, true]);
       expect(devices.last.name, 'TV');
-      expect((await repository.read()).blockedDevices.single.lastName, 'TV');
+      expect((await store.read()).blockedDevices.single.lastName, 'TV');
     });
 
     test('unblocking drops it from the list and the store', () async {
@@ -168,7 +165,7 @@ void main() {
 
       expect(channel.blockedMacs, isEmpty);
       expect(snapshot().devices, isEmpty);
-      expect((await repository.read()).blockedDevices, isEmpty);
+      expect((await store.read()).blockedDevices, isEmpty);
     });
   });
 
@@ -186,7 +183,7 @@ void main() {
       'passphrase': 'correct horse',
       'band': '5',
     });
-    expect((await repository.read()).band, HotspotBandChoice.ghz5);
+    expect((await store.read()).band, HotspotBandChoice.ghz5);
   });
 
   test('a network the adapter cannot take is refused before it is stored', () {
@@ -335,13 +332,13 @@ void main() {
       final ninth = await service.block(mac(9));
 
       expect(ninth, isA<Err<void, HotspotBlockFailure>>());
+      expect(failureOf(ninth), isA<BlockLimitReached>());
       expect(
-        (ninth as Err<void, HotspotBlockFailure>).failure,
-        isA<BlockLimitReached>(),
+        (await store.read()).blockedDevices,
+        hasLength(HotspotService.maxBlockedDevices),
       );
-      expect((await repository.read()).blockedDevices, hasLength(8));
-      expect(channel.blockedMacs, hasLength(8));
-      expect(snapshot().devices, hasLength(8));
+      expect(channel.blockedMacs, hasLength(HotspotService.maxBlockedDevices));
+      expect(snapshot().devices, hasLength(HotspotService.maxBlockedDevices));
     });
 
     test('still takes a device that is already blocked', () async {
@@ -366,12 +363,12 @@ void main() {
   });
 
   group('a store that cannot be read', () {
-    late _UnreadableRepository unreadable;
+    late FailingHotspotRepository unreadable;
 
     setUp(() {
       service.dispose();
-      unreadable = _UnreadableRepository(db);
-      service = build(withRepository: unreadable);
+      unreadable = FailingHotspotRepository(db);
+      service = build(repository: unreadable);
     });
 
     test('is a failure from setEnabled, and nothing starts', () async {
@@ -391,13 +388,13 @@ void main() {
 
       expect(result, isA<Err<void, HotspotBlockFailure>>());
       expect(channel.blockedMacs, isEmpty);
-      unreadable.fails = false;
-      expect((await repository.read()).blockedDevices, isEmpty);
+      unreadable.readsFail = false;
+      expect((await store.read()).blockedDevices, isEmpty);
     });
 
     test('a store that refuses the write leaves the channel alone', () async {
-      unreadable.fails = false;
-      unreadable.failsWrites = true;
+      unreadable.readsFail = false;
+      unreadable.writesFail = true;
 
       final result = await service.block('11:22:33:44:55:66');
 
@@ -416,28 +413,4 @@ void main() {
 
     expect(notified, 0);
   });
-}
-
-class _UnreadableRepository extends HotspotRepository {
-  _UnreadableRepository(super.db);
-
-  bool fails = true;
-  bool failsWrites = false;
-
-  @override
-  Future<HotspotSettings> read() async {
-    if (fails) throw const StoreUnreadable();
-    return super.read();
-  }
-
-  @override
-  Future<Result<void, RepositoryFailure>> block(
-    String mac, {
-    String? lastName,
-  }) async {
-    if (failsWrites) {
-      return const Err(StoreUnavailable(StoreUnreadable()));
-    }
-    return super.block(mac, lastName: lastName);
-  }
 }

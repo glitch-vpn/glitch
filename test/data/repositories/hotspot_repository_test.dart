@@ -35,7 +35,10 @@ void main() {
 
     expect(first.enabled, isTrue);
     expect(first.name, matches(RegExp(r'^Glitch [0-9A-F]{4}$')));
-    expect(first.passphrase, matches(RegExp(r'^[a-z2-9]{12}$')));
+    expect(
+      first.passphrase,
+      matches(RegExp('^[a-z2-9]{$hotspotPassphraseLength}\$')),
+    );
 
     await repository.setEnabled(false);
     await repository.setEnabled(true);

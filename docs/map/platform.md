@@ -129,7 +129,7 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   start (the user's own Mobile hotspot). A quit stops it through
   `AppLifecycleListener.onExitRequested` (`windowManager.close()` posts
   `WM_SYSCOMMAND/SC_CLOSE`, which `DefWindowProc` turns into `WM_CLOSE`; closing the window reaches
-  `onExitRequested` and the app waits for it), waiting at most ten seconds, and the switch stays on so the next start brings it
+  `onExitRequested` and the app waits for it), waiting at most ten seconds (`hotspotQuitGrace`), and the switch stays on so the next start brings it
   back. A process killed outright leaves the hotspot running: the next start adopts it, and until then the
   core's block holds only while the core lives.
 

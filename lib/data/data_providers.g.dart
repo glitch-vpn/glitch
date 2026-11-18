@@ -2005,19 +2005,19 @@ final class HotspotSettingsProvider
 
 String _$hotspotSettingsHash() => r'6d85db0973a7484154f8d5315f5267e6a17971e2';
 
-/// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+/// Windows only: elsewhere the service answers nothing and `reportedHotspotProvider`
 /// stays idle, and the screens draw no hotspot.
 
 @ProviderFor(hotspotService)
 final hotspotServiceProvider = HotspotServiceProvider._();
 
-/// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+/// Windows only: elsewhere the service answers nothing and `reportedHotspotProvider`
 /// stays idle, and the screens draw no hotspot.
 
 final class HotspotServiceProvider
     extends $FunctionalProvider<HotspotService, HotspotService, HotspotService>
     with $Provider<HotspotService> {
-  /// Windows only: elsewhere the service answers nothing and `hotspotSnapshot`
+  /// Windows only: elsewhere the service answers nothing and `reportedHotspotProvider`
   /// stays idle, and the screens draw no hotspot.
   HotspotServiceProvider._()
     : super(
@@ -2058,34 +2058,34 @@ String _$hotspotServiceHash() => r'841fd51082d06a5b0eb88104aa813d2464d6269a';
 /// rather than relayed (see `docs/map/data.md`, *A live stream is held as
 /// state*).
 
-@ProviderFor(HotspotLive)
-final hotspotLiveProvider = HotspotLiveProvider._();
+@ProviderFor(ReportedHotspot)
+final reportedHotspotProvider = ReportedHotspotProvider._();
 
 /// The hotspot's state, devices and capability as one value, held as state
 /// rather than relayed (see `docs/map/data.md`, *A live stream is held as
 /// state*).
-final class HotspotLiveProvider
-    extends $NotifierProvider<HotspotLive, HotspotSnapshot> {
+final class ReportedHotspotProvider
+    extends $NotifierProvider<ReportedHotspot, HotspotSnapshot> {
   /// The hotspot's state, devices and capability as one value, held as state
   /// rather than relayed (see `docs/map/data.md`, *A live stream is held as
   /// state*).
-  HotspotLiveProvider._()
+  ReportedHotspotProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'hotspotLiveProvider',
+        name: r'reportedHotspotProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$hotspotLiveHash();
+  String debugGetCreateSourceHash() => _$reportedHotspotHash();
 
   @$internal
   @override
-  HotspotLive create() => HotspotLive();
+  ReportedHotspot create() => ReportedHotspot();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(HotspotSnapshot value) {
@@ -2096,13 +2096,13 @@ final class HotspotLiveProvider
   }
 }
 
-String _$hotspotLiveHash() => r'1f85a79de0bd7de851226793c29d6e84b13f592d';
+String _$reportedHotspotHash() => r'e2596c8c9e099af059a0ee1ad4a619decea784d8';
 
 /// The hotspot's state, devices and capability as one value, held as state
 /// rather than relayed (see `docs/map/data.md`, *A live stream is held as
 /// state*).
 
-abstract class _$HotspotLive extends $Notifier<HotspotSnapshot> {
+abstract class _$ReportedHotspot extends $Notifier<HotspotSnapshot> {
   HotspotSnapshot build();
   @$mustCallSuper
   @override

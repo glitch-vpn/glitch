@@ -31,7 +31,6 @@ enum HotspotReason {
   needsAdmin,
 }
 
-/// Why the system cannot host a hotspot now.
 enum HotspotUnavailableReason { noAdapter, hardware, noConnection }
 
 class HotspotStatus {
@@ -82,15 +81,14 @@ class HotspotDevice {
 
 class HotspotAvailability {
   const HotspotAvailability({
-    required this.supported,
     this.unavailableReason,
     this.bands = const [HotspotBandChoice.auto],
   });
 
-  final bool supported;
-
-  /// Set exactly when [supported] is false.
+  /// Set exactly when the system cannot host a hotspot.
   final HotspotUnavailableReason? unavailableReason;
+
+  bool get supported => unavailableReason == null;
 
   /// The bands the adapter offers, [HotspotBandChoice.auto] first.
   final List<HotspotBandChoice> bands;
@@ -98,13 +96,11 @@ class HotspotAvailability {
   @override
   bool operator ==(Object other) =>
       other is HotspotAvailability &&
-      other.supported == supported &&
       other.unavailableReason == unavailableReason &&
       listEquals(other.bands, bands);
 
   @override
-  int get hashCode =>
-      Object.hash(supported, unavailableReason, Object.hashAll(bands));
+  int get hashCode => Object.hash(unavailableReason, Object.hashAll(bands));
 }
 
 /// Everything a screen reads about the hotspot, replaced whole on a change.
@@ -144,7 +140,6 @@ class HotspotSnapshot {
   );
 }
 
-/// Why a device was not blocked.
 sealed class HotspotBlockFailure {
   const HotspotBlockFailure();
 }
@@ -177,7 +172,6 @@ class HotspotService {
     _channel.capability.addListener(_publish);
   }
 
-  /// How many devices the core can block at once.
   static const maxBlockedDevices = VpnHotspotChannel.maxBlockedClients;
 
   final HotspotRepository _repository;
@@ -208,14 +202,14 @@ class HotspotService {
     if (settings.enabled) {
       await _apply(settings);
     } else {
-      await _stopIfRunning();
+      await _stopIfOurs();
     }
   });
 
   /// Stops the hotspot and puts the user's own Mobile hotspot settings back,
   /// for the app quitting. The switch stays as it was, so the next start
   /// brings the hotspot back. A hotspot that is not ours is left running.
-  Future<void> stopForQuit() => _run(_stopIfRunning);
+  Future<void> stopForQuit() => _run(_stopIfOurs);
 
   Future<Result<void, RepositoryFailure>> setEnabled(bool enabled) async {
     final stored = await _repository.setEnabled(enabled);
@@ -226,12 +220,11 @@ class HotspotService {
         _blocked = settings.blockedDevices;
         await _apply(settings);
       } else {
-        await _stopIfRunning();
+        await _stopIfOurs();
       }
     });
   }
 
-  /// Starts again after a failure, with what is stored.
   Future<Result<void, RepositoryFailure>> retry() => _run(() async {
     final settings = await _repository.read();
     _blocked = settings.blockedDevices;
@@ -277,7 +270,7 @@ class HotspotService {
   }
 
   /// Blocks the device and keeps it blocked across launches: it is blocked on
-  /// the channel and in the store, or in neither. A ninth device is refused.
+  /// the channel and in the store, or in neither. One past [maxBlockedDevices] is refused.
   Future<Result<void, HotspotBlockFailure>> block(String mac) async {
     final normalized = HotspotClient.normalizeMac(mac);
     if (normalized == null || !isSupportedPlatform) return const Ok(null);
@@ -338,7 +331,7 @@ class HotspotService {
   /// Stops the channel's hotspot only when it is ours: its state leaves `off`
   /// only through our own start or through `reconcile()` adopting ours, and
   /// the plugin's stop ends whatever hotspot runs.
-  Future<void> _stopIfRunning() async {
+  Future<void> _stopIfOurs() async {
     if (_channel.value.state != HotspotState.off) await _channel.stop();
   }
 
@@ -500,7 +493,6 @@ class HotspotService {
 
   static HotspotAvailability _availabilityOf(HotspotCapability capability) =>
       HotspotAvailability(
-        supported: capability.supported,
         unavailableReason: _unavailableOf(capability),
         bands: [
           HotspotBandChoice.auto,
