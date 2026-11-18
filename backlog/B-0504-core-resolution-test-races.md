@@ -21,3 +21,5 @@ or does not change the global at all.
 ## How to see it
 CI run 44186808488, job «full (xray+mihomo), tun2socks», step «Test (race detector)». Locally in WSL:
 `go test -race -tags=with_tun2socks -run TestIsResolutionFailure_RecognisesWhatMihomosDialerReturns -count=20 ./internal/core/`.
+
+2026-11-18: again on libglitchcore 982b51c (CI run 44288034339, job «full (xray+mihomo), main», race detector), a change that touched only the hotspot's WFP filter; every other job passed.
