@@ -185,3 +185,14 @@ blocking (the keeper in the tun2socks build), the rest fixed; the last round's f
 again. Nothing of it has run against a real adapter.
 
 Waits on: the person's walk (below).
+
+## Walk, 2026-11-18 evening (core v0.2.31, plugin v0.2.33)
+
+The first connect on the kept adapter took 65 ms in the TUN layer (session start 1 ms, the clear 3 ms,
+configure about 25 ms, the strict route's filters 36 ms) and its stop 8 ms. Every later connect failed at
+the route add: «Failed to start: [Xray] open tun: The object already exists». The stop had left one route
+of the session's, `224.0.0.0/3 via 198.18.0.2, NetMgmt, metric 0` (the last part of the split default
+route): the fork's clear skipped NetMgmt routes whose destination is multicast, and 224.0.0.0/3 starts
+there. Windows' own routes on the idle adapter are all Local (255.255.255.255/32, 224.0.0.0/4,
+169.254.0.0/16 and an APIPA /32, ff00::/8, fe80::/64). No leak: the route sat on a disconnected adapter.
+Fixed in the fork (14b956d): the protocol alone decides.
