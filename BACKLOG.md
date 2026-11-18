@@ -65,6 +65,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0516](backlog/B-0516-awg-reads-connected-carrying-nothing.md) `vpn` `app-ui` An awg session whose server never answers reads «Connected» for minutes
+- [B-0515](backlog/B-0515-diagnostics-stopped-early-counts-zero.md) `app-ui` `copy` A diagnostics run stopped before any server finished reads «0 of 0 servers»
 - [B-0512](backlog/B-0512-logs-length-setting-and-files.md) `app-ui` `data` `vpn` `copy` `design` Logs and the request inspector keep as many lines as the user sets, and write to a file
 - [B-0507](backlog/B-0507-hotspot-count-blocked-away.md) `vpn` `app-ui` The hotspot counts a blocked device that left as on the network
 - [B-0506](backlog/B-0506-plugin-stops-foreign-hotspot.md) `vpn` The plugin's hotspot stop turns off a Mobile hotspot it did not start

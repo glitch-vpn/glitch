@@ -770,3 +770,44 @@ Done when: goldens of TV18, TV20 and TV21 in the four themes; widget tests of th
 Back chain, «Stop adding?» included; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
 `tv_arrows_test.dart` too; the style-reviewer run.
 Base: oss at fc4e8a1c or later.
+
+## Slice 9 walked, 2026-11-18
+
+qa, 9efe2d58 on the stick, remote keys only. Passed: TV37 opens on the picked provider, ↓ to Check
+addresses and Run; Run to TV38 with Stop holding the ring; Stop and Back during the run lead to TV28;
+Back to About on «Собрать диагностику» and on to the pill. 22b880ed passed: on Logs and the Inspector
+every ring is whole at the table's sides and the focused row stays clear of the fade. Not walked: OK on
+another provider and the list following a checked server, the stick having one provider and one server.
+
+Found:
+1. In Check addresses a field raises the system keyboard as soon as the D-pad lands on it, and the
+   keyboard takes the remote; each row has a stop with no ring before its field; Back with the keyboard
+   up closes it and leaves Diagnostics in the same press.
+2. «Добавить адрес» takes the focus with ↓ without scrolling into view, and its ring is square, not
+   K32's.
+3. The first row's ring on Logs and the Inspector loses its top stroke at the list's top edge.
+4. `logs_controller.g.dart` holds a stale hash that build_runner rewrites (a17244e9; no behaviour).
+5. B-0515 and B-0516, filed.
+
+- Cost: qa (Opus, medium), about 230k tokens, 158 tool calls, 40 minutes.
+
+## Card (code, slice 9a: fields and rings under the remote)
+Goal: On the TV, Check addresses reads with the remote like any list, and every first row's ring is
+whole.
+Out of scope: B-0515, B-0516; the phone's and the desktop's Check addresses, unchanged.
+Domains: app-ui.
+Contract: none. A field in a TV list is a row the D-pad passes without raising the keyboard: OK on it
+starts typing, and Back or Done ends typing and leaves the focus on that row, without leaving the screen.
+Where the TV wraps a shared widget, the TV screen does it (`docs/code-style.md`, television).
+Design: TV37 and K32's ring (2 clear, 3 wide, outside the element, rounded as the element is); a
+field's own frame on the TV is TV20, where the field is the screen's only content and holds the keyboard
+at once; the `glitch-design-system` skill's K32 and K34. The pages win.
+Copy: none.
+Flows: on the stick, Diagnostics › Check addresses: ↓ through every row without the keyboard and with a
+ring on each stop; OK on a field types, Back ends typing and stays; «Добавить адрес» scrolls into view
+with the K32 ring; on Logs and the Inspector the first row's ring is whole.
+Done when: widget tests of the D-pad passing a field without a text input connection, OK opening one,
+Back closing it and keeping the screen; goldens of a focused field row, «Добавить адрес» and a first
+Logs row, read; `logs_controller.g.dart` regenerated in its own commit; `flutter analyze` clean; the
+tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
+Base: oss at the commit this run starts from.
