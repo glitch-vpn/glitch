@@ -28,4 +28,4 @@ every frame it sends is dropped. The person asked to see that a blocked device i
 The same `present` flag this card needs carries it: the blocked device's row reads that it is trying to
 connect while Windows lists it, the app's log gets one line each time it appears (not one per frame),
 and the count takes only the devices on the hotspot now. Needs copy (the row's state, the log line) and
-a frame on the pages next to HS's blocked row. Taken after the hotspot's walk closes B-0486.
+a frame on the pages next to HS's blocked row. Not now: the person put it aside the same day.
