@@ -162,3 +162,28 @@ deadline, oversize prefix, a peer sending in the wrong direction, a second conne
 held); `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; a
 security-reviewer and a domain-reviewer (xhigh) before it merges.
 Base: oss at the commit this part starts from.
+
+## Part 1 built, 2026-11-18
+
+domain-dev, fab5c39a, c6a3f755, 35c06788 (branch, not merged; a security review is running). In
+`lib/data/net/device_link/`: `LinkListener.bind` and `exchangeWithListener`, each ending in the payload
+or a sealed `LinkFailure` (`LinkWrongCode(triesLeft)`, `LinkCodeExpired`, `LinkAttemptsExhausted`,
+`LinkPeerNotReached`, `LinkPayloadTooLarge`, `LinkClosed`); `LinkDirection`; the code (`K7Q-M2X`,
+Crockford base32, look-alikes accepted); `findLinkAddress`. Every CPACE-X25519-SHA512 vector of the
+draft's appendix passes. The client proves the code first and the listener answers, so every guess
+that reaches the proof is counted and a connection dropped before it costs nothing; the receiver sends
+a receipt; the handshake has 10 s and a proven peer 60 s for the payload. `cryptography` 2.9.0 added
+(Apache-2.0; its dependencies are Google's and already in the tree; no network code). On the phone
+(Android 13) `NetworkInterface.list` gives `wlan0` with its address.
+
+Decided by the coordinator:
+- A peer in the wrong direction reads as a wrong code and costs a try: the direction is in the
+  handshake, as asked. The TV's screen names what to choose on the other device, and the QR carries
+  the direction too, so a scan in the wrong flow is told so before it connects (part 3).
+- Whether the crypto runs off the UI isolate is measured in part 2, on the stick, with the largest
+  real payload (2000 log lines).
+Still to see live: `findLinkAddress` on the stick (Android 10) and on Windows with a tunnel up (it
+excludes tunnels by name, a guess until seen); phone to stick; Android's always-on lockdown, another
+vendor's VPN, Wi-Fi client isolation.
+
+- Cost: domain-dev (Sonnet), about 176k tokens, 77 tool calls, 18 minutes.
