@@ -32,6 +32,8 @@ The person, 2026-11-18, for Logs and the request inspector alike:
 - The default file is `glitch-vpn-<date>-<time>.log`: in Downloads on Windows, and on Android wherever
   the system's save dialog puts it. The inspector's file needs a name of its own so the two recordings
   are not mixed up; `glitch-vpn-requests-<date>-<time>.log` is proposed, not yet confirmed.
+- When it is taken, the design comes first: the frames are drawn before any copy or code. It waits
+  in Later until then.
 
 ## Notes
 
