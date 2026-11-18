@@ -113,3 +113,8 @@ one is not known.
 
 Next, proposed to the person: log lines around the Wintun create, `configure()`'s steps and the adapter's
 close in the next core release, then decide on keeping the adapter between sessions with numbers.
+
+A second cycle the same day: the TUN layer's start 5.35 s and 2.85 s, its close 1.35 s and 2.92 s; the
+config and xray again about 0.1 s. Across both logs the start runs 2.8 to 5.4 s and the close 0.1 to 2.9 s,
+which is Windows' time, not the engine's. Taken into work: timing lines inside the TUN layer's start and
+stop in the core, then a decision on keeping the adapter between sessions.
