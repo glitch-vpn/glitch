@@ -1,0 +1,250 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:cryptography/cryptography.dart';
+
+import '../../sources/payload_limit.dart';
+import 'cpace.dart';
+import 'link_failure.dart';
+
+/// Which way the one payload of a link travels. It is part of CPace's channel
+/// identifier, so a peer that expects the other direction derives another
+/// generator and never agrees on a key: a listener that was opened to receive
+/// cannot be made to send, and the reverse.
+enum LinkDirection {
+  /// The client sends and the listener receives: a config to the TV.
+  toListener('to-listener'),
+
+  /// The listener sends and the client receives: a TV's report, logs or rows.
+  fromListener('from-listener');
+
+  const LinkDirection(this.label);
+
+  final String label;
+}
+
+/// A step of the exchange that cannot continue; carries the failure the end
+/// reports.
+final class LinkAbort implements Exception {
+  const LinkAbort(this.failure);
+
+  final LinkFailure failure;
+}
+
+const shareBytes = 32;
+const tagBytes = 16;
+const _lengthPrefixBytes = 4;
+
+/// The bytes of a stream, read by count.
+final class LinkWire {
+  LinkWire(this._socket) {
+    _subscription = _socket.listen(
+      (chunk) {
+        _buffer.add(chunk);
+        if (_buffer.length >= _wanted) _hold();
+        _wake();
+      },
+      onError: (Object _) {
+        _closed = true;
+        _wake();
+      },
+      onDone: () {
+        _closed = true;
+        _wake();
+      },
+      cancelOnError: true,
+    );
+  }
+
+  final Socket _socket;
+  late final StreamSubscription<Uint8List> _subscription;
+  final _buffer = BytesBuilder(copy: false);
+  var _wanted = 0;
+  var _closed = false;
+  var _held = false;
+  Completer<void>? _waiting;
+
+  // Pauses nest in a subscription, so the state is kept here: one hold, one
+  // release.
+  void _hold() {
+    if (_held) return;
+    _held = true;
+    _subscription.pause();
+  }
+
+  void _release() {
+    if (!_held) return;
+    _held = false;
+    _subscription.resume();
+  }
+
+  void _wake() {
+    final waiting = _waiting;
+    _waiting = null;
+    if (waiting != null && !waiting.isCompleted) waiting.complete();
+  }
+
+  /// Exactly [count] bytes, or [LinkAbort] with [LinkClosed] when the peer
+  /// ends first. The socket is read only as far as a pending read needs, so a
+  /// peer cannot make this end buffer more than a read asked for.
+  Future<Uint8List> read(int count) async {
+    _wanted = count;
+    while (_buffer.length < count) {
+      if (_closed) throw const LinkAbort(LinkClosed());
+      _release();
+      final waiting = _waiting ??= Completer<void>();
+      await waiting.future;
+    }
+    _hold();
+    final all = _buffer.takeBytes();
+    if (all.length > count) _buffer.add(Uint8List.sublistView(all, count));
+    return Uint8List.fromList(Uint8List.sublistView(all, 0, count));
+  }
+
+  void write(List<int> bytes) => _socket.add(bytes);
+
+  Future<void> flush() => _socket.flush();
+
+  /// Drops the connection without waiting for the peer.
+  void destroy() {
+    unawaited(_subscription.cancel());
+    _socket.destroy();
+  }
+}
+
+/// A random 32-byte scalar for CPace's `sample_scalar`.
+Uint8List sampleScalar(Random random) =>
+    Uint8List.fromList([for (var i = 0; i < 32; i++) random.nextInt(256)]);
+
+/// The channel identifier of CPace for a link: the protocol and the direction.
+Uint8List channelIdentifierFor(LinkDirection direction) =>
+    lengthValueConcatenation([
+      utf8.encode('glitch-link/1'),
+      utf8.encode(direction.label),
+    ]);
+
+/// What the exchange's key yields: a tag for each side to prove the code, and
+/// the one-shot keys of the payload and its receipt.
+///
+/// Every key here encrypts one message under the zero nonce and is never used
+/// twice, so the nonce cannot repeat.
+final class LinkSession {
+  LinkSession._(this._intermediateSessionKey, this._transcript);
+
+  final Uint8List _intermediateSessionKey;
+  final Uint8List _transcript;
+
+  static final _cipher = Chacha20.poly1305Aead();
+  static final _derivation = Hkdf(hmac: Hmac.sha512(), outputLength: 32);
+  static final _zeroNonce = Uint8List(12);
+
+  /// Null where CPace aborts: the peer's share is a point of low order.
+  static Future<LinkSession?> derive({
+    required Uint8List ownScalar,
+    required Uint8List peerShare,
+    required Uint8List initiatorShare,
+    required Uint8List responderShare,
+  }) async {
+    final transcript = transcriptInitiatorResponder(
+      initiatorShare: initiatorShare,
+      initiatorAssociatedData: const [],
+      responderShare: responderShare,
+      responderAssociatedData: const [],
+    );
+    final key = await intermediateSessionKey(
+      ownScalar: ownScalar,
+      peerShare: peerShare,
+      sessionId: const [],
+      transcript: transcript,
+    );
+    return key == null ? null : LinkSession._(key, transcript);
+  }
+
+  Future<SecretKey> _keyFor(String purpose) => _derivation.deriveKey(
+    secretKey: SecretKey(_intermediateSessionKey),
+    nonce: const [],
+    info: utf8.encode('glitch-link/1 $purpose'),
+  );
+
+  /// An authentication tag over the transcript under the purpose's key: the
+  /// proof that its maker holds the same code.
+  Future<Uint8List> tag(String purpose) async {
+    final box = await _cipher.encrypt(
+      const <int>[],
+      secretKey: await _keyFor(purpose),
+      nonce: _zeroNonce,
+      aad: _transcript,
+    );
+    return Uint8List.fromList(box.mac.bytes);
+  }
+
+  Future<bool> verifyTag(String purpose, Uint8List received) async {
+    try {
+      await _cipher.decrypt(
+        SecretBox(const <int>[], nonce: _zeroNonce, mac: Mac(received)),
+        secretKey: await _keyFor(purpose),
+        aad: _transcript,
+      );
+      return true;
+    } on SecretBoxAuthenticationError {
+      return false;
+    }
+  }
+
+  /// One frame: a four-byte big-endian length of what follows, then the
+  /// ciphertext and its tag.
+  Future<Uint8List> sealFrame(Uint8List payload) async {
+    if (payload.length > maximumPayloadBytes) {
+      throw const LinkAbort(LinkPayloadTooLarge());
+    }
+    final box = await _cipher.encrypt(
+      payload,
+      secretKey: await _keyFor('payload'),
+      nonce: _zeroNonce,
+      aad: _transcript,
+    );
+    final length = box.cipherText.length + tagBytes;
+    return Uint8List.fromList([
+      length >> 24 & 0xff,
+      length >> 16 & 0xff,
+      length >> 8 & 0xff,
+      length & 0xff,
+      ...box.cipherText,
+      ...box.mac.bytes,
+    ]);
+  }
+
+  /// Reads one frame. The length prefix is checked against the payload ceiling
+  /// before a byte of the body is read.
+  Future<Uint8List> readFrame(LinkWire wire) async {
+    final prefix = await wire.read(_lengthPrefixBytes);
+    final length =
+        prefix[0] << 24 | prefix[1] << 16 | prefix[2] << 8 | prefix[3];
+    if (length < tagBytes) throw const LinkAbort(LinkClosed());
+    if (length - tagBytes > maximumPayloadBytes) {
+      throw const LinkAbort(LinkPayloadTooLarge());
+    }
+    final body = await wire.read(length);
+    try {
+      final clear = await _cipher.decrypt(
+        SecretBox(
+          Uint8List.sublistView(body, 0, length - tagBytes),
+          nonce: _zeroNonce,
+          mac: Mac(Uint8List.sublistView(body, length - tagBytes)),
+        ),
+        secretKey: await _keyFor('payload'),
+        aad: _transcript,
+      );
+      return Uint8List.fromList(clear);
+    } on SecretBoxAuthenticationError {
+      throw const LinkAbort(LinkClosed());
+    }
+  }
+}

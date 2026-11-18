@@ -100,6 +100,18 @@ areas:
     checklists: [UC-04]
     risk: high
 
+  - id: data/device-link
+    what: The device link — CPace over one ChaCha20-Poly1305 frame between two of the user's devices on a LAN, and the address a listener binds to
+    paths:
+      - lib/data/net/device_link/**
+      - test/data/net/device_link/**
+    tests:
+      - flutter test test/data/net/device_link
+      - flutter test test/data/vpn/routing_rules_service_test.dart
+    checks: []
+    checklists: []
+    risk: high
+
   - id: data/transport
     what: The subscription fetch, the response policy and the local-address rule, held to the published responses
     paths:

@@ -641,6 +641,32 @@ refresh added afterwards is not in the tunnel.
 - Android backup is off, because a restored database is one nothing can decrypt: `docs/map/platform.md`,
   *Android*.
 
+### The device link
+
+`lib/data/net/device_link/` moves one payload between two of the user's devices on a LAN: a config to a TV,
+or a TV's report, logs or Inspector rows to a phone or a desktop. The TV is the listener
+(`LinkListener.bind`), the phone or desktop the client (`exchangeWithListener`); each ends in `Ok` with the
+payload (null for the end that sent) or a `LinkFailure`. It is the app's own, in Dart, not the core's.
+
+- The key exchange is CPace on CPACE-X25519-SHA512 (draft-irtf-cfrg-cpace-21), `cpace.dart`, step by step as the
+  draft reads, with the draft's appendix B vectors in `cpace_test.dart`. The password is the six-symbol code
+  (`link_code.dart`, Crockford's alphabet, 30 bits), the channel identifier binds the protocol and the direction
+  (`LinkDirection`), so a peer in the wrong direction never agrees on a key and looks like a wrong code. X25519,
+  ChaCha20-Poly1305 and HKDF come from the `cryptography` package, SHA-512 from `crypto`.
+- Both ends prove the code with a tag over the transcript, the client first, so a listener answers a guess
+  with a status byte and nothing keyed. Every guess that reaches the tag is counted, right or wrong; three
+  refused close the listener (`LinkAttemptsExhausted`). A connection that drops or stalls before its tag costs
+  nothing, since it learned nothing, and the connection deadline bounds how long it holds the listener.
+- Connections are served one after another. The payload is one frame whose length prefix is checked against
+  `maximumPayloadBytes` before the body is read; the receiver sends a receipt tag.
+- The listener binds the device's own LAN address, never the unspecified one: `findLinkAddress` takes a private
+  IPv4 address from an interface whose name is not a tunnel, a virtual machine or a container (the TUN's
+  10.0.0.2 is private too), LAN names first. Dart's `NetworkInterface.list` lists interfaces on Android 13
+  (a Redmi Note 10 Pro: `wlan0` and its IPv4), where Go's `net.Interfaces` fails.
+- The link needs the LAN outside the tunnel: Android keeps the app's own package out of its tunnel, and
+  `localNetworksDirect: true` (`routing_rules_service_test.dart` pins it on every engine and platform) keeps
+  10/8, 172.16/12 and 192.168/16 off the TUN on Windows.
+
 ### Its tests
 
 New logic here ships with tests: link and subscription parsers, the transport and its address rule,
@@ -675,6 +701,7 @@ Areas: `docs/map/areas/data.yaml`.
   `flexible_base64.dart`, `share_link.dart` (the core's `Split`), `share_link_server.dart` (the
   WireGuard, socks and http readers),
   `parse_failure.dart`.
+- `lib/data/net/device_link/` — the device link (see *The device link*).
 - `lib/data/net/` — `subscription_client.dart`, `response_policy.dart`, `address_policy.dart`
   (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
