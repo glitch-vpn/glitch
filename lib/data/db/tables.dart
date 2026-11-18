@@ -67,6 +67,10 @@ enum CatchAll { proxyAll, directAll }
 /// which the `update_*` selection columns name.
 enum UpdateRouteChoice { directly, proxy, server }
 
+/// The Wi-Fi band the hotspot asks for; [auto] lets the adapter pick, and the
+/// others are offered only where the adapter has them.
+enum HotspotBandChoice { auto, ghz2_4, ghz5 }
+
 /// Where Standard takes its resolvers from. Custom's addresses stay in the
 /// default group's `dns_servers`.
 enum StandardDns {
@@ -277,6 +281,23 @@ class AppSettings extends Table {
   /// A JSON object of the widths the user set on the advanced servers table's
   /// columns (`servers_table_column_widths.dart`); null keeps every default.
   TextColumn get serversTableColumnWidths => text().nullable()();
+
+  /// The Windows hotspot's switch in Settings › Connection.
+  BoolColumn get hotspotEnabled =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Whether the hotspot's devices lose the internet while the VPN is off,
+  /// rather than going out directly.
+  BoolColumn get hotspotBlockWhileVpnOff =>
+      boolean().withDefault(const Constant(true))();
+
+  /// Null until the first switch-on mints a name and a passphrase
+  /// (`hotspot_repository.dart`), since sqlite cannot default a column to a
+  /// random value.
+  TextColumn get hotspotName => text().nullable()();
+  TextColumn get hotspotPassphrase => text().nullable()();
+  TextColumn get hotspotBand =>
+      textEnum<HotspotBandChoice>().withDefault(const Constant('auto'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -530,4 +551,16 @@ class GeoTags extends Table {
   /// upstream file had, so a rule is checked against the whole list and a tag
   /// the held file lacks is fetched rather than reported missing.
   BoolColumn get held => boolean().withDefault(const Constant(true))();
+}
+
+/// A device the user blocked on the hotspot, kept while it is away and across
+/// launches. [lastName] is what the device last called itself, so the list can
+/// still name it.
+class HotspotBlockedDevices extends Table {
+  /// Upper case, colon-separated.
+  TextColumn get mac => text()();
+  TextColumn get lastName => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {mac};
 }

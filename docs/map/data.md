@@ -677,7 +677,7 @@ Areas: `docs/map/areas/data.yaml`.
   (`redirectTarget`, the local-address rule), `update_route.dart`, `update_routes.dart`, `download_routes.dart`, `server_relay_routes.dart`, `routed_http_client.dart`, `socks5_connector.dart`, `background_download_gate.dart`, `subscription_refresher.dart`, `refresh_scheduler.dart`; `lib/data/geo/geo_group_fetcher.dart` starts the
   geo fetches of a group.
 - `lib/data/repositories/` — `config_repository.dart`, `subscription_repository.dart`,
-  `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `active_connection.dart`,
+  `rule_repository.dart`, `geo_repository.dart`, `settings_repository.dart`, `hotspot_repository.dart`, `active_connection.dart`,
   `server_selection.dart`, `update_route_resetter.dart`, `store_failure.dart` (`guardedRead`, `guardedWrite`),
   `repository_failure.dart`.
 - `lib/data/data_providers.dart` — the providers the app reads the data layer through;

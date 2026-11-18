@@ -1972,6 +1972,69 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _hotspotEnabledMeta = const VerificationMeta(
+    'hotspotEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> hotspotEnabled = GeneratedColumn<bool>(
+    'hotspot_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hotspot_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _hotspotBlockWhileVpnOffMeta =
+      const VerificationMeta('hotspotBlockWhileVpnOff');
+  @override
+  late final GeneratedColumn<bool> hotspotBlockWhileVpnOff =
+      GeneratedColumn<bool>(
+        'hotspot_block_while_vpn_off',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("hotspot_block_while_vpn_off" IN (0, 1))',
+        ),
+        defaultValue: const Constant(true),
+      );
+  static const VerificationMeta _hotspotNameMeta = const VerificationMeta(
+    'hotspotName',
+  );
+  @override
+  late final GeneratedColumn<String> hotspotName = GeneratedColumn<String>(
+    'hotspot_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hotspotPassphraseMeta = const VerificationMeta(
+    'hotspotPassphrase',
+  );
+  @override
+  late final GeneratedColumn<String> hotspotPassphrase =
+      GeneratedColumn<String>(
+        'hotspot_passphrase',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  late final GeneratedColumnWithTypeConverter<HotspotBandChoice, String>
+  hotspotBand = GeneratedColumn<String>(
+    'hotspot_band',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('auto'),
+  ).withConverter<HotspotBandChoice>($AppSettingsTable.$converterhotspotBand);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2007,6 +2070,11 @@ class $AppSettingsTable extends AppSettings
     backgroundWifiOnly,
     desktopAdvanced,
     serversTableColumnWidths,
+    hotspotEnabled,
+    hotspotBlockWhileVpnOff,
+    hotspotName,
+    hotspotPassphrase,
+    hotspotBand,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2242,6 +2310,42 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('hotspot_enabled')) {
+      context.handle(
+        _hotspotEnabledMeta,
+        hotspotEnabled.isAcceptableOrUnknown(
+          data['hotspot_enabled']!,
+          _hotspotEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hotspot_block_while_vpn_off')) {
+      context.handle(
+        _hotspotBlockWhileVpnOffMeta,
+        hotspotBlockWhileVpnOff.isAcceptableOrUnknown(
+          data['hotspot_block_while_vpn_off']!,
+          _hotspotBlockWhileVpnOffMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hotspot_name')) {
+      context.handle(
+        _hotspotNameMeta,
+        hotspotName.isAcceptableOrUnknown(
+          data['hotspot_name']!,
+          _hotspotNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('hotspot_passphrase')) {
+      context.handle(
+        _hotspotPassphraseMeta,
+        hotspotPassphrase.isAcceptableOrUnknown(
+          data['hotspot_passphrase']!,
+          _hotspotPassphraseMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2407,6 +2511,30 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}servers_table_column_widths'],
       ),
+      hotspotEnabled:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}hotspot_enabled'],
+          )!,
+      hotspotBlockWhileVpnOff:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}hotspot_block_while_vpn_off'],
+          )!,
+      hotspotName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hotspot_name'],
+      ),
+      hotspotPassphrase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hotspot_passphrase'],
+      ),
+      hotspotBand: $AppSettingsTable.$converterhotspotBand.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}hotspot_band'],
+        )!,
+      ),
     );
   }
 
@@ -2430,6 +2558,10 @@ class $AppSettingsTable extends AppSettings
   static JsonTypeConverter2<UpdateRouteChoice, String, String>
   $converterupdateRoute = const EnumNameConverter<UpdateRouteChoice>(
     UpdateRouteChoice.values,
+  );
+  static JsonTypeConverter2<HotspotBandChoice, String, String>
+  $converterhotspotBand = const EnumNameConverter<HotspotBandChoice>(
+    HotspotBandChoice.values,
   );
 }
 
@@ -2528,6 +2660,20 @@ class Settings extends DataClass implements Insertable<Settings> {
   /// A JSON object of the widths the user set on the advanced servers table's
   /// columns (`servers_table_column_widths.dart`); null keeps every default.
   final String? serversTableColumnWidths;
+
+  /// The Windows hotspot's switch in Settings › Connection.
+  final bool hotspotEnabled;
+
+  /// Whether the hotspot's devices lose the internet while the VPN is off,
+  /// rather than going out directly.
+  final bool hotspotBlockWhileVpnOff;
+
+  /// Null until the first switch-on mints a name and a passphrase
+  /// (`hotspot_repository.dart`), since sqlite cannot default a column to a
+  /// random value.
+  final String? hotspotName;
+  final String? hotspotPassphrase;
+  final HotspotBandChoice hotspotBand;
   const Settings({
     required this.id,
     required this.themeMode,
@@ -2562,6 +2708,11 @@ class Settings extends DataClass implements Insertable<Settings> {
     required this.backgroundWifiOnly,
     required this.desktopAdvanced,
     this.serversTableColumnWidths,
+    required this.hotspotEnabled,
+    required this.hotspotBlockWhileVpnOff,
+    this.hotspotName,
+    this.hotspotPassphrase,
+    required this.hotspotBand,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2663,6 +2814,21 @@ class Settings extends DataClass implements Insertable<Settings> {
         serversTableColumnWidths,
       );
     }
+    map['hotspot_enabled'] = Variable<bool>(hotspotEnabled);
+    map['hotspot_block_while_vpn_off'] = Variable<bool>(
+      hotspotBlockWhileVpnOff,
+    );
+    if (!nullToAbsent || hotspotName != null) {
+      map['hotspot_name'] = Variable<String>(hotspotName);
+    }
+    if (!nullToAbsent || hotspotPassphrase != null) {
+      map['hotspot_passphrase'] = Variable<String>(hotspotPassphrase);
+    }
+    {
+      map['hotspot_band'] = Variable<String>(
+        $AppSettingsTable.$converterhotspotBand.toSql(hotspotBand),
+      );
+    }
     return map;
   }
 
@@ -2743,6 +2909,17 @@ class Settings extends DataClass implements Insertable<Settings> {
           serversTableColumnWidths == null && nullToAbsent
               ? const Value.absent()
               : Value(serversTableColumnWidths),
+      hotspotEnabled: Value(hotspotEnabled),
+      hotspotBlockWhileVpnOff: Value(hotspotBlockWhileVpnOff),
+      hotspotName:
+          hotspotName == null && nullToAbsent
+              ? const Value.absent()
+              : Value(hotspotName),
+      hotspotPassphrase:
+          hotspotPassphrase == null && nullToAbsent
+              ? const Value.absent()
+              : Value(hotspotPassphrase),
+      hotspotBand: Value(hotspotBand),
     );
   }
 
@@ -2815,6 +2992,17 @@ class Settings extends DataClass implements Insertable<Settings> {
       serversTableColumnWidths: serializer.fromJson<String?>(
         json['serversTableColumnWidths'],
       ),
+      hotspotEnabled: serializer.fromJson<bool>(json['hotspotEnabled']),
+      hotspotBlockWhileVpnOff: serializer.fromJson<bool>(
+        json['hotspotBlockWhileVpnOff'],
+      ),
+      hotspotName: serializer.fromJson<String?>(json['hotspotName']),
+      hotspotPassphrase: serializer.fromJson<String?>(
+        json['hotspotPassphrase'],
+      ),
+      hotspotBand: $AppSettingsTable.$converterhotspotBand.fromJson(
+        serializer.fromJson<String>(json['hotspotBand']),
+      ),
     );
   }
   @override
@@ -2876,6 +3064,15 @@ class Settings extends DataClass implements Insertable<Settings> {
       'serversTableColumnWidths': serializer.toJson<String?>(
         serversTableColumnWidths,
       ),
+      'hotspotEnabled': serializer.toJson<bool>(hotspotEnabled),
+      'hotspotBlockWhileVpnOff': serializer.toJson<bool>(
+        hotspotBlockWhileVpnOff,
+      ),
+      'hotspotName': serializer.toJson<String?>(hotspotName),
+      'hotspotPassphrase': serializer.toJson<String?>(hotspotPassphrase),
+      'hotspotBand': serializer.toJson<String>(
+        $AppSettingsTable.$converterhotspotBand.toJson(hotspotBand),
+      ),
     };
   }
 
@@ -2913,6 +3110,11 @@ class Settings extends DataClass implements Insertable<Settings> {
     bool? backgroundWifiOnly,
     bool? desktopAdvanced,
     Value<String?> serversTableColumnWidths = const Value.absent(),
+    bool? hotspotEnabled,
+    bool? hotspotBlockWhileVpnOff,
+    Value<String?> hotspotName = const Value.absent(),
+    Value<String?> hotspotPassphrase = const Value.absent(),
+    HotspotBandChoice? hotspotBand,
   }) => Settings(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -2975,6 +3177,15 @@ class Settings extends DataClass implements Insertable<Settings> {
         serversTableColumnWidths.present
             ? serversTableColumnWidths.value
             : this.serversTableColumnWidths,
+    hotspotEnabled: hotspotEnabled ?? this.hotspotEnabled,
+    hotspotBlockWhileVpnOff:
+        hotspotBlockWhileVpnOff ?? this.hotspotBlockWhileVpnOff,
+    hotspotName: hotspotName.present ? hotspotName.value : this.hotspotName,
+    hotspotPassphrase:
+        hotspotPassphrase.present
+            ? hotspotPassphrase.value
+            : this.hotspotPassphrase,
+    hotspotBand: hotspotBand ?? this.hotspotBand,
   );
   Settings copyWithCompanion(AppSettingsCompanion data) {
     return Settings(
@@ -3078,6 +3289,22 @@ class Settings extends DataClass implements Insertable<Settings> {
           data.serversTableColumnWidths.present
               ? data.serversTableColumnWidths.value
               : this.serversTableColumnWidths,
+      hotspotEnabled:
+          data.hotspotEnabled.present
+              ? data.hotspotEnabled.value
+              : this.hotspotEnabled,
+      hotspotBlockWhileVpnOff:
+          data.hotspotBlockWhileVpnOff.present
+              ? data.hotspotBlockWhileVpnOff.value
+              : this.hotspotBlockWhileVpnOff,
+      hotspotName:
+          data.hotspotName.present ? data.hotspotName.value : this.hotspotName,
+      hotspotPassphrase:
+          data.hotspotPassphrase.present
+              ? data.hotspotPassphrase.value
+              : this.hotspotPassphrase,
+      hotspotBand:
+          data.hotspotBand.present ? data.hotspotBand.value : this.hotspotBand,
     );
   }
 
@@ -3118,7 +3345,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           ..write('probeAddress: $probeAddress, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced, ')
-          ..write('serversTableColumnWidths: $serversTableColumnWidths')
+          ..write('serversTableColumnWidths: $serversTableColumnWidths, ')
+          ..write('hotspotEnabled: $hotspotEnabled, ')
+          ..write('hotspotBlockWhileVpnOff: $hotspotBlockWhileVpnOff, ')
+          ..write('hotspotName: $hotspotName, ')
+          ..write('hotspotPassphrase: $hotspotPassphrase, ')
+          ..write('hotspotBand: $hotspotBand')
           ..write(')'))
         .toString();
   }
@@ -3158,6 +3390,11 @@ class Settings extends DataClass implements Insertable<Settings> {
     backgroundWifiOnly,
     desktopAdvanced,
     serversTableColumnWidths,
+    hotspotEnabled,
+    hotspotBlockWhileVpnOff,
+    hotspotName,
+    hotspotPassphrase,
+    hotspotBand,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -3196,7 +3433,12 @@ class Settings extends DataClass implements Insertable<Settings> {
           other.probeAddress == this.probeAddress &&
           other.backgroundWifiOnly == this.backgroundWifiOnly &&
           other.desktopAdvanced == this.desktopAdvanced &&
-          other.serversTableColumnWidths == this.serversTableColumnWidths);
+          other.serversTableColumnWidths == this.serversTableColumnWidths &&
+          other.hotspotEnabled == this.hotspotEnabled &&
+          other.hotspotBlockWhileVpnOff == this.hotspotBlockWhileVpnOff &&
+          other.hotspotName == this.hotspotName &&
+          other.hotspotPassphrase == this.hotspotPassphrase &&
+          other.hotspotBand == this.hotspotBand);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<Settings> {
@@ -3233,6 +3475,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
   final Value<bool> backgroundWifiOnly;
   final Value<bool> desktopAdvanced;
   final Value<String?> serversTableColumnWidths;
+  final Value<bool> hotspotEnabled;
+  final Value<bool> hotspotBlockWhileVpnOff;
+  final Value<String?> hotspotName;
+  final Value<String?> hotspotPassphrase;
+  final Value<HotspotBandChoice> hotspotBand;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -3267,6 +3514,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
     this.serversTableColumnWidths = const Value.absent(),
+    this.hotspotEnabled = const Value.absent(),
+    this.hotspotBlockWhileVpnOff = const Value.absent(),
+    this.hotspotName = const Value.absent(),
+    this.hotspotPassphrase = const Value.absent(),
+    this.hotspotBand = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -3302,6 +3554,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     this.backgroundWifiOnly = const Value.absent(),
     this.desktopAdvanced = const Value.absent(),
     this.serversTableColumnWidths = const Value.absent(),
+    this.hotspotEnabled = const Value.absent(),
+    this.hotspotBlockWhileVpnOff = const Value.absent(),
+    this.hotspotName = const Value.absent(),
+    this.hotspotPassphrase = const Value.absent(),
+    this.hotspotBand = const Value.absent(),
   });
   static Insertable<Settings> custom({
     Expression<int>? id,
@@ -3337,6 +3594,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Expression<bool>? backgroundWifiOnly,
     Expression<bool>? desktopAdvanced,
     Expression<String>? serversTableColumnWidths,
+    Expression<bool>? hotspotEnabled,
+    Expression<bool>? hotspotBlockWhileVpnOff,
+    Expression<String>? hotspotName,
+    Expression<String>? hotspotPassphrase,
+    Expression<String>? hotspotBand,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3383,6 +3645,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       if (desktopAdvanced != null) 'desktop_advanced': desktopAdvanced,
       if (serversTableColumnWidths != null)
         'servers_table_column_widths': serversTableColumnWidths,
+      if (hotspotEnabled != null) 'hotspot_enabled': hotspotEnabled,
+      if (hotspotBlockWhileVpnOff != null)
+        'hotspot_block_while_vpn_off': hotspotBlockWhileVpnOff,
+      if (hotspotName != null) 'hotspot_name': hotspotName,
+      if (hotspotPassphrase != null) 'hotspot_passphrase': hotspotPassphrase,
+      if (hotspotBand != null) 'hotspot_band': hotspotBand,
     });
   }
 
@@ -3420,6 +3688,11 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
     Value<bool>? backgroundWifiOnly,
     Value<bool>? desktopAdvanced,
     Value<String?>? serversTableColumnWidths,
+    Value<bool>? hotspotEnabled,
+    Value<bool>? hotspotBlockWhileVpnOff,
+    Value<String?>? hotspotName,
+    Value<String?>? hotspotPassphrase,
+    Value<HotspotBandChoice>? hotspotBand,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -3461,6 +3734,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
       desktopAdvanced: desktopAdvanced ?? this.desktopAdvanced,
       serversTableColumnWidths:
           serversTableColumnWidths ?? this.serversTableColumnWidths,
+      hotspotEnabled: hotspotEnabled ?? this.hotspotEnabled,
+      hotspotBlockWhileVpnOff:
+          hotspotBlockWhileVpnOff ?? this.hotspotBlockWhileVpnOff,
+      hotspotName: hotspotName ?? this.hotspotName,
+      hotspotPassphrase: hotspotPassphrase ?? this.hotspotPassphrase,
+      hotspotBand: hotspotBand ?? this.hotspotBand,
     );
   }
 
@@ -3592,6 +3871,25 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
         serversTableColumnWidths.value,
       );
     }
+    if (hotspotEnabled.present) {
+      map['hotspot_enabled'] = Variable<bool>(hotspotEnabled.value);
+    }
+    if (hotspotBlockWhileVpnOff.present) {
+      map['hotspot_block_while_vpn_off'] = Variable<bool>(
+        hotspotBlockWhileVpnOff.value,
+      );
+    }
+    if (hotspotName.present) {
+      map['hotspot_name'] = Variable<String>(hotspotName.value);
+    }
+    if (hotspotPassphrase.present) {
+      map['hotspot_passphrase'] = Variable<String>(hotspotPassphrase.value);
+    }
+    if (hotspotBand.present) {
+      map['hotspot_band'] = Variable<String>(
+        $AppSettingsTable.$converterhotspotBand.toSql(hotspotBand.value),
+      );
+    }
     return map;
   }
 
@@ -3632,7 +3930,12 @@ class AppSettingsCompanion extends UpdateCompanion<Settings> {
           ..write('probeAddress: $probeAddress, ')
           ..write('backgroundWifiOnly: $backgroundWifiOnly, ')
           ..write('desktopAdvanced: $desktopAdvanced, ')
-          ..write('serversTableColumnWidths: $serversTableColumnWidths')
+          ..write('serversTableColumnWidths: $serversTableColumnWidths, ')
+          ..write('hotspotEnabled: $hotspotEnabled, ')
+          ..write('hotspotBlockWhileVpnOff: $hotspotBlockWhileVpnOff, ')
+          ..write('hotspotName: $hotspotName, ')
+          ..write('hotspotPassphrase: $hotspotPassphrase, ')
+          ..write('hotspotBand: $hotspotBand')
           ..write(')'))
         .toString();
   }
@@ -8496,6 +8799,230 @@ class GeoTagsCompanion extends UpdateCompanion<GeoTag> {
   }
 }
 
+class $HotspotBlockedDevicesTable extends HotspotBlockedDevices
+    with TableInfo<$HotspotBlockedDevicesTable, HotspotBlockedDevice> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HotspotBlockedDevicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _macMeta = const VerificationMeta('mac');
+  @override
+  late final GeneratedColumn<String> mac = GeneratedColumn<String>(
+    'mac',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastNameMeta = const VerificationMeta(
+    'lastName',
+  );
+  @override
+  late final GeneratedColumn<String> lastName = GeneratedColumn<String>(
+    'last_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [mac, lastName];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hotspot_blocked_devices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HotspotBlockedDevice> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('mac')) {
+      context.handle(
+        _macMeta,
+        mac.isAcceptableOrUnknown(data['mac']!, _macMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_macMeta);
+    }
+    if (data.containsKey('last_name')) {
+      context.handle(
+        _lastNameMeta,
+        lastName.isAcceptableOrUnknown(data['last_name']!, _lastNameMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {mac};
+  @override
+  HotspotBlockedDevice map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HotspotBlockedDevice(
+      mac:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}mac'],
+          )!,
+      lastName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_name'],
+      ),
+    );
+  }
+
+  @override
+  $HotspotBlockedDevicesTable createAlias(String alias) {
+    return $HotspotBlockedDevicesTable(attachedDatabase, alias);
+  }
+}
+
+class HotspotBlockedDevice extends DataClass
+    implements Insertable<HotspotBlockedDevice> {
+  /// Upper case, colon-separated.
+  final String mac;
+  final String? lastName;
+  const HotspotBlockedDevice({required this.mac, this.lastName});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['mac'] = Variable<String>(mac);
+    if (!nullToAbsent || lastName != null) {
+      map['last_name'] = Variable<String>(lastName);
+    }
+    return map;
+  }
+
+  HotspotBlockedDevicesCompanion toCompanion(bool nullToAbsent) {
+    return HotspotBlockedDevicesCompanion(
+      mac: Value(mac),
+      lastName:
+          lastName == null && nullToAbsent
+              ? const Value.absent()
+              : Value(lastName),
+    );
+  }
+
+  factory HotspotBlockedDevice.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HotspotBlockedDevice(
+      mac: serializer.fromJson<String>(json['mac']),
+      lastName: serializer.fromJson<String?>(json['lastName']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'mac': serializer.toJson<String>(mac),
+      'lastName': serializer.toJson<String?>(lastName),
+    };
+  }
+
+  HotspotBlockedDevice copyWith({
+    String? mac,
+    Value<String?> lastName = const Value.absent(),
+  }) => HotspotBlockedDevice(
+    mac: mac ?? this.mac,
+    lastName: lastName.present ? lastName.value : this.lastName,
+  );
+  HotspotBlockedDevice copyWithCompanion(HotspotBlockedDevicesCompanion data) {
+    return HotspotBlockedDevice(
+      mac: data.mac.present ? data.mac.value : this.mac,
+      lastName: data.lastName.present ? data.lastName.value : this.lastName,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HotspotBlockedDevice(')
+          ..write('mac: $mac, ')
+          ..write('lastName: $lastName')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(mac, lastName);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HotspotBlockedDevice &&
+          other.mac == this.mac &&
+          other.lastName == this.lastName);
+}
+
+class HotspotBlockedDevicesCompanion
+    extends UpdateCompanion<HotspotBlockedDevice> {
+  final Value<String> mac;
+  final Value<String?> lastName;
+  final Value<int> rowid;
+  const HotspotBlockedDevicesCompanion({
+    this.mac = const Value.absent(),
+    this.lastName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HotspotBlockedDevicesCompanion.insert({
+    required String mac,
+    this.lastName = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : mac = Value(mac);
+  static Insertable<HotspotBlockedDevice> custom({
+    Expression<String>? mac,
+    Expression<String>? lastName,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (mac != null) 'mac': mac,
+      if (lastName != null) 'last_name': lastName,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HotspotBlockedDevicesCompanion copyWith({
+    Value<String>? mac,
+    Value<String?>? lastName,
+    Value<int>? rowid,
+  }) {
+    return HotspotBlockedDevicesCompanion(
+      mac: mac ?? this.mac,
+      lastName: lastName ?? this.lastName,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (mac.present) {
+      map['mac'] = Variable<String>(mac.value);
+    }
+    if (lastName.present) {
+      map['last_name'] = Variable<String>(lastName.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HotspotBlockedDevicesCompanion(')
+          ..write('mac: $mac, ')
+          ..write('lastName: $lastName, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8512,6 +9039,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RuleTargetHopsTable ruleTargetHops = $RuleTargetHopsTable(this);
   late final $GeoSourcesTable geoSources = $GeoSourcesTable(this);
   late final $GeoTagsTable geoTags = $GeoTagsTable(this);
+  late final $HotspotBlockedDevicesTable hotspotBlockedDevices =
+      $HotspotBlockedDevicesTable(this);
   late final Index serversProviderLink = Index(
     'servers_provider_link',
     'CREATE UNIQUE INDEX servers_provider_link ON servers (provider_id, raw_link)',
@@ -8536,6 +9065,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ruleTargetHops,
     geoSources,
     geoTags,
+    hotspotBlockedDevices,
     serversProviderLink,
     geoTagsSourceKindTag,
   ];
@@ -10696,6 +11226,11 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
       Value<String?> serversTableColumnWidths,
+      Value<bool> hotspotEnabled,
+      Value<bool> hotspotBlockWhileVpnOff,
+      Value<String?> hotspotName,
+      Value<String?> hotspotPassphrase,
+      Value<HotspotBandChoice> hotspotBand,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -10732,6 +11267,11 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> backgroundWifiOnly,
       Value<bool> desktopAdvanced,
       Value<String?> serversTableColumnWidths,
+      Value<bool> hotspotEnabled,
+      Value<bool> hotspotBlockWhileVpnOff,
+      Value<String?> hotspotName,
+      Value<String?> hotspotPassphrase,
+      Value<HotspotBandChoice> hotspotBand,
     });
 
 final class $$AppSettingsTableReferences
@@ -10987,6 +11527,32 @@ class $$AppSettingsTableFilterComposer
   ColumnFilters<String> get serversTableColumnWidths => $composableBuilder(
     column: $table.serversTableColumnWidths,
     builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hotspotEnabled => $composableBuilder(
+    column: $table.hotspotEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hotspotBlockWhileVpnOff => $composableBuilder(
+    column: $table.hotspotBlockWhileVpnOff,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hotspotName => $composableBuilder(
+    column: $table.hotspotName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hotspotPassphrase => $composableBuilder(
+    column: $table.hotspotPassphrase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<HotspotBandChoice, HotspotBandChoice, String>
+  get hotspotBand => $composableBuilder(
+    column: $table.hotspotBand,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
   $$ServersTableFilterComposer get selectedServerId {
@@ -11254,6 +11820,31 @@ class $$AppSettingsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get hotspotEnabled => $composableBuilder(
+    column: $table.hotspotEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hotspotBlockWhileVpnOff => $composableBuilder(
+    column: $table.hotspotBlockWhileVpnOff,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hotspotName => $composableBuilder(
+    column: $table.hotspotName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hotspotPassphrase => $composableBuilder(
+    column: $table.hotspotPassphrase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hotspotBand => $composableBuilder(
+    column: $table.hotspotBand,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ServersTableOrderingComposer get selectedServerId {
     final $$ServersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11511,6 +12102,32 @@ class $$AppSettingsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get hotspotEnabled => $composableBuilder(
+    column: $table.hotspotEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hotspotBlockWhileVpnOff => $composableBuilder(
+    column: $table.hotspotBlockWhileVpnOff,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hotspotName => $composableBuilder(
+    column: $table.hotspotName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hotspotPassphrase => $composableBuilder(
+    column: $table.hotspotPassphrase,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<HotspotBandChoice, String> get hotspotBand =>
+      $composableBuilder(
+        column: $table.hotspotBand,
+        builder: (column) => column,
+      );
+
   $$ServersTableAnnotationComposer get selectedServerId {
     final $$ServersTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -11695,6 +12312,11 @@ class $$AppSettingsTableTableManager
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
                 Value<String?> serversTableColumnWidths = const Value.absent(),
+                Value<bool> hotspotEnabled = const Value.absent(),
+                Value<bool> hotspotBlockWhileVpnOff = const Value.absent(),
+                Value<String?> hotspotName = const Value.absent(),
+                Value<String?> hotspotPassphrase = const Value.absent(),
+                Value<HotspotBandChoice> hotspotBand = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -11729,6 +12351,11 @@ class $$AppSettingsTableTableManager
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
                 serversTableColumnWidths: serversTableColumnWidths,
+                hotspotEnabled: hotspotEnabled,
+                hotspotBlockWhileVpnOff: hotspotBlockWhileVpnOff,
+                hotspotName: hotspotName,
+                hotspotPassphrase: hotspotPassphrase,
+                hotspotBand: hotspotBand,
               ),
           createCompanionCallback:
               ({
@@ -11765,6 +12392,11 @@ class $$AppSettingsTableTableManager
                 Value<bool> backgroundWifiOnly = const Value.absent(),
                 Value<bool> desktopAdvanced = const Value.absent(),
                 Value<String?> serversTableColumnWidths = const Value.absent(),
+                Value<bool> hotspotEnabled = const Value.absent(),
+                Value<bool> hotspotBlockWhileVpnOff = const Value.absent(),
+                Value<String?> hotspotName = const Value.absent(),
+                Value<String?> hotspotPassphrase = const Value.absent(),
+                Value<HotspotBandChoice> hotspotBand = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -11799,6 +12431,11 @@ class $$AppSettingsTableTableManager
                 backgroundWifiOnly: backgroundWifiOnly,
                 desktopAdvanced: desktopAdvanced,
                 serversTableColumnWidths: serversTableColumnWidths,
+                hotspotEnabled: hotspotEnabled,
+                hotspotBlockWhileVpnOff: hotspotBlockWhileVpnOff,
+                hotspotName: hotspotName,
+                hotspotPassphrase: hotspotPassphrase,
+                hotspotBand: hotspotBand,
               ),
           withReferenceMapper:
               (p0) =>
@@ -15927,6 +16564,175 @@ typedef $$GeoTagsTableProcessedTableManager =
       GeoTag,
       PrefetchHooks Function({bool sourceId})
     >;
+typedef $$HotspotBlockedDevicesTableCreateCompanionBuilder =
+    HotspotBlockedDevicesCompanion Function({
+      required String mac,
+      Value<String?> lastName,
+      Value<int> rowid,
+    });
+typedef $$HotspotBlockedDevicesTableUpdateCompanionBuilder =
+    HotspotBlockedDevicesCompanion Function({
+      Value<String> mac,
+      Value<String?> lastName,
+      Value<int> rowid,
+    });
+
+class $$HotspotBlockedDevicesTableFilterComposer
+    extends Composer<_$AppDatabase, $HotspotBlockedDevicesTable> {
+  $$HotspotBlockedDevicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get mac => $composableBuilder(
+    column: $table.mac,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastName => $composableBuilder(
+    column: $table.lastName,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HotspotBlockedDevicesTableOrderingComposer
+    extends Composer<_$AppDatabase, $HotspotBlockedDevicesTable> {
+  $$HotspotBlockedDevicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get mac => $composableBuilder(
+    column: $table.mac,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastName => $composableBuilder(
+    column: $table.lastName,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HotspotBlockedDevicesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HotspotBlockedDevicesTable> {
+  $$HotspotBlockedDevicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get mac =>
+      $composableBuilder(column: $table.mac, builder: (column) => column);
+
+  GeneratedColumn<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => column);
+}
+
+class $$HotspotBlockedDevicesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HotspotBlockedDevicesTable,
+          HotspotBlockedDevice,
+          $$HotspotBlockedDevicesTableFilterComposer,
+          $$HotspotBlockedDevicesTableOrderingComposer,
+          $$HotspotBlockedDevicesTableAnnotationComposer,
+          $$HotspotBlockedDevicesTableCreateCompanionBuilder,
+          $$HotspotBlockedDevicesTableUpdateCompanionBuilder,
+          (
+            HotspotBlockedDevice,
+            BaseReferences<
+              _$AppDatabase,
+              $HotspotBlockedDevicesTable,
+              HotspotBlockedDevice
+            >,
+          ),
+          HotspotBlockedDevice,
+          PrefetchHooks Function()
+        > {
+  $$HotspotBlockedDevicesTableTableManager(
+    _$AppDatabase db,
+    $HotspotBlockedDevicesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$HotspotBlockedDevicesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer:
+              () => $$HotspotBlockedDevicesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer:
+              () => $$HotspotBlockedDevicesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> mac = const Value.absent(),
+                Value<String?> lastName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HotspotBlockedDevicesCompanion(
+                mac: mac,
+                lastName: lastName,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String mac,
+                Value<String?> lastName = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HotspotBlockedDevicesCompanion.insert(
+                mac: mac,
+                lastName: lastName,
+                rowid: rowid,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          BaseReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HotspotBlockedDevicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HotspotBlockedDevicesTable,
+      HotspotBlockedDevice,
+      $$HotspotBlockedDevicesTableFilterComposer,
+      $$HotspotBlockedDevicesTableOrderingComposer,
+      $$HotspotBlockedDevicesTableAnnotationComposer,
+      $$HotspotBlockedDevicesTableCreateCompanionBuilder,
+      $$HotspotBlockedDevicesTableUpdateCompanionBuilder,
+      (
+        HotspotBlockedDevice,
+        BaseReferences<
+          _$AppDatabase,
+          $HotspotBlockedDevicesTable,
+          HotspotBlockedDevice
+        >,
+      ),
+      HotspotBlockedDevice,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15953,4 +16759,6 @@ class $AppDatabaseManager {
       $$GeoSourcesTableTableManager(_db, _db.geoSources);
   $$GeoTagsTableTableManager get geoTags =>
       $$GeoTagsTableTableManager(_db, _db.geoTags);
+  $$HotspotBlockedDevicesTableTableManager get hotspotBlockedDevices =>
+      $$HotspotBlockedDevicesTableTableManager(_db, _db.hotspotBlockedDevices);
 }

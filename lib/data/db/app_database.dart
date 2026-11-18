@@ -30,6 +30,7 @@ import 'schema_versions.dart'
         Schema30,
         Schema33,
         Schema34,
+        Schema38,
         Schema5,
         Schema6;
 import 'tables.dart';
@@ -52,6 +53,7 @@ const settingsRowId = 0;
     RuleTargetHops,
     GeoSources,
     GeoTags,
+    HotspotBlockedDevices,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -59,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
 
   AppDatabase.inMemory() : super(NativeDatabase.memory());
 
-  static const latestSchemaVersion = 37;
+  static const latestSchemaVersion = 38;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -508,6 +510,20 @@ class AppDatabase extends _$AppDatabase {
             appSettings,
             appSettings.selectedServerFromFavourites,
           );
+        });
+      }
+      if (from < 38) {
+        await _step('upgrade-to-38', () async {
+          await _addColumnOnce(m, appSettings, appSettings.hotspotEnabled);
+          await _addColumnOnce(
+            m,
+            appSettings,
+            appSettings.hotspotBlockWhileVpnOff,
+          );
+          await _addColumnOnce(m, appSettings, appSettings.hotspotName);
+          await _addColumnOnce(m, appSettings, appSettings.hotspotPassphrase);
+          await _addColumnOnce(m, appSettings, appSettings.hotspotBand);
+          await m.createTable(Schema38(database: this).hotspotBlockedDevices);
         });
       }
       if (from < 31) {
