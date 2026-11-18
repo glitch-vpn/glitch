@@ -110,4 +110,34 @@ void main() {
       expect(response, AppExitResponse.exit);
     },
   );
+
+  test(
+    'a core that does not load leaves the hotspot failed, not starting',
+    () async {
+      await HotspotRepository(db).setEnabled(true);
+      final container = makeContainer(
+        db,
+        overrides: [
+          vpnServiceProvider.overrideWithValue(
+            FakeVpnService()..unavailable = true,
+          ),
+          hotspotServiceProvider.overrideWith(
+            (ref) => serviceOn(supported: true),
+          ),
+        ],
+      );
+
+      container.read(hotspotLifecycleProvider);
+      await pumpEventQueue();
+
+      expect(
+        container.read(reportedHotspotProvider).status,
+        const HotspotStatus(
+          HotspotPhase.failed,
+          HotspotReason.serviceUnavailable,
+        ),
+      );
+      expect(native.calls, isNot(contains('hotspotStart')));
+    },
+  );
 }

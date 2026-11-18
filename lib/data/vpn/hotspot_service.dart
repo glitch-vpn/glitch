@@ -184,6 +184,17 @@ class HotspotService {
   bool _credentialsRefused = false;
   bool _disposed = false;
 
+  /// Whether the switch is on, once [start], [setEnabled] or [coreUnavailable]
+  /// has read it: a hotspot the plugin reports off while it is on has stopped,
+  /// which is a failure to start again, not a start still to come.
+  bool _switchOn = false;
+
+  /// False until the switch has been read, when «off» means a start not yet
+  /// made.
+  bool _switchRead = false;
+  bool _applying = false;
+  bool _coreUnavailable = false;
+
   ValueListenable<HotspotSnapshot> get snapshot => _snapshot;
 
   /// The limits `VpnHotspotChannel.isValidSsid` and `isValidPassphrase` hold,
@@ -209,12 +220,25 @@ class HotspotService {
     await _channel.reconcile();
     final settings = await _repository.read();
     _blocked = settings.blockedDevices;
+    _coreUnavailable = false;
+    _switchOn = settings.enabled;
+    _switchRead = true;
     _publish();
     if (settings.enabled) {
       await _apply(settings);
     } else {
       await _stopIfOurs();
     }
+  });
+
+  /// The core did not load, so no hotspot can be started: with the switch on the
+  /// snapshot reads failed, with the service unavailable.
+  Future<Result<void, RepositoryFailure>> coreUnavailable() => _run(() async {
+    final settings = await _repository.read();
+    _switchOn = settings.enabled;
+    _switchRead = true;
+    _coreUnavailable = true;
+    _publish();
   });
 
   /// Stops the hotspot and puts the user's own Mobile hotspot settings back,
@@ -225,6 +249,8 @@ class HotspotService {
   Future<Result<void, RepositoryFailure>> setEnabled(bool enabled) async {
     final stored = await _repository.setEnabled(enabled);
     if (stored is Err || !isSupportedPlatform) return stored;
+    _switchOn = enabled;
+    _switchRead = true;
     return _run(() async {
       if (enabled) {
         final settings = await _repository.read();
@@ -237,6 +263,7 @@ class HotspotService {
   }
 
   Future<Result<void, RepositoryFailure>> retry() => _run(() async {
+    _coreUnavailable = false;
     final settings = await _repository.read();
     _blocked = settings.blockedDevices;
     await _apply(settings);
@@ -349,6 +376,17 @@ class HotspotService {
   /// Hands the channel what is stored and starts it. A name or a passphrase
   /// that was never minted is minted first.
   Future<void> _apply(HotspotSettings stored) async {
+    _applying = true;
+    _publish();
+    try {
+      await _applyStored(stored);
+    } finally {
+      _applying = false;
+      _publish();
+    }
+  }
+
+  Future<void> _applyStored(HotspotSettings stored) async {
     var settings = stored;
     if (settings.name == null || settings.passphrase == null) {
       await _repository.setEnabled(true);
@@ -452,11 +490,11 @@ class HotspotService {
     ];
   }
 
-  static HotspotStatus _statusOf(
+  HotspotStatus _statusOf(
     HotspotUpdate update,
     HotspotCapability? capability,
   ) => switch (update.state) {
-    HotspotState.off => HotspotStatus.off,
+    HotspotState.off => _offStatus(),
     HotspotState.starting => const HotspotStatus(HotspotPhase.starting),
     HotspotState.on => const HotspotStatus(HotspotPhase.on),
     HotspotState.failed => HotspotStatus(
@@ -464,6 +502,17 @@ class HotspotService {
       _reasonOf(update.failure?.reason, capability),
     ),
   };
+
+  /// The plugin reports `off` before a start, after a stop and when Windows
+  /// turned the hotspot off. With the switch on only the first is not a failure.
+  HotspotStatus _offStatus() {
+    if (!_switchOn || !_switchRead) return HotspotStatus.off;
+    if (_applying) return const HotspotStatus(HotspotPhase.starting);
+    return HotspotStatus(
+      HotspotPhase.failed,
+      _coreUnavailable ? HotspotReason.serviceUnavailable : null,
+    );
+  }
 
   static HotspotReason? _reasonOf(
     HotspotFailureReason? reason,

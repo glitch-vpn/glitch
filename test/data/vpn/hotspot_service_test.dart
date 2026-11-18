@@ -72,6 +72,49 @@ void main() {
     expect((await store.read()).name, before.name);
   });
 
+  group('a hotspot that is off while the switch is on', () {
+    test('is failed with Retry after Windows turned it off', () async {
+      await service.setEnabled(true);
+      native.status = {'state': 'off'};
+
+      await channel.pollOnce();
+
+      expect(snapshot().status, const HotspotStatus(HotspotPhase.failed));
+      await service.retry();
+      expect(snapshot().status.phase, HotspotPhase.on);
+    });
+
+    test('reads off before the switch has been read, and while it is off', () {
+      expect(snapshot().status, HotspotStatus.off);
+    });
+
+    test(
+      'is failed with the service unavailable when the core is not up',
+      () async {
+        await store.setEnabled(true);
+
+        await service.coreUnavailable();
+
+        expect(
+          snapshot().status,
+          const HotspotStatus(
+            HotspotPhase.failed,
+            HotspotReason.serviceUnavailable,
+          ),
+        );
+      },
+    );
+
+    test(
+      'is not failed when the core is not up and the switch is off',
+      () async {
+        await service.coreUnavailable();
+
+        expect(snapshot().status, HotspotStatus.off);
+      },
+    );
+  });
+
   group('at app start', () {
     test('reconciles, then starts, when the switch is on', () async {
       await store.setEnabled(true);

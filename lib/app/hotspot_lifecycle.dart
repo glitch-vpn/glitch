@@ -43,8 +43,13 @@ void hotspotLifecycle(Ref ref) {
 Future<void> _startOnceCoreLoaded(HotspotService service, Ref ref) async {
   try {
     final initialized = await ref.watch(vpnInitializationProvider.future);
-    if (initialized is Ok) await service.start();
+    if (initialized is Ok) {
+      await service.start();
+    } else {
+      await service.coreUnavailable();
+    }
   } on Object catch (error) {
     debugPrint('hotspot start failed: ${error.runtimeType}');
+    await service.coreUnavailable();
   }
 }
