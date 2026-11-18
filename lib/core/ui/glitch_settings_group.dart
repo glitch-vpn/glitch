@@ -242,6 +242,7 @@ class GlitchSettingsRow extends StatelessWidget {
     this.description,
     this.descriptionColor,
     this.value,
+    this.detail,
     this.address = false,
     this.control,
     this.trail,
@@ -268,6 +269,10 @@ class GlitchSettingsRow extends StatelessWidget {
   /// A note's own colour, such as `danger`; `muted-fg` otherwise.
   final Color? descriptionColor;
   final String? value;
+
+  /// A second line of its own making, where [value]'s one string cannot say it:
+  /// a device's address and MAC side by side. Stands where [value] does.
+  final Widget? detail;
 
   /// The [value] is an address: `code-s`, wrapping at its tokens' reach and
   /// never cut.
@@ -337,6 +342,10 @@ class GlitchSettingsRow extends StatelessWidget {
                       .copyWith(color: colors.mutedFg),
                 ),
               ],
+              if (detail case final line?) ...[
+                SizedBox(height: tokens.metrics.spacing2xs),
+                line,
+              ],
               if (description case final note?) ...[
                 SizedBox(height: tokens.metrics.spacing2xs),
                 Text(
@@ -394,7 +403,7 @@ class GlitchSettingsRow extends StatelessWidget {
             : ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight:
-                    description == null && value == null
+                    description == null && value == null && detail == null
                         ? tokens.metrics.listRow
                         : tokens.metrics.listRowTall,
               ),

@@ -25,6 +25,12 @@ class AppIcons {
   /// The Wi-Fi hotspot's navigation item and its switch (K37).
   IconData get hotspot => GlitchIcons.wifiTethering;
 
+  /// «Share Wi-Fi»: the code that joins the hotspot's network.
+  IconData get shareNetwork => GlitchIcons.qrCode;
+
+  /// A device on the hotspot's network; a blocked one is [blocked].
+  IconData get device => GlitchIcons.devices;
+
   IconData get connect => GlitchIcons.playArrow;
 
   IconData get disconnect => GlitchIcons.pause;
@@ -216,5 +222,7 @@ class AppIcons {
     favourite,
     favouriteOutline,
     exitApp,
+    shareNetwork,
+    device,
   ];
 }
