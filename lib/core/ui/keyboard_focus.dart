@@ -260,7 +260,7 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
                                 target: this.context,
                                 scrollable: scrollable,
                                 overlayContext: overlayContext,
-                                sideReach: overflow,
+                                reach: overflow,
                               ),
                       child: Align(
                         alignment: Alignment.topLeft,
@@ -292,23 +292,24 @@ class _RingAboveNeighboursState extends State<_RingAboveNeighbours> {
 
 /// Cuts the ring, which is drawn in the overlay, to the viewport of the
 /// scrollable its control sits in, widened at the sides by the ring's reach, so
-/// it is never drawn above or below where the control is: nothing at all once
-/// the control has scrolled wholly out.
+/// it is never drawn below where the control is, nor above it except at a
+/// list's start: nothing at all once the control has scrolled wholly out.
 class _ViewportClipper extends CustomClipper<Rect> {
   _ViewportClipper({
     required this.target,
     required this.scrollable,
     required this.overlayContext,
-    required this.sideReach,
+    required this.reach,
   }) : super(reclip: scrollable.position);
 
   final BuildContext target;
   final ScrollableState scrollable;
   final BuildContext overlayContext;
 
-  /// How far the ring may stand beyond the viewport's left and right edges: a
-  /// control as wide as its viewport has its ring's outer stroke there.
-  final double sideReach;
+  /// How far the ring may stand beyond the viewport's left and right edges, and
+  /// its top edge at a list's start: a control as wide as its viewport has its
+  /// ring's outer stroke there.
+  final double reach;
 
   @override
   Rect getClip(Size size) {
@@ -330,11 +331,16 @@ class _ViewportClipper extends CustomClipper<Rect> {
     final viewport = inClip(viewportBox);
     final control = inClip(targetBox);
 
+    final position = scrollable.position;
+    final atStart =
+        position.axis == Axis.vertical &&
+        position.pixels <= position.minScrollExtent;
+
     return control.overlaps(viewport)
         ? Rect.fromLTRB(
-          viewport.left - sideReach,
-          viewport.top,
-          viewport.right + sideReach,
+          viewport.left - reach,
+          atStart ? viewport.top - reach : viewport.top,
+          viewport.right + reach,
           viewport.bottom,
         )
         : Rect.zero;
@@ -342,7 +348,7 @@ class _ViewportClipper extends CustomClipper<Rect> {
 
   @override
   bool shouldReclip(_ViewportClipper oldClipper) =>
-      oldClipper.sideReach != sideReach ||
+      oldClipper.reach != reach ||
       oldClipper.target != target ||
       oldClipper.scrollable != scrollable ||
       oldClipper.overlayContext != overlayContext;

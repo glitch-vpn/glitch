@@ -192,6 +192,27 @@ void main() {
     });
   });
 
+  testWidgets('the ring of the first row stands whole above the list', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await _openLogs(tester);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).last)
+          .position
+          .jumpTo(0);
+      await pumpFrames(tester, frames: 3);
+      await pressKeys(tester, [_down]);
+
+      final row = tester.getRect(find.byType(LogRow).first);
+      final reach = GlitchFocusRing.reach(
+        tester.element(find.byType(LogRow).first).tokens.metrics,
+      );
+      await pumpFrames(tester, frames: 3);
+      expect(ringClip(tester).top, lessThanOrEqualTo(row.top - reach));
+    });
+  });
+
   // A golden never scrolls to the end of the list, so the clearance of the last
   // row from the fade is read off the geometry here.
   testWidgets('the focused last visible row stands clear of the fade', (

@@ -64,6 +64,19 @@ void main() {
     ]);
   });
 
+  // TV32 with the D-pad on the first row of a list scrolled to its start: the
+  // ring keeps its top stroke at the list's edge.
+  _frames('tv32_first_row', 'Logs, the first row', (tester, variant) async {
+    await pumpTvInfo(tester, variant: variant);
+    await pressKeys(tester, [LogicalKeyboardKey.select]);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).last)
+        .position
+        .jumpTo(0);
+    await pumpFrames(tester, frames: 3);
+    await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+  });
+
   // TV36: the Routing Inspector opened from Info, the D-pad on the tab in force.
   _frames('tv36', 'Routing Inspector', (tester, variant) async {
     await pumpTvInspector(tester, variant: variant);
