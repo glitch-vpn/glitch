@@ -67,3 +67,31 @@ A connect takes about 5 seconds and a disconnect about 3, by the person's count.
 on is being asked: with it on, the core moves Windows' sharing to the tunnel and back on each of them.
 The plugin's review left one gap open: a stop that outlives the 15 s wait still lets its late report
 land in the next connect; the core tagging 505 with its session closes it whatever the timing.
+
+## Where the seconds go, 2026-11-18 (read from the code, not timed)
+
+The hotspot is ruled out: with its switch off a connect is at most a second faster. On the shipped
+sing-tun layer (`Makefile:42`) neither a connect nor a disconnect has a fixed sleep on the path where
+nothing fails; the time is in calls outside the code, in order. A connect (xray): `BuildConfig`'s
+pre-resolve of each pool host one after another, 3 s cap each (`xrayconfig.go:114-160`), `cfg.Build()`
+and `Instance.Start()` (`xray.go:253-270`), then the Wintun create and `configure()` with addresses, DNS,
+routes, WFP and a resolver flush (sing-tun fork `tun_windows.go:47-197`). mihomo instead runs one
+synchronous `ApplyConfig` (`engine_mihomo.go:411`). A disconnect (xray), all in sequence under
+`coreMutex`: the TUN close with `WintunCloseAdapter`, WFP close and a resolver flush (`xray_tun.go:211-228`),
+then `Instance.Close()` (`xray.go:379-398`); mihomo runs `Shutdown` and then a second, empty
+`ApplyConfig` (`engine_mihomo.go:525-542`). The app and the plugin add about 0.1 s.
+
+The core's Info log already brackets each step: `[Xray] Parsing link(s)` → `Starting core` (BuildConfig)
+→ `Core initialized` (`Instance.Start`) → `Starting the TUN layer` → `[tun] sing-tun stack started`
+(gate, Wintun, configure); on a stop `[Generic] stopStats` → `[tun] sing-tun stack stopped` (the TUN
+close) → `[Xray] Core stopped` (`Instance.Close`). The log screen's level is Off at every launch; set it
+to Info before the connect, and share only these lines (per-connection and DNS lines name hosts).
+
+Changes proposed for after the timings: report 505 once traffic, routes and DNS are gone and let the
+adapter's removal finish behind the adapter gate; close xray alongside the device rather than after it;
+resolve the pool's hosts in parallel with a bound; create the Wintun adapter while the config builds
+(a split in the sing-tun fork); keeping the adapter across sessions is the largest win and the person's
+decision, since the hotspot reads the adapter's presence.
+
+In the tun2socks layer only (not shipped by default): a stop's `cleanupTun` waits 50 × 200 ms for an
+adapter `engine.Stop` already removed (`tun_windows_config.go:56-78`, `:340`).
