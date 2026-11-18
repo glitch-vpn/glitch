@@ -69,6 +69,31 @@ void main() {
     });
   }
 
+  // A page whose root is a scroll view shrinks to its content, so a body given
+  // a loose height sits in the middle of the area instead of at its top.
+  testWidgets('a short scroll-view body fills the height right of the rail', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      GlitchShell(
+        selected: ShellDestination.home,
+        onSelected: (_) {},
+        onToggleTheme: () {},
+        onAdd: () {},
+        body: const SingleChildScrollView(
+          child: SizedBox(key: _bodyKey, height: 40),
+        ),
+      ),
+      mode: ShellMode.desktopSimple,
+    );
+
+    expect(
+      tester.getRect(find.byKey(_bodyKey)).top,
+      tester.getRect(find.byType(GlitchTopBar)).bottom,
+    );
+  });
+
   testWidgets("the phone's top bar is K1's 56 and the desktop's 40", (
     tester,
   ) async {

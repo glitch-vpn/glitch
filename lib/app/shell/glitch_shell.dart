@@ -166,9 +166,14 @@ class GlitchShell extends StatelessWidget {
                                           slidesUnderDrawer:
                                               mode == ShellMode.desktopSimple &&
                                               selected == ShellDestination.home,
-                                          child: SafeArea(
-                                            top: false,
-                                            child: body,
+                                          // Tight, so a page rooted in a scroll
+                                          // view fills the height rather than
+                                          // being centred in it.
+                                          child: SizedBox.expand(
+                                            child: SafeArea(
+                                              top: false,
+                                              child: body,
+                                            ),
                                           ),
                                         ),
                                       ),
