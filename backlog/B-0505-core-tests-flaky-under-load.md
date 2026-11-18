@@ -19,3 +19,10 @@ Each passes under load, or says what it needs (no parallel runs) and the gate sc
 ## Notes
 The fd count reads the whole process's descriptors, so another test's sockets closing mid-count can move
 it; the live tests wait on real sockets with fixed timeouts. Not looked at beyond the failure lines.
+
+## Evidence, 2026-11-18
+
+`TestXrayTunLayer_LeavesNoEventfdsOrFdsAcrossSessions` failed in CI on 9884dbb (run 44213463403, «xray-only
+(no_mihomo), main»): «open fds went from 22 to 20 over 25 sessions». It fails on any change, but a leak is
+growth; the count before it varies from run to run (19 and 23 in four full no_mihomo runs in WSL, all
+passing), so another test's descriptors closing during its count make it fail. It should fail on growth only.
