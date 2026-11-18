@@ -120,3 +120,45 @@ About. Still to change on the pages with the person's review: K34's security rul
 256-bit key in the QR and Noise NNpsk0, where the protocol above has CPace and the same code in the
 QR. The `glitch-design-system` digest still says eight characters, and runs once the person approves.
 - Cost: designer (Opus), about 315k tokens, 81 tool calls, 15 minutes.
+
+## Approved, 2026-11-18
+
+The person reviewed the frames and approved them as drawn, with the eight choices above: «всё выглядит
+супер».
+
+## Card (code, part 1: the link's protocol)
+Goal: Two of the user's devices on one network exchange one payload over an authenticated, encrypted
+link opened by a six-character code: a config to the TV, or the TV's report, logs or Inspector rows
+from it.
+Out of scope: every screen (parts 2 and 3); what a received payload becomes (the add flow's parsers,
+K28's Save and Share, K31's preview, all as they are).
+Domains: data (`lib/data/net/device_link/`, a new folder of `lib/data/net/`, placed in its area).
+Contract: this part is the contract the screens build on: a listener the TV opens and a client the
+phone or the desktop opens, each yielding the payload or a typed failure (wrong code with the tries
+left, code expired, peer not reached, too large, closed). One mechanism: a received config is text
+handed to the add flow's existing parse, as a paste is; a sent report or log is the bytes the
+existing Save and Share already produce.
+Design: none on screen; the protocol section above is the specification:
+- CPace on CPACE-X25519-SHA512 (draft-irtf-cfrg-cpace-21), the app's own, checked against the draft's
+  test vectors for this suite; X25519, ChaCha20-Poly1305 and HKDF from the `cryptography` package
+  (its licence and dependencies checked first, nothing that phones home), SHA-512 from `crypto`;
+- the code: six characters drawn as `K7Q-M2X`, case and the hyphen ignored, from an alphabet without
+  look-alike characters; the QR carries the address, the port and the code;
+- the TV listens only while its screen is open, on a random port bound to its Wi-Fi or Ethernet
+  address (never the tunnel's, never 0.0.0.0), for two minutes; connections one after another, each
+  with a handshake deadline of about 10 s; three failed handshakes close the listener; one transfer,
+  then closed; nothing in memory survives it;
+- the direction (a config in, or a report, logs or Inspector rows out) is bound into CPace's channel
+  identifier; the payload is one frame, capped on its length prefix at `maximumPayloadBytes`
+  (`lib/data/sources/payload_limit.dart`) before the body is read;
+- the interface address on Android 11+ comes from a source that works there, checked first;
+- `localNetworksDirect: true` (`lib/data/vpn/routing_rules_service.dart`) is pinned by a test, since
+  the link depends on it on Windows.
+Copy: none; failures are typed for part 2's words.
+Flows: none on screen; a loopback test of both ends in one process, and a manual run between the
+phone and the stick over adb before part 2 builds on it.
+Done when: the CPace test vectors pass; tests of every failure (wrong code to three tries, expiry,
+deadline, oversize prefix, a peer sending in the wrong direction, a second connection while one is
+held); `flutter analyze` clean; the tests `tool/areas.dart` names pass; `--check` passes; a
+security-reviewer and a domain-reviewer (xhigh) before it merges.
+Base: oss at the commit this part starts from.

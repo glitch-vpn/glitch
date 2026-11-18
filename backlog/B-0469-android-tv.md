@@ -761,12 +761,12 @@ K7. TV18: back «Home», title «Add configuration», the ways as F19 link rows,
 TV20: back «Add configuration», title «Type a link», the field holding the focus with the system
 keyboard over the lower half. TV21: back «Home», K7's step 2.2 without QR or paste, Add holding the
 ring. The pages win where they disagree.
-Copy: «Type a link» and the TV field's placeholder, which does not say Paste: from the copywriter,
-merged before the UI. The other strings exist (`Add configuration`, `Import from file`,
-`Stop adding?`).
+Copy: in (fc4e8a1c): `addConfig.tvTypeLink` «Type a link» / «Ввести ссылку» and
+`addConfig.tvFieldPlaceholder` «Config or subscription link» / «Конфиг или ссылка подписки», approved
+by the person. The other strings exist (`Add configuration`, `Import from file`, `Stop adding?`).
 Flows: on the stick, the add tile, Type a link, a link typed through the keyboard, Add, the server on
 Home; the add tile, Back through «Stop adding?»; Import from file to the picker and back.
 Done when: goldens of TV18, TV20 and TV21 in the four themes; widget tests of the D-pad order and the
 Back chain, «Stop adding?» included; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
 `tv_arrows_test.dart` too; the style-reviewer run.
-Base: oss after the copy merges.
+Base: oss at fc4e8a1c or later.
