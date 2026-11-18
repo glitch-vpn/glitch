@@ -224,3 +224,15 @@ The round reshaping part 1 into a connection was stopped mid-way: its work is th
 between the phone and the stick not done. It resumes from there, then goes to the security reviewer
 again (the wire format changed) and to a code review. `scratch.b0473.ifprobe` is still installed on
 the phone, waiting on the person's word.
+
+The style review the paused round had started finished on 6d48ed6a; its findings go to the resumed
+round: `link_failure.dart:12` and `data.md:652` still name the removed `bind`; the test helpers
+`_send` and `_receive` (`link_test.dart:111, 122`) test `is Err<…>` where the tree writes
+`case Err(:final failure)`; `LinkFailure`, now thrown, does not implement `Exception`; `_received`
+duplicates `valueOf`; three helper docs restate their helpers; a test named after `closesAt`; the
+unused `typedef LinkDeviceName`; the `@visibleForTesting` rule stated three times (keep
+`docs/code-style.md` §5.7, data.md a pointer, drop the paragraph on `receive`); the name's two limits
+in two files; §5.7's form (its first sentence repeats the heading, no «Where it lives:», «// Good:»);
+data.md:648 defines the shape against the replaced call. Two patterns for the guide: a sealed failure
+that is also the thrown type inside a folder, and a connection opened, named, then driving one
+transfer whose `Result` closes it.
