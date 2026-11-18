@@ -1290,6 +1290,26 @@ void main() {
       expect(routing.disableUDP, isTrue);
       expect(routing.localNetworksDirect, isTrue);
     });
+
+    // The device link (B-0473) reaches a peer on the LAN while a tunnel is up,
+    // and depends on private ranges staying off the TUN on every engine.
+    test('the LAN stays off the tunnel on every engine and platform', () {
+      for (final engine in [VpnEngine.xray, VpnEngine.mihomo]) {
+        for (final platform in RoutingPlatform.values) {
+          final routing =
+              _assemble(
+                engine: engine,
+                platform: platform,
+                preferences: preferences(),
+              ).routing!;
+          expect(
+            routing.localNetworksDirect,
+            isTrue,
+            reason: '$engine on $platform',
+          );
+        }
+      }
+    });
   });
 
   group('offerable rule kinds', () {
