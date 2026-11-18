@@ -454,6 +454,9 @@ class Translations$addConfig$en {
 	/// en: 'Type a link'
 	String get tvTypeLink => 'Type a link';
 
+	/// en: 'Import from file'
+	String get tvImportFromFile => 'Import from file';
+
 	/// en: 'Config or subscription link'
 	String get tvFieldPlaceholder => 'Config or subscription link';
 
@@ -3365,6 +3368,7 @@ extension on Translations {
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
 			'addConfig.tvTypeLink' => 'Type a link',
+			'addConfig.tvImportFromFile' => 'Import from file',
 			'addConfig.tvFieldPlaceholder' => 'Config or subscription link',
 			'addConfig.insecureLink' => 'insecure http link',
 			'addConfig.localLink' => 'link to a local address',
@@ -3765,9 +3769,9 @@ extension on Translations {
 			'routingLink.refused.profile' => 'Profile refused',
 			'diagnostics.title' => 'Diagnostics',
 			'diagnostics.checkAddresses' => 'Check addresses',
-			'diagnostics.addAddress' => 'Add address',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addAddress' => 'Add address',
 			'diagnostics.addressRemoved' => 'Address removed',
 			'diagnostics.run' => 'Run',
 			'diagnostics.stop' => 'Stop',

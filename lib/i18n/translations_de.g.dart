@@ -276,6 +276,7 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get addedTitle => 'Abo hinzugefügt';
 	@override String get fieldPlaceholder => 'Konfiguration oder Abo-Link einfügen';
 	@override String get tvTypeLink => 'Link eingeben';
+	@override String get tvImportFromFile => 'Aus Datei importieren';
 	@override String get tvFieldPlaceholder => 'Konfiguration oder Abo-Link';
 	@override String get insecureLink => 'unsicherer http-Link';
 	@override String get localLink => 'Link zu einer lokalen Adresse';
@@ -2057,6 +2058,7 @@ extension on TranslationsDe {
 			'addConfig.addedTitle' => 'Abo hinzugefügt',
 			'addConfig.fieldPlaceholder' => 'Konfiguration oder Abo-Link einfügen',
 			'addConfig.tvTypeLink' => 'Link eingeben',
+			'addConfig.tvImportFromFile' => 'Aus Datei importieren',
 			'addConfig.tvFieldPlaceholder' => 'Konfiguration oder Abo-Link',
 			'addConfig.insecureLink' => 'unsicherer http-Link',
 			'addConfig.localLink' => 'Link zu einer lokalen Adresse',
@@ -2457,9 +2459,9 @@ extension on TranslationsDe {
 			'routingLink.refused.profile' => 'Profil abgelehnt',
 			'diagnostics.title' => 'Diagnose',
 			'diagnostics.checkAddresses' => 'Prüfadressen',
-			'diagnostics.addAddress' => 'Adresse hinzufügen',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addAddress' => 'Adresse hinzufügen',
 			'diagnostics.addressRemoved' => 'Adresse entfernt',
 			'diagnostics.run' => 'Starten',
 			'diagnostics.stop' => 'Stoppen',

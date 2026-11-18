@@ -276,6 +276,7 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get addedTitle => 'Подписка добавлена';
 	@override String get fieldPlaceholder => 'Вставьте конфиг или ссылку подписки';
 	@override String get tvTypeLink => 'Ввести ссылку';
+	@override String get tvImportFromFile => 'Импорт из файла';
 	@override String get tvFieldPlaceholder => 'Конфиг или ссылка подписки';
 	@override String get insecureLink => 'небезопасная http-ссылка';
 	@override String get localLink => 'ссылка на локальный адрес';
@@ -2099,6 +2100,7 @@ extension on TranslationsRu {
 			'addConfig.addedTitle' => 'Подписка добавлена',
 			'addConfig.fieldPlaceholder' => 'Вставьте конфиг или ссылку подписки',
 			'addConfig.tvTypeLink' => 'Ввести ссылку',
+			'addConfig.tvImportFromFile' => 'Импорт из файла',
 			'addConfig.tvFieldPlaceholder' => 'Конфиг или ссылка подписки',
 			'addConfig.insecureLink' => 'небезопасная http-ссылка',
 			'addConfig.localLink' => 'ссылка на локальный адрес',
@@ -2499,9 +2501,9 @@ extension on TranslationsRu {
 			'routingLink.refused.profile' => 'Профиль отклонён',
 			'diagnostics.title' => 'Диагностика',
 			'diagnostics.checkAddresses' => 'Адреса проверки',
-			'diagnostics.addAddress' => 'Добавить адрес',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addAddress' => 'Добавить адрес',
 			'diagnostics.addressRemoved' => 'Адрес удалён',
 			'diagnostics.run' => 'Запустить',
 			'diagnostics.stop' => 'Остановить',

@@ -276,6 +276,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get addedTitle => 'Abonelik eklendi';
 	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
 	@override String get tvTypeLink => 'Bağlantı yaz';
+	@override String get tvImportFromFile => 'Dosyadan içe aktar';
 	@override String get tvFieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı';
 	@override String get insecureLink => 'güvensiz http bağlantısı';
 	@override String get localLink => 'yerel adrese bağlantı';
@@ -2044,6 +2045,7 @@ extension on TranslationsTr {
 			'addConfig.addedTitle' => 'Abonelik eklendi',
 			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
 			'addConfig.tvTypeLink' => 'Bağlantı yaz',
+			'addConfig.tvImportFromFile' => 'Dosyadan içe aktar',
 			'addConfig.tvFieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı',
 			'addConfig.insecureLink' => 'güvensiz http bağlantısı',
 			'addConfig.localLink' => 'yerel adrese bağlantı',
@@ -2444,9 +2446,9 @@ extension on TranslationsTr {
 			'routingLink.refused.profile' => 'Profil reddedildi',
 			'diagnostics.title' => 'Tanılama',
 			'diagnostics.checkAddresses' => 'Kontrol adresleri',
-			'diagnostics.addAddress' => 'Adres ekle',
 			_ => null,
 		} ?? switch (path) {
+			'diagnostics.addAddress' => 'Adres ekle',
 			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
 			'diagnostics.run' => 'Çalıştır',
 			'diagnostics.stop' => 'Durdur',

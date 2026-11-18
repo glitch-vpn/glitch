@@ -154,6 +154,7 @@
     "addedTitle": "Subscription added",
     "fieldPlaceholder": "Paste config or subscription link",
     "tvTypeLink": "Type a link",
+    "tvImportFromFile": "Import from file",
     "tvFieldPlaceholder": "Config or subscription link",
     "insecureLink": "insecure http link",
     "localLink": "link to a local address",

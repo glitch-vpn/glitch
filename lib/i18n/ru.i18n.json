@@ -157,6 +157,7 @@
     "addedTitle": "Подписка добавлена",
     "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",
     "tvTypeLink": "Ввести ссылку",
+    "tvImportFromFile": "Импорт из файла",
     "tvFieldPlaceholder": "Конфиг или ссылка подписки",
     "insecureLink": "небезопасная http-ссылка",
     "localLink": "ссылка на локальный адрес",

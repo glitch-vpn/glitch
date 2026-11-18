@@ -154,6 +154,7 @@
     "addedTitle": "Suscripción añadida",
     "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",
     "tvTypeLink": "Escribir un enlace",
+    "tvImportFromFile": "Importar desde archivo",
     "tvFieldPlaceholder": "Configuración o enlace de suscripción",
     "insecureLink": "enlace http inseguro",
     "localLink": "enlace a una dirección local",

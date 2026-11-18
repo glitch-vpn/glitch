@@ -153,6 +153,7 @@
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",
     "tvTypeLink": "Bağlantı yaz",
+    "tvImportFromFile": "Dosyadan içe aktar",
     "tvFieldPlaceholder": "Yapılandırma veya abonelik bağlantısı",
     "insecureLink": "güvensiz http bağlantısı",
     "localLink": "yerel adrese bağlantı",
