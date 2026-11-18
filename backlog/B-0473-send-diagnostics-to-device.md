@@ -106,3 +106,17 @@ DS6–DS8, DP4, DM6–DM9. Drawn as the designer recommends, for the person's re
 8. Glyphs: `devices` for Receive from TV, `send` for Send to TV, `lan` for TV not reached.
 
 The person, 2026-11-18: the code is 6 characters.
+
+- Cost: Plan (research, Opus), about 146k tokens, 60 tool calls, 8 minutes; designer (Opus), about
+  378k tokens, 86 tool calls, 17 minutes.
+- When TV29 lands: whether Back from a TV report never sent asks «Discard the report?», as the phone's
+  does (slice 9 of B-0469 leaves without asking while there is nowhere to send it).
+
+2026-11-18, the second round (designer, 1c78559b and 4d12ef47): the code is six characters, drawn as
+`K7Q-M2X` (30 bits; case and the hyphen ignored), on TV19, TV29, TV33 and K34, and on the desktop's
+code field (AS21–AS26, AM29, DS6). The phone's scrolled settings frames take their cut from a
+section's own rows, so About's new row moves none of them; NM2 shows CONNECTION and no longer all of
+About. Still to change on the pages with the person's review: K34's security rule and K38 describe a
+256-bit key in the QR and Noise NNpsk0, where the protocol above has CPace and the same code in the
+QR. The `glitch-design-system` digest still says eight characters, and runs once the person approves.
+- Cost: designer (Opus), about 315k tokens, 81 tool calls, 15 minutes.

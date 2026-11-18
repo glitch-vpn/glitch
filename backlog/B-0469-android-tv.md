@@ -729,3 +729,44 @@ Done when: goldens of TV37, TV38 and TV28 in the four themes; widget tests of th
 Back chain (the way up from the run stops it and shows the result); `flutter analyze` clean; the tests
 `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
 Base: oss at 1bb217d1.
+
+## Slice 9 merged, 2026-11-18
+
+a87aa191..1480df4f: Settings › About › Collect diagnostics on the TV opens TV37, TV38 and TV28 on the
+phone's controller and steps; the steps take a `RemoteFocusTarget` and a `rowBuilder` from the TV
+screen instead of branching on the shell, which `docs/code-style.md` now says for every shared widget.
+`TvScreen` lets a band action hold the focus on opening (Stop). The run list keeps the server being
+checked in view from its first frame, on every shell (the phone's mixed-run goldens moved by two rows).
+TV28's band stays empty until Send exists (B-0473); Back from the result leaves without asking, which
+B-0473 revisits with TV29. Not yet walked on the stick, nor is 22b880ed.
+
+- Cost: fullstack (Sonnet), about 270k tokens, about 300 tool calls over three rounds, about 26 minutes;
+  domain-reviewer (Opus, high), about 120k tokens, 38 tool calls, 5 minutes, no blocking findings and
+  seven to fix.
+
+## Card (code, slice 10: adding a config on the TV)
+Goal: The shelf's add tile and the empty Home's button open TV18, the TV's ways to add, read with the
+remote. Type a link (TV20) takes a config or subscription link from the system keyboard, Import from
+file opens the system's file picker, and either leads to TV21, K7's step 2.2 on the TV: Add holds the
+ring, nothing is stored before it, and the way up asks «Stop adding?».
+Out of scope: Receive from phone or computer (TV19, TV22: the device link, B-0473), so TV18 lists the
+two other ways until then; the phone's and the desktop's add flow, unchanged.
+Domains: app-ui (the TV shell's add flow; `lib/app/home_shell.dart` wires the TV's `onAddConfig`).
+Contract: none. One mechanism: the TV's steps are K7's (`add_config_panel.dart`,
+`add_config_stepper.dart`, their controller unchanged) laid in `TvScreen`s through `pushTvScreen`; a
+shared widget takes parameters and the TV screen wraps it for the D-pad (`docs/code-style.md`).
+Design: TV18, TV20 and TV21 in `design/cross-platform/screens-tv-add.jsx` (lines 5–37); `TvAddWays`,
+`TV_ADD_WAYS` and `TvSystemKeyboard` in `design/cross-platform/kit-tv.jsx` (about 1000–1030); K34 and
+K7. TV18: back «Home», title «Add configuration», the ways as F19 link rows, the D-pad on the first.
+TV20: back «Add configuration», title «Type a link», the field holding the focus with the system
+keyboard over the lower half. TV21: back «Home», K7's step 2.2 without QR or paste, Add holding the
+ring. The pages win where they disagree.
+Copy: «Type a link» and the TV field's placeholder, which does not say Paste: from the copywriter,
+merged before the UI. The other strings exist (`Add configuration`, `Import from file`,
+`Stop adding?`).
+Flows: on the stick, the add tile, Type a link, a link typed through the keyboard, Add, the server on
+Home; the add tile, Back through «Stop adding?»; Import from file to the picker and back.
+Done when: goldens of TV18, TV20 and TV21 in the four themes; widget tests of the D-pad order and the
+Back chain, «Stop adding?» included; `flutter analyze` clean; the tests `tool/areas.dart` names pass,
+`tv_arrows_test.dart` too; the style-reviewer run.
+Base: oss after the copy merges.
