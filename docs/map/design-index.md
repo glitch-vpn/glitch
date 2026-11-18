@@ -71,7 +71,7 @@ and run `apply.py`, never the card's file.
 - **K32** `design/cross-platform/kit-tv.jsx:767` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back
 - **K33** `design/cross-platform/kit-tv.jsx:847` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
 - **K34** `design/cross-platform/kit-tv.jsx:1032` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить
-- **K35** `design/cross-platform/kit-tv.jsx:1372` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
+- **K35** `design/cross-platform/kit-tv.jsx:1371` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
 - **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 - **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
 - **K38** `design/cross-platform/kit-link.jsx:258` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: камера или адрес и код, что отправить, отправлено, приём, сбои
@@ -991,24 +991,24 @@ and run `apply.py`, never the card's file.
 - `TvAddWays` :1006 — used by K34, TV18
 - `TvSystemKeyboard` :1020 — «Type a link»: the F2 config field with the system keyboard over the lower half. — used by TV20
 - `tvLinkCell` :1030 — used by K34
-- `TvSectionList` :1104 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TB19, TB18, TV23, TV25, TV44, TV26, TV27, TB11, TB12 and 1 more (2 cards, 11 frames)
-- `TvSettingsPage` :1135 — used by TV42, TV23, TV25, TV26, TV27
-- `TvGroup` :1146 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV42, TV43, TV40, TV18, TV33, TV23, TV39, TV25, TV44, TV26 and 2 more (2 cards, 12 frames)
-- `TvFocusRow` :1150 — used by K34, K35, TV42, TV43, TV40, TV18, TV33, TV23, TV25, TV44, TV26, TV27 and 1 more (2 cards, 11 frames)
-- `TvChoiceGroup` :1156 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39
-- `TvSegmentFocus` :1170 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
-- `TvInterfaceBody` :1179 — used by K35, TV23
-- `TvRoutingBody` :1192 — used by TV25, TV44
-- `TvToastLayer` :1228 — used by TV44
-- `TvConnectionBody` :1236 — used by K35, TV42
-- `TvProxyBody` :1259 — used by K35, TV43
-- `TvNotificationsBody` :1286 — used by TV26
-- `TvLanguageChoices` :1300 — The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick applies and returns to the row. — used by TV24
-- `TvAboutBody` :1314 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
-- `TvLicencesList` :1332 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
-- `TvLicenceText` :1345 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
-- `TvInfoLinks` :1358 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
-- `tvSettingsCell` :1370 — used by K35
+- `TvSectionList` :1103 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TB19, TB18, TV23, TV25, TV44, TV26, TV27, TB11, TB12 and 1 more (2 cards, 11 frames)
+- `TvSettingsPage` :1134 — used by TV42, TV23, TV25, TV26, TV27
+- `TvGroup` :1145 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV42, TV43, TV40, TV18, TV33, TV23, TV39, TV25, TV44, TV26 and 2 more (2 cards, 12 frames)
+- `TvFocusRow` :1149 — used by K34, K35, TV42, TV43, TV40, TV18, TV33, TV23, TV25, TV44, TV26, TV27 and 1 more (2 cards, 11 frames)
+- `TvChoiceGroup` :1155 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39
+- `TvSegmentFocus` :1169 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
+- `TvInterfaceBody` :1178 — used by K35, TV23
+- `TvRoutingBody` :1191 — used by TV25, TV44
+- `TvToastLayer` :1227 — used by TV44
+- `TvConnectionBody` :1235 — used by K35, TV42
+- `TvProxyBody` :1258 — used by K35, TV43
+- `TvNotificationsBody` :1285 — used by TV26
+- `TvLanguageChoices` :1299 — The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick applies and returns to the row. — used by TV24
+- `TvAboutBody` :1313 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
+- `TvLicencesList` :1331 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
+- `TvLicenceText` :1344 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
+- `TvInfoLinks` :1357 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
+- `tvSettingsCell` :1369 — used by K35
 
 ### `design/cross-platform/screens-add-config-more.jsx`
 
