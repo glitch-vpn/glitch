@@ -151,6 +151,10 @@ class AppIcons {
   IconData get favourite => GlitchIcons.star;
   IconData get favouriteOutline => GlitchIcons.starOutline;
 
+  /// The television's ways to add a config (TV18): a file, and a typed link.
+  IconData get importFromFile => GlitchIcons.hardDrive;
+  IconData get typeLink => GlitchIcons.editNote;
+
   /// F13's exit dialog.
   IconData get exitApp => GlitchIcons.logout;
 
@@ -221,6 +225,8 @@ class AppIcons {
     discardPending,
     favourite,
     favouriteOutline,
+    importFromFile,
+    typeLink,
     exitApp,
     shareNetwork,
     device,

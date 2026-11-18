@@ -175,6 +175,15 @@ components and the containers, and this file does not repeat them.
   `InspectorTableHead` and `InspectorRow` (`lifted` is the remote's focus, no `onTap`), with the Rule column
   only while `InspectorState.reportsRule`. The screen watches `inspectorControllerProvider`, so the core's
   inspector is on while TV36 is open and off when it is left by Back or the way back, or the app is hidden.
+- **Adding a config on the television** (K34, TV18, TV20, TV21): the shelf's add tile and the empty Home's
+  button call `pushTvAddConfig` (`features/home/presentation/tv/tv_add_config.dart`), not `showAddConfig`. It
+  owns one `AddConfigFlow` for the whole walk and registers it in `openAddConfigProvider`. TV18 lists Import from
+  file (`ConfigFilePicker`, the picker seam; the text goes into the flow as a paste does) and Type a link; TV20 is
+  `AddConfigField` as a single value, whose Done on the system keyboard goes on once the text reads; TV21 is K7's
+  `AddConfigStepperBody` (`showPaste: false`) and `AddConfigStepperActions`, whose buttons the screen wraps in
+  `TvFocusBox` through `focusTarget`. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the
+  phone's guard does, and every close (`AddConfigActions.close`) returns to the page that opened TV18. A link
+  from outside still opens the phone's panel through `showAddConfig`.
 
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep

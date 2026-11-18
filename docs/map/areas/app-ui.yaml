@@ -471,6 +471,7 @@ areas:
       - test/core/ui/tv_*
       - test/features/home/tv/**
       - test/features/settings/tv/**
+      - test/support/tv_add_harness.dart
       - test/support/tv_harness.dart
       - test/support/tv_info_harness.dart
       - test/support/tv_settings_harness.dart
@@ -478,7 +479,7 @@ areas:
       - test/golden/goldens/tv_*
     tests:
       - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_screen_test.dart test/features/home/tv test/features/settings/tv
-      - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart test/golden/tv_info_golden_test.dart
+      - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart test/golden/tv_info_golden_test.dart test/golden/tv_add_golden_test.dart
     checks: [AF-02/connect]
     checklists: []
 
@@ -542,6 +543,7 @@ areas:
       - lib/core/time/**
       - lib/core/utils/timestamp_format.dart
       - lib/core/utils/open_url.dart
+      - lib/core/utils/picked_text_file.dart
       - test/core/format/**
       - test/core/utils/timestamp_format_test.dart
       - test/core/format/**
