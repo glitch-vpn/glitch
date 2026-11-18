@@ -86,3 +86,23 @@ Read from the code and the docs; nothing was run live.
   above.
 - **To walk on the stick:** Android's always-on lockdown, another vendor's VPN on the phone or the
   desktop, and Wi-Fi client isolation.
+
+## Design drawn, 2026-11-18
+
+designer, 70cacf0f and da91ced0: K38 (the link on the phone and the desktop, `kit-link.jsx`), with K7,
+K20, K31 and K34 changed. Flow A, Send to TV: AS21–AS26, AP16, AM24–AM29. Flow D, Receive from TV:
+DS6–DS8, DP4, DM6–DM9. Drawn as the designer recommends, for the person's review:
+1. Receive from TV is a row of its own under Support in Settings › About, on every shell: the only place
+   all three have, and what a TV sends is for support.
+2. Send to TV is a link at the right of step 1's Supported formats line, while the field is empty, not
+   a third button beside Paste and QR: those bring a config in.
+3. The link opens as soon as the code is read, and the config is chosen after, so a failure shows at
+   once and the TV's two minutes are not spent reading a list.
+4. One config per send.
+5. A failure sits in the message line of the field it concerns, or in the camera's place after a scan;
+   no toast, no dialog.
+6. Received logs and connections show no Hide app names row: the TV applied it before sending.
+7. A received report has no provider support link.
+8. Glyphs: `devices` for Receive from TV, `send` for Send to TV, `lan` for TV not reached.
+
+The person, 2026-11-18: the code is 6 characters.
