@@ -16,6 +16,8 @@ None has failed in CI yet.
 ## What should happen
 Each passes under load, or says what it needs (no parallel runs) and the gate scripts respect it.
 
+2026-11-18: `TestSmoke_HotspotSharingOnBesideProxySession` failed in a full local smoke run at libglitchcore 427a3aa (v0.2.29) after 30 s, `[Xray] Failed to start: … failed to open geoip.dat` (a smoke temp assets folder without geoip.dat), and passed alone with and without the change under test; two full smoke runs on the same day's earlier commits passed.
+
 ## Notes
 The fd count reads the whole process's descriptors, so another test's sockets closing mid-count can move
 it; the live tests wait on real sockets with fixed timeouts. Not looked at beyond the failure lines.
