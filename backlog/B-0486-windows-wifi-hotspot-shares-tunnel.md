@@ -514,3 +514,17 @@ B-0510: a device given a blocked device's old address.
 - The plugin sends the blocked devices' MACs as they are; it keeps no address for a blocked device, and a
   device Windows does not list is blocked all the same.
 - Supersedes the IPv4 lines of «Contract, fixed 2026-11-17» and «amended after the plugin's review».
+
+## Released, 2026-11-18: the block by MAC, a clean quit, a connect behind a stop
+
+- Plugin v0.2.30 (e51d3df): the app quits while a hotspot call runs (the mutex is never destroyed; a late
+  worker drops its result), and a connect waits for a stop in progress to report its end (B-0509).
+- Core v0.2.29 (427a3aa) and plugin v0.2.31 (8e613b9): the per-device block by MAC on the hotspot's
+  adapter, held on the last known adapter while the list fails; the forward-layer filter is gone. Two
+  rounds of review; the probe's measurement is the evidence, the core's own filter has not been seen live.
+- The app (oss 60603032 and before): the pin, the window hidden first on a quit with the hotspot not off,
+  the hotspot screen filling the body, the larger desktop shell drawn only once the window has grown
+  (B-0267). Whole suite 5752 green.
+
+Waits on: the person's walk of the MAC block (with the tunnel up and down, and a second client), the quit,
+and B-0503's engine switch.
