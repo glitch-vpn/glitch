@@ -1,0 +1,52 @@
+// Cross-platform app — the phone's and the desktop's end of the device link (K38, B-0473). Send to TV is a step of
+// the add-config container (flow A: AS21–AS26, AP16, AM24–AM29); Receive from TV opens from Settings › About (flow D:
+// DS6–DS8, DP4, DM6–DM9). The TV's end is TV18–TV22, TV29, TV30, TV33 (K34).
+
+// ── Send to TV ──
+
+// The home under the container has servers: what goes to the TV is a config this device already holds.
+const sendSimple = (props) => <SimpleServerHome drawer={<SendToTv {...props} />} />;
+const sendPhone = (props, state = 'disconnected') => <MobileServerHome state={state} sheet={<SendToTv container="sheet" {...props} />} />;
+
+Object.assign(XP.screens, {
+  AS21: () => sendSimple({ step: 'form', form: { focus: 'code' } }),
+  AS22: () => sendSimple({ step: 'form', form: { code: 'K7Q4-M2XB', codeError: LINK_ERROR.wrongCode } }),
+  AS23: () => sendSimple({ step: 'choose', selected: 'glitch', send: 'loading' }),
+  AS24: () => sendSimple({ step: 'sent' }),
+  AS25: () => sendSimple({ step: 'form', form: { address: '192.168.0.24:41873', addressError: LINK_ERROR.unreached, notes: [LINK_NOTES.network] } }),
+  AS26: () => sendSimple({ step: 'form', form: { codeError: LINK_ERROR.expired } }),
+
+  AP16: () => <AdvancedServerHome groups={TABLE_GROUPS} drawer={<SendToTv step="choose" selected="router" />} />,
+
+  AM24: () => sendPhone({ step: 'scan' }),
+  AM25: () => sendPhone({ step: 'choose', selected: 'router' }),
+  AM26: () => sendPhone({ step: 'sent', what: 'Home router' }),
+  AM27: () => sendPhone({ step: 'failure', failure: { kind: 'expired' } }),
+  AM28: () => sendPhone({ step: 'failure', failure: { kind: 'unreached', vpn: true } }, 'connected'),
+  AM29: () => sendPhone({ step: 'form', form: { code: 'K7Q4-M2XB', codeError: LINK_ERROR.wrongCode } }),
+});
+
+// ── Receive from TV ──
+
+function DesktopReceive({ advanced = false, ...receive }) {
+  return (
+    <SettingsWindow advanced={advanced} tab="about" drawer={<ReceiveFromTv {...receive} />}>
+      <AboutPage />
+    </SettingsWindow>
+  );
+}
+
+const PhoneReceive = (receive) => <MobileSettings scrollTo="about" sheet={<ReceiveFromTv container="sheet" {...receive} />} />;
+
+Object.assign(XP.screens, {
+  DS6: () => <DesktopReceive step="form" form={{ focus: 'code' }} />,
+  DS7: () => <DesktopReceive step="report" />,
+  DS8: () => <DesktopReceive step="connections" />,
+
+  DP4: () => <DesktopReceive advanced step="logs" />,
+
+  DM6: () => <PhoneReceive step="scan" />,
+  DM7: () => <PhoneReceive step="receiving" />,
+  DM8: () => <PhoneReceive step="report" />,
+  DM9: () => <PhoneReceive step="logs" />,
+});

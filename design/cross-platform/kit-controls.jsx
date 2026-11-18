@@ -123,12 +123,23 @@ function FormatsToggle({ open }) {
   );
 }
 
+// The toggle's line, and at its right end what the stepper puts there (`trailing`: K38's «Send to TV»).
+function FormatsLine({ open, trailing }) {
+  if (!trailing) return <FormatsToggle open={open} />;
+  return (
+    <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--spacing-sm)' }}>
+      <FormatsToggle open={open} />
+      {trailing}
+    </div>
+  );
+}
+
 // One layout for every width: the drawer's 504 body and the sheet's 358 column wrap the chips alike.
-function SupportedFormats({ open = false }) {
-  if (!open) return <FormatsToggle open={false} />;
+function SupportedFormats({ open = false, trailing }) {
+  if (!open) return <FormatsLine open={false} trailing={trailing} />;
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', alignItems: 'flex-start' }}>
-      <FormatsToggle open />
+      <FormatsLine open trailing={trailing} />
       <div
         style={{
           width: '100%',
@@ -244,7 +255,9 @@ function FetchFailure({ reason = 'Server unavailable (503)' }) {
 //     with its address masked past the host, never the raw link.
 // TV (K34): `focusAction` rings the step's one button — Add, or Done at step 4 — as the one the D-pad holds; `paste`
 // false leaves out the Paste button, since a TV has no clipboard to take from.
-function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true }) {
+// sendToTv: K38's way to a TV, the F1 link · icon «Send to TV» at the right end of the formats line — step 1 only,
+//     while the field is empty: once a value is in the field the person is adding it here.
+function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width = 358, height = 308, maxHeight, details = null, value, focusAction = false, paste = true, sendToTv = true }) {
   const failed = step === '3.1';
   const fetching = step === '3' || failed;
   const added = step === '4';
@@ -276,7 +289,7 @@ function AddConfigStepper({ step = '1', qr = true, formats = 'collapsed', width 
               {paste && <PasteRow qr={qr} disabled={fetching} />}
             </>
           )}
-          {!added && !fetching && <SupportedFormats open={formats === 'open'} />}
+          {!added && !fetching && <SupportedFormats open={formats === 'open'} trailing={sendToTv && step === '1' ? <BtnLink icon="send" label="Send to TV" /> : null} />}
           {fetching && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', padding: 'var(--spacing-xs) 0', opacity: 0.4 }}>
               <span style={{ ...T.title, color: 'var(--fg)' }}>Config subscription</span>
@@ -428,6 +441,7 @@ XP.specs.K7 = () => (
           items: [
             'Поле, под ним btn-secondary Paste (content_paste), затем Supported formats (K6).',
             'QR (secondary-icon qr_scan) — только на телефоне, и Paste тянется до него. На десктопе QR нет ни в simple, ни в advanced: Paste по ширине подписи.',
+            'Шаг 1, пока поле пустое: в правом конце строки Supported formats — F1 ссылка с иконкой «Send to TV» (send 12): путь отправить свой конфиг на ТВ (K38). Ссылка, а не третья кнопка рядом с Paste и QR: Paste и QR вносят конфиг сюда, а эта уводит его отсюда, и строка кнопок остаётся строкой ввода. С значением в поле ссылки нет: человек добавляет его здесь.',
             'Шаг 1: поле пустое, Add — btn-secondary во всю ширину в disabled. 2.1 — вставлен конфиг AmneziaWG на 16 строк, 2.2 — ссылка подписки; оба прочитаны — рамка поля остаётся strong-muted (цвет у рамки только у предупреждения и ошибки), внутри поля статуса нет. Поле — редактор конфига (F2 config, см. «Редактор конфига»): набрано code 14/20 (JetBrains Mono) — и плейсхолдер, и значение; значение переносится на границе токена (/ . : ,), не посреди слова, и поле растёт строками по 20: 32, 52, 72 и дальше, сколько нужно значению.',
             '2.3 — ссылка по http: предупреждение — рамка accent-yellow, под полем «insecure http link» body-s warning-fg; Add остаётся доступной.',
             'Исключение из F2: строка сообщения не зарезервирована — зазор 4 и строка body-s 16 появляются только с сообщением (http-предупреждение, ошибка чтения) и сдвигают Paste вниз. Строка одна и не переносится: шторка телефона (358) — до 56 символов, дровер (504) — до 80; локализованный текст подбирается под бюджет.',

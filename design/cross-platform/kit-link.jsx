@@ -1,0 +1,327 @@
+// Cross-platform app — K38, the device link on the phone and the desktop (B-0473): the other end of K34. The TV
+// listens and shows its code; the phone reads it with the F20 camera, the desktop types the address and the code it
+// shows. Along the link a config goes to the TV («Send to TV», from the add-config sheet or drawer, K7), and the TV's
+// diagnostics report, logs or connections come back («Receive from TV», Settings › About, K20) to open in K28's Save
+// and Share or K31's preview. The phone and the desktop never listen.
+
+// The TV of the samples: the address and the code are K34's TV_LINK, the name is the one the TV gives itself.
+const LINKED_TV = { name: 'Mi TV Stick', host: '192.168.1.24', address: '192.168.1.24:41873', code: 'K7Q4-M2XD' };
+
+const LINK_TITLE = { send: 'Send to TV', receive: 'Receive from TV' };
+const LINK_MUTED = { ...T.body, color: 'var(--muted-fg)' };
+const LINK_STATE_TITLE = { ...T.title, color: 'var(--fg)' };
+const LINK_LINE = { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 };
+// A state in the container's body — failed, sent, receiving — laid out as K3's empty state: centred, 48 above and
+// below at the least; in the drawer, whose body is the window's height, in the middle of it.
+const LINK_STATE = { flex: '1 0 auto', padding: 'var(--spacing-2xl) var(--spacing-md)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 'var(--spacing-sm)', textAlign: 'center' };
+
+// The phone's way in: the F20 camera across the column and, 16 under it, the F1 primary «Enter address and code»
+// across the row, which swaps the camera for LinkCodeForm — the same two fields the desktop has, for a phone whose
+// camera is off or unavailable. The row is inset 3 at the left so the primary's aberration stays in the column, as
+// the add-config scanner's (AM8). A code is read as soon as it is in the square: there is nothing to press.
+function LinkScanner({ camera = 'scanning' }) {
+  return (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+      <CameraView state={camera} />
+      <div style={{ display: 'flex', paddingLeft: 3 }}>
+        <BtnPrimary label="Enter address and code" style={{ flex: '1 0 0', minWidth: 0 }} />
+      </div>
+    </div>
+  );
+}
+
+// One labelled field of the form: the label in label, 8, the F2 config field on one line (code 14/20: an address and
+// a code are values typed from the TV's screen) with its message line.
+function LinkField({ label, value, state, message }) {
+  const filled = value !== '';
+  const fieldState = state ?? (filled ? 'filled' : 'default');
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xs)', minWidth: 0 }}>
+      <span style={{ ...T.label, color: 'var(--fg)' }}>{label}</span>
+      <Field type="config" singleLine state={fieldState} value={value} placeholder="" message={message ?? ''} />
+    </div>
+  );
+}
+
+// The two fields a computer types — and a phone, from «Enter address and code»: Address and Code, as the TV labels
+// them under its QR (K34), 16 apart. One line under the title says where they come from. A failure stands on the
+// field it is about, in its message line: a wrong code and an expired one on Code, a TV not reached on Address, with
+// the notes under the fields saying what to check (body muted-fg, no fill or icon — notes in the content, F5).
+// address, code: what is typed. codeError / addressError: the message on that field.
+function LinkCodeForm({ address = LINKED_TV.address, code = LINKED_TV.code, addressError, codeError, focus = null, notes = [] }) {
+  const tone = (error, id) => (error ? 'error' : focus === id ? 'focused' : undefined);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', minWidth: 0 }}>
+      <span style={LINK_MUTED}>Shown on the TV under the QR code</span>
+      <LinkField label="Address" value={address} state={tone(addressError, 'address')} message={addressError} />
+      <LinkField label="Code" value={code} state={tone(codeError, 'code')} message={codeError} />
+      {notes.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2xs)' }}>
+          {notes.map((n) => <span key={n} style={LINK_MUTED}>{n}</span>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const LINK_ERROR = {
+  wrongCode: 'Wrong code, 2 tries left',
+  expired: 'Code expired. Press New code on the TV',
+  unreached: 'TV not reached',
+};
+const LINK_NOTES = {
+  network: 'Both devices must be on the same network',
+  vpn: 'The VPN on this device may keep the TV out of reach',
+};
+
+// A link that did not open after the camera read the code, in the camera's place: the glyph 32 muted-fg, 12, what
+// happened in title, 4, what to do in body muted-fg, centred and balanced (LINK_STATE). expired: the TV's listener has closed (the time ran out, or three wrong codes); unreached: nothing
+// answered at the address. `vpn` adds the line about this device's own tunnel, while it is up.
+const LINK_FAILURE = {
+  expired: { icon: 'timer_off', title: 'Code expired', lines: ['Press New code on the TV'] },
+  unreached: { icon: 'lan', title: 'TV not reached', lines: [LINK_NOTES.network] },
+};
+
+function LinkFailure({ kind = 'expired', vpn = false }) {
+  const f = LINK_FAILURE[kind];
+  const lines = vpn ? [...f.lines, LINK_NOTES.vpn] : f.lines;
+  return (
+    <div style={LINK_STATE}>
+      <Icon name={f.icon} size={32} color="var(--muted-fg)" />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)', maxWidth: 300 }}>
+        <span style={LINK_STATE_TITLE}>{f.title}</span>
+        {lines.map((l) => <span key={l} style={{ ...LINK_MUTED, textWrap: 'balance' }}>{l}</span>)}
+      </div>
+    </div>
+  );
+}
+
+// The TV at the other end, once the link is open, at the top of what follows: «To <TV>» while a config is chosen to
+// go, «From <TV>» over what came — body muted-fg, one line, an ellipsis for a long name. Both ends say who they are
+// linked with before anything goes; and what came is the TV's, not this device's.
+function LinkPeer({ direction = 'from', tv = LINKED_TV }) {
+  return <span style={{ ...LINK_MUTED, ...LINK_LINE, flexShrink: 0 }}>{`${direction === 'to' ? 'To' : 'From'} ${tv.name}`}</span>;
+}
+
+// What may go to the TV: one config, a subscription or a server of the user's own, as K16 choice rows under their
+// overlines — the radio alone marks the one picked. A subscription's second line is its server count, a server's its
+// K8 protocol; no flag, so the names of both sections stand on one edge. Nothing is picked when the list opens, so
+// Send waits for a choice.
+const LINK_SUBSCRIPTIONS = [
+  { id: 'glitch', label: 'Glitch VPN', description: '30 servers' },
+  { id: 'mug', label: 'Mug VPN', description: '12 servers' },
+];
+const LINK_OWN = [
+  { id: 'router', label: 'Home router', description: <ProtocolLine transport="awg" /> },
+  { id: 'office', label: 'Office Frankfurt', description: <ProtocolLine transport="vless" network="tcp" /> },
+];
+
+function LinkConfigChoice({ selected = null }) {
+  return (
+    <Sections>
+      <LinkPeer direction="to" />
+      <Section title="Subscriptions">
+        <ChoiceList options={LINK_SUBSCRIPTIONS} selected={selected} />
+      </Section>
+      <Section title="My own servers">
+        <ChoiceList options={LINK_OWN} selected={selected} />
+      </Section>
+    </Sections>
+  );
+}
+
+// Sent: check_circle 32 in accent-green-fg, «Sent to <TV>» in title, what went and what the TV asks next in body
+// muted-fg — the config waits at the TV's K7 step 2.2 until Add there (TV21), so nothing is stored before it.
+function LinkSent({ tv = LINKED_TV, what = 'Glitch VPN' }) {
+  return (
+    <div style={LINK_STATE}>
+      <Icon name="check_circle" size={32} color="var(--accent-green-fg)" />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--spacing-2xs)' }}>
+        <span style={LINK_STATE_TITLE}>{`Sent to ${tv.name}`}</span>
+        <span style={LINK_MUTED}>{what}</span>
+        <span style={LINK_MUTED}>Press Add on the TV</span>
+      </div>
+    </div>
+  );
+}
+
+// Receiving: the link is open and the TV is sending — the F1 loader and the TV's name, centred. It takes a moment;
+// closing the container drops the link and keeps nothing.
+function LinkReceiving({ tv = LINKED_TV }) {
+  return (
+    <div style={LINK_STATE}>
+      <Loader />
+      <span style={{ ...T.body, color: 'var(--strong-muted)' }}>{`Receiving from ${tv.name}`}</span>
+    </div>
+  );
+}
+
+// ── The containers ──
+
+// The phone's sheet (F6, no ×) and the desktop's drawer (F12). Send to TV is a step of the add-config container, so
+// ← returns to its step 1; Receive from TV opens from Settings › About in a container of its own.
+function LinkContainer({ container, direction, back = direction === 'send', title = LINK_TITLE[direction], icon = direction === 'send' ? 'send' : 'devices', footer, children }) {
+  const body = <div style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', minWidth: 0 }}>{children}</div>;
+  if (container === 'sheet') {
+    return (
+      <Sheet title={title} icon={back ? undefined : icon} back={back} close={false} maxHeight={PHONE_SHEET_MAX} footer={footer}>
+        {body}
+      </Sheet>
+    );
+  }
+  return (
+    <RightDrawer title={title} back={back} footer={footer}>
+      {body}
+    </RightDrawer>
+  );
+}
+
+const linkAction = (label, state = 'calm', icon) => <BtnSecondary label={label} icon={icon} state={state} block />;
+
+// Send to TV, step by step. scan (phone) — the camera; form — the two fields and Connect, disabled until both hold a
+// value, loading while the link opens; choose — the TV and the configs, Send disabled until one is picked, loading
+// while it goes; sent; failure — after a scan, LinkFailure and «Scan again».
+// form: LinkCodeForm's props; failure: { kind, vpn }; connect / send: the button's state.
+function SendToTv({ container = 'drawer', step = 'form', form = {}, failure = {}, selected = null, connect = 'calm', send = 'calm', what }) {
+  const steps = {
+    scan: { body: <LinkScanner /> },
+    form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
+    choose: { body: <LinkConfigChoice selected={selected} />, footer: linkAction('Send', selected ? send : 'disabled', 'send') },
+    sent: { body: <LinkSent what={what} />, footer: linkAction('Done', 'calm', 'check') },
+    failure: { body: <LinkFailure {...failure} />, footer: linkAction('Scan again', 'calm', 'qr_scan') },
+  };
+  const { body, footer } = steps[step];
+  return (
+    <LinkContainer container={container} direction="send" footer={footer}>
+      {body}
+    </LinkContainer>
+  );
+}
+
+// Receive from TV. scan (phone) / form (desktop), then receiving, then what came in its own container's look:
+// report — K28's step 3, «Diagnostics report», its Save and Share (desktop Save primary, phone Share primary), and
+// K28's «Discard the report?» on closing before either; logs, connections — K31's preview, titled by what came, with
+// Copy and Share, where the TV's Hide app names already acted. Nothing is written to the device before Save, Copy or
+// Share; closing drops it, and the TV still holds it to send again.
+const RECEIVED_RUN = sampleRun({ count: 30, done: 30, failures: RUN_FAILURES });
+
+function ReceiveFromTv({ container = 'drawer', step = 'form', form = {}, connect = 'calm' }) {
+  const phone = container === 'sheet';
+  if (step === 'report') {
+    const checked = RECEIVED_RUN;
+    const summary = (
+      <>
+        <LinkPeer />
+        <DiagnosticsSummary answering={checked.filter((r) => r.state === 'done').length} checked={checked.length} failures={failureCounts(checked)} />
+        <DiagnosticsList rows={checked} height={phone ? 'auto' : undefined} />
+      </>
+    );
+    const footer = <DiagnosticsActions form={phone ? 'phone' : 'desktop'} />;
+    if (phone) {
+      return (
+        <Sheet title="Diagnostics report" icon="support_agent" close={false} maxHeight={PHONE_SHEET_MAX} footer={footer}>
+          {summary}
+        </Sheet>
+      );
+    }
+    return (
+      <RightDrawer title="Diagnostics report" footer={footer}>
+        <div style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>{summary}</div>
+      </RightDrawer>
+    );
+  }
+  if (step === 'logs') {
+    return <RecordShare container={container} title="Logs" icon="clarify" head={<LinkPeer />} textFor={logsShareText(SHARE_LOGS.android)} />;
+  }
+  if (step === 'connections') {
+    return <RecordShare container={container} title="Connections" icon="category_search" head={<LinkPeer />} textFor={connectionsShareText(SHARE_CONNECTIONS.windows)} hideApps />;
+  }
+  const steps = {
+    scan: { body: <LinkScanner /> },
+    form: { body: <LinkCodeForm {...form} />, footer: linkAction('Connect', connect) },
+    receiving: { body: <LinkReceiving /> },
+  };
+  const { body, footer } = steps[step];
+  return (
+    <LinkContainer container={container} direction="receive" footer={footer}>
+      {body}
+    </LinkContainer>
+  );
+}
+
+// ── Spec card ──
+
+// The specimens stand on the containers' surface, as in the sheet and the drawer.
+const linkSheetStage = (child) => <Stage width={PHONE_COLUMN + 32} padding={16} style={SET_SURFACE}>{child}</Stage>;
+const linkDrawerStage = (child) => <Stage platform="desktop" width={SET_DRAWER_BODY + 32} padding={16} style={SET_SURFACE}>{child}</Stage>;
+
+XP.specs.K38 = () => (
+  <Spec>
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+      <Specimen caption="телефон · камера F20 и путь без неё">{linkSheetStage(<LinkScanner />)}</Specimen>
+      <Specimen caption="desktop · адрес и код, как их подписывает ТВ">{linkDrawerStage(<LinkCodeForm />)}</Specimen>
+      <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q4-M2XB" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
+      <Specimen caption="код истёк — на поле Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
+      <Specimen caption="ТВ не ответил — на поле Address, под полями что проверить; VPN этого устройства поднят">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network, LINK_NOTES.vpn]} />)}</Specimen>
+      <Specimen caption="телефон после камеры · код истёк">{linkSheetStage(<LinkFailure kind="expired" />)}</Specimen>
+      <Specimen caption="телефон после камеры · ТВ не ответил, VPN поднят">{linkSheetStage(<LinkFailure kind="unreached" vpn />)}</Specimen>
+      <Specimen caption="связь открыта · что отправить">{linkSheetStage(<LinkConfigChoice selected="glitch" />)}</Specimen>
+      <Specimen caption="отправлено">{linkSheetStage(<LinkSent />)}</Specimen>
+      <Specimen caption="приём">{linkSheetStage(<LinkReceiving />)}</Specimen>
+    </div>
+    <SpecRules
+      columns={4}
+      rules={[
+        {
+          t: 'Кто слушает, кто подключается',
+          items: [
+            'Слушает всегда ТВ (K34): его код — QR, адрес и код из 8 знаков. Телефон и компьютер только подключаются и не слушают никогда. Телефон читает QR камерой F20; компьютер — и телефон, у которого камеры нет или она запрещена, — набирает адрес и код в два поля, подписанные так же, как на ТВ: Address и Code.',
+            'Связь открывается сразу, как прочитан код или нажата Connect, — до выбора того, что уйдёт. Так ошибка (неверный код, код истёк, ТВ не ответил) видна сразу после кода, а не после выбора, и обе стороны называют друг друга до передачи: над выбором — «To Mi TV Stick» (body muted-fg, одна строка). Отвергнуто: блок F19 со строкой ТВ (devices, имя, адрес) — блок surface в дровере и шторке surface не виден, а адрес человек только что набрал или навёл на него камеру. Отвергнуто: сначала выбрать конфиг, потом код — человек тратит выбор на ссылку, которая может не открыться, а двухминутное окно ТВ течёт, пока он читает список.',
+            'Набранный код не различает регистр и дефис: «k7q4m2xd» — тот же «K7Q4-M2XD».',
+          ],
+        },
+        {
+          t: 'Send to TV',
+          items: [
+            'Вход — в добавлении конфига (K7): шаг 1, пока поле пустое, ссылка F1 с иконкой «Send to TV» (send 12) в правом конце строки Supported formats; на телефоне и на desktop одинаково. Контейнер тот же — шторка F6 без × или дровер F12; «Send to TV» — шаг глубже с ←, назад к шагу 1.',
+            'Телефон: камера, под ней F1 primary «Enter address and code» (как «Enter manually» у сканера AM8). Desktop: поля и Connect. Затем выбор: одна подписка или один свой сервер строками выбора K16 под overline SUBSCRIPTIONS и MY OWN SERVERS; ничего не выбрано, Send неактивна. Send — лоадер в кнопке, затем «Sent to Mi TV Stick», что ушло и «Press Add on the TV»: на ТВ конфиг ждёт на шаге 2.2 K7 (TV21) и сохраняется только по Add. Done закрывает контейнер.',
+            'Один конфиг за раз: протокол знает одно сообщение «вот конфиг». Отвергнуто: «все свои серверы» одной строкой — несколько ссылок сразу ТВ прочтёт (B-0278), но человек отправляет один сервер чаще, а лишняя строка удлиняет и без того длинный список; позже, если попросят.',
+          ],
+        },
+        {
+          t: 'Receive from TV',
+          items: [
+            'Вход — Settings › About, своя строка «Receive from TV» под Support (K20); на всех оболочках одно место. Телефон: шторка F6 без ×, камера. Desktop: дровер F12, поля и Connect. ТВ отправляет сразу, как связь открыта: «Receiving from Mi TV Stick» и лоадер, затем пришедшее — в своём контейнере.',
+            'Отчёт — шаг 3 K28: «Diagnostics report», сводка и строки, Save и Share (desktop: Save primary; телефон: Share primary), при закрытии до них — «Discard the report?». Ссылки поддержки провайдера нет: в отчёте нет данных подписки. Логи и соединения — превью K31 с Copy и Share, заголовок «Logs» или «Connections»; строки «Hide app names» нет — ТВ применил её до отправки (TV33). Отвергнуто: показать её снова — RecordRedactor работает с записями, а пришёл уже текст.',
+            'Над содержимым — «From Mi TV Stick» (body muted-fg, одна строка, многоточие): отчёт и записи чужие, не этого устройства. На устройство ничего не пишется до Save, Copy или Share; закрыть — значит выбросить, а ТВ отправит снова.',
+          ],
+        },
+        {
+          t: 'Сбои',
+          items: [
+            'Неверный код — только набранный: ошибка на поле Code, «Wrong code, 2 tries left»; третья неверная попытка закрывает слушатель ТВ, дальше — «Code expired». QR несёт ключ и ошибиться в нём нельзя.',
+            'Код истёк — ТВ ответил по адресу, но его слушатель закрыт (время вышло или три неверных кода): соединение отклонено. В форме — на поле Code «Code expired. Press New code on the TV»; после камеры — timer_off на месте камеры и «Scan again».',
+            'ТВ не ответил — по адресу никто не отвечает: другая сеть или туннель, который не пускает в локальную сеть. В форме — на поле Address «TV not reached», под полями «Both devices must be on the same network»; после камеры — lan на месте камеры. Пока на этом устройстве поднят VPN, добавляется «The VPN on this device may keep the TV out of reach»: туннель ТВ отсюда не виден, свой — виден. Решение про частные адреса в туннеле — за ядром (B-0473).',
+            'Ошибка формы стоит в строке сообщения своего поля (F2), значения остаются — исправить и нажать Connect снова. После камеры сбой встаёт на место камеры, как пустое состояние K3; «Scan again» возвращает камеру. Отвергнуто: сбой тостом F8 — он уходит, а человеку нужно прочитать, что проверить; диалог F13 — он для разрушительного.',
+            'Строки — ЧЕРНОВИКИ до копирайтера; термины B-0469: Send to TV, Receive from TV, Address, Code, Code expired, Sent to ….',
+          ],
+        },
+      ]}
+    />
+  </Spec>
+);
+
+Object.assign(window, {
+  LINKED_TV,
+  LINK_ERROR,
+  LINK_NOTES,
+  LinkScanner,
+  LinkCodeForm,
+  LinkFailure,
+  LinkPeer,
+  LinkConfigChoice,
+  LinkSent,
+  LinkReceiving,
+  SendToTv,
+  ReceiveFromTv,
+});
