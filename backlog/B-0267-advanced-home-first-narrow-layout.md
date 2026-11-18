@@ -55,3 +55,11 @@ Done when: a test drives a switch to advanced with a resize that lands later and
 advanced shell before it lands, and one the other way (advanced to simple: the smaller shell may be drawn
 at once); `flutter analyze` clean; the areas' tests green.
 Base: oss at the commit that files this.
+
+## Done, 2026-11-18 (again)
+
+The tree draws `drawnShellModeProvider` (`lib/app/window_sizer.dart`): growing, the larger shell waits
+for the window's resize to land; shrinking, the smaller one is drawn at once (a8bb8d3c, with four tests in
+`test/app/window_sizer_test.dart`). The person's elevated run in the advanced shell: the startup overflow
+lines are gone from the console. Cost: shared with B-0486's shell fix, one fullstack (Sonnet) 110k tokens,
+46 calls, 9 minutes.
