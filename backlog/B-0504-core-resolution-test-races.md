@@ -25,3 +25,15 @@ CI run 44186808488, job «full (xray+mihomo), tun2socks», step «Test (race det
 2026-11-18: again on libglitchcore 982b51c (CI run 44288034339, job «full (xray+mihomo), main», race detector), a change that touched only the hotspot's WFP filter; every other job passed.
 
 2026-11-18, later: again on libglitchcore a6a24d0 (CI run 44341920970, «full (xray+mihomo), main», race detector, `WARNING: DATA RACE`), a commit about the Windows adapter keeper; rerun.
+
+## Done, 2026-11-18
+
+Cause, read from the race's two stacks (run 44288034339) and mihomo v1.19.33's source, not reproduced in
+any local loop: mihomo's resolver asks for A and AAAA in separate goroutines and leaves the second
+running when the first settles (`dns/resolver.go:77`); one the scheduler had not started by the test's
+end read `DisableIPv6` as it dialed the name server, against the test's cleanup restoring it. The test now
+waits until its name server has read both queries before it cancels and restores (libglitchcore 18c9b2d,
+test only; a hundred shuffled race runs at several CPU counts pass). If it comes back in CI, set the flag
+once in `TestMain` and never restore it. Other races the same run found: B-0514.
+
+Cost: one domain-dev (Sonnet) 102k tokens, 32 calls, 23 minutes; the coordinator read the diff.
