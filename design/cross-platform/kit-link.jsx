@@ -5,7 +5,7 @@
 // and Share or K31's preview. The phone and the desktop never listen.
 
 // The TV of the samples: the address and the code are K34's TV_LINK, the name is the one the TV gives itself.
-const LINKED_TV = { name: 'Mi TV Stick', host: '192.168.1.24', address: '192.168.1.24:41873', code: 'K7Q4-M2XD' };
+const LINKED_TV = { name: 'Mi TV Stick', host: '192.168.1.24', address: '192.168.1.24:41873', code: 'K7Q-M2X' };
 
 const LINK_TITLE = { send: 'Send to TV', receive: 'Receive from TV' };
 const LINK_MUTED = { ...T.body, color: 'var(--muted-fg)' };
@@ -260,7 +260,7 @@ XP.specs.K38 = () => (
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <Specimen caption="телефон · камера F20 и путь без неё">{linkSheetStage(<LinkScanner />)}</Specimen>
       <Specimen caption="desktop · адрес и код, как их подписывает ТВ">{linkDrawerStage(<LinkCodeForm />)}</Specimen>
-      <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q4-M2XB" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
+      <Specimen caption="неверный код — ошибка на поле Code, сколько попыток осталось">{linkDrawerStage(<LinkCodeForm code="K7Q-M2B" codeError={LINK_ERROR.wrongCode} />)}</Specimen>
       <Specimen caption="код истёк — на поле Code">{linkDrawerStage(<LinkCodeForm codeError={LINK_ERROR.expired} />)}</Specimen>
       <Specimen caption="ТВ не ответил — на поле Address, под полями что проверить; VPN этого устройства поднят">{linkDrawerStage(<LinkCodeForm addressError={LINK_ERROR.unreached} notes={[LINK_NOTES.network, LINK_NOTES.vpn]} />)}</Specimen>
       <Specimen caption="телефон после камеры · код истёк">{linkSheetStage(<LinkFailure kind="expired" />)}</Specimen>
@@ -275,9 +275,9 @@ XP.specs.K38 = () => (
         {
           t: 'Кто слушает, кто подключается',
           items: [
-            'Слушает всегда ТВ (K34): его код — QR, адрес и код из 8 знаков. Телефон и компьютер только подключаются и не слушают никогда. Телефон читает QR камерой F20; компьютер — и телефон, у которого камеры нет или она запрещена, — набирает адрес и код в два поля, подписанные так же, как на ТВ: Address и Code.',
+            'Слушает всегда ТВ (K34): его код — QR, адрес и код из 6 знаков. Телефон и компьютер только подключаются и не слушают никогда. Телефон читает QR камерой F20; компьютер — и телефон, у которого камеры нет или она запрещена, — набирает адрес и код в два поля, подписанные так же, как на ТВ: Address и Code.',
             'Связь открывается сразу, как прочитан код или нажата Connect, — до выбора того, что уйдёт. Так ошибка (неверный код, код истёк, ТВ не ответил) видна сразу после кода, а не после выбора, и обе стороны называют друг друга до передачи: над выбором — «To Mi TV Stick» (body muted-fg, одна строка). Отвергнуто: блок F19 со строкой ТВ (devices, имя, адрес) — блок surface в дровере и шторке surface не виден, а адрес человек только что набрал или навёл на него камеру. Отвергнуто: сначала выбрать конфиг, потом код — человек тратит выбор на ссылку, которая может не открыться, а двухминутное окно ТВ течёт, пока он читает список.',
-            'Набранный код не различает регистр и дефис: «k7q4m2xd» — тот же «K7Q4-M2XD».',
+            'Набранный код не различает регистр и дефис: «k7qm2x» — тот же «K7Q-M2X».',
           ],
         },
         {

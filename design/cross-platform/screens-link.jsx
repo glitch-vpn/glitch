@@ -10,7 +10,7 @@ const sendPhone = (props, state = 'disconnected') => <MobileServerHome state={st
 
 Object.assign(XP.screens, {
   AS21: () => sendSimple({ step: 'form', form: { focus: 'code' } }),
-  AS22: () => sendSimple({ step: 'form', form: { code: 'K7Q4-M2XB', codeError: LINK_ERROR.wrongCode } }),
+  AS22: () => sendSimple({ step: 'form', form: { code: 'K7Q-M2B', codeError: LINK_ERROR.wrongCode } }),
   AS23: () => sendSimple({ step: 'choose', selected: 'glitch', send: 'loading' }),
   AS24: () => sendSimple({ step: 'sent' }),
   AS25: () => sendSimple({ step: 'form', form: { address: '192.168.0.24:41873', addressError: LINK_ERROR.unreached, notes: [LINK_NOTES.network] } }),
@@ -23,7 +23,7 @@ Object.assign(XP.screens, {
   AM26: () => sendPhone({ step: 'sent', what: 'Home router' }),
   AM27: () => sendPhone({ step: 'failure', failure: { kind: 'expired' } }),
   AM28: () => sendPhone({ step: 'failure', failure: { kind: 'unreached', vpn: true } }, 'connected'),
-  AM29: () => sendPhone({ step: 'form', form: { code: 'K7Q4-M2XB', codeError: LINK_ERROR.wrongCode } }),
+  AM29: () => sendPhone({ step: 'form', form: { code: 'K7Q-M2B', codeError: LINK_ERROR.wrongCode } }),
 });
 
 // ── Receive from TV ──
