@@ -75,3 +75,6 @@ test/golden/failures/
 
 # Device screenshots dropped in the root while debugging.
 flutter_*.png
+
+# A local link to an unreleased plugin, never committed (the task skill, 8a).
+pubspec_overrides.yaml
