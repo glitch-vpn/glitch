@@ -345,3 +345,26 @@ it), so the core no longer trusts it:
   and 24H2 are unmeasured.
 - `PrepareHotspot` over the pipe carries a token: a finished repair's answer goes to the caller that started
   it.
+
+## Progress, 2026-11-18: the core's run
+
+The core's main at 9884dbb (on v0.2.26): `PrepareHotspot`, `SetHotspotSharing`, event 600, the service's
+pipe commands, the order driven from the controller's own lifecycle events. Three review rounds, two
+reviewers each (domain and security), probed over the fake OS with a leak checker and mutations:
+- round 1: three ways clients left by the Wi-Fi while the VPN was up, the Wi-Fi shared before the tunnel was
+  gone, the repair turning off a working share, the pipe held for a minute;
+- round 2: ICS's pair is user-writable, so the core trusted data any local user can forge (a new builder took
+  the branch);
+- round 3: nothing blocking; the last fixes (the block kept through failed adapter listings, an error after
+  10 s without the hotspot's adapter, an off stopping the core's own pair after the adapter went) were read
+  by the coordinator, each pinned by a test a mutation fails.
+Left as decided: a forged read-back that agrees with a stale record (needs an elevated live move); a share
+re-run on every request (the walk measures whether clients notice); two concurrent repair callers dropping
+each other's answers. Never run elevated: the sharing calls, forwarding, the repair, the WFP filters; the
+adapter's operational state while a hotspot runs; the per-client block's effect.
+
+- Cost: copywriter (Sonnet, medium) 104k tokens, 18 calls, 5 minutes. Plugin's first round, domain-dev
+  (Sonnet) 198k, 70 calls, 17 minutes. Core: domain-dev (Sonnet) 626k, 132 calls, 62 minutes over two rounds;
+  a second domain-dev (Sonnet, high) 785k, 150 calls, 62 minutes over two rounds; domain-reviewer (Opus,
+  xhigh) 1043k, 134 calls, 61 minutes over three rounds, 2 blocking findings in the first; security-reviewer
+  (Opus) 529k, 62 calls, 14 minutes over three rounds, 3 critical findings in the first and 1 in the second.
