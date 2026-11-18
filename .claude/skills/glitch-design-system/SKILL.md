@@ -1226,8 +1226,8 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K3 | Empty state — No servers (on the TV, K33, `focus` draws the button as the one the D-pad holds; `title` and `body` are the words of an empty provider's list — the same state with another cause and no button of its own) | `design/cross-platform/kit-shell.jsx` | `EmptyState({ layout, actions, focus, title, body })` |
 | K4 | bottom-status-bar — subscription status, the advanced footer and its last line, the connection mode's chip (the footer's rows span the 392 column in body-s: the name up to 80 and the first to give way, cut with an ellipsis; the bar takes the rest, then the volume, the note from 96 at the right edge, never narrower than its own word, which is not cut) | `design/cross-platform/kit-shell.jsx` | `StatusBar`, `SubscriptionsFooter`, `TrafficBar`, `ModeChip`, `ModeLine`, `MODE_LINE` (40) |
 | K5 | Advanced — servers table header and connection details | `design/cross-platform/kit-shell.jsx` | `ServersTableHead`, `ServersToolbar`, `AdvancedDetails`, `TABLE_COLUMNS`, `TABLE_COLUMN_MINIMUMS`, `SERVERS_TABLE`, `TABLE_RULE` |
-| K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats` |
-| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2): the line, gap 4 and one body-s 16 line, appears only with a message (the http warning, a read error) and moves Paste down; its budget is 56 characters in the phone's sheet (358) and 80 in the drawer (504). The field is the F2 config editor: the value wraps at its tokens' edges and the field grows 32, 52, 72 … with its value until the container reaches its maximum height — the phone's sheet 80 % (675, 591 left for the stepper), the desktop drawer the bottom of the window — then scrolls inside, vertically only, with the thin thumb, and never sideways; Paste, Supported formats and Add stay in place, only the field gives way, and below three lines it stops giving way and the container's body scrolls. It numbers its lines, colours INI, YAML and JSON (`--syntax-*`) and folds JSON and YAML (F2, «Config editor»). Step 1: the field is empty, Add is a full-width F1 secondary, disabled; QR (secondary-icon `qr_scan`) beside Paste only on the phone. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper({ …, focusAction, paste })` (on the TV, K34, `focusAction` rings the step's one button — Add, or Done at step 4 — and `paste` false leaves out the Paste button: a TV has no clipboard), `ExitDialog` |
+| K6 | Supported formats — the list of formats | `design/cross-platform/kit-controls.jsx` | `SupportedFormats({ open, trailing })` (`trailing` stands at the right end of the formats line: K38's «Send to TV» at K7 step 1) |
+| K7 | add-config-stepper — the seven add steps (1, 2.1–2.3, 3, 3.1, 4); its field has no reserved message line (exception to F2): the line, gap 4 and one body-s 16 line, appears only with a message (the http warning, a read error) and moves Paste down; its budget is 56 characters in the phone's sheet (358) and 80 in the drawer (504). The field is the F2 config editor: the value wraps at its tokens' edges and the field grows 32, 52, 72 … with its value until the container reaches its maximum height — the phone's sheet 80 % (675, 591 left for the stepper), the desktop drawer the bottom of the window — then scrolls inside, vertically only, with the thin thumb, and never sideways; Paste, Supported formats and Add stay in place, only the field gives way, and below three lines it stops giving way and the container's body scrolls. It numbers its lines, colours INI, YAML and JSON (`--syntax-*`) and folds JSON and YAML (F2, «Config editor»). Step 1: the field is empty, Add is a full-width F1 secondary, disabled; QR (secondary-icon `qr_scan`) beside Paste only on the phone. Step 1, while the field is empty: at the right end of the Supported formats line stands an F1 link with an icon, «Send to TV» (`send` 12) — the way to send a config of one's own to a TV (K38); the same on the phone and on the desktop. A link, not a third button beside Paste and QR: Paste and QR bring a config in here, this one takes it away from here, and the row of buttons stays the input row. With a value in the field there is no link: the person is adding it here. Step 4 shows the link whole, wrapped at its tokens (an ordinary subscription link in 2 lines), no ellipsis. Step 3: a first fetch that fails temporarily (5xx such as 503, or 429 with a Retry-After of a few seconds) is retried for a few seconds under the same loader; a 429 asking for minutes or more is not waited out. If it still fails: step 3.1 (AS13, AP11, AM15). Step 3.1 (`FetchFailure`): the top as in step 3 (field, Paste, QR disabled, valid line at 40 %); in place of the loader, the title «Couldn't fetch the subscription» (fg), 4 below it the reason in a few words in body-s danger, never the address («Server unavailable (503)», «Too many requests (429)», «Timed out», «TLS handshake failed», «Not found (404)», «Rejected by the provider (403)» for the other 4xx, «Couldn't be fetched» for anything else), 4 below that «Retried every hour if kept» (body, muted-fg); 8 below, two full-width F1 secondaries of equal width, gap 12: Delete (delete_forever) left, Keep (check) right. No danger: this is not an F13 confirmation. Keep closes the container with the subscription added, empty, retried every hour; Delete removes it and closes. Closing step 3.1 any other way (×, Esc, scrim, swipe) opens the F13 dialog «Delete the subscription?» / «It couldn't be fetched.» / Cancel · Delete (`ExitDialog` with `work="failed"`; `work="checked"` is «Stop adding?» / «Nothing will be saved.» / Cancel · Stop, step 2.2): Delete deletes the subscription, Cancel returns to the step (AS16, AM18). Container title: Add configuration. Subscription details: see Flow A (screens-add-config-more.jsx: AS10, AS12, AP10, AM12, AM14) | `design/cross-platform/kit-controls.jsx` | `AddConfigStepper({ …, focusAction, paste, sendToTv })` (on the TV, K34, `focusAction` rings the step's one button — Add, or Done at step 4 — and `paste` false leaves out the Paste button: a TV has no clipboard; `sendToTv` is K38's link at step 1, on by default), `ExitDialog` |
 | K8 | Ping and protocol — ping thresholds, protocol colours, the mark of an unencrypted server | `design/cross-platform/kit-servers.jsx` | `ProtocolLine({ transport, network, unencrypted, compact })`, `UnencryptedMark`, `PROTOCOL_COLOR`, `UNENCRYPTED` (the ping is `Ping` / `pingColor` in `design/cross-platform/system.jsx`) |
 | K9 | Status under the mascot — desktop simple and mobile, four states, and in a proxy mode the mode's word and the proxy's address as a link | `design/cross-platform/kit-servers.jsx` | `ConnectionStatus({ …, mode, address, linkState })`, `PROXY_NOT_RUNNING`, `STATUS_LINK` |
 | K10 | Provider choice — choose-provider: Auto, the line of servers left out of it, providers, the meta line | `design/cross-platform/kit-servers.jsx` | `AutoRow`, `LeftOut`, `LEFT_OUT`, `ProviderRow`, `ProviderList`, `ListHeadActions`, `PROVIDERS`, `FavouritesRow` (the row after Auto) |
@@ -1240,7 +1240,7 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow`, `GeoFilesSheet`, `GeoFilesDrawer`, `GEO_FILES_VALUE` |
 | K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
 | K19 | DNS — a routing group's row with its value and its panel: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DNS_PRESETS`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `DnsRecordsField`, `DnsSectionRow`, `DnsBody`, `DnsSheet`, `DnsDrawer`, `SAMPLE_RECORDS` |
-| K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics, the open-source licences (a list and a licence's text) | `design/cross-platform/kit-settings-about.jsx` | `VersionsList({ versions, copied, copyable })`, `VersionRow({ name, version, copied, copyable })` (on the TV, K35, `copyable` false leaves out the copy button: a remote has nothing to paste a version into), `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `AboutTab`, `LicencesRow`, `LICENCES_SOURCE`, `LICENCE_GROUPS`, `LicencesNote`, `LicenceRow`, `LicencesList`, `LicenceText`, `LicencesDrawer`, `LicencesSheet`, `ScrolledToLicence` |
+| K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics, the entry to Receive from TV, the open-source licences (a list and a licence's text) | `design/cross-platform/kit-settings-about.jsx` | `VersionsList({ versions, copied, copyable })`, `VersionRow({ name, version, copied, copyable })` (on the TV, K35, `copyable` false leaves out the copy button: a remote has nothing to paste a version into), `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `ReceiveFromTvRow({ density, state })`, `AboutTab`, `LicencesRow`, `LICENCES_SOURCE`, `LICENCE_GROUPS`, `LicencesNote`, `LicenceRow`, `LicencesList`, `LicenceText`, `LicencesDrawer`, `LicencesSheet`, `ScrolledToLicence` |
 | K21 | The phone's Routing screen — screen header, the link row, Advanced, a rule, the outcome — a server | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneGroupSection`, `PhoneRuleRow`, `PhoneRulesBar`, `RuleForm({ type, types, value, outcome, target, valueState, message })` (the desktop's `RuleDrawer`, K16, holds it too), `RuleSheet`, `MOBILE_RULES_SELECTED` |
 | K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status; in a proxy mode the proxy's address and, behind it, the address and the credentials | `design/cross-platform/kit-info.jsx` | `ConnectionStrip({ …, proxy })`, `ConnectionSummaryCard({ …, proxy })`, `proxyUrl`, `PROXY_ACCESS`, `ProxyAddressLink`, `ProxyAccessBody`, `ProxyAccessFooter`, `ProxyAccessDrawer`, `ProxyAccessSheet`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
@@ -1251,13 +1251,14 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 | K29 | Share your own server — QR code, link or config with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `SHARED_CONFIG_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
 | K30 | Notification centre — a provider's announcement in an F8 card, the 300-character budget, the empty centre, the providers' switches in Settings | `design/cross-platform/kit-notifications.jsx` | `ANNOUNCE_BUDGET`, `ANNOUNCEMENTS`, `ANNOUNCEMENT_SWITCHES`, `AnnouncementCard`, `NotificationCentre`, `NotificationsDrawer`, `AnnouncementSwitches`, `PhoneAnnouncementSwitches` |
-| K31 | Share logs and connections — the preview of what leaves, Hide app names, Copy and Share; a drawer and a sheet | `design/cross-platform/kit-info.jsx` | `RecordShare`, `HideAppNamesRow`, `SharePreview`, `ShareActions`, `logsShareText`, `connectionsShareText`, `SHARE_LOGS`, `SHARE_CONNECTIONS`, `logsOnScreen`, `connectionsOnScreen` |
+| K31 | Share logs and connections — the preview of what leaves, Hide app names, Copy and Share; a drawer and a sheet; the same container for what a TV sent (K38), titled by what came | `design/cross-platform/kit-info.jsx` | `RecordShare({ container, textFor, hideApps, copied, title, head, icon })` (`title` names what came, «Logs» or «Connections»; `head` stands in the switch's place, the line naming the TV; the TV set Hide app names before it sent, so the row is not offered again), `HideAppNamesRow`, `SharePreview`, `ShareActions`, `logsShareText`, `connectionsShareText`, `SHARE_LOGS`, `SHARE_CONNECTIONS`, `logsOnScreen`, `connectionsOnScreen` |
 | K32 | Android TV: the shell and the language of focus — the canvas and the grid, the F5 navigation on top, focus outside and in the visor's shape, Back | `design/cross-platform/kit-tv.jsx` | `TV_SCALE`, `TV_CANVAS`, `TV_SAFE`, `TV_BOX`, `TV_MAIN`, `TV_LEAD`, `TV_GUTTER`, `TV_BAND`, `TV_FOCUS`, `FOCUS_ROOM`, `TvZoom`, `TvStage`, `TvPage`, `TvScreen`, `TvDensity` (the density context K36 shares: `tv` or `touch`) |
 | K33 | Android TV: Home — the hero with the mascot, the providers' tiles, the open tile's servers, ★ and ping in the row, the countries column | `design/cross-platform/kit-tv.jsx` | `TvHome`, `TvHero`, `TvShelf`, `TvShelfStrip`, `TvPaneHead`, `SubscriptionFacts`, `TvServerRow`, `TvAutoRow`, `TvServerList`, `TvListArea`, `TvCountryColumn`, `TvTile`, `TV_TILES`, `TV_MANY_TILES`, `TV_MASCOT`, `TV_COUNTRIES`, `MoreBelow` |
 | K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays`, `TvSystemKeyboard`, `TV_TYPED` |
 | K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
 | K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
 | K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: the state row and its action, the network as one F19 facts row, the «Block connections without VPN» switch, the «Wi-Fi network» and «Share Wi-Fi» drawers, devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `wifiQrText`, `HOTSPOT_ON_AIR`, `hotspotState`, `HotspotStateAction`, `HotspotStateRow`, `HotspotNetworkRow`, `BlockWithoutVpnRow`, `HotspotBlock`, `HotspotNetworkSettings`, `HotspotNetworkDrawer`, `HotspotShare`, `HotspotShareDrawer`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
+| K38 | The device link on the phone and the computer — Send to TV and Receive from TV: the camera or the address and the code, what to send, sent, receiving, the failures | `design/cross-platform/kit-link.jsx` | `LINKED_TV`, `LINK_ERROR`, `LINK_NOTES`, `LinkScanner`, `LinkCodeForm`, `LinkFailure`, `LinkPeer`, `LinkConfigChoice`, `LinkSent`, `LinkReceiving`, `SendToTv({ container, step, form, failure, selected, connect, send, what })`, `ReceiveFromTv({ container, step, form, connect })` |
 
 K16 exports, by the file's sections:
 
@@ -1333,11 +1334,11 @@ Shared, with no card of their own:
   drawer on desktop, the F6 sheet on the phone).
 - `design/cross-platform/screens-server-selection.jsx`: `SimpleServerHome`, `AdvancedServerHome`,
   `MobileServerHome`, `PHONE_SHEET_MAX` (675).
-- `design/cross-platform/screens-settings.jsx`: `SettingsWindow`, `AboutPage`, `MobileSettings({ scrollTo, section, sheet, dialog, toast, advanced, updates, killSwitch })` (`scrollTo` shows the page at its end, `section` starts it at that section; `advanced` is the mode, which sets INTERFACE's Mode row and CONNECTION's rows; `updates` and `killSwitch` are what CONNECTION's rows read; `dialog` an F13 dialog over the page).
+- `design/cross-platform/screens-settings.jsx`: `SettingsWindow`, `AboutPage`, `MobileSettings({ section, past, sheet, dialog, toast, advanced, updates, killSwitch, probe, mode, proxy })` (`section` starts the page at that section, or `past` px below its top, above it when negative, so a scrolled frame's top cut falls between rows and stays between the same rows whatever the sections after it grow to; `advanced` is the mode, which sets INTERFACE's Mode row and CONNECTION's rows; `updates`, `killSwitch` and `probe` are what CONNECTION's rows read, `mode` and `proxy` the connection mode's block; `dialog` an F13 dialog over the page), and the cuts it takes spread in: `ABOUT_CUT` (`{ section: 'About', past: -96 }`: the page runs out before ABOUT can reach the top, so the cut falls on the 24 above the Routing row), `FINGERPRINT_CUT` (`{ section: 'Connection', past: 556 }`: under the TLS fingerprint and the Ping address sheets, between the balancer rows and TLS fingerprint) and `UPDATES_CUT` (`{ section: 'Connection', past: 688 }`: under Download updates, between Ping address and Background downloads).
 - `design/cross-platform/system.jsx`: `InboxCard` (the F8 inbox card as the notification centre draws it), `ToastStack({ toasts, width })` and `TOAST_LINES` (the F8 phone toast's stack and its six-line limit), `RenameTouchActions` (the F2 phone rename's × and ✓), `FOCUS_OUTLINE` (the F1 keyboard ring, its width `--focus-width`, 2px, 3px on the TV's stage), `VisorFocusRing` (the F4 focus ring in the visor's shape) and `NAV_SIZE` (the F5 pill's `regular` and `compact` numbers).
 
 Frames live in `design/cross-platform/screens-add-config.jsx`, `screens-server-selection.jsx`,
-`screens-settings.jsx`, `screens-notifications.jsx`, `screens-info.jsx` and `screens-support.jsx` (same folder), and the TV's in
+`screens-settings.jsx`, `screens-notifications.jsx`, `screens-info.jsx`, `screens-support.jsx` and `screens-link.jsx` (same folder), and the TV's in
 `screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`, the tablet's in
 `screens-tablet.jsx`, as `XP.screens.<id>`. A missing variant of a
 UI-kit component goes into its card and its replica together.
@@ -1346,12 +1347,12 @@ UI-kit component goes into its card and its replica together.
 
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
-| A | Add Config («Добавление конфига») | AS0–AS20 | AP0–AP3, AP5–AP15 | AM0–AM23 |
+| A | Add Config («Добавление конфига») | AS0–AS26 | AP0–AP3, AP5–AP16 | AM0–AM29 |
 | S | Server selection («Выбор сервера») | SS1–SS8 | SP1–SP6 | SM1–SM13 |
 | N | Settings («Настройки») | NS1–NS15 | NP1–NP36 | NM1–NM50 |
 | U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP7 | IM1–IM9 |
-| D | Diagnostics for support («Диагностика для поддержки») | DS1–DS5 | DP1–DP3 | DM1–DM5 |
+| D | Diagnostics for support («Диагностика для поддержки»), and Receive from TV | DS1–DS8 | DP1–DP4 | DM1–DM9 |
 | H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS7 | HP1, HP2 | — |
 
 The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV44` at 960 × 540,
@@ -1439,6 +1440,28 @@ the F6 sheet without × on the phone.
   without ← (AP10). Under step 4 of the stepper the same details come 24 under the facts grid, the
   address inside them and masked, the link line above the name not drawn; the container's body scrolls
   and Done stays behind the details (AS10, AM12; advanced is not drawn, it is as simple).
+- **Send to TV (K38, B-0473; AS21–AS26, AP16, AM24–AM29):** step 1, while the field is empty — at the right
+  of the Supported formats line, the F1 link with an icon «Send to TV» (`send` 12), on the phone and on the
+  desktop (K7). It opens a step deeper in the same container, with ← to step 1: the F6 sheet without × on the
+  phone, the F12 drawer on the desktop, over the home with servers (SS1; AP16 over the servers table). The TV
+  already shows its code (TV19: Add configuration › Receive from phone or computer); the TV always listens,
+  the phone and the computer only connect. Phone: the F20 camera reads the TV's QR and under it an F1 primary
+  «Enter address and code» — the fields, as on the desktop (AM24). Desktop: «Shown on the TV under the QR code»,
+  the fields Address and Code (F2 config on one line, code 14/20) and Connect across the width (AS21). The link
+  opens before anything is chosen, so an error shows at once. Then «To Mi TV Stick» and the choice of one config
+  as K16 rows: SUBSCRIPTIONS (the number of servers) and MY OWN SERVERS (the K8 protocol); with nothing chosen
+  Send is disabled (AS23 — sending, the loader in the button; AP16, AM25). Sent: `check_circle`, «Sent to Mi
+  TV Stick», what went, «Press Add on the TV» — the config waits at K7 step 2.2 on the TV (TV21) and is saved
+  only by Add; Done closes (AS24, AM26). The strings are drafts. The card's rules are under Flow D, «K38».
+- **Send to TV: failures (AS22, AS25, AS26, AM27–AM29):** a wrong typed code — the error on the Code field,
+  «Wrong code, 2 tries left» (AS22, AM29); the third wrong attempt closes the TV's listener. An expired code —
+  the TV answered at the address but does not listen: in the form, on the Code field, «Code expired. Press New
+  code on the TV» (AS26); after the camera, `timer_off` in the camera's place, «Code expired», «Press New code on
+  the TV» and «Scan again» (AM27). TV not reached — another network, someone else's VPN or Wi-Fi client
+  isolation: in the form, on the Address field, «TV not reached», and under the fields «Both devices must be
+  on the same network» (AS25: the address typed with a mistake); after the camera `lan` and the same words
+  (AM28). The values in the form stay — correct and Connect again. No toast and no dialog: the failure stands
+  where it is read.
 
 **Flow S — Server selection.** The home with a selected server, and the choice in two steps: the
 provider, then its server. In simple both steps run in one F12 drawer (536) on the right — the servers
@@ -2092,6 +2115,10 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-info.jsx`
   at the left, Share (`share`) at the right. Copy confirms itself (F1 «copied»: `copy` turns into `check`
   `accent-green` for 1s, the label stays), no toast. Share hands the preview's text to the system Share.
   Both take exactly the text of the preview.
+- **K31 what a TV sent (K38):** the same container opens for logs and connections that came from a TV: the
+  title names what came — «Logs» or «Connections» in place of «Share» (the phone sheet takes an icon,
+  `clarify` and `category_search`) — and the line naming the TV, «From Mi TV Stick», stands in the switch's
+  place: the TV set «Hide app names» before it sent, so the row is not offered again.
 - **K31 preview:** the F2 config editor field, the same as in K7's add step (AS2): exactly the text that
   leaves, already after RecordRedactor and in the form the switch sets. Read-only: the filled look
   (a `strong-muted` ring), no caret and no message line; the text can be selected. A number at every
@@ -2118,30 +2145,36 @@ its rail has two items, home and settings. The «Diagnostics» wizard has three 
 the check addresses, the run, the result — in the F12 drawer on desktop in both modes and in the F6
 sheet without × on the phone, over the About tab. Nothing starts on its own; checks go only through
 a relay on the server being checked, and the user's connection stays as it is; the report leaves the
-device only by Save or Share.
+device only by Save or Share. The flow also holds the other end of the device link, Receive from TV (steps 5
+and 6, K38): what a TV sends — its diagnostics report, logs or connections — opens from the same About tab.
 
 - **Desktop simple:** the About tab (NS7) under the F12 drawer «Diagnostics», 536, the scrim over the
   body; the two-item rail. The provider is Glitch VPN, which has a support-url.
 - **Desktop advanced:** the same About tab (NP7) and the same drawer, the scrim over the tab. The
   provider is SecureNet VPN, 50 servers, no support-url. The expanded addresses are not drawn — they
   are as in simple.
-- **Mobile:** the settings home scrolled to ABOUT (NM2), over it the F6 sheet «Diagnostics» without ×,
+- **Mobile:** the settings home scrolled to ABOUT (`ABOUT_CUT`: the page ends before ABOUT can reach the top,
+  and the cut falls on the 24 above the Routing row), over it the F6 sheet «Diagnostics» without ×,
   by content up to 80 % (675). The provider is My own servers: own configs never have a support-url.
   DM5 is the addresses' Edit mode, the sheet's body scrolled down to them, the toast over the sheet.
+- **Receive from TV:** DS6–DS8 on desktop simple (the About tab under the drawer), DP4 on advanced, DM6–DM9
+  on the phone (the same cut as above, under the sheet).
 
 | step | name | frames |
 |---|---|---|
-| 0 | Entry | NS7, NP7, NM2 |
+| 0 | Entry | NS7, NP7; on the phone the ABOUT section under the sheet of DM1 |
 | 1 | Provider | DS1, DP1, DM1 |
 | 2 | Check addresses | DS2, DM2; DM5 the Edit mode, an address just removed |
 | 3 | Run | DS3, DP2, DM3 |
 | 4 | Result | DS4 (with the support link), DP3, DM4; DS5 closing without saving |
+| 5 | Receive from TV | DS6 (address and code), DM6 (camera), DM7 (receiving) |
+| 6 | Arrived from the TV | DS7 and DM8 the report, DS8 the connections, DP4 and DM9 the logs |
 
 Step rules:
 
 0. **Entry.** Settings › About › Support: under the K20 versions a «Support» row with the F1 secondary
    «Collect diagnostics» — on simple and advanced in the 400 column (NS7, NP7), on the phone the ABOUT
-   section at the end of the settings home (NM2). Only the user starts a run: it never starts by itself.
+   section of the settings home (K20; under the sheet of DM1). Only the user starts a run: it never starts by itself.
    The button opens the «Diagnostics» wizard — the F12 drawer on desktop, the F6 sheet without × on the
    phone; the step indicator is Add rule's, three bars.
 1. **Provider.** Providers as K10 choice rows, My own servers too; a provider with no servers is not listed; one is chosen, the choice is marked
@@ -2182,6 +2215,23 @@ Step rules:
    summary, and the list holds only the servers checked. Closing the result (×, Esc, scrim; on the
    phone swipe and back) while the report is neither saved nor shared opens the F13 dialog «Discard
    the report?» with «Cancel» and «Discard» (danger), DS5; after Save or Share × closes at once.
+5. **Receive from TV.** The TV sends its diagnostics report, logs or the Routing Inspector's connections
+   (TV29, TV33: Send, the code on the screen). They are received in Settings › About: an F19 link row of its
+   own, «Receive from TV» (`devices`, ›), under Support (K20) — one place on simple, advanced and the phone.
+   Why here: simple has no Info, what the TV sends is what support needs, and its report is collected in
+   About › Support on the TV itself. Rejected: Info (simple has none; received logs would read as this
+   device's logs), the add sheet (this is not a config), a button in Home's header (a rare action in the
+   most expensive place). Phone: the F6 sheet without × «Receive from TV», the F20 camera and «Enter address
+   and code» (DM6). Desktop: the F12 drawer, Address and Code, Connect (DS6). The TV listens, the phone and
+   the computer only connect; failures as in Send to TV (flow A). As soon as the link is open the TV sends:
+   the loader and «Receiving from Mi TV Stick» (DM7).
+6. **Arrived from the TV.** What arrived opens in a container of its own, with «From Mi TV Stick» above the
+   content. The report is step 3 of K28: «Diagnostics report», the summary and the rows, Save and Share
+   (desktop: Save primary; phone: Share primary); closing before them — «Discard the report?»; no support
+   link (DS7, DM8). Logs and connections are K31's preview with Copy and Share, the title «Logs» or
+   «Connections», without «Hide app names»: the TV applied it before sending (DS8, DP4, DM9). Nothing is
+   written to the device before Save, Copy or Share; closing throws it away, and the TV will send again. The
+   strings are drafts.
 
 K-card rules of the flow (from the cards in `design/cross-platform/kit-support.jsx`,
 `design/cross-platform/kit-settings-about.jsx` and `design/cross-platform/kit-servers.jsx`):
@@ -2192,6 +2242,17 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   `surface`, padding 0 4 0 12, the label in row-title at the left, the 32 button at the right edge;
   simple and advanced are the same. Phone — the ABOUT section at the end of the settings home: an F19
   group of one 48 row — `support_agent`, «Support» and an F1 secondary compact 32 at the right edge.
+- **K20 Receive from TV (B-0473, K38):** what a TV sends — a diagnostics report, logs, the Routing Inspector's
+  connections — is received here: an F19 link row, `devices`, «Receive from TV», › 12, in a block of its own 24
+  under Support; 40 on the desktop, 48 on the phone (`ReceiveFromTvRow`). It opens «Receive from TV» (K38): the
+  F12 drawer on the desktop, the F6 sheet without × on the phone.
+- **K20 Receive from TV, why in About:** it is the one place on all three shells (simple has no Info), and the
+  TV sends what support needs — its report is collected in About › Support on the TV itself. A block of its
+  own, not a second row of Support: a button and › in one block give two right edges (the same decision as the
+  licences').
+- **K20 Receive from TV, rejected:** Info — simple has none, and received logs would read as this device's
+  logs; the add sheet — this is not adding a config; a button in Home's header — a rare action in the most
+  expensive place.
 - **K10 choice:** the same provider row in a single choice of a provider (diagnostics, K26): no ⋮, ping
   or chevron; the F3 radio stands in the ⋮'s place and the radio alone marks the picked one, with no
   fill. The meta is the same one fact.
@@ -2264,6 +2325,79 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-support.j
   server only the lines naming that server's host or a check address's host, the last 300 — sanitised
   by construction. No keys, UUIDs, passwords or subscription address, no other providers, no
   HWID.
+- **K38 the device link (B-0473; `design/cross-platform/kit-link.jsx`, frames `screens-link.jsx`):** the
+  phone's and the desktop's end of K34. Along the link a config goes to the TV («Send to TV», a step of the
+  add-config container, K7; flow A) and the TV's report, logs or connections come back («Receive from TV»,
+  Settings › About, K20; steps 5 and 6 above), to open in K28's Save and Share or K31's preview. The phone and
+  the desktop never listen.
+- **K38 who listens, who connects:** the TV always listens (K34): its code is the QR, the address and a code
+  of 6 characters. The phone and the computer only connect and never listen. The phone reads the QR with the
+  F20 camera; the computer — and a phone with no camera or a denied one — types the address and the code into
+  two fields labelled as on the TV: Address and Code. The link opens as soon as the code is read or Connect
+  is pressed, before the choice of what goes: so an error (wrong code, expired code, TV not reached) shows
+  right after the code, not after the choice, and both sides name each other before anything goes — above the
+  choice, «To Mi TV Stick» (body `muted-fg`, one line). Rejected: an F19 block with a TV row (`devices`, the
+  name, the address) — a `surface` block is not visible in the drawer and the sheet, which are `surface`, and
+  the person has just typed the address or pointed the camera at it. Rejected: choosing the config first and
+  the code after — the person spends a choice on a link that may not open, while the TV's two-minute window
+  runs as they read the list. A typed code ignores case and the hyphen: «k7qm2x» is the same «K7Q-M2X».
+- **K38 Send to TV:** the entry is in adding a config (K7): step 1, while the field is empty, the F1 link
+  with an icon «Send to TV» (`send` 12) at the right end of the Supported formats line; the same on the phone
+  and the desktop. The container is the same — the F6 sheet without × or the F12 drawer; «Send to TV» is a
+  step deeper with ←, back to step 1. Phone: the camera and, under it, the F1 primary «Enter address and
+  code» (as «Enter manually» of the AM8 scanner). Desktop: the fields and Connect. Then the choice: one
+  subscription or one server of one's own as K16 choice rows under the overlines SUBSCRIPTIONS and MY OWN
+  SERVERS; nothing chosen, Send is disabled. Send — the loader in the button, then «Sent to Mi TV Stick», what
+  went and «Press Add on the TV»: on the TV the config waits at K7 step 2.2 (TV21) and is saved only by Add.
+  Done closes the container.
+- **K38 one config at a time:** the protocol knows one message, «here is a config». Rejected: «all my own
+  servers» as one row — the TV will read several links at once (B-0278), but a person sends one server more
+  often, and an extra row lengthens an already long list; later, if asked.
+- **K38 Receive from TV:** the entry is Settings › About, a «Receive from TV» row of its own under Support
+  (K20); one place on every shell. Phone: the F6 sheet without ×, the camera. Desktop: the F12 drawer, the
+  fields and Connect. The TV sends as soon as the link is open: «Receiving from Mi TV Stick» and the loader,
+  then what arrived, in its own container. The phone sheet's icons (`LinkContainer`, `RecordShare`): `devices`
+  for «Receive from TV» (Send to TV has ← instead), `support_agent` for the report, `clarify` for Logs,
+  `category_search` for Connections.
+- **K38 what arrived:** the report is step 3 of K28: «Diagnostics report», the summary and the rows, Save and
+  Share (desktop: Save primary; phone: Share primary), «Discard the report?» when closed before them. There is
+  no provider support link: the report holds no subscription data. Logs and connections are K31's preview with
+  Copy and Share, the title «Logs» or «Connections»; there is no «Hide app names» row — the TV applied it
+  before sending (TV33). Rejected: showing it again — `RecordRedactor` works on records, and text arrived.
+  Above the content, «From Mi TV Stick» (body `muted-fg`, one line, an ellipsis): the report and the records
+  are another device's, not this one's. Nothing is written to the device before Save, Copy or Share; closing
+  throws it away, and the TV will send again.
+- **K38 failures:** a wrong code — only a typed one: the error on the Code field, «Wrong code, 2 tries left»;
+  the third wrong attempt closes the TV's listener, after that «Code expired». The code from the QR is the
+  same, but the camera does not mistype it. An expired code — the TV answered at the address, but its
+  listener is closed (the time ran out or three wrong codes): the connection is refused. In the form, on the
+  Code field, «Code expired. Press New code on the TV»; after the camera, `timer_off` in the camera's place
+  and «Scan again». TV not reached — nothing answers at the address: another network, someone else's VPN or
+  Wi-Fi client isolation. In the form, on the Address field, «TV not reached», and under the fields «Both
+  devices must be on the same network»; after the camera, `lan` in the camera's place. There is no line
+  about VPN: the app's own tunnel does not take the local network (on Android the app is outside the tunnel,
+  on Windows private networks go past the TUN), so a tunnel that is up is never the cause; rejected: a VPN
+  hint with the tunnel up — it is untrue and leads away from the real cause.
+- **K38 failure layout:** a form error stands in its field's message line (F2), the values stay — correct
+  and press Connect again; the notes under the fields are body `muted-fg`, no fill or icon (notes in the
+  content, F5). After the camera a failure stands in the camera's place as K3's empty state: the glyph 32
+  `muted-fg`, 12, what happened in title, 4, what to do in body `muted-fg`, centred and balanced; «Scan
+  again» returns the camera. A state in the container's body (failed, sent, receiving) is laid out as K3's:
+  centred, 48 above and below at the least; in the drawer, whose body is the window's height, in the middle
+  of it. Sent: `check_circle` 32 in `accent-green-fg`, «Sent to <TV>» in title, what went and what the TV asks
+  next in body `muted-fg`. Receiving: the F1 loader and «Receiving from <TV>» in body `strong-muted`.
+  Rejected: a failure as an F8 toast — it leaves, and the person has to read what to check; an F13 dialog —
+  it is for the destructive.
+- **K38 form and scanner:** Address and Code are labelled in label, 8, the F2 config field on one line (code
+  14/20: an address and a code are values typed from the TV's screen) with its message line, 16 apart; one
+  line under the title says where they come from, «Shown on the TV under the QR code» (body `muted-fg`). The
+  camera is the F20 across the column and, 16 under it, the F1 primary across the row, inset 3 at the left
+  so the primary's aberration stays in the column; a code is read as soon as it is in the square, there is
+  nothing to press. Connect is a full-width F1 secondary, disabled until both fields hold a value, loading
+  while the link opens; Send is disabled until one is chosen, loading while it goes; Done and «Scan again» are
+  full-width F1 secondaries. A choice row's second line is a subscription's server count or a server's K8
+  protocol, with no flag. The strings are DRAFTS until the copywriter; the terms are B-0469's: Send to TV,
+  Receive from TV, Address, Code, Code expired, Sent to ….
 
 **Flow N — Settings.** Frames in `screens-settings.jsx`; the step rules are `design/cross-platform/flow-N.js`.
 Both depths, Standard and Advanced, edit one data set: the ordered list of rule groups (My rules — the
@@ -2887,7 +3021,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   confirmed by the icon itself, no F8 toast: `copy` turns into `check` `accent-green` for 1s, as the F1
   «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. On the phone the
   ABOUT section is this block and, 24 under it, the Support group (`AboutPhone`). The Support row is in Flow D.
-- **K20 Open-source licences (B-0158, the texts are drafts):** the About tab's last block, 24 under Support — one F19
+- **K20 Open-source licences (B-0158, the texts are drafts):** the About tab's last block, 24 under Support (in the drawn About tab and phone section Receive from TV stands between them, `AboutTab`, `AboutPhone`) — one F19
   link row «Open-source licences» with › 12 (40 on the desktop, 48 on the phone). It opens the list: the F12 drawer on
   the desktop (advanced as simple), the F6 sheet without × on the phone, the touch F12 drawer on the tablet in
   landscape (TB18), a screen under Settings on the TV (TV40). At the top the line «This app as a whole is licensed
@@ -3295,35 +3429,35 @@ named in the rules of K32–K35.
   it: a config to the TV («Receive from phone or computer», K7 step 2.2 on the TV) or, from the TV, the
   diagnostics report (About), the logs or the Routing Inspector's connections (the «Send» button, the screen
   «Send to phone or computer»). The code is a QR (K29, 200 → 250 dp, readable across a room) for the phone's
-  camera and under it the address and an 8-character code for a computer that types them. Below, how long
+  camera and under it the address and a code of 6 characters for a computer that types them. Below, how long
   is left: «Closes in 1:42». There is no Cancel of its own: the back button in the screen's band closes the
   link (K32), as Back does; while nothing is left to choose the focus stands on it. What arrives goes on by
   itself: a config to K7 step 2.2, a send to «Sent to …», focus on the back button. When the time runs out or
   three wrong codes are entered the code goes out: `timer_off` in the QR's place, the reason and «New code»
-  in focus; a new code is a new port and key.
+  in focus; a new code is a new port and code.
 - **K34 security (marked for review before code):** the listener opens only while the link screen is in
-  view and only on the person's action: a random port, the TV's address on Wi-Fi or Ethernet (not 0.0.0.0,
-  not the tunnel's interface), 2 minutes, one connection, one transfer, then closed. Nothing listens in the
-  background. No first-party address, cloud or relay; no mDNS announcement (rejected: it tells the whole
-  network that a VPN client stands on the TV). The key: the QR holds the address, the port and a one-time
-  256-bit key; the channel is encrypted and authenticated with it (AEAD, e.g. Noise NNpsk0): without the key
-  a connection receives nothing and can send nothing. For a computer, an 8-character code (40 bits) through
-  a PAKE (CPace or SPAKE2): it cannot be brute-forced offline, online three tries per code, then the
-  listener closes. The key and the code live in memory until closing and are written nowhere. The protocol
-  knows two messages, «here is a config» and «here is a report», no other commands. An incoming config is
-  limited in size (1 MB) and goes through the same parsers as a paste, and the person sees it on the TV
-  (K7 step 2.2) before anything is saved. What goes out is already cleaned: the K28 diagnostics report
-  (no keys, UUIDs, subscription address, HWID), the logs and connections after RecordRedactor and «Hide app
-  names» (K31). Nothing goes on from the other end without the person's action. **Risk, decide before
-  code:** with the tunnel up on the phone or the TV, the local network may go into the tunnel and the link
-  will not arrive; private addresses must be kept out of the tunnel for the link's time (or always) — the
-  core's behaviour, B-0473.
-- **K34 what the phone and the computer need (later, not drawn):** the phone: «Send to TV» in adding a
+  view and only on the person's action: a random port on the address of the TV's Wi-Fi or Ethernet (not
+  0.0.0.0 and not the tunnel's interface: its 10.0.0.2 is private too), 2 minutes. Connections are accepted
+  one at a time, about 10 s for the handshake. Nothing listens in the background. No first-party address,
+  cloud or relay; no mDNS announcement (rejected: it tells the whole network that a VPN client stands on
+  the TV). One CPace (X25519) handshake, for the QR and for a typed code alike. The QR carries the address,
+  the port and the same 6-character code, with no separate key. The code can be brute-forced only online:
+  three wrong attempts close the listener. The code lives in memory until closing and is written nowhere.
+  The link lives in the app, not in the core. The direction (a config here or a report from here) is part
+  of the handshake, so the link has no commands. The length is checked by its prefix before the body is
+  read, against the app's single ceiling for data. An incoming config goes through the same parsers as a
+  paste, and the person sees it on the TV (K7 step 2.2) before anything is saved. What goes out is already
+  cleaned: the K28 diagnostics report (no keys, UUIDs, subscription address, HWID), the logs and
+  connections after RecordRedactor and «Hide app names» (K31). Nothing goes on from the other end without
+  the person's action.
+- **K34 what the phone and the computer need (drawn: K38):** the phone: «Send to TV» in adding a
   config (the F20 camera reads the TV's code, then a choice: a subscription or an own server, which goes) and
   «Receive from TV» (the same camera; a received report goes to K28's Save / Share container, logs to the K31
   preview). The computer: the same two actions, with address and code fields (F2) instead of the camera,
   because a TV cannot read a computer's code. Both sides show which device they are linked with and do
-  nothing without confirmation: what the phone received is saved or sent only by Save or Share.
+  nothing without confirmation: what the phone received is saved or sent only by Save or Share. Drawn in
+  K38 (B-0473): Send to TV is a step deeper than adding a config, AS21–AS26, AP16, AM24–AM29; Receive from
+  TV is in Settings › About, DS6–DS8, DP4, DM6–DM9.
 - **K34 ways to add a config:** TV18 opens from the «+» tile at the end of the shelf and the one button of
   the empty Home. F19 rows without descriptions, the label names the way itself: Receive from phone or
   computer (first, the fastest; the same words are the title of the link screens TV19, TV22), Import from
