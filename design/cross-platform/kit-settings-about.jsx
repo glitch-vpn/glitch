@@ -66,23 +66,38 @@ function LicencesRow({ density, state }) {
   );
 }
 
-// The desktop About tab: the versions, 24, the support row, 24, the licences' row, in the page's column.
+// The entry to what a TV sends (K38, B-0473): one F19 link row, devices, «Receive from TV» and › 12 — 40 on the
+// desktop, 48 on the phone — in a block of its own under Support. It opens «Receive from TV»: the F12 drawer on the
+// desktop, the F6 sheet without × on the phone.
+function ReceiveFromTvRow({ density, state }) {
+  return (
+    <SettingsGroup>
+      <SettingsGroupRow density={density} icon="devices" label="Receive from TV" trail="link" state={state} />
+    </SettingsGroup>
+  );
+}
+
+// The desktop About tab: the versions, 24, the support row, 24, Receive from TV, 24, the licences' row, in the
+// page's column.
 function AboutTab({ copied = null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <VersionsList copied={copied} />
       <SupportRow />
+      <ReceiveFromTvRow density="desktop" />
       <LicencesRow density="desktop" />
     </div>
   );
 }
 
-// The phone's ABOUT section: the versions, then Support, then the licences' row, 24 apart, one F19 block each.
+// The phone's ABOUT section: the versions, then Support, Receive from TV and the licences' row, 24 apart, one F19
+// block each.
 function AboutPhone() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <VersionsList />
       <SupportRow form="phone" />
+      <ReceiveFromTvRow />
       <LicencesRow />
     </div>
   );
@@ -328,6 +343,14 @@ XP.specs.K20 = () => (
           ],
         },
         {
+          t: 'Receive from TV (B-0473, K38)',
+          items: [
+            'То, что присылает ТВ — отчёт диагностики, логи, соединения Routing Inspector, — принимается здесь: строка-ссылка F19 devices, «Receive from TV», › 12 в своём блоке через 24 под Support; 40 на десктопе, 48 на телефоне. Открывает «Receive from TV» (K38): дровер F12 на desktop, шторка F6 без × на телефоне.',
+            'Почему в About: это единственное место, которое есть на всех трёх оболочках (в simple нет Info), и ТВ шлёт то, что нужно поддержке, — его отчёт собирается в About › Support на самом ТВ. Отдельный блок, а не вторая строка Support: кнопка и › в одном блоке дают два правых края (то же решение, что у лицензий).',
+            'Отвергнуто: Info — в simple её нет, а принятые логи читались бы как логи этого устройства; шторка добавления — это не добавление конфига; кнопка в шапке Home — редкое действие на самом дорогом месте.',
+          ],
+        },
+        {
           t: 'Open-source licences (B-0158)',
           items: [
             'Вход — строка-ссылка F19 (description, «Open-source licences», › 12) в отдельном блоке, последним в About, через 24 под Support: 40 на десктопе, 48 на телефоне. Отвергнуто: строкой в блоке Support — поддержка провайдера и лицензии самого приложения про разное, а кнопка и › на одном блоке дают два разных правых края; строкой в списке версий — там строки-значения, ссылка в них читается как ещё одна версия. Последней — как «Legal information» в настройках Android и iOS: справочное внизу.',
@@ -350,6 +373,7 @@ Object.assign(window, {
   VersionRow,
   VersionsList,
   SupportRow,
+  ReceiveFromTvRow,
   AboutTab,
   AboutPhone,
   LicencesRow,

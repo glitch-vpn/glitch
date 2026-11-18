@@ -881,24 +881,27 @@ function ShareActions({ copied = false }) {
 // follows the switch; the footer: Copy and Share. `textFor(hideApps)` is what leaves. In the sheet the body
 // stops at what the 675 leaves under its chrome and the footer, so the preview gives way first; in the
 // drawer at the window's bottom.
-function RecordShare({ container = 'drawer', textFor, hideApps = false, copied = false }) {
+// What a TV sent (K38) opens in the same container: `title` names what came («Logs», «Connections») and `head`
+// stands in the switch's place — the line naming the TV. The TV set Hide app names before it sent, so the row is not
+// offered again here.
+function RecordShare({ container = 'drawer', textFor, hideApps = false, copied = false, title = RECORD_SHARE_TITLE, head = <HideAppNamesRow on={hideApps} />, icon }) {
   const sheet = container === 'sheet';
   const body = (
     <div style={{ flex: '0 1 auto', minHeight: 0, maxHeight: sheet ? `calc(${PHONE_SHEET_MAX - SHEET_CHROME}px - ${SHEET_FOOTER})` : undefined, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-      <HideAppNamesRow on={hideApps} />
+      {head}
       <SharePreview text={textFor(hideApps)} />
     </div>
   );
   const footer = <ShareActions copied={copied} />;
   if (sheet) {
     return (
-      <Sheet title={RECORD_SHARE_TITLE} close={false} maxHeight={PHONE_SHEET_MAX} footer={footer}>
+      <Sheet title={title} icon={icon} close={false} maxHeight={PHONE_SHEET_MAX} footer={footer}>
         {body}
       </Sheet>
     );
   }
   return (
-    <RightDrawer title={RECORD_SHARE_TITLE} footer={footer}>
+    <RightDrawer title={title} footer={footer}>
       {body}
     </RightDrawer>
   );
