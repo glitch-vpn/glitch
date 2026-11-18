@@ -17,7 +17,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0161](backlog/B-0161-core-change-reaches-users-known-path.md) `release` `vpn` A core change reaches users on a known path
   - [B-0162](backlog/B-0162-remnawaves-subscription-page-knows-glitch.md) `release` Remnawave's subscription page knows Glitch
 - [B-0509](backlog/B-0509-windows-connect-slow-reads-disconnected.md) `vpn` `app-ui` On Windows a connect and a disconnect take long, and a connect reads Disconnected midway
-- [B-0508](backlog/B-0508-windows-accessibility-tree-update-errors.md) `app-ui` `platform` The Windows engine logs accessibility tree errors on the hotspot screen and on quitting
 
 ## Next
 
@@ -121,6 +120,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
   - [B-0190](backlog/B-0190-linux-desktop-client.md) `vpn` `platform` `release` A Linux desktop client
 - [B-0510](backlog/B-0510-hotspot-block-hits-next-holder-of-address.md) `vpn` A device given a blocked device's old address is cut off until the next poll
 - [B-0511](backlog/B-0511-hotspot-blocked-page.md) `vpn` `platform` `copy` `design` A blocked hotspot device sees a «You are blocked» page
+- [B-0508](backlog/B-0508-windows-accessibility-tree-update-errors.md) `app-ui` `platform` The Windows engine logs accessibility tree errors on the hotspot screen and on quitting — waits on a Flutter release with the fixes
 
 ## Done
 
