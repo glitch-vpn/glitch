@@ -51,3 +51,40 @@ Done when: `python -I tool/design/design_index.py` is rerun and committed; each 
 disk with the `tool/design/` screenshot tool and has been looked at; the `design-system-sync` digest is
 not touched.
 Base: oss at 1bb217d1.
+
+## The protocol, researched 2026-11-18
+
+Read from the code and the docs; nothing was run live.
+
+- **Where.** In the core, in Go, exposed through the plugin's string-in, string-out calls
+  (`_callJsonExportSync`, no ffigen run), and run in the calling process as `OpenLinkRelay` is (core
+  `main.go`), never in the Windows service. The app has no PAKE on pub.dev and only hashes in
+  `crypto`; the core already has `golang.org/x/crypto` and the standard library's audited ECDH, HKDF,
+  HMAC and SHA-2. Both ends ship the same core, so the protocol exists in one place. Go's
+  `net.Interfaces` fails on Android 11+ (golang/go#40569): the app passes the address to bind.
+- **One handshake for both paths: CPace** (CPACE-RISTR255-SHA512, draft-irtf-cfrg-cpace-21, with the
+  RFC Editor), then the payload as one ChaCha20-Poly1305 frame. Noise NNpsk0 keyed from a typed code
+  of about 40 bits lets anyone who sees the first message try every code offline; CPace makes every
+  guess online, so three tries close it. The QR then carries the address, the port and the same code,
+  and a separate 256-bit key adds nothing. New dependencies: `github.com/gtank/ristretto255` v0.2.0 and
+  `filippo.io/edwards25519` (both BSD-3-Clause, no network code). No audited CPace exists in Go:
+  `filippo.io/cpace` follows draft-01 and calls itself experimental; `github.com/mendsec/cpace` v0.1.0
+  (Apache-2.0) follows draft-21, unaudited, no importers. Our own is about 150 lines, checked against
+  the draft's test vectors.
+- **The LAN with a tunnel up needs no change.** On Android the app's own package is always outside its
+  tunnel (plugin `SplitTunnelApps.kt`), so the TV's listener and the phone's socket use the Wi-Fi. On
+  Windows the app always sets `localNetworksDirect: true` (`routing_rules_service.dart:435`), and both
+  engines leave 10/8, 172.16/12 and 192.168/16 off the TUN. A test pins `localNetworksDirect`, since
+  the link depends on it. At targetSdk 37 Android asks for `ACCESS_LOCAL_NETWORK` (Flutter 3.44.6
+  targets 36).
+- **Changes to B-0469's security notes.** Connections are taken one after another, each with a
+  handshake deadline of about 10 s, instead of one connection for the whole two minutes, which any
+  device on the LAN could hold; three failures still close the listener. The direction (a config in,
+  or a report, logs or Inspector rows out) is bound into CPace's channel identifier, so «no commands»
+  is held by the key. Both directions are capped on the length prefix before the body is read, at the
+  app's one payload ceiling (`maximumPayloadBytes`, `payload_limit.dart`) passed in from Dart, not a
+  second number. The bind address is the physical interface's, not «a private address»: the TUN's
+  10.0.0.2 is private too. The open risk of LAN traffic going into the tunnel is closed by the point
+  above.
+- **To walk on the stick:** Android's always-on lockdown, another vendor's VPN on the phone or the
+  desktop, and Wi-Fi client isolation.
