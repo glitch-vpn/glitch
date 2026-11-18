@@ -56,21 +56,19 @@ Base: oss at 1bb217d1.
 
 Read from the code and the docs; nothing was run live.
 
-- **Where.** In the core, in Go, exposed through the plugin's string-in, string-out calls
-  (`_callJsonExportSync`, no ffigen run), and run in the calling process as `OpenLinkRelay` is (core
-  `main.go`), never in the Windows service. The app has no PAKE on pub.dev and only hashes in
-  `crypto`; the core already has `golang.org/x/crypto` and the standard library's audited ECDH, HKDF,
-  HMAC and SHA-2. Both ends ship the same core, so the protocol exists in one place. Go's
-  `net.Interfaces` fails on Android 11+ (golang/go#40569): the app passes the address to bind.
-- **One handshake for both paths: CPace** (CPACE-RISTR255-SHA512, draft-irtf-cfrg-cpace-21, with the
-  RFC Editor), then the payload as one ChaCha20-Poly1305 frame. Noise NNpsk0 keyed from a typed code
-  of about 40 bits lets anyone who sees the first message try every code offline; CPace makes every
-  guess online, so three tries close it. The QR then carries the address, the port and the same code,
-  and a separate 256-bit key adds nothing. New dependencies: `github.com/gtank/ristretto255` v0.2.0 and
-  `filippo.io/edwards25519` (both BSD-3-Clause, no network code). No audited CPace exists in Go:
-  `filippo.io/cpace` follows draft-01 and calls itself experimental; `github.com/mendsec/cpace` v0.1.0
-  (Apache-2.0) follows draft-21, unaudited, no importers. Our own is about 150 lines, checked against
-  the draft's test vectors.
+- **Where: in the app, in Dart.** The link carries files between the user's devices and has nothing to
+  do with the VPN, so it does not go into the core (the person, 2026-11-18). Every end runs the same
+  Flutter app, so the protocol still exists in one place, and no core release chain is needed.
+- **One handshake for both paths: CPace** on its X25519 suite (CPACE-X25519-SHA512,
+  draft-irtf-cfrg-cpace-21, with the RFC Editor), then the payload as one ChaCha20-Poly1305 frame.
+  Noise NNpsk0 keyed from a typed code of about 40 bits lets anyone who sees the first message try
+  every code offline; CPace makes every guess online, so three tries close it. The QR carries the
+  address, the port and the same code, and a separate 256-bit key adds nothing. X25519,
+  ChaCha20-Poly1305 and HKDF come from the `cryptography` package (Apache-2.0), SHA-512 from `crypto`,
+  already a dependency. No PAKE exists on pub.dev, and no audited CPace exists anywhere: the app's own
+  is the draft's few steps plus Elligator2's map to curve25519 (RFC 9380), checked against the draft's
+  test vectors for this suite, and reviewed for security before it merges. Where the interface address
+  comes from on Android 11+ is checked first, since listing interfaces is restricted there.
 - **The LAN with a tunnel up needs no change.** On Android the app's own package is always outside its
   tunnel (plugin `SplitTunnelApps.kt`), so the TV's listener and the phone's socket use the Wi-Fi. On
   Windows the app always sets `localNetworksDirect: true` (`routing_rules_service.dart:435`), and both
