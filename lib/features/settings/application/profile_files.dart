@@ -9,6 +9,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/utils/picked_text_file.dart';
+
 part 'profile_files.g.dart';
 
 /// The longest routing profile file the app reads: a profile is a few kilobytes
@@ -51,13 +53,7 @@ class SystemProfileFiles implements ProfileFiles {
   }
 
   @override
-  Future<String?> pick() async {
-    final file = await openFile();
-    if (file == null || await file.length() > maximumProfileFileBytes) {
-      return null;
-    }
-    return file.readAsString();
-  }
+  Future<String?> pick() => pickTextFile(maximumBytes: maximumProfileFileBytes);
 }
 
 @Riverpod(keepAlive: true)
