@@ -19,17 +19,17 @@ import '../../../core/ui/list_edit_button.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
-import 'diagnostics_provider_step.dart' show DiagnosticsStop;
+import 'diagnostics_provider_step.dart' show RemoteFocusTarget;
 
 /// K26's «Check addresses»: a section with no card, collapsed until opened. The
 /// list is the stored one; every change is written through at once.
 class CheckAddressesSection extends ConsumerStatefulWidget {
-  const CheckAddressesSection({this.stop, super.key});
+  const CheckAddressesSection({this.focusTarget, super.key});
 
-  /// Makes the head a stop for a remote, which also has no long press to start
+  /// Makes the head a focus target for a remote, which also has no long press to start
   /// editing: the remove buttons then stand beside the fields, as on the
   /// desktop.
-  final DiagnosticsStop? stop;
+  final RemoteFocusTarget? focusTarget;
 
   @override
   ConsumerState<CheckAddressesSection> createState() =>
@@ -53,7 +53,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final stored = ref.watch(preferencesProvider).value?.checkAddresses;
-    final remote = widget.stop != null;
+    final remote = widget.focusTarget != null;
     final phone = !context.shellMode.isDesktop && !remote;
 
     Widget head() => SizedBox(
@@ -101,7 +101,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
-        widget.stop?.call(
+        widget.focusTarget?.call(
               label: context.t.diagnostics.checkAddresses,
               radius: metrics.roundControl,
               onSelect: _toggle,

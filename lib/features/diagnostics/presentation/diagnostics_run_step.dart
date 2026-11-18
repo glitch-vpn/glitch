@@ -313,6 +313,14 @@ class _DiagnosticsServerListState extends State<DiagnosticsServerList> {
   double _viewport = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // A list that mounts mid-run shows the row being checked from its first
+    // frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _followChecking());
+  }
+
+  @override
   void dispose() {
     _scroll.dispose();
     super.dispose();

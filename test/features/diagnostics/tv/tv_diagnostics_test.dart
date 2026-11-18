@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:ui' show CheckedState;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -17,7 +19,6 @@ import '../../../support/tv_settings_harness.dart';
 
 final _labels = AppLocale.en.buildSync();
 
-const _up = LogicalKeyboardKey.arrowUp;
 const _down = LogicalKeyboardKey.arrowDown;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _select = LogicalKeyboardKey.select;
@@ -26,11 +27,14 @@ void main() {
   setUpAll(loadAppFonts);
 
   late FakeDiagnosticsRun run;
+  late int ranOverProvider;
 
   Future<void> open(WidgetTester tester) => pumpTvDiagnostics(
     tester,
-    fakeRun:
-        (provider) => sampleRun(count: provider.servers.length, checked: 3),
+    fakeRun: (provider) {
+      ranOverProvider = provider.provider.id;
+      return sampleRun(count: provider.servers.length, checked: 3);
+    },
     onStarted: (started) => run = started,
   );
 
@@ -60,17 +64,46 @@ void main() {
     });
   });
 
-  testWidgets('OK on a provider picks it', (tester) async {
+  testWidgets('OK on a provider picks it, and the run starts over that one', (
+    tester,
+  ) async {
     await underAndroid(() async {
       await open(tester);
       await pressKeys(tester, [_down, _select]);
-      final picked = focusedSpot();
-
-      await pressKeys(tester, [_up, _up]);
-      expect(focusedSpot(), isNot(picked));
       await startRun(tester);
-      expect(focusedSpot(), _labels.diagnostics.stop);
+
+      final glitch = tvGroups().firstWhere(
+        (group) => group.provider.name == 'Glitch VPN',
+      );
+      expect(ranOverProvider, isNot(glitch.provider.id));
     });
+  });
+
+  testWidgets('a screen reader hears the provider picked, in the group', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await underAndroid(() async {
+      await open(tester);
+
+      for (final (name, picked) in [
+        ('Glitch VPN', true),
+        ('My own servers', false),
+      ]) {
+        final flags =
+            tester
+                .getSemantics(find.bySemanticsLabel(RegExp('^$name')))
+                .getSemanticsData()
+                .flagsCollection;
+        expect(flags.isInMutuallyExclusiveGroup, isTrue, reason: name);
+        expect(
+          flags.isChecked,
+          picked ? CheckedState.isTrue : CheckedState.isFalse,
+          reason: name,
+        );
+      }
+    });
+    semantics.dispose();
   });
 
   testWidgets('Stop holds the D-pad, and OK on it leads to the result', (

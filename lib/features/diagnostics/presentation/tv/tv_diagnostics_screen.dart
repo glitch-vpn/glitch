@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/l10n/provider_name.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
@@ -13,6 +14,7 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/diagnostics_controller.dart';
@@ -41,8 +43,8 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
   final _now = DateTime.now();
 
   /// An element the D-pad stands on, drawn by [builder]; without an
-  /// [onSelect] it is no stop.
-  Widget _stop({
+  /// [onSelect] the D-pad walks past it.
+  Widget _focusTarget({
     required String label,
     required double radius,
     required VoidCallback? onSelect,
@@ -81,9 +83,9 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
               spacing: metrics.spacingSm,
               children: [
                 const DiagnosticsStepBars(step: 1),
-                DiagnosticsProviderStep(now: _now, stop: _stop),
+                DiagnosticsProviderStep(now: _now, focusTarget: _focusTarget),
                 DiagnosticsRunFooter(
-                  stop: _stop,
+                  focusTarget: _focusTarget,
                   onRun:
                       (provider) => controller.run(
                         provider,
@@ -102,10 +104,11 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
         },
         child: TvScreen(
           key: const ValueKey('run'),
+          main: false,
           backLabel: t.navigation.settings,
           title: t.diagnostics.title,
           actions: [
-            _stop(
+            _focusTarget(
               label: t.diagnostics.stop,
               radius: metrics.roundControl,
               autofocus: true,
@@ -137,6 +140,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
       ),
       DiagnosticsFinished(:final progress) => TvScreen(
         key: const ValueKey('result'),
+        main: false,
         backLabel: t.navigation.settings,
         title: t.diagnostics.title,
         child: Stack(
@@ -159,6 +163,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
                         bottomInset: fade,
                         rowBuilder:
                             (context, check) => TvFocusBox(
+                              label: _reading(t, check),
                               radius: metrics.roundCard,
                               clearBelow: fade,
                               builder:
@@ -179,4 +184,16 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
       ),
     };
   }
+}
+
+/// What a screen reader says of a result row: the server and how it answered.
+String _reading(Translations t, ServerCheck check) {
+  final name = displayedText(check.server.name);
+  return switch (check) {
+    ServerFailed(:final failure) =>
+      '$name, ${diagnosticFailureText(failure.kind, t)}',
+    ServerAnswered(:final pingMilliseconds) =>
+      '$name, $pingMilliseconds${t.ping.unit}',
+    ServerWaiting() || ServerChecking() => name,
+  };
 }
