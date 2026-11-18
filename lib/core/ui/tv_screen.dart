@@ -30,7 +30,7 @@ Future<T?> pushTvScreen<T>(BuildContext context, WidgetBuilder builder) =>
 /// main column.
 ///
 /// The screen opens with the focus on its content, which says so with
-/// `autofocus`. ↑ from the content's first element goes to the way back, ↓
+/// `autofocus`, or on an action of the band that does. ↑ from the content's first element goes to the way back, ↓
 /// from the way back to the content; → walks the band's way back and actions
 /// and ← walks back, and neither leaves the band, so the default traversal
 /// never wanders into it. The order inside the content is by position in the
@@ -85,8 +85,8 @@ class _TvScreenState extends State<TvScreen> {
     super.initState();
     // The screen opens with the focus on its content: on what the content asked
     // for with `autofocus` (an action of the band may ask too), else on its
-    // first element, else on the way back. An `autofocus` is applied by a callback of this same frame, so the
-    // fallback waits for it to have run.
+    // first element, else on the way back. An `autofocus` is applied by a
+    // callback of this same frame, so the fallback waits for it to have run.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       scheduleMicrotask(() {
         if (!mounted || _content.hasFocus || _band.hasFocus) return;
