@@ -69,28 +69,31 @@ class _TvAddWays extends StatelessWidget {
   final ConfigFilePicker picker;
 
   Future<void> _importFile(BuildContext context) async {
+    final LoadedText loaded;
     switch (await picker.pick()) {
       case NothingPicked():
         return;
       case PickedUnreadable():
         flow.rejectUnreadable();
+        loaded = LoadedText.unreadable;
       case PickedText(:final text):
-        await flow.load(text);
+        loaded = await flow.load(text);
     }
     if (!context.mounted) return;
-    if (flow.step != AddConfigStep.empty) {
-      await pushTvScreen<void>(
-        context,
-        (_) => _TvAddConfigReadStep(flow: flow, actions: actions),
-      );
-    } else if (flow.fieldError != null) {
-      await pushTvScreen<void>(
-        context,
-        (_) => _TvTypeLink(flow: flow, actions: actions),
-      );
-    } else {
-      // A routing link: the routing import took it.
-      flow.input.clear();
+    switch (loaded) {
+      case LoadedText.reads:
+        await pushTvScreen<void>(
+          context,
+          (_) => _TvAddConfigReadStep(flow: flow, actions: actions),
+        );
+      case LoadedText.unreadable:
+        await pushTvScreen<void>(
+          context,
+          (_) => _TvTypeLink(flow: flow, actions: actions),
+        );
+      case LoadedText.nothing:
+        // A routing link the routing import took, or blank text.
+        flow.input.clear();
     }
   }
 

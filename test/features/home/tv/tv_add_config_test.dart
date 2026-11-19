@@ -216,6 +216,58 @@ void main() {
     });
   });
 
+  group('Import from file after a typed link that reads', () {
+    Future<void> importAfterTypedLink(WidgetTester tester) async {
+      await openTypeLink(tester);
+      await enterLink(tester, tvAddedLink);
+      await pressBack(tester);
+      await pressKeys(tester, [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.select,
+      ]);
+    }
+
+    testWidgets('a file that does not read opens TV20 with Add gone', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, picked: const PickedUnreadable());
+        await importAfterTypedLink(tester);
+
+        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(_text(_t.addConfig.submit), findsNothing);
+      });
+    });
+
+    testWidgets('a routing link is handed on and opens nothing', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, picked: PickedText(_routingLink));
+        await importAfterTypedLink(tester);
+
+        expect(routingProfilesHandedOn, hasLength(1));
+        expect(_text(_t.addConfig.submit), findsNothing);
+        expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
+      });
+    });
+
+    testWidgets('a file as long as the field is not read as typed', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await pumpTvAdd(
+          tester,
+          picked: PickedText(tvAddedLink.replaceFirst('https', 'hxxps')),
+        );
+        await importAfterTypedLink(tester);
+
+        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(_text(_t.addConfig.submit), findsNothing);
+      });
+    });
+  });
+
   testWidgets('a routing link entered on TV20 goes to the routing import', (
     tester,
   ) async {

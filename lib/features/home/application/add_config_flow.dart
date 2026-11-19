@@ -38,6 +38,11 @@ enum AddConfigStep {
   added,
 }
 
+/// What [AddConfigFlow.load] made of a text: it reads and the flow stands on a
+/// step for it, it does not read and the field says so, or there is nothing to
+/// add (a routing link the routing import took, or blank text).
+enum LoadedText { reads, unreadable, nothing }
+
 /// Why the pasted text cannot be added, for the line under the field.
 enum AddConfigFieldError { unreadable, encrypted }
 
@@ -384,7 +389,7 @@ class AddConfigFlow extends ChangeNotifier {
   void _onInput() {
     final text = input.text;
     if (text == _readText) return;
-    final typed = (text.length - _readText.length).abs() <= 1;
+    final typed = !_loading && (text.length - _readText.length).abs() <= 1;
     _readText = text;
     final read = ++_reads;
     _errorTimer?.cancel();
@@ -401,33 +406,57 @@ class AddConfigFlow extends ChangeNotifier {
   /// The read of the text last put in the field, which a caller that needs its
   /// answer waits for: a routing link or a text that does not change the step
   /// sends no notification.
-  Future<void> _recognition = Future.value();
+  Future<LoadedText> _recognition = Future.value(LoadedText.nothing);
+
+  /// Whether [load] is putting its text in the field, which is a paste whatever
+  /// its length.
+  bool _loading = false;
 
   /// Puts [text], which arrived in one piece as a paste does, in the field and
-  /// answers once the flow has read it.
-  Future<void> load(String text) {
-    _recognition = Future.value();
-    input.text = text;
+  /// answers what the flow made of it. What an earlier text read as is dropped
+  /// first, so the answer is this text's alone.
+  Future<LoadedText> load(String text) {
+    _errorTimer?.cancel();
+    _reads++;
+    _link = null;
+    _fieldError = null;
+    _readText = '';
+    _recognition = Future.value(LoadedText.nothing);
+    _loading = true;
+    try {
+      input.text = text;
+    } finally {
+      _loading = false;
+    }
     return _recognition;
   }
 
   /// Says the field's text is not one the flow reads, for a file that could
   /// not be turned into text at all.
   void rejectUnreadable() {
+    _errorTimer?.cancel();
+    _reads++;
+    _link = null;
     _fieldError = AddConfigFieldError.unreadable;
     notifyListeners();
   }
 
   /// Text that arrived in one piece (a paste, a link from the OS) is judged at
   /// once; a keystroke's error waits for [unreadableErrorDelay] of quiet.
-  Future<void> _recognise(String text, int read, {required bool typed}) async {
+  Future<LoadedText> _recognise(
+    String text,
+    int read, {
+    required bool typed,
+  }) async {
     final link = await _readLink(text);
     // A newer edit, or a submit already under way, owns the answer.
-    if (_disposed || read != _reads || _fetching || _added != null) return;
+    if (_disposed || read != _reads || _fetching || _added != null) {
+      return LoadedText.nothing;
+    }
 
     if (link case ImportedRoutingProfile(:final json) when !typed) {
       onRoutingProfile?.call(json);
-      return;
+      return LoadedText.nothing;
     }
 
     final isError =
@@ -443,11 +472,12 @@ class AddConfigFlow extends ChangeNotifier {
         _apply(link);
         notifyListeners();
       });
-      return;
+      return LoadedText.unreadable;
     }
 
     _apply(link);
     notifyListeners();
+    return _fieldError == null ? LoadedText.reads : LoadedText.unreadable;
   }
 
   void _apply(ImportedLink link) {
