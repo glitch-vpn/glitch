@@ -276,3 +276,18 @@ still reaches the client's own refusal) and the incoming path refuses the device
 malformed; a round trip of each form; `flutter analyze` clean; the area's tests pass; `--check`
 passes; a security-reviewer before it merges (a link from outside).
 Base: oss at 8e31a0b4.
+
+## Part 2a merged, 2026-11-19
+
+46f6fb26..21a284bf: the device link's code is `glitchvpn://link/<to-listener|from-listener>/<ip>:<port>/<code>`,
+read strictly (printable ASCII only, matched whole against an ASCII pattern, then range-checked) and,
+from outside, as `IncomingDeviceLink` on the same worker under the same cap; any link with a line break
+is refused. An own server's share is `glitchvpn://import/<base64url of its link>` (`serverShareLink`, one
+server only). For the screens (part 2b), written in `docs/map/data.md`: a link from outside only fills
+Send to TV or Receive from TV; the screen shows the decoded address, port and direction, the peer's name
+beside the address and never instead of it, and nothing connects until the person taps. For TV58: a
+server whose share link is too long for a QR (over about 2200 bytes raw) needs a state that still shows
+the link. The whole suite passed (5965). The security review found nothing blocking.
+
+- Cost: domain-dev (Sonnet), about 145k tokens, 77 tool calls over two rounds, 14 minutes;
+  security-reviewer (Opus), about 94k tokens, 29 tool calls, 5 minutes, no blocking findings.
