@@ -70,8 +70,8 @@ and run `apply.py`, never the card's file.
 - **K31** `design/cross-platform/kit-info.jsx:1243` — Поделиться логами и соединениями — превью того, что уйдёт, Hide app names, Copy и Share; дровер и шторка
 - **K32** `design/cross-platform/kit-tv.jsx:767` — Android TV: оболочка и язык фокуса — холст и сетка, навигация F5 сверху, фокус снаружи и по визору, Back
 - **K33** `design/cross-platform/kit-tv.jsx:847` — Android TV: Home — hero с маскотом, плитки провайдеров, серверы открытой плитки, ★ и пинг в строке, столбец стран
-- **K34** `design/cross-platform/kit-tv.jsx:1080` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста
-- **K35** `design/cross-platform/kit-tv.jsx:1460` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
+- **K34** `design/cross-platform/kit-tv.jsx:1116` — Android TV: связь с телефоном и компьютером — код, приём конфига, отправка отчёта и логов, безопасность; способы добавить; оверлей набора текста
+- **K35** `design/cross-platform/kit-tv.jsx:1502` — Android TV: Settings, диагностика и Info для пульта — разделы, что остаётся, Logs и Inspector с отправкой
 - **K36** `design/cross-platform/kit-tablet.jsx:332` — Планшет: когда раскладка, сетка Home TV для пальца, строка с ★ и пингом, навигация, Settings и Info списком и деталью, drawer вместо шторки, портрет
 - **K37** `design/cross-platform/kit-hotspot.jsx:279` — Точка доступа Wi-Fi (Windows) — переключатель в Connection, пункт rail, экран: состояние и Share Wi-Fi, сеть строкой-сводкой и её панель, блокировка без VPN, код для входа, устройства и блокировка
 - **K38** `design/cross-platform/kit-link.jsx:257` — Связь с ТВ на телефоне и компьютере — Send to TV и Receive from TV: камера или адрес и код, что отправить, отправлено, приём, сбои
@@ -371,29 +371,31 @@ and run `apply.py`, never the card's file.
 - **TV34** `design/cross-platform/screens-tv-select.jsx:144` — T Android TV · Android TV · провайдер и сервер на Home · Десять подписок, полка у начала — D-pad: фокус на маскоте; → полка с Auto; плитка за краем экрана и бегунок под полкой говорят, что есть ещё; Glitch VPN (выбор в силе) — третья. Вход: Home открывается с фокусом на маскоте; выход: → — полка на Auto; ↑ — навигация; Back — диалог выхода (TV7).
 - **TV35** `design/cross-platform/screens-tv-select.jsx:170` — T Android TV · Android TV · провайдер и сервер на Home · Фокус на десятой плитке — D-pad: ряд доехал до конца и стоит, фокус дошёл до своей плитки; → «+»; ← ряд едет обратно под фокусом (удержание — автоповтор, список ждёт 300 мс покоя); длинное имя срезано на плитке и целиком в голове; ↓ в список Finland. Вход: с TV34 → на полку и → до десятой плитки (или удержание →); выход: ← — ряд едет обратно; ↓ — список Finland; ↑ — навигация; Back — маскот.
 - **TV18** `design/cross-platform/screens-tv-add.jsx:6` — T Android TV · Android TV · связь с устройством и добавить конфиг · Добавить конфиг (плитка «+» или пустой Home) — D-pad: ↑↓ Receive from phone or computer / Import from file / Type a link; OK открывает; ↑ с первой строки — «Home» в полосе; Back — Home, фокус на «+»
+- **TV20** `design/cross-platform/screens-tv-add.jsx:26` — T Android TV · Android TV · связь с устройством и добавить конфиг · Type a link — оверлей набора K34 над TV18, панель во всю безопасную зону: длинная ссылка переносится по токенам, панель доросла до верха безопасной зоны, поле прокручивается внутри и показывает конец с кареткой. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля. Done со ссылкой, что читается, — шаг 2.2 K7 (TV21); с нечитаемой — оверлей стоит, «This link could not be read»; на пустой — как Cancel. Первый Back прячет клавиатуру (Cancel и Save, как TV48), второй — TV18 на строке «Type a link», набранное не хранится
+- **TV49** `design/cross-platform/screens-tv-add.jsx:34` — T Android TV · Android TV · связь с устройством и добавить конфиг · Файл не прочёлся — снова TV18, фокус на Import from file, сообщение второй строкой строки в danger-fg: «This file could not be read». D-pad: OK — снова выбор файла; ↑↓ другие способы, сообщение уходит; Back — Home, фокус на «+»
 - **TV19** `design/cross-platform/screens-tv-add.jsx:16` — T Android TV · Android TV · связь с устройством и добавить конфиг · Receive from phone or computer — D-pad: на экране выбирать нечего, фокус на «Add configuration» в полосе (OK = Back, связь закрывается); пришёл конфиг — сам к шагу 2.2 K7 (TV21)
-- **TV20** `design/cross-platform/screens-tv-add.jsx:24` — T Android TV · Android TV · связь с устройством и добавить конфиг · Type a link — D-pad: поле в фокусе, клавиатура системы; Back закрывает клавиатуру, второй Back — способы; ↑ с поля — «Add configuration» в полосе
-- **TV21** `design/cross-platform/screens-tv-add.jsx:32` — T Android TV · Android TV · связь с устройством и добавить конфиг · Пришёл конфиг, шаг 2.2 K7 — D-pad: ↑↓ Supported formats, Add (в фокусе, OK добавляет); ↑ — «Home» в полосе; Back или «Home» — диалог «Stop adding?» (F13)
-- **TV22** `design/cross-platform/screens-tv-add.jsx:39` — T Android TV · Android TV · связь с устройством и добавить конфиг · Код закрыт (время вышло или три неверных кода) — D-pad: «New code» в фокусе (новые порт и ключ); ↑ — «Add configuration» в полосе; Back — способы
-- **TV29** `design/cross-platform/screens-tv-add.jsx:49` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка отчёта — D-pad: выбирать нечего, фокус на «Diagnostics» в полосе (OK = Back, связь закрывается); телефон или компьютер принял — сам к TV30
-- **TV30** `design/cross-platform/screens-tv-add.jsx:57` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправлено — D-pad: фокус на «Diagnostics» в полосе; OK и Back — к результату диагностики
-- **TV33** `design/cross-platform/screens-tv-add.jsx:68` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs
+- **TV21** `design/cross-platform/screens-tv-add.jsx:42` — T Android TV · Android TV · связь с устройством и добавить конфиг · Пришёл конфиг, шаг 2.2 K7 — D-pad: ↑↓ Supported formats, Add (в фокусе, OK добавляет); ↑ — «Home» в полосе; Back или «Home» — диалог «Stop adding?» (F13)
+- **TV22** `design/cross-platform/screens-tv-add.jsx:49` — T Android TV · Android TV · связь с устройством и добавить конфиг · Код закрыт (время вышло или три неверных кода) — D-pad: «New code» в фокусе (новые порт и ключ); ↑ — «Add configuration» в полосе; Back — способы
+- **TV29** `design/cross-platform/screens-tv-add.jsx:59` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка отчёта — D-pad: выбирать нечего, фокус на «Diagnostics» в полосе (OK = Back, связь закрывается); телефон или компьютер принял — сам к TV30
+- **TV30** `design/cross-platform/screens-tv-add.jsx:67` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправлено — D-pad: фокус на «Diagnostics» в полосе; OK и Back — к результату диагностики
+- **TV33** `design/cross-platform/screens-tv-add.jsx:78` — T Android TV · Android TV · связь с устройством и добавить конфиг · Отправка логов — D-pad: «Hide app names» в фокусе (OK переключает, код не меняется); ↑ — «Logs» в полосе; Back — Logs
 - **TV23** `design/cross-platform/screens-tv-settings.jsx:6` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Interface — D-pad: ↑↓ Language / App theme; OK на Language — экран выбора (TV24); на теме ←→ по образцам; ← разделы; ↑ с первой строки — навигация в lead
 - **TV24** `design/cross-platform/screens-tv-settings.jsx:13` — T Android TV · Android TV · Settings, диагностика и Info · Выбор языка, экран под Settings — D-pad: ↑↓ шесть языков (текущий отмечен и в фокусе при входе); OK применяет и возвращает на Language; ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений
 - **TV39** `design/cross-platform/screens-tv-settings.jsx:31` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, экран под Settings — D-pad: ↑↓ серверы и Custom (свой адрес — второй строкой); OK на готовом применяет и возвращает на строку DNS server; OK на Custom — оверлей набора (TV46); ↑ с первой строки — «Settings» в полосе; Back — на строку без изменений
-- **TV46** `design/cross-platform/screens-tv-settings.jsx:39` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, OK на Custom, своего адреса ещё нет — оверлей набора: «DNS server», поле пустое с плейсхолдером, под ним строка форматов K19. D-pad: у клавиатуры. Done с адресом, что читается, выбирает Custom и возвращает на строку DNS server в Routing; Done на пустом и Back — на строку Custom, выбор не меняется
-- **TV47** `design/cross-platform/screens-tv-settings.jsx:47` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, Done с адресом, что не читается — оверлей стоит: кольцо danger и «Not a DNS server address» в строке сообщения, клавиатура на месте; набор снимает ошибку. Back закрывает: набранное остаётся в строке Custom, Custom не выбран
+- **TV46** `design/cross-platform/screens-tv-settings.jsx:39` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, OK на Custom, своего адреса ещё нет — оверлей набора: «DNS server», поле пустое с плейсхолдером, под ним строка форматов K19. D-pad: у клавиатуры. Done (или Save без клавиатуры) с адресом, что читается, выбирает Custom и возвращает на строку DNS server в Routing; на пустом — как Cancel: на строку Custom, выбор не меняется; первый Back прячет клавиатуру, второй — как Cancel
+- **TV47** `design/cross-platform/screens-tv-settings.jsx:47` — T Android TV · Android TV · Settings, диагностика и Info · DNS server, Done или Save с адресом, что не читается — оверлей стоит: кольцо danger и «Not a DNS server address» в строке сообщения, клавиатура на месте (после Save возвращается сама); набор снимает ошибку. Первый Back прячет клавиатуру, второй или Cancel закрывают: Custom не выбран, сохранённый адрес прежний
 - **TV25** `design/cross-platform/screens-tv-settings.jsx:68` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Routing — D-pad: ↑↓ Routing mode (←→ сегменты), Ads and trackers (OK переключает), Split tunneling ›, DNS server › (TV39); ← разделы
 - **TV44** `design/cross-platform/screens-tv-settings.jsx:76` — T Android TV · Android TV · Settings, диагностика и Info · Тост K16 после Ads and trackers, туннель поднят — D-pad: фокус сразу на «Reconnect» в тосте, стрелки его не уводят; OK — переподключиться, тост уходит, фокус на строку Ads and trackers; Back — закрыть тост без переподключения, фокус на ту же строку. Так же после Routing mode и DNS server
 - **TV26** `design/cross-platform/screens-tv-settings.jsx:91` — T Android TV · Android TV · Settings, диагностика и Info · Settings, Announcements — D-pad: ↑↓ провайдеры, OK переключает; ← разделы
 - **TV27** `design/cross-platform/screens-tv-settings.jsx:98` — T Android TV · Android TV · Settings, диагностика и Info · Settings, About — D-pad: версии не фокусируются; фокус на «Collect diagnostics», OK — диагностика (TV37); ↓ — Open-source licences, OK — их экран (TV40, флоу N); ← разделы
 - **TV37** `design/cross-platform/screens-tv-settings.jsx:145` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1 — D-pad: ↑↓ провайдеры (OK ставит радио и переводит фокус на Run), Check addresses (OK раскрывает), Run; ↑ с первой строки — «Settings» в полосе; Back — About
-- **TV45** `design/cross-platform/screens-tv-settings.jsx:156` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1, OK на адресе проверки — оверлей набора K34 над TV37: экран под scrim, в середине верхней половины «Check addresses» и поле в фокусе, снизу клавиатура системы. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля; ↑ ↓ никуда. Done записывает и закрывает, Back закрывает с набранным; фокус — на строке этого адреса
-- **TV38** `design/cross-platform/screens-tv-settings.jsx:168` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 2, прогон — D-pad: Stop в фокусе (OK — остановить и к результату); ← «Settings»: тоже останавливает и ведёт к результату; Back — то же
-- **TV28** `design/cross-platform/screens-tv-settings.jsx:182` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to phone or computer» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»
-- **TV31** `design/cross-platform/screens-tv-settings.jsx:195` — T Android TV · Android TV · Settings, диагностика и Info · Info — D-pad: строки Logs и Routing Inspector — в lead под навигацией, как разделы Settings; ↑↓ по ним, OK открывает; ↑ с Logs — навигация; карточка K22 в main не фокусируется
-- **TV32** `design/cross-platform/screens-tv-settings.jsx:205` — T Android TV · Android TV · Settings, диагностика и Info · Logs, D-pad поднялся в полосу — D-pad: фокус на «Info» (OK = Back — на Info, фокус на строке Logs); → Send (связь, TV33); ↓ уровень (←→ Off / Errors / Info / Debug), затем строки, прокрутка. Экран открывается с фокусом на уровне
-- **TV36** `design/cross-platform/screens-tv-settings.jsx:225` — T Android TV · Android TV · Settings, диагностика и Info · Routing Inspector — D-pad: экран открывается на вкладке исхода в силе (All); ←→ вкладки, список следует сразу; ↓ строки, прокрутка; ↑ — полоса: «Info», → Send (связь с «Hide app names», как TV33); Back — Info
+- **TV45** `design/cross-platform/screens-tv-settings.jsx:156` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 1, OK на адресе проверки — оверлей набора K34 над TV37: экран под scrim, панель «Check addresses» с полем в фокусе стоит на клавиатуре системы. D-pad: у клавиатуры; ← → двигают каретку, где D-pad у поля; ↑ ↓ никуда. Done записывает и закрывает, фокус — на строке этого адреса; первый Back прячет клавиатуру (TV48)
+- **TV48** `design/cross-platform/screens-tv-settings.jsx:166` — T Android TV · Android TV · Settings, диагностика и Info · Первый Back над TV45 — клавиатуру убрала система, панель стоит с набранным и на прежнем месте, под полем Cancel и Save, фокус на Save. D-pad: ← → Cancel / Save; ↑ — поле, OK на нём возвращает клавиатуру (TV45); OK на Save записывает, как Done; Cancel и второй Back закрывают без записи — адрес остаётся прежним; фокус — на строке этого адреса
+- **TV38** `design/cross-platform/screens-tv-settings.jsx:178` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 2, прогон — D-pad: Stop в фокусе (OK — остановить и к результату); ← «Settings»: тоже останавливает и ведёт к результату; Back — то же
+- **TV28** `design/cross-platform/screens-tv-settings.jsx:192` — T Android TV · Android TV · Settings, диагностика и Info · Диагностика, шаг 3, результат — D-pad: «Send» в фокусе, OK — связь «Send to phone or computer» (TV29); ← «Settings» в полосе; ↓ список (прокрутка); Back или «Settings» — «Discard the report?»
+- **TV31** `design/cross-platform/screens-tv-settings.jsx:205` — T Android TV · Android TV · Settings, диагностика и Info · Info — D-pad: строки Logs и Routing Inspector — в lead под навигацией, как разделы Settings; ↑↓ по ним, OK открывает; ↑ с Logs — навигация; карточка K22 в main не фокусируется
+- **TV32** `design/cross-platform/screens-tv-settings.jsx:215` — T Android TV · Android TV · Settings, диагностика и Info · Logs, D-pad поднялся в полосу — D-pad: фокус на «Info» (OK = Back — на Info, фокус на строке Logs); → Send (связь, TV33); ↓ уровень (←→ Off / Errors / Info / Debug), затем строки, прокрутка. Экран открывается с фокусом на уровне
+- **TV36** `design/cross-platform/screens-tv-settings.jsx:235` — T Android TV · Android TV · Settings, диагностика и Info · Routing Inspector — D-pad: экран открывается на вкладке исхода в силе (All); ←→ вкладки, список следует сразу; ↓ строки, прокрутка; ↑ — полоса: «Info», → Send (связь с «Hide app names», как TV33); Back — Info
 - **TB1** `design/cross-platform/screens-tablet.jsx:18` — B Планшет · Планшет · Home, альбомный · Home, не подключено — тап по маскоту подключает; тап по плитке открывает её серверы; тап по строке выбирает сервер; свайп по полке листает её
 - **TB2** `design/cross-platform/screens-tablet.jsx:25` — B Планшет · Планшет · Home, альбомный · Home, подключено — Auto выбран (surface3), Amsterdam 1 — узел туннеля («Connected»); у колокольчика точка непрочитанного
 - **TB3** `design/cross-platform/screens-tablet.jsx:32` — B Планшет · Планшет · Home, альбомный · Тап по Germany в столбце стран — список уехал к Germany, столбец стоит; страна в виде — surface3
@@ -425,8 +427,8 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/base.jsx`
 
-- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 368 more (38 cards, 342 frames)
-- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16 and 314 more (26 cards, 300 frames)
+- `Icon` :14 — The app's own icon font, GlitchIcons (glitch-icons.js): `size` is the artwork's longest side, and the element's box is size × size. — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 370 more (38 cards, 344 frames)
+- `type` :24 — used by K3, K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16 and 315 more (26 cards, 301 frames)
 - `Spec` :56 — used by K1, K2, K3, K4, K5, K6, K7, K8, K9, K10, K11, K12 and 26 more (38 cards, 0 frames)
 - `SpecGrid` :61 — columns: header labels; rows: [{ label, cells: [node…] }]. — used by K2, K3, K4, K8, K9, K10, K11, K12, K15, K17, K27, K32 and 4 more (16 cards, 0 frames)
 - `Specimen` :82 — A labelled specimen: the element, and a mono caption under it. — used by K1, K4, K5, K6, K7, K8, K10, K11, K12, K13, K14, K15 and 19 more (31 cards, 0 frames)
@@ -572,17 +574,17 @@ and run `apply.py`, never the card's file.
 - `ServerMenu` :195 — The same options opened from the row itself — a long press on the phone and the tablet, a right click on the desktop — rather than from a ⋮: the F18 panel 4… — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SM4, SM10, SM11 and 12 more (4 cards, 20 frames)
 - `autoAcross` :208 — used by K10, K11, K12, K15, K16, K21, K33, AS11, AP9, AP10, AP13, AP14 and 79 more (7 cards, 84 frames)
 - `rowLook` :220 — A row has no ring in any state: a hover fill, and the selected row's SELECTED_ROW, which the pointer leaves as it is. — used by no card or frame
-- `ListRow` :231 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radius 1… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 47 more (7 cards, 52 frames)
-- `TwoLines` :254 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 67 more (8 cards, 71 frames)
-- `RowRename` :266 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 67 more (8 cards, 71 frames)
-- `providerFact` :283 — K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry under 4 days (danger) or under a week (warning-fg); the tr… — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 65 more (8 cards, 69 frames)
-- `MetaLine` :292 — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 65 more (8 cards, 69 frames)
-- `TrailingSlot` :300 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6, SS9 and 46 more (6 cards, 52 frames)
+- `ListRow` :231 — The two-line row of the simple and mobile lists: LIST_ROW_TALL (kit-settings-shared.jsx) — 56 on the phone, 48 in the desktop drawer — padding 0 12, radius 1… — used by K8, K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6 and 48 more (7 cards, 53 frames)
+- `TwoLines` :254 — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 68 more (8 cards, 72 frames)
+- `RowRename` :266 — The F2 rename field in place of a row's text, focused; the row keeps its height, so the field drops its message line. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 68 more (8 cards, 72 frames)
+- `providerFact` :283 — K10 — the provider's meta is one fact, the most urgent, in its K4 colour: traffic ended; an expiry under 4 days (danger) or under a week (warning-fg); the tr… — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 66 more (8 cards, 70 frames)
+- `MetaLine` :292 — used by K10, K15, K16, K21, K26, K32, K33, K36, AS11, AM13, SS3, SS6 and 66 more (8 cards, 70 frames)
+- `TrailingSlot` :300 — A list row whose list holds a ⋮ or a chevron ends in a 32 slot after the ping — ⋮, the chevron 12 or nothing — so the pings of Auto, the providers and the se… — used by K10, K11, K15, K16, K21, K26, AS11, AM13, SS3, SS4, SS6, SS9 and 47 more (6 cards, 53 frames)
 - `AutoRow` :307 — K10 / K11 — the Auto row: vpn_lock 16 centred in the list's lead column (32, the providers' ⋮; 16, the servers' flags), «Auto» over the app's strategy and it… — used by K10, K11, K15, K16, K21, AS11, AM13, SS3, SS4, SS6, SS9, SS10 and 30 more (5 cards, 37 frames)
 - `leftOutCount` :333 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 37 more (5 cards, 44 frames)
 - `LeftOutLines` :337 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 37 more (5 cards, 44 frames)
 - `LeftOut` :357 — used by K10, K12, K15, K16, K21, AS11, AP9, AP10, AP13, AP14, AP15, AP16 and 37 more (5 cards, 44 frames)
-- `ProviderRow` :385 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS6, SS13, SS14, SS15 and 31 more (5 cards, 38 frames)
+- `ProviderRow` :385 — K10 — a provider: ⋮ at the left (my-config options for My own servers), the name over the meta line, the provider's best ping, and the chevron 12 in 32 that… — used by K10, K15, K16, K21, K26, AS11, AM13, SS3, SS6, SS13, SS14, SS15 and 32 more (5 cards, 39 frames)
 - `rowActionsWidth` :425 — The width a list's rows give their actions, so that Auto's empty slot holds the pings at the servers' edge: the desktop's star 28 and ⋮ 32 (the F18 anchor);… — used by K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SM4, SM10, SM11, SM14 and 10 more (3 cards, 19 frames)
 - `RowActions` :427 — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SM4, SM10, SM11 and 11 more (4 cards, 19 frames)
 - `ServerRow` :445 — K11 — a server: flag 16, the name over its protocol line, the ping. — used by K8, K11, K16, K21, SS4, SS9, SS10, SS11, SS12, SM4, SM10, SM11 and 11 more (4 cards, 19 frames)
@@ -603,7 +605,7 @@ and run `apply.py`, never the card's file.
 - `FavouritesGroup` :833 — K12 — Favourites (B-0471), the group after Auto: the servers a user starred, each with its provider after the name, since they come from several. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 8 more (1 cards, 19 frames)
 - `TableGroup` :854 — K12 — a provider group: the header and, expanded, its 32 lines. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 8 more (1 cards, 19 frames)
 - `ServersTableBody` :916 — K12 — the table under ServersTableHead: the Auto line, Favourites, then the groups, gap 8. — used by K12, AP9, AP10, AP13, AP14, AP15, AP16, SP1, SP2, SP3, SP4, SP5 and 8 more (1 cards, 19 frames)
-- `row` :942 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 212 more (21 cards, 203 frames)
+- `row` :942 — used by K8, K10, K11, K12, K13, K14, K15, K16, K17, K19, K20, K21 and 214 more (21 cards, 205 frames)
 - `drawerStage` :1105 — used by K10, K11
 - `sheetStage` :1106 — used by K10, K11
 - `tableStage` :1338 — used by K8, K12
@@ -741,7 +743,7 @@ and run `apply.py`, never the card's file.
 - `SettingsTabStrip` :23 — The strip at the top of the body: K14's segmented control as tabs (`tabs`) — one row in a 1 px surface3 ring, radius 8, each tab 32 (--tab) with its icon 16… — used by K13, NS1, NS8, NS9, NS2, NS3, NS4, NS5, NS6, NS7, NS10, NS11 and 59 more (1 cards, 70 frames)
 - `FieldRow` :37 — The row whose control is a field or a list of them (a routing group's DNS servers, the records): the label in the 240 column, centred on the field's first 32… — used by no card or frame
 - `SettingCard` :50 — A stand-alone card: CARD's fill, padding 12, gap 8. — used by K22, IM1, IM9, TV31, TB14
-- `SectionOverline` :68 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K20, K21, K26, K30, K35, K37, K38 and 158 more (12 cards, 158 frames)
+- `SectionOverline` :68 — A section head of the phone page and of the groups list: overline in muted-fg. — used by K13, K14, K15, K16, K19, K20, K21, K26, K30, K35, K37, K38 and 159 more (12 cards, 159 frames)
 
 ### `design/cross-platform/kit-settings-phone.jsx`
 
@@ -798,7 +800,7 @@ and run `apply.py`, never the card's file.
 - `RoutingToolbar` :691 — The toolbar over Standard's lists. — used by K16, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6, TB12
 - `BlockRows` :709 — Block's rows: the preset first, then the entries, in one F19 block. — used by K16, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6, TB12
 - `StandardRouting` :725 — Routing in Standard, desktop tab and phone screen alike: the toolbar, the mode's list, Block (the preset first), Provider rules (a row per provider, then Pri… — used by K16, NS2, NS3, NS4, NS5, NS6, NM3, NM4, NM5, NM6, TB12
-- `StepSegments` :760 — The step indicator: one 4 segment per step, gap 8, sharing the width; the steps reached in accent-green, the rest surface3. — used by K16, K26, NS3, NS4, NS5, NM4, NM5, DS1, DS2, DS3, DS4, DS5 and 12 more (2 cards, 22 frames)
+- `StepSegments` :760 — The step indicator: one 4 segment per step, gap 8, sharing the width; the steps reached in accent-green, the rest surface3. — used by K16, K26, NS3, NS4, NS5, NM4, NM5, DS1, DS2, DS3, DS4, DS5 and 13 more (2 cards, 23 frames)
 - `WizardTypeStep` :771 — Step 1: the four kinds as choice rows with their marks; a tap goes to step 2. — used by K16, NS3, NS4, NS5, NM4, NM5
 - `WizardTextStep` :781 — used by K16, NS3, NS4, NS5, NM4, NM5
 - `WizardCountryStep` :811 — Country: the F2 search over the countries as choice rows, each with its mark; one is picked. — used by K16, NS3, NS4, NS5, NM4, NM5
@@ -855,9 +857,9 @@ and run `apply.py`, never the card's file.
 
 - `SettingNotes` :19 — A setting's explanatory lines: the description in muted-fg, then a warning in warning-fg or a danger note in danger, each its own line. — used by K22, IM1, IM9, TV31, TB14
 - `SettingsLeadIcon` :31 — An icon 16 centred in a 32 box: the lead of a setting row, a card header and a section card. — used by K22, IM1, IM9, TV31, TB14
-- `SettingsChevron` :43 — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 4 more (1 cards, 15 frames)
-- `RemovableField` :62 — A row whose value is a field (a check address, a DNS record): the field, and on its first line the F1 ghost icon-btn that removes the row, 8 from it, centred… — used by K19, K26, NP6, NP34, NM10, NM42, DS1, DS2, DS3, DS4, DS5, DP1 and 9 more (2 cards, 19 frames)
-- `ListEditButton` :79 — The phone list's Edit mode, opened from its group's header: «Edit», and «Done» while the mode lasts — it switches a mode and goes nowhere, so it is the F1 se… — used by K19, K26, NP6, NP34, NM10, NM42, DS1, DS2, DS3, DS4, DS5, DP1 and 9 more (2 cards, 19 frames)
+- `SettingsChevron` :43 — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
+- `RemovableField` :62 — A row whose value is a field (a check address, a DNS record): the field, and on its first line the F1 ghost icon-btn that removes the row, 8 from it, centred… — used by K19, K26, NP6, NP34, NM10, NM42, DS1, DS2, DS3, DS4, DS5, DP1 and 10 more (2 cards, 20 frames)
+- `ListEditButton` :79 — The phone list's Edit mode, opened from its group's header: «Edit», and «Done» while the mode lasts — it switches a mode and goes nowhere, so it is the F1 se… — used by K19, K26, NP6, NP34, NM10, NM42, DS1, DS2, DS3, DS4, DS5, DP1 and 10 more (2 cards, 20 frames)
 - `stageFor` :104 — used by K14, K16, K17, K18, K19, K20, K30
 - `desktopStageFor` :111 — The same stage in the desktop scope of the tokens, for a specimen of a desktop tab. — used by K14, K16, K17, K19, K20, K30
 - `movesHere` :123 — A site or an app lives in one routing list at a time: adding one the opposite list holds moves it, and the picker and the field say so as a warning. — used by K16, K18, NS3, NS4, NS5, NP5, NP25, NP26, NM4, NM5
@@ -913,8 +915,8 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/kit-support.jsx`
 
 - `DiagnosticsProviderList` :37 — One provider is picked: K10's choice rows, LIST_GAP apart — 8 on the phone, none in the drawer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
-- `CheckAddressRow` :52 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 4 more (1 cards, 15 frames)
-- `CheckAddressesSection` :67 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 4 more (1 cards, 15 frames)
+- `CheckAddressRow` :52 — One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message line, and the icon-btn that removes it on the field'… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
+- `CheckAddressesSection` :67 — «Check addresses», a section with no card: a 32 line with the overline and, at its right, the disclosure glyph in its 32 slot — ⌄ collapsed (the default), ⌃… — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 5 more (1 cards, 16 frames)
 - `DiagnosticsProviderStep` :100 — Step 1: the providers and, 24 under them, the addresses' section; «Run» is the footer. — used by K26, DS1, DS2, DS3, DS4, DS5, DP1, DP2, DP3, DM1, DM2, DM5 and 2 more (1 cards, 13 frames)
 - `Millis` :132 — A number in code-s with «ms» in muted-fg, as K8 writes the ping. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
 - `ChecksPassed` :142 — «6/6»: every check passed in accent-green, some in accent-yellow. — used by K27, DS1, DS2, DS3, DS4, DS5, DS6, DS7, DS8, DP1, DP2, DP3 and 12 more (1 cards, 23 frames)
@@ -958,12 +960,12 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/kit-tv.jsx`
 
 - `TvZoom` :40 — used by K32, K33, K34, K35
-- `TvStage` :49 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by TV42, TV43, TV40, TV41, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8 and 35 more (0 cards, 47 frames)
+- `TvStage` :49 — A frame: `children` stand in the title-safe area, `overlay` (a scrim and a dialog) fills the whole canvas. — used by TV42, TV43, TV40, TV41, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8 and 37 more (0 cards, 49 frames)
 - `TvLeadHead` :84 — The navigation is the F5 pill under the logo, in the lead column, on the mascot's axis: Home, Info, Settings. — used by K33, TV42, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10 and 27 more (1 cards, 38 frames)
 - `TvPage` :95 — A page with the navigation: the lead (its head, then the page's `lead`) and the main column beside it from the top. — used by TV42, TV23, TV25, TV44, TV26, TV27, TV31
-- `TvBack` :114 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV43, TV40, TV41, TV18, TV19, TV20, TV21, TV22, TV29, TV30, TV33 and 10 more (1 cards, 21 frames)
-- `TvScreen` :124 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV18, TV19, TV20, TV21, TV22, TV29, TV30, TV33, TV24 and 9 more (0 cards, 21 frames)
-- `TvScreenBand` :138 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV18, TV19, TV20, TV21, TV22, TV29, TV30, TV33 and 10 more (1 cards, 21 frames)
+- `TvBack` :114 — The way up from a screen: an F1 secondary with arrow_back and the name of the page Back returns to, standing in the band where a page has its logo. — used by K32, TV43, TV40, TV41, TV18, TV20, TV49, TV19, TV21, TV22, TV29, TV30 and 12 more (1 cards, 23 frames)
+- `TvScreen` :124 — A screen opened from a page (adding a config, the link, the logs, a setting's choice, the diagnostics): no navigation; its band keeps the page's places — the… — used by TV43, TV40, TV41, TV18, TV20, TV49, TV19, TV21, TV22, TV29, TV30, TV33 and 11 more (0 cards, 23 frames)
+- `TvScreenBand` :138 — A screen's band: the way up in the lead column, the title in the main column's place, the actions at its end. — used by K32, TV43, TV40, TV41, TV18, TV20, TV49, TV19, TV21, TV22, TV29, TV30 and 12 more (1 cards, 23 frames)
 - `useDensity` :176 — used by K32, K33, K35, K36, TV42, TB19, TB18, TV1, TV2, TV3, TV4, TV5 and 34 more (4 cards, 42 frames)
 - `TvHeroStatus` :189 — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11 and 20 more (1 cards, 31 frames)
 - `TvHero` :225 — On a tablet the logo and the navigation are the band's and the hero is the mascot and its status alone (`head` false); the mascot is the phone's D 217, its s… — used by K33, TV1, TV2, TV3, TV4, TV5, TV6, TV7, TV8, TV9, TV10, TV11 and 20 more (1 cards, 31 frames)
@@ -991,29 +993,29 @@ and run `apply.py`, never the card's file.
 - `TvLinkClosed` :955 — The code once it has closed — the time ran out, or three wrong codes were tried: no QR, the glyph and the reason in its place, and one button for a new code,… — used by K34, TV22
 - `TvLinkText` :969 — The left of a link screen: what goes where, in a few lines, then what the user can still change (the Hide app names row for logs). — used by TV19, TV22, TV29, TV33
 - `TvPayload` :984 — What leaves the TV, as a card: an icon, the name in label and its size and facts in body-s muted-fg. — used by K34, TV29, TV33
-- `TvAddWays` :1006 — used by K34, TV18
-- `TvSystemKeyboard` :1023 — used by TV20, TV46, TV47, TV45
-- `TvTypingPanel` :1046 — The panel alone: `state` is the F2 field's — focused while typing (a value, or empty with the placeholder), error after Done met a value that does not read. — used by K34, TV46, TV47, TV45
-- `TvTypingOverlay` :1057 — The overlay over a whole frame (TvStage's `overlay`, the canvas at TV_SCALE): the scrim, the panel in the middle of the upper half, the keyboard over the lower. — used by TV46, TV47, TV45
-- `tvLinkCell` :1078 — used by K34
-- `TvSectionList` :1192 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TB19, TB18, TV23, TV25, TV44, TV26, TV27, TB11, TB12 and 1 more (2 cards, 11 frames)
-- `TvSettingsPage` :1223 — used by TV42, TV23, TV25, TV26, TV27
-- `TvGroup` :1234 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV42, TV43, TV40, TV18, TV33, TV23, TV39, TV46, TV47, TV25 and 4 more (2 cards, 14 frames)
-- `TvFocusRow` :1238 — used by K34, K35, TV42, TV43, TV40, TV18, TV33, TV23, TV25, TV44, TV26, TV27 and 1 more (2 cards, 11 frames)
-- `TvChoiceGroup` :1244 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47
-- `TvSegmentFocus` :1258 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
-- `TvInterfaceBody` :1267 — used by K35, TV23
-- `TvRoutingBody` :1280 — used by TV25, TV44
-- `TvToastLayer` :1316 — used by TV44
-- `TvConnectionBody` :1324 — used by K35, TV42
-- `TvProxyBody` :1347 — used by K35, TV43
-- `TvNotificationsBody` :1374 — used by TV26
-- `TvLanguageChoices` :1388 — The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick applies and returns to the row. — used by TV24
-- `TvAboutBody` :1402 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
-- `TvLicencesList` :1420 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
-- `TvLicenceText` :1433 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
-- `TvInfoLinks` :1446 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
-- `tvSettingsCell` :1458 — used by K35
+- `TvAddWays` :1011 — used by K34, TV18, TV20, TV49
+- `TvSystemKeyboard` :1028 — used by TV20, TV46, TV47, TV45, TV48
+- `TvTypingPanel` :1058 — The panel alone. — used by K34, TV20, TV46, TV47, TV45, TV48
+- `TvTypingOverlay` :1089 — used by TV20, TV46, TV47, TV45, TV48
+- `tvLinkCell` :1114 — used by K34
+- `TvSectionList` :1234 — The sections: rows of 40 with a 16 icon and the label, 4 apart, no block — the shown one surface3, the one under the D-pad surface2 and the ring. — used by K35, K36, TV42, TB19, TB18, TV23, TV25, TV44, TV26, TV27, TB11, TB12 and 1 more (2 cards, 11 frames)
+- `TvSettingsPage` :1265 — used by TV42, TV23, TV25, TV26, TV27
+- `TvGroup` :1276 — An F19 block whose rows a D-pad walks: the block lets the ring out (`TvGroup`), and the row with the D-pad on it takes the hover fill, rounded to the block's… — used by K34, K35, TV42, TV43, TV40, TV18, TV20, TV49, TV33, TV23, TV39, TV46 and 6 more (2 cards, 16 frames)
+- `TvFocusRow` :1280 — used by K34, K35, TV42, TV43, TV40, TV18, TV20, TV49, TV33, TV23, TV25, TV44 and 3 more (2 cards, 13 frames)
+- `TvChoiceGroup` :1286 — A single choice a D-pad walks (a setting's own screen: the DNS server): K16's choice rows in one F19 block, the radio alone marking the one in force; the row… — used by K35, TV43, TV39, TV46, TV47
+- `TvSegmentFocus` :1300 — The ring on one tab of a segmented control (K14), which clips its own segments: drawn over the control, on the tab's box, `index` tabs of `width` from its st… — used by TV36
+- `TvInterfaceBody` :1309 — used by K35, TV23
+- `TvRoutingBody` :1322 — used by TV25, TV44
+- `TvToastLayer` :1358 — used by TV44
+- `TvConnectionBody` :1366 — used by K35, TV42
+- `TvProxyBody` :1389 — used by K35, TV43
+- `TvNotificationsBody` :1416 — used by TV26
+- `TvLanguageChoices` :1430 — The language choice: the six names as F18 items, the current one marked, the one under the D-pad ringed; a pick applies and returns to the row. — used by TV24
+- `TvAboutBody` :1444 — About: the versions with no copy buttons (nothing to paste them into), then Support with «Collect diagnostics», then the licences' row (K20), which opens the… — used by K35, TV27
+- `TvLicencesList` :1462 — The licences on a screen of their own (K20): the note with the source's address written out, the groups as F19 blocks the D-pad walks; the row under the D-pa… — used by TV40
+- `TvLicenceText` :1475 — One licence's text on a screen under the licences: the text in a surface block the D-pad holds — the hover fill and the ring outside it — ↑↓ scrolling it; th… — used by TV41
+- `TvInfoLinks` :1488 — Info: the two record screens as F19 link rows in the lead, under the navigation, where Settings keeps its sections; the K22 card stands in the main column. — used by K35, TV31
+- `tvSettingsCell` :1500 — used by K35
 
 ### `design/cross-platform/screens-add-config-more.jsx`
 
@@ -1130,7 +1132,7 @@ and run `apply.py`, never the card's file.
 ### `design/cross-platform/screens-tv-settings.jsx`
 
 - `tvDnsChoices` :24 — used by TV39, TV46, TV47
-- `TvDiagnosticsStep` :124 — The diagnostics' step 1 on the TV: the providers as K10 choice rows and the check addresses, Run under them where the D-pad ends. — used by TV37, TV45
+- `TvDiagnosticsStep` :124 — The diagnostics' step 1 on the TV: the providers as K10 choice rows and the check addresses, Run under them where the D-pad ends. — used by TV37, TV45, TV48
 
 ### `design/cross-platform/screens-tv-shell.jsx`
 
@@ -1138,55 +1140,55 @@ and run `apply.py`, never the card's file.
 
 ### `design/cross-platform/system.jsx`
 
-- `ring` :5 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 361 more (32 cards, 341 frames)
-- `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 358 more (33 cards, 337 frames)
-- `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K38, AS0, AS1, AS2 and 127 more (9 cards, 130 frames)
-- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 313 more (23 cards, 302 frames)
-- `BtnPrimary` :113 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K38, AS0, AS1, AS2 and 127 more (9 cards, 130 frames)
-- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 307 more (22 cards, 297 frames)
+- `ring` :5 — used by K4, K5, K7, K8, K10, K11, K12, K13, K14, K15, K16, K17 and 363 more (32 cards, 343 frames)
+- `Loader` :17 — bars: 4, or 3 in the square buttons, where four run into the edges; 3 drops the yellow bar and the rest keep their heights and delays. — used by K1, K3, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17 and 360 more (33 cards, 339 frames)
+- `aberration` :38 — UI-kit F1 — buttons. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, K38, AS0, AS1 and 132 more (10 cards, 134 frames)
+- `ButtonBox` :79 — Radius 8, gap 8, icon 16. — used by K3, K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25 and 315 more (23 cards, 304 frames)
+- `BtnPrimary` :113 — UI-kit F1 — btn-primary. — used by K3, K14, K15, K16, K21, K26, K28, K32, K34, K38, AS0, AS1 and 132 more (10 cards, 134 frames)
+- `BtnSecondary` :120 — UI-kit F1 — btn-secondary. — used by K7, K14, K15, K16, K19, K20, K21, K22, K23, K24, K25, K26 and 309 more (22 cards, 299 frames)
 - `BtnSecondaryIcon` :127 — UI-kit F1 — secondary-icon: the square secondary at the control height (40 on the phone, 32 on the desktop), icon only. — used by K7, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7, AP1, AP2 and 22 more (1 cards, 33 frames)
 - `BtnDanger` :143 — UI-kit F1 — btn-danger: the irreversible verb, only inside a confirmation dialog (F13). — used by K14, K15, K16, K21, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6 and 22 more (4 cards, 30 frames)
-- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 339 more (30 cards, 321 frames)
+- `IconBtn` :177 — UI-kit F1 — icon-btn, radius 8, icon 16: ghost by default — every header action (window, phone and screen headers, the sheet's and the drawer's ← and ×), a r… — used by K1, K5, K7, K8, K10, K11, K12, K14, K15, K16, K17, K18 and 340 more (30 cards, 322 frames)
 - `IconBtnToggle` :209 — used by K8, K11, K12, K16, K21, K32, K33, K36, AP9, AP10, AP13, AP14 and 60 more (8 cards, 64 frames)
-- `RenameActions` :285 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `RenameTouchActions` :303 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `Caret` :312 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 212 more (19 cards, 205 frames)
-- `addressSpans` :335 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 247 more (22 cards, 237 frames)
-- `breakAtTokens` :341 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 247 more (22 cards, 237 frames)
-- `configFormat` :392 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `withinHighlightLimit` :401 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `flowSegments` :405 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `splitComment` :417 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `iniSegments` :424 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `yamlSegments` :433 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `lineSegments` :442 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `jsonFoldEnd` :454 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `yamlFoldEnd` :476 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `foldRanges` :494 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `highlightedLine` :500 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `ConfigLines` :518 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `useScrollThumb` :566 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `ConfigEditor` :597 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `Field` :661 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 201 more (19 cards, 194 frames)
-- `BtnLink` :750 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, AS1 and 180 more (11 cards, 181 frames)
+- `RenameActions` :285 — The rename field's two actions, 24 boxes with a 12 icon, gap 4: × cancels, ✓ saves. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `RenameTouchActions` :303 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `Caret` :312 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 213 more (19 cards, 206 frames)
+- `addressSpans` :335 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 248 more (22 cards, 238 frames)
+- `breakAtTokens` :341 — Wrap opportunities at a token's edge — after / . — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K20 and 248 more (22 cards, 238 frames)
+- `configFormat` :392 — The format the editor colours: a WireGuard or AmneziaWG INI opens with a [section], an xray JSON with a brace or a bracket, a mihomo YAML is mostly «key: val… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `withinHighlightLimit` :401 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `flowSegments` :405 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `splitComment` :417 — A comment starts at a # that opens the line or follows a space, as YAML and wg-quick read it. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `iniSegments` :424 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `yamlSegments` :433 — A top-level key with nothing after it (proxies:, rules:) heads a section, as [Peer] does in an INI. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `lineSegments` :442 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `jsonFoldEnd` :454 — A JSON line folds when its last token opens an object or an array whose closing bracket stands further down, with at least one line between them to hide. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `yamlFoldEnd` :476 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `foldRanges` :494 — Each line that folds, by index, with the index of the last line its fold hides. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `highlightedLine` :500 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `ConfigLines` :518 — The value as numbered lines: the gutter is code-s muted-fg, right-aligned, as wide as the largest number; a line wrapped by width keeps its one number, and i… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `useScrollThumb` :566 — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `ConfigEditor` :597 — F2 config as the config editor (K7): the box grows with its value, and once its container — the sheet, the drawer — reaches its maximum height, it gives way… — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `Field` :661 — UI-kit F2 — app input, types `app-input`, `config`, `search` and `rename`. — used by K5, K7, K8, K10, K11, K12, K15, K16, K17, K18, K19, K21 and 202 more (19 cards, 195 frames)
+- `BtnLink` :750 — used by K4, K7, K9, K16, K18, K19, K20, K21, K22, K26, K28, AS1 and 181 more (11 cards, 182 frames)
 - `Toggle` :777 — UI-kit F3 — toggler 36 × 20, fully round, no hue: the knob 16, inset 2. — used by K13, K15, K16, K21, K30, K31, K35, K37, NS1, NS8, NS9, NS2 and 127 more (8 cards, 131 frames)
 - `Checkbox` :807 — UI-kit F3 — checkbox 16, radius 4, no fill: off is a 1px fg ring, on the ring and the check 12 in accent-green. — used by K14, K15, K16, K18, K19, K21, K35, K38, AS21, AS22, AS26, AS25 and 89 more (8 cards, 93 frames)
-- `Radio` :835 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, K38, AS11, AS21, AS22 and 83 more (9 cards, 86 frames)
+- `Radio` :835 — UI-kit F3 — radio 16, the checkbox's sibling for one choice of a set: a circle with no fill; off is a 1px fg ring, on the ring and a dot 8 in accent-green. — used by K10, K14, K15, K16, K19, K21, K26, K35, K38, AS11, AS21, AS22 and 84 more (9 cards, 87 frames)
 - `maskOf` :864 — used by no card or frame
 - `outline` :879 — CSS applies `filter` before `mask` on one element, so a 1px outline of masked art sits on a wrapper. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 150 more (2 cards, 160 frames)
 - `VisorFocusRing` :910 — The keyboard and D-pad focus of the mascot (F4): the F1 ring in the visor's own shape, not a box round the dog. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 150 more (2 cards, 160 frames)
 - `Visor` :947 — The visor at the extension's own 168 × 84, scaled onto the dog by ConnectBtn. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 150 more (2 cards, 160 frames)
 - `ConnectBtn` :993 — UI-kit F4 — connect-btn, the extension's mascot. — used by K32, K33, AS0, AS1, AS2, AS3, AS4, AS5, AS13, AS16, AS6, AS7 and 150 more (2 cards, 160 frames)
 - `BottomNav` :1049 — used by K32, K33, AM0, AM1, AM2, AM3, AM4, AM5, AM15, AM18, AM6, AM7 and 159 more (2 cards, 169 frames)
-- `pingColor` :1103 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 154 more (12 cards, 154 frames)
-- `Ping` :1107 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 154 more (12 cards, 154 frames)
+- `pingColor` :1103 — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 155 more (12 cards, 155 frames)
+- `Ping` :1107 — K8 — ping in code-s: the number in its level's colour, then «ms» in muted-fg; `unit` false is the advanced table's bare number. — used by K8, K10, K11, K12, K15, K16, K21, K26, K27, K32, K33, K36 and 155 more (12 cards, 155 frames)
 - `SelectServerBtn` :1124 — UI-kit F5 — select-server-btn, 56 tall: a card, so a fill and no ring — surface, radius 12 on the phone and 8 on the desktop (--round-card) — padding 8 12, g… — used by K15, K16, K21, AS11, AS12, AS18, AS19, AS20, AS21, AS22, AS26, AS25 and 70 more (3 cards, 79 frames)
 - `ContentWarning` :1170 — UI-kit F5 — a warning in the content: accent-bg-yellow, the ring and the icon in warning-mark, the words in warning-fg; padding 12, radius 12, gap 8, warning… — used by AS9, AP8, AM11, TV16
-- `MenuItem` :1214 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, AP0, AP1 and 145 more (10 cards, 147 frames)
-- `MenuPanel` :1241 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K4, K8, K10, K11, K12, K15, K16, K21, K26, AP0, AP1, AP2 and 117 more (9 cards, 120 frames)
-- `Menu` :1269 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 104 more (8 cards, 108 frames)
-- `SettingsGroup` :1320 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K29, K30 and 202 more (17 cards, 197 frames)
-- `SettingsGroupRow` :1347 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K34, K35 and 145 more (13 cards, 144 frames)
+- `MenuItem` :1214 — UI-kit F18 — a menu item, 48 tall on the phone and 32 on the desktop, padding 0 12, radius 8: a 16 icon, gap 12, the label in label 14/20. — used by K4, K8, K10, K11, K12, K14, K15, K16, K21, K26, AP0, AP1 and 146 more (10 cards, 148 frames)
+- `MenuPanel` :1241 — The F18 panel on its own: surface2, 1px border ring, radius 12, padding 4, no shadow, 160–280 wide and hugging its items. — used by K4, K8, K10, K11, K12, K15, K16, K21, K26, AP0, AP1, AP2 and 118 more (9 cards, 121 frames)
+- `Menu` :1269 — UI-kit F18 — menu ⋮. — used by K8, K10, K11, K12, K15, K16, K21, K26, AS11, AP9, AP10, AP13 and 105 more (8 cards, 109 frames)
+- `SettingsGroup` :1320 — UI-kit F19 — the settings group: the items of one section in one block. — used by K8, K13, K14, K15, K16, K17, K19, K20, K21, K22, K29, K30 and 204 more (17 cards, 199 frames)
+- `SettingsGroupRow` :1347 — used by K13, K14, K15, K16, K17, K19, K20, K21, K30, K31, K34, K35 and 147 more (13 cards, 146 frames)
 - `SettingsGroupValueRow` :1390 — UI-kit F19 — the value row: a fact read off a thing (an address, a resolver) or a setting whose control takes the row's width. — used by K8, K15, K20, K22, K29, K35, K37, AS8, AS14, AS17, AS10, AS12 and 82 more (7 cards, 87 frames)
 - `SettingsGroupFactsRow` :1408 — UI-kit F19 — the facts row: one entry over several facts of one thing that change together in one panel (the hotspot's network, K37). — used by K37, HS1, HS2, HS3, HS4, HS5, HS6, HS7, HP1, HP2
 - `CameraView` :1434 — used by K38, AS21, AS22, AS26, AS25, AS23, AS24, AP16, AM24, AM25, AM26, AM27 and 13 more (1 cards, 24 frames)

@@ -17,7 +17,7 @@ XP.screens.TV24 = () => (
 );
 
 // TV39 the DNS server, from Routing: K19's choices, Custom last. Custom is typed in the typing overlay (K34): its
-// row shows the address typed there as its second line, in code-s, wrapping at its tokens; with none typed, the
+// row shows the address saved there as its second line, in code-s, wrapping at its tokens; with none saved, the
 // label alone. The D-pad on Cloudflare, Automatic in force, an address of one's own kept from an earlier visit.
 const TV_DNS_CUSTOM = 'https://dns.nextdns.io/3f9a1c';
 
@@ -155,6 +155,16 @@ const TV45_SCROLL = 236;
 
 XP.screens.TV45 = () => (
   <TvScreen back="Settings" title="Diagnostics" main overlay={<TvTypingOverlay label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} />}>
+    <div style={{ marginTop: -TV45_SCROLL, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+      <TvDiagnosticsStep focus={null} expanded />
+    </div>
+  </TvScreen>
+);
+
+// TV48 the first Back over TV45: the system took the keyboard away, the panel keeps what was typed and its top, and
+// Cancel and Save stand under the field where the keyboard was; the D-pad on Save.
+XP.screens.TV48 = () => (
+  <TvScreen back="Settings" title="Diagnostics" main overlay={<TvTypingOverlay keyboard={false} state="filled" label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} />}>
     <div style={{ marginTop: -TV45_SCROLL, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
       <TvDiagnosticsStep focus={null} expanded />
     </div>

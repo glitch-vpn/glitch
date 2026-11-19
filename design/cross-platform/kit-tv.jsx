@@ -1003,12 +1003,17 @@ const TV_ADD_WAYS = [
   { id: 'type', icon: 'edit_note', label: 'Type a link' },
 ];
 
-function TvAddWays({ focus = 'phone' }) {
+// `failed` is the message of a way that did not work, on its own row as the row's second line in danger-fg: a picked
+// file that does not read («This file could not be read», a draft). The focus comes back to that row, so the message
+// stands where the D-pad is; the next OK on the row, or another way, clears it.
+const TV_FILE_UNREADABLE = 'This file could not be read';
+
+function TvAddWays({ focus = 'phone', failed = null }) {
   return (
     <TvGroup>
       {TV_ADD_WAYS.map((w) => (
         <TvFocusRow key={w.id} on={focus === w.id}>
-          <SettingsGroupRow density="desktop" icon={w.icon} label={w.label} trail="link" />
+          <SettingsGroupRow density="desktop" icon={w.icon} label={w.label} trail="link" description={failed && failed.way === w.id ? failed.message : undefined} tone="var(--danger-fg)" />
         </TvFocusRow>
       ))}
     </TvGroup>
@@ -1017,7 +1022,7 @@ function TvAddWays({ focus = 'phone' }) {
 
 // The system keyboard over the lower half of the screen. It is Android TV's own (Gboard or a D-pad keyboard), a
 // system surface that the pages do not draw: this is its place, nothing more. Its height is the canvas's half, so
-// what types above it — TV20's field, the typing overlay's panel — keeps the upper half.
+// what types above it — the typing overlay's panel — keeps the upper half.
 const TV_KEYBOARD = TV_CANVAS.height / TV_SCALE / 2;
 
 function TvSystemKeyboard() {
@@ -1031,49 +1036,80 @@ function TvSystemKeyboard() {
 // ── K34: the typing overlay ──
 
 // A text field on the TV is typed in an overlay, never in its row: OK on the row dims the screen with the `overlay`
-// scrim and stands the field with its label in the middle of the upper half, over the system keyboard. The panel
-// is F13's card — surface, a border ring, radius 16, padding 24, no shadow — 560 wide (700 dp), so an address of
-// about 60 characters stands on one line; its title is the field's label (title role), 12 above the F2 config field
-// in focus with its caret and its own message line. The field grows by its 20 lines around the half's centre; past
-// three lines it scrolls inside, as the config editor at its container's limit. The keyboard holds the D-pad; ←
-// and → move the caret by a character where the D-pad reaches the field, ↑ and ↓ lead nowhere. The keyboard's
-// Done writes and closes, Back closes in one press with the keyboard, keeping what was typed; the focus returns
-// to the row the field belongs to.
+// scrim and stands the field with its label over the system keyboard. The panel is F13's card — surface, a border
+// ring, radius 16, padding 24, no shadow — 560 wide (700 dp), so an address of about 55 characters stands on one
+// line; a link or a config (TV20) takes the safe area's width, about 70 a line. Its title is the field's label
+// (title role), 12 above the F2 config field with its caret and its own message line.
+// The panel stands on the keyboard, its bottom 16 above the keyboard's top, and grows upward by the field's 20
+// lines up to the safe area's top, never past it; there the field gives way and scrolls inside, as the config
+// editor at its container's limit, showing its end, where the caret is.
+// Two Backs: the first hides the keyboard only (the system's IME takes it); the panel stays with what was typed
+// and, 12 under the field, F13's pair Cancel and Save, which the D-pad reaches, the focus on Save. The panel keeps
+// its top: the row of buttons takes the place the keyboard left. OK on the field brings the keyboard back; a
+// second Back, or Cancel, closes the overlay and the stored value stays as it was. The keyboard's Done and Save
+// write alike.
 const TV_TYPING_WIDTH = 560;
+const TV_TYPING_WIDE = TV_BOX.width;
+const TV_TYPING_KEYBOARD_GAP = 16;
 
-// The panel alone: `state` is the F2 field's — focused while typing (a value, or empty with the placeholder), error
-// after Done met a value that does not read.
-function TvTypingPanel({ label, value, state = 'focused', message, placeholder, width = TV_TYPING_WIDTH }) {
+// The panel alone. `state` is the F2 field's: focused while typing (a value, or empty with the placeholder), filled
+// once the keyboard is hidden, error after Done or Save met a value that does not read. `keyboard` false draws the
+// panel the first Back leaves, with Cancel and Save; `focus` names the button the D-pad holds there.
+function TvTypingPanel({ label, value, state = 'focused', message, placeholder, width = TV_TYPING_WIDTH, keyboard = true, focus = 'save', style }) {
+  const panel = React.useRef(null);
+  // Once the field scrolls inside, it shows its end, where the caret stands.
+  React.useLayoutEffect(() => {
+    const show = () => {
+      const scroller = panel.current && panel.current.querySelector('[data-ctl="field"] > div');
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    };
+    show();
+    const timer = setTimeout(show, 200);
+    return () => clearTimeout(timer);
+  });
   return (
-    <div style={{ width, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', borderRadius: 'var(--round-dialog)', padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <span style={{ ...T.title, color: 'var(--fg)' }}>{label}</span>
-      <Field type="config" state={state} value={value} placeholder={placeholder} message={message} />
+    <div ref={panel} style={{ width, maxWidth: '100%', minHeight: 0, boxSizing: 'border-box', background: 'var(--surface)', boxShadow: 'inset 0 0 0 1px var(--border)', borderRadius: 'var(--round-dialog)', padding: 24, display: 'flex', flexDirection: 'column', gap: 12, ...style }}>
+      <span style={{ ...T.title, color: 'var(--fg)', flexShrink: 0 }}>{label}</span>
+      <Field type="config" editor state={state} value={value} placeholder={placeholder ?? ''} message={message} />
+      {!keyboard && (
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, flexShrink: 0 }}>
+          <BtnSecondary label="Cancel" block state={focus === 'cancel' ? 'focus' : 'calm'} />
+          <BtnPrimary label="Save" block state={focus === 'save' ? 'focus' : 'calm'} />
+        </div>
+      )}
     </div>
   );
 }
 
-// The overlay over a whole frame (TvStage's `overlay`, the canvas at TV_SCALE): the scrim, the panel in the middle
-// of the upper half, the keyboard over the lower.
-function TvTypingOverlay(props) {
-  const upper = TV_CANVAS.height / TV_SCALE - TV_KEYBOARD;
+// The overlay over a whole frame (TvStage's `overlay`, the canvas at TV_SCALE): the scrim, the panel standing on the
+// keyboard, the keyboard over the lower half. Without the keyboard the panel's bottom moves down by the buttons' row,
+// so its top stays where it was; the screen under the scrim shows where the keyboard stood.
+const TV_TYPING_BUTTONS = 12 + 32;
+
+function TvTypingOverlay({ keyboard = true, wide = false, ...panel }) {
+  const height = TV_CANVAS.height / TV_SCALE;
+  const top = TV_SAFE.y / TV_SCALE;
+  const bottom = height - TV_KEYBOARD - TV_TYPING_KEYBOARD_GAP + (keyboard ? 0 : TV_TYPING_BUTTONS);
   return (
     <>
       <div style={{ position: 'absolute', inset: 0, background: 'var(--overlay)' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: upper, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <TvTypingPanel {...props} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top, height: bottom - top, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end' }}>
+        <TvTypingPanel width={wide ? TV_TYPING_WIDE : TV_TYPING_WIDTH} keyboard={keyboard} style={{ maxHeight: '100%' }} {...panel} />
       </div>
-      <TvSystemKeyboard />
+      {keyboard && <TvSystemKeyboard />}
     </>
   );
 }
 
-// The overlay's samples: a check address being typed over the stored one (TV45), an own DNS server not typed yet
-// (TV46), and one Done refused (TV47).
+// The overlay's samples: a check address being typed over the stored one (TV45, TV48), an own DNS server not typed
+// yet (TV46), one Done refused (TV47), and a link to add (TV20) — a made-up vless link, long enough to wrap.
 const TV_TYPING_ADDRESS = 'https://connectivitycheck.gstatic.com/gen';
 const TV_CHECK_ADDRESS_LABEL = 'Check addresses';
 const TV_DNS_LABEL = 'DNS server';
+const TV_LINK_LABEL = 'Config or subscription link';
 
-const TV_TYPED = 'https://sub.example.net/api/v1/client/subscribe?token=9f3c1e7a';
+const TV_TYPED =
+  'vless://3f1c9a2e-7b4d-4e8a-9c61-5d2f0b7a8e13@fra1.spellbox.io:443?type=xhttp&security=reality&sni=www.microsoft.com&fp=chrome&pbk=Zq7Kx2mW9rT4vB8nY3cL6pF1hD5sJ0gA2eU7iO4kM9w&sid=6ba85179e30d4fc2&path=%2Fapi%2Fv2&mode=auto#Amsterdam 1%20Frankfurt%201';
 
 const tvLinkCell = (label, node, width = 560) => ({ label, cells: [<TvZoom width={width}><div style={{ padding: 8, display: 'flex', gap: 24 }}>{node}</div></TvZoom>] });
 
@@ -1122,7 +1158,7 @@ XP.specs.K34 = () => (
         {
           t: 'Способы добавить конфиг',
           items: [
-            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (поле F2 «Config or subscription link» и системная клавиатура: годится для короткой ссылки, не для конфига). Инструкция на экране связи — одна строка «In Glitch VPN on your phone or computer, choose Send to TV» (при отправке с TV — «…choose Receive from TV») и под ней «Same network on both devices»; погасший код — «Code expired».',
+            'TV18 открывается плиткой «+» в конце полки и единственной кнопкой пустого Home. Строки F19 без описаний — подпись сама называет способ: Receive from phone or computer (первая — самая быстрая; то же слово — заголовок экрана связи TV19, TV22), Import from file (системный выбор файла: память или USB, .txt со ссылкой, .json, .conf, YAML; без сети), Type a link (оверлей набора над TV18, поле F2 «Config or subscription link» в ширину безопасной зоны, многострочное, и системная клавиатура: TV20). Файл, что не прочёлся, — вторая строка Import from file в danger-fg (TV49). Инструкция на экране связи — одна строка «In Glitch VPN on your phone or computer, choose Send to TV» (при отправке с TV — «…choose Receive from TV») и под ней «Same network on both devices»; погасший код — «Code expired».',
             'Отвергнуто: страница по http с TV для браузера телефона — WebCrypto нет вне защищённого контекста, ключ шёл бы открыто; облачная очередь и «код на странице» — эндпойнт первой стороны; голосовой ввод — речь распознаёт сервис Google.',
           ],
         },
@@ -1130,13 +1166,15 @@ XP.specs.K34 = () => (
     />
     <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start', flexWrap: 'wrap' }}>
       <SpecGrid
-        columns={['оверлей набора · TV, панель 560 (700 dp) над клавиатурой']}
+        columns={['оверлей набора · TV, панель 560 (700 dp) на клавиатуре; ссылка — во всю безопасную зону']}
         labelWidth={130}
         align="start"
         rows={[
           { label: 'набор', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} /></div></TvZoom>] },
           { label: 'пусто', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_DNS_LABEL} value="" placeholder="1.1.1.1" message={DNS_FORMATS} /></div></TvZoom>] },
-          { label: 'неверно · Done', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} state="error" value={INVALID_CHECK_ADDRESS.url} message={INVALID_CHECK_ADDRESS.message} /></div></TvZoom>] },
+          { label: 'неверно · Done или Save', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel label={TV_CHECK_ADDRESS_LABEL} state="error" value={INVALID_CHECK_ADDRESS.url} message={INVALID_CHECK_ADDRESS.message} /></div></TvZoom>] },
+          { label: 'первый Back · клавиатура спрятана', cells: [<TvZoom width={TV_TYPING_WIDTH + 16}><div style={{ padding: 8 }}><TvTypingPanel keyboard={false} state="filled" label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} /></div></TvZoom>] },
+          { label: 'ссылка · строки', cells: [<TvZoom width={TV_TYPING_WIDE + 16}><div style={{ padding: 8 }}><TvTypingPanel width={TV_TYPING_WIDE} label={TV_LINK_LABEL} value={TV_TYPED} /></div></TvZoom>] },
         ]}
       />
     </div>
@@ -1146,25 +1184,29 @@ XP.specs.K34 = () => (
         {
           t: 'Оверлей набора (решение человека, 2026-11-19)',
           items: [
-            'Текстовое поле на TV набирается в оверлее, а не в своей строке: OK на строке-поле гасит экран scrim overlay (как под F13) и ставит поле с его подписью в середину верхней половины, над системной клавиатурой (TvSystemKeyboard, нижняя половина: её рисует система, не приложение). Так везде, где на TV есть ввод: адрес проверки в диагностике (TV45), свой DNS-сервер (TV46, TV47).',
-            'Панель — карточка F13: surface, кольцо border, радиус 16, padding 24, без тени. Ширина 560 (700 dp): адрес примерно до 60 знаков code 14 стоит одной строкой. Заголовок — подпись поля в роли title, та же, что у поля на экране (секция «Check addresses», экран «DNS server»); 12 под ним поле F2 config в фокусе (кольцо fg и кольцо фокуса K32, каретка) со своей строкой сообщения: у DNS это строка форматов K19. Поле растёт строками по 20 вокруг центра верхней половины; больше трёх строк — прокрутка внутри поля, как у редактора конфига у предела контейнера.',
-            'Строка под оверлеем держит сохранённое значение до Done: панель — черновик, а не само значение. Кольца на строке под scrim нет — фокус на экране один, он в поле.',
+            'Текстовое поле на TV набирается в оверлее, а не в своей строке: OK на строке-поле гасит экран scrim overlay (как под F13) и ставит поле с его подписью над системной клавиатурой (TvSystemKeyboard, нижняя половина: её рисует система, не приложение). Так везде, где на TV есть ввод: адрес проверки в диагностике (TV45, TV48), свой DNS-сервер (TV46, TV47), ссылка или конфиг в добавлении (TV20).',
+            'Панель — карточка F13: surface, кольцо border, радиус 16, padding 24, без тени. Ширина 560 (700 dp): адрес примерно до 55 знаков code 14 стоит одной строкой. Ссылка и конфиг (TV20) берут ширину безопасной зоны, 691 (864 dp), около 70 знаков в строке: это самое длинное, что набирают на TV, и чем шире строка, тем меньше строк над клавиатурой. Заголовок — подпись поля в роли title (секция «Check addresses», экран «DNS server», «Config or subscription link»); 12 под ним поле F2 config в фокусе (кольцо fg и кольцо фокуса K32, каретка) со своей строкой сообщения: у DNS это строка форматов K19.',
+            'Панель стоит на клавиатуре: её низ — в 16 над верхом клавиатуры, и она растёт вверх строками поля по 20 (ссылка, вставленный конфиг переносятся по своим токенам, F2), до верха безопасной зоны и не дальше. Там поле уступает и прокручивается внутри, как редактор конфига у предела контейнера, с тонким бегунком, и показывает свой конец — там каретка (TV20). Так строка, которую набирают, стоит прямо над клавишами, а новая строка не сдвигает её. Было: панель по центру верхней половины — растущая панель росла бы в обе стороны, и строка с кареткой ехала бы с каждой новой строкой.',
+            'Строка под оверлеем держит сохранённое значение до Done или Save: панель — черновик, а не само значение. Кольца на строке под scrim нет — фокус на экране один.',
           ],
         },
         {
-          t: 'Пульт, Done и Back',
+          t: 'Пульт: Done, Back, Cancel и Save',
           items: [
-            'Пока клавиатура на экране, D-pad у неё (её клавиши — системные). Где D-pad доходит до поля (клавиатура без своей сетки: приложение Google TV на телефоне, мост ImeBridge), ← и → двигают каретку на знак; ↑ и ↓ никуда не ведут: в оверлее одно поле, и фокус из него не уходит.',
-            'Done клавиатуры записывает значение и закрывает оверлей. Back закрывает его одним нажатием вместе с клавиатурой (не «сначала спрятать клавиатуру»: оверлей без неё не нужен) и сохраняет набранное — как потеря фокуса в F2. Для поля-значения (адрес проверки) это и есть запись; для выбора (Custom в DNS server) набранное остаётся в строке Custom второй строкой, но выбором не становится: выбор применяет только Done.',
-            'После закрытия фокус — на строке, к которой поле принадлежит, с кольцом K32. Done на Custom применяет выбор и возвращает, как любой выбор TV39, на строку DNS server в Routing (с поднятым туннелем — тост TV44).',
-            'Пусто: плейсхолдер поля в muted-fg, каретка, строка сообщения поля. Done на пустом адресе проверки убирает строку, как сохранение в списке (фокус на следующую строку или «Add address»); Done на пустом Custom — как Back. Неверно: Done не закрывает — кольцо danger, сообщение поля в его строке («Only http and https addresses are supported», «Not a DNS server address»), клавиатура стоит; набор снимает ошибку (F2). Back с неверным закрывает: адрес остаётся в списке с ошибкой (K26), Custom не выбирается.',
+            'Пока клавиатура на экране, D-pad у неё (её клавиши — системные). Где D-pad доходит до поля (клавиатура без своей сетки: приложение Google TV на телефоне, мост ImeBridge), ← и → двигают каретку на знак; ↑ и ↓ никуда не ведут. Done клавиатуры записывает значение и закрывает оверлей, как и прежде.',
+            'Первый Back только прячет клавиатуру (его берёт IME Android TV), ничего не теряя: панель стоит с набранным, поле — в спокойном виде заполненного (кольцо strong-muted, без каретки), и 12 под ним две кнопки F13: Cancel (F1 secondary) слева и Save (F1 primary) справа, равной ширины, gap 12 (TV48). Фокус — на Save: человек набирал, чтобы сохранить, и OK сразу делает то, ради чего набирал. Верх панели стоит на месте: ряд кнопок встаёт туда, где была клавиатура, ничто выше не сдвигается.',
+            'D-pad без клавиатуры: ← → между Cancel и Save; ↑ с кнопок — поле, OK на поле возвращает клавиатуру (снова TV45, кнопки уходят); ↓ с поля — Save. Save пишет, как Done. Cancel и второй Back закрывают оверлей без записи: сохранённое значение остаётся, каким было; для ссылки в TV20 набранное не хранится — до Add ничего не пишется (K7). Привычный Back, которым прячут клавиатуру, ничего не стирает, а отмена — явная.',
+            'После закрытия фокус — на строке, к которой поле принадлежит, с кольцом K32. Done или Save на Custom применяет выбор и возвращает, как любой выбор TV39, на строку DNS server в Routing (с поднятым туннелем — тост TV44). Done или Save на ссылке, что читается, ведёт к шагу 2.2 K7 (TV21).',
+            'Пусто и неверно — одинаково под Done и Save. Пусто: плейсхолдер поля в muted-fg (у ссылки его нет: заголовок уже называет поле), каретка, строка сообщения. Done или Save на пустом адресе проверки убирает строку, как сохранение в списке (фокус на следующую строку или «Add address»); на пустом Custom и на пустой ссылке — как Cancel. Неверно: оверлей не закрывается — кольцо danger, сообщение поля в его строке («Only http and https addresses are supported», «Not a DNS server address», «This link could not be read»); после Save клавиатура возвращается сама, и панель такая же, как после Done (TV47): следующее, что нужно, — исправить. Набор снимает ошибку (F2). Отвергнуто: фокус на Save после отказа (второй OK повторит отказ); фокус на поле без клавиатуры (лишний OK до набора).',
           ],
         },
         {
           t: 'Отвергнуто и TV20',
           items: [
-            'Отвергнуто: набор в самой строке списка (так было) — клавиатура закрывает половину экрана, строка уходит под неё или прыгает, и человек не видит, что набирает; локальная веб-страница с QR для набора с телефона — второй слушатель в LAN рядом со связью K34, в открытом виде и со своей авторизацией (K34 уже отвергает http-страницу), а приложение Google TV на телефоне и так печатает в поле, где фокус TV; поле прямо на scrim, без карточки — за ним сквозят строки экрана, два слоя текста; кнопка Done в панели — вторая остановка D-pad рядом с клавишей Done клавиатуры, которая делает то же; Back как отмена — набор с пульта дорог, и одно нажатие клавиши, которой привыкли прятать клавиатуру, стирало бы его.',
-            'TV20 (Type a link). Рекомендация — взять оверлей и там: «Type a link» на TV18 открывает оверлей над TV18 с подписью поля «Config or subscription link»; Done со ссылкой, что читается, ведёт к TV21, с нечитаемой — оверлей стоит с сообщением вставки; Back — TV18 на строке «Type a link». Экран, у которого поле — единственное содержимое, уходит: на один уровень и один Back меньше (сейчас первый Back прячет клавиатуру, второй — к способам), и набор на TV везде один. Цена: файл, который не прочёлся, сейчас открывает TV20 с сообщением вставки; без TV20 его ошибке нужно своё место — предупреждение F5 под строками TV18. Не нарисовано: решает человек.',
+            'Отвергнуто: набор в самой строке списка (так было) — клавиатура закрывает половину экрана, строка уходит под неё или прыгает, и человек не видит, что набирает; локальная веб-страница с QR для набора с телефона — второй слушатель в LAN рядом со связью K34, в открытом виде и со своей авторизацией (K34 уже отвергает http-страницу), а приложение Google TV на телефоне и так печатает в поле, где фокус TV; поле прямо на scrim, без карточки — за ним сквозят строки экрана, два слоя текста; кнопка Done в панели при клавиатуре — вторая остановка D-pad рядом с клавишей Done клавиатуры, которая делает то же; Back как отмена — набор с пульта дорог, и одно нажатие клавиши, которой привыкли прятать клавиатуру, стирало бы его; Back, что закрывает оверлей с набранным (было) — отменить набор было нечем.',
+            'Без клавиатуры отвергнуто: панель по центру всего экрана — поле уехало бы вниз на 135 dp, глаз теряет его; Cancel и Save и при клавиатуре — D-pad у клавиатуры их не достаёт, а Done уже делает Save; фокус на Cancel — человек набирал не для того, чтобы отменить.',
+            'TV20 (Type a link) — оверлей над TV18 (решение человека, 2026-11-19): «Type a link» на TV18 открывает его с подписью «Config or subscription link»; Done — TV21, Back — как везде: первый прячет клавиатуру, второй возвращает к TV18 на строку «Type a link». Экрана с одним полем больше нет: на уровень меньше, и набор на TV везде один.',
+            'Файл, что не прочёлся (TV49), раньше открывал TV20 с сообщением вставки. Теперь фокус возвращается на строку Import from file, и сообщение — её вторая строка в danger-fg: «This file could not be read» (черновик для копирайтера). Сообщение стоит там, где D-pad, у способа, который не сработал, — как строка сообщения у поля. Следующий OK на строке или другой способ снимает его. Отвергнуто: предупреждение F5 под строками — оно жёлтое, а это ошибка, и стоит под списком, вдали от строки в фокусе; тост — уходит сам, пока человек ищет, что не так.',
           ],
         },
       ]}
@@ -1547,14 +1589,17 @@ Object.assign(window, {
   TvLinkText,
   TvPayload,
   TvAddWays,
+  TV_FILE_UNREADABLE,
   TvSystemKeyboard,
   TV_KEYBOARD,
   TvTypingPanel,
   TvTypingOverlay,
   TV_TYPING_WIDTH,
+  TV_TYPING_WIDE,
   TV_TYPING_ADDRESS,
   TV_CHECK_ADDRESS_LABEL,
   TV_DNS_LABEL,
+  TV_LINK_LABEL,
   TV_TYPED,
   TvSettingsPage,
   TvInterfaceBody,

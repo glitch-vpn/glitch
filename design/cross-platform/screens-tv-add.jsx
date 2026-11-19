@@ -20,10 +20,20 @@ XP.screens.TV19 = () => (
   </TvScreen>
 );
 
-// TV20 Type a link: the field holds the focus and the system keyboard stands over the lower half.
+// TV20 Type a link: the typing overlay (K34) over TV18, the safe area's width; a long vless link wraps at its tokens,
+// the panel has grown up to the safe area's top and the field shows its end, where the caret stands. The rows under
+// the scrim keep no ring: the one focus is the field's.
 XP.screens.TV20 = () => (
-  <TvScreen back="Add configuration" title="Type a link" main overlay={<TvSystemKeyboard />}>
-    <Field type="config" state="focused" value={TV_TYPED} placeholder="Config or subscription link" />
+  <TvScreen back="Home" title="Add configuration" main overlay={<TvTypingOverlay wide label={TV_LINK_LABEL} value={TV_TYPED} />}>
+    <TvAddWays focus={null} />
+  </TvScreen>
+);
+
+// TV49 a picked file did not read: back on TV18, the focus on Import from file, and the message as that row's second
+// line in danger-fg.
+XP.screens.TV49 = () => (
+  <TvScreen back="Home" title="Add configuration" main>
+    <TvAddWays focus="file" failed={{ way: 'file', message: TV_FILE_UNREADABLE }} />
   </TvScreen>
 );
 
