@@ -956,3 +956,11 @@ read». Left: the scrolled field cuts its top line partway; TV20's unreadable st
 drawn.
 
 - Cost: designer (Opus), about 322k tokens, 45 tool calls, 5 minutes after a restart.
+
+## The person's review of the second round, 2026-11-19
+
+Approved: the focus on Save when the keyboard goes; the panel standing on the keyboard and growing
+upward until it fills the safe area, after which the field scrolls inside; TV20 the safe area's width;
+Save on an invalid entry bringing the keyboard back; the file failure as its row's message line; the
+string «This file could not be read» / «Не удалось прочитать файл». The scrolled field's top line stays
+cut through its glyphs, so the scroll shows.
