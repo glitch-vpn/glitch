@@ -740,8 +740,9 @@ class _Translations$deviceLink$tr extends Translations$deviceLink$en {
 	@override String get sendToTv => 'TV\'ye gönder';
 	@override String get receiveFromTv => 'TV\'den al';
 	@override String get sendToPhone => 'Telefona veya bilgisayara gönder';
-	@override String get chooseSendToTv => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'ye gönder” seçin';
-	@override String get chooseReceiveFromTv => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'den al” seçin';
+	@override String get chooseSendToTv => 'Bilgisayardaki Glitch VPN\'de “TV\'ye gönder” seçin, ardından adresi ve kodu girin';
+	@override String get chooseReceiveFromTv => 'Bilgisayardaki Glitch VPN\'de “TV\'den al” seçin, ardından adresi ve kodu girin';
+	@override String get scanWithCamera => 'Telefonunuzun kamerasıyla tarayın';
 	@override String get sameNetwork => 'İki cihaz da aynı ağda';
 	@override String get address => 'Adres';
 	@override String get code => 'Kod';
@@ -2636,8 +2637,9 @@ extension on TranslationsTr {
 			'deviceLink.sendToTv' => 'TV\'ye gönder',
 			'deviceLink.receiveFromTv' => 'TV\'den al',
 			'deviceLink.sendToPhone' => 'Telefona veya bilgisayara gönder',
-			'deviceLink.chooseSendToTv' => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'ye gönder” seçin',
-			'deviceLink.chooseReceiveFromTv' => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'den al” seçin',
+			'deviceLink.chooseSendToTv' => 'Bilgisayardaki Glitch VPN\'de “TV\'ye gönder” seçin, ardından adresi ve kodu girin',
+			'deviceLink.chooseReceiveFromTv' => 'Bilgisayardaki Glitch VPN\'de “TV\'den al” seçin, ardından adresi ve kodu girin',
+			'deviceLink.scanWithCamera' => 'Telefonunuzun kamerasıyla tarayın',
 			'deviceLink.sameNetwork' => 'İki cihaz da aynı ağda',
 			'deviceLink.address' => 'Adres',
 			'deviceLink.code' => 'Kod',

@@ -748,8 +748,9 @@ class _Translations$deviceLink$es extends Translations$deviceLink$en {
 	@override String get sendToTv => 'Enviar a la TV';
 	@override String get receiveFromTv => 'Recibir desde la TV';
 	@override String get sendToPhone => 'Enviar a teléfono u ordenador';
-	@override String get chooseSendToTv => 'En Glitch VPN del teléfono u ordenador, elige «Enviar a la TV»';
-	@override String get chooseReceiveFromTv => 'En Glitch VPN del teléfono u ordenador, elige «Recibir desde la TV»';
+	@override String get chooseSendToTv => 'En Glitch VPN del ordenador, elige «Enviar a la TV» e introduce la dirección y el código';
+	@override String get chooseReceiveFromTv => 'En Glitch VPN del ordenador, elige «Recibir desde la TV» e introduce la dirección y el código';
+	@override String get scanWithCamera => 'Escanea con la cámara del teléfono';
 	@override String get sameNetwork => 'Ambos dispositivos en la misma red';
 	@override String get address => 'Dirección';
 	@override String get code => 'Código';
@@ -2652,8 +2653,9 @@ extension on TranslationsEs {
 			'deviceLink.sendToTv' => 'Enviar a la TV',
 			'deviceLink.receiveFromTv' => 'Recibir desde la TV',
 			'deviceLink.sendToPhone' => 'Enviar a teléfono u ordenador',
-			'deviceLink.chooseSendToTv' => 'En Glitch VPN del teléfono u ordenador, elige «Enviar a la TV»',
-			'deviceLink.chooseReceiveFromTv' => 'En Glitch VPN del teléfono u ordenador, elige «Recibir desde la TV»',
+			'deviceLink.chooseSendToTv' => 'En Glitch VPN del ordenador, elige «Enviar a la TV» e introduce la dirección y el código',
+			'deviceLink.chooseReceiveFromTv' => 'En Glitch VPN del ordenador, elige «Recibir desde la TV» e introduce la dirección y el código',
+			'deviceLink.scanWithCamera' => 'Escanea con la cámara del teléfono',
 			'deviceLink.sameNetwork' => 'Ambos dispositivos en la misma red',
 			'deviceLink.address' => 'Dirección',
 			'deviceLink.code' => 'Código',

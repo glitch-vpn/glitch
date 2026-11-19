@@ -740,8 +740,9 @@ class _Translations$deviceLink$zh extends Translations$deviceLink$en {
 	@override String get sendToTv => '发送到电视';
 	@override String get receiveFromTv => '从电视接收';
 	@override String get sendToPhone => '发送到手机或电脑';
-	@override String get chooseSendToTv => '在手机或电脑的 Glitch VPN 中选择“发送到电视”';
-	@override String get chooseReceiveFromTv => '在手机或电脑的 Glitch VPN 中选择“从电视接收”';
+	@override String get chooseSendToTv => '在电脑上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码';
+	@override String get chooseReceiveFromTv => '在电脑上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码';
+	@override String get scanWithCamera => '用手机相机扫描';
 	@override String get sameNetwork => '两台设备在同一网络';
 	@override String get address => '地址';
 	@override String get code => '代码';
@@ -2635,8 +2636,9 @@ extension on TranslationsZh {
 			'deviceLink.sendToTv' => '发送到电视',
 			'deviceLink.receiveFromTv' => '从电视接收',
 			'deviceLink.sendToPhone' => '发送到手机或电脑',
-			'deviceLink.chooseSendToTv' => '在手机或电脑的 Glitch VPN 中选择“发送到电视”',
-			'deviceLink.chooseReceiveFromTv' => '在手机或电脑的 Glitch VPN 中选择“从电视接收”',
+			'deviceLink.chooseSendToTv' => '在电脑上的 Glitch VPN 中选择“发送到电视”，然后输入地址和代码',
+			'deviceLink.chooseReceiveFromTv' => '在电脑上的 Glitch VPN 中选择“从电视接收”，然后输入地址和代码',
+			'deviceLink.scanWithCamera' => '用手机相机扫描',
 			'deviceLink.sameNetwork' => '两台设备在同一网络',
 			'deviceLink.address' => '地址',
 			'deviceLink.code' => '代码',

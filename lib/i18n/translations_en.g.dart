@@ -1317,11 +1317,14 @@ class Translations$deviceLink$en {
 	/// en: 'Send to phone or computer'
 	String get sendToPhone => 'Send to phone or computer';
 
-	/// en: 'In Glitch VPN on your phone or computer, choose Send to TV'
-	String get chooseSendToTv => 'In Glitch VPN on your phone or computer, choose Send to TV';
+	/// en: 'In Glitch VPN on a computer, choose Send to TV and enter the address and code'
+	String get chooseSendToTv => 'In Glitch VPN on a computer, choose Send to TV and enter the address and code';
 
-	/// en: 'In Glitch VPN on your phone or computer, choose Receive from TV'
-	String get chooseReceiveFromTv => 'In Glitch VPN on your phone or computer, choose Receive from TV';
+	/// en: 'In Glitch VPN on a computer, choose Receive from TV and enter the address and code'
+	String get chooseReceiveFromTv => 'In Glitch VPN on a computer, choose Receive from TV and enter the address and code';
+
+	/// en: 'Scan with your phone's camera'
+	String get scanWithCamera => 'Scan with your phone\'s camera';
 
 	/// en: 'Same network on both devices'
 	String get sameNetwork => 'Same network on both devices';
@@ -4036,8 +4039,9 @@ extension on Translations {
 			'deviceLink.sendToTv' => 'Send to TV',
 			'deviceLink.receiveFromTv' => 'Receive from TV',
 			'deviceLink.sendToPhone' => 'Send to phone or computer',
-			'deviceLink.chooseSendToTv' => 'In Glitch VPN on your phone or computer, choose Send to TV',
-			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN on your phone or computer, choose Receive from TV',
+			'deviceLink.chooseSendToTv' => 'In Glitch VPN on a computer, choose Send to TV and enter the address and code',
+			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN on a computer, choose Receive from TV and enter the address and code',
+			'deviceLink.scanWithCamera' => 'Scan with your phone\'s camera',
 			'deviceLink.sameNetwork' => 'Same network on both devices',
 			'deviceLink.address' => 'Address',
 			'deviceLink.code' => 'Code',
