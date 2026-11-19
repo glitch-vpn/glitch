@@ -146,6 +146,7 @@ Future<void> showAddConfigPanel(
         onDeleteUnfetched: actions.deleteUnfetched,
         fillSheet: !mode.isDesktop,
         fieldStop: mode.isTelevision ? tvAddConfigFieldStop(flow) : null,
+        formatsFocusable: !mode.isTelevision,
       );
       return GlitchPanelContent(
         title: content.title,

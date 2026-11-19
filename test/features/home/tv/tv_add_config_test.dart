@@ -207,15 +207,22 @@ void main() {
       await pumpTvAdd(tester);
       await openTypeLink(tester);
       await _typeLink(tester, tvAddedServer);
-      // The formats toggle stands between Add and the config text.
-      await pressKeys(tester, [
-        LogicalKeyboardKey.arrowUp,
-        LogicalKeyboardKey.arrowUp,
-      ]);
+      await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
     }
 
     String shownConfig(WidgetTester tester) =>
         tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+    testWidgets('comes before Add in the D-pad order, and the formats toggle '
+        'is no stop between them', (tester) async {
+      await underAndroid(() async {
+        await openConfigText(tester);
+        expect(_focused(), _t.addConfig.tvFieldPlaceholder);
+
+        await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+        expect(_focused(), _t.addConfig.submit);
+      });
+    });
 
     testWidgets('is a stop whose OK opens the overlay with the config', (
       tester,

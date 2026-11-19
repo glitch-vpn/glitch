@@ -48,6 +48,7 @@ GlitchPanelContent addConfigStepperContent(
   required VoidCallback onDeleteUnfetched,
   bool fillSheet = false,
   AddConfigFieldStop? fieldStop,
+  bool formatsFocusable = true,
 }) {
   final step = flow.step;
   final translations = context.t.addConfig;
@@ -63,6 +64,7 @@ GlitchPanelContent addConfigStepperContent(
       flow: flow,
       fillSheet: fillSheet,
       fieldStop: fieldStop,
+      formatsFocusable: formatsFocusable,
     ),
     footer: AddConfigStepperActions(
       flow: flow,
@@ -111,6 +113,7 @@ class AddConfigStepperBody extends StatelessWidget {
     this.fillSheet = false,
     this.showPaste = true,
     this.fieldStop,
+    this.formatsFocusable = true,
     super.key,
   });
 
@@ -128,6 +131,10 @@ class AddConfigStepperBody extends StatelessWidget {
 
   /// The television's stop for the config text; see [AddConfigFieldStop].
   final AddConfigFieldStop? fieldStop;
+
+  /// False where a remote walks the step: «Supported formats» is drawn but
+  /// the D-pad goes from the config text to the action.
+  final bool formatsFocusable;
 
   @override
   Widget build(BuildContext context) {
@@ -189,9 +196,12 @@ class AddConfigStepperBody extends StatelessWidget {
                   if (flow.fieldLocked)
                     const _FetchingKind()
                   else
-                    SupportedFormats(
-                      open: flow.formatsOpen,
-                      onToggle: flow.toggleFormats,
+                    ExcludeFocus(
+                      excluding: !formatsFocusable,
+                      child: SupportedFormats(
+                        open: flow.formatsOpen,
+                        onToggle: flow.toggleFormats,
+                      ),
                     ),
                 ],
               ),
