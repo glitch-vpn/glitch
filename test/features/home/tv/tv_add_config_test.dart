@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/result.dart';
@@ -295,6 +296,32 @@ void main() {
         expect(_focused(), _t.addConfig.submit);
       });
     });
+
+    testWidgets(
+      'the loading button is a stop a screen reader hears no tap on',
+      (tester) async {
+        await underAndroid(() async {
+          final semantics = tester.ensureSemantics();
+          await pumpTvAdd(tester);
+          await openTypeLink(tester);
+          await _typeLink(tester, tvAddedLink);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+          final node = tester.getSemantics(
+            find.bySemanticsLabel(_t.addConfig.submit),
+          );
+          expect(
+            node.getSemanticsData().hasAction(SemanticsAction.tap),
+            isFalse,
+          );
+          expect(
+            node.getSemanticsData().flagsCollection.isEnabled.toBoolOrNull(),
+            isTrue,
+          );
+          semantics.dispose();
+        });
+      },
+    );
 
     testWidgets('a landed fetch puts the D-pad on Done', (tester) async {
       await underAndroid(() async {

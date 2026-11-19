@@ -68,26 +68,29 @@ Widget _wrapForRemote(
   String label,
   VoidCallback? onSelect,
   Widget button, {
+  bool loading = false,
   bool autofocus = true,
 }) {
-  if (focusTarget != null && onSelect != null) {
-    return focusTarget(
-      label: label,
-      onSelect: onSelect,
-      button: button,
-      autofocus: autofocus,
-    );
-  }
-  return button;
+  if (focusTarget == null) return button;
+  return focusTarget(
+    label: label,
+    onSelect: onSelect,
+    enabled: onSelect != null || loading,
+    button: button,
+    autofocus: autofocus,
+  );
 }
 
 /// Wraps one of the stepper's buttons for a remote's D-pad: the television's
 /// screen stands the button in a focus target that [onSelect] answers, and the
-/// stepper stays a plain widget.
+/// stepper stays a plain widget. A target that is not [enabled] is no stop; an
+/// enabled one without [onSelect] is a stop OK does nothing on, as the loading
+/// button is.
 typedef AddConfigFocusTarget =
     Widget Function({
       required String label,
-      required VoidCallback onSelect,
+      required VoidCallback? onSelect,
+      required bool enabled,
       required Widget button,
       required bool autofocus,
     });
@@ -502,13 +505,14 @@ class AddConfigStepperActions extends StatelessWidget {
           _wrapForRemote(
             focusTarget,
             translations.submit,
-            () {},
+            null,
             GlitchButton.secondary(
               label: translations.submit,
               onPressed: null,
               block: true,
               loading: true,
             ),
+            loading: true,
           ),
         ],
       ),
@@ -540,6 +544,7 @@ class AddConfigStepperActions extends StatelessWidget {
           loading: flow.storing,
           onPressed: flow.canSubmit ? onSubmit : null,
         ),
+        loading: flow.storing,
       ),
     };
   }

@@ -205,12 +205,14 @@ class _TvAddConfigReadStep extends StatelessWidget {
 
     Widget focusTarget({
       required String label,
-      required VoidCallback onSelect,
+      required VoidCallback? onSelect,
+      required bool enabled,
       required Widget button,
       required bool autofocus,
     }) => TvFocusBox(
       label: label,
       radius: metrics.roundControl,
+      enabled: enabled,
       autofocus: autofocus,
       onSelect: onSelect,
       builder: (context, focused) => IgnorePointer(child: button),
