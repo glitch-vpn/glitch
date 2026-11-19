@@ -659,15 +659,19 @@ The link opens as soon as the code is read, names both ends, and only then moves
   known before anything is chosen; `send` or `receive` then moves the one payload, and `close` at any point
   ends the link with nothing delivered and no receipt sent. Once a peer is proven, the listener's lifetime
   stops counting and the transfer has `linkTransferDeadline` (two minutes) for the person to choose; a peer
-  that leaves costs nothing and the lifetime resumes. Which end yields which failure is in
-  `link_failure.dart`: a refused connection reads as `LinkCodeExpired`, no route or answer as
-  `LinkPeerNotReached`.
+  that leaves costs nothing and the lifetime resumes, but all the time proven peers hold it still is capped
+  at `linkMaximumPausedTime` (ten minutes). `listenerEnded` completes when the listener ends the link before a
+  transfer begins, so the screen shows «Code expired» while the person is still choosing, and a screen that
+  leaves closes its open connection. Which end yields which failure is in `link_failure.dart`: a refused
+  connection, or a listener that ends the link after both ends are named, reads as `LinkCodeExpired`; no
+  route, no answer, or a drop before the listener answers as `LinkPeerNotReached`.
 - **Names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
   cleaned on both ends (`cleanLinkName`). `platformDeviceName` is Android's device name through the
   `io.github.glitchvpn/device` channel (the model when none is set) and the computer name elsewhere.
 - **One read and one write** for what the screens exchange: `link_invitation.dart` holds the QR's text
   (`glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X`: address, port, code and direction) and the typed
-  address (`192.168.1.24:41873`).
+  address (`192.168.1.24:41873`). The address is matched as four plain numbers and rebuilt from them, since
+  `InternetAddress.tryParse` stops at a NUL and its `address` keeps the rest, which would reach the screen.
 - The key exchange is CPace on CPACE-X25519-SHA512 (draft-irtf-cfrg-cpace-21), `cpace.dart`, step by step as the
   draft reads, with the draft's appendix B vectors in `cpace_test.dart`. The password is the six-symbol code
   (`link_code.dart`, Crockford's alphabet, 30 bits), the channel identifier binds the protocol and the direction
@@ -682,11 +686,14 @@ The link opens as soon as the code is read, names both ends, and only then moves
   proven peer that leaves: a connection has a short time for its share (`linkShareDeadline`), then for its
   proof (`linkTagDeadline`), inside the handshake deadline (`linkConnectionDeadline`), and a client waits for
   its turn for `linkQueueDeadline`. The deadlines both ends read are in `link_channel.dart`.
-- The seams that could loosen a security property (`code`, `attemptLimit`, `addressRule`, `random`, the
+- The seams that could loosen a security property (`code`, `attemptLimit`, `addressRule`, `random`, `maximumPausedTime`, the
   handshake deadlines) are `@visibleForTesting`: `docs/code-style.md` §5.7.
 - Connections are accepted into a short queue and served one after another, and a close or the expiry cuts the
   one in progress and every one waiting; the outcome is settled before a peer is told its payload was taken.
-  A connection's scalar and key are overwritten after use, and so is the frame a payload was sealed into. The
+  An address has two connections waiting and a third drops its oldest, so one host cannot fill the queue and
+  make a client read a refusal; a full queue stops accepting, so a newcomer waits in the operating system's
+  queue instead of being dropped. Each end overwrites a connection's scalar, generator and key after use, and
+  the frame a payload was sealed into. The
   listener keeps no copy of what it sends. The payload is one frame whose length prefix is checked against
   `maximumPayloadBytes` before the body is read, and a payload over it is `LinkPayloadTooLarge` on either end;
   the receiver sends a receipt tag.
@@ -696,13 +703,12 @@ The link opens as soon as the code is read, names both ends, and only then moves
   the device's real address (on Android the app is outside its tunnel). The client answers
   `LinkPeerNotReached` without connecting. Errors carry no code or payload.
 - The listener binds the device's own LAN address, never the unspecified one: `findLinkAddress` serves the TV
-  only and takes the first private IPv4 address of an interface whose name is not a tunnel or a cellular link
-  (the TUN's 10.0.0.2 is private too); it is null when none is held or the platform will not list. Dart's
+  only and takes a private IPv4 address of an interface whose name is not a tunnel or a cellular link (the TUN's
+  10.0.0.2 is private too), `wlan` and `eth` before a hotspot or Wi-Fi Direct interface; it is null when none is held or the platform will not list. Dart's
   `NetworkInterface.list` lists interfaces on Android 13 (a Redmi Note 10 Pro: `wlan0` and its IPv4), where Go's
   `net.Interfaces` fails.
-- The link needs the LAN outside the tunnel: Android keeps the app's own package out of its tunnel, and
-  `localNetworksDirect: true` (`routing_rules_service_test.dart` pins it on every engine and platform) keeps
-  10/8, 172.16/12 and 192.168/16 off the TUN on Windows (`docs/map/vpn.md`, *Local networks go direct*).
+- The link needs the LAN outside the tunnel (`docs/map/vpn.md`, *The device link depends on
+  `localNetworksDirect`*).
 
 ### Its tests
 

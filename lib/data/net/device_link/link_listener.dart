@@ -22,8 +22,14 @@ import 'link_name.dart';
 /// Handshakes the listener refuses before it closes itself.
 const linkAttemptLimit = 3;
 
-/// Connections accepted and waiting for their turn; one more is dropped.
+/// Connections accepted and waiting for their turn. A full queue stops the
+/// listener accepting, so the next connection waits in the operating system's
+/// queue instead of being dropped.
 const _maximumWaiting = 16;
+
+/// Connections of one remote address waiting for their turn; a newer one
+/// drops that address's oldest, so one host cannot fill the queue.
+const _maximumWaitingPerAddress = 2;
 
 /// What a listener that received ends with: the payload and who sent it.
 final class LinkReceived {
@@ -70,6 +76,7 @@ final class LinkListener<Outcome extends Object> {
     required Duration tagDeadline,
     required Duration connectionDeadline,
     required Duration transferDeadline,
+    required Duration maximumPausedTime,
     required int attemptLimit,
     required Random random,
   }) : _server = server,
@@ -82,6 +89,7 @@ final class LinkListener<Outcome extends Object> {
        _tagDeadline = tagDeadline,
        _connectionDeadline = connectionDeadline,
        _transferDeadline = transferDeadline,
+       _maximumPausedTime = maximumPausedTime,
        _attemptsLeft = attemptLimit,
        _random = random,
        _lifetimeLeft = lifetime,
@@ -97,6 +105,7 @@ final class LinkListener<Outcome extends Object> {
     @visibleForTesting Duration shareDeadline = linkShareDeadline,
     @visibleForTesting Duration tagDeadline = linkTagDeadline,
     @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
+    @visibleForTesting Duration maximumPausedTime = linkMaximumPausedTime,
     @visibleForTesting int attemptLimit = linkAttemptLimit,
     @visibleForTesting String? code,
     @visibleForTesting Random? random,
@@ -111,6 +120,7 @@ final class LinkListener<Outcome extends Object> {
     shareDeadline: shareDeadline,
     tagDeadline: tagDeadline,
     connectionDeadline: connectionDeadline,
+    maximumPausedTime: maximumPausedTime,
     attemptLimit: attemptLimit,
     code: code,
     random: random,
@@ -131,6 +141,7 @@ final class LinkListener<Outcome extends Object> {
     @visibleForTesting Duration shareDeadline = linkShareDeadline,
     @visibleForTesting Duration tagDeadline = linkTagDeadline,
     @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
+    @visibleForTesting Duration maximumPausedTime = linkMaximumPausedTime,
     @visibleForTesting int attemptLimit = linkAttemptLimit,
     @visibleForTesting String? code,
     @visibleForTesting Random? random,
@@ -147,6 +158,7 @@ final class LinkListener<Outcome extends Object> {
     shareDeadline: shareDeadline,
     tagDeadline: tagDeadline,
     connectionDeadline: connectionDeadline,
+    maximumPausedTime: maximumPausedTime,
     attemptLimit: attemptLimit,
     code: code,
     random: random,
@@ -164,6 +176,7 @@ final class LinkListener<Outcome extends Object> {
     required Duration shareDeadline,
     required Duration tagDeadline,
     required Duration connectionDeadline,
+    required Duration maximumPausedTime,
     required int attemptLimit,
     required String? code,
     required Random? random,
@@ -199,6 +212,7 @@ final class LinkListener<Outcome extends Object> {
       tagDeadline: tagDeadline,
       connectionDeadline: connectionDeadline,
       transferDeadline: transferDeadline,
+      maximumPausedTime: maximumPausedTime,
       attemptLimit: attemptLimit,
       random: source,
     );
@@ -229,14 +243,19 @@ final class LinkListener<Outcome extends Object> {
   final Duration _tagDeadline;
   final Duration _connectionDeadline;
   final Duration _transferDeadline;
+  final Duration _maximumPausedTime;
   final Random _random;
   int _attemptsLeft;
   Duration _lifetimeLeft;
+  Duration _pausedFor = Duration.zero;
+  DateTime? _provenAt;
+  Timer? _pauseCap;
   final _outcome = Completer<Result<Outcome, LinkFailure>>();
   final _peerNames = StreamController<String?>.broadcast();
   Timer? _expiry;
   late final StreamSubscription<Socket> _connections;
-  final _waiting = Queue<Socket>();
+  final _waiting = Queue<_Waiting>();
+  var _acceptingPaused = false;
   var _serving = false;
   LinkWire? _active;
   LinkWire? _provenWire;
@@ -266,19 +285,37 @@ final class LinkListener<Outcome extends Object> {
   // this queue rather than the operating system's so that a listener that
   // ends can cut them, whatever the platform does with a closed backlog.
   void _enqueue(Socket socket) {
-    if (_waiting.length >= _maximumWaiting) {
+    final String remote;
+    try {
+      remote = socket.remoteAddress.address;
+    } on SocketException {
       socket.destroy();
       return;
     }
-    _waiting.add(socket);
+    final sameAddress = _waiting.where((waiting) => waiting.remote == remote);
+    if (sameAddress.length >= _maximumWaitingPerAddress) {
+      final oldest = sameAddress.first;
+      _waiting.remove(oldest);
+      oldest.socket.destroy();
+    }
+    _waiting.add((socket: socket, remote: remote));
+    if (_waiting.length >= _maximumWaiting && !_acceptingPaused) {
+      _acceptingPaused = true;
+      _connections.pause();
+    }
     _serveNext();
   }
 
   void _serveNext() {
     if (_serving || _outcome.isCompleted || _waiting.isEmpty) return;
     _serving = true;
+    final next = _waiting.removeFirst();
+    if (_acceptingPaused && _waiting.length < _maximumWaiting) {
+      _acceptingPaused = false;
+      _connections.resume();
+    }
     unawaited(
-      _serve(_waiting.removeFirst()).whenComplete(() {
+      _serve(next.socket).whenComplete(() {
         _serving = false;
         _serveNext();
       }),
@@ -342,10 +379,10 @@ final class LinkListener<Outcome extends Object> {
     final proven =
         session != null &&
         await session.verifyTag(LinkKeyPurpose.initiator, initiatorTag);
-    // From here the peer has made a guess at the code, and it is counted
-    // whether or not it was right. The count and the decision to close are
-    // taken before anything is written or awaited, so a deadline cannot land
-    // between a refusal and its count.
+    // From here the peer has made a guess at the code, and a wrong one is
+    // counted. The count and the decision to close are taken before anything
+    // is written or awaited, so a deadline cannot land between a refusal and
+    // its count.
     if (_outcome.isCompleted) throw const LinkClosed();
     if (!proven) {
       session?.wipe();
@@ -368,17 +405,26 @@ final class LinkListener<Outcome extends Object> {
     return (session: session, name: name);
   }
 
-  /// A peer proved the code: the lifetime stops counting while it is served.
+  /// A peer proved the code: the lifetime stops counting while it is served,
+  /// for at most [_maximumPausedTime] in all.
   void _peerProven(LinkWire wire) {
     _provenWire = wire;
+    _provenAt = DateTime.now();
     _expiry?.cancel();
-    _lifetimeLeft = _closesAt.difference(DateTime.now());
+    _lifetimeLeft = _closesAt.difference(_provenAt!);
     if (_lifetimeLeft.isNegative) _lifetimeLeft = Duration.zero;
+    final pausedLeft = _maximumPausedTime - _pausedFor;
+    _pauseCap = Timer(
+      pausedLeft.isNegative ? Duration.zero : pausedLeft,
+      () => _finish(const Err(LinkCodeExpired())),
+    );
   }
 
   /// The proven peer left without a transfer: the lifetime resumes.
   void _peerGone() {
     _provenWire = null;
+    _pauseCap?.cancel();
+    _pausedFor += DateTime.now().difference(_provenAt!);
     if (_outcome.isCompleted) return;
     _armExpiry();
     if (_peerAnnounced) _announce(null);
@@ -473,10 +519,11 @@ final class LinkListener<Outcome extends Object> {
     _expiry?.cancel();
     final active = _active;
     if (active != null && !identical(active, keeping)) active.destroy();
-    for (final socket in _waiting) {
-      socket.destroy();
+    for (final waiting in _waiting) {
+      waiting.socket.destroy();
     }
     _waiting.clear();
+    _pauseCap?.cancel();
     unawaited(_connections.cancel());
     unawaited(_server.close());
     unawaited(_peerNames.close());
@@ -501,3 +548,6 @@ typedef _Transfer<Outcome extends Object> =
       String peerName,
       void Function(Result<Outcome, LinkFailure> result) settle,
     );
+
+/// A connection accepted and waiting for its turn, and where it came from.
+typedef _Waiting = ({Socket socket, String remote});

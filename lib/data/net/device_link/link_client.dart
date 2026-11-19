@@ -31,12 +31,18 @@ typedef LinkConnect =
 /// A link the client has opened: the code is proven, both ends know each
 /// other's name, and nothing has moved. It stays open until a transfer ends
 /// it or [close] does, and the listener's own time limits end it from the
-/// other side.
+/// other side. A screen that leaves with a connection open closes it.
 abstract class LinkConnection {
   LinkConnection._(this._wire, this._session, this.peerName, this._deadline);
 
   /// The listener's name for itself, cleaned. May be empty.
   final String peerName;
+
+  /// Completes when the listener ends the link before a transfer has begun,
+  /// so the screen can say the code expired while the person is still
+  /// choosing. It never completes for a link this end closed or a transfer
+  /// that has begun, whose result says how it ended.
+  Future<void> get listenerEnded => _wire.peerEnded;
 
   final LinkWire _wire;
   final LinkSession _session;
@@ -57,18 +63,26 @@ abstract class LinkConnection {
   bool _begin() {
     if (_closed || _used) return false;
     _used = true;
+    _wire.stopWatching();
     return true;
   }
+
+  // A link this end did not close and that ended under a transfer was ended by
+  // the listener, which only a peer that proved the code can do.
+  LinkFailure get _endedBeneath =>
+      _closed ? const LinkClosed() : const LinkCodeExpired();
 
   Future<Result<T, LinkFailure>> _run<T extends Object?>(
     Future<T> Function() step,
   ) async {
     try {
       return Ok(await step().within(_deadline));
+    } on LinkClosed {
+      return Err(_endedBeneath);
     } on LinkFailure catch (failure) {
       return Err(failure);
     } on Object {
-      return const Err(LinkClosed());
+      return Err(_endedBeneath);
     } finally {
       await close();
     }
@@ -245,6 +259,7 @@ _open<Connection extends LinkConnection>({
       queueDeadline,
     ).within(queueDeadline + connectionDeadline);
     session = peer.session;
+    wire.watchIdle();
     return Ok(build(wire, peer.session, peer.name, transferDeadline));
   } on LinkFailure catch (failure) {
     wire.destroy();
@@ -258,8 +273,8 @@ _open<Connection extends LinkConnection>({
 }
 
 // What the operating systems call a connection refused: Windows (twice),
-// Linux and Android, macOS. A refusal means the host is up and nothing listens, so the
-// listener has ended.
+// Linux and Android, macOS. A refusal means the host is up and nothing
+// listens, so the listener has ended.
 bool _refused(SocketException error) =>
     const {1225, 10061, 111, 61}.contains(error.osError?.errorCode);
 
@@ -277,28 +292,34 @@ Future<({LinkSession session, String name})> _handshake(
     sessionId: const [],
   );
   final scalar = sampleScalar(random);
-  final initiatorShare = await publicShare(
-    scalar: scalar,
-    generator: generator,
-  );
-  wire.write(initiatorShare);
-  // A listener serves one connection at a time, so a share that does not come
-  // is a listener held by another peer; one that ends the connection before
-  // it answers has ended itself.
-  final Uint8List responderShare;
+  final LinkSession? session;
   try {
-    responderShare = await wire
-        .read(shareBytes)
-        .within(queueDeadline, const LinkPeerNotReached());
-  } on LinkClosed {
-    throw const LinkCodeExpired();
+    final initiatorShare = await publicShare(
+      scalar: scalar,
+      generator: generator,
+    );
+    wire.write(initiatorShare);
+    // A listener serves one connection at a time, so a share that does not
+    // come is a listener held by another peer, and one that ends the
+    // connection before it answers is one that cannot be reached.
+    final Uint8List responderShare;
+    try {
+      responderShare = await wire
+          .read(shareBytes)
+          .within(queueDeadline, const LinkPeerNotReached());
+    } on LinkClosed {
+      throw const LinkPeerNotReached();
+    }
+    session = await LinkSession.derive(
+      ownScalar: scalar,
+      peerShare: responderShare,
+      initiatorShare: initiatorShare,
+      responderShare: responderShare,
+    );
+  } finally {
+    scalar.fillRange(0, scalar.length, 0);
+    generator.fillRange(0, generator.length, 0);
   }
-  final session = await LinkSession.derive(
-    ownScalar: scalar,
-    peerShare: responderShare,
-    initiatorShare: initiatorShare,
-    responderShare: responderShare,
-  );
   if (session == null) throw const LinkClosed();
   try {
     wire.write(await session.tag(LinkKeyPurpose.initiator));

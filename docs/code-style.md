@@ -1259,13 +1259,13 @@ order and the run after a failure.
 
 ### 4.9 A sealed failure is also the thrown type inside a folder, and an `Err` at its public entry points
 
-Where a folder runs steps that each can end the whole run, the sealed failure is itself thrown, and the
-folder's public functions catch `on LinkFailure` and return it as an `Err`. A second exception type that wraps
-the failure is a second way to carry it; a step that returns a `Result` makes every caller unwrap before it can
-go on.
+Where a folder runs steps that each can end the whole run, the folder's sealed failure is itself thrown,
+and its public functions catch that failure type and return it as an `Err`. An exception type of its own that
+wraps the failure is a second way to carry it; a step that returns a `Result` makes every caller unwrap before
+it can go on.
 
 ```dart
-// Bad — a private exception carries the failure, and each boundary unwraps it.
+// Bad — an exception type of the folder's own carries the failure, and each boundary unwraps it.
 final class LinkAbort implements Exception { const LinkAbort(this.failure); final LinkFailure failure; }
 
 // Good — the failure is the exception, and one `catch` at the boundary turns it into a value.
@@ -1280,14 +1280,18 @@ Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend(...) async {
 }
 ```
 
-Where it lives: `lib/data/net/device_link/`, `lib/data/repositories/store_failure.dart`.
+Where it lives: `lib/data/net/device_link/`.
 
-### 4.10 A connection that is opened, then named, then drives one transfer returns its `Result` and closes itself
+### 4.10 A connection that is opened, then named, then drives one transfer
 
 When a long-lived thing is opened and shown to the user before the work starts, the open call is its own
 `Result` and yields an object per direction, so a screen holds the one that can do what it is for and needs no
-`!`. The object's transfer returns a `Result` and closes the connection whether it succeeded or not; a
-`close()` before it ends the link with nothing delivered, and calling it twice is safe.
+`!`. A transfer that starts returns its `Result` and closes the connection, whether it succeeded or not. What
+is refused before the transfer starts, such as an own payload over the ceiling, returns its failure and leaves
+the connection open for another choice. A `close()` before the transfer ends the link with nothing delivered,
+and calling it twice is safe; a screen that leaves with a connection open closes it. The object says when the
+other end ended the link before a transfer began (`listenerEnded`), so a screen need not wait for the transfer
+to learn it.
 
 ```dart
 // Good — the screen holds a sender or a receiver, never a nullable payload or a flag.

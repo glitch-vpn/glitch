@@ -10,12 +10,13 @@
 ///
 /// Which end yields which:
 /// - opening a listener yields [LinkCannotListen];
-/// - the client yields [LinkPeerNotReached] when nothing answers or the
-///   address is not a LAN address, [LinkCodeExpired] when the connection is
-///   refused or the listener ends while the client waits its turn,
-///   [LinkWrongCode] when the code is refused, [LinkClosed] when the link is
-///   cut after it opened, and [LinkPayloadTooLarge] for a payload it will not
-///   send or the peer announces;
+/// - the client yields [LinkPeerNotReached] when nothing answers, the address
+///   is not a LAN address, or the listener drops the connection before it
+///   answers; [LinkCodeExpired] when the connection is refused or the
+///   listener ends the link after both ends are named; [LinkWrongCode] when
+///   the code is refused; [LinkClosed] when this end closed the link; and
+///   [LinkPayloadTooLarge] for a payload it will not send or the peer
+///   announces;
 /// - the listener's outcome is [LinkCodeExpired] when its time runs out,
 ///   [LinkAttemptsExhausted] when it refuses its limit, [LinkPayloadTooLarge]
 ///   for a payload over the ceiling either way, and [LinkClosed] when it is
@@ -33,7 +34,9 @@ final class LinkWrongCode extends LinkFailure {
 }
 
 /// There is no listener to talk to any more: the code's time ran out, or its
-/// device closed it. On the listener's end, the time ran out before a transfer
+/// device closed it. Only a device that proved the code can see a listener end
+/// the link, so a client reports it only for a refused connection or a link
+/// ended after both ends were named. On the listener's end, the time ran out before a transfer
 /// completed.
 final class LinkCodeExpired extends LinkFailure {
   const LinkCodeExpired();

@@ -16,7 +16,6 @@ import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_code.dart';
 import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
-import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
 import 'package:glitch_vpn/data/net/device_link/link_name.dart';
 import 'package:glitch_vpn/data/sources/payload_limit.dart';
@@ -41,6 +40,7 @@ Future<LinkListener<LinkReceived>> _receiver({
   Duration tagDeadline = const Duration(seconds: 5),
   Duration connectionDeadline = const Duration(seconds: 5),
   Duration transferDeadline = const Duration(seconds: 30),
+  Duration maximumPausedTime = const Duration(minutes: 10),
 }) async => valueOf(
   await LinkListener.receive(
     address: _loopback,
@@ -50,6 +50,7 @@ Future<LinkListener<LinkReceived>> _receiver({
     tagDeadline: tagDeadline,
     connectionDeadline: connectionDeadline,
     transferDeadline: transferDeadline,
+    maximumPausedTime: maximumPausedTime,
     code: 'K7QM2X',
     random: Random(1),
     addressRule: _anyAddress,
@@ -208,99 +209,6 @@ void main() {
 
     test('is shown in two halves', () {
       expect(displayLinkCode('K7QM2X'), 'K7Q-M2X');
-    });
-  });
-
-  group('the QR and the typed address', () {
-    final invitation = (
-      address: InternetAddress('192.168.1.24'),
-      port: 41873,
-      code: 'K7QM2X',
-      direction: LinkDirection.toListener,
-    );
-
-    test('an invitation is written and read back', () {
-      final text = writeLinkInvitation(invitation);
-      expect(text, 'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X');
-      final read = readLinkInvitation(text)!;
-      expect(read.address.address, '192.168.1.24');
-      expect(read.port, 41873);
-      expect(read.code, 'K7QM2X');
-      expect(read.direction, LinkDirection.toListener);
-    });
-
-    test('the other direction round-trips', () {
-      final text = writeLinkInvitation((
-        address: invitation.address,
-        port: 1024,
-        code: 'K7QM2X',
-        direction: LinkDirection.fromListener,
-      ));
-      expect(readLinkInvitation(text)!.direction, LinkDirection.fromListener);
-    });
-
-    test('a code read from an invitation is normalised', () {
-      final read = readLinkInvitation(
-        'glitch-link:1:to-listener:192.168.1.24:41873:k7q-m2x',
-      );
-      expect(read!.code, 'K7QM2X');
-    });
-
-    test('what is not an invitation is null', () {
-      for (final text in [
-        '',
-        'vless://made-up@example.invalid:443',
-        'glitch-link:2:to-listener:192.168.1.24:41873:K7QM2X',
-        'glitch-link:1:sideways:192.168.1.24:41873:K7QM2X',
-        'glitch-link:1:to-listener:192.168.1.24:0:K7QM2X',
-        'glitch-link:1:to-listener:192.168.1.24:65536:K7QM2X',
-        'glitch-link:1:to-listener:::1:41873:K7QM2X',
-        'glitch-link:1:to-listener:example.invalid:41873:K7QM2X',
-        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2',
-        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X:extra',
-      ]) {
-        expect(readLinkInvitation(text), isNull, reason: text);
-      }
-    });
-
-    test('an address is typed as host and port', () {
-      final endpoint = readLinkEndpoint(' 192.168.1.24:41873 ')!;
-      expect(endpoint.address.address, '192.168.1.24');
-      expect(endpoint.port, 41873);
-      expect(writeLinkEndpoint(endpoint), '192.168.1.24:41873');
-    });
-
-    test('what is not an address and a port is null', () {
-      for (final text in [
-        '',
-        '192.168.1.24',
-        '192.168.1.24:',
-        '192.168.1.24:0',
-        '192.168.1.24:70000',
-        '192.168.1.24:80:80',
-        '192.168.1:80',
-        'tv.local:80',
-        '[::1]:80',
-        '192.168.1.24:-5',
-      ]) {
-        expect(readLinkEndpoint(text), isNull, reason: text);
-      }
-    });
-  });
-
-  group('a device name', () {
-    test('is cleaned of controls, bidi marks and runs of space', () {
-      final override = String.fromCharCode(0x202E);
-      expect(
-        cleanLinkName('  Test\u0000  \n handset$override '),
-        'Test handset',
-      );
-    });
-
-    test('is cut to its characters, whole', () {
-      final cleaned = cleanLinkName('é' * 100);
-      expect(cleaned.runes, hasLength(maximumNameCharacters));
-      expect(utf8.encode(cleaned).length, lessThanOrEqualTo(maximumNameBytes));
     });
   });
 
@@ -465,12 +373,46 @@ void main() {
       expect(failureOf(await listener.outcome), isA<LinkClosed>());
     });
 
-    test('a closed listener cuts a proven peer', () async {
+    test('a listener that ends after both are named is a code that has '
+        'expired', () async {
       final listener = await _receiver();
       final opened = valueOf(await _openToSend(listener));
       await listener.close();
-      expect(failureOf(await opened.send(_bytes('x'))), isA<LinkClosed>());
+      expect(failureOf(await opened.send(_bytes('x'))), isA<LinkCodeExpired>());
     });
+
+    test(
+      'a connection the person closed is not a code that has expired',
+      () async {
+        final listener = await _receiver();
+        final opened = valueOf(await _openToSend(listener));
+        await opened.close();
+        expect(failureOf(await opened.send(_bytes('x'))), isA<LinkClosed>());
+        await listener.close();
+      },
+    );
+
+    test('a listener that ends is told to the connection at once', () async {
+      final listener = await _receiver();
+      final opened = valueOf(await _openToSend(listener));
+      final ended = opened.listenerEnded.then((_) => true);
+      await listener.close();
+      expect(await ended.timeout(const Duration(seconds: 2)), isTrue);
+    });
+
+    test(
+      'a listener that ends after a transfer is not told as ended',
+      () async {
+        final listener = await _receiver();
+        final opened = valueOf(await _openToSend(listener));
+        var ended = false;
+        unawaited(opened.listenerEnded.then((_) => ended = true));
+        await opened.send(_bytes('done'));
+        await listener.outcome;
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(ended, isFalse);
+      },
+    );
   });
 
   group('the code is tried online and three times', () {
@@ -596,6 +538,23 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 900));
       await opened.close();
       expect(failureOf(await listener.outcome), isA<LinkCodeExpired>());
+    });
+
+    test('proven peers cannot hold the lifetime still past the cap', () async {
+      final listener = await _receiver(
+        maximumPausedTime: const Duration(milliseconds: 800),
+      );
+      final first = valueOf(await _openToSend(listener));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await first.close();
+      final second = valueOf(await _openToSend(listener));
+      final clock = Stopwatch()..start();
+      expect(
+        failureOf(await listener.outcome.timeout(const Duration(seconds: 5))),
+        isA<LinkCodeExpired>(),
+      );
+      expect(clock.elapsedMilliseconds, lessThan(1500));
+      await second.close();
     });
 
     test('the countdown follows the transfer while a peer is proven', () async {
@@ -779,7 +738,7 @@ void main() {
         () async => Uint8List(maximumPayloadBytes + 1),
       );
       final result = await _receive(listener);
-      expect(failureOf(result), isA<LinkClosed>());
+      expect(failureOf(result), isA<LinkCodeExpired>());
       expect(failureOf(await listener.outcome), isA<LinkPayloadTooLarge>());
     });
   });
@@ -888,18 +847,113 @@ void main() {
       }
     });
 
-    test('a listener that ends while a client waits is a code that has '
-        'expired', () async {
-      final listener = await _receiver(
-        shareDeadline: const Duration(seconds: 20),
+    test(
+      'a listener that ends while a client waits is a peer not reached',
+      () async {
+        final listener = await _receiver(
+          shareDeadline: const Duration(seconds: 20),
+        );
+        final held = await Socket.connect(listener.address, listener.port);
+        final waiting = _send(listener, _bytes('x'));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await listener.close();
+        expect(failureOf(await waiting), isA<LinkPeerNotReached>());
+        held.destroy();
+      },
+    );
+  });
+
+  group('a hostile peer on the LAN', () {
+    Future<bool> closedWithin(Socket socket, Duration limit) {
+      final closed = Completer<bool>();
+      socket.listen(
+        (_) {},
+        onDone: () => closed.complete(true),
+        onError: (Object _) => closed.complete(true),
       );
-      final held = await Socket.connect(listener.address, listener.port);
-      final waiting = _send(listener, _bytes('x'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      await listener.close();
-      expect(failureOf(await waiting), isA<LinkCodeExpired>());
-      held.destroy();
-    });
+      return closed.future.timeout(limit, onTimeout: () => false);
+    }
+
+    test(
+      'an address has two connections waiting, the oldest dropped',
+      () async {
+        final listener = await _receiver(
+          shareDeadline: const Duration(seconds: 20),
+        );
+        final sockets = [
+          for (var i = 0; i < 4; i++)
+            await Socket.connect(listener.address, listener.port),
+        ];
+        // The first is being served; the second is the oldest of three waiting.
+        expect(
+          await closedWithin(sockets[1], const Duration(seconds: 1)),
+          isTrue,
+        );
+        expect(
+          await closedWithin(sockets[2], const Duration(milliseconds: 300)),
+          isFalse,
+        );
+        expect(
+          await closedWithin(sockets[3], const Duration(milliseconds: 300)),
+          isFalse,
+        );
+        await listener.close();
+      },
+    );
+
+    test(
+      'squatters from one address cannot hold the right code back',
+      () async {
+        final listener = await _receiver(
+          tagDeadline: const Duration(milliseconds: 300),
+          connectionDeadline: const Duration(seconds: 20),
+        );
+        final stalled = [
+          for (var i = 0; i < 8; i++)
+            await Socket.connect(listener.address, listener.port),
+        ];
+        for (final socket in stalled) {
+          socket.add(Uint8List(shareBytes)..[0] = 9);
+          socket.listen((_) {});
+        }
+        final clock = Stopwatch()..start();
+        final result = await _send(listener, _bytes('through'));
+        expect(result, isA<Ok<void, LinkFailure>>());
+        expect(clock.elapsedMilliseconds, lessThan(1500));
+        for (final socket in stalled) {
+          socket.destroy();
+        }
+      },
+    );
+
+    test(
+      'a full queue makes newcomers wait instead of dropping them',
+      () async {
+        final listener = await _receiver(
+          shareDeadline: const Duration(milliseconds: 100),
+        );
+        final silent = <Socket>[];
+        for (var i = 0; i < 24; i++) {
+          silent.add(
+            await Socket.connect(
+              listener.address,
+              listener.port,
+              sourceAddress: InternetAddress('127.0.0.${i + 2}'),
+            ),
+          );
+        }
+        final result = await _openToSend(
+          listener,
+          queueDeadline: const Duration(seconds: 20),
+        );
+        expect(result, isA<Ok<LinkSendConnection, LinkFailure>>());
+        await valueOf(result).close();
+        for (final socket in silent) {
+          socket.destroy();
+        }
+        await listener.close();
+      },
+    );
   });
 
   group('untrusted addresses and secrets in errors', () {

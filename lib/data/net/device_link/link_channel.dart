@@ -43,6 +43,11 @@ const shareBytes = fieldSizeBytes;
 const tagBytes = 16;
 const lengthPrefixBytes = 4;
 
+/// How long proven peers may hold a listener's lifetime still, in all: a code
+/// holder that connects and leaves again and again cannot keep it open past
+/// this.
+const linkMaximumPausedTime = Duration(minutes: 10);
+
 /// How long a listener stays open for a peer to prove the code. A proven peer
 /// is served for [linkTransferDeadline] instead, and the time left here
 /// resumes if it goes without a transfer.
@@ -93,16 +98,22 @@ final class LinkWire {
   LinkWire(this._socket) {
     _subscription = _socket.listen(
       (chunk) {
+        if (_idle) {
+          _endIdle();
+          return;
+        }
         _buffer.add(chunk);
         if (_buffer.length >= _wanted) _hold();
         _wake();
       },
       onError: (Object _) {
         _closed = true;
+        _completePeerEnded();
         _wake();
       },
       onDone: () {
         _closed = true;
+        _completePeerEnded();
         _wake();
       },
       cancelOnError: true,
@@ -115,7 +126,37 @@ final class LinkWire {
   var _wanted = 0;
   var _closed = false;
   var _held = false;
+  var _idle = false;
+  final _peerEnded = Completer<void>();
   Completer<void>? _waiting;
+
+  /// Completes when the peer ends the stream, or sends a byte, while the wire
+  /// is watched for it ([watchIdle]).
+  Future<void> get peerEnded => _peerEnded.future;
+
+  /// Starts watching a stream nothing is expected on: the peer leaving, or
+  /// any byte it sends out of turn, completes [peerEnded]. Until [stopWatching]
+  /// the stream is read and nothing is kept.
+  void watchIdle() {
+    _idle = true;
+    if (_buffer.isNotEmpty) {
+      _endIdle();
+      return;
+    }
+    _release();
+  }
+
+  /// Stops watching: the next [read] takes the stream again.
+  void stopWatching() => _idle = false;
+
+  void _completePeerEnded() {
+    if (_idle && !_peerEnded.isCompleted) _peerEnded.complete();
+  }
+
+  void _endIdle() {
+    _completePeerEnded();
+    destroy();
+  }
 
   // Pauses nest in a subscription, so the state is kept here: one hold, one
   // release.
