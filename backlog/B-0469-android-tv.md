@@ -964,3 +964,20 @@ upward until it fills the safe area, after which the field scrolls inside; TV20 
 Save on an invalid entry bringing the keyboard back; the file failure as its row's message line; the
 string «This file could not be read» / «Не удалось прочитать файл». The scrolled field's top line stays
 cut through its glyphs, so the scroll shows.
+
+## Deleting on the TV drawn, 2026-11-19
+
+designer, 00e2e13d and 4787734f: a visible ⋮ (F1 ghost icon button) after ★ and ping on an own server's
+row, and in the open tile's head after Update and Ping all, opens an F18 menu at it; a long OK and the
+Menu key open the same menu as a shortcut. Own server: Rename (K34's overlay), Share (TV58, a QR and
+the link), Delete; provider: Details, Rename, Delete. TV50–TV58: the ⋮, its menu, «Delete server?»
+with Cancel in focus, the server gone with an Undo toast holding the focus, the last configuration
+gone, a provider's menu, «Delete provider?», the provider gone without Undo, Share. Rejected on K33: a
+delete icon in the row, long OK without a visible ⋮, an Edit mode, a side panel, a ⋮ on every row.
+The phone's own-server options on the pages gain Delete, which the code already offers (SM23, F18).
+For the person: Undo on the TV takes the focus, one more Back after each deleted server (or no toast,
+F13 having confirmed); TV58's line «In Glitch VPN on your phone, choose QR in Add configuration»; Account
+and Support as a QR for the phone. The `glitch-design-system` digest lags (own-server options, frames up
+to TV47) and runs once the person approves.
+
+- Cost: designer (Opus), about 326k tokens, about 110 tool calls over two rounds and a restart, about 25 minutes.
