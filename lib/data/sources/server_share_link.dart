@@ -4,11 +4,26 @@
 
 import 'dart:convert';
 
+import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 
 /// The link a phone's camera opens into Add configuration for one server:
 /// `glitchvpn://import/<base64url of the server's own link>`, the form
 /// `incomingLinkFrom` reads as an `IncomingServer`. The server's link, key
 /// included, travels whole, so whoever sees the code holds the server.
-String serverShareLink(String serverLink) =>
-    '$ownDeepLinkScheme://import/${base64Url.encode(utf8.encode(serverLink.trim()))}';
+///
+/// [serverLink] is one server's link: text that reads as several servers, a
+/// subscription address or nothing is an [ArgumentError], since the reader
+/// would take it for something else than the one server the screen shows.
+String serverShareLink(String serverLink) {
+  if (parseConfigBlob(serverLink).servers.length != 1) {
+    // The link carries a key, so the error names its length, not the link.
+    throw ArgumentError.value(
+      serverLink.length,
+      'serverLink',
+      'not one server',
+    );
+  }
+  return '$ownDeepLinkScheme://import/'
+      '${base64Url.encode(utf8.encode(serverLink.trim()))}';
+}

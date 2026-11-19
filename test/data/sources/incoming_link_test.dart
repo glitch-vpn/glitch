@@ -329,6 +329,31 @@ void main() {
       expect(server.server.rawLink, _vless);
       expect(server.details.address, 'ams1.example.invalid:443');
     });
+
+    test('is written for one server only', () {
+      for (final text in [
+        '$_vless\n$_vless',
+        'https://sub.example.invalid/token',
+        'not a server',
+        '',
+      ]) {
+        expect(() => serverShareLink(text), throwsArgumentError, reason: text);
+      }
+    });
+  });
+
+  group('a link with a line break', () {
+    test('is refused', () {
+      for (final text in [
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X\n$_vless',
+        'glitchvpn://anything\n$_vless',
+        'glitchvpn://import/\n$_vless',
+        'glitchvpn://import/$_vless\r\n$_vless',
+        'glitchvpn://add/https://sub.example.invalid/t\nhttps://b.invalid/t',
+      ]) {
+        expect(_read(text), isA<IncomingRefused>(), reason: text);
+      }
+    });
   });
 
   group('a refused link', () {

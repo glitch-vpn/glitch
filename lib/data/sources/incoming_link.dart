@@ -172,6 +172,12 @@ IncomingLink incomingLinkFrom(String raw) {
     return const IncomingRefused(IncomingRefusal.unreadable);
   }
 
+  // A link is one line: a newline after an action would turn the rest into a
+  // pasted config list.
+  if (link.contains('\n') || link.contains('\r')) {
+    return const IncomingRefused(IncomingRefusal.unreadable);
+  }
+
   // Checked here and not in `importedLinkFrom`, which a paste also reads: a
   // device link must never arrive as a pasted config.
   final invitation = readLinkInvitation(link);

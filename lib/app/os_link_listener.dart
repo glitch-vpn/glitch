@@ -76,7 +76,9 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
       case IncomingRoutingProfile(:final json):
         await openRoutingLink(context, ref, json);
       case IncomingDeviceLink():
-        // Opened by the Send to TV and Receive from TV screens, which come later.
+        // Only fills Send to TV or Receive from TV. Any app or web page can
+        // fire this link, so nothing connects until the person has seen the
+        // address, port and direction and taps.
         break;
       case IncomingRefused(:final reason):
         toasts?.show(

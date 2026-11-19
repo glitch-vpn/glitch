@@ -288,9 +288,9 @@ in the reader's terms; screenshots come from the goldens, one theme; terms follo
 listener turns a `glitchvpn://` link into: `IncomingSubscription` (the address, and the same masked
 past its host, never with userinfo), `IncomingServer` (the parsed server and the fields its link sets,
 each cut and cleaned by `clampedForDisplay`, which drops format and control characters; a name empty after that is the address), `IncomingConfigs` (several servers: the payload
-for Add, and each server's name, protocol and host cleaned for display), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitchvpn://link/…`, the invitation of a device link, read strictly), or `IncomingRefused` (unreadable, encrypted). A link over
-`maximumIncomingLinkLength` (64 KiB), another scheme, a payload with no server that reads, and
-`autorouting/` are refused. `serverShareLink` writes one server's link as `glitchvpn://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
+for Add, and each server's name, protocol and host cleaned for display), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitchvpn://link/…`, the invitation of a device link, read as written: printable ASCII only, no trimming or case folding beyond ASCII), or `IncomingRefused` (unreadable, encrypted). A link over
+`maximumIncomingLinkLength` (64 KiB), one holding a CR or LF, another scheme, a payload with no server that reads, and
+`autorouting/` are refused. `serverShareLink` writes one server's link (several, a subscription address or nothing is an `ArgumentError`) as `glitchvpn://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
 drops a link's `fp` as text, so everything else of the link stays as it came.
 
 ### A routing link
@@ -668,6 +668,10 @@ The link opens as soon as the code is read, names both ends, and only then moves
 - **Names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
   cleaned on both ends (`cleanLinkName`). `platformDeviceName` is Android's device name through the
   `io.github.glitchvpn/device` channel (the model when none is set) and the computer name elsewhere.
+- **An `IncomingDeviceLink` only fills a screen.** Any app or web page can fire the link and its author knows the
+  code, so CPace is no gate against them: Send to TV or Receive from TV takes the address, port and direction
+  from it, shows them decoded, with the peer's name beside the address and never instead of it, and nothing
+  connects until the person taps.
 - **One read and one write** for what the screens exchange: `link_invitation.dart` holds the QR's text
   (`glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`: direction, address, port and code, a link a phone's
   camera opens in the app, read by `incomingLinkFrom` as `IncomingDeviceLink`; the address rule is the client's, applied when the link is used) and the typed
