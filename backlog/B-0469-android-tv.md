@@ -899,3 +899,26 @@ cancels and the stored value stays. The habitual Back that hides a keyboard lose
 is explicit.
 Found by the person: servers cannot be deleted on the TV. The design draws how an own server and a
 subscription are deleted with the remote.
+
+## Slices 9a and 10 walked, 2026-11-19
+
+qa, 82e24847 on the stick (Gboard for TV). Passed: the D-pad passes every check address without the
+keyboard, with a ring on each stop; OK opens it; ← and → move the caret; Back (the IME takes the first)
+ends typing on the row; «Добавить адрес» scrolls into view with K32's ring and adds a row that starts
+typing; TV28's first ring whole; TV18 and TV20 open; a typed link reaches TV21 with Add at its foot;
+«Stop adding?» for a subscription link; Add puts the server on Home. Not run: Logs and the Inspector's
+first row (no rows on the stick).
+Failed:
+1. While the system keyboard is up, the remote's arrows and OK go to the app and never to the
+   keyboard's keys: nobody can type or press Done with a remote (a hardware ENTER stood in for Done
+   on TV20; Check addresses' multiline field has no Done at all).
+2. Import from file does nothing: Android TV has no document picker on the stick (`OPEN_DOCUMENT`
+   goes to a stub, «Действие не поддерживается ни в одном приложении»).
+3. On a lower row the keyboard covers the field being typed (Gboard floats and reports no inset): the
+   typing overlay takes this.
+4. No way on the TV to delete or manage a server (the made-up one was deleted through the VM service):
+   the design takes this.
+Seen in passing: another agent's probe app took the stick's foreground mid-walk; one agent drives a
+device at a time now (`android-device`).
+
+- Cost: qa (Opus, medium), about 277k tokens, about 170 tool calls, about 60 minutes over a restart.

@@ -8,6 +8,9 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
 ## adb
 
 - `adb devices -l` lists the devices; with more than one, every command names `-s <serial>`.
+- One agent drives a device at a time. Another agent's install or `am start` takes the foreground
+  mid-walk and its keys land in the wrong app (2026-11-19); a brief that installs, starts or presses
+  keys on a device is launched only while no other run holds that device.
   `CLAUDE.local.md` names this machine's phone.
 - From Git Bash, adb paths need `MSYS_NO_PATHCONV=1` (`windows-host`).
 - The package is `io.github.glitchvpn`; a debug build is `io.github.glitchvpn.debug` (`applicationIdSuffix` in
