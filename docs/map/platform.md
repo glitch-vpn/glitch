@@ -66,7 +66,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   text field (`TvTypingField`). Android TV's keyboard takes the remote's arrows and OK only when shown forced
   (`SHOW_FORCED`), and Flutter shows it unforced. The call uses the deprecated `SHOW_FORCED` on purpose: do not
   replace it with an unforced show. A forced show can leave the keyboard up after the app is left on API 29, so
-  `MainActivity.onPause` hides it.
+  `MainActivity.onPause` hides it, and only after a forced show (a flag the show sets and the hide clears): any other
+  keyboard stays up across a consent, permission or file dialog.
 - **A diagnostics report is saved through `MainActivity`'s channel `io.github.glitchvpn/documents`**:
   `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
   file the user picks and answers true, or false when the dialog is closed; a second call while one is

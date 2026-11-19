@@ -32,6 +32,7 @@ class MainActivity : FlutterActivity() {
     private var initialLink: String? = null
     private var pendingDocument: MethodChannel.Result? = null
     private var pendingDocumentBytes: ByteArray? = null
+    private var keyboardForcedShown = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -80,6 +81,7 @@ class MainActivity : FlutterActivity() {
         val view = currentFocus ?: window.decorView
         val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         manager.showSoftInput(view, InputMethodManager.SHOW_FORCED)
+        keyboardForcedShown = true
     }
 
     /**
@@ -114,9 +116,13 @@ class MainActivity : FlutterActivity() {
     }
 
     // A forced show can leave the keyboard up once the app is left on API 29, so it goes with the app.
+    // Only that show: an ordinary keyboard stays with its field across a dialog or the share sheet.
     override fun onPause() {
-        val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        manager.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        if (keyboardForcedShown) {
+            val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            manager.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+            keyboardForcedShown = false
+        }
         super.onPause()
     }
 
