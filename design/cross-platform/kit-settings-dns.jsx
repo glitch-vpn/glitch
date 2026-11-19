@@ -327,6 +327,8 @@ XP.specs.K19 = () => (
 Object.assign(window, {
   DOMAIN_STRATEGIES,
   DNS_PRESETS,
+  DNS_FORMATS,
+  DNS_SERVER_ERROR,
   DnsStandard,
   EngineTags,
   DnsRecords,

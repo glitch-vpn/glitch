@@ -47,9 +47,10 @@ function DiagnosticsProviderList({ providers = DIAGNOSTICS_PROVIDERS, selected =
 // One address: the F2 config field, wrapping at the URL's tokens and growing by 20 lines, with its message
 // line, and the icon-btn that removes it on the field's first line (RemovableField). Desktop: delete_forever,
 // always. Phone (`compact`): the field takes the sheet's whole 358; only the list's Edit mode (`editing`)
-// shows ×, the field narrowing to 318 while it lasts.
-function CheckAddressRow({ url, state = 'default', message, compact = false, editing = false }) {
-  const remove = !compact ? 'delete_forever' : editing ? 'close' : null;
+// shows ×, the field narrowing to 318 while it lasts. `removable` false: the TV's row, which has no remove button —
+// an address emptied in the typing overlay (K34) leaves the list.
+function CheckAddressRow({ url, state = 'default', message, compact = false, editing = false, removable = true }) {
+  const remove = !removable ? null : !compact ? 'delete_forever' : editing ? 'close' : null;
   return (
     <RemovableField remove={remove}>
       <Field type="config" state={state} value={url} message={message} />
@@ -63,7 +64,7 @@ function CheckAddressRow({ url, state = 'default', message, compact = false, edi
 // icon. On the phone (`compact`) the expanded line carries the Edit button (ListEditButton) before ⌃, and `editing` draws
 // the mode, «Done» on the line and × on every address. `invalid` is an address that does not read, with its
 // error in the field's message line.
-function CheckAddressesSection({ expanded = false, compact = false, editing = false, addresses = CHECK_ADDRESSES, invalid }) {
+function CheckAddressesSection({ expanded = false, compact = false, editing = false, removable = true, addresses = CHECK_ADDRESSES, invalid }) {
   return (
     <section data-section="Check addresses" style={{ display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <div style={{ height: 32, display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -75,9 +76,9 @@ function CheckAddressesSection({ expanded = false, compact = false, editing = fa
         <>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
             {addresses.map((url) => (
-              <CheckAddressRow key={url} url={url} compact={compact} editing={editing} />
+              <CheckAddressRow key={url} url={url} compact={compact} editing={editing} removable={removable} />
             ))}
-            {invalid && <CheckAddressRow url={invalid.url} state="error" message={invalid.message} compact={compact} editing={editing} />}
+            {invalid && <CheckAddressRow url={invalid.url} state="error" message={invalid.message} compact={compact} editing={editing} removable={removable} />}
           </div>
           <BtnLink label="Add address" icon="add" />
         </>
@@ -577,6 +578,7 @@ Object.assign(window, {
   DIAGNOSTICS_PROVIDERS,
   CHECK_ADDRESSES,
   ADDRESS_REMOVED,
+  INVALID_CHECK_ADDRESS,
   DiagnosticsProviderList,
   CheckAddressRow,
   CheckAddressesSection,

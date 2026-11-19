@@ -16,17 +16,37 @@ XP.screens.TV24 = () => (
   </TvScreen>
 );
 
-// TV39 the DNS server, from Routing: the ready resolvers only (an address of one's own needs a keyboard); the D-pad
-// on Cloudflare, Automatic in force.
-const TV_DNS_CHOICES = [
+// TV39 the DNS server, from Routing: K19's choices, Custom last. Custom is typed in the typing overlay (K34): its
+// row shows the address typed there as its second line, in code-s, wrapping at its tokens; with none typed, the
+// label alone. The D-pad on Cloudflare, Automatic in force, an address of one's own kept from an earlier visit.
+const TV_DNS_CUSTOM = 'https://dns.nextdns.io/3f9a1c';
+
+const tvDnsChoices = (custom) => [
   { id: 'auto', label: 'Automatic' },
   { id: 'provider', label: 'Provider' },
   ...DNS_PRESETS.map((p) => ({ id: p.id, label: p.label, hint: p.server })),
+  { id: 'custom', label: 'Custom', description: custom ? <span style={{ ...T.codeS, color: 'var(--muted-fg)', ...TOKEN_WRAP }}>{breakAtTokens(custom)}</span> : undefined },
 ];
 
 XP.screens.TV39 = () => (
   <TvScreen back="Settings" title="DNS server" main>
-    <TvChoiceGroup options={TV_DNS_CHOICES} selected="auto" focus="cloudflare" />
+    <TvChoiceGroup options={tvDnsChoices(TV_DNS_CUSTOM)} selected="auto" focus="cloudflare" />
+  </TvScreen>
+);
+
+// TV46 OK on Custom with nothing typed yet: the typing overlay over TV39, the field empty with its placeholder and
+// K19's formats line; the list under the scrim keeps no ring.
+XP.screens.TV46 = () => (
+  <TvScreen back="Settings" title="DNS server" main overlay={<TvTypingOverlay label={TV_DNS_LABEL} value="" placeholder="1.1.1.1" message={DNS_FORMATS} />}>
+    <TvChoiceGroup options={tvDnsChoices(null)} selected="auto" />
+  </TvScreen>
+);
+
+// TV47 Done met an address that does not read: the overlay stays, the danger ring and the field's message; Custom
+// is not chosen until an address reads.
+XP.screens.TV47 = () => (
+  <TvScreen back="Settings" title="DNS server" main overlay={<TvTypingOverlay label={TV_DNS_LABEL} state="error" value={DNS_SERVER_ERROR.value} message={DNS_SERVER_ERROR.message} />}>
+    <TvChoiceGroup options={tvDnsChoices(null)} selected="auto" />
   </TvScreen>
 );
 
@@ -99,23 +119,45 @@ XP.screens.TV41 = () => (
   </TvScreen>
 );
 
-// TV37 the diagnostics, step 1: the providers as K10 choice rows and the check addresses, Run under them where the
-// D-pad ends; the D-pad on SecureNet VPN, Glitch VPN picked.
+// The diagnostics' step 1 on the TV: the providers as K10 choice rows and the check addresses, Run under them where
+// the D-pad ends. `focus` is the provider row the D-pad holds; the TV's address rows have no remove button.
+function TvDiagnosticsStep({ focus = 'SecureNet VPN', expanded = false }) {
+  return (
+    <>
+      <StepSegments step={1} steps={3} />
+      <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+        {DIAGNOSTICS_PROVIDERS.map((p) => {
+          const focused = p.name === focus;
+          return (
+            <div key={p.name} style={focused ? { ...TV_FOCUS, borderRadius: 12, position: 'relative', zIndex: 2 } : undefined}>
+              <ProviderRow {...p} choice selected={p.name === 'Glitch VPN'} state={focused ? 'hover' : 'default'} />
+            </div>
+          );
+        })}
+      </div>
+      <CheckAddressesSection expanded={expanded} removable={false} />
+      <BtnPrimary label="Run" icon="play_arrow" block style={{ width: 'calc(100% - 6px)', margin: '0 3px' }} />
+    </>
+  );
+}
+
+// TV37 the diagnostics, step 1; the D-pad on SecureNet VPN, Glitch VPN picked.
 XP.screens.TV37 = () => (
   <TvScreen back="Settings" title="Diagnostics" main>
-    <StepSegments step={1} steps={3} />
-    <div role="radiogroup" style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-      {DIAGNOSTICS_PROVIDERS.map((p) => {
-        const focused = p.name === 'SecureNet VPN';
-        return (
-          <div key={p.name} style={focused ? { ...TV_FOCUS, borderRadius: 12, position: 'relative', zIndex: 2 } : undefined}>
-            <ProviderRow {...p} choice selected={p.name === 'Glitch VPN'} state={focused ? 'hover' : 'default'} />
-          </div>
-        );
-      })}
+    <TvDiagnosticsStep />
+  </TvScreen>
+);
+
+// TV45 OK on Google's check address: the typing overlay over TV37, the section expanded and scrolled so its
+// addresses stand in view; the person replaces the address, and the row under the scrim keeps the stored one until
+// Done. No ring under the scrim: the one focus is the field's.
+const TV45_SCROLL = 236;
+
+XP.screens.TV45 = () => (
+  <TvScreen back="Settings" title="Diagnostics" main overlay={<TvTypingOverlay label={TV_CHECK_ADDRESS_LABEL} value={TV_TYPING_ADDRESS} />}>
+    <div style={{ marginTop: -TV45_SCROLL, display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+      <TvDiagnosticsStep focus={null} expanded />
     </div>
-    <CheckAddressesSection />
-    <BtnPrimary label="Run" icon="play_arrow" block style={{ width: 'calc(100% - 6px)', margin: '0 3px' }} />
   </TvScreen>
 );
 
