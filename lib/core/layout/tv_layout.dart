@@ -119,6 +119,9 @@ abstract final class TvLayout {
   static const typingWidth = 560.0;
   static const typingKeyboardGap = 16.0;
 
+  /// The share of the screen's height the system keyboard covers.
+  static const keyboardShare = 0.5;
+
   /// The countries column's fold: its width, and its names' opacity.
   static const foldDuration = Duration(milliseconds: 200);
   static const foldFade = Duration(milliseconds: 100);

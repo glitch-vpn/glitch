@@ -303,9 +303,7 @@ class AddConfigField extends StatelessWidget {
       radius: context.tokens.metrics.roundControl,
       enabled: !flow.fieldLocked,
       onSelect: () => unawaited(typeIntoAddConfig(context, flow)),
-      builder:
-          (context, focused) =>
-              ExcludeFocus(child: IgnorePointer(child: field)),
+      builder: (context, focused) => IgnorePointer(child: field),
     );
   }
 }

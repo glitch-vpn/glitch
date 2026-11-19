@@ -219,7 +219,8 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
         type: MaterialType.transparency,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final keyboardHeight = constraints.maxHeight / 2;
+            final keyboardHeight =
+                constraints.maxHeight * TvLayout.keyboardShare;
             final buttonsRow =
                 _keyboardUp ? 0.0 : (metrics.spacingSm + metrics.control);
             final top = TvLayout.safeVertical;
@@ -250,7 +251,10 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
                         borderRadius: BorderRadius.circular(
                           metrics.roundDialog,
                         ),
-                        border: Border.all(color: tokens.colors.border),
+                        border: Border.all(
+                          color: tokens.colors.border,
+                          width: scale,
+                        ),
                       ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,

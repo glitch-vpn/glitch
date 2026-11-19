@@ -266,7 +266,6 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     _nextStop(row).requestFocus();
   }
 
-  /// Where the focus goes when [row] is gone: the next row, or «Add address».
   FocusNode _nextStop(_Address row) {
     final index = _rows.indexOf(row);
     return index + 1 < _rows.length ? _rows[index + 1].stop : _addStop;

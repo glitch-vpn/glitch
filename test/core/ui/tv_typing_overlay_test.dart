@@ -33,6 +33,7 @@ void main() {
       ),
       mode: ShellMode.television,
       overrides: [keyboardForcerProvider.overrideWithValue(() async {})],
+      // The overlay's field keeps a caret blinking, which never settles.
       settle: false,
     );
     await tester.tap(find.text('open'));
