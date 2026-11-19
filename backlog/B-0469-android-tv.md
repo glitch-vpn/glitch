@@ -922,3 +922,22 @@ Seen in passing: another agent's probe app took the stick's foreground mid-walk;
 device at a time now (`android-device`).
 
 - Cost: qa (Opus, medium), about 277k tokens, about 170 tool calls, about 60 minutes over a restart.
+
+## Card (code, slice 9b: the remote reaches the keyboard)
+Goal: While the system keyboard is up on the TV, the remote types: its arrows move over the
+keyboard's keys, OK presses one, and the keyboard's Done ends typing as Done does; Import from file is
+offered only where the system can open a document.
+Out of scope: the typing overlay's look (its own slice after the design); deleting servers.
+Domains: app-ui, platform.
+Contract: none. While a TV text field types, the app's D-pad handling stands aside for the keyboard.
+Design: K34's typing rules; TV18's ways.
+Copy: none.
+Flows: on the stick with Gboard for TV: Check addresses, OK on a field, arrows over the keyboard, a
+letter typed with OK, Done ends typing on the row; TV20 the same, Done reaching TV21; TV18 without
+Import from file on the stick.
+Done when: the cause found and written in the report (where the arrows and OK stop before the IME:
+the app's handlers, the default shortcuts, or the embedding); widget tests that a typing field's
+arrows and select are not handled by the app; a platform check that hides Import from file when no
+activity resolves a document request, with its test; the walk above on the stick; `flutter analyze`
+clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
+Base: oss at the commit this run starts from.
