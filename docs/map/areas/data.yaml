@@ -90,6 +90,7 @@ areas:
       - lib/data/sources/import_link.dart
       - lib/data/sources/incoming_link.dart
       - lib/data/sources/payload_limit.dart
+      - lib/data/sources/server_share_link.dart
       - test/data/sources/deep_link_schemes_test.dart
       - test/data/sources/import_link_test.dart
       - test/data/sources/incoming_link_test.dart

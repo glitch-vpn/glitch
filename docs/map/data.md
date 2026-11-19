@@ -290,7 +290,7 @@ past its host, never with userinfo), `IncomingServer` (the parsed server and the
 each cut and cleaned by `clampedForDisplay`, which drops format and control characters; a name empty after that is the address), `IncomingConfigs` (several servers: the payload
 for Add, and each server's name, protocol and host cleaned for display), `IncomingRoutingProfile`, `IncomingDeviceLink` (`glitchvpn://link/…`, the invitation of a device link, read strictly), or `IncomingRefused` (unreadable, encrypted). A link over
 `maximumIncomingLinkLength` (64 KiB), another scheme, a payload with no server that reads, and
-`autorouting/` are refused. `linkWithFingerprint` sets or
+`autorouting/` are refused. `serverShareLink` writes one server's link as `glitchvpn://import/<base64url>`, the form it reads back as `IncomingServer`. `linkWithFingerprint` sets or
 drops a link's `fp` as text, so everything else of the link stays as it came.
 
 ### A routing link

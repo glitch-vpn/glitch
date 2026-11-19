@@ -11,6 +11,7 @@ import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
 import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
+import 'package:glitch_vpn/data/sources/server_share_link.dart';
 
 import '../../support/base64_text.dart';
 import '../../support/vmess_json_link.dart';
@@ -316,6 +317,17 @@ void main() {
         'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
       );
       expect(link, isA<IncomingDeviceLink>());
+    });
+  });
+
+  group('a server share link', () {
+    test('reads back as the server it was written from', () {
+      final link = _read(serverShareLink(_vless));
+
+      expect(link, isA<IncomingServer>());
+      final server = link as IncomingServer;
+      expect(server.server.rawLink, _vless);
+      expect(server.details.address, 'ams1.example.invalid:443');
     });
   });
 
