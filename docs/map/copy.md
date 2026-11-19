@@ -41,6 +41,13 @@ design's annotations are not product copy.
 - **Update** («Обновить») refreshes a subscription: «Update», «Update all». **Refresh**
   (`common.refresh`) is for anything else.
 - **Exit** («Выйти») leaves the TV app, never «Quit» or «Close»; the dialog says «The VPN stays on.»
+- **The device link** (`deviceLink.*`): the TV is «ТВ» / «TV», and the other device «phone or computer»
+  («телефон или компьютер»). The TV's actions are «Receive from phone or computer» and «Send to phone or
+  computer»; the phone's and the computer's are «Send to TV» and «Receive from TV». The fields are
+  «Address» and «Code» («Адрес», «Код»), the button that closes a code's wait «New code», and what
+  reached the other end «Sent to …». A failure is worded where it stands: «Wrong code, 2 tries left»,
+  «Code expired», «TV not reached», «Too large to transfer», «Connection closed». «Link» stays the word
+  for a URL, never for this connection.
 - **Least ping across <provider>**: a provider's own Auto, written
   `serverSelection.auto.strategyInProvider` with `balancer.leastping`; there is no per-country Auto.
 
