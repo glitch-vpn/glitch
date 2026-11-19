@@ -75,12 +75,16 @@ class RecordingAddController extends HomeController {
 
 /// Hands back the file a test names, as the system's dialog does.
 class FakeConfigFilePicker implements ConfigFilePicker {
-  FakeConfigFilePicker(this.picked);
+  FakeConfigFilePicker(this.picked, {this.available = true});
 
   final PickedTextFile picked;
+  final bool available;
 
   @override
   Future<PickedTextFile> pick() async => picked;
+
+  @override
+  Future<bool> canPick() async => available;
 }
 
 /// Reads text as the flow's own reader does, without the worker isolate that a
@@ -97,6 +101,7 @@ Future<void> pumpTvAdd(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   PickedTextFile picked = const NothingPicked(),
+  bool canPickFile = true,
 }) async {
   RecordingAddController.stored.clear();
   RecordingAddController.firstFetch = Completer();
@@ -121,7 +126,9 @@ Future<void> pumpTvAdd(
       ...homeOverrides(vpn: FakeVpnService()),
       detailsOverride(spellboxDetails(providerId: 7)),
       homeControllerProvider.overrideWith(RecordingAddController.new),
-      configFilePickerProvider.overrideWithValue(FakeConfigFilePicker(picked)),
+      configFilePickerProvider.overrideWithValue(
+        FakeConfigFilePicker(picked, available: canPickFile),
+      ),
       pastedLinkReaderProvider.overrideWithValue(readLinkAtOnce),
       routingLinkHandlerProvider.overrideWithValue(
         RoutingLinkHandler()

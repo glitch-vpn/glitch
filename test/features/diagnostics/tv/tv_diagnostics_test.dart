@@ -5,7 +5,6 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/data/net/check_addresses.dart';
@@ -22,6 +21,7 @@ import '../../../support/tv_settings_harness.dart';
 
 final _labels = AppLocale.en.buildSync();
 
+const _up = LogicalKeyboardKey.arrowUp;
 const _down = LogicalKeyboardKey.arrowDown;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _right = LogicalKeyboardKey.arrowRight;
@@ -283,7 +283,7 @@ void main() {
       });
     });
 
-    testWidgets('left and right stay with the caret while typing', (
+    testWidgets('the arrows and OK belong to the keyboard while typing', (
       tester,
     ) async {
       await underAndroid(() async {
@@ -291,16 +291,11 @@ void main() {
         await pressKeys(tester, [_down, _select]);
         tester.testTextInput.enterText('abc');
         await pumpFrames(tester, frames: 2);
-        final editable = tester.widget<EditableText>(
-          find.byType(EditableText).first,
-        );
-        expect(editable.controller.selection.baseOffset, 3);
 
-        await pressKeys(tester, [_left]);
-        expect(editable.controller.selection.baseOffset, 2);
-
-        await pressKeys(tester, [_right]);
-        expect(editable.controller.selection.baseOffset, 3);
+        for (final key in [_up, _down, _left, _right, _select]) {
+          expect(await simulateKeyDownEvent(key), isFalse);
+          await simulateKeyUpEvent(key);
+        }
         expect(tester.testTextInput.hasAnyClients, isTrue);
       });
     });

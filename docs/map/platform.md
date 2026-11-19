@@ -57,7 +57,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 - **The device's name for the device link is `MainActivity`'s channel `io.github.glitchvpn/device`**:
   `deviceName` answers `Settings.Global` `device_name` (what the user set in Settings), or `Build.MODEL` when
   there is none; `platformDeviceName` (`lib/data/net/device_link/link_name.dart`) reads it, and the computer's
-  name on Windows with no native code.
+  name on Windows with no native code. The same channel answers `canOpenDocument`: whether an activity resolves
+  `ACTION_OPEN_DOCUMENT`, a stub (`com.google.android.tv.frameworkpackagestubs`, which Android TV answers with)
+  counting as none, so TV18 hides Import from file (`ConfigFilePicker.canPick`); and `showKeyboardForced`, which a
+  television's text field (`TvTypingField`) calls, since Android TV's keyboard takes the remote's arrows and OK
+  only when shown forced (`SHOW_FORCED`) and Flutter shows it unforced.
 - **A diagnostics report is saved through `MainActivity`'s channel `io.github.glitchvpn/documents`**:
   `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
   file the user picks and answers true, or false when the dialog is closed; a second call while one is

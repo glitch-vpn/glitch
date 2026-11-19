@@ -151,8 +151,10 @@ components and the containers, and this file does not repeat them.
   (`_TvPageState._back`). The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
   focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup.unclipped` does not clip), the controls inside
   drawn for the eye and excluded from focus, except a text field handed the focus by `holdsInput`. A text field in a
-  list is a stop the D-pad passes without raising the keyboard: OK starts typing and ← and → move the caret
-  (`TvScreen` leaves them to a field that holds the focus), Done or Back ends typing on the same row (Back is spent on
+  list is a stop the D-pad passes without raising the keyboard: OK starts typing, and the field is a
+  `TvTypingField` (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced, which is the only way Android
+  TV's keyboard takes the remote's arrows and OK, and the app's own D-pad order stands aside for the field, so a
+  key the keyboard leaves (the end of a row) moves the caret through the embedding. Done or Back ends typing on the same row (Back is spent on
   that, not on leaving the screen), and a row the user just added starts typing. A row that the save drops (empty, or a
   duplicate) passes the focus to the next row, or to the add button after the last. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`

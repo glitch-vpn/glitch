@@ -11,6 +11,7 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.view.inputmethod.InputMethodManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -61,12 +62,43 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun handleDevice(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method == "deviceName") {
-            // The key of Settings.Global.DEVICE_NAME, which the constant names only from API 25.
-            val name = Settings.Global.getString(contentResolver, "device_name")
-            result.success(if (name.isNullOrBlank()) Build.MODEL else name)
-        } else {
-            result.notImplemented()
+        when (call.method) {
+            "deviceName" -> {
+                // The key of Settings.Global.DEVICE_NAME, which the constant names only from API 25.
+                val name = Settings.Global.getString(contentResolver, "device_name")
+                result.success(if (name.isNullOrBlank()) Build.MODEL else name)
+            }
+            "canOpenDocument" -> result.success(canOpenDocument())
+            "showKeyboardForced" -> {
+                showKeyboardForced()
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    /**
+     * Asks for the keyboard as a forced show. A television's keyboard takes the remote's D-pad only
+     * then; Flutter shows it unforced.
+     */
+    @Suppress("DEPRECATION")
+    private fun showKeyboardForced() {
+        val view = currentFocus ?: window.decorView
+        val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        manager.showSoftInput(view, InputMethodManager.SHOW_FORCED)
+    }
+
+    /**
+     * Whether an app opens a document. Android TV resolves the request to a stub that only answers
+     * "no app supports this", which counts as none.
+     */
+    private fun canOpenDocument(): Boolean {
+        val request = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        return packageManager.queryIntentActivities(request, 0).any {
+            it.activityInfo.packageName != DOCUMENT_STUBS_PACKAGE
         }
     }
 
@@ -190,7 +222,8 @@ class MainActivity : FlutterActivity() {
         const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
         // The same name is in `television.dart`.
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
-        // The same name is in `link_name.dart`.
+        const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
+        // The same name is in `link_name.dart`, `config_file_picker.dart` and `tv_typing_field.dart`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }

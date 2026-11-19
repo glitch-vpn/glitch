@@ -14,8 +14,8 @@ import '../../core/ui/tv_focus.dart';
 /// A node's own key handler runs before this layer, so Home's D-pad order
 /// (`TvHome`) wins wherever it handles a key.
 ///
-/// A text field gives ↑ and ↓ up, since a remote has no other way out of it,
-/// and keeps ← and → for its caret.
+/// A text field types under `TvTypingField`, which takes these keys out of this
+/// layer's reach.
 class TvKeyMap extends StatelessWidget {
   const TvKeyMap({required this.enabled, required this.child, super.key});
 
@@ -37,10 +37,10 @@ class TvKeyMap extends StatelessWidget {
       TraversalDirection.down,
       ignoreTextFields: false,
     ),
-    const _ArrowOutsideTextField(
+    const SingleActivator(
       LogicalKeyboardKey.arrowLeft,
     ): const DirectionalFocusIntent(TraversalDirection.left),
-    const _ArrowOutsideTextField(
+    const SingleActivator(
       LogicalKeyboardKey.arrowRight,
     ): const DirectionalFocusIntent(TraversalDirection.right),
     for (final key in tvSelectKeys)
@@ -50,25 +50,4 @@ class TvKeyMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       enabled ? Shortcuts(shortcuts: _shortcuts, child: child) : child;
-}
-
-/// An arrow that is not taken while a text field holds the focus, so the
-/// field's own caret shortcuts below this layer still get it.
-class _ArrowOutsideTextField implements ShortcutActivator {
-  const _ArrowOutsideTextField(this.key);
-
-  final LogicalKeyboardKey key;
-
-  @override
-  Iterable<LogicalKeyboardKey> get triggers => [key];
-
-  @override
-  bool accepts(KeyEvent event, HardwareKeyboard state) {
-    if (event is KeyUpEvent || event.logicalKey != key) return false;
-    final focus = FocusManager.instance.primaryFocus;
-    return focus?.context?.findAncestorStateOfType<EditableTextState>() == null;
-  }
-
-  @override
-  String debugDescribeKeys() => key.debugName ?? key.keyLabel;
 }

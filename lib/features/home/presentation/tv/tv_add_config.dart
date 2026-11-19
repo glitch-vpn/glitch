@@ -15,6 +15,7 @@ import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../core/ui/tv_typing_field.dart';
 import '../../../../core/utils/picked_text_file.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
@@ -46,9 +47,16 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   final picker = ref.read(configFilePickerProvider);
 
   try {
+    final canImport = await picker.canPick();
+    if (!context.mounted) return;
     await pushTvScreen<void>(
       context,
-      (_) => _TvAddWays(flow: flow, actions: actions, picker: picker),
+      (_) => _TvAddWays(
+        flow: flow,
+        actions: actions,
+        picker: picker,
+        canImport: canImport,
+      ),
     );
   } finally {
     if (identical(open.flow, flow)) open.flow = null;
@@ -62,11 +70,14 @@ class _TvAddWays extends StatelessWidget {
     required this.flow,
     required this.actions,
     required this.picker,
+    required this.canImport,
   });
 
   final AddConfigFlow flow;
   final AddConfigActions actions;
   final ConfigFilePicker picker;
+
+  final bool canImport;
 
   Future<void> _importFile(BuildContext context) async {
     final LoadedText loaded;
@@ -111,14 +122,16 @@ class _TvAddWays extends StatelessWidget {
           padding: EdgeInsets.all(reach),
           child: GlitchSettingsGroup.unclipped(
             children: [
+              if (canImport)
+                TvSettingsRow(
+                  autofocus: true,
+                  icon: tokens.icons.importFromFile,
+                  label: t.addConfig.tvImportFromFile,
+                  trail: GlitchRowTrail.link,
+                  onSelect: () => unawaited(_importFile(context)),
+                ),
               TvSettingsRow(
-                autofocus: true,
-                icon: tokens.icons.importFromFile,
-                label: t.addConfig.tvImportFromFile,
-                trail: GlitchRowTrail.link,
-                onSelect: () => unawaited(_importFile(context)),
-              ),
-              TvSettingsRow(
+                autofocus: !canImport,
                 icon: tokens.icons.typeLink,
                 label: t.addConfig.tvTypeLink,
                 trail: GlitchRowTrail.link,
@@ -160,19 +173,23 @@ class _TvTypeLink extends StatelessWidget {
             (context, _) => TvFocusRoom(
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(reach),
-                child: AddConfigField.singleValue(
-                  flow: flow,
-                  autofocus: true,
-                  onSubmitted: (_) {
-                    if (flow.step == AddConfigStep.empty) return;
-                    unawaited(
-                      pushTvScreen<void>(
-                        context,
-                        (_) =>
-                            _TvAddConfigReadStep(flow: flow, actions: actions),
-                      ),
-                    );
-                  },
+                child: TvTypingField(
+                  child: AddConfigField.singleValue(
+                    flow: flow,
+                    autofocus: true,
+                    onSubmitted: (_) {
+                      if (flow.step == AddConfigStep.empty) return;
+                      unawaited(
+                        pushTvScreen<void>(
+                          context,
+                          (_) => _TvAddConfigReadStep(
+                            flow: flow,
+                            actions: actions,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),

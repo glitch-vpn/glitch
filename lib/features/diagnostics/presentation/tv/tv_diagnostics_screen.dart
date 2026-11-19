@@ -14,6 +14,7 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../core/ui/tv_typing_field.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../i18n/translations.g.dart';
@@ -267,7 +268,10 @@ class _TvTypingTargetState extends State<_TvTypingTarget> {
       holdsInput: _typing,
       focusNode: _stop,
       onSelect: _startTyping,
-      builder: (context, focused) => widget.builder(_field, _endTyping),
+      builder: (context, focused) {
+        final field = widget.builder(_field, _endTyping);
+        return _typing ? TvTypingField(child: field) : field;
+      },
     ),
   );
 }

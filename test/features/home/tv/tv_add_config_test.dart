@@ -46,6 +46,18 @@ Future<void> _typeLink(WidgetTester tester, String link) async {
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets(
+    'TV18 offers no Import from file where nothing opens a document',
+    (tester) async {
+      await underAndroid(() async {
+        await pumpTvAdd(tester, canPickFile: false);
+
+        expect(_text(_t.addConfig.tvImportFromFile), findsNothing);
+        expect(_focused(), _t.addConfig.tvTypeLink);
+      });
+    },
+  );
+
   testWidgets('TV18 holds the D-pad on the first way, and down walks on', (
     tester,
   ) async {

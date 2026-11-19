@@ -116,19 +116,9 @@ class _TvScreenState extends State<TvScreen> {
     return ordered;
   }
 
-  /// A text field holds the focus, and ← and → move its caret.
-  bool get _typingInTextField =>
-      FocusManager.instance.primaryFocus?.context
-          ?.findAncestorStateOfType<EditableTextState>() !=
-      null;
-
   KeyEventResult _onContentKey(FocusNode node, KeyEvent event) {
     final direction = tvDirectionOf(event);
     if (direction == null) return KeyEventResult.ignored;
-    if ((direction == TvDirection.left || direction == TvDirection.right) &&
-        _typingInTextField) {
-      return KeyEventResult.ignored;
-    }
     final stops = _stops;
     final index = stops.indexOf(FocusManager.instance.primaryFocus!);
     switch (direction) {
