@@ -993,3 +993,6 @@ to TV47) and runs once the person approves.
 - A long name: the focused row's name scrolls (a marquee) after about a second, to its end, a pause,
   back, and again while the focus stays; the others are cut with an ellipsis; the same for a tile's
   name and the open tile's head; none when the system's animations are off.
+- The person, the same day: no «Server deleted» toast with Undo on the TV (the confirmation, with Cancel
+  in focus, is enough; a toast would take the focus and cost a Back after each delete); TV58 keeps its
+  line «In Glitch VPN on your phone, choose QR in Add configuration».
