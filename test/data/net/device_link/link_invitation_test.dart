@@ -39,7 +39,7 @@ void main() {
 
     test('a code read from an invitation is normalised', () {
       final read = readLinkInvitation(
-        'glitchvpn://link/to-listener/192.168.1.24:41873/k7q-m2x',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/k7qm2x',
       );
       expect(read!.code, 'K7QM2X');
     });
@@ -60,8 +60,40 @@ void main() {
         'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X/extra',
         'glitchvpn://link/to-listener/192.168.1.24/K7QM2X',
         'glitchvpn://link/to-listener/192.168.1.24%3A41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7Q-M2X',
+        'glitchvpn://link/to-listener/192.168.1.24:041873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:00080/K7QM2X',
       ]) {
         expect(readLinkInvitation(text), isNull, reason: text);
+      }
+    });
+
+    test('a character outside printable ASCII or a stray space is refused', () {
+      const base = 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X';
+      String code(String insert) =>
+          'glitchvpn://link/to-listener/192.168.1.24:41873/K7Q${insert}M2X';
+      final refused = [
+        code('\n'),
+        code('\r'),
+        code('\u00A0'),
+        code('\u2028'),
+        code('\uFEFF'),
+        code(' '),
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2\u0131',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2\u017F',
+        'glitchvpn://link/to-listener/192.168.1.24\n:41873/K7QM2X',
+        'glitchvpn://link/to-listener/ 192.168.1.24:41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24 :41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:\t41873/K7QM2X',
+        ' $base',
+        '$base\n',
+        '$base ',
+        'glitchvpn://l\u212Ank/to-listener/192.168.1.24:41873/K7QM2X',
+        '\u0130${base.substring(1)}',
+        'glitchvpn://LIN\u212A/to-listener/192.168.1.24:41873/K7QM2X',
+      ];
+      for (final text in refused) {
+        expect(readLinkInvitation(text), isNull, reason: '${text.codeUnits}');
       }
     });
 
@@ -75,9 +107,9 @@ void main() {
       expect(readLinkEndpoint('192.168.1.24${nul}junk:41873'), isNull);
     });
 
-    test('the scheme and path are read in any case', () {
+    test('the scheme and path are read in any ASCII case', () {
       final read = readLinkInvitation(
-        ' GlitchVPN://Link/to-listener/192.168.1.24:41873/K7QM2X ',
+        'GlitchVPN://Link/to-listener/192.168.1.24:41873/K7QM2X',
       );
       expect(read!.port, 41873);
     });

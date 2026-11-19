@@ -30,20 +30,26 @@ String writeLinkInvitation(LinkInvitation invitation) =>
 
 /// The invitation a link's [text] holds, or null when it is not one: another
 /// scheme or path, any other direction or shape, an address that is not IPv4, a
-/// port outside 1-65535, a code that is not six symbols. Nothing is
-/// percent-decoded. Whether the address is on a LAN is the client's to say.
+/// port outside 1-65535, a code that is not six symbols. The link is read as
+/// written, byte for byte: a code unit outside printable ASCII, a space or a
+/// newline anywhere refuses it, nothing is trimmed or percent-decoded, and only
+/// ASCII letters change case. Whether the address is on a LAN is the client's to
+/// say.
 LinkInvitation? readLinkInvitation(String text) {
-  final link = text.trim();
-  if (!link.toLowerCase().startsWith(_invitationPrefix)) return null;
-  final parts = link.substring(_invitationPrefix.length).split('/');
-  if (parts.length != 3) return null;
-  final direction =
-      LinkDirection.values
-          .where((candidate) => candidate.label == parts[0])
-          .firstOrNull;
-  final endpoint = readLinkEndpoint(parts[1]);
-  final code = normalizeLinkCode(parts[2]);
-  if (direction == null || endpoint == null || code == null) return null;
+  // Unicode case folding turns U+212A or U+0130 into ASCII letters, so the
+  // text is held to ASCII before anything lowercases it.
+  if (text.codeUnits.any((unit) => unit < 0x21 || unit > 0x7E)) return null;
+  if (!text.toLowerCase().startsWith(_invitationPrefix)) return null;
+  final match = _invitationBody.firstMatch(
+    text.substring(_invitationPrefix.length),
+  );
+  if (match == null) return null;
+  final direction = LinkDirection.values.singleWhere(
+    (candidate) => candidate.label == match[1],
+  );
+  final endpoint = readLinkEndpoint('${match[2]}:${match[6]}');
+  final code = normalizeLinkCode(match[7]!);
+  if (endpoint == null || code == null) return null;
   return (
     address: endpoint.address,
     port: endpoint.port,
@@ -51,6 +57,15 @@ LinkInvitation? readLinkInvitation(String text) {
     direction: direction,
   );
 }
+
+// Only the shape; the numeric range and the code's alphabet are checked after.
+// The port has no leading zero, which the typed endpoint tolerates.
+final _invitationBody = RegExp(
+  '^(${LinkDirection.values.map((direction) => direction.label).join('|')})/'
+  '(${_dottedQuad.pattern.substring(1, _dottedQuad.pattern.length - 1)}):'
+  r'([1-9]\d{0,4})/'
+  '([0-9A-Za-z]{$linkCodeLength})\$',
+);
 
 /// The address and port as the TV shows them for typing: `192.168.1.24:41873`.
 String writeLinkEndpoint(LinkEndpoint endpoint) =>
