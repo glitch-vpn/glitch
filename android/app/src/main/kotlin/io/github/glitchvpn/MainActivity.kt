@@ -226,7 +226,7 @@ class MainActivity : FlutterActivity() {
         if (intent?.action == Intent.ACTION_VIEW) intent.dataString else null
 
     private companion object {
-        // The same name is in `os_link_source.dart`.
+        // The same name is in `os_link_source.dart` and `windows/runner/flutter_window.cpp`.
         const val CHANNEL = "io.github.glitchvpn/links"
         // The same name is in `camera_qr_scanner.dart`.
         const val CAMERA_CHANNEL = "io.github.glitchvpn/camera"

@@ -28,6 +28,7 @@ class ChannelOsLinkSource implements OsLinkSource {
     });
   }
 
+  // Named also in MainActivity.kt and windows/runner/flutter_window.cpp.
   static const _channel = MethodChannel('io.github.glitchvpn/links');
 
   final _links = StreamController<String>.broadcast();

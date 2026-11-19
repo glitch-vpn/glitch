@@ -36,7 +36,8 @@ class FlutterWindow : public Win32Window {
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
 
-  // The channel Dart reads links from: `app.glitch.vpn/links`.
+  // The channel Dart reads links from: `io.github.glitchvpn/links`, named also in
+  // lib/app/os_link_source.dart and in MainActivity.kt.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       link_channel_;
   std::string initial_link_;

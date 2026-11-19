@@ -131,6 +131,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0521](backlog/B-0521-windows-drops-every-app-link.md) `platform` Windows drops every glitchvpn:// link
 - [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 - [B-0509](backlog/B-0509-windows-connect-slow-reads-disconnected.md) `vpn` `app-ui` On Windows a connect and a disconnect take long, and a connect reads Disconnected midway
 - [B-0267](backlog/B-0267-advanced-home-first-narrow-layout.md) `app-ui` `platform` The advanced home lays out once at a narrow width when the Windows app starts

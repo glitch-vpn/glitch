@@ -30,7 +30,7 @@ bool FlutterWindow::OnCreate() {
 
   link_channel_ =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          flutter_controller_->engine()->messenger(), "app.glitch.vpn/links",
+          flutter_controller_->engine()->messenger(), "io.github.glitchvpn/links",
           &flutter::StandardMethodCodec::GetInstance());
   link_channel_->SetMethodCallHandler(
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
