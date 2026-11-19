@@ -181,7 +181,9 @@ void main() {
   test('any exception from the picker picks nothing', () async {
     final picked = await pickTextFile(
       maximumBytes: 1024,
-      open: ({acceptedTypeGroups = const []}) => throw const FormatException('native'),
+      open:
+          ({acceptedTypeGroups = const []}) =>
+              throw const FormatException('native'),
       onAndroid: true,
       cacheDirectory: () async => cache,
     );

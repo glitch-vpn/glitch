@@ -125,7 +125,7 @@ class AddConfigStepperBody extends StatelessWidget {
         fillSheet
             ? sheetHeight -
                 sheetActionsGap -
-                AddConfigStepperActions.heightOf(step)
+                AddConfigStepperActions.heightOf(step, metrics.density)
             : 0.0;
 
     return ConstrainedBox(
@@ -458,17 +458,18 @@ class AddConfigStepperActions extends StatelessWidget {
   static const failureTextHeight =
       24.0 + 16 + 20 + 2 * failureLineSpacing + 2 * actionsSpacing;
 
-  /// The height the actions take for [step], in the page's unscaled pixels.
-  static double heightOf(AddConfigStep step) => switch (step) {
-    AddConfigStep.fetching =>
-      fetchingLineHeight + 3 * actionsSpacing + _buttonHeight,
-    AddConfigStep.fetchFailed =>
-      failureTextHeight + actionsSpacing + _buttonHeight,
-    _ => _buttonHeight,
-  };
-
-  static final _buttonHeight =
-      const GlitchMetrics(density: GlitchDensity.touch).control;
+  /// The height the actions take for [step] with the buttons [density] draws,
+  /// in the page's unscaled pixels.
+  static double heightOf(AddConfigStep step, GlitchDensity density) {
+    final buttonHeight = GlitchMetrics(density: density).control;
+    return switch (step) {
+      AddConfigStep.fetching =>
+        fetchingLineHeight + 3 * actionsSpacing + buttonHeight,
+      AddConfigStep.fetchFailed =>
+        failureTextHeight + actionsSpacing + buttonHeight,
+      _ => buttonHeight,
+    };
+  }
 
   final AddConfigFlow flow;
   final VoidCallback onSubmit;
