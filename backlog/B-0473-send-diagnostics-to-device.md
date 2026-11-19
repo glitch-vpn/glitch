@@ -291,3 +291,9 @@ the link. The whole suite passed (5965). The security review found nothing block
 
 - Cost: domain-dev (Sonnet), about 145k tokens, 77 tool calls over two rounds, 14 minutes;
   security-reviewer (Opus), about 94k tokens, 29 tool calls, 5 minutes, no blocking findings.
+
+The person approved the TV's instruction lines (2026-11-19): `deviceLink.scanWithCamera` «Scan with your
+phone's camera» / «Отсканируйте камерой телефона» on TV19, TV22, TV29, TV33 and TV58;
+`deviceLink.chooseSendToTv` and `chooseReceiveFromTv` for the computer only, «In Glitch VPN on a
+computer, choose Send to TV and enter the address and code» / «В Glitch VPN на компьютере выберите
+«Отправить на ТВ» и введите адрес и код», and the same with Receive from TV / «Получить с ТВ».

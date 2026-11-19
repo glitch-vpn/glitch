@@ -1082,3 +1082,10 @@ The builder's context had reached 480k, so the round goes to a fresh agent.
 
 - Cost so far: fullstack (Sonnet), about 481k tokens, about 300 tool calls over two rounds, about 63
   minutes; domain-reviewer (Opus, xhigh), one pass, one blocking finding.
+
+## The person's review, 2026-11-19
+
+Approved: the options on a long OK and the running names (TV50–TV59, K32, K33). Asked: split tunnelling
+needs thinking through for the TV — today Settings › Routing › Split tunnelling opens the phone's list
+(slice 8). It goes to the design with the subscription's Details on the TV, which the provider's menu
+offers and no frame draws yet.
