@@ -16,6 +16,8 @@ final _labels = AppLocale.en.buildSync();
 void main() {
   setUpAll(loadAppFonts);
 
+  late void Function() hostSaysHidden;
+
   Future<void> pumpOverlay(WidgetTester tester) async {
     await pumpScreen(
       tester,
@@ -32,7 +34,13 @@ void main() {
             ),
       ),
       mode: ShellMode.television,
-      overrides: [keyboardForcerProvider.overrideWithValue(() async {})],
+      overrides: [
+        keyboardForcerProvider.overrideWithValue(() async {}),
+        keyboardWatcherProvider.overrideWithValue((onHidden) {
+          hostSaysHidden = onHidden;
+          return () {};
+        }),
+      ],
       // The overlay's field keeps a caret blinking, which never settles.
       settle: false,
     );
@@ -56,6 +64,18 @@ void main() {
 
     expect(find.text(_labels.common.cancel), findsOneWidget);
     expect(find.text(_labels.common.save), findsOneWidget);
+    expect(FocusManager.instance.primaryFocus?.debugLabel, _labels.common.save);
+  });
+
+  testWidgets('the host telling the keyboard is hidden shows Cancel and Save '
+      'though no inset ever moved', (tester) async {
+    await pumpOverlay(tester);
+    expect(find.text(_labels.common.save), findsNothing);
+
+    hostSaysHidden();
+    await pumpFrames(tester, frames: 2);
+
+    expect(find.text(_labels.common.cancel), findsOneWidget);
     expect(FocusManager.instance.primaryFocus?.debugLabel, _labels.common.save);
   });
 }

@@ -93,13 +93,23 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   final _cancel = FocusNode();
   final _save = FocusNode();
 
+  late final VoidCallback _stopWatchingKeyboard;
   bool _keyboardUp = true;
   bool _sawKeyboard = false;
   bool _committing = false;
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    _stopWatchingKeyboard = ref.read(keyboardWatcherProvider)(() {
+      if (mounted && _keyboardUp) setState(_showButtons);
+    });
+  }
+
+  @override
   void dispose() {
+    _stopWatchingKeyboard();
     _controller.dispose();
     _field.dispose();
     _cancel.dispose();
@@ -107,7 +117,8 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     super.dispose();
   }
 
-  /// The system hid the keyboard: its inset fell after it had been up.
+  /// The system hid the keyboard: its inset fell after it had been up, where a
+  /// keyboard has an inset to report.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();

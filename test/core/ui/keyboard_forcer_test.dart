@@ -57,4 +57,33 @@ void main() {
 
     await container.read(keyboardForcerProvider)();
   });
+
+  test('the host telling the keyboard is hidden reaches the watcher until it '
+      'stops', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      asked.add(call.method);
+      return null;
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    var hidden = 0;
+
+    final stop = container.read(keyboardWatcherProvider)(() => hidden++);
+    expect(asked, ['watchKeyboard']);
+
+    Future<void> hostSays(String method) => messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(MethodCall(method)),
+      (_) {},
+    );
+    await hostSays('keyboardHidden');
+    expect(hidden, 1);
+
+    stop();
+    expect(asked, ['watchKeyboard', 'stopWatchingKeyboard']);
+    await hostSays('keyboardHidden');
+    expect(hidden, 1);
+  });
 }

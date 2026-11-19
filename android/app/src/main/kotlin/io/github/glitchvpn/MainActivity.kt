@@ -10,6 +10,9 @@ import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
+import android.view.KeyEvent
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import io.flutter.embedding.android.FlutterActivity
@@ -33,6 +36,9 @@ class MainActivity : FlutterActivity() {
     private var pendingDocument: MethodChannel.Result? = null
     private var pendingDocumentBytes: ByteArray? = null
     private var keyboardForcedShown = false
+    private var television: MethodChannel? = null
+    private var watchingKeyboard = false
+    private var keyboardUp = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -56,8 +62,9 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleSystemSettings)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DOCUMENTS_CHANNEL)
             .setMethodCallHandler(::handleDocuments)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TELEVISION_CHANNEL)
-            .setMethodCallHandler(::handleTelevision)
+        television = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TELEVISION_CHANNEL).also {
+            it.setMethodCallHandler(::handleTelevision)
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL)
             .setMethodCallHandler(::handleDevice)
     }
@@ -82,6 +89,42 @@ class MainActivity : FlutterActivity() {
         val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         manager.showSoftInput(view, InputMethodManager.SHOW_FORCED)
         keyboardForcedShown = true
+        keyboardUp = watchingKeyboard
+    }
+
+    /**
+     * A television's keyboard floats: it reports no inset, and it takes the first Back for itself
+     * without the app seeing it. Back reaches the app's views before the keyboard, so while the
+     * app watches the keyboard it takes that first Back, hides the keyboard itself and says so; the
+     * next Back goes on as any other.
+     */
+    private fun takeBackForKeyboard(event: KeyEvent): Boolean {
+        if (!keyboardUp || event.keyCode != KeyEvent.KEYCODE_BACK) return false
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            keyboardUp = false
+            val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            manager.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+            television?.invokeMethod("keyboardHidden", null)
+        }
+        return true
+    }
+
+    /** Stands between the window and the Flutter view to see a key before the keyboard does. */
+    private inner class KeyboardBackWatcher : FrameLayout(this) {
+        override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean =
+            takeBackForKeyboard(event) || super.dispatchKeyEventPreIme(event)
+    }
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        val content = findViewById<ViewGroup>(android.R.id.content)
+        val flutterView = content.getChildAt(0) ?: return
+        val params = flutterView.layoutParams
+        content.removeView(flutterView)
+        val watcher = KeyboardBackWatcher()
+        watcher.addView(flutterView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        content.addView(watcher, params)
+        flutterView.requestFocus()
     }
 
     /**
@@ -109,6 +152,16 @@ class MainActivity : FlutterActivity() {
             }
             "showKeyboardForced" -> {
                 showKeyboardForced()
+                result.success(null)
+            }
+            "watchKeyboard" -> {
+                watchingKeyboard = true
+                keyboardUp = false
+                result.success(null)
+            }
+            "stopWatchingKeyboard" -> {
+                watchingKeyboard = false
+                keyboardUp = false
                 result.success(null)
             }
             else -> result.notImplemented()
@@ -240,6 +293,7 @@ class MainActivity : FlutterActivity() {
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
         // The same name is in `link_name.dart`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
+        const val MATCH_PARENT = ViewGroup.LayoutParams.MATCH_PARENT
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }
