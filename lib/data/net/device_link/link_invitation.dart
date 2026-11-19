@@ -65,10 +65,21 @@ String writeLinkEndpoint(LinkEndpoint endpoint) =>
 LinkEndpoint? readLinkEndpoint(String text) {
   final parts = text.trim().split(':');
   if (parts.length != 2) return null;
-  final address = InternetAddress.tryParse(parts[0].trim());
-  if (address == null || address.type != InternetAddressType.IPv4) return null;
+  final host = parts[0].trim();
+  // `InternetAddress.tryParse` stops at a NUL and its `address` keeps the whole
+  // string, so the text is matched whole first and the address is rebuilt from
+  // its four numbers.
+  if (!_dottedQuad.hasMatch(host)) return null;
+  final parsed = InternetAddress.tryParse(host);
+  if (parsed == null || parsed.type != InternetAddressType.IPv4) return null;
   if (!RegExp(r'^\d{1,5}$').hasMatch(parts[1].trim())) return null;
   final port = int.parse(parts[1].trim());
   if (port < 1 || port > 65535) return null;
-  return (address: address, port: port);
+  return (
+    address: InternetAddress.fromRawAddress(parsed.rawAddress),
+    port: port,
+  );
 }
+
+// Four numbers without a leading zero, which some readers take as octal.
+final _dottedQuad = RegExp(r'^(0|[1-9]\d{0,2})(\.(0|[1-9]\d{0,2})){3}$');
