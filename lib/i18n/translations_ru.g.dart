@@ -287,6 +287,7 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String get tvReceiveFromPhone => 'Получить с телефона или компьютера';
 	@override String get tvTypeLink => 'Ввести ссылку';
 	@override String get tvImportFromFile => 'Импорт из файла';
+	@override String get tvFileUnreadable => 'Не удалось прочитать файл';
 	@override String get tvFieldPlaceholder => 'Конфиг или ссылка подписки';
 	@override String get insecureLink => 'небезопасная http-ссылка';
 	@override String get localLink => 'ссылка на локальный адрес';
@@ -2168,6 +2169,7 @@ extension on TranslationsRu {
 			'addConfig.tvReceiveFromPhone' => 'Получить с телефона или компьютера',
 			'addConfig.tvTypeLink' => 'Ввести ссылку',
 			'addConfig.tvImportFromFile' => 'Импорт из файла',
+			'addConfig.tvFileUnreadable' => 'Не удалось прочитать файл',
 			'addConfig.tvFieldPlaceholder' => 'Конфиг или ссылка подписки',
 			'addConfig.insecureLink' => 'небезопасная http-ссылка',
 			'addConfig.localLink' => 'ссылка на локальный адрес',
@@ -2564,9 +2566,9 @@ extension on TranslationsRu {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} правил пускают трафик мимо VPN', one: '${n} правило пускает трафик мимо VPN', few: '${n} правила пускают трафик мимо VPN', many: '${n} правил пускают трафик мимо VPN', other: '${n} правила пускают трафик мимо VPN', ), 
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
-			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
 			'routingLink.refused.profile' => 'Профиль отклонён',
 			'diagnostics.title' => 'Диагностика',
 			'diagnostics.reportTitle' => 'Отчёт диагностики',

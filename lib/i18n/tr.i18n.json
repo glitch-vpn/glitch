@@ -159,6 +159,7 @@
     "tvReceiveFromPhone": "Telefondan veya bilgisayardan al",
     "tvTypeLink": "Bağlantı yaz",
     "tvImportFromFile": "Dosyadan içe aktar",
+    "tvFileUnreadable": "Dosya okunamadı",
     "tvFieldPlaceholder": "Yapılandırma veya abonelik bağlantısı",
     "insecureLink": "güvensiz http bağlantısı",
     "localLink": "yerel adrese bağlantı",

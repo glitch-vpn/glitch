@@ -167,6 +167,7 @@
     "tvReceiveFromPhone": "Получить с телефона или компьютера",
     "tvTypeLink": "Ввести ссылку",
     "tvImportFromFile": "Импорт из файла",
+    "tvFileUnreadable": "Не удалось прочитать файл",
     "tvFieldPlaceholder": "Конфиг или ссылка подписки",
     "insecureLink": "небезопасная http-ссылка",
     "localLink": "ссылка на локальный адрес",

@@ -284,6 +284,7 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String get tvReceiveFromPhone => 'Recibir desde teléfono u ordenador';
 	@override String get tvTypeLink => 'Escribir un enlace';
 	@override String get tvImportFromFile => 'Importar desde archivo';
+	@override String get tvFileUnreadable => 'No se pudo leer el archivo';
 	@override String get tvFieldPlaceholder => 'Configuración o enlace de suscripción';
 	@override String get insecureLink => 'enlace http inseguro';
 	@override String get localLink => 'enlace a una dirección local';
@@ -2117,6 +2118,7 @@ extension on TranslationsEs {
 			'addConfig.tvReceiveFromPhone' => 'Recibir desde teléfono u ordenador',
 			'addConfig.tvTypeLink' => 'Escribir un enlace',
 			'addConfig.tvImportFromFile' => 'Importar desde archivo',
+			'addConfig.tvFileUnreadable' => 'No se pudo leer el archivo',
 			'addConfig.tvFieldPlaceholder' => 'Configuración o enlace de suscripción',
 			'addConfig.insecureLink' => 'enlace http inseguro',
 			'addConfig.localLink' => 'enlace a una dirección local',
@@ -2513,9 +2515,9 @@ extension on TranslationsEs {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} regla envía tráfico fuera de la VPN', other: '${n} reglas envían tráfico fuera de la VPN', ), 
 			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
-			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
 			'routingLink.refused.profile' => 'Perfil rechazado',
 			'diagnostics.title' => 'Diagnóstico',
 			'diagnostics.reportTitle' => 'Informe de diagnóstico',

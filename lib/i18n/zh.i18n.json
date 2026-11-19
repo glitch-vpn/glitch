@@ -159,6 +159,7 @@
     "tvReceiveFromPhone": "从手机或电脑接收",
     "tvTypeLink": "输入链接",
     "tvImportFromFile": "从文件导入",
+    "tvFileUnreadable": "无法读取该文件",
     "tvFieldPlaceholder": "配置或订阅链接",
     "insecureLink": "不安全的 http 链接",
     "localLink": "指向本地地址的链接",

@@ -283,6 +283,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String get tvReceiveFromPhone => 'Telefondan veya bilgisayardan al';
 	@override String get tvTypeLink => 'Bağlantı yaz';
 	@override String get tvImportFromFile => 'Dosyadan içe aktar';
+	@override String get tvFileUnreadable => 'Dosya okunamadı';
 	@override String get tvFieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı';
 	@override String get insecureLink => 'güvensiz http bağlantısı';
 	@override String get localLink => 'yerel adrese bağlantı';
@@ -2101,6 +2102,7 @@ extension on TranslationsTr {
 			'addConfig.tvReceiveFromPhone' => 'Telefondan veya bilgisayardan al',
 			'addConfig.tvTypeLink' => 'Bağlantı yaz',
 			'addConfig.tvImportFromFile' => 'Dosyadan içe aktar',
+			'addConfig.tvFileUnreadable' => 'Dosya okunamadı',
 			'addConfig.tvFieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı',
 			'addConfig.insecureLink' => 'güvensiz http bağlantısı',
 			'addConfig.localLink' => 'yerel adrese bağlantı',
@@ -2497,9 +2499,9 @@ extension on TranslationsTr {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural trafiği VPN dışına gönderiyor', ), 
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
-			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
 			'routingLink.refused.profile' => 'Profil reddedildi',
 			'diagnostics.title' => 'Tanılama',
 			'diagnostics.reportTitle' => 'Tanılama raporu',

@@ -284,6 +284,7 @@ class _Translations$addConfig$de extends Translations$addConfig$en {
 	@override String get tvReceiveFromPhone => 'Vom Telefon oder Computer empfangen';
 	@override String get tvTypeLink => 'Link eingeben';
 	@override String get tvImportFromFile => 'Aus Datei importieren';
+	@override String get tvFileUnreadable => 'Die Datei konnte nicht gelesen werden';
 	@override String get tvFieldPlaceholder => 'Konfiguration oder Abo-Link';
 	@override String get insecureLink => 'unsicherer http-Link';
 	@override String get localLink => 'Link zu einer lokalen Adresse';
@@ -2117,6 +2118,7 @@ extension on TranslationsDe {
 			'addConfig.tvReceiveFromPhone' => 'Vom Telefon oder Computer empfangen',
 			'addConfig.tvTypeLink' => 'Link eingeben',
 			'addConfig.tvImportFromFile' => 'Aus Datei importieren',
+			'addConfig.tvFileUnreadable' => 'Die Datei konnte nicht gelesen werden',
 			'addConfig.tvFieldPlaceholder' => 'Konfiguration oder Abo-Link',
 			'addConfig.insecureLink' => 'unsicherer http-Link',
 			'addConfig.localLink' => 'Link zu einer lokalen Adresse',
@@ -2513,9 +2515,9 @@ extension on TranslationsDe {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('de'))(n, one: '${n} Regel leitet Datenverkehr am VPN vorbei', other: '${n} Regeln leiten Datenverkehr am VPN vorbei', ), 
 			'routingLink.refused.geoAddress' => 'Adresse der Geo-Datei abgelehnt',
 			'routingLink.refused.resolvers' => 'DNS-Serverliste abgelehnt',
-			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.domainStrategy' => 'Domain-Strategie abgelehnt',
 			'routingLink.refused.profile' => 'Profil abgelehnt',
 			'diagnostics.title' => 'Diagnose',
 			'diagnostics.reportTitle' => 'Diagnosebericht',

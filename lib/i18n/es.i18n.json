@@ -161,6 +161,7 @@
     "tvReceiveFromPhone": "Recibir desde teléfono u ordenador",
     "tvTypeLink": "Escribir un enlace",
     "tvImportFromFile": "Importar desde archivo",
+    "tvFileUnreadable": "No se pudo leer el archivo",
     "tvFieldPlaceholder": "Configuración o enlace de suscripción",
     "insecureLink": "enlace http inseguro",
     "localLink": "enlace a una dirección local",

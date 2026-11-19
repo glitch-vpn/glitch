@@ -283,6 +283,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String get tvReceiveFromPhone => '从手机或电脑接收';
 	@override String get tvTypeLink => '输入链接';
 	@override String get tvImportFromFile => '从文件导入';
+	@override String get tvFileUnreadable => '无法读取该文件';
 	@override String get tvFieldPlaceholder => '配置或订阅链接';
 	@override String get insecureLink => '不安全的 http 链接';
 	@override String get localLink => '指向本地地址的链接';
@@ -2100,6 +2101,7 @@ extension on TranslationsZh {
 			'addConfig.tvReceiveFromPhone' => '从手机或电脑接收',
 			'addConfig.tvTypeLink' => '输入链接',
 			'addConfig.tvImportFromFile' => '从文件导入',
+			'addConfig.tvFileUnreadable' => '无法读取该文件',
 			'addConfig.tvFieldPlaceholder' => '配置或订阅链接',
 			'addConfig.insecureLink' => '不安全的 http 链接',
 			'addConfig.localLink' => '指向本地地址的链接',
@@ -2496,9 +2498,9 @@ extension on TranslationsZh {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条规则会让流量绕过 VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
-			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
 			'routingLink.refused.profile' => '配置文件被拒绝',
 			'diagnostics.title' => '诊断',
 			'diagnostics.reportTitle' => '诊断报告',

@@ -470,6 +470,9 @@ class Translations$addConfig$en {
 	/// en: 'Import from file'
 	String get tvImportFromFile => 'Import from file';
 
+	/// en: 'This file could not be read'
+	String get tvFileUnreadable => 'This file could not be read';
+
 	/// en: 'Config or subscription link'
 	String get tvFieldPlaceholder => 'Config or subscription link';
 
@@ -3499,6 +3502,7 @@ extension on Translations {
 			'addConfig.tvReceiveFromPhone' => 'Receive from phone or computer',
 			'addConfig.tvTypeLink' => 'Type a link',
 			'addConfig.tvImportFromFile' => 'Import from file',
+			'addConfig.tvFileUnreadable' => 'This file could not be read',
 			'addConfig.tvFieldPlaceholder' => 'Config or subscription link',
 			'addConfig.insecureLink' => 'insecure http link',
 			'addConfig.localLink' => 'link to a local address',
@@ -3895,9 +3899,9 @@ extension on Translations {
 			'routingImport.outsideVpn' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} rule sends traffic outside the VPN', other: '${n} rules send traffic outside the VPN', ), 
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
-			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
 			'routingLink.refused.profile' => 'Profile refused',
 			'diagnostics.title' => 'Diagnostics',
 			'diagnostics.reportTitle' => 'Diagnostics report',
