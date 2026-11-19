@@ -7,13 +7,14 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/utils/platform_channels.dart';
 import 'package:glitch_vpn/features/diagnostics/application/report_files.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('io.github.glitchvpn/documents');
+  const channel = documentsChannel;
   final bytes = Uint8List.fromList(utf8.encode('{"a":1}'));
 
   tearDown(() {

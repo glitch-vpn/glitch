@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/utils/picked_text_file.dart';
+import '../../../core/utils/platform_channels.dart';
 import '../../../data/sources/payload_limit.dart';
 
 part 'config_file_picker.g.dart';
@@ -23,9 +24,6 @@ abstract interface class ConfigFilePicker {
   Future<bool> canPick();
 }
 
-// The same name is `DEVICE_CHANNEL` in `MainActivity.kt`.
-const _channel = MethodChannel('io.github.glitchvpn/device');
-
 class SystemConfigFilePicker implements ConfigFilePicker {
   const SystemConfigFilePicker();
 
@@ -38,7 +36,8 @@ class SystemConfigFilePicker implements ConfigFilePicker {
   Future<bool> canPick() async {
     if (defaultTargetPlatform != TargetPlatform.android) return true;
     try {
-      return await _channel.invokeMethod<bool>('canOpenDocument') ?? false;
+      return await documentsChannel.invokeMethod<bool>('canOpenDocument') ??
+          false;
     } on PlatformException {
       return false;
     } on MissingPluginException {

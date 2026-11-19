@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/layout/shell_mode.dart';
 import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -156,7 +157,10 @@ class AddConfigStepperBody extends StatelessWidget {
                       GlitchField.minimumCodeLines *
                           GlitchField.codeLineHeight) *
                   metrics.scale,
-              stretching: AddConfigField(flow: flow),
+              stretching: AddConfigField(
+                flow: flow,
+                readOnly: context.shellMode.isTelevision,
+              ),
               fixed: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -250,19 +254,27 @@ class _ScannerViewState extends State<_ScannerView> {
 /// The stepper's field: K7's config editor, or, as [AddConfigField.singleValue],
 /// one link typed on a keyboard that Enter hands on.
 class AddConfigField extends StatelessWidget {
-  const AddConfigField({required this.flow, this.autofocus = false, super.key})
-    : onSubmitted = null;
+  const AddConfigField({
+    required this.flow,
+    this.autofocus = false,
+    this.readOnly = false,
+    super.key,
+  }) : onSubmitted = null;
 
   const AddConfigField.singleValue({
     required this.flow,
     required ValueChanged<String> this.onSubmitted,
     this.autofocus = false,
     super.key,
-  });
+  }) : readOnly = false;
 
   final AddConfigFlow flow;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
+
+  /// The editor shows the config and takes no focus: on the television typing
+  /// is its own screen's (TV20).
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -301,14 +313,18 @@ class AddConfigField extends StatelessWidget {
       );
     }
 
-    return GlitchField.configEditor(
-      controller: flow.input,
-      placeholder: translations.fieldPlaceholder,
-      tone: tone,
-      message: message,
-      messageLine: message != null,
-      enabled: !flow.fieldLocked,
-      autofocus: autofocus,
+    return ExcludeFocus(
+      excluding: readOnly,
+      child: GlitchField.configEditor(
+        controller: flow.input,
+        placeholder: translations.fieldPlaceholder,
+        tone: tone,
+        message: message,
+        messageLine: message != null,
+        enabled: !flow.fieldLocked,
+        readOnly: readOnly,
+        autofocus: autofocus,
+      ),
     );
   }
 }

@@ -3,13 +3,15 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
+
+import '../../../core/utils/platform_channels.dart';
 
 part 'report_files.g.dart';
 
@@ -54,9 +56,6 @@ class SystemReportFiles implements ReportFiles {
        _temporaryDirectory = temporaryDirectory,
        _shareSheet = shareSheet;
 
-  // The same name is `DOCUMENTS_CHANNEL` in `MainActivity.kt`.
-  static const _documents = MethodChannel('io.github.glitchvpn/documents');
-
   /// Null reads the platform: Android saves through its document picker.
   final bool? _savesThroughSystemDocuments;
   final TemporaryDirectory _temporaryDirectory;
@@ -65,11 +64,10 @@ class SystemReportFiles implements ReportFiles {
   @override
   Future<bool> save(String name, Uint8List bytes) async {
     if (_savesThroughSystemDocuments ?? Platform.isAndroid) {
-      final written = await _documents.invokeMethod<bool>('createDocument', {
-        'name': name,
-        'mimeType': _jsonMimeType,
-        'bytes': bytes,
-      });
+      final written = await documentsChannel.invokeMethod<bool>(
+        'createDocument',
+        {'name': name, 'mimeType': _jsonMimeType, 'bytes': bytes},
+      );
       return written ?? false;
     }
     final location = await getSaveLocation(

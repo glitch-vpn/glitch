@@ -135,6 +135,20 @@ void main() {
     });
   });
 
+  testWidgets('TV21 shows the read config without a way into it', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await openTypeLink(tester);
+      await _typeLink(tester, tvAddedServer);
+
+      final editable = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editable.readOnly, isTrue);
+      expect(editable.focusNode.canRequestFocus, isFalse);
+    });
+  });
+
   testWidgets('Add stores a config and returns to Home', (tester) async {
     await underAndroid(() async {
       await pumpTvAdd(tester);

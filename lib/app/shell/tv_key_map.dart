@@ -27,16 +27,10 @@ class TvKeyMap extends StatelessWidget {
   static final _shortcuts = <ShortcutActivator, Intent>{
     const SingleActivator(
       LogicalKeyboardKey.arrowUp,
-    ): const DirectionalFocusIntent(
-      TraversalDirection.up,
-      ignoreTextFields: false,
-    ),
+    ): const DirectionalFocusIntent(TraversalDirection.up),
     const SingleActivator(
       LogicalKeyboardKey.arrowDown,
-    ): const DirectionalFocusIntent(
-      TraversalDirection.down,
-      ignoreTextFields: false,
-    ),
+    ): const DirectionalFocusIntent(TraversalDirection.down),
     const SingleActivator(
       LogicalKeyboardKey.arrowLeft,
     ): const DirectionalFocusIntent(TraversalDirection.left),

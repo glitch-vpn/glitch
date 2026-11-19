@@ -1,0 +1,16 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/services.dart';
+
+// Channels more than one file of the app talks to; each name is also a constant
+// in `MainActivity.kt`.
+
+/// `DOCUMENTS_CHANNEL`: saving a file through the system's picker, and whether
+/// any app opens a document.
+const documentsChannel = MethodChannel('io.github.glitchvpn/documents');
+
+/// `TELEVISION_CHANNEL`: whether the device is a television, and the keyboard
+/// a television's text field shows.
+const televisionChannel = MethodChannel('io.github.glitchvpn/television');

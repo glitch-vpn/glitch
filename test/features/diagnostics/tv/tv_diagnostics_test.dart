@@ -4,6 +4,7 @@
 
 import 'dart:ui' show CheckedState;
 
+import 'package:flutter/material.dart' show TextField;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/ui/glitch_field.dart';
@@ -297,6 +298,19 @@ void main() {
           await simulateKeyUpEvent(key);
         }
         expect(tester.testTextInput.hasAnyClients, isTrue);
+      });
+    });
+
+    testWidgets('a check address is one line with the keyboard\'s Done', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+
+        final field = tester.widget<TextField>(find.byType(TextField).first);
+        expect(field.keyboardType, TextInputType.url);
+        expect(field.textInputAction, TextInputAction.done);
       });
     });
 

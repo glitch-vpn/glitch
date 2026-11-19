@@ -62,18 +62,12 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun handleDevice(call: MethodCall, result: MethodChannel.Result) {
-        when (call.method) {
-            "deviceName" -> {
-                // The key of Settings.Global.DEVICE_NAME, which the constant names only from API 25.
-                val name = Settings.Global.getString(contentResolver, "device_name")
-                result.success(if (name.isNullOrBlank()) Build.MODEL else name)
-            }
-            "canOpenDocument" -> result.success(canOpenDocument())
-            "showKeyboardForced" -> {
-                showKeyboardForced()
-                result.success(null)
-            }
-            else -> result.notImplemented()
+        if (call.method == "deviceName") {
+            // The key of Settings.Global.DEVICE_NAME, which the constant names only from API 25.
+            val name = Settings.Global.getString(contentResolver, "device_name")
+            result.success(if (name.isNullOrBlank()) Build.MODEL else name)
+        } else {
+            result.notImplemented()
         }
     }
 
@@ -97,24 +91,40 @@ class MainActivity : FlutterActivity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
         }
-        return packageManager.queryIntentActivities(request, 0).any {
+        return packageManager.queryIntentActivities(request, PackageManager.MATCH_DEFAULT_ONLY).any {
             it.activityInfo.packageName != DOCUMENT_STUBS_PACKAGE
         }
     }
 
     private fun handleTelevision(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method == "isTelevision") {
-            val uiMode = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
-            result.success(
-                uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
-                    packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
-            )
-        } else {
-            result.notImplemented()
+        when (call.method) {
+            "isTelevision" -> {
+                val uiMode = getSystemService(Context.UI_MODE_SERVICE) as UiModeManager
+                result.success(
+                    uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+                        packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+                )
+            }
+            "showKeyboardForced" -> {
+                showKeyboardForced()
+                result.success(null)
+            }
+            else -> result.notImplemented()
         }
     }
 
+    // A forced show can leave the keyboard up once the app is left on API 29, so it goes with the app.
+    override fun onPause() {
+        val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        manager.hideSoftInputFromWindow(window.decorView.windowToken, 0)
+        super.onPause()
+    }
+
     private fun handleDocuments(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "canOpenDocument") {
+            result.success(canOpenDocument())
+            return
+        }
         if (call.method != "createDocument") {
             result.notImplemented()
             return
@@ -218,13 +228,13 @@ class MainActivity : FlutterActivity() {
         const val NETWORK_CHANNEL = "io.github.glitchvpn/network"
         // The same name is `systemSettingsChannel` in `system_kill_switch.dart`.
         const val SYSTEM_SETTINGS_CHANNEL = "io.github.glitchvpn/system_settings"
-        // The same name is in `report_files.dart`.
+        // The same name is `documentsChannel` in `platform_channels.dart`.
         const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
-        // The same name is in `television.dart`.
+        // The same name is `televisionChannel` in `platform_channels.dart`.
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
-        const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
-        // The same name is in `link_name.dart`, `config_file_picker.dart` and `tv_typing_field.dart`.
+        // The same name is in `link_name.dart`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
+        const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }
 }

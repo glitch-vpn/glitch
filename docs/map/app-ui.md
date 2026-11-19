@@ -138,8 +138,9 @@ components and the containers, and this file does not repeat them.
   draws every ring from the first frame, since a remote has no pointer to turn them off.
 - `TvKeyMap` (`lib/app/shell/tv_key_map.dart`) stands above the navigator in `MaterialApp.builder`, so every
   route (drawer, sheet, dialog, pushed screen) has the arrows as `DirectionalFocusIntent` and OK, Enter and the
-  D-pad centre as `ActivateIntent`. A node's own handler runs first, so Home's order wins. ↑ and ↓ leave a text
-  field (`ignoreTextFields: false`); ← and → stay with its caret. A screen with an order of its own (Home) keeps
+  D-pad centre as `ActivateIntent`. A node's own handler runs first, so Home's order wins. A text field that
+  types stands outside this layer (`TvTypingField`); the television's config editor is read-only and takes no
+  focus (typing is TV20's). A screen with an order of its own (Home) keeps
   it in node handlers (`TvKeyRelay`, `TvFocusHub`); every other screen takes this layer and adds no key code.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
   (`TvSettingsSections`: Interface, Routing, Announcements while a provider has a subscription, About), and
@@ -152,9 +153,12 @@ components and the containers, and this file does not repeat them.
   focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup.unclipped` does not clip), the controls inside
   drawn for the eye and excluded from focus, except a text field handed the focus by `holdsInput`. A text field in a
   list is a stop the D-pad passes without raising the keyboard: OK starts typing, and the field is a
-  `TvTypingField` (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced, which is the only way Android
-  TV's keyboard takes the remote's arrows and OK, and the app's own D-pad order stands aside for the field, so a
-  key the keyboard leaves (the end of a row) moves the caret through the embedding. Done or Back ends typing on the same row (Back is spent on
+  `TvTypingField` (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced each time the field gains the
+  focus and when OK reaches the app while it holds it (`keyboardForcerProvider`, `lib/core/ui/keyboard_forcer.dart`), which is
+  the only way Android TV's keyboard takes the remote's arrows and OK, and the app's own D-pad order stands aside
+  for the field (↑ ↓ ← → and OK are answered not handled), so a key the keyboard leaves, the end of a row, moves the
+  caret through the embedding and no arrow leaves the field. A check address is a single-line field with the
+  keyboard's Done. Done or Back ends typing on the same row (Back is spent on
   that, not on leaving the screen), and a row the user just added starts typing. A row that the save drops (empty, or a
   duplicate) passes the focus to the next row, or to the add button after the last. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`

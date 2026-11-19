@@ -268,10 +268,11 @@ class _TvTypingTargetState extends State<_TvTypingTarget> {
       holdsInput: _typing,
       focusNode: _stop,
       onSelect: _startTyping,
-      builder: (context, focused) {
-        final field = widget.builder(_field, _endTyping);
-        return _typing ? TvTypingField(child: field) : field;
-      },
+      builder:
+          (context, focused) => TvTypingField(
+            enabled: _typing,
+            child: widget.builder(_field, _endTyping),
+          ),
     ),
   );
 }

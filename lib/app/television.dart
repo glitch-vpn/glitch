@@ -6,10 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'television.g.dart';
+import '../core/utils/platform_channels.dart';
 
-// The same name is `TELEVISION_CHANNEL` in `MainActivity.kt`.
-const _channel = MethodChannel('io.github.glitchvpn/television');
+part 'television.g.dart';
 
 /// Whether the device is a television. Only Android can be one; a platform
 /// that cannot answer reads as not a television, so the phone and desktop
@@ -18,7 +17,7 @@ const _channel = MethodChannel('io.github.glitchvpn/television');
 Future<bool> isTelevision(Ref ref) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
   try {
-    return await _channel.invokeMethod<bool>('isTelevision') ?? false;
+    return await televisionChannel.invokeMethod<bool>('isTelevision') ?? false;
   } on PlatformException {
     return false;
   } on MissingPluginException {
