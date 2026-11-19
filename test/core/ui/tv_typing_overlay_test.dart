@@ -5,6 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/layout/tv_layout.dart';
+import 'package:glitch_vpn/core/ui/glitch_dialog_card.dart';
 import 'package:glitch_vpn/core/ui/keyboard_forcer.dart';
 import 'package:glitch_vpn/core/ui/tv_typing_overlay.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
@@ -18,7 +20,7 @@ void main() {
 
   late void Function() hostSaysHidden;
 
-  Future<void> pumpOverlay(WidgetTester tester) async {
+  Future<void> pumpOverlay(WidgetTester tester, {String text = ''}) async {
     await pumpScreen(
       tester,
       Builder(
@@ -28,6 +30,7 @@ void main() {
                   () => showTvTypingOverlay(
                     context,
                     label: 'Field',
+                    initialText: text,
                     commit: (_) => null,
                   ),
               child: const Text('open'),
@@ -77,5 +80,49 @@ void main() {
 
     expect(find.text(_labels.common.cancel), findsOneWidget);
     expect(FocusManager.instance.primaryFocus?.debugLabel, _labels.common.save);
+  });
+
+  group('a link longer than the panel can hold', () {
+    final longText = List.filled(60, 'vless://example.net:443?a=b').join('&');
+
+    testWidgets('grows upward to the safe area, then scrolls to its end', (
+      tester,
+    ) async {
+      await pumpOverlay(tester, text: longText);
+
+      final panel = find.byType(GlitchDialogCard);
+      expect(
+        tester.getTopLeft(panel).dy,
+        moreOrLessEquals(TvLayout.safeVertical),
+      );
+      final scrollable = tester.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      expect(scrollable.position.maxScrollExtent, greaterThan(0));
+      expect(
+        scrollable.position.pixels,
+        0,
+        reason: 'a reversed view at rest shows its end, where the caret is',
+      );
+    });
+
+    testWidgets('cuts the top line through its glyphs, with no room for the '
+        'ring above', (tester) async {
+      await pumpOverlay(tester, text: longText);
+
+      final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
+      final cut = clip.clipper!.getClip(const Size(100, 100));
+
+      expect(cut.top, 0);
+      expect(cut.bottom, 100);
+    });
+
+    testWidgets('keeps room for the ring while the field fits', (tester) async {
+      await pumpOverlay(tester);
+
+      final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
+
+      expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
+    });
   });
 }

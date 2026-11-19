@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 import 'glitch_container_header.dart';
+import 'glitch_dialog_card.dart';
 import 'glitch_button.dart';
 import 'glyph_slot.dart';
 
@@ -85,86 +86,72 @@ class GlitchDialog extends StatelessWidget {
       namesRoute: true,
       explicitChildNodes: true,
       label: title,
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(metrics.roundDialog),
-          side: BorderSide(color: colors.border, width: metrics.scale),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(metrics.spacingLg),
-          child: GlitchInitialFocus(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: metrics.spacingMd,
-              children: [
-                if (icon != null)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      width: iconBox * metrics.scale,
-                      height: iconBox * metrics.scale,
-                      decoration: BoxDecoration(
-                        color: neutral ? colors.surface2 : colors.accentBgPink,
-                        borderRadius: BorderRadius.circular(
-                          metrics.roundControl,
-                        ),
-                      ),
-                      child: Center(
-                        child: GlyphSlot(
-                          icon: icon!,
-                          size: iconGlyph,
-                          color: neutral ? colors.fg : colors.accentPink,
-                        ),
+      child: GlitchDialogCard(
+        child: GlitchInitialFocus(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: metrics.spacingMd,
+            children: [
+              if (icon != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: iconBox * metrics.scale,
+                    height: iconBox * metrics.scale,
+                    decoration: BoxDecoration(
+                      color: neutral ? colors.surface2 : colors.accentBgPink,
+                      borderRadius: BorderRadius.circular(metrics.roundControl),
+                    ),
+                    child: Center(
+                      child: GlyphSlot(
+                        icon: icon!,
+                        size: iconGlyph,
+                        color: neutral ? colors.fg : colors.accentPink,
                       ),
                     ),
                   ),
+                ),
+              Text(
+                title,
+                maxLines: GlitchContainerHeader.titleLines,
+                overflow: TextOverflow.clip,
+                style: tokens.typography.title.copyWith(color: colors.fg),
+              ),
+              if (body != null)
                 Text(
-                  title,
-                  maxLines: GlitchContainerHeader.titleLines,
-                  overflow: TextOverflow.clip,
-                  style: tokens.typography.title.copyWith(color: colors.fg),
+                  body!,
+                  style: tokens.typography.body.copyWith(color: colors.mutedFg),
                 ),
-                if (body != null)
-                  Text(
-                    body!,
-                    style: tokens.typography.body.copyWith(
-                      color: colors.mutedFg,
+              if (scope != null) _Scope(scope: scope!),
+              Row(
+                spacing: metrics.spacingSm,
+                children: [
+                  Expanded(
+                    child: GlitchButton.secondary(
+                      label: cancel,
+                      block: true,
+                      autofocus: cancelHoldsFocus,
+                      onPressed: () => Navigator.of(context).pop(false),
                     ),
                   ),
-                if (scope != null) _Scope(scope: scope!),
-                Row(
-                  spacing: metrics.spacingSm,
-                  children: [
-                    Expanded(
-                      child: GlitchButton.secondary(
-                        label: cancel,
-                        block: true,
-                        autofocus: cancelHoldsFocus,
-                        onPressed: () => Navigator.of(context).pop(false),
-                      ),
-                    ),
-                    Expanded(
-                      child:
-                          neutral
-                              ? GlitchButton.primary(
-                                label: verb,
-                                block: true,
-                                onPressed:
-                                    () => Navigator.of(context).pop(true),
-                              )
-                              : GlitchButton.danger(
-                                label: verb,
-                                block: true,
-                                onPressed:
-                                    () => Navigator.of(context).pop(true),
-                              ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  Expanded(
+                    child:
+                        neutral
+                            ? GlitchButton.primary(
+                              label: verb,
+                              block: true,
+                              onPressed: () => Navigator.of(context).pop(true),
+                            )
+                            : GlitchButton.danger(
+                              label: verb,
+                              block: true,
+                              onPressed: () => Navigator.of(context).pop(true),
+                            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

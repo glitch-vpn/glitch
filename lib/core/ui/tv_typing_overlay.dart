@@ -11,6 +11,7 @@ import '../../i18n/translations.g.dart';
 import '../layout/tv_layout.dart';
 import '../theme/glitch_tokens.dart';
 import 'glitch_button.dart';
+import 'glitch_dialog_card.dart';
 import 'glitch_field.dart';
 import 'keyboard_forcer.dart';
 import 'tv_typing_field.dart';
@@ -95,6 +96,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
 
   late final VoidCallback _stopWatchingKeyboard;
   bool _keyboardUp = true;
+  bool _fieldScrolls = false;
   bool _sawKeyboard = false;
   bool _committing = false;
   String? _error;
@@ -254,42 +256,55 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
                   bottom: bottom - buttonsRow,
                   child: Align(
                     alignment: Alignment.bottomCenter,
-                    child: Container(
+                    child: SizedBox(
                       width: width,
-                      padding: EdgeInsets.all(metrics.spacingLg),
-                      decoration: BoxDecoration(
-                        color: tokens.colors.surface,
-                        borderRadius: BorderRadius.circular(
-                          metrics.roundDialog,
-                        ),
-                        border: Border.all(
-                          color: tokens.colors.border,
-                          width: scale,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: metrics.spacingSm,
-                        children: [
-                          Text(
-                            widget.label,
-                            style: tokens.typography.title.copyWith(
-                              color: tokens.colors.fg,
-                            ),
-                          ),
-                          Flexible(
-                            child: ClipRect(
-                              clipper: _RingRoom(reach),
-                              child: SingleChildScrollView(
-                                reverse: true,
-                                clipBehavior: Clip.none,
-                                child: field,
+                      child: GlitchDialogCard(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: metrics.spacingSm,
+                          children: [
+                            Text(
+                              widget.label,
+                              style: tokens.typography.title.copyWith(
+                                color: tokens.colors.fg,
                               ),
                             ),
-                          ),
-                          if (!_keyboardUp) buttons,
-                        ],
+                            Flexible(
+                              child: NotificationListener<
+                                ScrollMetricsNotification
+                              >(
+                                onNotification: (notification) {
+                                  final scrolls =
+                                      notification.metrics.maxScrollExtent > 0;
+                                  if (scrolls != _fieldScrolls) {
+                                    WidgetsBinding.instance
+                                        .addPostFrameCallback((_) {
+                                          if (mounted) {
+                                            setState(
+                                              () => _fieldScrolls = scrolls,
+                                            );
+                                          }
+                                        });
+                                  }
+                                  return false;
+                                },
+                                child: ClipRect(
+                                  clipper: _RingRoom(
+                                    reach,
+                                    scrolls: _fieldScrolls,
+                                  ),
+                                  child: SingleChildScrollView(
+                                    reverse: true,
+                                    clipBehavior: Clip.none,
+                                    child: field,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (!_keyboardUp) buttons,
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -303,17 +318,28 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   }
 }
 
-/// The scroll view cuts the field's text a ring's reach beyond its edges, so
-/// the focus ring stands whole and a long text still ends inside the panel.
+/// The field's text is cut at the sides a ring's reach out, so the focus ring
+/// stands whole. Above and below it is cut a ring's reach out while the field
+/// fits, and at the edge of the view once it [scrolls], so the top line is cut
+/// through its glyphs, the sign that the field scrolls.
 class _RingRoom extends CustomClipper<Rect> {
-  const _RingRoom(this.reach);
+  const _RingRoom(this.reach, {required this.scrolls});
 
   final double reach;
+  final bool scrolls;
 
   @override
-  Rect getClip(Size size) =>
-      Rect.fromLTRB(-reach, -reach, size.width + reach, size.height + reach);
+  Rect getClip(Size size) {
+    final vertical = scrolls ? 0.0 : reach;
+    return Rect.fromLTRB(
+      -reach,
+      -vertical,
+      size.width + reach,
+      size.height + vertical,
+    );
+  }
 
   @override
-  bool shouldReclip(_RingRoom oldClipper) => oldClipper.reach != reach;
+  bool shouldReclip(_RingRoom oldClipper) =>
+      oldClipper.reach != reach || oldClipper.scrolls != scrolls;
 }
