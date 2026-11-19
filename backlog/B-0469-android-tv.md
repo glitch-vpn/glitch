@@ -996,3 +996,16 @@ to TV47) and runs once the person approves.
 - The person, the same day: no «Server deleted» toast with Undo on the TV (the confirmation, with Cancel
   in focus, is enough; a toast would take the focus and cost a Back after each delete); TV58 keeps its
   line «In Glitch VPN on your phone, choose QR in Add configuration».
+
+## Options on a long OK drawn, 2026-11-19
+
+designer, 3042d4a6: a long OK (or the Menu key) on an own server's row opens F18 at the row, and on a
+provider's tile under the tile; no ⋮ anywhere on the TV (the tablet keeps its own). A provider's menu
+is Details and Delete. No long OK on Auto, Favourites, My own servers, «+» or a provider's server. No
+toast after a delete: the ring lands on the row that took the deleted one's place (TV53), or on Add
+configuration when the last goes (TV54). K32 gains «Длинное имя»: the focused name runs after 1 s at
+30 dp/s, pauses 1.5 s at its end, slides back in 300 ms, waits 1 s and repeats; the hidden side fades
+over 12 dp; one name at a time; the open tile's head runs its second line only while the D-pad is on
+it; none with the system's animations off. TV59 shows a name running.
+
+- Cost: designer (Opus), about 330k tokens over the round, 12 minutes.
