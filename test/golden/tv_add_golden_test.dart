@@ -3,27 +3,38 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 
 import '../support/pump_screen.dart';
 import '../support/tv_add_harness.dart';
 import '../support/tv_harness.dart';
 
 // Adding a config on the television as K34 draws it, at 960x540 in the four
-// themes: the ways to add (TV18), the typed link (TV20) and K7's step 2.2
-// with Add holding the ring (TV21). The system keyboard over TV20 is Android
-// TV's own and not drawn, so TV20's image shows the field above the empty half
-// the keyboard covers.
+// themes: the ways to add (TV18), the typing overlay over them with a long link
+// (TV20), a file that did not read (TV49) and K7's step 2.2 with Add holding
+// the ring (TV21). The system keyboard over the overlay is Android TV's own and
+// not drawn, so TV20's image shows the panel above the empty half the keyboard
+// covers.
+
+/// A made-up vless link long enough to wrap, as K34's sample.
+const _longLink =
+    'vless://3f1c9a2e-7b4d-4e8a-9c61-5d2f0b7a8e13@fra1.example.net:443'
+    '?type=xhttp&security=reality&sni=www.example.com&fp=chrome'
+    '&pbk=Zq7Kx2mW9rT4vB8nY3cL6pF1hD5sJ0gA2eU7iO4kM9w&sid=6ba85179e30d4fc2'
+    '&path=%2Fapi%2Fv2&mode=auto#Example%20Frankfurt%201';
 
 void _frames(
   String name,
   String label,
-  Future<void> Function(WidgetTester tester) steps,
-) {
+  Future<void> Function(WidgetTester tester) steps, {
+  PickedTextFile picked = const NothingPicked(),
+}) {
   for (final variant in goldenTelevisionVariants.entries) {
     testWidgets('$name $label, ${variant.key}', (tester) async {
       await underAndroid(() async {
-        await pumpTvAdd(tester, variant: variant.value);
+        await pumpTvAdd(tester, variant: variant.value, picked: picked);
         await steps(tester);
         await settleTv(tester);
         await expectLater(
@@ -41,11 +52,17 @@ void main() {
   // TV18: the D-pad on the first way.
   _frames('tv18', 'the ways to add', (tester) async {});
 
-  // TV20: the field holds the focus with a link typed in it.
+  // TV20: the overlay over TV18 with a long link typed in it.
   _frames('tv20', 'type a link', (tester) async {
     await openTypeLink(tester);
-    await enterLink(tester, tvAddedLink);
+    await enterLink(tester, _longLink);
   });
+
+  // TV49: a picked file did not read; TV18 again, the D-pad on Import from file
+  // and the message as that row's second line.
+  _frames('tv49', 'a file that did not read', (tester) async {
+    await pressKeys(tester, [LogicalKeyboardKey.select]);
+  }, picked: const PickedUnreadable());
 
   // TV21: the link read, Add holding the ring.
   _frames('tv21', 'step 2.2', (tester) async {

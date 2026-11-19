@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/features/settings/application/standard_routing.dart'
+    show dnsServersStored;
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../support/diagnostics_run.dart';
@@ -35,6 +37,21 @@ Future<void> _openAddresses(WidgetTester tester, ThemeVariant variant) async {
   await pumpTvDiagnostics(tester, variant: variant);
   await downTo(tester, _labels.diagnostics.checkAddresses);
   await pressKeys(tester, [_select]);
+}
+
+const _ownDns = 'https://dns.nextdns.io/3f9a1c';
+
+Future<void> _openDnsServer(
+  WidgetTester tester,
+  ThemeVariant variant, {
+  String? customDnsServers,
+}) async {
+  await pumpTvSettings(
+    tester,
+    variant: variant,
+    customDnsServers: customDnsServers,
+  );
+  await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
 }
 
 void _frames(
@@ -102,11 +119,35 @@ void main() {
     await pressKeys(tester, [_down, _down, _down, _right]);
   });
 
-  // TV39: the DNS server, the D-pad on Cloudflare, Automatic in force.
+  // TV39: the DNS server, the D-pad on Cloudflare, Automatic in force and an
+  // address of one's own kept from an earlier visit.
   _frames('tv39', 'the DNS server', (tester, variant) async {
-    await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
+    await _openDnsServer(
+      tester,
+      variant,
+      customDnsServers: dnsServersStored(_ownDns),
+    );
     await pressKeys(tester, [_down]);
+  });
+
+  // TV46: OK on Custom with nothing typed yet: the overlay over TV39.
+  _frames('tv46', 'Custom, empty', (tester, variant) async {
+    await _openDnsServer(tester, variant);
+    await downTo(tester, _labels.settings.routing.dnsServer.custom);
+    await pressKeys(tester, [_select]);
+  });
+
+  // TV47: Done met an address that does not read.
+  _frames('tv47', 'Custom, an address that does not read', (
+    tester,
+    variant,
+  ) async {
+    await _openDnsServer(tester, variant);
+    await downTo(tester, _labels.settings.routing.dnsServer.custom);
+    await pressKeys(tester, [_select]);
+    tester.testTextInput.enterText('https//dns.google/dns-query');
+    await pumpFrames(tester, frames: 2);
+    await pressKeyboardDone(tester);
   });
 
   // TV40: the open-source licences, the D-pad on Xray-Core: the row above
@@ -140,6 +181,20 @@ void main() {
   ) async {
     await _openAddresses(tester, variant);
     await pressKeys(tester, [_down]);
+  });
+
+  // TV45: OK on a check address: the overlay over TV37 with the stored address.
+  _frames('tv45', 'typing a check address', (tester, variant) async {
+    await _openAddresses(tester, variant);
+    await pressKeys(tester, [_down, _select]);
+  });
+
+  // TV48: the first Back over TV45: the keyboard away, Cancel and Save under the
+  // field, the D-pad on Save.
+  _frames('tv48', 'the keyboard hidden', (tester, variant) async {
+    await _openAddresses(tester, variant);
+    await pressKeys(tester, [_down, _select]);
+    await pressBack(tester);
   });
 
   // TV37 with Check addresses open, the D-pad on «Add address», scrolled into
