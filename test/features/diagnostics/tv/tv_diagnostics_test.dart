@@ -178,16 +178,6 @@ void main() {
       await pressKeys(tester, [_select]);
     }
 
-    Future<void> typeInto(WidgetTester tester, String text) async {
-      tester.testTextInput.enterText(text);
-      await pumpFrames(tester, frames: 2);
-    }
-
-    Future<void> done(WidgetTester tester) async {
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await settleTv(tester);
-    }
-
     testWidgets('the D-pad passes a field with no keyboard', (tester) async {
       await underAndroid(() async {
         await openAddresses(tester);
@@ -227,7 +217,7 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, changed);
+        await typeOnKeyboard(tester, changed);
 
         await pressBack(tester);
         await settleTv(tester);
@@ -251,7 +241,7 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, changed);
+        await typeOnKeyboard(tester, changed);
         await pressBack(tester);
         await settleTv(tester);
 
@@ -268,9 +258,9 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, changed);
+        await typeOnKeyboard(tester, changed);
 
-        await done(tester);
+        await pressKeyboardDone(tester);
 
         expect(tester.testTextInput.hasAnyClients, isFalse);
         expect(focusedSpot(), changed);
@@ -281,7 +271,7 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, changed);
+        await typeOnKeyboard(tester, changed);
         await pressBack(tester);
         await settleTv(tester);
 
@@ -318,7 +308,7 @@ void main() {
         final rows = find.byType(GlitchField).evaluate().length;
         await pressKeys(tester, [_select]);
 
-        await done(tester);
+        await pressKeyboardDone(tester);
 
         expect(focusedSpot(), _labels.diagnostics.addAddress);
         expect(find.byType(GlitchField), findsNWidgets(rows));
@@ -331,7 +321,7 @@ void main() {
         await downTo(tester, _labels.diagnostics.addAddress);
         final rows = find.byType(GlitchField).evaluate().length;
         await pressKeys(tester, [_select]);
-        await typeInto(tester, changed);
+        await typeOnKeyboard(tester, changed);
         await pressBack(tester);
         await settleTv(tester);
 
@@ -348,9 +338,9 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, '');
+        await typeOnKeyboard(tester, '');
 
-        await done(tester);
+        await pressKeyboardDone(tester);
 
         expect(focusedSpot(), defaultCheckAddresses[1]);
         expect(find.text(firstAddress), findsNothing);
@@ -363,9 +353,9 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, defaultCheckAddresses[1]);
+        await typeOnKeyboard(tester, defaultCheckAddresses[1]);
 
-        await done(tester);
+        await pressKeyboardDone(tester);
 
         expect(focusedSpot(), defaultCheckAddresses[1]);
         expect(find.text(firstAddress), findsNothing);
@@ -377,9 +367,9 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, 'htps://example.com/ping');
+        await typeOnKeyboard(tester, 'htps://example.com/ping');
 
-        await done(tester);
+        await pressKeyboardDone(tester);
 
         expect(find.text(_labels.url.schemeUnsupported), findsOneWidget);
         expect(tester.testTextInput.hasAnyClients, isTrue);
@@ -404,7 +394,7 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        await typeInto(tester, 'abc');
+        await typeOnKeyboard(tester, 'abc');
 
         for (final key in [_up, _down, _left, _right, _select]) {
           expect(await simulateKeyDownEvent(key), isFalse);

@@ -436,11 +436,6 @@ void main() {
         await pressKeys(tester, [_select]);
       }
 
-      Future<void> typeInto(WidgetTester tester, String text) async {
-        tester.testTextInput.enterText(text);
-        await pumpFrames(tester, frames: 2);
-      }
-
       testWidgets('is the last row, and OK opens the overlay on the keyboard '
           'with the formats line', (tester) async {
         await underAndroid(() async {
@@ -457,7 +452,7 @@ void main() {
       ) async {
         await underAndroid(() async {
           await openCustom(tester);
-          await typeInto(tester, 'https//dns.google/dns-query');
+          await typeOnKeyboard(tester, 'https//dns.google/dns-query');
 
           await pressKeyboardDone(tester);
 
@@ -471,7 +466,7 @@ void main() {
       ) async {
         await underAndroid(() async {
           await openCustom(tester);
-          await typeInto(tester, '1.1.1.1');
+          await typeOnKeyboard(tester, '1.1.1.1');
 
           await pressKeyboardDone(tester);
           await pumpFrames(tester, frames: 5);
@@ -496,7 +491,7 @@ void main() {
       testWidgets('two Backs close it without choosing', (tester) async {
         await underAndroid(() async {
           await openCustom(tester);
-          await typeInto(tester, '1.1.1.1');
+          await typeOnKeyboard(tester, '1.1.1.1');
 
           await pressBack(tester);
           expect(focusedSpot(), labels.common.save);

@@ -356,3 +356,10 @@ Future<void> focusPillItem(
       .requestFocus();
   await pumpFrames(tester, frames: 2);
 }
+
+/// Types [text] on the system keyboard of the field that holds it, replacing
+/// what it holds.
+Future<void> typeOnKeyboard(WidgetTester tester, String text) async {
+  tester.testTextInput.enterText(text);
+  await pumpFrames(tester, frames: 2);
+}

@@ -145,8 +145,7 @@ void main() {
     await _openDnsServer(tester, variant);
     await downTo(tester, _labels.settings.routing.dnsServer.custom);
     await pressKeys(tester, [_select]);
-    tester.testTextInput.enterText('https//dns.google/dns-query');
-    await pumpFrames(tester, frames: 2);
+    await typeOnKeyboard(tester, 'https//dns.google/dns-query');
     await pressKeyboardDone(tester);
   });
 
