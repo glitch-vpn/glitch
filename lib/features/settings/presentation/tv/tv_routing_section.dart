@@ -2,11 +2,14 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/result.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glitch_section.dart';
@@ -16,6 +19,7 @@ import '../../../../core/ui/glitch_toggle.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
+import '../../../../core/ui/tv_typing_overlay.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/tables.dart';
@@ -164,10 +168,10 @@ class _Routing extends ConsumerWidget {
   }
 }
 
-/// K35's DNS server: the ready resolvers as choice rows in one block, the radio
-/// alone marking the one in force. An address of one's own cannot be typed on a
-/// remote, so Custom is not offered. OK applies the choice and returns to the
-/// row; Back returns with nothing changed.
+/// K35's DNS server (TV39): the ready resolvers as choice rows in one block,
+/// the radio alone marking the one in force, and Custom last, whose own address
+/// is typed in K34's overlay. OK applies the choice and returns to the row; Back
+/// returns with nothing changed.
 class TvDnsServerScreen extends ConsumerWidget {
   const TvDnsServerScreen({super.key});
 
@@ -177,8 +181,9 @@ class TvDnsServerScreen extends ConsumerWidget {
     final selected = ref.watch(
       preferencesProvider.select((value) => value.value?.standardDns),
     );
-    final providerSet =
-        ref.watch(standardRoutingProvider).value?.providerSetsDns ?? false;
+    final routing = ref.watch(standardRoutingProvider).value;
+    final providerSet = routing?.providerSetsDns ?? false;
+    final customServers = dnsServersText(routing?.customDnsServers);
 
     Future<void> choose(StandardDns choice) async {
       final result = await ref
@@ -189,12 +194,46 @@ class TvDnsServerScreen extends ConsumerWidget {
       closeGlitchPanel(context);
     }
 
+    // An address that reads is stored and chosen together; one that does not
+    // keeps the overlay open, and an empty one acts as Cancel.
+    Future<void> typeCustom() async {
+      if (routing == null) return;
+      final settings = ref.read(settingsRepositoryProvider);
+      final editor = ref.read(standardRoutingEditorProvider);
+      final failure = t.invalid.dnsServer;
+      var applied = false;
+      await showTvTypingOverlay(
+        context,
+        label: t.dnsServer.title,
+        initialText: customServers,
+        placeholder: context.t.settings.dns.serverPlaceholder,
+        message: context.t.settings.dns.serverFormats,
+        multiline: customServers.contains('\n'),
+        commit: (text) async {
+          if (text.trim().isEmpty) return null;
+          if (!dnsServersRead(text)) return failure;
+          final stored = await editor.setCustomDnsServers(
+            routing.defaultGroupId,
+            text,
+          );
+          if (stored is Ok) {
+            applied = true;
+            final chosen = await settings.setStandardDns(StandardDns.custom);
+            if (context.mounted) reportRoutingWrite(context, ref, chosen);
+          } else if (context.mounted) {
+            reportRoutingWrite(context, ref, stored);
+          }
+          return null;
+        },
+      );
+      if (applied && context.mounted) closeGlitchPanel(context);
+    }
+
     final scale = context.tokens.metrics.scale;
-    // The screen opens on the choice in force; on none of the rows it offers,
-    // on the first.
+    // The screen opens on the choice in force; on a provider's DNS it does not
+    // set, on the first.
     final focused =
-        selected == StandardDns.custom ||
-                (selected == StandardDns.provider && !providerSet)
+        selected == StandardDns.provider && !providerSet
             ? StandardDns.automatic
             : selected;
 
@@ -228,6 +267,13 @@ class TvDnsServerScreen extends ConsumerWidget {
                   autofocus: focused == choice,
                   onSelect: () => choose(choice),
                 ),
+              _ChoiceRow(
+                label: t.dnsServer.custom,
+                description: customServers.isEmpty ? null : customServers,
+                selected: selected == StandardDns.custom,
+                autofocus: focused == StandardDns.custom,
+                onSelect: () => unawaited(typeCustom()),
+              ),
             ],
           ),
         ),
@@ -242,6 +288,7 @@ class _ChoiceRow extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     this.hint,
+    this.description,
     this.enabled = true,
     this.autofocus = false,
   });
@@ -249,6 +296,7 @@ class _ChoiceRow extends StatelessWidget {
   final String label;
   final bool selected;
   final String? hint;
+  final String? description;
   final bool enabled;
   final bool autofocus;
   final VoidCallback onSelect;
@@ -271,6 +319,8 @@ class _ChoiceRow extends StatelessWidget {
               lifted: focused,
               label: label,
               hint: hint,
+              description: description,
+              address: description != null,
               enabled: enabled,
               selected: selected,
               onTap: onSelect,

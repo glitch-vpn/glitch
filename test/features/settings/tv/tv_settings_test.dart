@@ -419,10 +419,92 @@ void main() {
       // Provider sets no DNS here, so the D-pad passes it.
       await pressKeys(tester, [_down]);
       expect(focusedSpot(), 'Cloudflare');
-      expect(find.text(_t.routing.dnsServer.custom), findsNothing);
+      expect(find.text(_t.routing.dnsServer.custom), findsOneWidget);
 
       await pressBack(tester);
       expect(focusedSpot(), _t.routing.dnsServer.title);
+    });
+
+    group('Custom', () {
+      final labels = AppLocale.en.translations;
+
+      Future<void> openCustom(WidgetTester tester) async {
+        await pumpTvSettings(tester);
+        await _toSection(tester, 'routing');
+        await pressKeys(tester, [_right, _down, _down, _down, _select]);
+        await downTo(tester, _t.routing.dnsServer.custom);
+        await pressKeys(tester, [_select]);
+      }
+
+      Future<void> typeInto(WidgetTester tester, String text) async {
+        tester.testTextInput.enterText(text);
+        await pumpFrames(tester, frames: 2);
+      }
+
+      testWidgets('is the last row, and OK opens the overlay on the keyboard '
+          'with the formats line', (tester) async {
+        await underAndroid(() async {
+          await openCustom(tester);
+
+          expect(tester.testTextInput.hasAnyClients, isTrue);
+          expect(find.text(_t.dns.serverFormats), findsOneWidget);
+          expect(find.text(labels.common.save), findsNothing);
+        });
+      });
+
+      testWidgets('an address that does not read stays open with its message', (
+        tester,
+      ) async {
+        await underAndroid(() async {
+          await openCustom(tester);
+          await typeInto(tester, 'https//dns.google/dns-query');
+
+          await pressKeyboardDone(tester);
+
+          expect(find.text(_t.routing.invalid.dnsServer), findsOneWidget);
+          expect(tester.testTextInput.hasAnyClients, isTrue);
+        });
+      });
+
+      testWidgets('an address that reads returns to the DNS server row', (
+        tester,
+      ) async {
+        await underAndroid(() async {
+          await openCustom(tester);
+          await typeInto(tester, '1.1.1.1');
+
+          await pressKeyboardDone(tester);
+          await pumpFrames(tester, frames: 5);
+
+          expect(focusedSpot(), _t.routing.dnsServer.title);
+        });
+      });
+
+      testWidgets('an empty field acts as Cancel and stays on Custom', (
+        tester,
+      ) async {
+        await underAndroid(() async {
+          await openCustom(tester);
+
+          await pressKeyboardDone(tester);
+
+          expect(focusedSpot(), _t.routing.dnsServer.custom);
+          expect(find.text(_t.dns.serverFormats), findsNothing);
+        });
+      });
+
+      testWidgets('two Backs close it without choosing', (tester) async {
+        await underAndroid(() async {
+          await openCustom(tester);
+          await typeInto(tester, '1.1.1.1');
+
+          await pressBack(tester);
+          expect(focusedSpot(), labels.common.save);
+          await pressBack(tester);
+
+          expect(focusedSpot(), _t.routing.dnsServer.custom);
+        });
+      });
     });
 
     testWidgets('OK on a resolver applies it and returns to the row', (
