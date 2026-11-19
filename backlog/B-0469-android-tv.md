@@ -941,3 +941,18 @@ arrows and select are not handled by the app; a platform check that hides Import
 activity resolves a document request, with its test; the walk above on the stick; `flutter analyze`
 clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
 Base: oss at the commit this run starts from.
+
+## The overlay's second round drawn, 2026-11-19
+
+designer, 086ed127: TV48 (the first Back hides the keyboard; Cancel and Save under the field, the
+focus on Save; a second Back or Cancel closes without writing), TV20 as the overlay over TV18 with a
+long link wrapping (the panel the safe area's width, growing upward to its top, the field scrolling
+inside to its end), TV49 (a file that does not read: the Import from file row's own message line in
+`danger-fg`); TV45–TV47 now stand on the keyboard. For the person: the focus on Save when the
+keyboard goes; the panel standing on the keyboard instead of centred in the upper half (a centred panel
+had no room to grow); TV20 wider than the other overlays; a Save on an invalid entry bringing the
+keyboard back by itself; the file failure on its row; the new draft string «This file could not be
+read». Left: the scrolled field cuts its top line partway; TV20's unreadable state is described, not
+drawn.
+
+- Cost: designer (Opus), about 322k tokens, 45 tool calls, 5 minutes after a restart.
