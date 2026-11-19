@@ -151,9 +151,3 @@ Future<void> enterLink(WidgetTester tester, String link) async {
   await tester.enterText(find.byType(EditableText), link);
   await pumpFrames(tester);
 }
-
-/// Done on the system keyboard.
-Future<void> pressKeyboardDone(WidgetTester tester) async {
-  await tester.testTextInput.receiveAction(TextInputAction.done);
-  await pumpFrames(tester);
-}

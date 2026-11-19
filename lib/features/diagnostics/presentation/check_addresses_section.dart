@@ -208,8 +208,11 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 
   /// Takes what the field holds when the user leaves it or submits it: a valid
   /// address is saved, an empty one drops its row, and anything else stays in
-  /// the field marked and unsaved.
+  /// the field marked and unsaved. Submitting also unfocuses the field, so the
+  /// same edit arrives twice; a row the first call dropped is not committed
+  /// again.
   void _commit(_Address row) {
+    if (!_rows.contains(row)) return;
     final text = row.controller.text.trim();
     if (text == (row.saved ?? '') && text.isNotEmpty) return;
 

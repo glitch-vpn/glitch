@@ -194,6 +194,48 @@ void main() {
         ]);
       });
 
+      testWidgets('Done on an emptied address drops its row once', (
+        tester,
+      ) async {
+        await pump(tester, mode: mode);
+        await _openAddresses(tester);
+
+        await _type(tester, 0, '');
+        await pressKeyboardDone(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(_fields, findsNWidgets(defaultCheckAddresses.length - 1));
+        expect(settings.writes.single, defaultCheckAddresses.skip(1));
+      });
+
+      testWidgets('Done on a duplicate of a saved address drops its row once', (
+        tester,
+      ) async {
+        await pump(tester, mode: mode);
+        await _openAddresses(tester);
+
+        await _type(tester, 0, defaultCheckAddresses[1]);
+        await pressKeyboardDone(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(_fields, findsNWidgets(defaultCheckAddresses.length - 1));
+        expect(settings.writes.single, defaultCheckAddresses.skip(1));
+      });
+
+      testWidgets('Done on a valid address saves it once', (tester) async {
+        await pump(tester, mode: mode);
+        await _openAddresses(tester);
+
+        await _type(tester, 0, 'https://example.com/ping');
+        await pressKeyboardDone(tester);
+
+        expect(tester.takeException(), isNull);
+        expect(settings.writes.single, [
+          'https://example.com/ping',
+          ...defaultCheckAddresses.skip(1),
+        ]);
+      });
+
       testWidgets('Add stops at ten addresses', (tester) async {
         await pump(tester, mode: mode);
         await _openAddresses(tester);

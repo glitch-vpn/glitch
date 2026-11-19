@@ -142,6 +142,12 @@ Future<void> pumpFrames(WidgetTester tester, {int frames = 8}) async {
   }
 }
 
+/// Done on the system keyboard.
+Future<void> pressKeyboardDone(WidgetTester tester) async {
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await pumpFrames(tester);
+}
+
 Future<void> pumpScreen(
   WidgetTester tester,
   Widget child, {
