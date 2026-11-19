@@ -2,11 +2,16 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
+import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/ui/tv_typing_overlay.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
+import '../add_config_stepper.dart';
 
 /// Types a link or a config into the add flow in K34's overlay (TV20, and the
 /// config text of TV21), taking what is saved as a paste is taken. One that
@@ -49,3 +54,14 @@ Future<LoadedText> typeIntoAddConfig(
   }
   return loaded;
 }
+
+/// The stop K7's config text stands in on the television: OK types it in K34's
+/// overlay, and the editor inside is for the eye.
+AddConfigFieldStop tvAddConfigFieldStop(AddConfigFlow flow) =>
+    (context, field) => TvFocusBox(
+      label: context.t.addConfig.tvFieldPlaceholder,
+      radius: context.tokens.metrics.roundControl,
+      enabled: !flow.fieldLocked,
+      onSelect: () => unawaited(typeIntoAddConfig(context, flow)),
+      builder: (context, focused) => IgnorePointer(child: field),
+    );

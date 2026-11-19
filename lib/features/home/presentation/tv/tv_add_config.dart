@@ -248,6 +248,7 @@ class _TvAddConfigReadStep extends StatelessWidget {
                         flow: flow,
                         showPaste: false,
                         fillSheet: true,
+                        fieldStop: tvAddConfigFieldStop(flow),
                       ),
                       AddConfigStepperActions(
                         flow: flow,

@@ -21,6 +21,7 @@ import '../application/home_notifier.dart';
 import '../application/pasted_link_reader.dart';
 import '../application/qr_scanner.dart';
 import 'add_config_stepper.dart';
+import 'tv/tv_type_into_flow.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
 /// finds the stepper already on screen.
@@ -144,6 +145,7 @@ Future<void> showAddConfigPanel(
         onSubmit: actions.submit,
         onDeleteUnfetched: actions.deleteUnfetched,
         fillSheet: !mode.isDesktop,
+        fieldStop: mode.isTelevision ? tvAddConfigFieldStop(flow) : null,
       );
       return GlitchPanelContent(
         title: content.title,

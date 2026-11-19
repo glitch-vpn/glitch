@@ -6,7 +6,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../core/layout/shell_mode.dart';
 import '../../../core/format/units.dart';
 import '../../../core/theme/glitch_effects.dart';
 import '../../../core/theme/glitch_metrics.dart';
@@ -17,7 +16,6 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
-import '../../../core/ui/tv_settings_rows.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/net/response_policy.dart';
@@ -27,7 +25,6 @@ import '../application/home_notifier.dart';
 import 'link_confirm.dart';
 import 'scanner_preview.dart';
 import 'subscription_details_body.dart';
-import 'tv/tv_type_into_flow.dart';
 import 'supported_formats.dart';
 
 /// K7: the add stepper's content for [flow], as the container holds it. The
@@ -39,12 +36,18 @@ import 'supported_formats.dart';
 ///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
 /// next; a drawer fills its own height.
+/// What a remote wraps the stepper's config field in: the television's stop
+/// whose OK types the config in K34's overlay. Null wraps nothing.
+typedef AddConfigFieldStop =
+    Widget Function(BuildContext context, Widget field);
+
 GlitchPanelContent addConfigStepperContent(
   BuildContext context,
   AddConfigFlow flow, {
   required VoidCallback onSubmit,
   required VoidCallback onDeleteUnfetched,
   bool fillSheet = false,
+  AddConfigFieldStop? fieldStop,
 }) {
   final step = flow.step;
   final translations = context.t.addConfig;
@@ -56,7 +59,11 @@ GlitchPanelContent addConfigStepperContent(
             : translations.title,
     icon: context.tokens.icons.vpnLock,
     bodyKey: step == AddConfigStep.added || step == AddConfigStep.linkConfirm,
-    body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
+    body: AddConfigStepperBody(
+      flow: flow,
+      fillSheet: fillSheet,
+      fieldStop: fieldStop,
+    ),
     footer: AddConfigStepperActions(
       flow: flow,
       onSubmit: onSubmit,
@@ -103,6 +110,7 @@ class AddConfigStepperBody extends StatelessWidget {
     required this.flow,
     this.fillSheet = false,
     this.showPaste = true,
+    this.fieldStop,
     super.key,
   });
 
@@ -117,6 +125,9 @@ class AddConfigStepperBody extends StatelessWidget {
 
   /// False where there is no clipboard to take from (the television).
   final bool showPaste;
+
+  /// The television's stop for the config text; see [AddConfigFieldStop].
+  final AddConfigFieldStop? fieldStop;
 
   @override
   Widget build(BuildContext context) {
@@ -159,10 +170,7 @@ class AddConfigStepperBody extends StatelessWidget {
                       GlitchField.minimumCodeLines *
                           GlitchField.codeLineHeight) *
                   metrics.scale,
-              stretching: AddConfigField(
-                flow: flow,
-                typesInOverlay: context.shellMode.isTelevision,
-              ),
+              stretching: AddConfigField(flow: flow, stop: fieldStop),
               fixed: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -253,18 +261,14 @@ class _ScannerViewState extends State<_ScannerView> {
   }
 }
 
-/// The stepper's field: K7's config editor. Where a remote types it
-/// ([typesInOverlay], the television) it is one stop whose OK opens K34's
-/// overlay, since the editor itself takes no keyboard there.
+/// The stepper's field: K7's config editor. Where a remote types it, the
+/// caller hands it a [stop] to stand in, and the editor is read-only inside it,
+/// since a remote types in K34's overlay.
 class AddConfigField extends StatelessWidget {
-  const AddConfigField({
-    required this.flow,
-    this.typesInOverlay = false,
-    super.key,
-  });
+  const AddConfigField({required this.flow, this.stop, super.key});
 
   final AddConfigFlow flow;
-  final bool typesInOverlay;
+  final AddConfigFieldStop? stop;
 
   @override
   Widget build(BuildContext context) {
@@ -294,17 +298,9 @@ class AddConfigField extends StatelessWidget {
       message: message,
       messageLine: message != null,
       enabled: !flow.fieldLocked,
-      readOnly: typesInOverlay,
+      readOnly: stop != null,
     );
-    if (!typesInOverlay) return field;
-
-    return TvFocusBox(
-      label: translations.tvFieldPlaceholder,
-      radius: context.tokens.metrics.roundControl,
-      enabled: !flow.fieldLocked,
-      onSelect: () => unawaited(typeIntoAddConfig(context, flow)),
-      builder: (context, focused) => IgnorePointer(child: field),
-    );
+    return stop?.call(context, field) ?? field;
   }
 }
 
