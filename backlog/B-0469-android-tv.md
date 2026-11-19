@@ -871,3 +871,17 @@ Flows: none; the person reviews the pages.
 Done when: `python -I tool/design/design_index.py` rerun and committed; each new or changed frame
 rendered from disk and looked at; the digest not touched.
 Base: oss at the commit the designer starts from.
+
+## The typing overlay drawn, 2026-11-19
+
+designer, bd0c7c71: `TvTypingPanel` and `TvTypingOverlay` on K34 (an F13 card, 560 wide, over a scrim,
+centred in the upper half above the system keyboard, which is now drawn as the lower half); TV45 (a
+check address being typed over TV37), TV39 with «Custom» back, TV46 (Custom, empty), TV47 (Done on an
+address that does not read). For the person's review, as drawn: the panel is a card, not the bare
+field on the scrim; Back keeps what was typed (for a check address that writes it; Custom is chosen
+only by Done); no Done button in the panel, the keyboard's Done does it; Done on an empty check address
+removes the row, on an empty Custom acts as Back, on an invalid entry is refused with the field's
+message; the panel covers part of the band. The designer recommends the overlay on TV20 too (Type a
+link opens it over TV18), which would need another place for «file does not read»; not drawn.
+
+- Cost: designer (Opus), about 316k tokens, 67 tool calls, 10 minutes.
