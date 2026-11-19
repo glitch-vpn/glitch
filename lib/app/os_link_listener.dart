@@ -75,6 +75,9 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
         await showAddConfig(context, ref, incomingServers: servers);
       case IncomingRoutingProfile(:final json):
         await openRoutingLink(context, ref, json);
+      case IncomingDeviceLink():
+        // Opened by the Send to TV and Receive from TV screens, which come later.
+        break;
       case IncomingRefused(:final reason):
         toasts?.show(
           type: GlitchToastType.warning,

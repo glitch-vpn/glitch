@@ -3,9 +3,12 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/utils/untrusted_input.dart';
+import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
+import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/data/sources/parsed_server.dart';
 
@@ -267,6 +270,52 @@ void main() {
       );
 
       expect(link, isA<IncomingRefused>());
+    });
+  });
+
+  group('a device link', () {
+    test('an invitation is read back from its link', () {
+      final invitation = (
+        address: InternetAddress('192.168.1.24'),
+        port: 41873,
+        code: 'K7QM2X',
+        direction: LinkDirection.fromListener,
+      );
+      final link = _read(writeLinkInvitation(invitation));
+
+      expect(link, isA<IncomingDeviceLink>());
+      final read = (link as IncomingDeviceLink).invitation;
+      expect(read.address.address, '192.168.1.24');
+      expect(read.port, 41873);
+      expect(read.code, 'K7QM2X');
+      expect(read.direction, LinkDirection.fromListener);
+    });
+
+    test('a public address still reaches the client to refuse', () {
+      final link = _read('glitchvpn://link/to-listener/8.8.8.8:41873/K7QM2X');
+      expect(link, isA<IncomingDeviceLink>());
+    });
+
+    test('a malformed one is refused', () {
+      for (final text in [
+        'glitchvpn://link/',
+        'glitchvpn://link/to-listener/192.168.1.24:41873',
+        'glitchvpn://link/to-listener/192.168.01.24:41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:0/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2',
+        'glitchvpn://link/sideways/192.168.1.24:41873/K7QM2X',
+        'glitchvpn://link/to-listener/[::1]:41873/K7QM2X',
+        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X',
+      ]) {
+        expect(_read(text), isA<IncomingRefused>(), reason: text);
+      }
+    });
+
+    test('is read on a worker', () async {
+      final link = await readIncomingLink(
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X',
+      );
+      expect(link, isA<IncomingDeviceLink>());
     });
   });
 

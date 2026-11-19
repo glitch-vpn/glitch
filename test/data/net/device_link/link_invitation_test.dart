@@ -19,7 +19,7 @@ void main() {
 
     test('an invitation is written and read back', () {
       final text = writeLinkInvitation(invitation);
-      expect(text, 'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X');
+      expect(text, 'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X');
       final read = readLinkInvitation(text)!;
       expect(read.address.address, '192.168.1.24');
       expect(read.port, 41873);
@@ -39,7 +39,7 @@ void main() {
 
     test('a code read from an invitation is normalised', () {
       final read = readLinkInvitation(
-        'glitch-link:1:to-listener:192.168.1.24:41873:k7q-m2x',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/k7q-m2x',
       );
       expect(read!.code, 'K7QM2X');
     });
@@ -48,14 +48,18 @@ void main() {
       for (final text in [
         '',
         'vless://made-up@example.invalid:443',
-        'glitch-link:2:to-listener:192.168.1.24:41873:K7QM2X',
-        'glitch-link:1:sideways:192.168.1.24:41873:K7QM2X',
-        'glitch-link:1:to-listener:192.168.1.24:0:K7QM2X',
-        'glitch-link:1:to-listener:192.168.1.24:65536:K7QM2X',
-        'glitch-link:1:to-listener:::1:41873:K7QM2X',
-        'glitch-link:1:to-listener:example.invalid:41873:K7QM2X',
-        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2',
-        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X:extra',
+        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X',
+        'glitchvpn://import/to-listener/192.168.1.24:41873/K7QM2X',
+        'glitchvpn://link/sideways/192.168.1.24:41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:0/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:65536/K7QM2X',
+        'glitchvpn://link/to-listener/[::1]:41873/K7QM2X',
+        'glitchvpn://link/to-listener/example.invalid:41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.01.24:41873/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2',
+        'glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X/extra',
+        'glitchvpn://link/to-listener/192.168.1.24/K7QM2X',
+        'glitchvpn://link/to-listener/192.168.1.24%3A41873/K7QM2X',
       ]) {
         expect(readLinkInvitation(text), isNull, reason: text);
       }
@@ -64,11 +68,18 @@ void main() {
     test('text after a NUL in an address never reaches the screen', () {
       final nul = String.fromCharCode(0);
       final read = readLinkInvitation(
-        'glitch-link:1:from-listener:10.0.0.1$nul Living Room TV (verified)'
-        ':41873:K7QM2X',
+        'glitchvpn://link/from-listener/10.0.0.1$nul Living Room TV (verified)'
+        ':41873/K7QM2X',
       );
       expect(read, isNull);
       expect(readLinkEndpoint('192.168.1.24${nul}junk:41873'), isNull);
+    });
+
+    test('the scheme and path are read in any case', () {
+      final read = readLinkInvitation(
+        ' GlitchVPN://Link/to-listener/192.168.1.24:41873/K7QM2X ',
+      );
+      expect(read!.port, 41873);
     });
 
     test('an address is rebuilt from its four numbers', () {

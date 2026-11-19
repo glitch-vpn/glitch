@@ -4,6 +4,7 @@
 
 import 'dart:io';
 
+import '../../sources/deep_link_schemes.dart';
 import 'link_code.dart';
 import 'link_direction.dart';
 
@@ -14,38 +15,34 @@ typedef LinkInvitation =
 /// Where a listener is: the two halves of `192.168.1.24:41873`.
 typedef LinkEndpoint = ({InternetAddress address, int port});
 
-const _invitationPrefix = 'glitch-link';
-const _invitationVersion = '1';
+const _invitationPrefix = '$ownDeepLinkScheme://link/';
 
-/// The text of a QR: `glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X`.
-/// The prefix tells it from a config's QR, and the direction lets the phone
-/// refuse a code scanned in the wrong flow before it connects. An address is
-/// IPv4, so it holds no colon; [code] is the six symbols, not the display
+/// The text of a QR a phone's camera opens in the app:
+/// `glitchvpn://link/to-listener/192.168.1.24:41873/K7QM2X`. The `link/` path
+/// tells it from a config's link, and the direction lets the phone refuse a
+/// code scanned in the wrong flow before it connects. An address is IPv4, so
+/// it holds no colon but the port's; [code] is the six symbols, not the display
 /// form.
-String writeLinkInvitation(LinkInvitation invitation) => [
-  _invitationPrefix,
-  _invitationVersion,
-  invitation.direction.label,
-  writeLinkEndpoint((address: invitation.address, port: invitation.port)),
-  invitation.code,
-].join(':');
+String writeLinkInvitation(LinkInvitation invitation) =>
+    '$_invitationPrefix${invitation.direction.label}/'
+    '${writeLinkEndpoint((address: invitation.address, port: invitation.port))}'
+    '/${invitation.code}';
 
-/// The invitation a QR's [text] holds, or null when it is not one: any other
-/// version, direction or shape, an address that is not IPv4, a port outside
-/// 1-65535, a code that is not six symbols. Whether the address is on a LAN
-/// is the client's to say.
+/// The invitation a link's [text] holds, or null when it is not one: another
+/// scheme or path, any other direction or shape, an address that is not IPv4, a
+/// port outside 1-65535, a code that is not six symbols. Nothing is
+/// percent-decoded. Whether the address is on a LAN is the client's to say.
 LinkInvitation? readLinkInvitation(String text) {
-  final parts = text.trim().split(':');
-  if (parts.length != 6) return null;
-  if (parts[0] != _invitationPrefix || parts[1] != _invitationVersion) {
-    return null;
-  }
+  final link = text.trim();
+  if (!link.toLowerCase().startsWith(_invitationPrefix)) return null;
+  final parts = link.substring(_invitationPrefix.length).split('/');
+  if (parts.length != 3) return null;
   final direction =
       LinkDirection.values
-          .where((candidate) => candidate.label == parts[2])
+          .where((candidate) => candidate.label == parts[0])
           .firstOrNull;
-  final endpoint = readLinkEndpoint('${parts[3]}:${parts[4]}');
-  final code = normalizeLinkCode(parts[5]);
+  final endpoint = readLinkEndpoint(parts[1]);
+  final code = normalizeLinkCode(parts[2]);
   if (direction == null || endpoint == null || code == null) return null;
   return (
     address: endpoint.address,

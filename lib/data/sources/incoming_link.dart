@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import '../../core/utils/untrusted_input.dart';
+import '../net/device_link/link_invitation.dart';
 import 'config_blob.dart';
 import 'deep_link_schemes.dart';
 import 'import_link.dart';
@@ -86,6 +87,18 @@ final class IncomingConfigs extends IncomingLink {
   String toString() => 'IncomingConfigs';
 }
 
+/// A device link's invitation: where a TV listens and the code that opens it.
+/// Opening it connects to nothing; the address is still the client's to hold to
+/// a private IPv4 when the link is used.
+final class IncomingDeviceLink extends IncomingLink {
+  const IncomingDeviceLink(this.invitation);
+
+  final LinkInvitation invitation;
+
+  @override
+  String toString() => 'IncomingDeviceLink(${invitation.direction.label})';
+}
+
 enum IncomingRefusal { unreadable, encrypted }
 
 /// A link that carries nothing the app may import.
@@ -158,6 +171,11 @@ IncomingLink incomingLinkFrom(String raw) {
   if (link == null || link.length > maximumIncomingLinkLength) {
     return const IncomingRefused(IncomingRefusal.unreadable);
   }
+
+  // Checked here and not in `importedLinkFrom`, which a paste also reads: a
+  // device link must never arrive as a pasted config.
+  final invitation = readLinkInvitation(link);
+  if (invitation != null) return IncomingDeviceLink(invitation);
 
   return switch (importedLinkFrom(link)) {
     ImportedSubscription(:final url) => _subscription(url),
