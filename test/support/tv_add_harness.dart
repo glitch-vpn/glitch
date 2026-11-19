@@ -146,8 +146,8 @@ Future<void> openTypeLink(WidgetTester tester) => pressKeys(tester, [
   LogicalKeyboardKey.select,
 ]);
 
-/// Enters [link] in TV20's field.
+/// Enters [link] in the typing overlay's field, the topmost one.
 Future<void> enterLink(WidgetTester tester, String link) async {
-  await tester.enterText(find.byType(EditableText), link);
+  await tester.enterText(find.byType(EditableText).last, link);
   await pumpFrames(tester);
 }

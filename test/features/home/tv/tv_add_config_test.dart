@@ -84,16 +84,83 @@ void main() {
     });
   });
 
-  testWidgets('Back from TV20 returns to TV18', (tester) async {
+  testWidgets('OK on Type a link opens the overlay over TV18 with the field '
+      'empty', (tester) async {
     await underAndroid(() async {
       await pumpTvAdd(tester);
       await openTypeLink(tester);
+
       expect(find.byType(GlitchField), findsOneWidget);
+      expect(_text(_t.addConfig.tvFieldPlaceholder), findsOneWidget);
+      expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+    });
+  });
+
+  testWidgets('the first Back hides the keyboard, the second closes and keeps '
+      'nothing', (tester) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await openTypeLink(tester);
+      await enterLink(tester, tvAddedLink);
+
+      await pressBack(tester);
+      expect(_text(_t.common.save), findsOneWidget);
+      expect(_focused(), _t.common.save);
 
       await pressBack(tester);
 
       expect(find.byType(GlitchField), findsNothing);
       expect(_text(_t.addConfig.tvImportFromFile), findsOneWidget);
+      expect(_focused(), _t.addConfig.tvTypeLink);
+
+      await openTypeLink(tester);
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+        isEmpty,
+      );
+    });
+  });
+
+  testWidgets('Save with a link that reads goes to step 2.2', (tester) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await openTypeLink(tester);
+      await enterLink(tester, tvAddedLink);
+      await pressBack(tester);
+
+      await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+      expect(_focused(), _t.addConfig.submit);
+    });
+  });
+
+  testWidgets('a link that does not read stays open with the message', (
+    tester,
+  ) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await openTypeLink(tester);
+
+      await _typeLink(tester, 'not a link');
+
+      expect(find.byType(GlitchField), findsOneWidget);
+      expect(_text(_t.configImport.malformedLink), findsOneWidget);
+      expect(_text(_t.addConfig.submit), findsNothing);
+
+      await enterLink(tester, 'not a link either');
+      expect(_text(_t.configImport.malformedLink), findsNothing);
+    });
+  });
+
+  testWidgets('Done on an empty field acts as Cancel', (tester) async {
+    await underAndroid(() async {
+      await pumpTvAdd(tester);
+      await openTypeLink(tester);
+
+      await pressKeyboardDone(tester);
+
+      expect(find.byType(GlitchField), findsNothing);
       expect(_focused(), _t.addConfig.tvTypeLink);
     });
   });
@@ -135,17 +202,74 @@ void main() {
     });
   });
 
-  testWidgets('TV21 shows the read config without a way into it', (
-    tester,
-  ) async {
-    await underAndroid(() async {
+  group('the config text of TV21', () {
+    Future<void> openConfigText(WidgetTester tester) async {
       await pumpTvAdd(tester);
       await openTypeLink(tester);
       await _typeLink(tester, tvAddedServer);
+      // The formats toggle stands between Add and the config text.
+      await pressKeys(tester, [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowUp,
+      ]);
+    }
 
-      final editable = tester.widget<EditableText>(find.byType(EditableText));
-      expect(editable.readOnly, isTrue);
-      expect(editable.focusNode.canRequestFocus, isFalse);
+    String shownConfig(WidgetTester tester) =>
+        tester.widget<EditableText>(find.byType(EditableText)).controller.text;
+
+    testWidgets('is a stop whose OK opens the overlay with the config', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openConfigText(tester);
+        expect(_focused(), _t.addConfig.tvFieldPlaceholder);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+        expect(
+          find.descendant(
+            of: find.byType(TextField).last,
+            matching: find.text(tvAddedServer),
+          ),
+          findsOneWidget,
+        );
+      });
+    });
+
+    testWidgets('Done with another config that reads replaces it', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openConfigText(tester);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+        await enterLink(tester, tvAddedLink);
+        await pressKeyboardDone(tester);
+
+        expect(find.byType(TextField), findsOneWidget);
+        expect(shownConfig(tester), tvAddedLink);
+        expect(_focused(), _t.addConfig.tvFieldPlaceholder);
+      });
+    });
+
+    testWidgets('Cancel after a text that does not read restores the config', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openConfigText(tester);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+        await enterLink(tester, 'not a config');
+        await pressKeyboardDone(tester);
+        expect(_text(_t.configImport.malformedLink), findsOneWidget);
+
+        await pressBack(tester);
+        await pressBack(tester);
+
+        expect(shownConfig(tester), tvAddedServer);
+        expect(_text(_t.addConfig.submit), findsOneWidget);
+      });
     });
   });
 
@@ -203,28 +327,31 @@ void main() {
       });
     });
 
-    testWidgets('a file that does not read opens TV20 with the message', (
-      tester,
-    ) async {
+    testWidgets('a file that does not read stays on TV18 with the message '
+        'under the row', (tester) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: const PickedUnreadable());
         await pressKeys(tester, [LogicalKeyboardKey.select]);
 
-        expect(find.byType(GlitchField), findsOneWidget);
-        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(find.byType(GlitchField), findsNothing);
+        expect(_text(_t.addConfig.tvFileUnreadable), findsOneWidget);
+        expect(_focused(), _t.addConfig.tvImportFromFile);
         expect(_text(_t.addConfig.submit), findsNothing);
+
+        await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+        expect(_text(_t.addConfig.tvFileUnreadable), findsNothing);
       });
     });
 
-    testWidgets('a text that does not read opens TV20 with the message', (
+    testWidgets('a text that does not read stays on TV18 with the message', (
       tester,
     ) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: const PickedText('not a config'));
         await pressKeys(tester, [LogicalKeyboardKey.select]);
 
-        expect(find.byType(GlitchField), findsOneWidget);
-        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(find.byType(GlitchField), findsNothing);
+        expect(_text(_t.addConfig.tvFileUnreadable), findsOneWidget);
       });
     });
 
@@ -243,10 +370,11 @@ void main() {
     });
   });
 
-  group('Import from file after a typed link that reads', () {
+  group('Import from file after a typed link left unsaved', () {
     Future<void> importAfterTypedLink(WidgetTester tester) async {
       await openTypeLink(tester);
       await enterLink(tester, tvAddedLink);
+      await pressBack(tester);
       await pressBack(tester);
       await pressKeys(tester, [
         LogicalKeyboardKey.arrowUp,
@@ -254,14 +382,14 @@ void main() {
       ]);
     }
 
-    testWidgets('a file that does not read opens TV20 with Add gone', (
+    testWidgets('a file that does not read shows its message with Add gone', (
       tester,
     ) async {
       await underAndroid(() async {
         await pumpTvAdd(tester, picked: const PickedUnreadable());
         await importAfterTypedLink(tester);
 
-        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(_text(_t.addConfig.tvFileUnreadable), findsOneWidget);
         expect(_text(_t.addConfig.submit), findsNothing);
       });
     });
@@ -289,7 +417,7 @@ void main() {
         );
         await importAfterTypedLink(tester);
 
-        expect(_text(_t.addConfig.unsupportedFormat), findsOneWidget);
+        expect(_text(_t.addConfig.tvFileUnreadable), findsOneWidget);
         expect(_text(_t.addConfig.submit), findsNothing);
       });
     });

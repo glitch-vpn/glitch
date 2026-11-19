@@ -1,0 +1,51 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/widgets.dart';
+
+import '../../../../core/ui/tv_typing_overlay.dart';
+import '../../../../i18n/translations.g.dart';
+import '../../application/add_config_flow.dart';
+
+/// Types a link or a config into the add flow in K34's overlay (TV20, and the
+/// config text of TV21), taking what is saved as a paste is taken. One that
+/// reads is the flow's text from then on; one that does not keeps the overlay
+/// open with the field's message, and an empty one acts as Cancel. Whatever
+/// does not read leaves the flow with the text it had before.
+///
+/// Answers what the saved text was read as.
+Future<LoadedText> typeIntoAddConfig(
+  BuildContext context,
+  AddConfigFlow flow,
+) async {
+  final t = context.t;
+  final before = flow.input.text;
+  var loaded = LoadedText.nothing;
+
+  await showTvTypingOverlay(
+    context,
+    label: t.addConfig.tvFieldPlaceholder,
+    initialText: before,
+    wide: true,
+    multiline: before.contains('\n'),
+    commit: (text) async {
+      if (text.trim().isEmpty) return null;
+      loaded = await flow.load(text);
+      if (loaded != LoadedText.unreadable) return null;
+      return switch (flow.fieldError) {
+        AddConfigFieldError.encrypted => t.addConfig.cryptUnsupported,
+        _ => t.configImport.malformedLink,
+      };
+    },
+  );
+
+  if (loaded != LoadedText.reads) {
+    if (before.trim().isEmpty) {
+      flow.input.clear();
+    } else {
+      await flow.load(before);
+    }
+  }
+  return loaded;
+}

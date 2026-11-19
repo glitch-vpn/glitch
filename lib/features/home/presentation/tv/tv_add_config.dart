@@ -15,13 +15,13 @@ import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
-import '../../../../core/ui/tv_typing_field.dart';
 import '../../../../core/utils/picked_text_file.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
+import 'tv_type_into_flow.dart';
 
 /// Adding a config on the television (TV18, TV20, TV21): the ways to add, a
 /// typed link, and K7's step 2.2 with Add holding the ring. Nothing is stored
@@ -64,8 +64,9 @@ Future<void> pushTvAddConfig(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// TV18.
-class _TvAddWays extends StatelessWidget {
+/// TV18, and TV20 over it: Type a link opens the typing overlay, and a file
+/// that does not read comes back here, with its message under Import from file.
+class _TvAddWays extends StatefulWidget {
   const _TvAddWays({
     required this.flow,
     required this.actions,
@@ -79,33 +80,73 @@ class _TvAddWays extends StatelessWidget {
 
   final bool canImport;
 
+  @override
+  State<_TvAddWays> createState() => _TvAddWaysState();
+}
+
+class _TvAddWaysState extends State<_TvAddWays> {
+  final _importRow = FocusNode();
+  bool _fileUnreadable = false;
+
+  AddConfigFlow get _flow => widget.flow;
+
+  @override
+  void initState() {
+    super.initState();
+    _importRow.addListener(_forgetFileFailure);
+  }
+
+  @override
+  void dispose() {
+    _importRow
+      ..removeListener(_forgetFileFailure)
+      ..dispose();
+    super.dispose();
+  }
+
+  /// The message stays while the D-pad is on the row.
+  void _forgetFileFailure() {
+    if (!_importRow.hasFocus && _fileUnreadable) {
+      setState(() => _fileUnreadable = false);
+    }
+  }
+
   Future<void> _importFile(BuildContext context) async {
     final LoadedText loaded;
-    switch (await picker.pick()) {
+    switch (await widget.picker.pick()) {
       case NothingPicked():
         return;
       case PickedUnreadable():
-        flow.rejectUnreadable();
+        _flow.rejectUnreadable();
         loaded = LoadedText.unreadable;
       case PickedText(:final text):
-        loaded = await flow.load(text);
+        loaded = await _flow.load(text);
     }
     if (!context.mounted) return;
     switch (loaded) {
       case LoadedText.reads:
-        await pushTvScreen<void>(
-          context,
-          (_) => _TvAddConfigReadStep(flow: flow, actions: actions),
-        );
+        await _pushReadStep(context);
       case LoadedText.unreadable:
-        await pushTvScreen<void>(
-          context,
-          (_) => _TvTypeLink(flow: flow, actions: actions),
-        );
+        _flow.input.clear();
+        setState(() => _fileUnreadable = true);
+        _importRow.requestFocus();
       case LoadedText.nothing:
         // A routing link the routing import took, or blank text.
-        flow.input.clear();
+        _flow.input.clear();
     }
+  }
+
+  Future<void> _pushReadStep(BuildContext context) => pushTvScreen<void>(
+    context,
+    (_) => _TvAddConfigReadStep(flow: _flow, actions: widget.actions),
+  );
+
+  /// TV20: the link is typed in the overlay; one that reads goes on to step
+  /// 2.2.
+  Future<void> _typeLink(BuildContext context) async {
+    final loaded = await typeIntoAddConfig(context, _flow);
+    if (!context.mounted || loaded != LoadedText.reads) return;
+    await _pushReadStep(context);
   }
 
   @override
@@ -122,77 +163,29 @@ class _TvAddWays extends StatelessWidget {
           padding: EdgeInsets.all(reach),
           child: GlitchSettingsGroup.unclipped(
             children: [
-              if (canImport)
+              if (widget.canImport)
                 TvSettingsRow(
                   autofocus: true,
+                  focusNode:
+                      _importRow..debugLabel = t.addConfig.tvImportFromFile,
                   icon: tokens.icons.importFromFile,
                   label: t.addConfig.tvImportFromFile,
+                  description:
+                      _fileUnreadable ? t.addConfig.tvFileUnreadable : null,
+                  descriptionColor: tokens.colors.dangerFg,
                   trail: GlitchRowTrail.link,
                   onSelect: () => unawaited(_importFile(context)),
                 ),
               TvSettingsRow(
-                autofocus: !canImport,
+                autofocus: !widget.canImport,
                 icon: tokens.icons.typeLink,
                 label: t.addConfig.tvTypeLink,
                 trail: GlitchRowTrail.link,
-                onSelect:
-                    () => unawaited(
-                      pushTvScreen<void>(
-                        context,
-                        (_) => _TvTypeLink(flow: flow, actions: actions),
-                      ),
-                    ),
+                onSelect: () => unawaited(_typeLink(context)),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// TV20: the field holds the focus and the system's keyboard stands over the
-/// lower half. Done on that keyboard takes a link that reads on to step 2.2.
-class _TvTypeLink extends StatelessWidget {
-  const _TvTypeLink({required this.flow, required this.actions});
-
-  final AddConfigFlow flow;
-  final AddConfigActions actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    final reach = TvLayout.focusRoom * context.tokens.metrics.scale;
-
-    return TvScreen(
-      backLabel: t.addConfig.title,
-      title: t.addConfig.tvTypeLink,
-      child: ListenableBuilder(
-        listenable: flow,
-        builder:
-            (context, _) => TvFocusRoom(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(reach),
-                child: TvTypingField(
-                  child: AddConfigField.singleValue(
-                    flow: flow,
-                    autofocus: true,
-                    onSubmitted: (_) {
-                      if (flow.step == AddConfigStep.empty) return;
-                      unawaited(
-                        pushTvScreen<void>(
-                          context,
-                          (_) => _TvAddConfigReadStep(
-                            flow: flow,
-                            actions: actions,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ),
       ),
     );
   }

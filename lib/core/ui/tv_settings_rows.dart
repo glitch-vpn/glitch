@@ -43,8 +43,7 @@ void ensureTvFocusVisible(BuildContext context, {double clearBelow = 0}) {
 /// [onKeyEvent] first, so an element whose control takes ← and → keeps them.
 ///
 /// It is one focus node: what [builder] draws is for the eye, and the remote
-/// does not stand on a control inside it, unless [holdsInput] hands the focus
-/// to a text field there while the user types.
+/// does not stand on a control inside it.
 class TvFocusBox extends StatefulWidget {
   const TvFocusBox({
     required this.radius,
@@ -53,7 +52,6 @@ class TvFocusBox extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
     this.selected = false,
-    this.holdsInput = false,
     this.clearBelow = 0,
     this.focusNode,
     this.onSelect,
@@ -73,12 +71,6 @@ class TvFocusBox extends StatefulWidget {
   /// The element is the one a screen reader hears as chosen, such as the
   /// section shown.
   final bool selected;
-
-  /// The control [builder] draws takes the focus itself while this is true,
-  /// such as a text field the remote types in after OK. The element is then
-  /// focused, ringed and lifted only while it holds the focus itself; while
-  /// false the control inside cannot take the focus.
-  final bool holdsInput;
 
   /// How much of its scroll view the element keeps free under it once it is
   /// reached, such as the height of the fade a list ends in.
@@ -152,9 +144,7 @@ class _TvFocusBoxState extends State<TvFocusBox> {
 
   @override
   Widget build(BuildContext context) {
-    final focused =
-        (widget.holdsInput ? _node.hasPrimaryFocus : _node.hasFocus) &&
-        widget.enabled;
+    final focused = _node.hasFocus && widget.enabled;
 
     return Semantics(
       container: true,
@@ -172,10 +162,7 @@ class _TvFocusBoxState extends State<TvFocusBox> {
           radius: widget.radius,
           autofocus: widget.autofocus,
           onKeyEvent: _onKeyEvent,
-          child: ExcludeFocus(
-            excluding: !widget.holdsInput,
-            child: widget.builder(context, focused),
-          ),
+          child: ExcludeFocus(child: widget.builder(context, focused)),
         ),
       ),
     );
@@ -190,6 +177,7 @@ class TvSettingsRow extends StatelessWidget {
     this.icon,
     this.value,
     this.description,
+    this.descriptionColor,
     this.control,
     this.trail,
     this.address = false,
@@ -209,6 +197,7 @@ class TvSettingsRow extends StatelessWidget {
   final IconData? icon;
   final String? value;
   final String? description;
+  final Color? descriptionColor;
   final Widget? control;
   final GlitchRowTrail? trail;
   final bool address;
@@ -239,6 +228,7 @@ class TvSettingsRow extends StatelessWidget {
               label: label,
               value: value,
               description: description,
+              descriptionColor: descriptionColor,
               address: address,
               control: control,
               trail: trail,

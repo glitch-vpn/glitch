@@ -17,6 +17,7 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
+import '../../../core/ui/tv_settings_rows.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/net/response_policy.dart';
@@ -26,6 +27,7 @@ import '../application/home_notifier.dart';
 import 'link_confirm.dart';
 import 'scanner_preview.dart';
 import 'subscription_details_body.dart';
+import 'tv/tv_type_into_flow.dart';
 import 'supported_formats.dart';
 
 /// K7: the add stepper's content for [flow], as the container holds it. The
@@ -159,7 +161,7 @@ class AddConfigStepperBody extends StatelessWidget {
                   metrics.scale,
               stretching: AddConfigField(
                 flow: flow,
-                readOnly: context.shellMode.isTelevision,
+                typesInOverlay: context.shellMode.isTelevision,
               ),
               fixed: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -251,30 +253,18 @@ class _ScannerViewState extends State<_ScannerView> {
   }
 }
 
-/// The stepper's field: K7's config editor, or, as [AddConfigField.singleValue],
-/// one link typed on a keyboard that Enter hands on.
+/// The stepper's field: K7's config editor. Where a remote types it
+/// ([typesInOverlay], the television) it is one stop whose OK opens K34's
+/// overlay, since the editor itself takes no keyboard there.
 class AddConfigField extends StatelessWidget {
   const AddConfigField({
     required this.flow,
-    this.autofocus = false,
-    this.readOnly = false,
+    this.typesInOverlay = false,
     super.key,
-  }) : onSubmitted = null;
-
-  const AddConfigField.singleValue({
-    required this.flow,
-    required ValueChanged<String> this.onSubmitted,
-    this.autofocus = false,
-    super.key,
-  }) : readOnly = false;
+  });
 
   final AddConfigFlow flow;
-  final ValueChanged<String>? onSubmitted;
-  final bool autofocus;
-
-  /// The editor shows the config and takes no focus: on the television typing
-  /// is its own screen's (TV20).
-  final bool readOnly;
+  final bool typesInOverlay;
 
   @override
   Widget build(BuildContext context) {
@@ -297,34 +287,25 @@ class AddConfigField extends StatelessWidget {
       _ => (GlitchFieldTone.none, null),
     };
 
-    if (onSubmitted case final submitted?) {
-      return GlitchField(
-        type: GlitchFieldType.config,
-        controller: flow.input,
-        placeholder: translations.tvFieldPlaceholder,
-        tone: tone,
-        message: message,
-        messageLine: message != null,
-        singleValue: true,
-        autofocus: autofocus,
-        keyboardType: TextInputType.url,
-        textInputAction: TextInputAction.done,
-        onSubmitted: submitted,
-      );
-    }
+    final field = GlitchField.configEditor(
+      controller: flow.input,
+      placeholder: translations.fieldPlaceholder,
+      tone: tone,
+      message: message,
+      messageLine: message != null,
+      enabled: !flow.fieldLocked,
+      readOnly: typesInOverlay,
+    );
+    if (!typesInOverlay) return field;
 
-    return ExcludeFocus(
-      excluding: readOnly,
-      child: GlitchField.configEditor(
-        controller: flow.input,
-        placeholder: translations.fieldPlaceholder,
-        tone: tone,
-        message: message,
-        messageLine: message != null,
-        enabled: !flow.fieldLocked,
-        readOnly: readOnly,
-        autofocus: autofocus,
-      ),
+    return TvFocusBox(
+      label: translations.tvFieldPlaceholder,
+      radius: context.tokens.metrics.roundControl,
+      enabled: !flow.fieldLocked,
+      onSelect: () => unawaited(typeIntoAddConfig(context, flow)),
+      builder:
+          (context, focused) =>
+              ExcludeFocus(child: IgnorePointer(child: field)),
     );
   }
 }
