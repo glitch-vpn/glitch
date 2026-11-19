@@ -233,9 +233,9 @@ const OWN_SERVERS = SERVERS.map((server, i) => (i === 3 ? { ...server, flag: nul
 const OWN_FAVOURITES = ['Home router'];
 
 // SM10: My own servers: the head in the summary's place, with pulse.
-const OwnServersSheet = () => (
+const OwnServersSheet = ({ longPress = null }) => (
   <Sheet title="My own servers" back close={false} maxHeight={PHONE_SHEET_MAX}>
-    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} />
+    <ServerList provider="My own servers" mine servers={OWN_SERVERS} home favourites={OWN_FAVOURITES} longPress={longPress} />
   </Sheet>
 );
 
@@ -315,6 +315,8 @@ Object.assign(XP.screens, {
   SM19: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} />,
   SM20: () => <MobileServerHome state="connected" choice={FAVOURITES_AUTO} statusBar={false} sheet={<FavouritesSheet selected="Auto" />} />,
   SM21: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<ProviderSheet selected={FAVOURITES_TITLE} />} />,
+  // SM23: a long press on a server of the user's own: its options end in Delete, danger-fg (F18, K11).
+  SM23: () => <MobileServerHome subscription={false} sheet={<OwnServersSheet longPress="Amsterdam 1 Amsterdam 2" />} />,
   SM22: () => <MobileServerHome state="connected" choice={FROM_FAVOURITES} sheet={<FavouritesSheet selected={FROM_FAVOURITES.title} />} />,
 });
 

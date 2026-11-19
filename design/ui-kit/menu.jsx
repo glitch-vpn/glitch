@@ -398,7 +398,7 @@ UIKIT.cards.F18 = () => (
         <span style={{ font: "500 12px/16px 'Tektur',sans-serif", letterSpacing: '0.08em', color: 'var(--muted-fg)', textTransform: 'uppercase' }}>Виды</span>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 264, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
@@ -427,7 +427,7 @@ UIKIT.cards.F18 = () => (
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10, K12 · Account и Support — только когда подписка дала ссылку, Details — всегда</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 264, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
@@ -448,7 +448,7 @@ UIKIT.cards.F18 = () => (
             <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K10 · строка My own servers</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 264, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />
@@ -471,13 +471,17 @@ UIKIT.cards.F18 = () => (
                   <glitch-icon name="share" size="16" style={{ color: 'var(--fg)' }} />
                   <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--fg)', whiteSpace: 'nowrap' }}>Share</span>
                 </div>
+                <div style={{ height: 48, boxSizing: 'border-box', padding: '0 12px', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12, color: 'var(--danger-fg)' }}>
+                  <glitch-icon name="delete_forever" size="16" style={{ color: 'var(--danger-fg)' }} />
+                  <span style={{ flex: '1', minWidth: 0, font: "500 14px/20px 'Tektur',sans-serif", color: 'var(--danger-fg)', whiteSpace: 'nowrap' }}>Delete</span>
+                </div>
               </div>
             </div>
             <span style={{ font: "400 14px/20px 'Fira Sans',sans-serif", color: 'var(--fg)' }}>Опции сервера · приложение</span>
-            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename и Share — только у своего</span>
+            <span style={{ font: "400 12px/16px 'JetBrains Mono',monospace", color: 'var(--muted-fg)' }}>Cross-platform K11, K12, K36 · Add to / Remove from favourites и Check ping у каждого сервера; Rename, Share и Delete (последним) — только у своего</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: 260 }}>
-            <div style={{ position: 'relative', width: 240, height: 264, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', width: 240, height: 316, borderRadius: 8, background: 'var(--bg)', boxShadow: 'inset 0 0 0 1px var(--border)', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, top: 16 }}>
                 <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0' }}>
                   <glitch-icon name="more_vert" size="16" style={{ color: 'var(--muted-fg)' }} />

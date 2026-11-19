@@ -180,13 +180,16 @@ const MENUS = {
 };
 
 // The options of one server (F18, B-0471, B-0472), the same on the phone, the desktop and the tablet: the favourite in
-// words, Check ping, and for a server of the user's own its own options. The row's star does the first in one step;
-// the menu says it in words, for a screen reader and for whoever does not read the glyph.
+// words, Check ping, and for a server of the user's own Rename, Share and Delete, last in danger-fg: it opens F13
+// «Delete server?», then the toast «Server deleted» with Undo. The row's star does the first in one step; the menu
+// says it in words, for a screen reader and for whoever does not read the glyph.
+const DELETE_SERVER = { icon: 'delete_forever', label: 'Delete', danger: true };
+
 function serverMenu({ favourite = false, own = false } = {}) {
   return [
     { icon: favourite ? 'star' : 'star_outline', label: favourite ? 'Remove from favourites' : 'Add to favourites' },
     { icon: 'pulse', label: 'Check ping' },
-    ...(own ? MENUS.myConfig : []),
+    ...(own ? [...MENUS.myConfig, DELETE_SERVER] : []),
   ];
 }
 
@@ -1321,9 +1324,9 @@ XP.specs.K11 = () => (
           t: 'Избранное и опции (B-0471, B-0472)',
           items: [
             'Звезда — F1 icon-btn · toggle: контур star_outline — не в избранном, заливка star — в избранном; одно нажатие отмечает и снимает, без тоста. Положение несёт глиф, не цвет, как на TV и планшете (K33, K36).',
-            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете; у своего в ней ещё Rename и Share.',
+            'Телефон: звезда в каждой строке, контур muted-fg, заливка fg; ⋮ нет ни в одной строке, и у своего сервера тоже. Опции любого сервера — долгим нажатием на строку: строка pressed, панель F18 под ней правым краем по кнопкам, как на планшете; у своего в ней ещё Rename, Share и Delete.',
             'Десктоп: слоты звезды 28 и ⋮ 32 через 8 в каждой строке; заполняются под указателем, в фокусе клавиатуры и пока меню открыто — тогда и контур в fg; заливка избранного стоит всегда. Правый клик по строке открывает те же опции.',
-            'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename и Share. Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
+            'Опции сервера (F18): «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Check ping закрывает меню; лоадер F1 из 3 полос стоит в слоте пинга, пока не придёт число. Список не пересортировывается.',
             'Favourites (из K10): ← и «Favourites», на месте сводки — число серверов и pulse (Ping all), поиск «Search in Favourites», первой — Auto «Least ping across Favourites»: у избранного есть Auto, как у провайдера, по его серверам (просьба человека, 2026-11-17; заменяет «Auto нет — избранное не пул»); затем серверы всех провайдеров и свои по пингу, вторым рядом — провайдер на месте протокола. Снятая здесь звезда оставляет строку на месте с контуром, пока список не покинут: строки не прыгают, та же звезда возвращает.',
             'Отвергнуто: контур на десктопе в покое (столбец контуров у пингов шумит, а hover у мыши есть); ⋮ у каждой строки телефона (десятки глифов ради редкого действия); ⋮ только у своего сервера на телефоне (решение человека, 2026-11-17: слот ⋮ отнимал у всех строк списка 48, и подпись Auto в My own servers обрезалась; долгое нажатие и так открывает опции сервера провайдера, и один жест для всех серверов проще двух); видимый pulse в строке телефона, как на планшете (третий глиф в 334, пинг одного — редкое действие).',
           ],
@@ -1416,7 +1419,7 @@ XP.specs.K12 = () => (
           t: 'Строки',
           items: [
             'Строка 32 — сетка 32 десктопа, радиус 12, без кольца. Таблица лежит на bg, поэтому hover — surface, pressed — surface2, на ступень выше; selected — surface3 без кольца (surface2 в тёмной теме не отличить от hover), под курсором не меняется.',
-            'Действия (B-0471, B-0472): звезда — F1 icon-btn · toggle dense 24, контур — не в избранном, заливка — в избранном; ⋮ — опции сервера F18: «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename и Share. Обе видны под указателем, в фокусе клавиатуры и пока меню открыто (тогда и контур в fg); заливка избранного стоит всегда. Правый клик по строке открывает то же меню. Check ping — лоадер F1 из 3 полос у правого края колонки ping, пока не придёт число; таблица не пересортировывается. Отвергнуто: ⋮ у своих серверов в покое (одно правило для всех строк: десятки ⋮ в покое шумят, а hover у мыши есть).',
+            'Действия (B-0471, B-0472): звезда — F1 icon-btn · toggle dense 24, контур — не в избранном, заливка — в избранном; ⋮ — опции сервера F18: «Add to favourites» / «Remove from favourites», «Check ping», у своего ещё Rename, Share и Delete (последним, danger-fg: F13 «Delete server?», затем тост «Server deleted» с Undo). Обе видны под указателем, в фокусе клавиатуры и пока меню открыто (тогда и контур в fg); заливка избранного стоит всегда. Правый клик по строке открывает то же меню. Check ping — лоадер F1 из 3 полос у правого края колонки ping, пока не придёт число; таблица не пересортировывается. Отвергнуто: ⋮ у своих серверов в покое (одно правило для всех строк: десятки ⋮ в покое шумят, а hover у мыши есть).',
             'rename — поле F2 rename после флага на месте колонок Server…Updated (536), ячейка действий остаётся: имя правится не в колонке Server (F2, «Ширина и перенос»: имя — от 200).',
             'Auto 48: «Auto» над фразой «Least ping across all providers» body-s muted-fg — стратегия движка пула из Settings (на mihomo «URL test across all providers»), — пинг, протокол, «-», пустой слот ⋮: своего меню у Auto нет. Состояния те же, что в K10.',
           ],
