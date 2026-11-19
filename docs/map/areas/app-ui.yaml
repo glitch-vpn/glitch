@@ -472,6 +472,7 @@ areas:
       - lib/core/ui/tv_settings_rows.dart
       - lib/core/ui/keyboard_forcer*.dart
       - lib/core/ui/tv_typing_field.dart
+      - lib/core/ui/tv_typing_overlay.dart
       - lib/core/ui/visor_focus_ring.dart
       - lib/features/home/presentation/tv/**
       - lib/features/licences/presentation/tv_licences_screen.dart

@@ -265,7 +265,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
                           ),
                           Flexible(
                             child: ClipRect(
-                              clipper: _SidewaysRoom(reach),
+                              clipper: _RingRoom(reach),
                               child: SingleChildScrollView(
                                 reverse: true,
                                 clipBehavior: Clip.none,
@@ -288,17 +288,17 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   }
 }
 
-/// The scroll view cuts the field at its top and bottom, where its text runs
-/// on, but not at its sides, where the focus ring stands.
-class _SidewaysRoom extends CustomClipper<Rect> {
-  const _SidewaysRoom(this.reach);
+/// The scroll view cuts the field's text a ring's reach beyond its edges, so
+/// the focus ring stands whole and a long text still ends inside the panel.
+class _RingRoom extends CustomClipper<Rect> {
+  const _RingRoom(this.reach);
 
   final double reach;
 
   @override
   Rect getClip(Size size) =>
-      Rect.fromLTRB(-reach, 0, size.width + reach, size.height);
+      Rect.fromLTRB(-reach, -reach, size.width + reach, size.height + reach);
 
   @override
-  bool shouldReclip(_SidewaysRoom oldClipper) => oldClipper.reach != reach;
+  bool shouldReclip(_RingRoom oldClipper) => oldClipper.reach != reach;
 }

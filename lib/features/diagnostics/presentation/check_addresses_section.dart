@@ -430,14 +430,12 @@ class _AddressField extends StatelessWidget {
         onSelect: onType,
         focusNode: row.stop..debugLabel = row.saved ?? 'new check address',
         builder:
-            (focused) => ExcludeFocus(
-              child: GlitchField(
-                type: GlitchFieldType.config,
-                controller: row.controller,
-                messageLine: false,
-                singleValue: true,
-                readOnly: true,
-              ),
+            (focused) => GlitchField(
+              type: GlitchFieldType.config,
+              controller: row.controller,
+              messageLine: false,
+              singleValue: true,
+              readOnly: true,
             ),
       );
     }

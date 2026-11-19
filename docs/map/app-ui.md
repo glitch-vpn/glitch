@@ -139,8 +139,8 @@ components and the containers, and this file does not repeat them.
 - `TvKeyMap` (`lib/app/shell/tv_key_map.dart`) stands above the navigator in `MaterialApp.builder`, so every
   route (drawer, sheet, dialog, pushed screen) has the arrows as `DirectionalFocusIntent` and OK, Enter and the
   D-pad centre as `ActivateIntent`. A node's own handler runs first, so Home's order wins. A text field that
-  types stands outside this layer (`TvTypingField`); the television's config editor is read-only and takes no
-  focus (typing is TV20's). A screen with an order of its own (Home) keeps
+  types stands outside this layer (`TvTypingField`), and on the television none is typed in its row: a
+  field is a stop whose OK opens the typing overlay. A screen with an order of its own (Home) keeps
   it in node handlers (`TvKeyRelay`, `TvFocusHub`); every other screen takes this layer and adds no key code.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
   (`TvSettingsSections`: Interface, Routing, Announcements while a provider has a subscription, About), and
@@ -151,16 +151,26 @@ components and the containers, and this file does not repeat them.
   pressed, since a section may draw its rows a frame late. Back climbs body → lead → navigation → Home
   (`_TvPageState._back`). The rows are `TvSettingsRow`/`TvFocusBox` in `lib/core/ui/tv_settings_rows.dart`: one
   focus node a row, the ring outside over the block's edge (`GlitchSettingsGroup.unclipped` does not clip), the controls inside
-  drawn for the eye and excluded from focus, except a text field handed the focus by `holdsInput`. A text field in a
-  list is a stop the D-pad passes without raising the keyboard: OK starts typing, and the field is a
-  `TvTypingField` (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced each time the field gains the
+  drawn for the eye and excluded from focus. A text field in a list is a stop the D-pad passes without raising the
+  keyboard, and a field a remote types is never typed in its row: OK opens K34's overlay
+  (`showTvTypingOverlay`, `lib/core/ui/tv_typing_overlay.dart`), a route over the screen with the scrim, a panel
+  holding the field's label and the field, and the system keyboard under it. The caller keeps its own value and rules
+  and hands the overlay a `commit` that answers null once it wrote, or the message the field then shows (the overlay
+  stays open and brings the keyboard back); an empty text is the caller's to read (a check address removes its row, a
+  link or Custom acts as Cancel). The first Back hides the keyboard: the system takes it and the overlay learns it
+  from the keyboard inset falling to zero, or from the Back reaching the app, and shows Cancel and Save with the focus
+  on Save; a second Back or Cancel closes without writing, and OK on the field (`TvTypingField.onKeyboardShown`)
+  brings the keyboard back. The field in the panel is a `TvTypingField`
+  (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced each time the field gains the
   focus and when OK reaches the app while it holds it (`keyboardForcerProvider`, `lib/core/ui/keyboard_forcer.dart`), which is
   the only way Android TV's keyboard takes the remote's arrows and OK, and the app's own D-pad order stands aside
   for the field (↑ ↓ ← → and OK are answered not handled), so a key the keyboard leaves, the end of a row, moves the
-  caret through the embedding and no arrow leaves the field. A check address is a single-line field with the
-  keyboard's Done. Done or Back ends typing on the same row (Back is spent on
-  that, not on leaving the screen), and a row the user just added starts typing. A row that the save drops (empty, or a
-  duplicate) passes the focus to the next row, or to the add button after the last. The order inside main is by position (`traversalDescendants`), never
+caret through the embedding and no arrow leaves the field. A check address is a single-line field with the
+  keyboard's Done, and a row the user just added opens the overlay at once. A row that the save drops (empty, or a
+  duplicate) passes the focus to the next row, or to the add button after the last, and one added and not kept goes
+  again. Routing's DNS server screen (TV39) lists Custom last, with the address saved as its second line; OK on it
+  types in the overlay with the formats line, a reading address is stored and chosen together and returns to the
+  row. The order inside main is by position (`traversalDescendants`), never
   by geometry, because the lead stands beside it. What a row opens is a screen, `pushTvScreen` with `TvScreen`
   (the band: the way back, the title, actions; → and ← walk it), with no transition; popping returns the focus to
   the row that opened it. Inside a `TvScreen` ↑ and ↓ step by the element tree's order, since a lazy list attaches
@@ -187,9 +197,13 @@ components and the containers, and this file does not repeat them.
   link. A picked file goes through `ConfigFilePicker` (`pickTextFile`, which offers text types, reads UTF-8 and
   deletes the copy Android's picker leaves in the cache) and into the flow by `AddConfigFlow.load`, which answers
   once the text is read, so a routing link or text the flow does not act on never leaves it waiting: a text that
-  reads goes to TV21, one that does not (or a file over the cap or not UTF-8, `rejectUnreadable`) to TV20 with the
-  field's message, and a routing link to the routing import with TV18 as it was. TV20 is `AddConfigField.singleValue`,
-  whose Done on the system keyboard goes on once the text reads. TV21 is K7's `AddConfigStepperBody` (`showPaste:
+  reads goes to TV21, one that does not (or a file over the cap or not UTF-8, `rejectUnreadable`) stays on TV18
+  with the D-pad on Import from file and `addConfig.tvFileUnreadable` as its second line until the focus leaves the
+  row (TV49), and a routing link goes to the routing import with TV18 as it was. Type a link is TV20, the overlay over
+  TV18 (`typeIntoAddConfig`, `tv/tv_type_into_flow.dart`, wide, taking what is saved as a paste is taken: one that
+  reads goes on to TV21, one that does not keeps the overlay open, and any text that does not read leaves the flow
+  with the text it had). TV21's config text, and the drawer a link from outside opens, is `AddConfigField` with
+  `typesInOverlay`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen wraps in `TvFocusBox` through `focusTarget`: the fetching button stays a stop, and a failed fetch starts
   on Keep, never on Delete. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard
