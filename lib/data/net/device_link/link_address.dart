@@ -6,29 +6,29 @@ import 'dart:io';
 
 typedef LinkInterface = ({String name, List<InternetAddress> addresses});
 
-/// The address a listener binds to: the device's own IPv4 address on its Wi-Fi
-/// or Ethernet LAN, or null when it has none.
+/// The address a listener binds to: this device's private IPv4 address on an
+/// interface that is not a tunnel, or null when it has none or the platform
+/// will not list its interfaces.
 ///
-/// The tunnel's interface also holds a private address, so "a private
-/// address" would let the listener sit inside the tunnel. A candidate must be
-/// private and on an interface that is not a tunnel, virtual machine or
-/// container bridge by its name, and a LAN interface by name comes before any
-/// other.
+/// The TV's listener is the only user, so the names are Android's. A tunnel's
+/// interface holds a private address too, so "a private address" alone would
+/// let the listener sit inside the tunnel.
 Future<InternetAddress?> findLinkAddress({
   Future<List<LinkInterface>> Function() listInterfaces = _listInterfaces,
 }) async {
-  final candidates = <(int, InternetAddress)>[];
-  for (final interface in await listInterfaces()) {
-    final name = interface.name.toLowerCase();
-    if (_excluded.hasMatch(name)) continue;
+  final List<LinkInterface> interfaces;
+  try {
+    interfaces = await listInterfaces();
+  } on Object {
+    return null;
+  }
+  for (final interface in interfaces) {
+    if (_tunnel.hasMatch(interface.name.toLowerCase())) continue;
     for (final address in interface.addresses) {
-      if (!_isPrivate(address)) continue;
-      candidates.add((_lan.hasMatch(name) ? 0 : 1, address));
+      if (_isPrivate(address)) return address;
     }
   }
-  if (candidates.isEmpty) return null;
-  candidates.sort((first, second) => first.$1.compareTo(second.$1));
-  return candidates.first.$2;
+  return null;
 }
 
 Future<List<LinkInterface>> _listInterfaces() async => [
@@ -38,16 +38,9 @@ Future<List<LinkInterface>> _listInterfaces() async => [
     (name: interface.name, addresses: interface.addresses),
 ];
 
-/// Tunnels and virtual adapters, by the names the platforms give them.
-final _excluded = RegExp(
-  r'tun|tap|wg|wireguard|ppp|ipsec|vpn|glitch|amnezia|awg|mihomo|xray|'
-  r'docker|veth|vethernet|vmware|virtualbox|vbox|hyper-v|wsl|br-|virbr|'
-  r'bluetooth|loopback|dummy|rmnet|ccmni',
-);
-
-/// The names of the interfaces a LAN lives on: Android's wlan and eth, Linux
-/// and macOS's en and eth, Windows's Wi-Fi and Ethernet.
-final _lan = RegExp(r'^(wlan|eth|en\d|wi-fi|wifi|ethernet|wl)');
+/// The names Android and the VPN engines give tunnels, and the cellular
+/// interfaces whose private addresses are the carrier's.
+final _tunnel = RegExp(r'tun|tap|wg|ppp|ipsec|rmnet|ccmni|dummy');
 
 bool _isPrivate(InternetAddress address) {
   final bytes = address.rawAddress;

@@ -72,42 +72,48 @@ void main() {
       ]),
       isNull,
     );
+  });
+
+  test('an interface of any LAN name is taken', () async {
     expect(
       await _find([
-        _interface('Glitch VPN', ['10.0.0.2']),
+        _interface('eth0', ['172.20.1.9']),
+      ]),
+      '172.20.1.9',
+    );
+    expect(
+      await _find([
+        _interface('swlan0', ['192.168.43.1']),
+      ]),
+      '192.168.43.1',
+    );
+  });
+
+  test('cellular, public and link-local addresses are skipped', () async {
+    expect(
+      await _find([
+        _interface('rmnet_data0', ['10.64.1.2']),
+        _interface('eth0', ['169.254.3.4']),
+        _interface('wlan0', ['8.8.8.8']),
+        _interface('wlan1', ['fe80::1']),
       ]),
       isNull,
     );
   });
 
-  test('a LAN interface by name comes before another', () async {
-    expect(
-      await _find([
-        _interface('Local Area Connection* 3', ['192.168.137.1']),
-        _interface('Wi-Fi', ['172.20.1.9']),
-      ]),
-      '172.20.1.9',
-    );
+  test('no interface, no address', () async {
+    expect(await _find(const []), isNull);
   });
 
   test(
-    'containers, virtual machines, public and link-local are skipped',
+    'a platform that will not list its interfaces gives no address',
     () async {
       expect(
-        await _find([
-          _interface('docker0', ['172.17.0.1']),
-          _interface('vEthernet (WSL)', ['172.28.0.1']),
-          _interface('eth0', ['169.254.3.4']),
-          _interface('rmnet_data0', ['100.64.1.2']),
-          _interface('wlan0', ['8.8.8.8']),
-          _interface('wlan1', ['fe80::1']),
-        ]),
+        await findLinkAddress(
+          listInterfaces: () async => throw const SocketException('denied'),
+        ),
         isNull,
       );
     },
   );
-
-  test('no interface, no address', () async {
-    expect(await _find(const []), isNull);
-  });
 }

@@ -5,14 +5,18 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import '../../../core/result.dart';
+import '../../sources/payload_limit.dart';
 import 'cpace.dart';
 import 'link_address.dart';
 import 'link_channel.dart';
 import 'link_code.dart';
+import 'link_direction.dart';
 import 'link_failure.dart';
+import 'link_name.dart';
 
 /// How a client opens its connection; `Socket.connect` outside tests.
 typedef LinkConnect =
@@ -24,72 +28,246 @@ typedef LinkConnect =
       Duration? timeout,
     });
 
-/// The end of the link that connects: the phone or the desktop. Opens one
-/// connection to a listener, proves the code, and moves the one payload.
-///
-/// For [LinkDirection.toListener] [payload] is sent and the result is
-/// `Ok(null)` once the listener has acknowledged it; for
-/// [LinkDirection.fromListener] the result is the payload received. [code] is
-/// whatever was typed or scanned and is read with [normalizeLinkCode]; one
+/// A link the client has opened: the code is proven, both ends know each
+/// other's name, and nothing has moved. It stays open until a transfer ends
+/// it or [close] does, and the listener's own time limits end it from the
+/// other side.
+abstract class LinkConnection {
+  LinkConnection._(this._wire, this._session, this.peerName, this._deadline);
+
+  /// The listener's name for itself, cleaned. May be empty.
+  final String peerName;
+
+  final LinkWire _wire;
+  final LinkSession _session;
+  final Duration _deadline;
+  var _closed = false;
+  var _used = false;
+
+  /// Ends the link. Nothing is delivered after it and no receipt is sent. A
+  /// payload `send` has already written may be on the other end. Safe to call
+  /// again.
+  Future<void> close() async {
+    _closed = true;
+    _wire.destroy();
+    _session.wipe();
+  }
+
+  // Every key of a session encrypts one message, so a transfer is begun once.
+  bool _begin() {
+    if (_closed || _used) return false;
+    _used = true;
+    return true;
+  }
+
+  Future<Result<T, LinkFailure>> _run<T extends Object?>(
+    Future<T> Function() step,
+  ) async {
+    try {
+      return Ok(await step().within(_deadline));
+    } on LinkFailure catch (failure) {
+      return Err(failure);
+    } on Object {
+      return const Err(LinkClosed());
+    } finally {
+      await close();
+    }
+  }
+}
+
+/// A link to a listener that receives: a config to the TV.
+final class LinkSendConnection extends LinkConnection {
+  LinkSendConnection._(
+    super.wire,
+    super.session,
+    super.peerName,
+    super.deadline,
+  ) : super._();
+
+  /// Sends [payload] and waits for the listener's receipt. A payload over the
+  /// ceiling is [LinkPayloadTooLarge] and the link stays open. Anything else
+  /// ends the link, and so does the one transfer a link carries.
+  Future<Result<void, LinkFailure>> send(Uint8List payload) async {
+    if (payload.length > maximumPayloadBytes) {
+      return const Err(LinkPayloadTooLarge());
+    }
+    if (!_begin()) return const Err(LinkClosed());
+    return _run<void>(() async {
+      final frame = await _session.sealFrame(
+        LinkKeyPurpose.payload,
+        payload,
+        limit: maximumPayloadBytes,
+      );
+      if (_closed) throw const LinkClosed();
+      _wire.write(frame);
+      await _wire.flush();
+      frame.fillRange(0, frame.length, 0);
+      if (!await _session.verifyTag(
+        LinkKeyPurpose.receipt,
+        await _wire.read(tagBytes),
+      )) {
+        throw const LinkClosed();
+      }
+    });
+  }
+}
+
+/// A link to a listener that sends: a TV's report, logs or rows.
+final class LinkReceiveConnection extends LinkConnection {
+  LinkReceiveConnection._(
+    super.wire,
+    super.session,
+    super.peerName,
+    super.deadline,
+  ) : super._();
+
+  /// Asks the listener for its payload, reads it and acknowledges it. The link
+  /// ends with it, and a link carries one transfer.
+  Future<Result<Uint8List, LinkFailure>> receive() async {
+    if (!_begin()) return const Err(LinkClosed());
+    return _run(() async {
+      _wire.write(await _session.tag(LinkKeyPurpose.request));
+      await _wire.flush();
+      final payload = await _session.readFrame(
+        _wire,
+        LinkKeyPurpose.payload,
+        limit: maximumPayloadBytes,
+      );
+      _wire.write(await _session.tag(LinkKeyPurpose.receipt));
+      await _wire.flush();
+      return payload;
+    });
+  }
+}
+
+/// Opens a link to a listener that receives, and names this end to it. [code]
+/// is whatever was typed or scanned and is read with [normalizeLinkCode]; one
 /// that is not a code throws [ArgumentError], since the screens check it first.
 ///
 /// [address] comes from a scanned code or from typing: only `isLinkAddress`
 /// addresses are connected to, and any other is [LinkPeerNotReached] with no
-/// connection made.
-///
-/// The listener serves one connection at a time, so [queueDeadline] is how
-/// long the client waits for its turn; [connectionDeadline] bounds the rest of
-/// the handshake.
-Future<Result<Uint8List?, LinkFailure>> exchangeWithListener({
+/// connection made. The listener serves one connection at a time, so
+/// [queueDeadline] is how long this waits for its turn.
+Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
+  required InternetAddress address,
+  required int port,
+  required String code,
+  required String ownName,
+  Duration queueDeadline = linkQueueDeadline,
+  Duration transferDeadline = linkTransferDeadline,
+  @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
+  @visibleForTesting Random? random,
+  @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+  @visibleForTesting LinkConnect connect = Socket.connect,
+}) => _open(
+  address: address,
+  port: port,
+  code: code,
+  direction: LinkDirection.toListener,
+  ownName: ownName,
+  queueDeadline: queueDeadline,
+  transferDeadline: transferDeadline,
+  connectionDeadline: connectionDeadline,
+  random: random,
+  addressRule: addressRule,
+  connect: connect,
+  build: LinkSendConnection._,
+);
+
+/// Opens a link to a listener that sends, and names this end to it. Everything
+/// else is as for [openLinkToSend].
+Future<Result<LinkReceiveConnection, LinkFailure>> openLinkToReceive({
+  required InternetAddress address,
+  required int port,
+  required String code,
+  required String ownName,
+  Duration queueDeadline = linkQueueDeadline,
+  Duration transferDeadline = linkTransferDeadline,
+  @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
+  @visibleForTesting Random? random,
+  @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+  @visibleForTesting LinkConnect connect = Socket.connect,
+}) => _open(
+  address: address,
+  port: port,
+  code: code,
+  direction: LinkDirection.fromListener,
+  ownName: ownName,
+  queueDeadline: queueDeadline,
+  transferDeadline: transferDeadline,
+  connectionDeadline: connectionDeadline,
+  random: random,
+  addressRule: addressRule,
+  connect: connect,
+  build: LinkReceiveConnection._,
+);
+
+typedef _Build<Connection extends LinkConnection> =
+    Connection Function(LinkWire, LinkSession, String, Duration);
+
+Future<Result<Connection, LinkFailure>>
+_open<Connection extends LinkConnection>({
   required InternetAddress address,
   required int port,
   required String code,
   required LinkDirection direction,
-  Uint8List? payload,
-  Duration connectionDeadline = linkConnectionDeadline,
-  Duration queueDeadline = linkQueueDeadline,
-  Duration transferDeadline = linkTransferDeadline,
-  Random? random,
-  LinkAddressRule addressRule = isLinkAddress,
-  LinkConnect connect = Socket.connect,
+  required String ownName,
+  required Duration queueDeadline,
+  required Duration transferDeadline,
+  required Duration connectionDeadline,
+  required Random? random,
+  required LinkAddressRule addressRule,
+  required LinkConnect connect,
+  required _Build<Connection> build,
 }) async {
   final normalized = normalizeLinkCode(code);
   if (normalized == null) throw ArgumentError('The code is not a link code');
-  if ((direction == LinkDirection.toListener) != (payload != null)) {
-    throw ArgumentError('A payload is given exactly when the client sends');
-  }
   if (!addressRule(address)) return const Err(LinkPeerNotReached());
   final Socket socket;
   try {
     socket = await connect(address, port, timeout: connectionDeadline);
+  } on SocketException catch (error) {
+    return Err(
+      _refused(error) ? const LinkCodeExpired() : const LinkPeerNotReached(),
+    );
   } on Object {
     return const Err(LinkPeerNotReached());
   }
   final wire = LinkWire(socket);
   LinkSession? session;
   try {
-    session = await _handshake(
+    final peer = await _handshake(
       wire,
       normalized,
       direction,
+      ownName,
       random ?? Random.secure(),
       queueDeadline,
     ).within(queueDeadline + connectionDeadline);
-    return await _transfer(wire, session, payload).within(transferDeadline);
-  } on LinkAbort catch (abort) {
-    return Err(abort.failure);
-  } on Object {
-    return const Err(LinkClosed());
-  } finally {
+    session = peer.session;
+    return Ok(build(wire, peer.session, peer.name, transferDeadline));
+  } on LinkFailure catch (failure) {
     wire.destroy();
     session?.wipe();
+    return Err(failure);
+  } on Object {
+    wire.destroy();
+    session?.wipe();
+    return const Err(LinkClosed());
   }
 }
 
-Future<LinkSession> _handshake(
+// What the operating systems call a connection refused: Windows (twice),
+// Linux and Android, macOS. A refusal means the host is up and nothing listens, so the
+// listener has ended.
+bool _refused(SocketException error) =>
+    const {1225, 10061, 111, 61}.contains(error.osError?.errorCode);
+
+Future<({LinkSession session, String name})> _handshake(
   LinkWire wire,
   String code,
   LinkDirection direction,
+  String ownName,
   Random random,
   Duration queueDeadline,
 ) async {
@@ -104,46 +282,45 @@ Future<LinkSession> _handshake(
     generator: generator,
   );
   wire.write(initiatorShare);
-  final responderShare = await wire.read(shareBytes).within(queueDeadline);
+  // A listener serves one connection at a time, so a share that does not come
+  // is a listener held by another peer; one that ends the connection before
+  // it answers has ended itself.
+  final Uint8List responderShare;
+  try {
+    responderShare = await wire
+        .read(shareBytes)
+        .within(queueDeadline, const LinkPeerNotReached());
+  } on LinkClosed {
+    throw const LinkCodeExpired();
+  }
   final session = await LinkSession.derive(
     ownScalar: scalar,
     peerShare: responderShare,
     initiatorShare: initiatorShare,
     responderShare: responderShare,
   );
-  if (session == null) throw const LinkAbort(LinkClosed());
-  wire.write(await session.tag(LinkKeyPurpose.initiator));
-  final status = (await wire.read(1)).single;
-  if (status != linkProven) {
-    throw LinkAbort(LinkWrongCode(triesLeft: triesLeftFrom(status)));
-  }
-  if (!await session.verifyTag(
-    LinkKeyPurpose.responder,
-    await wire.read(tagBytes),
-  )) {
-    throw const LinkAbort(LinkClosed());
-  }
-  return session;
-}
-
-Future<Result<Uint8List?, LinkFailure>> _transfer(
-  LinkWire wire,
-  LinkSession session,
-  Uint8List? payload,
-) async {
-  if (payload != null) {
-    wire.write(await session.sealFrame(payload));
-    await wire.flush();
+  if (session == null) throw const LinkClosed();
+  try {
+    wire.write(await session.tag(LinkKeyPurpose.initiator));
+    final status = (await wire.read(1)).single;
+    if (status != linkProven) {
+      throw LinkWrongCode(triesLeft: triesLeftFrom(status));
+    }
     if (!await session.verifyTag(
-      LinkKeyPurpose.receipt,
+      LinkKeyPurpose.responder,
       await wire.read(tagBytes),
     )) {
-      throw const LinkAbort(LinkClosed());
+      throw const LinkClosed();
     }
-    return const Ok(null);
+    await sendLinkName(wire, session, LinkKeyPurpose.initiatorName, ownName);
+    final name = await readLinkName(
+      wire,
+      session,
+      LinkKeyPurpose.responderName,
+    );
+    return (session: session, name: name);
+  } on Object {
+    session.wipe();
+    rethrow;
   }
-  final received = await session.readFrame(wire);
-  wire.write(await session.tag(LinkKeyPurpose.receipt));
-  await wire.flush();
-  return Ok(received);
 }

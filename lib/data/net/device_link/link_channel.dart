@@ -10,31 +10,18 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 
-import '../../sources/payload_limit.dart';
 import 'cpace.dart';
+import 'link_direction.dart';
 import 'link_failure.dart';
-
-/// Which way the one payload of a link travels. It is part of CPace's channel
-/// identifier, so a peer that expects the other direction derives another
-/// generator and never agrees on a key: a listener that was opened to receive
-/// cannot be made to send, and the reverse.
-enum LinkDirection {
-  /// The client sends and the listener receives: a config to the TV.
-  toListener('to-listener'),
-
-  /// The listener sends and the client receives: a TV's report, logs or rows.
-  fromListener('from-listener');
-
-  const LinkDirection(this.label);
-
-  final String label;
-}
 
 /// What a key of the exchange is for. Each purpose has its own key, and the
 /// label is part of the wire format.
 enum LinkKeyPurpose {
   initiator('initiator'),
   responder('responder'),
+  initiatorName('initiator-name'),
+  responderName('responder-name'),
+  request('request'),
   receipt('receipt'),
   payload('payload');
 
@@ -44,25 +31,21 @@ enum LinkKeyPurpose {
 }
 
 /// A deadline of the link: what it does not finish in time ends in
-/// [LinkClosed].
+/// [failure], [LinkClosed] unless the step says what a silence means.
 extension LinkDeadline<T> on Future<T> {
-  Future<T> within(Duration deadline) =>
-      timeout(deadline, onTimeout: () => throw const LinkAbort(LinkClosed()));
-}
-
-/// A step of the exchange that cannot continue; carries the failure the end
-/// reports.
-final class LinkAbort implements Exception {
-  const LinkAbort(this.failure);
-
-  final LinkFailure failure;
+  Future<T> within(
+    Duration deadline, [
+    LinkFailure failure = const LinkClosed(),
+  ]) => timeout(deadline, onTimeout: () => throw failure);
 }
 
 const shareBytes = fieldSizeBytes;
 const tagBytes = 16;
 const lengthPrefixBytes = 4;
 
-/// How long a listener stays open.
+/// How long a listener stays open for a peer to prove the code. A proven peer
+/// is served for [linkTransferDeadline] instead, and the time left here
+/// resumes if it goes without a transfer.
 const linkLifetime = Duration(minutes: 2);
 
 /// How long a connection has to send its share. A real client sends it the
@@ -76,8 +59,10 @@ const linkTagDeadline = Duration(seconds: 3);
 /// How long a connection has to finish its handshake.
 const linkConnectionDeadline = Duration(seconds: 10);
 
-/// How long a proven peer has to move the payload.
-const linkTransferDeadline = Duration(seconds: 60);
+/// How long a proven peer has, once both ends know each other's name, to
+/// choose what moves and move it. The same bounds a client's wait for the
+/// listener's answer to what it sent.
+const linkTransferDeadline = Duration(minutes: 2);
 
 /// How long a client waits for the listener to take its connection: the
 /// listener serves one at a time.
@@ -152,13 +137,13 @@ final class LinkWire {
     if (waiting != null && !waiting.isCompleted) waiting.complete();
   }
 
-  /// Exactly [count] bytes, or [LinkAbort] with [LinkClosed] when the peer
+  /// Exactly [count] bytes, or [LinkClosed] when the peer
   /// ends first. The socket is read only as far as a pending read needs, so a
   /// peer cannot make this end buffer more than a read asked for.
   Future<Uint8List> read(int count) async {
     _wanted = count;
     while (_buffer.length < count) {
-      if (_closed) throw const LinkAbort(LinkClosed());
+      if (_closed) throw const LinkClosed();
       _release();
       final waiting = _waiting ??= Completer<void>();
       await waiting.future;
@@ -241,7 +226,7 @@ final class LinkSession {
 
   Future<SecretKey> _keyFor(LinkKeyPurpose purpose) async {
     // A step abandoned at a deadline must not go on under a zeroed key.
-    if (_wiped) throw const LinkAbort(LinkClosed());
+    if (_wiped) throw const LinkClosed();
     return _derive(purpose);
   }
 
@@ -276,15 +261,18 @@ final class LinkSession {
     }
   }
 
-  /// One frame: a four-byte big-endian length of what follows, then the
-  /// ciphertext and its tag.
-  Future<Uint8List> sealFrame(Uint8List payload) async {
-    if (payload.length > maximumPayloadBytes) {
-      throw const LinkAbort(LinkPayloadTooLarge());
-    }
+  /// One frame under [purpose]'s key: a four-byte big-endian length of what
+  /// follows, then the ciphertext and its tag. A [clear] over [limit] is
+  /// [LinkPayloadTooLarge], and nothing is sealed.
+  Future<Uint8List> sealFrame(
+    LinkKeyPurpose purpose,
+    Uint8List clear, {
+    required int limit,
+  }) async {
+    if (clear.length > limit) throw const LinkPayloadTooLarge();
     final box = await _cipher.encrypt(
-      payload,
-      secretKey: await _keyFor(LinkKeyPurpose.payload),
+      clear,
+      secretKey: await _keyFor(purpose),
       nonce: _zeroNonce,
       aad: _transcript,
     );
@@ -296,16 +284,18 @@ final class LinkSession {
     ]);
   }
 
-  /// Reads one frame. The length prefix is checked against the payload ceiling
-  /// before a byte of the body is read.
-  Future<Uint8List> readFrame(LinkWire wire) async {
+  /// Reads one frame under [purpose]'s key. The length prefix is checked
+  /// against [limit] before a byte of the body is read.
+  Future<Uint8List> readFrame(
+    LinkWire wire,
+    LinkKeyPurpose purpose, {
+    required int limit,
+  }) async {
     final prefix = await wire.read(lengthPrefixBytes);
     final length =
         prefix[0] << 24 | prefix[1] << 16 | prefix[2] << 8 | prefix[3];
-    if (length < tagBytes) throw const LinkAbort(LinkClosed());
-    if (length - tagBytes > maximumPayloadBytes) {
-      throw const LinkAbort(LinkPayloadTooLarge());
-    }
+    if (length < tagBytes) throw const LinkClosed();
+    if (length - tagBytes > limit) throw const LinkPayloadTooLarge();
     final body = await wire.read(length);
     try {
       final clear = await _cipher.decrypt(
@@ -314,12 +304,12 @@ final class LinkSession {
           nonce: _zeroNonce,
           mac: Mac(Uint8List.sublistView(body, length - tagBytes)),
         ),
-        secretKey: await _keyFor(LinkKeyPurpose.payload),
+        secretKey: await _keyFor(purpose),
         aad: _transcript,
       );
       return Uint8List.fromList(clear);
     } on SecretBoxAuthenticationError {
-      throw const LinkAbort(LinkClosed());
+      throw const LinkClosed();
     }
   }
 }

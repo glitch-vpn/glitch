@@ -3,9 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:collection';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import '../../../core/result.dart';
 import '../../sources/payload_limit.dart';
@@ -13,25 +15,57 @@ import 'cpace.dart';
 import 'link_address.dart';
 import 'link_channel.dart';
 import 'link_code.dart';
+import 'link_direction.dart';
 import 'link_failure.dart';
+import 'link_name.dart';
 
 /// Handshakes the listener refuses before it closes itself.
 const linkAttemptLimit = 3;
+
+/// Connections accepted and waiting for their turn; one more is dropped.
+const _maximumWaiting = 16;
+
+/// What a listener that received ends with: the payload and who sent it.
+final class LinkReceived {
+  const LinkReceived({required this.peerName, required this.payload});
+
+  final String peerName;
+  final Uint8List payload;
+}
+
+/// What a listener that sent ends with: who took the payload.
+final class LinkSent {
+  const LinkSent({required this.peerName});
+
+  final String peerName;
+}
+
+/// The payload a sending listener hands over, asked for when a proven peer
+/// wants it, so what it holds is as current as that moment.
+typedef LinkOutgoing = Future<Uint8List> Function();
 
 /// The end of the link that waits: the TV. It listens on one address and a
 /// random port, takes connections one after another, and ends with one
 /// transfer, one failure of its own, or a close.
 ///
+/// A peer that proves the code and names itself is announced on [peerNames],
+/// and from then on the listener's lifetime stops counting: the peer has
+/// [linkTransferDeadline] to choose and move the payload. A peer that goes
+/// without moving it costs nothing, and the lifetime resumes where it
+/// stopped.
+///
 /// A connection's secrets are held only while it runs, and are overwritten
 /// when it ends; nothing but the payload handed to the caller outlives the
 /// transfer.
-final class LinkListener {
+final class LinkListener<Outcome extends Object> {
   LinkListener._({
     required ServerSocket server,
     required this.code,
     required this.direction,
+    required String ownName,
     required Uint8List generator,
-    required Uint8List? outgoing,
+    required _Transfer<Outcome> transfer,
+    required Duration lifetime,
     required Duration shareDeadline,
     required Duration tagDeadline,
     required Duration connectionDeadline,
@@ -41,41 +75,102 @@ final class LinkListener {
   }) : _server = server,
        address = server.address,
        port = server.port,
+       _ownName = ownName,
        _generator = generator,
-       _outgoing = outgoing,
+       _transfer = transfer,
        _shareDeadline = shareDeadline,
        _tagDeadline = tagDeadline,
        _connectionDeadline = connectionDeadline,
        _transferDeadline = transferDeadline,
        _attemptsLeft = attemptLimit,
-       _random = random;
+       _random = random,
+       _lifetimeLeft = lifetime,
+       _closesAt = DateTime.now().add(lifetime);
 
-  /// Opens a listener on [address], a private IPv4 address of this device
-  /// (`isLinkAddress`). [outgoing] is the payload to send for
-  /// [LinkDirection.fromListener], copied, and absent for
-  /// [LinkDirection.toListener].
-  static Future<LinkListener> bind({
+  /// Opens a listener that receives one payload: a config to the TV.
+  /// [ownName] is sent to the peer in the channel.
+  static Future<Result<LinkListener<LinkReceived>, LinkFailure>> receive({
+    required InternetAddress address,
+    required String ownName,
+    Duration lifetime = linkLifetime,
+    Duration transferDeadline = linkTransferDeadline,
+    @visibleForTesting Duration shareDeadline = linkShareDeadline,
+    @visibleForTesting Duration tagDeadline = linkTagDeadline,
+    @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
+    @visibleForTesting int attemptLimit = linkAttemptLimit,
+    @visibleForTesting String? code,
+    @visibleForTesting Random? random,
+    @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+  }) => _bind<LinkReceived>(
+    address: address,
+    direction: LinkDirection.toListener,
+    ownName: ownName,
+    transfer: _receivePayload,
+    lifetime: lifetime,
+    transferDeadline: transferDeadline,
+    shareDeadline: shareDeadline,
+    tagDeadline: tagDeadline,
+    connectionDeadline: connectionDeadline,
+    attemptLimit: attemptLimit,
+    code: code,
+    random: random,
+    addressRule: addressRule,
+  );
+
+  /// Opens a listener that sends one payload: a report, logs or rows. The
+  /// payload is [outgoing]'s answer when a proven peer asks for it, never
+  /// before; an answer over the payload ceiling ends the listener in
+  /// [LinkPayloadTooLarge], as the client's own payload does on its end. The
+  /// listener does not keep the bytes [outgoing] gives.
+  static Future<Result<LinkListener<LinkSent>, LinkFailure>> send({
+    required InternetAddress address,
+    required String ownName,
+    required LinkOutgoing outgoing,
+    Duration lifetime = linkLifetime,
+    Duration transferDeadline = linkTransferDeadline,
+    @visibleForTesting Duration shareDeadline = linkShareDeadline,
+    @visibleForTesting Duration tagDeadline = linkTagDeadline,
+    @visibleForTesting Duration connectionDeadline = linkConnectionDeadline,
+    @visibleForTesting int attemptLimit = linkAttemptLimit,
+    @visibleForTesting String? code,
+    @visibleForTesting Random? random,
+    @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+  }) => _bind<LinkSent>(
+    address: address,
+    direction: LinkDirection.fromListener,
+    ownName: ownName,
+    transfer:
+        (wire, session, peerName, settle) =>
+            _sendPayload(outgoing, wire, session, peerName, settle),
+    lifetime: lifetime,
+    transferDeadline: transferDeadline,
+    shareDeadline: shareDeadline,
+    tagDeadline: tagDeadline,
+    connectionDeadline: connectionDeadline,
+    attemptLimit: attemptLimit,
+    code: code,
+    random: random,
+    addressRule: addressRule,
+  );
+
+  static Future<Result<LinkListener<Outcome>, LinkFailure>>
+  _bind<Outcome extends Object>({
     required InternetAddress address,
     required LinkDirection direction,
-    Uint8List? outgoing,
-    Duration lifetime = linkLifetime,
-    Duration shareDeadline = linkShareDeadline,
-    Duration tagDeadline = linkTagDeadline,
-    Duration connectionDeadline = linkConnectionDeadline,
-    Duration transferDeadline = linkTransferDeadline,
-    int attemptLimit = linkAttemptLimit,
-    String? code,
-    Random? random,
-    LinkAddressRule addressRule = isLinkAddress,
+    required String ownName,
+    required _Transfer<Outcome> transfer,
+    required Duration lifetime,
+    required Duration transferDeadline,
+    required Duration shareDeadline,
+    required Duration tagDeadline,
+    required Duration connectionDeadline,
+    required int attemptLimit,
+    required String? code,
+    required Random? random,
+    required LinkAddressRule addressRule,
   }) async {
     if (!addressRule(address)) {
       throw ArgumentError('A link listens on a private IPv4 address only');
-    }
-    if ((direction == LinkDirection.fromListener) != (outgoing != null)) {
-      throw ArgumentError('A payload is given exactly when the listener sends');
-    }
-    if (outgoing != null && outgoing.length > maximumPayloadBytes) {
-      throw ArgumentError('The payload is over the ceiling');
     }
     final source = random ?? Random.secure();
     final chosenCode = code ?? generateLinkCode(source);
@@ -86,13 +181,20 @@ final class LinkListener {
       channelIdentifier: channelIdentifierFor(direction),
       sessionId: const [],
     );
-    final server = await ServerSocket.bind(address, 0, shared: false);
-    final listener = LinkListener._(
+    final ServerSocket server;
+    try {
+      server = await ServerSocket.bind(address, 0, shared: false);
+    } on SocketException {
+      return const Err(LinkCannotListen());
+    }
+    final listener = LinkListener<Outcome>._(
       server: server,
       code: chosenCode,
       direction: direction,
+      ownName: cleanLinkName(ownName),
       generator: generator,
-      outgoing: outgoing == null ? null : Uint8List.fromList(outgoing),
+      transfer: transfer,
+      lifetime: lifetime,
       shareDeadline: shareDeadline,
       tagDeadline: tagDeadline,
       connectionDeadline: connectionDeadline,
@@ -100,8 +202,8 @@ final class LinkListener {
       attemptLimit: attemptLimit,
       random: source,
     );
-    listener._start(lifetime);
-    return listener;
+    listener._start();
+    return Ok(listener);
   }
 
   /// The six symbols the other device types or scans.
@@ -112,43 +214,93 @@ final class LinkListener {
   final InternetAddress address;
   final int port;
 
+  /// When the listener stops listening: its lifetime's end while it waits for
+  /// a peer, and the transfer's end while a proven peer holds it. Read it
+  /// again when [peerNames] says a peer came or went.
+  DateTime get closesAt => _closesAt;
+
+  DateTime _closesAt;
+  var _peerAnnounced = false;
   final ServerSocket _server;
+  final String _ownName;
   final Uint8List _generator;
-  final Uint8List? _outgoing;
+  final _Transfer<Outcome> _transfer;
   final Duration _shareDeadline;
   final Duration _tagDeadline;
   final Duration _connectionDeadline;
   final Duration _transferDeadline;
   final Random _random;
   int _attemptsLeft;
-  final _outcome = Completer<Result<Uint8List?, LinkFailure>>();
+  Duration _lifetimeLeft;
+  final _outcome = Completer<Result<Outcome, LinkFailure>>();
+  final _peerNames = StreamController<String?>.broadcast();
   Timer? _expiry;
   late final StreamSubscription<Socket> _connections;
+  final _waiting = Queue<Socket>();
+  var _serving = false;
   LinkWire? _active;
+  LinkWire? _provenWire;
 
-  /// The payload received (null when this end sent), or why the listener
-  /// ended. Completes once, and is settled before the peer that settled it is
-  /// told.
-  Future<Result<Uint8List?, LinkFailure>> get outcome => _outcome.future;
+  /// What the listener ended with, or why. Completes once, and is settled
+  /// before the peer that settled it is told.
+  Future<Result<Outcome, LinkFailure>> get outcome => _outcome.future;
 
-  void _start(Duration lifetime) {
-    _expiry = Timer(lifetime, () => _finish(const Err(LinkCodeExpired())));
+  /// The name of a peer that has proven the code and named itself, and null
+  /// when that peer is gone without a transfer. Ends with the listener.
+  Stream<String?> get peerNames => _peerNames.stream;
+
+  void _start() {
+    _armExpiry();
     _connections = _server.listen(null);
-    _connections.onData(_serve);
+    _connections.onData(_enqueue);
+    _connections.onError((Object _) => _finish(const Err(LinkClosed())));
+  }
+
+  void _armExpiry() {
+    _closesAt = DateTime.now().add(_lifetimeLeft);
+    _expiry = Timer(_lifetimeLeft, () => _finish(const Err(LinkCodeExpired())));
+  }
+
+  // One connection at a time: the next waits here until this one is over, so a
+  // peer that stalls holds the listener only for its deadline. They wait in
+  // this queue rather than the operating system's so that a listener that
+  // ends can cut them, whatever the platform does with a closed backlog.
+  void _enqueue(Socket socket) {
+    if (_waiting.length >= _maximumWaiting) {
+      socket.destroy();
+      return;
+    }
+    _waiting.add(socket);
+    _serveNext();
+  }
+
+  void _serveNext() {
+    if (_serving || _outcome.isCompleted || _waiting.isEmpty) return;
+    _serving = true;
+    unawaited(
+      _serve(_waiting.removeFirst()).whenComplete(() {
+        _serving = false;
+        _serveNext();
+      }),
+    );
   }
 
   Future<void> _serve(Socket socket) async {
-    // One connection at a time: the next waits in the operating system's
-    // queue until this one is over, so a peer that stalls holds the listener
-    // only for its deadline.
-    _connections.pause();
     final wire = LinkWire(socket);
     _active = wire;
     LinkSession? session;
     try {
-      session = await _handshake(wire).within(_connectionDeadline);
-      if (session != null) {
-        await _transfer(wire, session).within(_transferDeadline);
+      final peer = await _handshake(wire).within(_connectionDeadline);
+      if (peer != null) {
+        session = peer.session;
+        _closesAt = DateTime.now().add(_transferDeadline);
+        _announce(peer.name);
+        await _transfer(
+          wire,
+          peer.session,
+          peer.name,
+          (result) => _settle(wire, result),
+        ).within(_transferDeadline);
       }
     } on Object {
       // A peer that gave up, stalled, spoke nonsense or was cut off by a close
@@ -158,13 +310,16 @@ final class LinkListener {
       wire.destroy();
       session?.wipe();
       if (identical(_active, wire)) _active = null;
-      if (!_outcome.isCompleted) _connections.resume();
+      if (identical(_provenWire, wire)) _peerGone();
     }
   }
 
-  /// The key exchange and the proof of the code. Returns the session when the
-  /// peer proved the code, and null when it did not.
-  Future<LinkSession?> _handshake(LinkWire wire) async {
+  /// The key exchange, the proof of the code and the exchange of names.
+  /// Returns the session and the peer's name when the peer proved the code,
+  /// and null when it did not.
+  Future<({LinkSession session, String name})?> _handshake(
+    LinkWire wire,
+  ) async {
     final initiatorShare = await wire.read(shareBytes).within(_shareDeadline);
     final scalar = sampleScalar(_random);
     final LinkSession? session;
@@ -191,7 +346,7 @@ final class LinkListener {
     // whether or not it was right. The count and the decision to close are
     // taken before anything is written or awaited, so a deadline cannot land
     // between a refusal and its count.
-    if (_outcome.isCompleted) throw const LinkAbort(LinkClosed());
+    if (_outcome.isCompleted) throw const LinkClosed();
     if (!proven) {
       session?.wipe();
       _attemptsLeft--;
@@ -202,73 +357,129 @@ final class LinkListener {
       await wire.flush();
       return null;
     }
+    _peerProven(wire);
     wire.write([linkProven, ...await session.tag(LinkKeyPurpose.responder)]);
-    return session;
+    await sendLinkName(wire, session, LinkKeyPurpose.responderName, _ownName);
+    final name = await readLinkName(
+      wire,
+      session,
+      LinkKeyPurpose.initiatorName,
+    );
+    return (session: session, name: name);
   }
 
-  /// The one payload, in the direction the listener was opened for, and its
-  /// receipt. The listener's outcome is settled before the peer is told the
-  /// payload was taken, so a close cannot leave the peer believing in a
-  /// transfer the listener dropped.
-  Future<void> _transfer(LinkWire wire, LinkSession session) async {
-    final outgoing = _outgoing;
-    if (outgoing != null) {
-      if (_outcome.isCompleted) throw const LinkAbort(LinkClosed());
-      wire.write(await session.sealFrame(outgoing));
-      await wire.flush();
-      if (!await session.verifyTag(
-        LinkKeyPurpose.receipt,
-        await wire.read(tagBytes),
-      )) {
-        throw const LinkAbort(LinkClosed());
-      }
-      _settle(wire, const Ok(null));
-      return;
-    }
+  /// A peer proved the code: the lifetime stops counting while it is served.
+  void _peerProven(LinkWire wire) {
+    _provenWire = wire;
+    _expiry?.cancel();
+    _lifetimeLeft = _closesAt.difference(DateTime.now());
+    if (_lifetimeLeft.isNegative) _lifetimeLeft = Duration.zero;
+  }
+
+  /// The proven peer left without a transfer: the lifetime resumes.
+  void _peerGone() {
+    _provenWire = null;
+    if (_outcome.isCompleted) return;
+    _armExpiry();
+    if (_peerAnnounced) _announce(null);
+  }
+
+  void _announce(String? name) {
+    _peerAnnounced = name != null;
+    if (!_peerNames.isClosed) _peerNames.add(name);
+  }
+
+  /// Receives the one payload and acknowledges it. The listener's outcome is
+  /// settled before the peer is told the payload was taken, so a close cannot
+  /// leave the peer believing in a transfer the listener dropped.
+  static Future<void> _receivePayload(
+    LinkWire wire,
+    LinkSession session,
+    String peerName,
+    void Function(Result<LinkReceived, LinkFailure>) settle,
+  ) async {
     final Uint8List payload;
     try {
-      payload = await session.readFrame(wire);
-    } on LinkAbort catch (abort) {
+      payload = await session.readFrame(
+        wire,
+        LinkKeyPurpose.payload,
+        limit: maximumPayloadBytes,
+      );
+    } on LinkPayloadTooLarge {
       // The peer proved the code, so an oversize announcement is told, not
       // dropped as noise.
-      switch (abort.failure) {
-        case LinkPayloadTooLarge():
-          _settle(wire, Err(abort.failure));
-          return;
-        case LinkWrongCode() ||
-            LinkCodeExpired() ||
-            LinkAttemptsExhausted() ||
-            LinkPeerNotReached() ||
-            LinkClosed():
-          rethrow;
-      }
+      settle(const Err(LinkPayloadTooLarge()));
+      return;
     }
-    if (_outcome.isCompleted) throw const LinkAbort(LinkClosed());
-    _settle(wire, Ok(payload));
+    settle(Ok(LinkReceived(peerName: peerName, payload: payload)));
     wire.write(await session.tag(LinkKeyPurpose.receipt));
     await wire.flush();
+  }
+
+  /// Waits for the peer to ask, then sends what [outgoing] gives and waits for
+  /// the receipt.
+  static Future<void> _sendPayload(
+    LinkOutgoing outgoing,
+    LinkWire wire,
+    LinkSession session,
+    String peerName,
+    void Function(Result<LinkSent, LinkFailure>) settle,
+  ) async {
+    if (!await session.verifyTag(
+      LinkKeyPurpose.request,
+      await wire.read(tagBytes),
+    )) {
+      throw const LinkClosed();
+    }
+    final Uint8List frame;
+    try {
+      frame = await session.sealFrame(
+        LinkKeyPurpose.payload,
+        await outgoing(),
+        limit: maximumPayloadBytes,
+      );
+    } on LinkPayloadTooLarge {
+      settle(const Err(LinkPayloadTooLarge()));
+      return;
+    }
+    wire.write(frame);
+    await wire.flush();
+    frame.fillRange(0, frame.length, 0);
+    if (!await session.verifyTag(
+      LinkKeyPurpose.receipt,
+      await wire.read(tagBytes),
+    )) {
+      throw const LinkClosed();
+    }
+    settle(Ok(LinkSent(peerName: peerName)));
   }
 
   /// Settles the listener with a connection's result, if that connection is
   /// still the one being served: a transfer abandoned at its deadline may wake
   /// later and must not settle a listener that has gone on.
-  void _settle(LinkWire wire, Result<Uint8List?, LinkFailure> result) {
-    if (!identical(_active, wire)) throw const LinkAbort(LinkClosed());
+  void _settle(LinkWire wire, Result<Outcome, LinkFailure> result) {
+    if (!identical(_active, wire) || _outcome.isCompleted) {
+      throw const LinkClosed();
+    }
     _finish(result, keeping: wire);
   }
 
   /// Settles the listener and stops it listening. The connection in progress
   /// is cut, unless it is [keeping]: the one whose last bytes are still to be
   /// written.
-  void _finish(Result<Uint8List?, LinkFailure> result, {LinkWire? keeping}) {
+  void _finish(Result<Outcome, LinkFailure> result, {LinkWire? keeping}) {
     if (_outcome.isCompleted) return;
     _outcome.complete(result);
     _expiry?.cancel();
     final active = _active;
     if (active != null && !identical(active, keeping)) active.destroy();
+    for (final socket in _waiting) {
+      socket.destroy();
+    }
+    _waiting.clear();
     unawaited(_connections.cancel());
     unawaited(_server.close());
-    _outgoing?.fillRange(0, _outgoing.length, 0);
+    unawaited(_peerNames.close());
     _generator.fillRange(0, _generator.length, 0);
   }
 
@@ -279,3 +490,14 @@ final class LinkListener {
     await _server.close();
   }
 }
+
+/// The part of a connection that differs by direction: what moves once a peer
+/// is proven and named. It reports the result through `settle` at the moment
+/// the listener's outcome is known.
+typedef _Transfer<Outcome extends Object> =
+    Future<void> Function(
+      LinkWire wire,
+      LinkSession session,
+      String peerName,
+      void Function(Result<Outcome, LinkFailure> result) settle,
+    );

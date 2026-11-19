@@ -107,7 +107,6 @@ areas:
       - test/data/net/device_link/**
     tests:
       - flutter test test/data/net/device_link
-      - flutter test test/data/vpn/routing_rules_service_test.dart
     checks: []
     checklists: []
     risk: high

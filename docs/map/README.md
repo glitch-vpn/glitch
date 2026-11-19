@@ -64,6 +64,13 @@ built*).
 specification the app and `test/conformance/` are held to (`docs/map/data.md`, *The published pages
 are the spec*).
 
+**The device link** — data → app-ui. `lib/data/net/device_link/` opens a listener (`LinkListener.receive`,
+`LinkListener.send`) or a connection (`openLinkToSend`, `openLinkToReceive`) between two of the user's devices
+and ends in a payload or a typed `LinkFailure`; the QR's text and the typed address are read and written in
+`link_invitation.dart`. The screens build on it and give the failures their words (`docs/map/data.md`, *The
+device link*). It needs the LAN outside the tunnel (`docs/map/vpn.md`, *The device link depends on
+`localNetworksDirect`*).
+
 **The deep-link scheme** — platform, release ↔ data. `glitchvpn://` is registered by
 `android/app/src/main/AndroidManifest.xml` and by `installer/inno/glitch_vpn.iss`, and read by
 `lib/data/sources/deep_link_schemes.dart` and `import_link.dart`.

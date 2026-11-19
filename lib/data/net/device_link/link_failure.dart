@@ -4,7 +4,23 @@
 
 /// Why a device link ended without its payload. Structured fields only; the
 /// words are the screens'.
-sealed class LinkFailure {
+///
+/// Inside this folder a step that cannot go on throws the failure itself, and
+/// each public entry point catches `LinkFailure` and returns it as an `Err`.
+///
+/// Which end yields which:
+/// - opening a listener yields [LinkCannotListen];
+/// - the client yields [LinkPeerNotReached] when nothing answers or the
+///   address is not a LAN address, [LinkCodeExpired] when the connection is
+///   refused or the listener ends while the client waits its turn,
+///   [LinkWrongCode] when the code is refused, [LinkClosed] when the link is
+///   cut after it opened, and [LinkPayloadTooLarge] for a payload it will not
+///   send or the peer announces;
+/// - the listener's outcome is [LinkCodeExpired] when its time runs out,
+///   [LinkAttemptsExhausted] when it refuses its limit, [LinkPayloadTooLarge]
+///   for a payload over the ceiling either way, and [LinkClosed] when it is
+///   closed.
+sealed class LinkFailure implements Exception {
   const LinkFailure();
 }
 
@@ -16,7 +32,9 @@ final class LinkWrongCode extends LinkFailure {
   final int triesLeft;
 }
 
-/// The listener's time ran out before a transfer completed.
+/// There is no listener to talk to any more: the code's time ran out, or its
+/// device closed it. On the listener's end, the time ran out before a transfer
+/// completed.
 final class LinkCodeExpired extends LinkFailure {
   const LinkCodeExpired();
 }
@@ -26,19 +44,25 @@ final class LinkAttemptsExhausted extends LinkFailure {
   const LinkAttemptsExhausted();
 }
 
-/// No listener answered at the address, or the connection was refused.
+/// Nothing answered at the address: no route, no reply in time, or an address
+/// that is not on a LAN.
 final class LinkPeerNotReached extends LinkFailure {
   const LinkPeerNotReached();
 }
 
-/// A payload is over `maximumPayloadBytes`: refused to send, or announced by
+/// This device could not open a listener at its address.
+final class LinkCannotListen extends LinkFailure {
+  const LinkCannotListen();
+}
+
+/// A payload is over `maximumPayloadBytes`: this end's own, or announced by
 /// the peer on its length prefix.
 final class LinkPayloadTooLarge extends LinkFailure {
   const LinkPayloadTooLarge();
 }
 
-/// The link ended before the payload arrived: the peer hung up, was silent
-/// past the deadline, spoke out of turn, or was closed on this side.
+/// The link ended before the payload moved: the peer hung up, was silent past
+/// the deadline, spoke out of turn, or this end closed it.
 final class LinkClosed extends LinkFailure {
   const LinkClosed();
 }

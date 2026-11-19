@@ -14,58 +14,110 @@ import 'package:glitch_vpn/data/net/device_link/cpace.dart';
 import 'package:glitch_vpn/data/net/device_link/link_channel.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_code.dart';
+import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/data/net/device_link/link_invitation.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
+import 'package:glitch_vpn/data/net/device_link/link_name.dart';
 import 'package:glitch_vpn/data/sources/payload_limit.dart';
 
 import '../../../support/results.dart';
 
 final _loopback = InternetAddress.loopbackIPv4;
 
+const _tvName = 'Test lounge TV';
+const _phoneName = 'Test handset';
+
 /// The tests reach their listener on loopback, which production refuses.
 bool _anyAddress(InternetAddress address) => true;
 
 Uint8List _bytes(String text) => Uint8List.fromList(utf8.encode(text));
 
-Future<LinkListener> _listen(
-  LinkDirection direction, {
-  Uint8List? outgoing,
+Future<Uint8List> _report(String text) async => _bytes(text);
+
+Future<LinkListener<LinkReceived>> _receiver({
   Duration lifetime = const Duration(seconds: 30),
   Duration shareDeadline = const Duration(seconds: 5),
   Duration tagDeadline = const Duration(seconds: 5),
   Duration connectionDeadline = const Duration(seconds: 5),
   Duration transferDeadline = const Duration(seconds: 30),
-  String? code,
-}) => LinkListener.bind(
-  address: _loopback,
-  direction: direction,
-  outgoing: outgoing,
-  lifetime: lifetime,
-  shareDeadline: shareDeadline,
-  tagDeadline: tagDeadline,
-  connectionDeadline: connectionDeadline,
-  transferDeadline: transferDeadline,
-  code: code ?? 'K7QM2X',
-  random: Random(1),
-  addressRule: _anyAddress,
+}) async => valueOf(
+  await LinkListener.receive(
+    address: _loopback,
+    ownName: _tvName,
+    lifetime: lifetime,
+    shareDeadline: shareDeadline,
+    tagDeadline: tagDeadline,
+    connectionDeadline: connectionDeadline,
+    transferDeadline: transferDeadline,
+    code: 'K7QM2X',
+    random: Random(1),
+    addressRule: _anyAddress,
+  ),
 );
 
-Future<Result<Uint8List?, LinkFailure>> _exchange(
-  LinkListener listener, {
+Future<LinkListener<LinkSent>> _sender(
+  LinkOutgoing outgoing, {
+  Duration lifetime = const Duration(seconds: 30),
+  Duration transferDeadline = const Duration(seconds: 30),
+}) async => valueOf(
+  await LinkListener.send(
+    address: _loopback,
+    ownName: _tvName,
+    outgoing: outgoing,
+    lifetime: lifetime,
+    transferDeadline: transferDeadline,
+    code: 'K7QM2X',
+    random: Random(1),
+    addressRule: _anyAddress,
+  ),
+);
+
+Future<Result<LinkSendConnection, LinkFailure>> _openToSend(
+  LinkListener<Object> listener, {
   String? code,
-  LinkDirection? direction,
-  Uint8List? payload,
   Duration connectionDeadline = const Duration(seconds: 5),
-}) => exchangeWithListener(
+  Duration queueDeadline = const Duration(seconds: 5),
+}) => openLinkToSend(
   address: listener.address,
   port: listener.port,
   code: code ?? listener.code,
-  direction: direction ?? listener.direction,
-  payload: payload,
+  ownName: _phoneName,
+  queueDeadline: queueDeadline,
   connectionDeadline: connectionDeadline,
   random: Random(2),
   addressRule: _anyAddress,
 );
+
+Future<Result<LinkReceiveConnection, LinkFailure>> _openToReceive(
+  LinkListener<Object> listener, {
+  String? code,
+}) => openLinkToReceive(
+  address: listener.address,
+  port: listener.port,
+  code: code ?? listener.code,
+  ownName: _phoneName,
+  random: Random(2),
+  addressRule: _anyAddress,
+);
+
+Future<Result<void, LinkFailure>> _send(
+  LinkListener<Object> listener,
+  Uint8List payload, {
+  String? code,
+}) async {
+  final opened = await _openToSend(listener, code: code);
+  if (opened case Err(:final failure)) return Err(failure);
+  return valueOf(opened).send(payload);
+}
+
+Future<Result<Uint8List, LinkFailure>> _receive(
+  LinkListener<Object> listener,
+) async {
+  final opened = await _openToReceive(listener);
+  if (opened case Err(:final failure)) return Err(failure);
+  return valueOf(opened).receive();
+}
 
 Matcher _wrongCode(int triesLeft) => isA<LinkWrongCode>().having(
   (failure) => failure.triesLeft,
@@ -73,17 +125,14 @@ Matcher _wrongCode(int triesLeft) => isA<LinkWrongCode>().having(
   triesLeft,
 );
 
-Matcher _abortedWith<T extends LinkFailure>() => throwsA(
-  isA<LinkAbort>().having((abort) => abort.failure, 'failure', isA<T>()),
-);
+Matcher _throwsFailure<T extends LinkFailure>() => throwsA(isA<T>());
 
-String _text(Result<Uint8List?, LinkFailure> result) =>
-    utf8.decode(valueOf(result)!);
+String _text(Uint8List bytes) => utf8.decode(bytes);
 
-/// A hand-driven client for what [exchangeWithListener] never does: it sends
-/// its share for [code] and reads the listener's, then lets the test go on.
+/// A hand-driven client for what the client never does: it sends its share
+/// for [code] and reads the listener's, then lets the test go on.
 Future<({LinkWire wire, LinkSession? session})> _sharedPeer(
-  LinkListener listener, {
+  LinkListener<Object> listener, {
   String? code,
 }) async {
   final wire = LinkWire(await Socket.connect(listener.address, listener.port));
@@ -105,13 +154,35 @@ Future<({LinkWire wire, LinkSession? session})> _sharedPeer(
   return (wire: wire, session: session);
 }
 
-/// A peer that has proved the code, then lets the test write whatever it likes.
-Future<LinkWire> _provenPeer(LinkListener listener) async {
+/// A peer that has proved the code, but not yet named itself.
+Future<({LinkWire wire, LinkSession session})> _provenUnnamedPeer(
+  LinkListener<Object> listener,
+) async {
   final peer = await _sharedPeer(listener);
-  peer.wire.write(await peer.session!.tag(LinkKeyPurpose.initiator));
+  final session = peer.session!;
+  peer.wire.write(await session.tag(LinkKeyPurpose.initiator));
   expect((await peer.wire.read(1)).single, linkProven);
   await peer.wire.read(tagBytes);
-  return peer.wire;
+  expect(
+    await readLinkName(peer.wire, session, LinkKeyPurpose.responderName),
+    _tvName,
+  );
+  return (wire: peer.wire, session: session);
+}
+
+/// A peer that has proved the code and been named, then lets the test write
+/// whatever it likes.
+Future<({LinkWire wire, LinkSession session})> _provenPeer(
+  LinkListener<Object> listener,
+) async {
+  final peer = await _provenUnnamedPeer(listener);
+  await sendLinkName(
+    peer.wire,
+    peer.session,
+    LinkKeyPurpose.initiatorName,
+    _phoneName,
+  );
+  return peer;
 }
 
 void main() {
@@ -140,126 +211,332 @@ void main() {
     });
   });
 
-  group('one payload each way', () {
-    test('a config goes to the listener', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      final sent = await _exchange(
-        listener,
-        code: 'k7q-m2x',
-        payload: _bytes('vless://made-up@example.invalid:443#one'),
+  group('the QR and the typed address', () {
+    final invitation = (
+      address: InternetAddress('192.168.1.24'),
+      port: 41873,
+      code: 'K7QM2X',
+      direction: LinkDirection.toListener,
+    );
+
+    test('an invitation is written and read back', () {
+      final text = writeLinkInvitation(invitation);
+      expect(text, 'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X');
+      final read = readLinkInvitation(text)!;
+      expect(read.address.address, '192.168.1.24');
+      expect(read.port, 41873);
+      expect(read.code, 'K7QM2X');
+      expect(read.direction, LinkDirection.toListener);
+    });
+
+    test('the other direction round-trips', () {
+      final text = writeLinkInvitation((
+        address: invitation.address,
+        port: 1024,
+        code: 'K7QM2X',
+        direction: LinkDirection.fromListener,
+      ));
+      expect(readLinkInvitation(text)!.direction, LinkDirection.fromListener);
+    });
+
+    test('a code read from an invitation is normalised', () {
+      final read = readLinkInvitation(
+        'glitch-link:1:to-listener:192.168.1.24:41873:k7q-m2x',
       );
-      expect(valueOf(sent), isNull);
+      expect(read!.code, 'K7QM2X');
+    });
+
+    test('what is not an invitation is null', () {
+      for (final text in [
+        '',
+        'vless://made-up@example.invalid:443',
+        'glitch-link:2:to-listener:192.168.1.24:41873:K7QM2X',
+        'glitch-link:1:sideways:192.168.1.24:41873:K7QM2X',
+        'glitch-link:1:to-listener:192.168.1.24:0:K7QM2X',
+        'glitch-link:1:to-listener:192.168.1.24:65536:K7QM2X',
+        'glitch-link:1:to-listener:::1:41873:K7QM2X',
+        'glitch-link:1:to-listener:example.invalid:41873:K7QM2X',
+        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2',
+        'glitch-link:1:to-listener:192.168.1.24:41873:K7QM2X:extra',
+      ]) {
+        expect(readLinkInvitation(text), isNull, reason: text);
+      }
+    });
+
+    test('an address is typed as host and port', () {
+      final endpoint = readLinkEndpoint(' 192.168.1.24:41873 ')!;
+      expect(endpoint.address.address, '192.168.1.24');
+      expect(endpoint.port, 41873);
+      expect(writeLinkEndpoint(endpoint), '192.168.1.24:41873');
+    });
+
+    test('what is not an address and a port is null', () {
+      for (final text in [
+        '',
+        '192.168.1.24',
+        '192.168.1.24:',
+        '192.168.1.24:0',
+        '192.168.1.24:70000',
+        '192.168.1.24:80:80',
+        '192.168.1:80',
+        'tv.local:80',
+        '[::1]:80',
+        '192.168.1.24:-5',
+      ]) {
+        expect(readLinkEndpoint(text), isNull, reason: text);
+      }
+    });
+  });
+
+  group('a device name', () {
+    test('is cleaned of controls, bidi marks and runs of space', () {
+      final override = String.fromCharCode(0x202E);
       expect(
-        _text(await listener.outcome),
+        cleanLinkName('  Test\u0000  \n handset$override '),
+        'Test handset',
+      );
+    });
+
+    test('is cut to its characters, whole', () {
+      final cleaned = cleanLinkName('é' * 100);
+      expect(cleaned.runes, hasLength(maximumNameCharacters));
+      expect(utf8.encode(cleaned).length, lessThanOrEqualTo(maximumNameBytes));
+    });
+  });
+
+  group('a connection, then one payload each way', () {
+    test('both ends name each other before anything is chosen', () async {
+      final listener = await _receiver();
+      final names = <String?>[];
+      listener.peerNames.listen(names.add);
+      final opened = valueOf(await _openToSend(listener));
+      expect(opened.peerName, _tvName);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(names, [_phoneName]);
+      await opened.close();
+    });
+
+    test('a config goes to the listener', () async {
+      final listener = await _receiver();
+      final sent = await _send(
+        listener,
+        _bytes('vless://made-up@example.invalid:443#one'),
+        code: 'k7q-m2x',
+      );
+      expect(sent, isA<Ok<void, LinkFailure>>());
+      final received = valueOf(await listener.outcome);
+      expect(
+        _text(received.payload),
         'vless://made-up@example.invalid:443#one',
       );
+      expect(received.peerName, _phoneName);
     });
 
     test('a report comes from the listener', () async {
-      final listener = await _listen(
-        LinkDirection.fromListener,
-        outgoing: _bytes('report body'),
-      );
-      expect(_text(await _exchange(listener)), 'report body');
-      expect(valueOf(await listener.outcome), isNull);
+      final listener = await _sender(() => _report('report body'));
+      expect(_text(valueOf(await _receive(listener))), 'report body');
+      expect(valueOf(await listener.outcome).peerName, _phoneName);
+    });
+
+    test('the listener asks for its payload when the peer wants it', () async {
+      var current = 'before';
+      var asked = 0;
+      final listener = await _sender(() async {
+        asked++;
+        return _bytes(current);
+      });
+      final opened = valueOf(await _openToReceive(listener));
+      current = 'after the switch';
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(asked, 0);
+      expect(_text(valueOf(await opened.receive())), 'after the switch');
+      expect(asked, 1);
     });
 
     test('an empty payload is a payload', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      await _exchange(listener, payload: Uint8List(0));
-      expect(valueOf(await listener.outcome), isEmpty);
+      final listener = await _receiver();
+      await _send(listener, Uint8List(0));
+      expect(valueOf(await listener.outcome).payload, isEmpty);
     });
 
     test(
       'a payload of the ceiling passes',
       () async {
-        final listener = await _listen(LinkDirection.toListener);
-        await _exchange(listener, payload: Uint8List(maximumPayloadBytes));
-        expect(valueOf(await listener.outcome), hasLength(maximumPayloadBytes));
+        final listener = await _receiver();
+        await _send(listener, Uint8List(maximumPayloadBytes));
+        expect(
+          valueOf(await listener.outcome).payload,
+          hasLength(maximumPayloadBytes),
+        );
       },
       timeout: const Timeout(Duration(seconds: 120)),
     );
 
     test('the listener is closed after its one transfer', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      await _exchange(listener, payload: _bytes('a'));
+      final listener = await _receiver();
+      await _send(listener, _bytes('a'));
       await listener.outcome;
-      final again = await _exchange(listener, payload: _bytes('b'));
-      expect(failureOf(again), isA<LinkPeerNotReached>());
+      final again = await _send(listener, _bytes('b'));
+      expect(failureOf(again), isA<LinkCodeExpired>());
+    });
+
+    test('a connection carries one transfer', () async {
+      final listener = await _receiver();
+      final opened = valueOf(await _openToSend(listener));
+      expect(await opened.send(_bytes('once')), isA<Ok<void, LinkFailure>>());
+      expect(failureOf(await opened.send(_bytes('twice'))), isA<LinkClosed>());
+      expect(_text(valueOf(await listener.outcome).payload), 'once');
     });
 
     test('the caller keeps its own payload after a send', () async {
       final report = _bytes('report body');
-      final listener = await _listen(
-        LinkDirection.fromListener,
-        outgoing: report,
-      );
-      await _exchange(listener);
+      final listener = await _sender(() async => report);
+      await _receive(listener);
       await listener.outcome;
       expect(utf8.decode(report), 'report body');
     });
   });
 
+  group('closing the connection', () {
+    test('before a send delivers nothing and the listener goes on', () async {
+      final listener = await _receiver();
+      final names = <String?>[];
+      listener.peerNames.listen(names.add);
+      final opened = valueOf(await _openToSend(listener));
+      await opened.close();
+      expect(failureOf(await opened.send(_bytes('x'))), isA<LinkClosed>());
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      var settled = false;
+      unawaited(listener.outcome.then((_) => settled = true));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(settled, isFalse);
+      expect(names, [_phoneName, null]);
+      // The listener still takes a transfer.
+      await _send(listener, _bytes('later'));
+      expect(_text(valueOf(await listener.outcome).payload), 'later');
+    });
+
+    test('before a receive never asks for the payload', () async {
+      var asked = 0;
+      final listener = await _sender(() async {
+        asked++;
+        return _bytes('x');
+      });
+      final opened = valueOf(await _openToReceive(listener));
+      await opened.close();
+      expect(failureOf(await opened.receive()), isA<LinkClosed>());
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(asked, 0);
+      await listener.close();
+    });
+
+    test('during a receive sends no receipt and settles nothing', () async {
+      final asked = Completer<void>();
+      final release = Completer<void>();
+      final listener = await _sender(() async {
+        asked.complete();
+        await release.future;
+        return _bytes('x');
+      });
+      final opened = valueOf(await _openToReceive(listener));
+      final pending = opened.receive();
+      await asked.future;
+      await opened.close();
+      release.complete();
+      expect(failureOf(await pending), isA<LinkClosed>());
+      var settled = false;
+      unawaited(listener.outcome.then((_) => settled = true));
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+      expect(settled, isFalse);
+      await listener.close();
+    });
+
+    test('a connection is a no-op to close twice', () async {
+      final listener = await _receiver();
+      final opened = valueOf(await _openToSend(listener));
+      await opened.close();
+      await opened.close();
+      await listener.close();
+    });
+
+    test('a closed listener ends in closed', () async {
+      final listener = await _receiver();
+      await listener.close();
+      expect(failureOf(await listener.outcome), isA<LinkClosed>());
+    });
+
+    test('a closed listener cuts a proven peer', () async {
+      final listener = await _receiver();
+      final opened = valueOf(await _openToSend(listener));
+      await listener.close();
+      expect(failureOf(await opened.send(_bytes('x'))), isA<LinkClosed>());
+    });
+  });
+
   group('the code is tried online and three times', () {
     test('a wrong code is told with the tries left', () async {
-      final listener = await _listen(LinkDirection.toListener);
+      final listener = await _receiver();
       for (final left in [2, 1]) {
-        final result = await _exchange(
-          listener,
-          code: 'AAAAAA',
-          payload: _bytes('x'),
-        );
+        final result = await _send(listener, _bytes('x'), code: 'AAAAAA');
         expect(failureOf(result), _wrongCode(left));
       }
       await listener.close();
     });
 
     test('the third failure closes the listener', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      Result<Uint8List?, LinkFailure>? last;
+      final listener = await _receiver();
+      Result<void, LinkFailure>? last;
       for (var attempt = 0; attempt < 3; attempt++) {
-        last = await _exchange(listener, code: 'AAAAAA', payload: _bytes('x'));
+        last = await _send(listener, _bytes('x'), code: 'AAAAAA');
       }
       expect(failureOf(last!), _wrongCode(0));
       expect(failureOf(await listener.outcome), isA<LinkAttemptsExhausted>());
-      final after = await _exchange(listener, payload: _bytes('x'));
-      expect(failureOf(after), isA<LinkPeerNotReached>());
+      final after = await _send(listener, _bytes('x'));
+      expect(failureOf(after), isA<LinkCodeExpired>());
     });
 
     test('the third refusal settles the listener before it is told', () async {
-      final listener = await _listen(LinkDirection.toListener);
+      final listener = await _receiver();
       var settled = false;
       unawaited(listener.outcome.then((_) => settled = true));
       for (var attempt = 0; attempt < 2; attempt++) {
-        await _exchange(listener, code: 'AAAAAA', payload: _bytes('x'));
+        await _send(listener, _bytes('x'), code: 'AAAAAA');
         expect(settled, isFalse);
       }
-      await _exchange(listener, code: 'AAAAAA', payload: _bytes('x'));
+      await _send(listener, _bytes('x'), code: 'AAAAAA');
       expect(settled, isTrue);
     });
 
     test('a refusal is never a zero status', () async {
-      final listener = await _listen(LinkDirection.toListener);
+      final listener = await _receiver();
       for (var attempt = 0; attempt < 3; attempt++) {
         final peer = await _sharedPeer(listener, code: 'AAAAAA');
         peer.wire.write(Uint8List(tagBytes));
-        expect(
-          (await peer.wire.read(1)).single,
-          refusalStatus(linkAttemptLimit - 1 - attempt),
-        );
+        final status = (await peer.wire.read(1)).single;
+        expect(status, isNot(0));
+        expect(triesLeftFrom(status), linkAttemptLimit - 1 - attempt);
         peer.wire.destroy();
       }
     });
 
     test('the right code after a wrong one still works', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      await _exchange(listener, code: 'AAAAAA', payload: _bytes('x'));
-      await _exchange(listener, payload: _bytes('kept'));
-      expect(_text(await listener.outcome), 'kept');
+      final listener = await _receiver();
+      await _send(listener, _bytes('x'), code: 'AAAAAA');
+      await _send(listener, _bytes('kept'));
+      expect(_text(valueOf(await listener.outcome).payload), 'kept');
+    });
+
+    test('a proven peer that leaves costs no attempt', () async {
+      final listener = await _receiver();
+      final opened = valueOf(await _openToSend(listener));
+      await opened.close();
+      final wrong = await _send(listener, _bytes('x'), code: 'AAAAAA');
+      expect(failureOf(wrong), _wrongCode(2));
+      await listener.close();
     });
 
     test('a share of low order is a failed attempt', () async {
-      final listener = await _listen(LinkDirection.toListener);
+      final listener = await _receiver();
       final wire = LinkWire(
         await Socket.connect(listener.address, listener.port),
       );
@@ -274,25 +551,15 @@ void main() {
 
   group('a peer in the wrong direction', () {
     test('cannot make a receiving listener send', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      final result = await _exchange(
-        listener,
-        direction: LinkDirection.fromListener,
-      );
+      final listener = await _receiver();
+      final result = await _openToReceive(listener);
       expect(failureOf(result), _wrongCode(2));
       await listener.close();
     });
 
     test('cannot make a sending listener receive', () async {
-      final listener = await _listen(
-        LinkDirection.fromListener,
-        outgoing: _bytes('secret report'),
-      );
-      final result = await _exchange(
-        listener,
-        direction: LinkDirection.toListener,
-        payload: _bytes('x'),
-      );
+      final listener = await _sender(() => _report('secret report'));
+      final result = await _openToSend(listener);
       expect(failureOf(result), _wrongCode(2));
       await listener.close();
     });
@@ -300,49 +567,85 @@ void main() {
 
   group('time', () {
     test('the listener expires', () async {
-      final listener = await _listen(
-        LinkDirection.toListener,
+      final listener = await _receiver(
         lifetime: const Duration(milliseconds: 200),
       );
       expect(failureOf(await listener.outcome), isA<LinkCodeExpired>());
-      final after = await _exchange(listener, payload: _bytes('x'));
-      expect(failureOf(after), isA<LinkPeerNotReached>());
+      final after = await _send(listener, _bytes('x'));
+      expect(failureOf(after), isA<LinkCodeExpired>());
+    });
+
+    test('a proven peer stops the lifetime from counting', () async {
+      final listener = await _receiver(
+        lifetime: const Duration(milliseconds: 400),
+      );
+      final opened = valueOf(await _openToSend(listener));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      expect(
+        await opened.send(_bytes('chosen late')),
+        isA<Ok<void, LinkFailure>>(),
+      );
+      expect(_text(valueOf(await listener.outcome).payload), 'chosen late');
+    });
+
+    test('the lifetime resumes when a proven peer leaves', () async {
+      final listener = await _receiver(
+        lifetime: const Duration(milliseconds: 600),
+      );
+      final opened = valueOf(await _openToSend(listener));
+      await Future<void>.delayed(const Duration(milliseconds: 900));
+      await opened.close();
+      expect(failureOf(await listener.outcome), isA<LinkCodeExpired>());
+    });
+
+    test('the countdown follows the transfer while a peer is proven', () async {
+      final listener = await _receiver(
+        lifetime: const Duration(seconds: 10),
+        transferDeadline: const Duration(seconds: 100),
+      );
+      final first = listener.closesAt;
+      final opened = valueOf(await _openToSend(listener));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(
+        listener.closesAt.difference(first),
+        greaterThan(const Duration(seconds: 80)),
+      );
+      await opened.close();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(
+        listener.closesAt.difference(first),
+        lessThan(const Duration(seconds: 2)),
+      );
+      await listener.close();
     });
 
     test('a silent connection is dropped at the deadline for free', () async {
-      final listener = await _listen(
-        LinkDirection.toListener,
+      final listener = await _receiver(
         shareDeadline: const Duration(milliseconds: 300),
       );
       final silent = await Socket.connect(listener.address, listener.port);
       await silent.drain<void>().timeout(const Duration(seconds: 3));
       // The attempt was not spent: the first wrong code is told two left.
-      final result = await _exchange(
-        listener,
-        code: 'AAAAAA',
-        payload: _bytes('x'),
-      );
+      final result = await _send(listener, _bytes('x'), code: 'AAAAAA');
       expect(failureOf(result), _wrongCode(2));
       await listener.close();
     });
 
     test('a second connection waits while one is held', () async {
-      final listener = await _listen(
-        LinkDirection.toListener,
+      final listener = await _receiver(
         shareDeadline: const Duration(milliseconds: 600),
       );
       final held = await Socket.connect(listener.address, listener.port);
       final clock = Stopwatch()..start();
-      final result = await _exchange(listener, payload: _bytes('after'));
-      expect(valueOf(result), isNull);
+      final result = await _send(listener, _bytes('after'));
+      expect(result, isA<Ok<void, LinkFailure>>());
       expect(clock.elapsedMilliseconds, greaterThanOrEqualTo(500));
-      expect(_text(await listener.outcome), 'after');
+      expect(_text(valueOf(await listener.outcome).payload), 'after');
       held.destroy();
     });
 
     test('silent connections ahead do not make the right code fail', () async {
-      final listener = await _listen(
-        LinkDirection.toListener,
+      final listener = await _receiver(
         shareDeadline: const Duration(milliseconds: 200),
         connectionDeadline: const Duration(milliseconds: 200),
       );
@@ -350,13 +653,9 @@ void main() {
         await Socket.connect(listener.address, listener.port),
         await Socket.connect(listener.address, listener.port),
       ];
-      final result = await _exchange(
-        listener,
-        payload: _bytes('through'),
-        connectionDeadline: const Duration(milliseconds: 200),
-      );
-      expect(valueOf(result), isNull);
-      expect(_text(await listener.outcome), 'through');
+      final result = await _send(listener, _bytes('through'));
+      expect(result, isA<Ok<void, LinkFailure>>());
+      expect(_text(valueOf(await listener.outcome).payload), 'through');
       for (final socket in silent) {
         socket.destroy();
       }
@@ -364,8 +663,7 @@ void main() {
 
     test('a share and then silence holds the listener for the tag deadline '
         'and no longer', () async {
-      final listener = await _listen(
-        LinkDirection.toListener,
+      final listener = await _receiver(
         tagDeadline: const Duration(milliseconds: 200),
         connectionDeadline: const Duration(seconds: 20),
       );
@@ -375,130 +673,114 @@ void main() {
         await _sharedPeer(listener),
       ];
       final clock = Stopwatch()..start();
-      final result = await _exchange(listener, payload: _bytes('through'));
-      expect(valueOf(result), isNull);
+      final result = await _send(listener, _bytes('through'));
+      expect(result, isA<Ok<void, LinkFailure>>());
       expect(clock.elapsedMilliseconds, lessThan(3000));
-      expect(_text(await listener.outcome), 'through');
+      expect(_text(valueOf(await listener.outcome).payload), 'through');
       for (final peer in stalled) {
         peer.wire.destroy();
       }
     });
 
+    test('a proven peer that never names itself is dropped for free', () async {
+      final listener = await _receiver(
+        connectionDeadline: const Duration(milliseconds: 300),
+      );
+      final names = <String?>[];
+      listener.peerNames.listen(names.add);
+      final peer = await _provenUnnamedPeer(listener);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      expect(names, isEmpty);
+      peer.wire.destroy();
+      await _send(listener, _bytes('after'));
+      expect(_text(valueOf(await listener.outcome).payload), 'after');
+    });
+
     test('a client that hears nothing gives up at its deadline', () async {
       final server = await ServerSocket.bind(_loopback, 0);
       server.listen((_) {});
-      final result = await exchangeWithListener(
+      final result = await openLinkToSend(
         address: _loopback,
         port: server.port,
         code: 'K7QM2X',
-        direction: LinkDirection.toListener,
-        payload: _bytes('x'),
+        ownName: _phoneName,
         queueDeadline: const Duration(milliseconds: 300),
         addressRule: _anyAddress,
       );
-      expect(failureOf(result), isA<LinkClosed>());
+      expect(failureOf(result), isA<LinkPeerNotReached>());
       await server.close();
     });
 
     test('a transfer that stalls is dropped and settles nothing', () async {
-      final listener = await _listen(
-        LinkDirection.toListener,
+      final listener = await _receiver(
         transferDeadline: const Duration(milliseconds: 150),
       );
       var settled = false;
       unawaited(listener.outcome.then((_) => settled = true));
-      final wire = await _provenPeer(listener);
+      final peer = await _provenPeer(listener);
       // A prefix and a part of the body it announces, then silence.
-      wire.write([...encodeLength(2000), ...Uint8List(100)]);
+      peer.wire.write([...encodeLength(2000), ...Uint8List(100)]);
       await Future<void>.delayed(const Duration(milliseconds: 500));
       expect(settled, isFalse);
-      wire.destroy();
-      await _exchange(listener, payload: _bytes('after'));
-      expect(_text(await listener.outcome), 'after');
+      peer.wire.destroy();
+      await _send(listener, _bytes('after'));
+      expect(_text(valueOf(await listener.outcome).payload), 'after');
     });
   });
 
   group('size', () {
     test('a length prefix over the ceiling ends the transfer unread', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      final wire = await _provenPeer(listener);
+      final listener = await _receiver();
+      final peer = await _provenPeer(listener);
       // Only the prefix is sent: the body that it announces never exists.
-      wire.write(encodeLength(maximumPayloadBytes + tagBytes + 1));
+      peer.wire.write(encodeLength(maximumPayloadBytes + tagBytes + 1));
       expect(failureOf(await listener.outcome), isA<LinkPayloadTooLarge>());
-      wire.destroy();
+      peer.wire.destroy();
     });
 
     test('a prefix shorter than a tag is noise', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      final wire = await _provenPeer(listener);
-      wire.write([...encodeLength(3), 1, 2, 3]);
+      final listener = await _receiver();
+      final peer = await _provenPeer(listener);
+      peer.wire.write([...encodeLength(3), 1, 2, 3]);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      wire.destroy();
+      peer.wire.destroy();
       // Still listening: a good transfer after it lands.
-      await _exchange(listener, payload: _bytes('fine'));
-      expect(_text(await listener.outcome), 'fine');
+      await _send(listener, _bytes('fine'));
+      expect(_text(valueOf(await listener.outcome).payload), 'fine');
     });
 
-    test('a client refuses to send more than the ceiling', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      final result = await _exchange(
-        listener,
-        payload: Uint8List(maximumPayloadBytes + 1),
+    test('a name over its ceiling is a peer out of turn', () async {
+      final listener = await _receiver();
+      final peer = await _provenUnnamedPeer(listener);
+      peer.wire.write(encodeLength(maximumNameBytes + tagBytes + 1));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      peer.wire.destroy();
+      await _send(listener, _bytes('fine'));
+      expect(_text(valueOf(await listener.outcome).payload), 'fine');
+    });
+
+    test(
+      'a client refuses to send more than the ceiling and stays open',
+      () async {
+        final listener = await _receiver();
+        final opened = valueOf(await _openToSend(listener));
+        final result = await opened.send(Uint8List(maximumPayloadBytes + 1));
+        expect(failureOf(result), isA<LinkPayloadTooLarge>());
+        expect(
+          await opened.send(_bytes('smaller')),
+          isA<Ok<void, LinkFailure>>(),
+        );
+        expect(_text(valueOf(await listener.outcome).payload), 'smaller');
+      },
+    );
+
+    test('a listener refuses to send more than the ceiling', () async {
+      final listener = await _sender(
+        () async => Uint8List(maximumPayloadBytes + 1),
       );
-      expect(failureOf(result), isA<LinkPayloadTooLarge>());
-      await listener.close();
-    });
-
-    test('a listener refuses to be given more than the ceiling', () async {
-      await expectLater(
-        _listen(
-          LinkDirection.fromListener,
-          outgoing: Uint8List(maximumPayloadBytes + 1),
-        ),
-        throwsArgumentError,
-      );
-    });
-  });
-
-  group('closing', () {
-    test('a closed listener ends in closed', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      await listener.close();
-      expect(failureOf(await listener.outcome), isA<LinkClosed>());
-    });
-
-    test('closing cuts a proven peer', () async {
-      final listener = await _listen(LinkDirection.toListener);
-      final wire = await _provenPeer(listener);
-      await listener.close();
-      await expectLater(wire.read(1), _abortedWith<LinkClosed>());
-      wire.destroy();
-    });
-
-    test('expiry settles a listener whose proven peer is silent', () async {
-      final listener = await _listen(
-        LinkDirection.fromListener,
-        outgoing: _bytes('report'),
-        lifetime: const Duration(milliseconds: 400),
-      );
-      final wire = await _provenPeer(listener);
-      expect(failureOf(await listener.outcome), isA<LinkCodeExpired>());
-      wire.destroy();
-    });
-
-    test('a client with a refused connection did not reach the peer', () async {
-      final server = await ServerSocket.bind(_loopback, 0);
-      final port = server.port;
-      await server.close();
-      final result = await exchangeWithListener(
-        address: _loopback,
-        port: port,
-        code: 'K7QM2X',
-        direction: LinkDirection.toListener,
-        payload: _bytes('x'),
-        addressRule: _anyAddress,
-      );
-      expect(failureOf(result), isA<LinkPeerNotReached>());
+      final result = await _receive(listener);
+      expect(failureOf(result), isA<LinkClosed>());
+      expect(failureOf(await listener.outcome), isA<LinkPayloadTooLarge>());
     });
   });
 
@@ -524,12 +806,99 @@ void main() {
       session.wipe();
       await expectLater(
         session.tag(LinkKeyPurpose.receipt),
-        _abortedWith<LinkClosed>(),
+        _throwsFailure<LinkClosed>(),
       );
       await expectLater(
-        session.sealFrame(_bytes('x')),
-        _abortedWith<LinkClosed>(),
+        session.sealFrame(
+          LinkKeyPurpose.payload,
+          _bytes('x'),
+          limit: maximumPayloadBytes,
+        ),
+        _throwsFailure<LinkClosed>(),
       );
+    });
+  });
+
+  group('who is reached, and what is told', () {
+    test('a refused connection is a code that has expired', () async {
+      final server = await ServerSocket.bind(_loopback, 0);
+      final port = server.port;
+      await server.close();
+      final result = await openLinkToSend(
+        address: _loopback,
+        port: port,
+        code: 'K7QM2X',
+        ownName: _phoneName,
+        addressRule: _anyAddress,
+      );
+      expect(failureOf(result), isA<LinkCodeExpired>());
+    });
+
+    test('no answer from the connector is a peer not reached', () async {
+      for (final error in [
+        const SocketException('timed out'),
+        const SocketException(
+          'unreachable',
+          osError: OSError('No route to host', 113),
+        ),
+        const SocketException(
+          'unreachable',
+          osError: OSError('Network unreachable', 10051),
+        ),
+      ]) {
+        Future<Socket> failing(
+          dynamic host,
+          int port, {
+          dynamic sourceAddress,
+          int sourcePort = 0,
+          Duration? timeout,
+        }) => throw error;
+        final result = await openLinkToSend(
+          address: InternetAddress('192.168.1.5'),
+          port: 9,
+          code: 'K7QM2X',
+          ownName: _phoneName,
+          connect: failing,
+        );
+        expect(failureOf(result), isA<LinkPeerNotReached>());
+      }
+    });
+
+    test('a refusal by any platform is a code that has expired', () async {
+      for (final errno in [1225, 10061, 111, 61]) {
+        Future<Socket> refused(
+          dynamic host,
+          int port, {
+          dynamic sourceAddress,
+          int sourcePort = 0,
+          Duration? timeout,
+        }) =>
+            throw SocketException(
+              'refused',
+              osError: OSError('Connection refused', errno),
+            );
+        final result = await openLinkToReceive(
+          address: InternetAddress('192.168.1.5'),
+          port: 9,
+          code: 'K7QM2X',
+          ownName: _phoneName,
+          connect: refused,
+        );
+        expect(failureOf(result), isA<LinkCodeExpired>(), reason: '$errno');
+      }
+    });
+
+    test('a listener that ends while a client waits is a code that has '
+        'expired', () async {
+      final listener = await _receiver(
+        shareDeadline: const Duration(seconds: 20),
+      );
+      final held = await Socket.connect(listener.address, listener.port);
+      final waiting = _send(listener, _bytes('x'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await listener.close();
+      expect(failureOf(await waiting), isA<LinkCodeExpired>());
+      held.destroy();
     });
   });
 
@@ -556,24 +925,22 @@ void main() {
         '::1',
         '::ffff:192.168.1.5',
       ]) {
-        final result = await exchangeWithListener(
+        final result = await openLinkToSend(
           address: InternetAddress(address),
           port: 9,
           code: 'K7QM2X',
-          direction: LinkDirection.toListener,
-          payload: _bytes('x'),
+          ownName: _phoneName,
           connect: counting,
         );
         expect(failureOf(result), isA<LinkPeerNotReached>(), reason: address);
       }
       expect(connects, 0);
       // A private address does reach the connector.
-      await exchangeWithListener(
+      await openLinkToSend(
         address: InternetAddress('192.168.1.5'),
         port: 9,
         code: 'K7QM2X',
-        direction: LinkDirection.toListener,
-        payload: _bytes('x'),
+        ownName: _phoneName,
         connect: counting,
       );
       expect(connects, 1);
@@ -588,9 +955,9 @@ void main() {
         '127.0.0.1',
       ]) {
         await expectLater(
-          LinkListener.bind(
+          LinkListener.receive(
             address: InternetAddress(address),
-            direction: LinkDirection.toListener,
+            ownName: _tvName,
           ),
           throwsArgumentError,
           reason: address,
@@ -598,45 +965,30 @@ void main() {
       }
     });
 
-    test('an error never carries the code or the payload', () {
-      Matcher withoutText(String text) => throwsA(
-        isA<ArgumentError>().having(
-          (error) => error.toString(),
-          'text',
-          isNot(contains(text)),
-        ),
+    test('a private address the machine does not hold is a failure, not a '
+        'throw', () async {
+      final result = await LinkListener.receive(
+        address: InternetAddress('10.254.254.253'),
+        ownName: _tvName,
       );
+      expect(failureOf(result), isA<LinkCannotListen>());
+    });
+
+    test('an error never carries the code', () {
       expect(
-        () => exchangeWithListener(
+        () => openLinkToSend(
           address: _loopback,
           port: 1,
           code: 'secret-code-text',
-          direction: LinkDirection.toListener,
-          payload: _bytes('x'),
+          ownName: _phoneName,
         ),
-        withoutText('secret-code-text'),
-      );
-      expect(
-        () => exchangeWithListener(
-          address: _loopback,
-          port: 1,
-          code: 'K7QM2X',
-          direction: LinkDirection.fromListener,
-          payload: _bytes('vless://made-up-secret'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (error) => error.toString(),
+            'text',
+            isNot(contains('secret-code-text')),
+          ),
         ),
-        withoutText('made-up-secret'),
-      );
-    });
-
-    test('a payload is given exactly when the sender is the client', () {
-      expect(
-        () => exchangeWithListener(
-          address: _loopback,
-          port: 1,
-          code: 'K7QM2X',
-          direction: LinkDirection.toListener,
-        ),
-        throwsArgumentError,
       );
     });
   });

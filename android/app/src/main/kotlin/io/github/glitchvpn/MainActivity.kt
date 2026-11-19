@@ -23,7 +23,8 @@ import kotlin.concurrent.thread
  * its camera dialog, and the app's settings page. Answers whether the network the device is on carries
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
- * through the system's document picker, from bytes Dart hands over. Says whether the device is a television.
+ * through the system's document picker, from bytes Dart hands over. Says whether the device is a television,
+ * and the name its user gave it, which the device link shows the other end.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -55,6 +56,18 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler(::handleDocuments)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, TELEVISION_CHANNEL)
             .setMethodCallHandler(::handleTelevision)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEVICE_CHANNEL)
+            .setMethodCallHandler(::handleDevice)
+    }
+
+    private fun handleDevice(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "deviceName") {
+            // The key of Settings.Global.DEVICE_NAME, which the constant names only from API 25.
+            val name = Settings.Global.getString(contentResolver, "device_name")
+            result.success(if (name.isNullOrBlank()) Build.MODEL else name)
+        } else {
+            result.notImplemented()
+        }
     }
 
     private fun handleTelevision(call: MethodCall, result: MethodChannel.Result) {
@@ -177,6 +190,8 @@ class MainActivity : FlutterActivity() {
         const val DOCUMENTS_CHANNEL = "io.github.glitchvpn/documents"
         // The same name is in `television.dart`.
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
+        // The same name is in `link_name.dart`.
+        const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }
 }
