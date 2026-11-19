@@ -89,6 +89,24 @@ void main() {
     );
   });
 
+  test('Wi-Fi and Ethernet come before a hotspot or Wi-Fi Direct', () async {
+    expect(
+      await _find([
+        _interface('p2p0', ['192.168.49.1']),
+        _interface('ap0', ['192.168.43.1']),
+        _interface('wlan0', ['192.168.1.22']),
+      ]),
+      '192.168.1.22',
+    );
+    expect(
+      await _find([
+        _interface('p2p0', ['192.168.49.1']),
+        _interface('eth0', ['10.1.1.5']),
+      ]),
+      '10.1.1.5',
+    );
+  });
+
   test('cellular, public and link-local addresses are skipped', () async {
     expect(
       await _find([
