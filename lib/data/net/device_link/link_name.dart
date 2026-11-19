@@ -5,6 +5,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'link_channel.dart';
@@ -70,19 +71,22 @@ const _channel = MethodChannel('io.github.glitchvpn/device');
 /// The name the platform holds for this device: Android's device name, the
 /// one a user sets in Settings (the model when there is none), and a
 /// computer's own name elsewhere. Empty when the platform cannot say.
-Future<String> platformDeviceName() async {
-  if (Platform.isAndroid) {
-    try {
-      return cleanLinkName(
-        await _channel.invokeMethod<String>('deviceName') ?? '',
-      );
-    } on PlatformException {
-      return '';
-    } on MissingPluginException {
-      return '';
-    }
+Future<String> platformDeviceName({
+  String Function() computerName = _computerName,
+}) async {
+  if (defaultTargetPlatform != TargetPlatform.android) {
+    return cleanLinkName(computerName());
   }
-  return cleanLinkName(
-    Platform.environment['COMPUTERNAME'] ?? Platform.localHostname,
-  );
+  try {
+    return cleanLinkName(
+      await _channel.invokeMethod<String>('deviceName') ?? '',
+    );
+  } on PlatformException {
+    return '';
+  } on MissingPluginException {
+    return '';
+  }
 }
+
+String _computerName() =>
+    Platform.environment['COMPUTERNAME'] ?? Platform.localHostname;
