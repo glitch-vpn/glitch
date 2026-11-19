@@ -86,7 +86,12 @@
     "search": "Buscar hosts",
     "networkHead": "Red",
     "hostHead": "Host",
-    "noConnections": "Sin conexiones"
+    "noConnections": "Sin conexiones",
+    "connections": "Conexiones",
+    "connectionCount": {
+      "one": "$n conexión",
+      "other": "$n conexiones"
+    }
   },
   "stream": {
     "pause": "Pausar",
@@ -153,6 +158,7 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Suscripción añadida",
     "fieldPlaceholder": "Pega una configuración o un enlace de suscripción",
+    "tvReceiveFromPhone": "Recibir desde teléfono u ordenador",
     "tvTypeLink": "Escribir un enlace",
     "tvImportFromFile": "Importar desde archivo",
     "tvFieldPlaceholder": "Configuración o enlace de suscripción",
@@ -745,6 +751,7 @@
   },
   "diagnostics": {
     "title": "Diagnóstico",
+    "reportTitle": "Informe de diagnóstico",
     "checkAddresses": "Direcciones de prueba",
     "addAddress": "Añadir dirección",
     "addressRemoved": "Dirección eliminada",
@@ -799,7 +806,10 @@
     "showAddress": "Mostrar dirección",
     "hideAddress": "Ocultar dirección",
     "moreOptions": "Más opciones",
-    "removeServer": "Quitar servidor"
+    "removeServer": "Quitar servidor",
+    "sendIcon": "Enviar",
+    "receiveIcon": "Recibir",
+    "linkQr": "Código QR. Dirección $address, código $code"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -920,5 +930,42 @@
     "showPassword": "Mostrar contraseña",
     "hidePassword": "Ocultar contraseña",
     "newPassword": "Nueva contraseña"
+  },
+  "deviceLink": {
+    "sendToTv": "Enviar a la TV",
+    "receiveFromTv": "Recibir desde la TV",
+    "sendToPhone": "Enviar a teléfono u ordenador",
+    "chooseSendToTv": "En Glitch VPN del teléfono u ordenador, elige «Enviar a la TV»",
+    "chooseReceiveFromTv": "En Glitch VPN del teléfono u ordenador, elige «Recibir desde la TV»",
+    "sameNetwork": "Ambos dispositivos en la misma red",
+    "address": "Dirección",
+    "code": "Código",
+    "closesIn": "Se cierra en $time",
+    "codeExpired": "Código caducado",
+    "newCode": "Código nuevo",
+    "send": "Enviar",
+    "records": {
+      "one": "$n registro",
+      "other": "$n registros"
+    },
+    "sentTo": "Enviado a $name",
+    "pressAddOnTv": "Pulsa Añadir en la TV",
+    "enterAddressAndCode": "Introducir dirección y código",
+    "codeSource": "Se muestran en la TV bajo el código QR",
+    "connect": "Conectar",
+    "wrongCode": {
+      "one": "Código incorrecto, queda $n intento",
+      "other": "Código incorrecto, quedan $n intentos"
+    },
+    "codeExpiredHint": "Código caducado. Pulsa Código nuevo en la TV",
+    "pressNewCode": "Pulsa Código nuevo en la TV",
+    "tvNotReached": "No se encontró la TV",
+    "scanAgain": "Escanear de nuevo",
+    "wrongDirection": "Elige «$action» en este dispositivo",
+    "tooLarge": "Demasiado grande para transferir",
+    "closed": "Conexión cerrada",
+    "to": "Para: $name",
+    "from": "De: $name",
+    "receivingFrom": "Recibiendo desde $name"
   }
 }

@@ -85,7 +85,11 @@
     "search": "Hostlarda ara",
     "networkHead": "Ağ",
     "hostHead": "Host",
-    "noConnections": "Bağlantı yok"
+    "noConnections": "Bağlantı yok",
+    "connections": "Bağlantılar",
+    "connectionCount": {
+      "other": "$n bağlantı"
+    }
   },
   "stream": {
     "pause": "Duraklat",
@@ -152,6 +156,7 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abonelik eklendi",
     "fieldPlaceholder": "Yapılandırma veya abonelik bağlantısı yapıştırın",
+    "tvReceiveFromPhone": "Telefondan veya bilgisayardan al",
     "tvTypeLink": "Bağlantı yaz",
     "tvImportFromFile": "Dosyadan içe aktar",
     "tvFieldPlaceholder": "Yapılandırma veya abonelik bağlantısı",
@@ -736,6 +741,7 @@
   },
   "diagnostics": {
     "title": "Tanılama",
+    "reportTitle": "Tanılama raporu",
     "checkAddresses": "Kontrol adresleri",
     "addAddress": "Adres ekle",
     "addressRemoved": "Adres kaldırıldı",
@@ -787,7 +793,10 @@
     "showAddress": "Adresi göster",
     "hideAddress": "Adresi gizle",
     "moreOptions": "Diğer seçenekler",
-    "removeServer": "Sunucuyu kaldır"
+    "removeServer": "Sunucuyu kaldır",
+    "sendIcon": "Gönder",
+    "receiveIcon": "Al",
+    "linkQr": "QR kodu. Adres $address, kod $code"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -907,5 +916,40 @@
     "showPassword": "Parolayı göster",
     "hidePassword": "Parolayı gizle",
     "newPassword": "Yeni parola"
+  },
+  "deviceLink": {
+    "sendToTv": "TV'ye gönder",
+    "receiveFromTv": "TV'den al",
+    "sendToPhone": "Telefona veya bilgisayara gönder",
+    "chooseSendToTv": "Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN'de “TV'ye gönder” seçin",
+    "chooseReceiveFromTv": "Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN'de “TV'den al” seçin",
+    "sameNetwork": "İki cihaz da aynı ağda",
+    "address": "Adres",
+    "code": "Kod",
+    "closesIn": "$time içinde kapanır",
+    "codeExpired": "Kodun süresi doldu",
+    "newCode": "Yeni kod",
+    "send": "Gönder",
+    "records": {
+      "other": "$n kayıt"
+    },
+    "sentTo": "$name cihazına gönderildi",
+    "pressAddOnTv": "TV'de Ekle düğmesine basın",
+    "enterAddressAndCode": "Adres ve kodu gir",
+    "codeSource": "TV'de QR kodunun altında gösterilir",
+    "connect": "Bağlan",
+    "wrongCode": {
+      "other": "Yanlış kod, $n deneme hakkı kaldı"
+    },
+    "codeExpiredHint": "Kodun süresi doldu. TV'de Yeni kod düğmesine basın",
+    "pressNewCode": "TV'de Yeni kod düğmesine basın",
+    "tvNotReached": "TV'ye ulaşılamadı",
+    "scanAgain": "Yeniden tara",
+    "wrongDirection": "Bu cihazda “$action” seçin",
+    "tooLarge": "Aktarılamayacak kadar büyük",
+    "closed": "Bağlantı kapatıldı",
+    "to": "Alıcı: $name",
+    "from": "Gönderen: $name",
+    "receivingFrom": "$name cihazından alınıyor"
   }
 }

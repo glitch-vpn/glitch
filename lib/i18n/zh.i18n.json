@@ -85,7 +85,11 @@
     "search": "搜索主机",
     "networkHead": "网络",
     "hostHead": "主机",
-    "noConnections": "无连接"
+    "noConnections": "无连接",
+    "connections": "连接",
+    "connectionCount": {
+      "other": "$n 个连接"
+    }
   },
   "stream": {
     "pause": "暂停",
@@ -152,6 +156,7 @@
     "rejectedEntry": "$entry：$reason",
     "addedTitle": "订阅已添加",
     "fieldPlaceholder": "粘贴配置或订阅链接",
+    "tvReceiveFromPhone": "从手机或电脑接收",
     "tvTypeLink": "输入链接",
     "tvImportFromFile": "从文件导入",
     "tvFieldPlaceholder": "配置或订阅链接",
@@ -735,6 +740,7 @@
   },
   "diagnostics": {
     "title": "诊断",
+    "reportTitle": "诊断报告",
     "checkAddresses": "检测地址",
     "addAddress": "添加地址",
     "addressRemoved": "地址已移除",
@@ -786,7 +792,10 @@
     "showAddress": "显示地址",
     "hideAddress": "隐藏地址",
     "moreOptions": "更多选项",
-    "removeServer": "移除服务器"
+    "removeServer": "移除服务器",
+    "sendIcon": "发送",
+    "receiveIcon": "接收",
+    "linkQr": "二维码。地址 $address，代码 $code"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -906,5 +915,40 @@
     "showPassword": "显示密码",
     "hidePassword": "隐藏密码",
     "newPassword": "新密码"
+  },
+  "deviceLink": {
+    "sendToTv": "发送到电视",
+    "receiveFromTv": "从电视接收",
+    "sendToPhone": "发送到手机或电脑",
+    "chooseSendToTv": "在手机或电脑的 Glitch VPN 中选择“发送到电视”",
+    "chooseReceiveFromTv": "在手机或电脑的 Glitch VPN 中选择“从电视接收”",
+    "sameNetwork": "两台设备在同一网络",
+    "address": "地址",
+    "code": "代码",
+    "closesIn": "$time 后关闭",
+    "codeExpired": "代码已过期",
+    "newCode": "新代码",
+    "send": "发送",
+    "records": {
+      "other": "$n 条记录"
+    },
+    "sentTo": "已发送到 $name",
+    "pressAddOnTv": "在电视上按“添加”",
+    "enterAddressAndCode": "输入地址和代码",
+    "codeSource": "显示在电视上二维码下方",
+    "connect": "连接",
+    "wrongCode": {
+      "other": "代码错误，还剩 $n 次机会"
+    },
+    "codeExpiredHint": "代码已过期。请在电视上按“新代码”",
+    "pressNewCode": "请在电视上按“新代码”",
+    "tvNotReached": "无法连接电视",
+    "scanAgain": "重新扫描",
+    "wrongDirection": "请在此设备上选择“$action”",
+    "tooLarge": "内容过大，无法传输",
+    "closed": "连接已关闭",
+    "to": "发送至：$name",
+    "from": "来自：$name",
+    "receivingFrom": "正在从 $name 接收"
   }
 }

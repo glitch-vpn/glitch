@@ -89,7 +89,15 @@
     "search": "Поиск по хостам",
     "networkHead": "Сеть",
     "hostHead": "Хост",
-    "noConnections": "Нет соединений"
+    "noConnections": "Нет соединений",
+    "connections": "Соединения",
+    "connectionCount": {
+      "zero": "$n соединений",
+      "one": "$n соединение",
+      "few": "$n соединения",
+      "many": "$n соединений",
+      "other": "$n соединения"
+    }
   },
   "stream": {
     "pause": "Пауза",
@@ -156,6 +164,7 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Подписка добавлена",
     "fieldPlaceholder": "Вставьте конфиг или ссылку подписки",
+    "tvReceiveFromPhone": "Получить с телефона или компьютера",
     "tvTypeLink": "Ввести ссылку",
     "tvImportFromFile": "Импорт из файла",
     "tvFieldPlaceholder": "Конфиг или ссылка подписки",
@@ -775,6 +784,7 @@
   },
   "diagnostics": {
     "title": "Диагностика",
+    "reportTitle": "Отчёт диагностики",
     "checkAddresses": "Адреса проверки",
     "addAddress": "Добавить адрес",
     "addressRemoved": "Адрес удалён",
@@ -838,7 +848,10 @@
     "showAddress": "Показать адрес",
     "hideAddress": "Скрыть адрес",
     "moreOptions": "Ещё",
-    "removeServer": "Удалить сервер"
+    "removeServer": "Удалить сервер",
+    "sendIcon": "Отправить",
+    "receiveIcon": "Получить",
+    "linkQr": "QR-код. Адрес $address, код $code"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -962,5 +975,48 @@
     "showPassword": "Показать пароль",
     "hidePassword": "Скрыть пароль",
     "newPassword": "Новый пароль"
+  },
+  "deviceLink": {
+    "sendToTv": "Отправить на ТВ",
+    "receiveFromTv": "Получить с ТВ",
+    "sendToPhone": "Отправить на телефон или компьютер",
+    "chooseSendToTv": "В Glitch VPN на телефоне или компьютере выберите «Отправить на ТВ»",
+    "chooseReceiveFromTv": "В Glitch VPN на телефоне или компьютере выберите «Получить с ТВ»",
+    "sameNetwork": "Оба устройства в одной сети",
+    "address": "Адрес",
+    "code": "Код",
+    "closesIn": "Закроется через $time",
+    "codeExpired": "Код истёк",
+    "newCode": "Новый код",
+    "send": "Отправить",
+    "records": {
+      "zero": "$n записей",
+      "one": "$n запись",
+      "few": "$n записи",
+      "many": "$n записей",
+      "other": "$n записи"
+    },
+    "sentTo": "Отправлено на $name",
+    "pressAddOnTv": "Нажмите «Добавить» на ТВ",
+    "enterAddressAndCode": "Ввести адрес и код",
+    "codeSource": "Показаны на ТВ под QR-кодом",
+    "connect": "Подключиться",
+    "wrongCode": {
+      "zero": "Неверный код, осталось $n попыток",
+      "one": "Неверный код, осталась $n попытка",
+      "few": "Неверный код, осталось $n попытки",
+      "many": "Неверный код, осталось $n попыток",
+      "other": "Неверный код, осталось $n попытки"
+    },
+    "codeExpiredHint": "Код истёк. Нажмите «Новый код» на ТВ",
+    "pressNewCode": "Нажмите «Новый код» на ТВ",
+    "tvNotReached": "ТВ не отвечает",
+    "scanAgain": "Сканировать снова",
+    "wrongDirection": "Выберите «$action» на этом устройстве",
+    "tooLarge": "Слишком много данных для передачи",
+    "closed": "Соединение закрыто",
+    "to": "Кому: $name",
+    "from": "От: $name",
+    "receivingFrom": "Получение с $name"
   }
 }

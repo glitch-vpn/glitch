@@ -74,6 +74,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$es linkConfirm = _Translations$linkConfirm$es._(_root);
 	@override late final _Translations$subscriptionMove$es subscriptionMove = _Translations$subscriptionMove$es._(_root);
 	@override late final _Translations$hotspot$es hotspot = _Translations$hotspot$es._(_root);
+	@override late final _Translations$deviceLink$es deviceLink = _Translations$deviceLink$es._(_root);
 }
 
 // Path: navigation
@@ -192,6 +193,11 @@ class _Translations$inspector$es extends Translations$inspector$en {
 	@override String get networkHead => 'Red';
 	@override String get hostHead => 'Host';
 	@override String get noConnections => 'Sin conexiones';
+	@override String get connections => 'Conexiones';
+	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} conexión',
+		other: '${n} conexiones',
+	);
 }
 
 // Path: stream
@@ -275,6 +281,7 @@ class _Translations$addConfig$es extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Suscripción añadida';
 	@override String get fieldPlaceholder => 'Pega una configuración o un enlace de suscripción';
+	@override String get tvReceiveFromPhone => 'Recibir desde teléfono u ordenador';
 	@override String get tvTypeLink => 'Escribir un enlace';
 	@override String get tvImportFromFile => 'Importar desde archivo';
 	@override String get tvFieldPlaceholder => 'Configuración o enlace de suscripción';
@@ -570,6 +577,7 @@ class _Translations$diagnostics$es extends Translations$diagnostics$en {
 
 	// Translations
 	@override String get title => 'Diagnóstico';
+	@override String get reportTitle => 'Informe de diagnóstico';
 	@override String get checkAddresses => 'Direcciones de prueba';
 	@override String get addAddress => 'Añadir dirección';
 	@override String get addressRemoved => 'Dirección eliminada';
@@ -619,6 +627,9 @@ class _Translations$accessibility$es extends Translations$accessibility$en {
 	@override String get hideAddress => 'Ocultar dirección';
 	@override String get moreOptions => 'Más opciones';
 	@override String get removeServer => 'Quitar servidor';
+	@override String get sendIcon => 'Enviar';
+	@override String get receiveIcon => 'Recibir';
+	@override String linkQr({required Object address, required Object code}) => 'Código QR. Dirección ${address}, código ${code}';
 }
 
 // Path: notification
@@ -724,6 +735,50 @@ class _Translations$hotspot$es extends Translations$hotspot$en {
 	@override String get showPassword => 'Mostrar contraseña';
 	@override String get hidePassword => 'Ocultar contraseña';
 	@override String get newPassword => 'Nueva contraseña';
+}
+
+// Path: deviceLink
+class _Translations$deviceLink$es extends Translations$deviceLink$en {
+	_Translations$deviceLink$es._(TranslationsEs root) : this._root = root, super.internal(root);
+
+	final TranslationsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get sendToTv => 'Enviar a la TV';
+	@override String get receiveFromTv => 'Recibir desde la TV';
+	@override String get sendToPhone => 'Enviar a teléfono u ordenador';
+	@override String get chooseSendToTv => 'En Glitch VPN del teléfono u ordenador, elige «Enviar a la TV»';
+	@override String get chooseReceiveFromTv => 'En Glitch VPN del teléfono u ordenador, elige «Recibir desde la TV»';
+	@override String get sameNetwork => 'Ambos dispositivos en la misma red';
+	@override String get address => 'Dirección';
+	@override String get code => 'Código';
+	@override String closesIn({required Object time}) => 'Se cierra en ${time}';
+	@override String get codeExpired => 'Código caducado';
+	@override String get newCode => 'Código nuevo';
+	@override String get send => 'Enviar';
+	@override String records({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} registro',
+		other: '${n} registros',
+	);
+	@override String sentTo({required Object name}) => 'Enviado a ${name}';
+	@override String get pressAddOnTv => 'Pulsa Añadir en la TV';
+	@override String get enterAddressAndCode => 'Introducir dirección y código';
+	@override String get codeSource => 'Se muestran en la TV bajo el código QR';
+	@override String get connect => 'Conectar';
+	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Código incorrecto, queda ${n} intento',
+		other: 'Código incorrecto, quedan ${n} intentos',
+	);
+	@override String get codeExpiredHint => 'Código caducado. Pulsa Código nuevo en la TV';
+	@override String get pressNewCode => 'Pulsa Código nuevo en la TV';
+	@override String get tvNotReached => 'No se encontró la TV';
+	@override String get scanAgain => 'Escanear de nuevo';
+	@override String wrongDirection({required Object action}) => 'Elige «${action}» en este dispositivo';
+	@override String get tooLarge => 'Demasiado grande para transferir';
+	@override String get closed => 'Conexión cerrada';
+	@override String to({required Object name}) => 'Para: ${name}';
+	@override String from({required Object name}) => 'De: ${name}';
+	@override String receivingFrom({required Object name}) => 'Recibiendo desde ${name}';
 }
 
 // Path: connectionInfo.address
@@ -2011,6 +2066,8 @@ extension on TranslationsEs {
 			'inspector.networkHead' => 'Red',
 			'inspector.hostHead' => 'Host',
 			'inspector.noConnections' => 'Sin conexiones',
+			'inspector.connections' => 'Conexiones',
+			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} conexión', other: '${n} conexiones', ), 
 			'stream.pause' => 'Pausar',
 			'stream.resume' => 'Reanudar',
 			'stream.clear' => 'Borrar',
@@ -2057,6 +2114,7 @@ extension on TranslationsEs {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Suscripción añadida',
 			'addConfig.fieldPlaceholder' => 'Pega una configuración o un enlace de suscripción',
+			'addConfig.tvReceiveFromPhone' => 'Recibir desde teléfono u ordenador',
 			'addConfig.tvTypeLink' => 'Escribir un enlace',
 			'addConfig.tvImportFromFile' => 'Importar desde archivo',
 			'addConfig.tvFieldPlaceholder' => 'Configuración o enlace de suscripción',
@@ -2456,11 +2514,12 @@ extension on TranslationsEs {
 			'routingLink.refused.geoAddress' => 'Dirección del archivo geo rechazada',
 			'routingLink.refused.resolvers' => 'Lista de servidores DNS rechazada',
 			'routingLink.refused.domainStrategy' => 'Estrategia de dominio rechazada',
-			'routingLink.refused.profile' => 'Perfil rechazado',
-			'diagnostics.title' => 'Diagnóstico',
-			'diagnostics.checkAddresses' => 'Direcciones de prueba',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.profile' => 'Perfil rechazado',
+			'diagnostics.title' => 'Diagnóstico',
+			'diagnostics.reportTitle' => 'Informe de diagnóstico',
+			'diagnostics.checkAddresses' => 'Direcciones de prueba',
 			'diagnostics.addAddress' => 'Añadir dirección',
 			'diagnostics.addressRemoved' => 'Dirección eliminada',
 			'diagnostics.run' => 'Ejecutar',
@@ -2500,6 +2559,9 @@ extension on TranslationsEs {
 			'accessibility.hideAddress' => 'Ocultar dirección',
 			'accessibility.moreOptions' => 'Más opciones',
 			'accessibility.removeServer' => 'Quitar servidor',
+			'accessibility.sendIcon' => 'Enviar',
+			'accessibility.receiveIcon' => 'Recibir',
+			'accessibility.linkQr' => ({required Object address, required Object code}) => 'Código QR. Dirección ${address}, código ${code}',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Estado de la VPN',
 			'notification.connecting' => 'Conectando…',
@@ -2585,6 +2647,35 @@ extension on TranslationsEs {
 			'hotspot.showPassword' => 'Mostrar contraseña',
 			'hotspot.hidePassword' => 'Ocultar contraseña',
 			'hotspot.newPassword' => 'Nueva contraseña',
+			'deviceLink.sendToTv' => 'Enviar a la TV',
+			'deviceLink.receiveFromTv' => 'Recibir desde la TV',
+			'deviceLink.sendToPhone' => 'Enviar a teléfono u ordenador',
+			'deviceLink.chooseSendToTv' => 'En Glitch VPN del teléfono u ordenador, elige «Enviar a la TV»',
+			'deviceLink.chooseReceiveFromTv' => 'En Glitch VPN del teléfono u ordenador, elige «Recibir desde la TV»',
+			'deviceLink.sameNetwork' => 'Ambos dispositivos en la misma red',
+			'deviceLink.address' => 'Dirección',
+			'deviceLink.code' => 'Código',
+			'deviceLink.closesIn' => ({required Object time}) => 'Se cierra en ${time}',
+			'deviceLink.codeExpired' => 'Código caducado',
+			'deviceLink.newCode' => 'Código nuevo',
+			'deviceLink.send' => 'Enviar',
+			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} registro', other: '${n} registros', ), 
+			'deviceLink.sentTo' => ({required Object name}) => 'Enviado a ${name}',
+			'deviceLink.pressAddOnTv' => 'Pulsa Añadir en la TV',
+			'deviceLink.enterAddressAndCode' => 'Introducir dirección y código',
+			'deviceLink.codeSource' => 'Se muestran en la TV bajo el código QR',
+			'deviceLink.connect' => 'Conectar',
+			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Código incorrecto, queda ${n} intento', other: 'Código incorrecto, quedan ${n} intentos', ), 
+			'deviceLink.codeExpiredHint' => 'Código caducado. Pulsa Código nuevo en la TV',
+			'deviceLink.pressNewCode' => 'Pulsa Código nuevo en la TV',
+			'deviceLink.tvNotReached' => 'No se encontró la TV',
+			'deviceLink.scanAgain' => 'Escanear de nuevo',
+			'deviceLink.wrongDirection' => ({required Object action}) => 'Elige «${action}» en este dispositivo',
+			'deviceLink.tooLarge' => 'Demasiado grande para transferir',
+			'deviceLink.closed' => 'Conexión cerrada',
+			'deviceLink.to' => ({required Object name}) => 'Para: ${name}',
+			'deviceLink.from' => ({required Object name}) => 'De: ${name}',
+			'deviceLink.receivingFrom' => ({required Object name}) => 'Recibiendo desde ${name}',
 			_ => null,
 		};
 	}

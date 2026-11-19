@@ -74,6 +74,7 @@ class TranslationsTr extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$tr linkConfirm = _Translations$linkConfirm$tr._(_root);
 	@override late final _Translations$subscriptionMove$tr subscriptionMove = _Translations$subscriptionMove$tr._(_root);
 	@override late final _Translations$hotspot$tr hotspot = _Translations$hotspot$tr._(_root);
+	@override late final _Translations$deviceLink$tr deviceLink = _Translations$deviceLink$tr._(_root);
 }
 
 // Path: navigation
@@ -192,6 +193,10 @@ class _Translations$inspector$tr extends Translations$inspector$en {
 	@override String get networkHead => 'Ağ';
 	@override String get hostHead => 'Host';
 	@override String get noConnections => 'Bağlantı yok';
+	@override String get connections => 'Bağlantılar';
+	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} bağlantı',
+	);
 }
 
 // Path: stream
@@ -275,6 +280,7 @@ class _Translations$addConfig$tr extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Abonelik eklendi';
 	@override String get fieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı yapıştırın';
+	@override String get tvReceiveFromPhone => 'Telefondan veya bilgisayardan al';
 	@override String get tvTypeLink => 'Bağlantı yaz';
 	@override String get tvImportFromFile => 'Dosyadan içe aktar';
 	@override String get tvFieldPlaceholder => 'Yapılandırma veya abonelik bağlantısı';
@@ -566,6 +572,7 @@ class _Translations$diagnostics$tr extends Translations$diagnostics$en {
 
 	// Translations
 	@override String get title => 'Tanılama';
+	@override String get reportTitle => 'Tanılama raporu';
 	@override String get checkAddresses => 'Kontrol adresleri';
 	@override String get addAddress => 'Adres ekle';
 	@override String get addressRemoved => 'Adres kaldırıldı';
@@ -612,6 +619,9 @@ class _Translations$accessibility$tr extends Translations$accessibility$en {
 	@override String get hideAddress => 'Adresi gizle';
 	@override String get moreOptions => 'Diğer seçenekler';
 	@override String get removeServer => 'Sunucuyu kaldır';
+	@override String get sendIcon => 'Gönder';
+	@override String get receiveIcon => 'Al';
+	@override String linkQr({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}';
 }
 
 // Path: notification
@@ -717,6 +727,48 @@ class _Translations$hotspot$tr extends Translations$hotspot$en {
 	@override String get showPassword => 'Parolayı göster';
 	@override String get hidePassword => 'Parolayı gizle';
 	@override String get newPassword => 'Yeni parola';
+}
+
+// Path: deviceLink
+class _Translations$deviceLink$tr extends Translations$deviceLink$en {
+	_Translations$deviceLink$tr._(TranslationsTr root) : this._root = root, super.internal(root);
+
+	final TranslationsTr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sendToTv => 'TV\'ye gönder';
+	@override String get receiveFromTv => 'TV\'den al';
+	@override String get sendToPhone => 'Telefona veya bilgisayara gönder';
+	@override String get chooseSendToTv => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'ye gönder” seçin';
+	@override String get chooseReceiveFromTv => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'den al” seçin';
+	@override String get sameNetwork => 'İki cihaz da aynı ağda';
+	@override String get address => 'Adres';
+	@override String get code => 'Kod';
+	@override String closesIn({required Object time}) => '${time} içinde kapanır';
+	@override String get codeExpired => 'Kodun süresi doldu';
+	@override String get newCode => 'Yeni kod';
+	@override String get send => 'Gönder';
+	@override String records({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} kayıt',
+	);
+	@override String sentTo({required Object name}) => '${name} cihazına gönderildi';
+	@override String get pressAddOnTv => 'TV\'de Ekle düğmesine basın';
+	@override String get enterAddressAndCode => 'Adres ve kodu gir';
+	@override String get codeSource => 'TV\'de QR kodunun altında gösterilir';
+	@override String get connect => 'Bağlan';
+	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: 'Yanlış kod, ${n} deneme hakkı kaldı',
+	);
+	@override String get codeExpiredHint => 'Kodun süresi doldu. TV\'de Yeni kod düğmesine basın';
+	@override String get pressNewCode => 'TV\'de Yeni kod düğmesine basın';
+	@override String get tvNotReached => 'TV\'ye ulaşılamadı';
+	@override String get scanAgain => 'Yeniden tara';
+	@override String wrongDirection({required Object action}) => 'Bu cihazda “${action}” seçin';
+	@override String get tooLarge => 'Aktarılamayacak kadar büyük';
+	@override String get closed => 'Bağlantı kapatıldı';
+	@override String to({required Object name}) => 'Alıcı: ${name}';
+	@override String from({required Object name}) => 'Gönderen: ${name}';
+	@override String receivingFrom({required Object name}) => '${name} cihazından alınıyor';
 }
 
 // Path: connectionInfo.address
@@ -1998,6 +2050,8 @@ extension on TranslationsTr {
 			'inspector.networkHead' => 'Ağ',
 			'inspector.hostHead' => 'Host',
 			'inspector.noConnections' => 'Bağlantı yok',
+			'inspector.connections' => 'Bağlantılar',
+			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} bağlantı', ), 
 			'stream.pause' => 'Duraklat',
 			'stream.resume' => 'Sürdür',
 			'stream.clear' => 'Temizle',
@@ -2044,6 +2098,7 @@ extension on TranslationsTr {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Abonelik eklendi',
 			'addConfig.fieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı yapıştırın',
+			'addConfig.tvReceiveFromPhone' => 'Telefondan veya bilgisayardan al',
 			'addConfig.tvTypeLink' => 'Bağlantı yaz',
 			'addConfig.tvImportFromFile' => 'Dosyadan içe aktar',
 			'addConfig.tvFieldPlaceholder' => 'Yapılandırma veya abonelik bağlantısı',
@@ -2443,11 +2498,12 @@ extension on TranslationsTr {
 			'routingLink.refused.geoAddress' => 'Geo dosyası adresi reddedildi',
 			'routingLink.refused.resolvers' => 'DNS sunucu listesi reddedildi',
 			'routingLink.refused.domainStrategy' => 'Alan Adı Stratejisi reddedildi',
-			'routingLink.refused.profile' => 'Profil reddedildi',
-			'diagnostics.title' => 'Tanılama',
-			'diagnostics.checkAddresses' => 'Kontrol adresleri',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.profile' => 'Profil reddedildi',
+			'diagnostics.title' => 'Tanılama',
+			'diagnostics.reportTitle' => 'Tanılama raporu',
+			'diagnostics.checkAddresses' => 'Kontrol adresleri',
 			'diagnostics.addAddress' => 'Adres ekle',
 			'diagnostics.addressRemoved' => 'Adres kaldırıldı',
 			'diagnostics.run' => 'Çalıştır',
@@ -2487,6 +2543,9 @@ extension on TranslationsTr {
 			'accessibility.hideAddress' => 'Adresi gizle',
 			'accessibility.moreOptions' => 'Diğer seçenekler',
 			'accessibility.removeServer' => 'Sunucuyu kaldır',
+			'accessibility.sendIcon' => 'Gönder',
+			'accessibility.receiveIcon' => 'Al',
+			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR kodu. Adres ${address}, kod ${code}',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN durumu',
 			'notification.connecting' => 'Bağlanıyor…',
@@ -2572,6 +2631,35 @@ extension on TranslationsTr {
 			'hotspot.showPassword' => 'Parolayı göster',
 			'hotspot.hidePassword' => 'Parolayı gizle',
 			'hotspot.newPassword' => 'Yeni parola',
+			'deviceLink.sendToTv' => 'TV\'ye gönder',
+			'deviceLink.receiveFromTv' => 'TV\'den al',
+			'deviceLink.sendToPhone' => 'Telefona veya bilgisayara gönder',
+			'deviceLink.chooseSendToTv' => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'ye gönder” seçin',
+			'deviceLink.chooseReceiveFromTv' => 'Telefonunuzdaki veya bilgisayarınızdaki Glitch VPN\'de “TV\'den al” seçin',
+			'deviceLink.sameNetwork' => 'İki cihaz da aynı ağda',
+			'deviceLink.address' => 'Adres',
+			'deviceLink.code' => 'Kod',
+			'deviceLink.closesIn' => ({required Object time}) => '${time} içinde kapanır',
+			'deviceLink.codeExpired' => 'Kodun süresi doldu',
+			'deviceLink.newCode' => 'Yeni kod',
+			'deviceLink.send' => 'Gönder',
+			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kayıt', ), 
+			'deviceLink.sentTo' => ({required Object name}) => '${name} cihazına gönderildi',
+			'deviceLink.pressAddOnTv' => 'TV\'de Ekle düğmesine basın',
+			'deviceLink.enterAddressAndCode' => 'Adres ve kodu gir',
+			'deviceLink.codeSource' => 'TV\'de QR kodunun altında gösterilir',
+			'deviceLink.connect' => 'Bağlan',
+			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: 'Yanlış kod, ${n} deneme hakkı kaldı', ), 
+			'deviceLink.codeExpiredHint' => 'Kodun süresi doldu. TV\'de Yeni kod düğmesine basın',
+			'deviceLink.pressNewCode' => 'TV\'de Yeni kod düğmesine basın',
+			'deviceLink.tvNotReached' => 'TV\'ye ulaşılamadı',
+			'deviceLink.scanAgain' => 'Yeniden tara',
+			'deviceLink.wrongDirection' => ({required Object action}) => 'Bu cihazda “${action}” seçin',
+			'deviceLink.tooLarge' => 'Aktarılamayacak kadar büyük',
+			'deviceLink.closed' => 'Bağlantı kapatıldı',
+			'deviceLink.to' => ({required Object name}) => 'Alıcı: ${name}',
+			'deviceLink.from' => ({required Object name}) => 'Gönderen: ${name}',
+			'deviceLink.receivingFrom' => ({required Object name}) => '${name} cihazından alınıyor',
 			_ => null,
 		};
 	}

@@ -74,6 +74,7 @@ class TranslationsZh extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$zh linkConfirm = _Translations$linkConfirm$zh._(_root);
 	@override late final _Translations$subscriptionMove$zh subscriptionMove = _Translations$subscriptionMove$zh._(_root);
 	@override late final _Translations$hotspot$zh hotspot = _Translations$hotspot$zh._(_root);
+	@override late final _Translations$deviceLink$zh deviceLink = _Translations$deviceLink$zh._(_root);
 }
 
 // Path: navigation
@@ -192,6 +193,10 @@ class _Translations$inspector$zh extends Translations$inspector$en {
 	@override String get networkHead => '网络';
 	@override String get hostHead => '主机';
 	@override String get noConnections => '无连接';
+	@override String get connections => '连接';
+	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 个连接',
+	);
 }
 
 // Path: stream
@@ -275,6 +280,7 @@ class _Translations$addConfig$zh extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}：${reason}';
 	@override String get addedTitle => '订阅已添加';
 	@override String get fieldPlaceholder => '粘贴配置或订阅链接';
+	@override String get tvReceiveFromPhone => '从手机或电脑接收';
 	@override String get tvTypeLink => '输入链接';
 	@override String get tvImportFromFile => '从文件导入';
 	@override String get tvFieldPlaceholder => '配置或订阅链接';
@@ -566,6 +572,7 @@ class _Translations$diagnostics$zh extends Translations$diagnostics$en {
 
 	// Translations
 	@override String get title => '诊断';
+	@override String get reportTitle => '诊断报告';
 	@override String get checkAddresses => '检测地址';
 	@override String get addAddress => '添加地址';
 	@override String get addressRemoved => '地址已移除';
@@ -612,6 +619,9 @@ class _Translations$accessibility$zh extends Translations$accessibility$en {
 	@override String get hideAddress => '隐藏地址';
 	@override String get moreOptions => '更多选项';
 	@override String get removeServer => '移除服务器';
+	@override String get sendIcon => '发送';
+	@override String get receiveIcon => '接收';
+	@override String linkQr({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}';
 }
 
 // Path: notification
@@ -717,6 +727,48 @@ class _Translations$hotspot$zh extends Translations$hotspot$en {
 	@override String get showPassword => '显示密码';
 	@override String get hidePassword => '隐藏密码';
 	@override String get newPassword => '新密码';
+}
+
+// Path: deviceLink
+class _Translations$deviceLink$zh extends Translations$deviceLink$en {
+	_Translations$deviceLink$zh._(TranslationsZh root) : this._root = root, super.internal(root);
+
+	final TranslationsZh _root; // ignore: unused_field
+
+	// Translations
+	@override String get sendToTv => '发送到电视';
+	@override String get receiveFromTv => '从电视接收';
+	@override String get sendToPhone => '发送到手机或电脑';
+	@override String get chooseSendToTv => '在手机或电脑的 Glitch VPN 中选择“发送到电视”';
+	@override String get chooseReceiveFromTv => '在手机或电脑的 Glitch VPN 中选择“从电视接收”';
+	@override String get sameNetwork => '两台设备在同一网络';
+	@override String get address => '地址';
+	@override String get code => '代码';
+	@override String closesIn({required Object time}) => '${time} 后关闭';
+	@override String get codeExpired => '代码已过期';
+	@override String get newCode => '新代码';
+	@override String get send => '发送';
+	@override String records({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '${n} 条记录',
+	);
+	@override String sentTo({required Object name}) => '已发送到 ${name}';
+	@override String get pressAddOnTv => '在电视上按“添加”';
+	@override String get enterAddressAndCode => '输入地址和代码';
+	@override String get codeSource => '显示在电视上二维码下方';
+	@override String get connect => '连接';
+	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '代码错误，还剩 ${n} 次机会',
+	);
+	@override String get codeExpiredHint => '代码已过期。请在电视上按“新代码”';
+	@override String get pressNewCode => '请在电视上按“新代码”';
+	@override String get tvNotReached => '无法连接电视';
+	@override String get scanAgain => '重新扫描';
+	@override String wrongDirection({required Object action}) => '请在此设备上选择“${action}”';
+	@override String get tooLarge => '内容过大，无法传输';
+	@override String get closed => '连接已关闭';
+	@override String to({required Object name}) => '发送至：${name}';
+	@override String from({required Object name}) => '来自：${name}';
+	@override String receivingFrom({required Object name}) => '正在从 ${name} 接收';
 }
 
 // Path: connectionInfo.address
@@ -1997,6 +2049,8 @@ extension on TranslationsZh {
 			'inspector.networkHead' => '网络',
 			'inspector.hostHead' => '主机',
 			'inspector.noConnections' => '无连接',
+			'inspector.connections' => '连接',
+			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个连接', ), 
 			'stream.pause' => '暂停',
 			'stream.resume' => '继续',
 			'stream.clear' => '清除',
@@ -2043,6 +2097,7 @@ extension on TranslationsZh {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}：${reason}',
 			'addConfig.addedTitle' => '订阅已添加',
 			'addConfig.fieldPlaceholder' => '粘贴配置或订阅链接',
+			'addConfig.tvReceiveFromPhone' => '从手机或电脑接收',
 			'addConfig.tvTypeLink' => '输入链接',
 			'addConfig.tvImportFromFile' => '从文件导入',
 			'addConfig.tvFieldPlaceholder' => '配置或订阅链接',
@@ -2442,11 +2497,12 @@ extension on TranslationsZh {
 			'routingLink.refused.geoAddress' => 'Geo 文件地址被拒绝',
 			'routingLink.refused.resolvers' => 'DNS 服务器列表被拒绝',
 			'routingLink.refused.domainStrategy' => '域名策略被拒绝',
-			'routingLink.refused.profile' => '配置文件被拒绝',
-			'diagnostics.title' => '诊断',
-			'diagnostics.checkAddresses' => '检测地址',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.profile' => '配置文件被拒绝',
+			'diagnostics.title' => '诊断',
+			'diagnostics.reportTitle' => '诊断报告',
+			'diagnostics.checkAddresses' => '检测地址',
 			'diagnostics.addAddress' => '添加地址',
 			'diagnostics.addressRemoved' => '地址已移除',
 			'diagnostics.run' => '运行',
@@ -2486,6 +2542,9 @@ extension on TranslationsZh {
 			'accessibility.hideAddress' => '隐藏地址',
 			'accessibility.moreOptions' => '更多选项',
 			'accessibility.removeServer' => '移除服务器',
+			'accessibility.sendIcon' => '发送',
+			'accessibility.receiveIcon' => '接收',
+			'accessibility.linkQr' => ({required Object address, required Object code}) => '二维码。地址 ${address}，代码 ${code}',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN 状态',
 			'notification.connecting' => '正在连接…',
@@ -2571,6 +2630,35 @@ extension on TranslationsZh {
 			'hotspot.showPassword' => '显示密码',
 			'hotspot.hidePassword' => '隐藏密码',
 			'hotspot.newPassword' => '新密码',
+			'deviceLink.sendToTv' => '发送到电视',
+			'deviceLink.receiveFromTv' => '从电视接收',
+			'deviceLink.sendToPhone' => '发送到手机或电脑',
+			'deviceLink.chooseSendToTv' => '在手机或电脑的 Glitch VPN 中选择“发送到电视”',
+			'deviceLink.chooseReceiveFromTv' => '在手机或电脑的 Glitch VPN 中选择“从电视接收”',
+			'deviceLink.sameNetwork' => '两台设备在同一网络',
+			'deviceLink.address' => '地址',
+			'deviceLink.code' => '代码',
+			'deviceLink.closesIn' => ({required Object time}) => '${time} 后关闭',
+			'deviceLink.codeExpired' => '代码已过期',
+			'deviceLink.newCode' => '新代码',
+			'deviceLink.send' => '发送',
+			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 条记录', ), 
+			'deviceLink.sentTo' => ({required Object name}) => '已发送到 ${name}',
+			'deviceLink.pressAddOnTv' => '在电视上按“添加”',
+			'deviceLink.enterAddressAndCode' => '输入地址和代码',
+			'deviceLink.codeSource' => '显示在电视上二维码下方',
+			'deviceLink.connect' => '连接',
+			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '代码错误，还剩 ${n} 次机会', ), 
+			'deviceLink.codeExpiredHint' => '代码已过期。请在电视上按“新代码”',
+			'deviceLink.pressNewCode' => '请在电视上按“新代码”',
+			'deviceLink.tvNotReached' => '无法连接电视',
+			'deviceLink.scanAgain' => '重新扫描',
+			'deviceLink.wrongDirection' => ({required Object action}) => '请在此设备上选择“${action}”',
+			'deviceLink.tooLarge' => '内容过大，无法传输',
+			'deviceLink.closed' => '连接已关闭',
+			'deviceLink.to' => ({required Object name}) => '发送至：${name}',
+			'deviceLink.from' => ({required Object name}) => '来自：${name}',
+			'deviceLink.receivingFrom' => ({required Object name}) => '正在从 ${name} 接收',
 			_ => null,
 		};
 	}

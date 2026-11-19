@@ -74,6 +74,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$linkConfirm$ru linkConfirm = _Translations$linkConfirm$ru._(_root);
 	@override late final _Translations$subscriptionMove$ru subscriptionMove = _Translations$subscriptionMove$ru._(_root);
 	@override late final _Translations$hotspot$ru hotspot = _Translations$hotspot$ru._(_root);
+	@override late final _Translations$deviceLink$ru deviceLink = _Translations$deviceLink$ru._(_root);
 }
 
 // Path: navigation
@@ -192,6 +193,14 @@ class _Translations$inspector$ru extends Translations$inspector$en {
 	@override String get networkHead => 'Сеть';
 	@override String get hostHead => 'Хост';
 	@override String get noConnections => 'Нет соединений';
+	@override String get connections => 'Соединения';
+	@override String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} соединений',
+		one: '${n} соединение',
+		few: '${n} соединения',
+		many: '${n} соединений',
+		other: '${n} соединения',
+	);
 }
 
 // Path: stream
@@ -275,6 +284,7 @@ class _Translations$addConfig$ru extends Translations$addConfig$en {
 	@override String rejectedEntry({required Object entry, required Object reason}) => '${entry}: ${reason}';
 	@override String get addedTitle => 'Подписка добавлена';
 	@override String get fieldPlaceholder => 'Вставьте конфиг или ссылку подписки';
+	@override String get tvReceiveFromPhone => 'Получить с телефона или компьютера';
 	@override String get tvTypeLink => 'Ввести ссылку';
 	@override String get tvImportFromFile => 'Импорт из файла';
 	@override String get tvFieldPlaceholder => 'Конфиг или ссылка подписки';
@@ -582,6 +592,7 @@ class _Translations$diagnostics$ru extends Translations$diagnostics$en {
 
 	// Translations
 	@override String get title => 'Диагностика';
+	@override String get reportTitle => 'Отчёт диагностики';
 	@override String get checkAddresses => 'Адреса проверки';
 	@override String get addAddress => 'Добавить адрес';
 	@override String get addressRemoved => 'Адрес удалён';
@@ -640,6 +651,9 @@ class _Translations$accessibility$ru extends Translations$accessibility$en {
 	@override String get hideAddress => 'Скрыть адрес';
 	@override String get moreOptions => 'Ещё';
 	@override String get removeServer => 'Удалить сервер';
+	@override String get sendIcon => 'Отправить';
+	@override String get receiveIcon => 'Получить';
+	@override String linkQr({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}';
 }
 
 // Path: notification
@@ -745,6 +759,56 @@ class _Translations$hotspot$ru extends Translations$hotspot$en {
 	@override String get showPassword => 'Показать пароль';
 	@override String get hidePassword => 'Скрыть пароль';
 	@override String get newPassword => 'Новый пароль';
+}
+
+// Path: deviceLink
+class _Translations$deviceLink$ru extends Translations$deviceLink$en {
+	_Translations$deviceLink$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get sendToTv => 'Отправить на ТВ';
+	@override String get receiveFromTv => 'Получить с ТВ';
+	@override String get sendToPhone => 'Отправить на телефон или компьютер';
+	@override String get chooseSendToTv => 'В Glitch VPN на телефоне или компьютере выберите «Отправить на ТВ»';
+	@override String get chooseReceiveFromTv => 'В Glitch VPN на телефоне или компьютере выберите «Получить с ТВ»';
+	@override String get sameNetwork => 'Оба устройства в одной сети';
+	@override String get address => 'Адрес';
+	@override String get code => 'Код';
+	@override String closesIn({required Object time}) => 'Закроется через ${time}';
+	@override String get codeExpired => 'Код истёк';
+	@override String get newCode => 'Новый код';
+	@override String get send => 'Отправить';
+	@override String records({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: '${n} записей',
+		one: '${n} запись',
+		few: '${n} записи',
+		many: '${n} записей',
+		other: '${n} записи',
+	);
+	@override String sentTo({required Object name}) => 'Отправлено на ${name}';
+	@override String get pressAddOnTv => 'Нажмите «Добавить» на ТВ';
+	@override String get enterAddressAndCode => 'Ввести адрес и код';
+	@override String get codeSource => 'Показаны на ТВ под QR-кодом';
+	@override String get connect => 'Подключиться';
+	@override String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Неверный код, осталось ${n} попыток',
+		one: 'Неверный код, осталась ${n} попытка',
+		few: 'Неверный код, осталось ${n} попытки',
+		many: 'Неверный код, осталось ${n} попыток',
+		other: 'Неверный код, осталось ${n} попытки',
+	);
+	@override String get codeExpiredHint => 'Код истёк. Нажмите «Новый код» на ТВ';
+	@override String get pressNewCode => 'Нажмите «Новый код» на ТВ';
+	@override String get tvNotReached => 'ТВ не отвечает';
+	@override String get scanAgain => 'Сканировать снова';
+	@override String wrongDirection({required Object action}) => 'Выберите «${action}» на этом устройстве';
+	@override String get tooLarge => 'Слишком много данных для передачи';
+	@override String get closed => 'Соединение закрыто';
+	@override String to({required Object name}) => 'Кому: ${name}';
+	@override String from({required Object name}) => 'От: ${name}';
+	@override String receivingFrom({required Object name}) => 'Получение с ${name}';
 }
 
 // Path: connectionInfo.address
@@ -2053,6 +2117,8 @@ extension on TranslationsRu {
 			'inspector.networkHead' => 'Сеть',
 			'inspector.hostHead' => 'Хост',
 			'inspector.noConnections' => 'Нет соединений',
+			'inspector.connections' => 'Соединения',
+			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} соединений', one: '${n} соединение', few: '${n} соединения', many: '${n} соединений', other: '${n} соединения', ), 
 			'stream.pause' => 'Пауза',
 			'stream.resume' => 'Продолжить',
 			'stream.clear' => 'Очистить',
@@ -2099,6 +2165,7 @@ extension on TranslationsRu {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Подписка добавлена',
 			'addConfig.fieldPlaceholder' => 'Вставьте конфиг или ссылку подписки',
+			'addConfig.tvReceiveFromPhone' => 'Получить с телефона или компьютера',
 			'addConfig.tvTypeLink' => 'Ввести ссылку',
 			'addConfig.tvImportFromFile' => 'Импорт из файла',
 			'addConfig.tvFieldPlaceholder' => 'Конфиг или ссылка подписки',
@@ -2498,11 +2565,12 @@ extension on TranslationsRu {
 			'routingLink.refused.geoAddress' => 'Адрес geo-файла отклонён',
 			'routingLink.refused.resolvers' => 'Список DNS-серверов отклонён',
 			'routingLink.refused.domainStrategy' => 'Стратегия доменов отклонена',
-			'routingLink.refused.profile' => 'Профиль отклонён',
-			'diagnostics.title' => 'Диагностика',
-			'diagnostics.checkAddresses' => 'Адреса проверки',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.profile' => 'Профиль отклонён',
+			'diagnostics.title' => 'Диагностика',
+			'diagnostics.reportTitle' => 'Отчёт диагностики',
+			'diagnostics.checkAddresses' => 'Адреса проверки',
 			'diagnostics.addAddress' => 'Добавить адрес',
 			'diagnostics.addressRemoved' => 'Адрес удалён',
 			'diagnostics.run' => 'Запустить',
@@ -2542,6 +2610,9 @@ extension on TranslationsRu {
 			'accessibility.hideAddress' => 'Скрыть адрес',
 			'accessibility.moreOptions' => 'Ещё',
 			'accessibility.removeServer' => 'Удалить сервер',
+			'accessibility.sendIcon' => 'Отправить',
+			'accessibility.receiveIcon' => 'Получить',
+			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR-код. Адрес ${address}, код ${code}',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'Статус VPN',
 			'notification.connecting' => 'Подключение…',
@@ -2627,6 +2698,35 @@ extension on TranslationsRu {
 			'hotspot.showPassword' => 'Показать пароль',
 			'hotspot.hidePassword' => 'Скрыть пароль',
 			'hotspot.newPassword' => 'Новый пароль',
+			'deviceLink.sendToTv' => 'Отправить на ТВ',
+			'deviceLink.receiveFromTv' => 'Получить с ТВ',
+			'deviceLink.sendToPhone' => 'Отправить на телефон или компьютер',
+			'deviceLink.chooseSendToTv' => 'В Glitch VPN на телефоне или компьютере выберите «Отправить на ТВ»',
+			'deviceLink.chooseReceiveFromTv' => 'В Glitch VPN на телефоне или компьютере выберите «Получить с ТВ»',
+			'deviceLink.sameNetwork' => 'Оба устройства в одной сети',
+			'deviceLink.address' => 'Адрес',
+			'deviceLink.code' => 'Код',
+			'deviceLink.closesIn' => ({required Object time}) => 'Закроется через ${time}',
+			'deviceLink.codeExpired' => 'Код истёк',
+			'deviceLink.newCode' => 'Новый код',
+			'deviceLink.send' => 'Отправить',
+			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} записей', one: '${n} запись', few: '${n} записи', many: '${n} записей', other: '${n} записи', ), 
+			'deviceLink.sentTo' => ({required Object name}) => 'Отправлено на ${name}',
+			'deviceLink.pressAddOnTv' => 'Нажмите «Добавить» на ТВ',
+			'deviceLink.enterAddressAndCode' => 'Ввести адрес и код',
+			'deviceLink.codeSource' => 'Показаны на ТВ под QR-кодом',
+			'deviceLink.connect' => 'Подключиться',
+			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Неверный код, осталось ${n} попыток', one: 'Неверный код, осталась ${n} попытка', few: 'Неверный код, осталось ${n} попытки', many: 'Неверный код, осталось ${n} попыток', other: 'Неверный код, осталось ${n} попытки', ), 
+			'deviceLink.codeExpiredHint' => 'Код истёк. Нажмите «Новый код» на ТВ',
+			'deviceLink.pressNewCode' => 'Нажмите «Новый код» на ТВ',
+			'deviceLink.tvNotReached' => 'ТВ не отвечает',
+			'deviceLink.scanAgain' => 'Сканировать снова',
+			'deviceLink.wrongDirection' => ({required Object action}) => 'Выберите «${action}» на этом устройстве',
+			'deviceLink.tooLarge' => 'Слишком много данных для передачи',
+			'deviceLink.closed' => 'Соединение закрыто',
+			'deviceLink.to' => ({required Object name}) => 'Кому: ${name}',
+			'deviceLink.from' => ({required Object name}) => 'От: ${name}',
+			'deviceLink.receivingFrom' => ({required Object name}) => 'Получение с ${name}',
 			_ => null,
 		};
 	}

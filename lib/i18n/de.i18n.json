@@ -86,7 +86,12 @@
     "search": "Hosts suchen",
     "networkHead": "Net",
     "hostHead": "Host",
-    "noConnections": "Keine Verbindungen"
+    "noConnections": "Keine Verbindungen",
+    "connections": "Verbindungen",
+    "connectionCount": {
+      "one": "$n Verbindung",
+      "other": "$n Verbindungen"
+    }
   },
   "stream": {
     "pause": "Pause",
@@ -153,6 +158,7 @@
     "rejectedEntry": "$entry: $reason",
     "addedTitle": "Abo hinzugefügt",
     "fieldPlaceholder": "Konfiguration oder Abo-Link einfügen",
+    "tvReceiveFromPhone": "Vom Telefon oder Computer empfangen",
     "tvTypeLink": "Link eingeben",
     "tvImportFromFile": "Aus Datei importieren",
     "tvFieldPlaceholder": "Konfiguration oder Abo-Link",
@@ -745,6 +751,7 @@
   },
   "diagnostics": {
     "title": "Diagnose",
+    "reportTitle": "Diagnosebericht",
     "checkAddresses": "Prüfadressen",
     "addAddress": "Adresse hinzufügen",
     "addressRemoved": "Adresse entfernt",
@@ -799,7 +806,10 @@
     "showAddress": "Adresse anzeigen",
     "hideAddress": "Adresse ausblenden",
     "moreOptions": "Weitere Optionen",
-    "removeServer": "Server entfernen"
+    "removeServer": "Server entfernen",
+    "sendIcon": "Senden",
+    "receiveIcon": "Empfangen",
+    "linkQr": "QR-Code. Adresse $address, Code $code"
   },
   "notification": {
     "title": "Glitch VPN",
@@ -920,5 +930,42 @@
     "showPassword": "Passwort anzeigen",
     "hidePassword": "Passwort ausblenden",
     "newPassword": "Neues Passwort"
+  },
+  "deviceLink": {
+    "sendToTv": "An TV senden",
+    "receiveFromTv": "Vom TV empfangen",
+    "sendToPhone": "An Telefon oder Computer senden",
+    "chooseSendToTv": "In Glitch VPN auf dem Telefon oder Computer „An TV senden“ wählen",
+    "chooseReceiveFromTv": "In Glitch VPN auf dem Telefon oder Computer „Vom TV empfangen“ wählen",
+    "sameNetwork": "Beide Geräte im selben Netzwerk",
+    "address": "Adresse",
+    "code": "Code",
+    "closesIn": "Schließt in $time",
+    "codeExpired": "Code abgelaufen",
+    "newCode": "Neuer Code",
+    "send": "Senden",
+    "records": {
+      "one": "$n Eintrag",
+      "other": "$n Einträge"
+    },
+    "sentTo": "Gesendet an $name",
+    "pressAddOnTv": "Auf dem TV „Hinzufügen“ drücken",
+    "enterAddressAndCode": "Adresse und Code eingeben",
+    "codeSource": "Wird auf dem TV unter dem QR-Code angezeigt",
+    "connect": "Verbinden",
+    "wrongCode": {
+      "one": "Falscher Code, noch $n Versuch",
+      "other": "Falscher Code, noch $n Versuche"
+    },
+    "codeExpiredHint": "Code abgelaufen. Auf dem TV „Neuer Code“ drücken",
+    "pressNewCode": "Auf dem TV „Neuer Code“ drücken",
+    "tvNotReached": "TV nicht erreicht",
+    "scanAgain": "Erneut scannen",
+    "wrongDirection": "Auf diesem Gerät „$action“ wählen",
+    "tooLarge": "Zu groß für die Übertragung",
+    "closed": "Verbindung geschlossen",
+    "to": "An: $name",
+    "from": "Von: $name",
+    "receivingFrom": "Empfang von $name"
   }
 }

@@ -75,6 +75,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$linkConfirm$en linkConfirm = Translations$linkConfirm$en.internal(_root);
 	late final Translations$subscriptionMove$en subscriptionMove = Translations$subscriptionMove$en.internal(_root);
 	late final Translations$hotspot$en hotspot = Translations$hotspot$en.internal(_root);
+	late final Translations$deviceLink$en deviceLink = Translations$deviceLink$en.internal(_root);
 }
 
 // Path: navigation
@@ -298,6 +299,15 @@ class Translations$inspector$en {
 
 	/// en: 'No connections'
 	String get noConnections => 'No connections';
+
+	/// en: 'Connections'
+	String get connections => 'Connections';
+
+	/// en: '(one) {$n connection} (other) {$n connections}'
+	String connectionCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} connection',
+		other: '${n} connections',
+	);
 }
 
 // Path: stream
@@ -450,6 +460,9 @@ class Translations$addConfig$en {
 
 	/// en: 'Paste config or subscription link'
 	String get fieldPlaceholder => 'Paste config or subscription link';
+
+	/// en: 'Receive from phone or computer'
+	String get tvReceiveFromPhone => 'Receive from phone or computer';
 
 	/// en: 'Type a link'
 	String get tvTypeLink => 'Type a link';
@@ -971,6 +984,9 @@ class Translations$diagnostics$en {
 	/// en: 'Diagnostics'
 	String get title => 'Diagnostics';
 
+	/// en: 'Diagnostics report'
+	String get reportTitle => 'Diagnostics report';
+
 	/// en: 'Check addresses'
 	String get checkAddresses => 'Check addresses';
 
@@ -1078,6 +1094,15 @@ class Translations$accessibility$en {
 
 	/// en: 'Remove server'
 	String get removeServer => 'Remove server';
+
+	/// en: 'Send'
+	String get sendIcon => 'Send';
+
+	/// en: 'Receive'
+	String get receiveIcon => 'Receive';
+
+	/// en: 'QR code. Address $address, code $code'
+	String linkQr({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}';
 }
 
 // Path: notification
@@ -1270,6 +1295,108 @@ class Translations$hotspot$en {
 
 	/// en: 'New password'
 	String get newPassword => 'New password';
+}
+
+// Path: deviceLink
+class Translations$deviceLink$en {
+	Translations$deviceLink$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Send to TV'
+	String get sendToTv => 'Send to TV';
+
+	/// en: 'Receive from TV'
+	String get receiveFromTv => 'Receive from TV';
+
+	/// en: 'Send to phone or computer'
+	String get sendToPhone => 'Send to phone or computer';
+
+	/// en: 'In Glitch VPN on your phone or computer, choose Send to TV'
+	String get chooseSendToTv => 'In Glitch VPN on your phone or computer, choose Send to TV';
+
+	/// en: 'In Glitch VPN on your phone or computer, choose Receive from TV'
+	String get chooseReceiveFromTv => 'In Glitch VPN on your phone or computer, choose Receive from TV';
+
+	/// en: 'Same network on both devices'
+	String get sameNetwork => 'Same network on both devices';
+
+	/// en: 'Address'
+	String get address => 'Address';
+
+	/// en: 'Code'
+	String get code => 'Code';
+
+	/// en: 'Closes in $time'
+	String closesIn({required Object time}) => 'Closes in ${time}';
+
+	/// en: 'Code expired'
+	String get codeExpired => 'Code expired';
+
+	/// en: 'New code'
+	String get newCode => 'New code';
+
+	/// en: 'Send'
+	String get send => 'Send';
+
+	/// en: '(one) {$n record} (other) {$n records}'
+	String records({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} record',
+		other: '${n} records',
+	);
+
+	/// en: 'Sent to $name'
+	String sentTo({required Object name}) => 'Sent to ${name}';
+
+	/// en: 'Press Add on the TV'
+	String get pressAddOnTv => 'Press Add on the TV';
+
+	/// en: 'Enter address and code'
+	String get enterAddressAndCode => 'Enter address and code';
+
+	/// en: 'Shown on the TV under the QR code'
+	String get codeSource => 'Shown on the TV under the QR code';
+
+	/// en: 'Connect'
+	String get connect => 'Connect';
+
+	/// en: '(one) {Wrong code, $n try left} (other) {Wrong code, $n tries left}'
+	String wrongCode({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Wrong code, ${n} try left',
+		other: 'Wrong code, ${n} tries left',
+	);
+
+	/// en: 'Code expired. Press New code on the TV'
+	String get codeExpiredHint => 'Code expired. Press New code on the TV';
+
+	/// en: 'Press New code on the TV'
+	String get pressNewCode => 'Press New code on the TV';
+
+	/// en: 'TV not reached'
+	String get tvNotReached => 'TV not reached';
+
+	/// en: 'Scan again'
+	String get scanAgain => 'Scan again';
+
+	/// en: 'Choose $action on this device'
+	String wrongDirection({required Object action}) => 'Choose ${action} on this device';
+
+	/// en: 'Too large to transfer'
+	String get tooLarge => 'Too large to transfer';
+
+	/// en: 'Connection closed'
+	String get closed => 'Connection closed';
+
+	/// en: 'To $name'
+	String to({required Object name}) => 'To ${name}';
+
+	/// en: 'From $name'
+	String from({required Object name}) => 'From ${name}';
+
+	/// en: 'Receiving from $name'
+	String receivingFrom({required Object name}) => 'Receiving from ${name}';
 }
 
 // Path: connectionInfo.address
@@ -3321,6 +3448,8 @@ extension on Translations {
 			'inspector.networkHead' => 'Net',
 			'inspector.hostHead' => 'Host',
 			'inspector.noConnections' => 'No connections',
+			'inspector.connections' => 'Connections',
+			'inspector.connectionCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} connection', other: '${n} connections', ), 
 			'stream.pause' => 'Pause',
 			'stream.resume' => 'Resume',
 			'stream.clear' => 'Clear',
@@ -3367,6 +3496,7 @@ extension on Translations {
 			'addConfig.rejectedEntry' => ({required Object entry, required Object reason}) => '${entry}: ${reason}',
 			'addConfig.addedTitle' => 'Subscription added',
 			'addConfig.fieldPlaceholder' => 'Paste config or subscription link',
+			'addConfig.tvReceiveFromPhone' => 'Receive from phone or computer',
 			'addConfig.tvTypeLink' => 'Type a link',
 			'addConfig.tvImportFromFile' => 'Import from file',
 			'addConfig.tvFieldPlaceholder' => 'Config or subscription link',
@@ -3766,11 +3896,12 @@ extension on Translations {
 			'routingLink.refused.geoAddress' => 'Geo file address refused',
 			'routingLink.refused.resolvers' => 'DNS server list refused',
 			'routingLink.refused.domainStrategy' => 'Domain Strategy refused',
-			'routingLink.refused.profile' => 'Profile refused',
-			'diagnostics.title' => 'Diagnostics',
-			'diagnostics.checkAddresses' => 'Check addresses',
 			_ => null,
 		} ?? switch (path) {
+			'routingLink.refused.profile' => 'Profile refused',
+			'diagnostics.title' => 'Diagnostics',
+			'diagnostics.reportTitle' => 'Diagnostics report',
+			'diagnostics.checkAddresses' => 'Check addresses',
 			'diagnostics.addAddress' => 'Add address',
 			'diagnostics.addressRemoved' => 'Address removed',
 			'diagnostics.run' => 'Run',
@@ -3810,6 +3941,9 @@ extension on Translations {
 			'accessibility.hideAddress' => 'Hide address',
 			'accessibility.moreOptions' => 'More options',
 			'accessibility.removeServer' => 'Remove server',
+			'accessibility.sendIcon' => 'Send',
+			'accessibility.receiveIcon' => 'Receive',
+			'accessibility.linkQr' => ({required Object address, required Object code}) => 'QR code. Address ${address}, code ${code}',
 			'notification.title' => 'Glitch VPN',
 			'notification.channel' => 'VPN status',
 			'notification.connecting' => 'Connecting…',
@@ -3895,6 +4029,35 @@ extension on Translations {
 			'hotspot.showPassword' => 'Show password',
 			'hotspot.hidePassword' => 'Hide password',
 			'hotspot.newPassword' => 'New password',
+			'deviceLink.sendToTv' => 'Send to TV',
+			'deviceLink.receiveFromTv' => 'Receive from TV',
+			'deviceLink.sendToPhone' => 'Send to phone or computer',
+			'deviceLink.chooseSendToTv' => 'In Glitch VPN on your phone or computer, choose Send to TV',
+			'deviceLink.chooseReceiveFromTv' => 'In Glitch VPN on your phone or computer, choose Receive from TV',
+			'deviceLink.sameNetwork' => 'Same network on both devices',
+			'deviceLink.address' => 'Address',
+			'deviceLink.code' => 'Code',
+			'deviceLink.closesIn' => ({required Object time}) => 'Closes in ${time}',
+			'deviceLink.codeExpired' => 'Code expired',
+			'deviceLink.newCode' => 'New code',
+			'deviceLink.send' => 'Send',
+			'deviceLink.records' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} record', other: '${n} records', ), 
+			'deviceLink.sentTo' => ({required Object name}) => 'Sent to ${name}',
+			'deviceLink.pressAddOnTv' => 'Press Add on the TV',
+			'deviceLink.enterAddressAndCode' => 'Enter address and code',
+			'deviceLink.codeSource' => 'Shown on the TV under the QR code',
+			'deviceLink.connect' => 'Connect',
+			'deviceLink.wrongCode' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Wrong code, ${n} try left', other: 'Wrong code, ${n} tries left', ), 
+			'deviceLink.codeExpiredHint' => 'Code expired. Press New code on the TV',
+			'deviceLink.pressNewCode' => 'Press New code on the TV',
+			'deviceLink.tvNotReached' => 'TV not reached',
+			'deviceLink.scanAgain' => 'Scan again',
+			'deviceLink.wrongDirection' => ({required Object action}) => 'Choose ${action} on this device',
+			'deviceLink.tooLarge' => 'Too large to transfer',
+			'deviceLink.closed' => 'Connection closed',
+			'deviceLink.to' => ({required Object name}) => 'To ${name}',
+			'deviceLink.from' => ({required Object name}) => 'From ${name}',
+			'deviceLink.receivingFrom' => ({required Object name}) => 'Receiving from ${name}',
 			_ => null,
 		};
 	}
