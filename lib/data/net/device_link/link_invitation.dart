@@ -67,12 +67,12 @@ LinkEndpoint? readLinkEndpoint(String text) {
   if (parts.length != 2) return null;
   final host = parts[0].trim();
   // `InternetAddress.tryParse` stops at a NUL and its `address` keeps the whole
-  // string, so the text is matched whole first and the address is rebuilt from
-  // its four numbers.
+  // string, so the text is matched whole first; the address is then rebuilt
+  // from its bytes, so its text is the one the parser derived.
   if (!_dottedQuad.hasMatch(host)) return null;
   final parsed = InternetAddress.tryParse(host);
   if (parsed == null || parsed.type != InternetAddressType.IPv4) return null;
-  if (!RegExp(r'^\d{1,5}$').hasMatch(parts[1].trim())) return null;
+  if (!_portDigits.hasMatch(parts[1].trim())) return null;
   final port = int.parse(parts[1].trim());
   if (port < 1 || port > 65535) return null;
   return (
@@ -80,6 +80,8 @@ LinkEndpoint? readLinkEndpoint(String text) {
     port: port,
   );
 }
+
+final _portDigits = RegExp(r'^\d{1,5}$');
 
 // Four numbers without a leading zero, which some readers take as octal.
 final _dottedQuad = RegExp(r'^(0|[1-9]\d{0,2})(\.(0|[1-9]\d{0,2})){3}$');

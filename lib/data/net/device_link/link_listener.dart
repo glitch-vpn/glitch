@@ -282,8 +282,9 @@ final class LinkListener<Outcome extends Object> {
 
   // One connection at a time: the next waits here until this one is over, so a
   // peer that stalls holds the listener only for its deadline. They wait in
-  // this queue rather than the operating system's so that a listener that
-  // ends can cut them, whatever the platform does with a closed backlog.
+  // this queue while there is room, so that a listener that ends can cut them
+  // whatever the platform does with a closed backlog, and in the operating
+  // system's once it is full.
   void _enqueue(Socket socket) {
     final String remote;
     try {
@@ -292,13 +293,15 @@ final class LinkListener<Outcome extends Object> {
       socket.destroy();
       return;
     }
-    final sameAddress = _waiting.where((waiting) => waiting.remote == remote);
+    final sameAddress = _waiting.where(
+      (waiting) => waiting.remoteAddress == remote,
+    );
     if (sameAddress.length >= _maximumWaitingPerAddress) {
       final oldest = sameAddress.first;
       _waiting.remove(oldest);
       oldest.socket.destroy();
     }
-    _waiting.add((socket: socket, remote: remote));
+    _waiting.add((socket: socket, remoteAddress: remote));
     if (_waiting.length >= _maximumWaiting && !_acceptingPaused) {
       _acceptingPaused = true;
       _connections.pause();
@@ -549,5 +552,4 @@ typedef _Transfer<Outcome extends Object> =
       void Function(Result<Outcome, LinkFailure> result) settle,
     );
 
-/// A connection accepted and waiting for its turn, and where it came from.
-typedef _Waiting = ({Socket socket, String remote});
+typedef _Waiting = ({Socket socket, String remoteAddress});

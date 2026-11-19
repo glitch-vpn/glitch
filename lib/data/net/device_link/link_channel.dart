@@ -49,8 +49,9 @@ const lengthPrefixBytes = 4;
 const linkMaximumPausedTime = Duration(minutes: 10);
 
 /// How long a listener stays open for a peer to prove the code. A proven peer
-/// is served for [linkTransferDeadline] instead, and the time left here
-/// resumes if it goes without a transfer.
+/// is served for [linkTransferDeadline] instead, within
+/// [linkMaximumPausedTime], and the time left here resumes if it goes without
+/// a transfer.
 const linkLifetime = Duration(minutes: 2);
 
 /// How long a connection has to send its share. A real client sends it the
@@ -99,7 +100,7 @@ final class LinkWire {
     _subscription = _socket.listen(
       (chunk) {
         if (_idle) {
-          _endIdle();
+          _endWatched();
           return;
         }
         _buffer.add(chunk);
@@ -131,29 +132,29 @@ final class LinkWire {
   Completer<void>? _waiting;
 
   /// Completes when the peer ends the stream, or sends a byte, while the wire
-  /// is watched for it ([watchIdle]).
+  /// is watched for it ([watchForPeerEnd]).
   Future<void> get peerEnded => _peerEnded.future;
 
   /// Starts watching a stream nothing is expected on: the peer leaving, or
-  /// any byte it sends out of turn, completes [peerEnded]. Until [stopWatching]
+  /// any byte it sends out of turn, completes [peerEnded]. Until [stopWatchingForPeerEnd]
   /// the stream is read and nothing is kept.
-  void watchIdle() {
+  void watchForPeerEnd() {
     _idle = true;
     if (_buffer.isNotEmpty) {
-      _endIdle();
+      _endWatched();
       return;
     }
     _release();
   }
 
   /// Stops watching: the next [read] takes the stream again.
-  void stopWatching() => _idle = false;
+  void stopWatchingForPeerEnd() => _idle = false;
 
   void _completePeerEnded() {
     if (_idle && !_peerEnded.isCompleted) _peerEnded.complete();
   }
 
-  void _endIdle() {
+  void _endWatched() {
     _completePeerEnded();
     destroy();
   }

@@ -12,8 +12,8 @@
 /// - opening a listener yields [LinkCannotListen];
 /// - the client yields [LinkPeerNotReached] when nothing answers, the address
 ///   is not a LAN address, or the listener drops the connection before it
-///   answers; [LinkCodeExpired] when the connection is refused or the
-///   listener ends the link after both ends are named; [LinkWrongCode] when
+///   answers; [LinkCodeExpired] when the connection is refused or a link
+///   this end did not close ends under a transfer; [LinkWrongCode] when
 ///   the code is refused; [LinkClosed] when this end closed the link; and
 ///   [LinkPayloadTooLarge] for a payload it will not send or the peer
 ///   announces;
@@ -34,10 +34,10 @@ final class LinkWrongCode extends LinkFailure {
 }
 
 /// There is no listener to talk to any more: the code's time ran out, or its
-/// device closed it. Only a device that proved the code can see a listener end
-/// the link, so a client reports it only for a refused connection or a link
-/// ended after both ends were named. On the listener's end, the time ran out before a transfer
-/// completed.
+/// device closed it. Only a device that proved the code can end a link after
+/// both ends are named, so a client reports this only for a refused connection
+/// or a link that ended under its transfer. On the listener's end, the time ran
+/// out before a transfer completed.
 final class LinkCodeExpired extends LinkFailure {
   const LinkCodeExpired();
 }
@@ -64,8 +64,9 @@ final class LinkPayloadTooLarge extends LinkFailure {
   const LinkPayloadTooLarge();
 }
 
-/// The link ended before the payload moved: the peer hung up, was silent past
-/// the deadline, spoke out of turn, or this end closed it.
+/// The link ended before the payload moved. On the client's end, this end
+/// closed it. On the listener's end, the peer hung up, was silent past a
+/// deadline or spoke out of turn.
 final class LinkClosed extends LinkFailure {
   const LinkClosed();
 }

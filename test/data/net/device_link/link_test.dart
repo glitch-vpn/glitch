@@ -401,7 +401,7 @@ void main() {
     });
 
     test(
-      'a listener that ends after a transfer is not told as ended',
+      'a link that a transfer ended is not reported as the listener ending',
       () async {
         final listener = await _receiver();
         final opened = valueOf(await _openToSend(listener));

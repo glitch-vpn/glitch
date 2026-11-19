@@ -28,7 +28,7 @@ Future<InternetAddress?> findLinkAddress({
     if (_tunnel.hasMatch(name)) continue;
     for (final address in interface.addresses) {
       if (!_isPrivate(address)) continue;
-      if (_lan.hasMatch(name)) return address;
+      if (_wifiOrEthernet.hasMatch(name)) return address;
       other ??= address;
     }
   }
@@ -44,7 +44,7 @@ Future<List<LinkInterface>> _listInterfaces() async => [
 
 /// Wi-Fi and Ethernet by Android's names. A hotspot, tethering or Wi-Fi Direct
 /// interface (`ap0`, `p2p0`) also holds a private address and comes after.
-final _lan = RegExp(r'^(wlan|eth)\d');
+final _wifiOrEthernet = RegExp(r'^(wlan|eth)\d');
 
 /// The names Android and the VPN engines give tunnels, and the cellular
 /// interfaces whose private addresses are the carrier's.

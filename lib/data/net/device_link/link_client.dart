@@ -63,13 +63,14 @@ abstract class LinkConnection {
   bool _begin() {
     if (_closed || _used) return false;
     _used = true;
-    _wire.stopWatching();
+    _wire.stopWatchingForPeerEnd();
     return true;
   }
 
-  // A link this end did not close and that ended under a transfer was ended by
-  // the listener, which only a peer that proved the code can do.
-  LinkFailure get _endedBeneath =>
+  // A link this end did not close and that ended under a transfer, by a cut
+  // wire, a passed deadline or an answer that did not verify, was ended by the
+  // listener: only a peer that proved the code can do that.
+  LinkFailure get _failureOfEndedLink =>
       _closed ? const LinkClosed() : const LinkCodeExpired();
 
   Future<Result<T, LinkFailure>> _run<T extends Object?>(
@@ -78,11 +79,11 @@ abstract class LinkConnection {
     try {
       return Ok(await step().within(_deadline));
     } on LinkClosed {
-      return Err(_endedBeneath);
+      return Err(_failureOfEndedLink);
     } on LinkFailure catch (failure) {
       return Err(failure);
     } on Object {
-      return Err(_endedBeneath);
+      return Err(_failureOfEndedLink);
     } finally {
       await close();
     }
@@ -259,7 +260,7 @@ _open<Connection extends LinkConnection>({
       queueDeadline,
     ).within(queueDeadline + connectionDeadline);
     session = peer.session;
-    wire.watchIdle();
+    wire.watchForPeerEnd();
     return Ok(build(wire, peer.session, peer.name, transferDeadline));
   } on LinkFailure catch (failure) {
     wire.destroy();

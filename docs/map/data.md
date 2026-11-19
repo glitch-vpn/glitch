@@ -663,7 +663,7 @@ The link opens as soon as the code is read, names both ends, and only then moves
   at `linkMaximumPausedTime` (ten minutes). `listenerEnded` completes when the listener ends the link before a
   transfer begins, so the screen shows «Code expired» while the person is still choosing, and a screen that
   leaves closes its open connection. Which end yields which failure is in `link_failure.dart`: a refused
-  connection, or a listener that ends the link after both ends are named, reads as `LinkCodeExpired`; no
+  connection, or a link this end did not close that ends under a transfer, reads as `LinkCodeExpired`; no
   route, no answer, or a drop before the listener answers as `LinkPeerNotReached`.
 - **Names** travel as frames inside the encrypted channel after the handshake, never in the clear, and are
   cleaned on both ends (`cleanLinkName`). `platformDeviceName` is Android's device name through the
@@ -686,15 +686,15 @@ The link opens as soon as the code is read, names both ends, and only then moves
   proven peer that leaves: a connection has a short time for its share (`linkShareDeadline`), then for its
   proof (`linkTagDeadline`), inside the handshake deadline (`linkConnectionDeadline`), and a client waits for
   its turn for `linkQueueDeadline`. The deadlines both ends read are in `link_channel.dart`.
-- The seams that could loosen a security property (`code`, `attemptLimit`, `addressRule`, `random`, `maximumPausedTime`, the
-  handshake deadlines) are `@visibleForTesting`: `docs/code-style.md` §5.7.
+- The seams that could loosen a security property (`code`, `attemptLimit`, `addressRule`, `random`,
+  `maximumPausedTime`, the handshake deadlines) are `@visibleForTesting`: `docs/code-style.md` §5.7.
 - Connections are accepted into a short queue and served one after another, and a close or the expiry cuts the
   one in progress and every one waiting; the outcome is settled before a peer is told its payload was taken.
   An address has two connections waiting and a third drops its oldest, so one host cannot fill the queue and
   make a client read a refusal; a full queue stops accepting, so a newcomer waits in the operating system's
   queue instead of being dropped. Each end overwrites a connection's scalar, generator and key after use, and
-  the frame a payload was sealed into. The
-  listener keeps no copy of what it sends. The payload is one frame whose length prefix is checked against
+  the frame a payload was sealed into; the listener overwrites its own generator when it ends and keeps no
+  copy of what it sends. The payload is one frame whose length prefix is checked against
   `maximumPayloadBytes` before the body is read, and a payload over it is `LinkPayloadTooLarge` on either end;
   the receiver sends a receipt tag.
 - Both ends take a private IPv4 address only (`isLinkAddress`; loopback is refused too, since a scanned code
@@ -704,8 +704,8 @@ The link opens as soon as the code is read, names both ends, and only then moves
   `LinkPeerNotReached` without connecting. Errors carry no code or payload.
 - The listener binds the device's own LAN address, never the unspecified one: `findLinkAddress` serves the TV
   only and takes a private IPv4 address of an interface whose name is not a tunnel or a cellular link (the TUN's
-  10.0.0.2 is private too), `wlan` and `eth` before a hotspot or Wi-Fi Direct interface; it is null when none is held or the platform will not list. Dart's
-  `NetworkInterface.list` lists interfaces on Android 13 (a Redmi Note 10 Pro: `wlan0` and its IPv4), where Go's
+  10.0.0.2 is private too), `wlan` and `eth` before a hotspot or Wi-Fi Direct interface; it is null when none
+  is held or the platform will not list. Dart's `NetworkInterface.list` lists interfaces on Android 13 (a Redmi Note 10 Pro: `wlan0` and its IPv4), where Go's
   `net.Interfaces` fails.
 - The link needs the LAN outside the tunnel (`docs/map/vpn.md`, *The device link depends on
   `localNetworksDirect`*).
