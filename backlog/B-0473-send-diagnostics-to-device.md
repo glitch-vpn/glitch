@@ -254,3 +254,25 @@ The TV's codes open the app from a phone's own camera:
   incoming form, so a phone's camera opens Add configuration with it.
 The TV's instruction lines change with it (TV19, TV22, TV29, TV33, TV58): the copywriter drafts them
 for the person's approval.
+
+## Card (code, part 2a: the codes a phone's camera opens)
+Goal: The device link's code is a `glitchvpn://` link a phone's camera opens into Send to TV or Receive
+from TV with the address and the code filled, and an own server's Share on the TV is a `glitchvpn://`
+server link that opens Add configuration.
+Out of scope: every screen (the TV's and the phone's are their own parts).
+Domains: data (`lib/data/net/device_link/link_invitation.dart`; the incoming link,
+`docs/map/data.md` › *A link from outside*).
+Contract: the invitation's writer and reader take the `glitchvpn://` form in place of `glitch-link:1:…`
+(the reader keeps its strictness: IPv4 only, four plain numbers, a port of 1–65535, six code symbols,
+the direction); `incomingLinkFrom` gains an incoming device link carrying the invitation; the writer of
+an own server's share link is the existing incoming server form's counterpart, or added beside it if the
+tree has none. One mechanism: the device link is one more form of the link from outside, read on the
+same worker, under the same length cap and cleaning.
+Design: none on screen.
+Copy: none.
+Flows: none on screen; tests.
+Done when: the reader refuses what it refused before (the NUL case, leading zeros, a public address
+still reaches the client's own refusal) and the incoming path refuses the device link over its cap or
+malformed; a round trip of each form; `flutter analyze` clean; the area's tests pass; `--check`
+passes; a security-reviewer before it merges (a link from outside).
+Base: oss at 8e31a0b4.

@@ -1040,3 +1040,30 @@ across a consent or share dialog.
   fullstack (Sonnet, high, the third round), about 106k tokens, 36 tool calls, 7 minutes;
   domain-reviewer (Opus, xhigh), about 243k tokens, about 85 tool calls over two passes, about 20
   minutes, two blocking findings in the first and one in the second.
+
+## Card (code, slice 11: the typing overlay)
+Goal: Every text field on the TV types through K34's overlay: OK on a field dims the screen and stands
+the field with its label on the keyboard; the remote types; Done or Save writes; the first Back hides
+the keyboard and leaves Cancel and Save under the field with the focus on Save; a second Back or Cancel
+closes without writing; the focus returns to the row.
+Out of scope: the options on a long OK and deleting (their own slice, after the person's review); the
+device link's screens (B-0473).
+Domains: app-ui (the TV's text fields; Routing's DNS server on the TV regains Custom).
+Contract: none. One mechanism: one overlay widget wraps `TvTypingField` (slice 9b) for every TV field;
+each field keeps its own controller, validation and commit; the overlay owns only how it is typed.
+Design: K34 (`TvTypingPanel`, `TvTypingOverlay` and their rules), TV20 (over TV18, multiline, the panel
+the safe area's width, growing upward to its top, then the field scrolls to its end, the top line cut
+through its glyphs), TV39 (Custom back), TV45–TV48 (a check address typing, Custom empty, an invalid
+entry, the keyboard hidden with Cancel and Save), TV49 (a file that does not read on the Import from file
+row). The empty and invalid rules as K34 writes them. On the TV a config text (TV21, and the drawer a
+link from outside opens) is a stop whose OK opens the overlay (slice 9b left it read-only). The pages
+win.
+Copy: existing — Cancel, Save, each field's label and messages, DNS Custom's strings;
+`addConfig.tvFileUnreadable` (678cfeb0).
+Flows: on the stick, each field: OK opens the overlay on the keyboard, the remote types, Done writes;
+Back hides the keyboard, Save writes, Cancel or a second Back keeps the stored value; TV20 with a long
+link; TV39 Custom; TV21's config text.
+Done when: goldens of TV20, TV39 and TV45–TV49 in the four themes, read; widget tests of the open,
+Done, Back, Save, Cancel, empty and invalid paths and where the focus returns; `flutter analyze` clean;
+the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
+Base: oss at 8e31a0b4.
