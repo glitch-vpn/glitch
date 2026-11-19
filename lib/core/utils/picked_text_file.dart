@@ -6,7 +6,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:flutter/services.dart' show PlatformException;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 sealed class PickedTextFile {
   const PickedTextFile();
@@ -43,18 +44,27 @@ const textTypeGroup = XTypeGroup(
 
 /// Android's picker copies the file into the app's cache, in a folder of its
 /// own, and never removes it, so a config with keys would stay there in plain
-/// text. On [pickedFileIsCopy] that folder is deleted once the file is read,
-/// whatever the read came to.
+/// text. On [onAndroid] that folder is deleted once the file is read, whatever
+/// the read came to, when it is a folder of the cache and nothing else.
+///
+/// Android's dialog filters by MIME type, which hides a WireGuard or AmneziaWG
+/// `.conf` the system gives no type, so it offers every file; Windows filters
+/// by extension.
 Future<PickedTextFile> pickTextFile({
   required int maximumBytes,
   Future<XFile?> Function({List<XTypeGroup> acceptedTypeGroups}) open =
       openFile,
-  bool? pickedFileIsCopy,
+  bool? onAndroid,
+  Future<Directory> Function() cacheDirectory = getTemporaryDirectory,
 }) async {
+  final android = onAndroid ?? Platform.isAndroid;
   final XFile? file;
   try {
-    file = await open(acceptedTypeGroups: const [textTypeGroup]);
-  } on PlatformException {
+    file = await open(
+      acceptedTypeGroups: android ? const [] : const [textTypeGroup],
+    );
+  } on Exception {
+    // A device with no document picker, or one the plugin refuses to raise.
     return const NothingPicked();
   }
   if (file == null) return const NothingPicked();
@@ -67,14 +77,21 @@ Future<PickedTextFile> pickTextFile({
   } on FileSystemException {
     return const PickedUnreadable();
   } finally {
-    if (pickedFileIsCopy ?? Platform.isAndroid) await _deleteCopy(file.path);
+    if (android) await _deleteCopy(file.path, cacheDirectory);
   }
 }
 
-Future<void> _deleteCopy(String path) async {
+Future<void> _deleteCopy(
+  String path,
+  Future<Directory> Function() cacheDirectory,
+) async {
   try {
-    await File(path).parent.delete(recursive: true);
-  } on FileSystemException {
+    final folder = File(path).parent;
+    final cache = await cacheDirectory();
+    if (p.equals(folder.parent.path, cache.path)) {
+      await folder.delete(recursive: true);
+    }
+  } on Exception {
     // Nothing is left to delete, or the system keeps it from the app.
   }
 }

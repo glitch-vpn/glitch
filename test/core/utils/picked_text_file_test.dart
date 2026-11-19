@@ -32,7 +32,8 @@ void main() {
       pickTextFile(
         maximumBytes: maximumBytes,
         open: ({acceptedTypeGroups = const []}) async => XFile(file.path),
-        pickedFileIsCopy: true,
+        onAndroid: true,
+        cacheDirectory: () async => cache,
       );
 
   test('a text file is read, and its copy is deleted', () async {
@@ -89,7 +90,8 @@ void main() {
     final picked = await pickTextFile(
       maximumBytes: 1024,
       open: ({acceptedTypeGroups = const []}) async => XFile(file.path),
-      pickedFileIsCopy: false,
+      onAndroid: false,
+      cacheDirectory: () async => cache,
     );
 
     expect(picked, isA<PickedText>());
@@ -100,7 +102,8 @@ void main() {
     final picked = await pickTextFile(
       maximumBytes: 1024,
       open: ({acceptedTypeGroups = const []}) async => null,
-      pickedFileIsCopy: true,
+      onAndroid: true,
+      cacheDirectory: () async => cache,
     );
 
     expect(picked, isA<NothingPicked>());
@@ -112,13 +115,14 @@ void main() {
       open:
           ({acceptedTypeGroups = const []}) =>
               throw PlatformException(code: 'no_activity'),
-      pickedFileIsCopy: true,
+      onAndroid: true,
+      cacheDirectory: () async => cache,
     );
 
     expect(picked, isA<NothingPicked>());
   });
 
-  test('the dialog offers text types only', () async {
+  test('Windows offers text types only', () async {
     List<XTypeGroup>? offered;
     await pickTextFile(
       maximumBytes: 1024,
@@ -126,11 +130,62 @@ void main() {
         offered = acceptedTypeGroups;
         return null;
       },
-      pickedFileIsCopy: true,
+      onAndroid: false,
+      cacheDirectory: () async => cache,
     );
 
     expect(offered, hasLength(1));
     expect(offered!.single.extensions, containsAll(['txt', 'conf', 'json']));
-    expect(offered!.single.mimeTypes, contains('text/plain'));
+  });
+
+  test('Android offers every file, as a MIME filter hides .conf', () async {
+    List<XTypeGroup>? offered;
+    await pickTextFile(
+      maximumBytes: 1024,
+      open: ({acceptedTypeGroups = const []}) async {
+        offered = acceptedTypeGroups;
+        return null;
+      },
+      onAndroid: true,
+      cacheDirectory: () async => cache,
+    );
+
+    expect(offered, isEmpty);
+  });
+
+  test(
+    'a file the picker did not copy into the cache is never deleted',
+    () async {
+      final elsewhere = Directory.systemTemp.createTempSync('picked_elsewhere');
+      addTearDown(() => elsewhere.deleteSync(recursive: true));
+      final folder = Directory('${elsewhere.path}/documents')..createSync();
+      final file = File('${folder.path}/config.txt')
+        ..writeAsStringSync('vless://a');
+
+      final picked = await pickCopy(file);
+
+      expect(picked, isA<PickedText>());
+      expect(file.existsSync(), isTrue);
+    },
+  );
+
+  test('a file directly in the cache is not deleted with the cache', () async {
+    final file = File('${cache.path}/config.txt')
+      ..writeAsStringSync('vless://a');
+
+    await pickCopy(file);
+
+    expect(file.existsSync(), isTrue);
+  });
+
+  test('any exception from the picker picks nothing', () async {
+    final picked = await pickTextFile(
+      maximumBytes: 1024,
+      open: ({acceptedTypeGroups = const []}) => throw const FormatException('native'),
+      onAndroid: true,
+      cacheDirectory: () async => cache,
+    );
+
+    expect(picked, isA<NothingPicked>());
   });
 }
