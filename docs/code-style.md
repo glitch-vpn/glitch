@@ -1257,6 +1257,49 @@ Where it lives: `WindowResizes` in `desktop_window.dart`, behind `resizeToShell`
 `window_sizer.dart` calls on every shell change; `test/app/desktop_window_test.dart` pins the
 order and the run after a failure.
 
+### 4.9 A sealed failure is also the thrown type inside a folder, and an `Err` at its public entry points
+
+Where a folder runs steps that each can end the whole run, the sealed failure is itself thrown, and the
+folder's public functions catch `on LinkFailure` and return it as an `Err`. A second exception type that wraps
+the failure is a second way to carry it; a step that returns a `Result` makes every caller unwrap before it can
+go on.
+
+```dart
+// Bad — a private exception carries the failure, and each boundary unwraps it.
+final class LinkAbort implements Exception { const LinkAbort(this.failure); final LinkFailure failure; }
+
+// Good — the failure is the exception, and one `catch` at the boundary turns it into a value.
+sealed class LinkFailure implements Exception { const LinkFailure(); }
+
+Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend(...) async {
+  try {
+    ...
+  } on LinkFailure catch (failure) {
+    return Err(failure);
+  }
+}
+```
+
+Where it lives: `lib/data/net/device_link/`, `lib/data/repositories/store_failure.dart`.
+
+### 4.10 A connection that is opened, then named, then drives one transfer returns its `Result` and closes itself
+
+When a long-lived thing is opened and shown to the user before the work starts, the open call is its own
+`Result` and yields an object per direction, so a screen holds the one that can do what it is for and needs no
+`!`. The object's transfer returns a `Result` and closes the connection whether it succeeded or not; a
+`close()` before it ends the link with nothing delivered, and calling it twice is safe.
+
+```dart
+// Good — the screen holds a sender or a receiver, never a nullable payload or a flag.
+final opened = await openLinkToSend(address: address, port: port, code: code, ownName: name);
+if (opened case Ok(:final value)) {
+  showPeer(value.peerName);
+  final sent = await value.send(config); // Result<void, LinkFailure>; the link is closed after it
+}
+```
+
+Where it lives: `lib/data/net/device_link/link_client.dart`.
+
 ---
 
 ## 5. Tests
@@ -1414,6 +1457,23 @@ for (final shell in goldenShells.entries) {
 ```
 
 Where it lives: `test/golden/shell_golden_test.dart`, `test/golden/screens_golden_test.dart`.
+
+### 5.7 A test seam is a named parameter that defaults to the production function
+
+Production passes nothing and keeps no second path. A seam that can loosen a security property, such as an
+address rule, an attempt limit or a deadline a hostile peer would like longer, is also `@visibleForTesting`,
+and the analyzer refuses a caller outside `test/` that passes it.
+
+```dart
+// Good — the address rule a link holds is production's, and only a test may pass another.
+static Future<Result<LinkListener<LinkReceived>, LinkFailure>> receive({
+  required InternetAddress address,
+  @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+})
+```
+
+Where it lives: `lib/data/net/device_link/link_listener.dart`, `link_client.dart`. It sits under §5 because
+a seam exists for a test; the shape of the signature it changes is §4's.
 
 ---
 
