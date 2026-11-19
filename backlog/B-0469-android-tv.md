@@ -885,3 +885,17 @@ message; the panel covers part of the band. The designer recommends the overlay 
 link opens it over TV18), which would need another place for «file does not read»; not drawn.
 
 - Cost: designer (Opus), about 316k tokens, 67 tool calls, 10 minutes.
+
+## The person's review of the overlay, 2026-11-19
+
+Approved: the panel as a card (1), no Done button (3), the empty and invalid entries (4), the panel
+over part of the band (5), and the overlay on TV20 too (6), where the field is multiline: a long link
+or a config wraps, and the panel grows upward to the safe area's top, never past it. TV20 was not
+updated with the keyboard's new height; it is redrawn as the overlay over TV18.
+Asked: with Back keeping what was typed, how does one cancel? Proposed by the coordinator, for the
+drawing: the first Back hides the keyboard only (Android TV's IME takes it), leaving the panel with what
+was typed and two buttons under the field, «Cancel» and «Save», which the remote reaches; a second Back
+cancels and the stored value stays. The habitual Back that hides a keyboard loses nothing, and cancel
+is explicit.
+Found by the person: servers cannot be deleted on the TV. The design draws how an own server and a
+subscription are deleted with the remote.
