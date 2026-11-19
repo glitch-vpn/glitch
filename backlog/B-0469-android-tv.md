@@ -825,11 +825,19 @@ walked on the stick, where the IME may take the first Back itself.
   minutes; domain-reviewer (Opus, high), about 135k tokens, 45 tool calls, 7 minutes, one blocking
   finding (the focus lost on a dropped row) and four to fix.
 
-## Paused, 2026-11-18 (the person)
+## Slice 10 merged, 2026-11-19
 
-- Slice 10 (adding a config on the TV): built and fixed after its review, on branch
-  `worktree-agent-af396fe4166458d1a` at 4ba17869 (rebased on 8d27212a), not merged. The reviewer's
-  re-check of the fixes was stopped before it reported; it runs again first. Left as notes by the
-  style review: `_wrapForRemote`'s no-op `onSelect` meaning «a stop», and Routing's New group from
-  file saying nothing for a bad file.
-- Not yet walked on the stick: slices 9a and 10.
+abb2c72a..82e24847: the shelf's add tile and the empty Home's button open TV18 (Import from file,
+Type a link); TV20 takes a typed link; a file or a typed link that reads opens TV21, K7's step 2.2
+with Add at its foot, and Back asks «Stop adding?»; a routing link goes to the routing import; a file
+that does not read, or is over the ceiling, opens TV20 with the paste's message. The flow, the
+reader and «Stop adding?» are the phone's, shared (`newAddConfigFlow`, `AddConfigActions`,
+`confirmAddConfigExit`); a file is read whole as a paste whatever was typed before it. On Android
+the picker's copy of a file is deleted from the app's cache once read, and the picker offers every
+file, since a MIME filter would hide `.conf`. The whole suite passed (5839), analyze and the areas
+check are clean. Walk on the stick running.
+
+- Cost: fullstack (Sonnet), about 293k tokens, about 170 tool calls over two rounds, about 40
+  minutes; fullstack (Sonnet, the third round), about 146k tokens, 60 tool calls, 15 minutes;
+  domain-reviewer (Opus, xhigh), about 304k tokens, about 120 tool calls over two passes, about 32
+  minutes, one blocking finding (the picker's cache copy) and fourteen to fix.
