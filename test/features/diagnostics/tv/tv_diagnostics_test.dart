@@ -168,11 +168,24 @@ void main() {
 
   group('the check addresses under the remote', () {
     final firstAddress = defaultCheckAddresses.first;
+    final save = _labels.common.save;
+    final cancel = _labels.common.cancel;
+    const changed = 'https://changed.example/ping';
 
     Future<void> openAddresses(WidgetTester tester) async {
       await open(tester);
       await downTo(tester, _labels.diagnostics.checkAddresses);
       await pressKeys(tester, [_select]);
+    }
+
+    Future<void> typeInto(WidgetTester tester, String text) async {
+      tester.testTextInput.enterText(text);
+      await pumpFrames(tester, frames: 2);
+    }
+
+    Future<void> done(WidgetTester tester) async {
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settleTv(tester);
     }
 
     testWidgets('the D-pad passes a field with no keyboard', (tester) async {
@@ -189,48 +202,111 @@ void main() {
       });
     });
 
-    testWidgets('OK on a field types in it, and Back ends typing and stays on '
-        'the row', (tester) async {
+    testWidgets('OK on a field opens the overlay on the keyboard with the '
+        'stored address', (tester) async {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
 
         expect(tester.testTextInput.hasAnyClients, isTrue);
-
-        await pressBack(tester);
-        await settleTv(tester);
-
-        expect(tester.testTextInput.hasAnyClients, isFalse);
-        expect(find.text(_labels.diagnostics.title), findsOneWidget);
-        expect(focusedSpot(), firstAddress);
+        expect(
+          find.descendant(
+            of: find.byType(TextField).last,
+            matching: find.text(firstAddress),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(cancel), findsNothing);
       });
     });
 
-    testWidgets('Done ends typing and stays on the row', (tester) async {
-      await underAndroid(() async {
-        await openAddresses(tester);
-        await pressKeys(tester, [_down, _select]);
-
-        await tester.testTextInput.receiveAction(TextInputAction.done);
-        await settleTv(tester);
-
-        expect(tester.testTextInput.hasAnyClients, isFalse);
-        expect(focusedSpot(), firstAddress);
-      });
-    });
-
-    testWidgets('«Add address» takes the D-pad and OK adds a row to type in', (
+    testWidgets('Back hides the keyboard and leaves Cancel and Save on Save, '
+        'and a second Back keeps the address and lands on the row', (
       tester,
     ) async {
       await underAndroid(() async {
         await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        await typeInto(tester, changed);
+
+        await pressBack(tester);
+        await settleTv(tester);
+
+        expect(find.text(cancel), findsOneWidget);
+        expect(focusedSpot(), save);
+
+        await pressBack(tester);
+        await settleTv(tester);
+
+        expect(find.text(cancel), findsNothing);
+        expect(find.text(_labels.diagnostics.title), findsOneWidget);
+        expect(focusedSpot(), firstAddress);
+        expect(find.text(changed), findsNothing);
+      });
+    });
+
+    testWidgets('Cancel closes without writing and lands on the row', (
+      tester,
+    ) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        await typeInto(tester, changed);
+        await pressBack(tester);
+        await settleTv(tester);
+
+        await pressKeys(tester, [_left, _select]);
+        await settleTv(tester);
+
+        expect(find.text(save), findsNothing);
+        expect(focusedSpot(), firstAddress);
+        expect(find.text(changed), findsNothing);
+      });
+    });
+
+    testWidgets('Done writes the address and lands on its row', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        await typeInto(tester, changed);
+
+        await done(tester);
+
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(focusedSpot(), changed);
+      });
+    });
+
+    testWidgets('Save writes like Done', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        await typeInto(tester, changed);
+        await pressBack(tester);
+        await settleTv(tester);
+
+        await pressKeys(tester, [_select]);
+        await settleTv(tester);
+
+        expect(focusedSpot(), changed);
+      });
+    });
+
+    testWidgets('«Add address» opens the overlay empty', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
         await downTo(tester, _labels.diagnostics.addAddress);
-        final rows = find.byType(GlitchField).evaluate().length;
 
         await pressKeys(tester, [_select]);
 
-        expect(find.byType(GlitchField), findsNWidgets(rows + 1));
         expect(tester.testTextInput.hasAnyClients, isTrue);
+        expect(
+          find.descendant(
+            of: find.byType(TextField).last,
+            matching: find.text(firstAddress),
+          ),
+          findsNothing,
+        );
       });
     });
 
@@ -239,13 +315,31 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await downTo(tester, _labels.diagnostics.addAddress);
+        final rows = find.byType(GlitchField).evaluate().length;
         await pressKeys(tester, [_select]);
 
-        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await done(tester);
+
+        expect(focusedSpot(), _labels.diagnostics.addAddress);
+        expect(find.byType(GlitchField), findsNWidgets(rows));
+      });
+    });
+
+    testWidgets('Cancel on a row just added drops it', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await downTo(tester, _labels.diagnostics.addAddress);
+        final rows = find.byType(GlitchField).evaluate().length;
+        await pressKeys(tester, [_select]);
+        await typeInto(tester, changed);
+        await pressBack(tester);
+        await settleTv(tester);
+
+        await pressBack(tester);
         await settleTv(tester);
 
         expect(focusedSpot(), _labels.diagnostics.addAddress);
-        expect(find.byType(GlitchField), findsNWidgets(6));
+        expect(find.byType(GlitchField), findsNWidgets(rows));
       });
     });
 
@@ -254,33 +348,53 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        tester.testTextInput.enterText('');
-        await pumpFrames(tester, frames: 2);
+        await typeInto(tester, '');
 
-        await tester.testTextInput.receiveAction(TextInputAction.done);
-        await settleTv(tester);
+        await done(tester);
 
         expect(focusedSpot(), defaultCheckAddresses[1]);
+        expect(find.text(firstAddress), findsNothing);
       });
     });
 
-    testWidgets('Back on an address changed to a duplicate drops it, lands on '
-        'the next row, and a second Back leaves', (tester) async {
+    testWidgets('Done on a duplicate drops the row and lands on the next', (
+      tester,
+    ) async {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        tester.testTextInput.enterText(defaultCheckAddresses[1]);
-        await pumpFrames(tester, frames: 2);
+        await typeInto(tester, defaultCheckAddresses[1]);
 
-        await pressBack(tester);
-        await settleTv(tester);
+        await done(tester);
 
         expect(focusedSpot(), defaultCheckAddresses[1]);
-        expect(find.text(_labels.diagnostics.title), findsOneWidget);
+        expect(find.text(firstAddress), findsNothing);
+      });
+    });
+
+    testWidgets('an address that does not read stays open with its message, '
+        'and Save brings the keyboard back', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await pressKeys(tester, [_down, _select]);
+        await typeInto(tester, 'htps://example.com/ping');
+
+        await done(tester);
+
+        expect(find.text(_labels.url.schemeUnsupported), findsOneWidget);
+        expect(tester.testTextInput.hasAnyClients, isTrue);
 
         await pressBack(tester);
         await settleTv(tester);
-        expect(find.text(_labels.diagnostics.title), findsNothing);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
+        expect(find.text(cancel), findsOneWidget);
+
+        await pressKeys(tester, [_select]);
+        await settleTv(tester);
+
+        expect(find.text(_labels.url.schemeUnsupported), findsOneWidget);
+        expect(tester.testTextInput.hasAnyClients, isTrue);
+        expect(find.text(cancel), findsNothing);
       });
     });
 
@@ -290,8 +404,7 @@ void main() {
       await underAndroid(() async {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
-        tester.testTextInput.enterText('abc');
-        await pumpFrames(tester, frames: 2);
+        await typeInto(tester, 'abc');
 
         for (final key in [_up, _down, _left, _right, _select]) {
           expect(await simulateKeyDownEvent(key), isFalse);
@@ -308,27 +421,10 @@ void main() {
         await openAddresses(tester);
         await pressKeys(tester, [_down, _select]);
 
-        final field = tester.widget<TextField>(find.byType(TextField).first);
+        final field = tester.widget<TextField>(find.byType(TextField).last);
         expect(field.keyboardType, TextInputType.url);
         expect(field.textInputAction, TextInputAction.done);
       });
-    });
-
-    testWidgets('a row added empty is not announced as «Add address»', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      await underAndroid(() async {
-        await openAddresses(tester);
-        await downTo(tester, _labels.diagnostics.addAddress);
-        await pressKeys(tester, [_select]);
-
-        expect(
-          find.bySemanticsLabel(_labels.diagnostics.addAddress),
-          findsOneWidget,
-        );
-      });
-      semantics.dispose();
     });
   });
 }

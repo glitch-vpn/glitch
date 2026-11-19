@@ -114,6 +114,11 @@ abstract final class TvLayout {
   /// A section's glyph in the lead column of Settings.
   static const sectionGlyph = 16.0;
 
+  /// K34's typing panel: its width, and the gap between its bottom and the top
+  /// of the system keyboard.
+  static const typingWidth = 560.0;
+  static const typingKeyboardGap = 16.0;
+
   /// The countries column's fold: its width, and its names' opacity.
   static const foldDuration = Duration(milliseconds: 200);
   static const foldFade = Duration(milliseconds: 100);

@@ -14,7 +14,6 @@ import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_more_below.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
-import '../../../../core/ui/tv_typing_field.dart';
 import '../../../../core/utils/untrusted_input.dart';
 import '../../../../data/vpn/diagnostics.dart';
 import '../../../../i18n/translations.g.dart';
@@ -86,11 +85,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
               spacing: metrics.spacingSm,
               children: [
                 const DiagnosticsStepBars(step: 1),
-                DiagnosticsProviderStep(
-                  now: _now,
-                  focusTarget: _focusTarget,
-                  fieldTarget: _TvTypingTarget.new,
-                ),
+                DiagnosticsProviderStep(now: _now, focusTarget: _focusTarget),
                 DiagnosticsRunFooter(
                   focusTarget: _focusTarget,
                   onRun:
@@ -191,90 +186,6 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
       ),
     };
   }
-}
-
-/// A text field in a list: a stop the D-pad passes, where OK starts typing in
-/// the field. Back or Done ends typing and leaves the focus on the stop, and
-/// Back is spent on that, not on leaving the screen.
-class _TvTypingTarget extends StatefulWidget {
-  const _TvTypingTarget({
-    required this.label,
-    required this.stopNode,
-    required this.radius,
-    required this.builder,
-    this.startTyping = false,
-  });
-
-  final String? label;
-  final FocusNode stopNode;
-  final double radius;
-  final bool startTyping;
-  final Widget Function(FocusNode fieldNode, VoidCallback endTyping) builder;
-
-  @override
-  State<_TvTypingTarget> createState() => _TvTypingTargetState();
-}
-
-class _TvTypingTargetState extends State<_TvTypingTarget> {
-  FocusNode get _stop => widget.stopNode;
-  late final _field = FocusNode(debugLabel: 'check address field');
-  bool _typing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _field.addListener(_onFieldFocusChange);
-    if (widget.startTyping) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _startTyping());
-    }
-  }
-
-  @override
-  void dispose() {
-    _field
-      ..removeListener(_onFieldFocusChange)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _startTyping() {
-    if (!mounted || _typing) return;
-    setState(() => _typing = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _typing) _field.requestFocus();
-    });
-  }
-
-  void _endTyping() {
-    if (mounted) _stop.requestFocus();
-  }
-
-  /// The field lost the focus, by Done, Back or the D-pad moving on.
-  void _onFieldFocusChange() {
-    if (_field.hasFocus || !_typing) return;
-    setState(() => _typing = false);
-  }
-
-  @override
-  Widget build(BuildContext context) => PopScope<Object?>(
-    canPop: !_typing,
-    onPopInvokedWithResult: (didPop, _) {
-      // A refused pop reaches every scope of the route, the idle rows' too.
-      if (!didPop && _typing) _endTyping();
-    },
-    child: TvFocusBox(
-      label: widget.label,
-      radius: widget.radius,
-      holdsInput: _typing,
-      focusNode: _stop,
-      onSelect: _startTyping,
-      builder:
-          (context, focused) => TvTypingField(
-            enabled: _typing,
-            child: widget.builder(_field, _endTyping),
-          ),
-    ),
-  );
 }
 
 /// What a screen reader says of a result row: the server and how it answered.

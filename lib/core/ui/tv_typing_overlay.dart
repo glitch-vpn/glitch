@@ -1,0 +1,304 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../i18n/translations.g.dart';
+import '../layout/tv_layout.dart';
+import '../theme/glitch_tokens.dart';
+import 'glitch_button.dart';
+import 'glitch_field.dart';
+import 'keyboard_forcer.dart';
+import 'tv_typing_field.dart';
+
+/// What a field does with the text the overlay hands it: writes it and answers
+/// null, or refuses it and answers the message the field then shows. An empty
+/// text is the field's to interpret: it may remove its row, or write nothing.
+typedef TvTypingCommit = FutureOr<String?> Function(String text);
+
+/// K34's typing overlay: the screen under a scrim, and over the system
+/// keyboard a panel with the field's [label] and a field typed through
+/// [TvTypingField]. The keyboard's Done and Save write through [commit]. Back
+/// is two steps: the first hides the keyboard (the system takes it, or the app
+/// does when it arrives), leaving Cancel and Save with the focus on Save; the
+/// second, or Cancel, closes without writing.
+///
+/// Answers whether [commit] wrote. The field keeps its own value and rules; the
+/// overlay owns only how it is typed, and its text starts as [initialText].
+Future<bool> showTvTypingOverlay(
+  BuildContext context, {
+  required String label,
+  required TvTypingCommit commit,
+  String initialText = '',
+  String? placeholder,
+  String? message,
+  bool wide = false,
+  bool multiline = false,
+  TextInputType keyboardType = TextInputType.url,
+}) async {
+  final written = await Navigator.of(context).push<bool>(
+    PageRouteBuilder<bool>(
+      opaque: false,
+      pageBuilder:
+          (context, _, _) => _TvTypingPage(
+            label: label,
+            commit: commit,
+            initialText: initialText,
+            placeholder: placeholder,
+            message: message,
+            wide: wide,
+            multiline: multiline,
+            keyboardType: keyboardType,
+          ),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    ),
+  );
+  return written ?? false;
+}
+
+class _TvTypingPage extends ConsumerStatefulWidget {
+  const _TvTypingPage({
+    required this.label,
+    required this.commit,
+    required this.initialText,
+    required this.placeholder,
+    required this.message,
+    required this.wide,
+    required this.multiline,
+    required this.keyboardType,
+  });
+
+  final String label;
+  final TvTypingCommit commit;
+  final String initialText;
+  final String? placeholder;
+  final String? message;
+  final bool wide;
+  final bool multiline;
+  final TextInputType keyboardType;
+
+  @override
+  ConsumerState<_TvTypingPage> createState() => _TvTypingPageState();
+}
+
+class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
+  late final _controller = TextEditingController(text: widget.initialText)
+    ..selection = TextSelection.collapsed(offset: widget.initialText.length);
+  final _field = FocusNode(debugLabel: 'typing overlay field');
+  final _cancel = FocusNode();
+  final _save = FocusNode();
+
+  bool _keyboardUp = true;
+  bool _sawKeyboard = false;
+  bool _committing = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _field.dispose();
+    _cancel.dispose();
+    _save.dispose();
+    super.dispose();
+  }
+
+  /// The system hid the keyboard: its inset fell after it had been up.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    if (inset > 0) {
+      _sawKeyboard = true;
+    } else if (_sawKeyboard && _keyboardUp) {
+      _sawKeyboard = false;
+      _showButtons();
+    }
+  }
+
+  void _showButtons() {
+    _keyboardUp = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_keyboardUp) _save.requestFocus();
+    });
+  }
+
+  void _keyboardShown() {
+    if (!_keyboardUp) setState(() => _keyboardUp = true);
+  }
+
+  Future<void> _commit() async {
+    if (_committing) return;
+    _committing = true;
+    final String? error;
+    try {
+      error = await widget.commit(_controller.text);
+    } finally {
+      _committing = false;
+    }
+    if (!mounted) return;
+    if (error == null) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _error = error;
+      _keyboardUp = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _field.requestFocus();
+      unawaited(ref.read(keyboardForcerProvider)());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final metrics = tokens.metrics;
+    final scale = metrics.scale;
+    _cancel.debugLabel = context.t.common.cancel;
+    _save.debugLabel = context.t.common.save;
+    final error = _error;
+    final message = error ?? widget.message;
+
+    final field = TvTypingField(
+      onKeyboardShown: _keyboardShown,
+      child: GlitchField(
+        type: GlitchFieldType.config,
+        controller: _controller,
+        focusNode: _field,
+        autofocus: true,
+        placeholder: widget.placeholder,
+        tone: error == null ? GlitchFieldTone.none : GlitchFieldTone.error,
+        message: message,
+        messageLine: message != null,
+        singleValue: !widget.multiline,
+        keyboardType: widget.keyboardType,
+        textInputAction: TextInputAction.done,
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+        onSubmitted: (_) => unawaited(_commit()),
+      ),
+    );
+
+    final buttons = Row(
+      spacing: metrics.spacingSm,
+      children: [
+        Expanded(
+          child: GlitchButton.secondary(
+            label: context.t.common.cancel,
+            focusNode: _cancel,
+            block: true,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+        ),
+        Expanded(
+          child: GlitchButton.primary(
+            label: context.t.common.save,
+            block: true,
+            focusNode: _save,
+            onPressed: () => unawaited(_commit()),
+          ),
+        ),
+      ],
+    );
+
+    return PopScope<bool>(
+      canPop: !_keyboardUp,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        setState(_showButtons);
+      },
+      child: Material(
+        type: MaterialType.transparency,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final keyboardHeight = constraints.maxHeight / 2;
+            final buttonsRow =
+                _keyboardUp ? 0.0 : (metrics.spacingSm + metrics.control);
+            final top = TvLayout.safeVertical;
+            final bottom = keyboardHeight - TvLayout.typingKeyboardGap * scale;
+            final width =
+                widget.wide
+                    ? constraints.maxWidth - 2 * TvLayout.safeHorizontal
+                    : TvLayout.typingWidth * scale;
+            final reach = TvLayout.focusRoom * scale;
+
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: ColoredBox(color: tokens.colors.overlay),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: top,
+                  bottom: bottom - buttonsRow,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Container(
+                      width: width,
+                      padding: EdgeInsets.all(metrics.spacingLg),
+                      decoration: BoxDecoration(
+                        color: tokens.colors.surface,
+                        borderRadius: BorderRadius.circular(
+                          metrics.roundDialog,
+                        ),
+                        border: Border.all(color: tokens.colors.border),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: metrics.spacingSm,
+                        children: [
+                          Text(
+                            widget.label,
+                            style: tokens.typography.title.copyWith(
+                              color: tokens.colors.fg,
+                            ),
+                          ),
+                          Flexible(
+                            child: ClipRect(
+                              clipper: _SidewaysRoom(reach),
+                              child: SingleChildScrollView(
+                                reverse: true,
+                                clipBehavior: Clip.none,
+                                child: field,
+                              ),
+                            ),
+                          ),
+                          if (!_keyboardUp) buttons,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The scroll view cuts the field at its top and bottom, where its text runs
+/// on, but not at its sides, where the focus ring stands.
+class _SidewaysRoom extends CustomClipper<Rect> {
+  const _SidewaysRoom(this.reach);
+
+  final double reach;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-reach, 0, size.width + reach, size.height);
+
+  @override
+  bool shouldReclip(_SidewaysRoom oldClipper) => oldClipper.reach != reach;
+}

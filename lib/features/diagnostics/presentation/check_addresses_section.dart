@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,24 +18,22 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/list_edit_button.dart';
+import '../../../core/ui/tv_typing_overlay.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
-import 'diagnostics_provider_step.dart'
-    show RemoteFieldTarget, RemoteFocusTarget;
+import 'diagnostics_provider_step.dart' show RemoteFocusTarget;
 
 /// K26's «Check addresses»: a section with no card, collapsed until opened. The
 /// list is the stored one; every change is written through at once.
 class CheckAddressesSection extends ConsumerStatefulWidget {
-  const CheckAddressesSection({this.focusTarget, this.fieldTarget, super.key});
+  const CheckAddressesSection({this.focusTarget, super.key});
 
-  /// Makes the head and the buttons focus targets for a remote, which also has
-  /// no long press to start editing: the remove buttons then stand beside the
-  /// fields, as on the desktop.
+  /// Makes the head, the fields and the buttons focus targets for a remote,
+  /// which also has no long press to start editing: the remove buttons then
+  /// stand beside the fields, as on the desktop, and OK on a field types its
+  /// address in K34's overlay.
   final RemoteFocusTarget? focusTarget;
-
-  /// Makes each field a stop a remote passes without raising a keyboard.
-  final RemoteFieldTarget? fieldTarget;
 
   @override
   ConsumerState<CheckAddressesSection> createState() =>
@@ -118,7 +118,6 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
             editing: _editing,
             removeBesideField: remote,
             focusTarget: widget.focusTarget,
-            fieldTarget: widget.fieldTarget,
           ),
       ],
     );
@@ -159,14 +158,12 @@ class _AddressEditor extends ConsumerStatefulWidget {
     required this.editing,
     required this.removeBesideField,
     this.focusTarget,
-    this.fieldTarget,
   });
 
   final List<String> stored;
   final bool editing;
   final bool removeBesideField;
   final RemoteFocusTarget? focusTarget;
-  final RemoteFieldTarget? fieldTarget;
 
   @override
   ConsumerState<_AddressEditor> createState() => _AddressEditorState();
@@ -179,10 +176,6 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 
   /// The «Add address» stop, where the focus lands once the last row is gone.
   final _addStop = FocusNode();
-
-  /// Rows the remote just added, which open ready for text; a row is taken out
-  /// when its field is first built.
-  final _freshlyAddedRows = <_Address>{};
 
   @override
   void dispose() {
@@ -206,34 +199,34 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     if (mounted) repositoryFailureReporter(context)(result);
   }
 
-  /// Takes what the field holds when the user leaves it or submits it: a valid
-  /// address is saved, an empty one drops its row, and anything else stays in
-  /// the field marked and unsaved. Submitting also unfocuses the field, so the
-  /// same edit arrives twice; a row the first call dropped is not committed
-  /// again.
+  /// Takes what the field holds when the user leaves it or submits it.
+  /// Submitting also unfocuses the field, so the same edit arrives twice; a row
+  /// the first call dropped is not committed again.
   void _commit(_Address row) {
     if (!_rows.contains(row)) return;
-    final text = row.controller.text.trim();
-    if (text == (row.saved ?? '') && text.isNotEmpty) return;
+    if (_apply(row, row.controller.text) != null) {
+      setState(() => row.invalid = true);
+    }
+  }
+
+  /// Applies [raw] to [row]: a valid address is saved, an empty one drops the
+  /// row, and anything else is refused with the message the field shows,
+  /// unsaved.
+  String? _apply(_Address row, String raw) {
+    final text = raw.trim();
+    if (text == (row.saved ?? '') && text.isNotEmpty) return null;
 
     if (text.isEmpty) {
       final hadSaved = row.saved != null;
-      _moveFocusOff(row);
-      setState(() => _rows.remove(row));
-      row.dispose();
+      _drop(row);
       if (hadSaved) _write();
-      return;
+      return null;
     }
-    if (!isValidCheckAddress(text)) {
-      setState(() => row.invalid = true);
-      return;
-    }
+    if (!isValidCheckAddress(text)) return context.t.url.schemeUnsupported;
     if (_rows.any((other) => other != row && other.saved == text)) {
-      _moveFocusOff(row);
-      setState(() => _rows.remove(row));
-      row.dispose();
+      _drop(row);
       _write();
-      return;
+      return null;
     }
     setState(() {
       row.invalid = false;
@@ -241,22 +234,49 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       row.controller.text = text;
     });
     _write();
+    return null;
+  }
+
+  /// Takes [row] out; a remote standing on it keeps its place.
+  void _drop(_Address row) {
+    _moveFocusOff(row);
+    setState(() => _rows.remove(row));
+    row.dispose();
+  }
+
+  /// Types a row's address in K34's overlay on a remote. A row the user added
+  /// and did not keep goes again, and a row that goes passes the focus on.
+  Future<void> _type(_Address row) async {
+    final next = _nextStop(row);
+    await showTvTypingOverlay(
+      context,
+      label: context.t.diagnostics.checkAddresses,
+      initialText: row.saved ?? '',
+      commit: (text) => _apply(row, text),
+    );
+    if (!mounted) return;
+    if (row.saved == null && _rows.contains(row)) _drop(row);
+    if (!_rows.contains(row)) next.requestFocus();
   }
 
   /// A remote standing on a row about to go keeps its place: the focus moves
   /// to the next row, or to «Add address» after the last.
   void _moveFocusOff(_Address row) {
     if (!row.stop.hasPrimaryFocus && !row.removeStop.hasPrimaryFocus) return;
-    final index = _rows.indexOf(row);
-    (index + 1 < _rows.length ? _rows[index + 1].stop : _addStop)
-        .requestFocus();
+    _nextStop(row).requestFocus();
   }
 
-  void _add() => setState(() {
+  /// Where the focus goes when [row] is gone: the next row, or «Add address».
+  FocusNode _nextStop(_Address row) {
+    final index = _rows.indexOf(row);
+    return index + 1 < _rows.length ? _rows[index + 1].stop : _addStop;
+  }
+
+  void _add() {
     final row = _Address(null);
-    _rows.add(row);
-    if (widget.fieldTarget != null) _freshlyAddedRows.add(row);
-  });
+    setState(() => _rows.add(row));
+    if (widget.focusTarget != null) unawaited(_type(row));
+  }
 
   void _remove(_Address row) {
     final index = _rows.indexOf(row);
@@ -347,8 +367,8 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
                   Expanded(
                     child: _AddressField(
                       row: row,
-                      fieldTarget: widget.fieldTarget,
-                      startTyping: _freshlyAddedRows.remove(row),
+                      focusTarget: widget.focusTarget,
+                      onType: () => _type(row),
                       onCommit: () => _commit(row),
                       onEdited: () {
                         if (row.invalid) setState(() => row.invalid = false);
@@ -382,55 +402,60 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 }
 
 /// The field of an [_Address], saved when the focus leaves it. A remote reaches
-/// it through [RemoteFieldTarget], whose Done ends typing and so leaves it.
+/// it as a stop whose OK types in K34's overlay.
 class _AddressField extends StatelessWidget {
   const _AddressField({
     required this.row,
-    required this.fieldTarget,
-    required this.startTyping,
+    required this.focusTarget,
+    required this.onType,
     required this.onCommit,
     required this.onEdited,
   });
 
   final _Address row;
-  final RemoteFieldTarget? fieldTarget;
-  final bool startTyping;
+  final RemoteFocusTarget? focusTarget;
+  final VoidCallback onType;
   final VoidCallback onCommit;
   final VoidCallback onEdited;
 
   @override
   Widget build(BuildContext context) {
     final labels = context.t;
+    final target = focusTarget;
 
-    Widget field({FocusNode? focusNode, VoidCallback? endTyping}) => Focus(
+    if (target != null) {
+      return target(
+        label: row.saved ?? '',
+        radius: context.tokens.metrics.roundControl,
+        onSelect: onType,
+        focusNode: row.stop..debugLabel = row.saved ?? 'new check address',
+        builder:
+            (focused) => ExcludeFocus(
+              child: GlitchField(
+                type: GlitchFieldType.config,
+                controller: row.controller,
+                messageLine: false,
+                singleValue: true,
+                readOnly: true,
+              ),
+            ),
+      );
+    }
+
+    return Focus(
       onFocusChange: (focused) {
         if (!focused) onCommit();
       },
       child: GlitchField(
         type: GlitchFieldType.config,
         controller: row.controller,
-        focusNode: focusNode,
-        messageLine: endTyping == null || row.invalid,
         singleValue: true,
         keyboardType: TextInputType.url,
         tone: row.invalid ? GlitchFieldTone.error : GlitchFieldTone.none,
         message: row.invalid ? labels.url.schemeUnsupported : null,
         onChanged: (_) => onEdited(),
-        onSubmitted: (_) => endTyping == null ? onCommit() : endTyping(),
+        onSubmitted: (_) => onCommit(),
       ),
-    );
-
-    final target = fieldTarget;
-    if (target == null) return field();
-
-    return target(
-      label: row.saved,
-      stopNode: row.stop..debugLabel = row.saved ?? 'new check address',
-      radius: context.tokens.metrics.roundControl,
-      startTyping: startTyping,
-      builder:
-          (fieldNode, endTyping) =>
-              field(focusNode: fieldNode, endTyping: endTyping),
     );
   }
 }

@@ -17,10 +17,19 @@ import 'tv_focus.dart';
 /// it was dismissed. The arrows and OK are answered "not handled": the keyboard
 /// has them, and a key it leaves (the end of a row) is the embedding's caret.
 class TvTypingField extends ConsumerWidget {
-  const TvTypingField({required this.child, this.enabled = true, super.key});
+  const TvTypingField({
+    required this.child,
+    this.enabled = true,
+    this.onKeyboardShown,
+    super.key,
+  });
 
   final Widget child;
   final bool enabled;
+
+  /// Called whenever the field asks for the keyboard, so a host that shows
+  /// something in its place while the keyboard is hidden knows it is back.
+  final VoidCallback? onKeyboardShown;
 
   static final _shortcuts = <ShortcutActivator, Intent>{
     for (final key in const [
@@ -35,7 +44,10 @@ class TvTypingField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void showKeyboard() => unawaited(ref.read(keyboardForcerProvider)());
+    void showKeyboard() {
+      onKeyboardShown?.call();
+      unawaited(ref.read(keyboardForcerProvider)());
+    }
 
     return Shortcuts(
       shortcuts: enabled ? _shortcuts : const {},
