@@ -1089,3 +1089,12 @@ Approved: the options on a long OK and the running names (TV50–TV59, K32, K33)
 needs thinking through for the TV — today Settings › Routing › Split tunnelling opens the phone's list
 (slice 8). It goes to the design with the subscription's Details on the TV, which the provider's menu
 offers and no frame draws yet.
+
+## Paused, 2026-11-19 (the weekly limit)
+
+The person: 5% of the week's limit left until Saturday. Stopped and saved as WIP commits, not reviewed:
+- slice 11's review round: branch `worktree-agent-ac86e7e6bfc8c45ef`, WIP 69dea209 on ccf13b70 (rebased
+  on oss); the review's findings are in «Slice 11 reviewed»; resume it from there, then the stick walk;
+- split tunnelling and Details on the TV (design): not started, nothing on its branch;
+- B-0522's banners: branch `worktree-agent-a5ef7ecebe2db786e`, WIP 9c814fba, the script under way.
+Next after these: the options on a long OK (code), the device link's TV and phone screens (B-0473).
