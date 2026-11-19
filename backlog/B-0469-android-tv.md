@@ -981,3 +981,15 @@ and Support as a QR for the phone. The `glitch-design-system` digest lags (own-s
 to TV47) and runs once the person approves.
 
 - Cost: designer (Opus), about 326k tokens, about 110 tool calls over two rounds and a restart, about 25 minutes.
+
+## The person's review of deleting on the TV, 2026-11-19
+
+- The way in is a long OK on the row or the tile (and the Menu key where the remote has one), not a
+  visible ⋮: the ⋮ goes from the rows and from the open tile's head. The brief had left the way in to
+  the designer, though the coordinator had told the person it would most likely be a long OK.
+- A subscription is not renamed (B-0204: its name is the provider's): a provider's menu is Account,
+  Support, Details and Delete, and on the TV, which has no browser, Details and Delete. Rename stays on
+  an own server only.
+- A long name: the focused row's name scrolls (a marquee) after about a second, to its end, a pause,
+  back, and again while the focus stays; the others are cut with an ellipsis; the same for a tile's
+  name and the open tile's head; none when the system's animations are off.
