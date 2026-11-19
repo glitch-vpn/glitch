@@ -217,22 +217,25 @@ Decided by the coordinator, for the next round:
 - The QR's content and the typed address each get one read and one write in the link's folder; the QR
   carries the direction.
 
-## Paused, 2026-11-18 (the person)
+## Part 1 merged, 2026-11-19
 
-The round reshaping part 1 into a connection was stopped mid-way: its work is the WIP commit
-6d48ed6a on branch `worktree-agent-a2acd11e3f78a9e1f` (on ac6612ef), not reviewed, the manual run
-between the phone and the stick not done. It resumes from there, then goes to the security reviewer
-again (the wire format changed) and to a code review. `scratch.b0473.ifprobe` is still installed on
-the phone, waiting on the person's word.
+fab5c39a..2f830068 on oss: the link is a connection. The TV calls `LinkListener.receive` or `send`
+(with `code`, `closesAt`, `peerNames` and an `outcome` naming the peer; `outgoing` is asked only when a
+proven peer wants it); the phone or desktop calls `openLinkToSend` or `openLinkToReceive`, whose
+connection has `peerName`, one `send` or `receive`, `close()` and `listenerEnded`. Names travel
+encrypted after the handshake. The QR reads `glitch-link:1:<direction>:<ip>:<port>:<code>` and the
+typed endpoint `<ip>:<port>`, each read strictly (`link_invitation.dart`). The device's name comes
+from Android's `device_name` through `io.github.glitchvpn/device` and from `COMPUTERNAME` on Windows.
+`docs/code-style.md` gained §4.9 (a sealed failure thrown inside a folder), §4.10 (a connection
+opened, named, then one transfer) and §5.7 (a seam that can loosen security is `@visibleForTesting`).
+Walked live between the phone and the stick in both directions with a probe app, since removed.
+Four security passes and two code reviews; what is left is B-0520. For parts 2 and 3: a peer's name is
+shown in its own bidi isolate, on one clipped line with an ellipsis; a screen closes an open
+connection it leaves; whether the crypto runs off the UI isolate is measured on the stick (a debug
+send took several seconds on the phone).
 
-The style review the paused round had started finished on 6d48ed6a; its findings go to the resumed
-round: `link_failure.dart:12` and `data.md:652` still name the removed `bind`; the test helpers
-`_send` and `_receive` (`link_test.dart:111, 122`) test `is Err<…>` where the tree writes
-`case Err(:final failure)`; `LinkFailure`, now thrown, does not implement `Exception`; `_received`
-duplicates `valueOf`; three helper docs restate their helpers; a test named after `closesAt`; the
-unused `typedef LinkDeviceName`; the `@visibleForTesting` rule stated three times (keep
-`docs/code-style.md` §5.7, data.md a pointer, drop the paragraph on `receive`); the name's two limits
-in two files; §5.7's form (its first sentence repeats the heading, no «Where it lives:», «// Good:»);
-data.md:648 defines the shape against the replaced call. Two patterns for the guide: a sealed failure
-that is also the thrown type inside a folder, and a connection opened, named, then driving one
-transfer whose `Result` closes it.
+- Cost: domain-dev (Sonnet), about 272k tokens, about 130 tool calls over three rounds, about 32
+  minutes; domain-dev (Sonnet, high, the reshape), about 305k tokens, about 70 tool calls over two
+  rounds, about 27 minutes; security-reviewer (Opus), about 270k tokens, about 85 tool calls over four
+  passes, about 29 minutes, two blocking findings in the first; domain-reviewer (Opus, xhigh), about
+  303k tokens, about 115 tool calls over two passes, about 20 minutes, one blocking finding in the first.
