@@ -384,6 +384,10 @@ rather than implying it took effect.
 - Priority is kill-switches, then the tiers in list order (`block`, `direct`, `proxy` within each),
   then local networks, then the mode's catch-all, first match winning across the whole sequence. A
   rule set that must win goes in an earlier tier; do not reason about outcomes.
+- **The device link depends on `localNetworksDirect`.** The link between the user's devices
+  (`docs/map/data.md`, *The device link*) reaches a peer on the LAN while a tunnel is up; on Windows that
+  holds only while `localNetworksDirect: true` keeps 10/8, 172.16/12 and 192.168/16 off the TUN, and
+  `routing_rules_service_test.dart` pins it on every engine and platform. Turning it off breaks the link.
 - **Local networks go direct only for a flow addressed by IP.** A name never goes direct on them,
   whatever it resolves to, and content sniffing skips local destinations, so a LAN device reached by
   name still goes direct while a name answering a local and a public address cannot leave outside the
