@@ -1,4 +1,5 @@
-// Cross-platform app — Android TV frames, choosing a provider and a server on Home (TV8–TV17). Built from
+// Cross-platform app — Android TV frames, choosing a provider and a server on Home (TV8–TV17, TV34, TV35) and
+// a server's or a provider's options and delete (TV50–TV58). Built from
 // kit-tv.jsx (K33). The choice in force is Glitch VPN's Auto and the tunnel runs through its node Amsterdam 1, as
 // on TV4.
 
@@ -176,4 +177,183 @@ XP.screens.TV35 = () => (
   </TvHome>
 );
 
-Object.assign(window, { TV_FAVOURITES, TV_FAVOURITES_AUTO, NORTHERN_COUNTRIES, NORTHERN_MORE });
+// Options and delete (K33, the person's review of 2026-11-19: «servers cannot be deleted on the TV»). A server of the
+// user's own carries a third button, ⋮, after ★ and ping; a provider's ⋮ stands in the head after Update and Ping
+// all. Both open an F18 menu; Delete in it opens F13 with Cancel in focus. The choice in force is Glitch VPN's Auto,
+// the tunnel up on Amsterdam 1, as on TV8–TV17.
+
+const OWN_HEAD = (props = {}) => (
+  <TvPaneHead name="My own servers" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{props.count ?? '5 servers'}</span>} {...props} />
+);
+
+const OWN_AUTO = { pool: 'My own servers', selected: false, ping: 61, options: true };
+
+function TvOwnList({ servers = TV_OWN_SERVERS, focus = null, part = 'row', menu = null }) {
+  return (
+    <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {servers.map((server) => (
+        <TvServerRow
+          key={server.name}
+          {...server}
+          options="own"
+          focus={server.name === focus ? part : null}
+          menu={server.name === focus ? menu : null}
+        />
+      ))}
+    </div>
+  );
+}
+
+// TV50 My own servers, the D-pad on the third button of Office: ⋮, the options a provider's server does not have.
+XP.screens.TV50 = () => (
+  <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
+    {OWN_HEAD()}
+    <TvListArea columns={false} auto={OWN_AUTO}>
+      <TvOwnList focus="Office" part="options" />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV51 OK on ⋮: the F18 menu, right edge on the ⋮ — over the row, since under it the menu would cross the safe
+// area's foot; the D-pad gone down to Delete.
+XP.screens.TV51 = () => (
+  <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
+    {OWN_HEAD()}
+    <TvListArea columns={false} auto={OWN_AUTO}>
+      <TvOwnList focus="Office" part="row-open" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV52 OK on Delete: the F13 dialog, the server named in its scope, Cancel in focus.
+XP.screens.TV52 = () => (
+  <TvHome
+    state="connected"
+    scrolled
+    open="My own servers"
+    shelfStart={5}
+    overlay={<Dialog desktop icon="delete_forever" title="Delete server?" scope="Office" verb="Delete" focus="cancel" />}
+  >
+    {OWN_HEAD()}
+    <TvListArea columns={false} auto={OWN_AUTO}>
+      <TvOwnList focus="Office" part="row-open" />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV53 Delete pressed: Office is gone and the rows have closed up; the toast «Server deleted» holds the D-pad on Undo
+// (F8 remote) at the foot of the main column. Back dismisses it and the ring lands on Helsinki VPS, the row that took
+// Office's place.
+XP.screens.TV53 = () => (
+  <TvHome
+    state="connected"
+    scrolled
+    open="My own servers"
+    shelfStart={5}
+    overlay={
+      <TvToastLayer>
+        <Toast title="Server deleted" action="Undo" tone="success" remote />
+      </TvToastLayer>
+    }
+  >
+    {OWN_HEAD({ count: '4 servers' })}
+    <TvListArea columns={false} auto={OWN_AUTO}>
+      <TvOwnList servers={TV_OWN_SERVERS.filter((s) => s.name !== 'Office')} />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV54 the last server of all deleted: Home is empty (TV6) and the toast still offers Undo; Back leaves the ring on
+// «Add configuration».
+XP.screens.TV54 = () => (
+  <TvHome
+    empty
+    overlay={
+      <TvToastLayer>
+        <Toast title="Server deleted" action="Undo" tone="success" remote />
+      </TvToastLayer>
+    }
+  >
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <EmptyState layout="desktop" />
+    </div>
+  </TvHome>
+);
+
+const SPEEDY_SERVERS = [
+  { flag: 'nl', name: 'Amsterdam', protocol: { transport: 'vless', network: 'ws' }, ping: 87 },
+  { flag: 'nl', name: 'Rotterdam', protocol: { transport: 'trojan', network: 'ws' }, ping: 104 },
+  { flag: 'nl', name: 'Utrecht', protocol: { transport: 'vless', network: 'grpc' }, ping: 133 },
+];
+
+const SPEEDY_FACTS = (
+  <>
+    <span style={{ ...T.bodyS, color: 'var(--danger-fg)', flexShrink: 0 }}>Traffic ended</span>
+    <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 }}>Expires: 02.09.2026</span>
+    <span style={{ ...T.bodyS, color: 'var(--muted-fg)', flexShrink: 0 }}>Updated at 08:40</span>
+  </>
+);
+
+// TV55 SpeedyVPN, its traffic ended: ↑ to the head, → past Update and Ping all to ⋮, OK; its menu open, the D-pad on
+// Delete. One country: no countries column.
+XP.screens.TV55 = () => (
+  <TvHome state="connected" open="SpeedyVPN" shelfStart={4}>
+    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} options focus="options-open" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Delete" right={0} />} />
+    <TvListArea columns={false} auto={{ pool: 'SpeedyVPN', selected: false, ping: 87 }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {SPEEDY_SERVERS.map((s) => <TvServerRow key={s.name} {...s} />)}
+      </div>
+    </TvListArea>
+  </TvHome>
+);
+
+// TV56 OK on Delete: F13 names what goes with the provider, Cancel in focus.
+XP.screens.TV56 = () => (
+  <TvHome
+    state="connected"
+    open="SpeedyVPN"
+    shelfStart={4}
+    overlay={<Dialog desktop icon="delete_forever" title="Delete provider?" body="Its servers and routing group are deleted too." scope="SpeedyVPN" verb="Delete" focus="cancel" />}
+  >
+    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} options />
+    <TvListArea columns={false} auto={{ pool: 'SpeedyVPN', selected: false, ping: 87 }}>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {SPEEDY_SERVERS.map((s) => <TvServerRow key={s.name} {...s} />)}
+      </div>
+    </TvListArea>
+  </TvHome>
+);
+
+const TILES_WITHOUT_SPEEDY = TV_TILES.filter((tile) => tile.id !== 'SpeedyVPN');
+
+// TV57 SpeedyVPN deleted: its tile has left the shelf and the ring stands on the tile that took its place, My own
+// servers, whose servers are already below. No toast: a provider is not brought back by Undo.
+XP.screens.TV57 = () => (
+  <TvHome state="connected" tiles={TILES_WITHOUT_SPEEDY} tileFocus="My own servers" open="My own servers">
+    {OWN_HEAD()}
+    <TvListArea columns={false} auto={OWN_AUTO}>
+      <TvOwnList />
+    </TvListArea>
+  </TvHome>
+);
+
+// TV58 Share of Office: a screen under Home — K29's code for a phone's camera and the link whole beside it; no copy
+// and no Share, which a TV has nowhere to put. Nothing to choose: the ring is on the back button.
+XP.screens.TV58 = () => (
+  <TvScreen back="Home" backFocus title="Share">
+    <div style={{ width: TV_LEAD, flexShrink: 0, display: 'flex', justifyContent: 'center' }}>
+      <QrCode />
+    </div>
+    <div style={{ width: TV_MAIN, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <SettingsGroup>
+        <ServerNameRow name={TV_SHARED_OWN.name} protocol={TV_SHARED_OWN.protocol} />
+        <SettingsGroupValueRow label="Link">
+          <span style={{ ...T.codeS, color: 'var(--fg)', ...TOKEN_WRAP }}>{breakAtTokens(TV_SHARED_OWN.link)}</span>
+        </SettingsGroupValueRow>
+      </SettingsGroup>
+      <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>In Glitch VPN on your phone, choose QR in Add configuration</span>
+    </div>
+  </TvScreen>
+);
+
+Object.assign(window, { TV_FAVOURITES, TV_FAVOURITES_AUTO, NORTHERN_COUNTRIES, NORTHERN_MORE, TvOwnList, TV_OWN_AUTO: OWN_AUTO });
