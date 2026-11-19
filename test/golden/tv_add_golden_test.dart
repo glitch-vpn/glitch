@@ -23,7 +23,11 @@ const _longLink =
     'vless://3f1c9a2e-7b4d-4e8a-9c61-5d2f0b7a8e13@fra1.example.net:443'
     '?type=xhttp&security=reality&sni=www.example.com&fp=chrome'
     '&pbk=Zq7Kx2mW9rT4vB8nY3cL6pF1hD5sJ0gA2eU7iO4kM9w&sid=6ba85179e30d4fc2'
-    '&path=%2Fapi%2Fv2&mode=auto#Example%20Frankfurt%201';
+    '&path=%2Fapi%2Fv2&mode=auto&alpn=h2%2Chttp%2F1.1&host=cdn.example.com'
+    '&serviceName=example-grpc-service&extra=%7B%22xPaddingBytes%22%3A%22100-1000%22%7D'
+    '&flow=xtls-rprx-vision&spx=%2Fexample%2Fpath%2Fthat%2Fgoes%2Fon%2Fand%2Fon'
+    '&ech=AEn%2BDQBFSwAgACBeJAN3kSMu9Kz5xH7fK4gqQ1cT2wPzVnYbRlXoUhJmE0sAEAAEAAEAC3B1YmxpYy5leGFtcGxl'
+    '#Example%20Frankfurt%201';
 
 void _frames(
   String name,
