@@ -177,50 +177,54 @@ XP.screens.TV35 = () => (
   </TvHome>
 );
 
-// Options and delete (K33, the person's review of 2026-11-19: «servers cannot be deleted on the TV»). A server of the
-// user's own carries a third button, ⋮, after ★ and ping; a provider's ⋮ stands in the head after Update and Ping
-// all. Both open an F18 menu; Delete in it opens F13 with Cancel in focus. The choice in force is Glitch VPN's Auto,
-// the tunnel up on Amsterdam 1, as on TV8–TV17.
+// Options and delete (K33, the person's review of 2026-11-19: «servers cannot be deleted on the TV»). A long OK on a
+// server of the user's own, or on a provider's tile, opens an F18 menu at it; there is no visible ⋮. Delete in it opens
+// F13 with Cancel in focus, and a delete takes no toast: the focus lands straight on what took the deleted one's place.
+// The choice in force is Glitch VPN's Auto, the tunnel up on Amsterdam 1, as on TV8–TV17.
 
 const OWN_HEAD = (props = {}) => (
   <TvPaneHead name="My own servers" update={null} facts={<span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>{props.count ?? '5 servers'}</span>} {...props} />
 );
 
-const OWN_AUTO = { pool: 'My own servers', selected: false, ping: 61, options: true };
+const OWN_AUTO = { pool: 'My own servers', selected: false, ping: 61 };
 
-function TvOwnList({ servers = TV_OWN_SERVERS, focus = null, part = 'row', menu = null }) {
+// `part` is where the D-pad is in the focused row (row, star, ping, or menu while its options are open); `run` and
+// `mark` are its long name's marquee (K32).
+function TvOwnList({ servers = TV_OWN_SERVERS, focus = null, part = 'row', menu = null, run = null, mark = false }) {
   return (
     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
       {servers.map((server) => (
         <TvServerRow
           key={server.name}
           {...server}
-          options="own"
           focus={server.name === focus ? part : null}
           menu={server.name === focus ? menu : null}
+          run={server.name === focus ? run : null}
+          mark={server.name === focus && mark}
         />
       ))}
     </div>
   );
 }
 
-// TV50 My own servers, the D-pad on the third button of Office: ⋮, the options a provider's server does not have.
+// TV50 My own servers, the D-pad on Office's row: a server of the user's own, whose options a long OK opens. The row
+// shows what any row does, ★ and ping; nothing marks the long OK, as on every Android TV row.
 XP.screens.TV50 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD()}
     <TvListArea columns={false} auto={OWN_AUTO}>
-      <TvOwnList focus="Office" part="options" />
+      <TvOwnList focus="Office" />
     </TvListArea>
   </TvHome>
 );
 
-// TV51 OK on ⋮: the F18 menu, right edge on the ⋮ — over the row, since under it the menu would cross the safe
-// area's foot; the D-pad gone down to Delete.
+// TV51 a long OK on Office: the F18 menu at the row, right edge on its buttons — over the row, since under it the menu
+// would cross the safe area's foot; the row stays lit without the ring, the D-pad gone down to Delete.
 XP.screens.TV51 = () => (
   <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD()}
     <TvListArea columns={false} auto={OWN_AUTO}>
-      <TvOwnList focus="Office" part="row-open" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} />
+      <TvOwnList focus="Office" part="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} />
     </TvListArea>
   </TvHome>
 );
@@ -236,46 +240,28 @@ XP.screens.TV52 = () => (
   >
     {OWN_HEAD()}
     <TvListArea columns={false} auto={OWN_AUTO}>
-      <TvOwnList focus="Office" part="row-open" />
+      <TvOwnList focus="Office" part="menu" />
     </TvListArea>
   </TvHome>
 );
 
-// TV53 Delete pressed: Office is gone and the rows have closed up; the toast «Server deleted» holds the D-pad on Undo
-// (F8 remote) at the foot of the main column. Back dismisses it and the ring lands on Helsinki VPS, the row that took
-// Office's place.
+// TV53 Delete pressed: Office is gone, the rows have closed up and the ring stands on Helsinki VPS, the row that took
+// Office's place. No toast: the confirmation was the step back.
 XP.screens.TV53 = () => (
-  <TvHome
-    state="connected"
-    scrolled
-    open="My own servers"
-    shelfStart={5}
-    overlay={
-      <TvToastLayer>
-        <Toast title="Server deleted" action="Undo" tone="success" remote />
-      </TvToastLayer>
-    }
-  >
+  <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
     {OWN_HEAD({ count: '4 servers' })}
     <TvListArea columns={false} auto={OWN_AUTO}>
-      <TvOwnList servers={TV_OWN_SERVERS.filter((s) => s.name !== 'Office')} />
+      <TvOwnList servers={TV_OWN_SERVERS.filter((s) => s.name !== 'Office')} focus="Helsinki VPS" />
     </TvListArea>
   </TvHome>
 );
 
-// TV54 the last server of all deleted: Home is empty (TV6) and the toast still offers Undo; Back leaves the ring on
-// «Add configuration».
+// TV54 the last configuration of all deleted: Home is empty, the ring straight on «Add configuration» — the same Home
+// as TV6.
 XP.screens.TV54 = () => (
-  <TvHome
-    empty
-    overlay={
-      <TvToastLayer>
-        <Toast title="Server deleted" action="Undo" tone="success" remote />
-      </TvToastLayer>
-    }
-  >
+  <TvHome empty>
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <EmptyState layout="desktop" />
+      <EmptyState layout="desktop" focus />
     </div>
   </TvHome>
 );
@@ -294,11 +280,11 @@ const SPEEDY_FACTS = (
   </>
 );
 
-// TV55 SpeedyVPN, its traffic ended: ↑ to the head, → past Update and Ping all to ⋮, OK; its menu open, the D-pad on
-// Delete. One country: no countries column.
+// TV55 SpeedyVPN, its traffic ended: a long OK on its tile; the menu under the tile, left edge on it, over the head,
+// the D-pad on Delete. One country: no countries column.
 XP.screens.TV55 = () => (
-  <TvHome state="connected" open="SpeedyVPN" shelfStart={4}>
-    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} options focus="options-open" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Delete" right={0} />} />
+  <TvHome state="connected" open="SpeedyVPN" shelfStart={4} tileMenuAt="SpeedyVPN" tileMenu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Delete" left={0} />}>
+    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} />
     <TvListArea columns={false} auto={{ pool: 'SpeedyVPN', selected: false, ping: 87 }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {SPEEDY_SERVERS.map((s) => <TvServerRow key={s.name} {...s} />)}
@@ -313,9 +299,10 @@ XP.screens.TV56 = () => (
     state="connected"
     open="SpeedyVPN"
     shelfStart={4}
+    tileMenuAt="SpeedyVPN"
     overlay={<Dialog desktop icon="delete_forever" title="Delete provider?" body="Its servers and routing group are deleted too." scope="SpeedyVPN" verb="Delete" focus="cancel" />}
   >
-    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} options />
+    <TvPaneHead name="SpeedyVPN" facts={SPEEDY_FACTS} />
     <TvListArea columns={false} auto={{ pool: 'SpeedyVPN', selected: false, ping: 87 }}>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {SPEEDY_SERVERS.map((s) => <TvServerRow key={s.name} {...s} />)}
@@ -354,6 +341,17 @@ XP.screens.TV58 = () => (
       <span style={{ ...T.bodyS, color: 'var(--muted-fg)' }}>In Glitch VPN on your phone, choose QR in Add configuration</span>
     </div>
   </TvScreen>
+);
+
+// TV59 a long name under the D-pad: an own server named longer than its row, a second after the focus came, halfway
+// through its run; the marker under it is the page's, not the TV's (K32, «Длинное имя»).
+XP.screens.TV59 = () => (
+  <TvHome state="connected" scrolled open="My own servers" shelfStart={5}>
+    {OWN_HEAD()}
+    <TvListArea columns={false} auto={OWN_AUTO}>
+      <TvOwnList servers={TV_OWN_SERVERS.map((s) => (s.name === 'Office' ? TV_LONG_OWN : s))} focus={TV_LONG_OWN.name} run="mid" mark />
+    </TvListArea>
+  </TvHome>
 );
 
 Object.assign(window, { TV_FAVOURITES, TV_FAVOURITES_AUTO, NORTHERN_COUNTRIES, NORTHERN_MORE, TvOwnList, TV_OWN_AUTO: OWN_AUTO });

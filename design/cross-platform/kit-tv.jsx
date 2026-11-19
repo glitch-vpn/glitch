@@ -257,15 +257,59 @@ const TV_TILES = [
   { id: 'My own servers', name: 'My own servers', count: '5 servers', ping: 61 },
 ];
 
+// ── K32: the long name's marquee ──
+
+// A name its row or tile cuts runs while the D-pad stands on it (K32, «Длинное имя»). A frame of the run: `run` 'mid'
+// the name halfway, its hidden start and end faded over 12 into the fill under it; 'end' the pause at its end, only
+// the start faded. `mark` is the pages' marker of motion, an annotation and not product: a dashed accent-blue-fg line
+// under the name, its arrow the way the text moves.
+const MARQUEE_FADE = 12;
+
+function MarqueeMark() {
+  return (
+    <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: -3, borderTop: '1px dashed var(--accent-blue-fg)' }}>
+      <span style={{ position: 'absolute', left: -2, top: -4, width: 0, height: 0, borderTop: '3.5px solid transparent', borderBottom: '3.5px solid transparent', borderRight: '6px solid var(--accent-blue-fg)' }} />
+    </span>
+  );
+}
+
+function TvMarquee({ text, run = 'mid', mark = false, style }) {
+  const box = React.useRef(null);
+  const [shift, setShift] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const measure = () => {
+      const el = box.current;
+      if (!el) return;
+      const over = Math.max(0, el.scrollWidth - el.clientWidth);
+      setShift(run === 'end' ? over : Math.round(over / 2));
+    };
+    measure();
+    if (document.fonts) document.fonts.ready.then(measure);
+  }, [text, run]);
+  const edge = (hidden) => (hidden ? 'transparent' : '#000');
+  const mask = `linear-gradient(to right, ${edge(shift > 0)}, #000 ${MARQUEE_FADE}px, #000 calc(100% - ${MARQUEE_FADE}px), ${edge(run !== 'end')})`;
+  return (
+    <span style={{ position: 'relative', display: 'block', minWidth: 0, ...style }}>
+      <span ref={box} style={{ ...ROW_TEXT, display: 'block', textOverflow: 'clip', WebkitMaskImage: mask, maskImage: mask }}>
+        <span style={{ display: 'inline-block', transform: `translateX(${-shift}px)` }}>{text}</span>
+      </span>
+      {mark && <MarqueeMark />}
+    </span>
+  );
+}
+
 const TILE_LOOK = {
   rest: { background: 'var(--surface)' },
   focused: { background: 'var(--surface2)', ...TV_FOCUS },
   open: { background: SELECTED_ROW },
   hover: { background: 'var(--surface2)' },
   pressed: { background: 'var(--surface3)' },
+  menu: { background: 'var(--surface2)' },
 };
 
-function TvTile({ tile, look = 'rest', selected = false, density }) {
+// `look` 'menu' is the tile whose options a long OK has opened: lit, with no ring, the ring gone into the menu. `run`
+// and `mark` are the long name's marquee under the D-pad, as the row's (K32).
+function TvTile({ tile, look = 'rest', selected = false, run = null, mark = false, density }) {
   const d = useDensity(density);
   return (
     <div
@@ -284,7 +328,7 @@ function TvTile({ tile, look = 'rest', selected = false, density }) {
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
         {tile.icon && <Icon name={tile.icon} size={16} />}
-        <span style={{ ...ROW_TEXT, flex: 1 }}>{tile.name}</span>
+        {run ? <TvMarquee text={tile.name} run={run} mark={mark} style={{ flex: 1 }} /> : <span style={{ ...ROW_TEXT, flex: 1 }}>{tile.name}</span>}
         {selected && <Icon name="check" size={16} color="var(--accent-green-fg)" />}
       </span>
       <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
@@ -350,14 +394,17 @@ function shelfOffset(tiles, focusIndex, tile = TILE.width, main = TV_MAIN, add =
 // At touch density (K36) the shelf scrolls under a finger: `scroll` is where a swipe has left it, `swiping` shows
 // the thumb, which a touch screen draws only while the row moves; at rest the cut tile and its fade alone say
 // there is more. `press` is the tile under the finger; it has no Add tile (`add`).
-function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, density }) {
+// `menu` is a provider's options, opened by a long OK on the tile `menuAt`: the panel hangs under the tile, 4 from it,
+// left edge on the tile, over the head and the list; it stands outside the row's clip, which would cut it.
+function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected = 'Glitch VPN', start = 0, add = true, scroll = null, swiping = false, press = null, menuAt = null, menu = null, density }) {
   const d = useDensity(density);
   const total = shelfLength(tiles, d.tile, add);
   const focusIndex = focus === 'add' ? tiles.length : tiles.findIndex((t) => t.id === focus);
   const offset = scroll ?? shelfOffset(tiles, focusIndex >= 0 ? focusIndex : start, d.tile, d.main, add);
   const more = { left: offset > 0, right: offset + d.main < total };
   const thumb = d.touch ? swiping : total > d.main;
-  const look = (id) => (focus === id ? 'focused' : open === id ? 'open' : press === id ? 'pressed' : 'rest');
+  const look = (id) => (menuAt === id ? 'menu' : focus === id ? 'focused' : open === id ? 'open' : press === id ? 'pressed' : 'rest');
+  const menuIndex = tiles.findIndex((t) => t.id === menuAt);
   const fade = (side) => (
     <div aria-hidden="true" style={{ position: 'absolute', top: 0, bottom: 0, [side]: 0, width: SHELF_FADE, background: `linear-gradient(to ${side === 'left' ? 'left' : 'right'}, transparent, var(--bg))`, zIndex: 3 }} />
   );
@@ -374,6 +421,9 @@ function TvShelf({ tiles = TV_TILES, focus = null, open = 'Glitch VPN', selected
         {more.right && fade('right')}
       </div>
       {thumb && <ShelfThumb offset={offset} total={total} width={d.main} floating={d.touch} />}
+      {menu && menuIndex >= 0 && (
+        <div style={{ position: 'absolute', zIndex: 10, top: TILE.height, height: 0, left: menuIndex * (d.tile + TILE.gap) - offset }}>{menu}</div>
+      )}
     </div>
   );
 }
@@ -447,9 +497,9 @@ function TvShelfStrip({ tiles = TV_TILES, open = 'Glitch VPN', start = 0, densit
 // lines takes an ellipsis. The second: the subscription in one line, its facts as slots 24 apart with no separators — the K4
 // traffic scale with its figures, the expiry, the last update. It never wraps: a fact that does not fit is left
 // out from the end, the way a K4 bar shortens. `focus`: update | ping; `busy`: update | ping.
-// `options` adds the provider's ⋮ after them, `menu` draws its menu open under it. At touch density (K36) the buttons
-// are the phone's 40 and hug their labels, and the menu is K10's F18 (Account, Support, Details, Delete); on the TV it
-// is TV_PROVIDER_OPTIONS (Details, Rename, Delete), and `focus` 'options' rings the ⋮.
+// At touch density (K36) the buttons are the phone's 40 and hug their labels; `options` adds the provider's ⋮ after
+// them and `menu` draws K10's F18 under it (Account, Support, Details, Delete). The TV has no ⋮ in the head: a
+// provider's menu opens by a long OK on its tile, under the tile (TvShelf's `menu`).
 function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus = null, busy = null, disabled = [], options = false, menu = null, density }) {
   const d = useDensity(density);
   // A button that is busy keeps the ring: the loader replaces its label, not the focus.
@@ -464,7 +514,7 @@ function TvPaneHead({ name, facts, update = 'Update', ping = 'Ping all', focus =
         {ping && <BtnSecondary label={ping} icon="pulse" state={state('ping')} style={{ ...width(104), ...ring('ping') }} />}
         {options && (
           <span style={{ position: 'relative', height: 'var(--control)', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
-            <IconBtn icon="more_vert" state={focus === 'options' ? 'focus' : 'calm'} style={menu ? { color: 'var(--muted-fg)' } : undefined} />
+            <IconBtn icon="more_vert" style={menu ? { color: 'var(--muted-fg)' } : undefined} />
             {menu}
           </span>
         )}
@@ -507,11 +557,12 @@ const BUTTON_SLOT = { width: 'var(--icon-btn)', height: 'var(--icon-btn)', displ
 
 const TOUCH_ROW_LOOK = { calm: 'transparent', hover: 'var(--surface2)', pressed: 'var(--surface3)' };
 
-// `options` is the TV's third button, ⋮ (`more_vert`), the options of a server of the user's own (Rename, Share,
-// Delete); in a list that holds one (My own servers, Favourites) every row keeps its slot so the pings stand at one
-// edge, and a provider's server leaves it empty. `focus` 'options' rings it; `menu` stands its F18 panel under the row
-// (TvOptionsMenu), the ⋮ then muted-fg as F18's anchor is while its menu is open.
-function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, options = null, density }) {
+// On the TV a long OK on a server of the user's own (or the remote's Menu key) opens its options (Rename, Share,
+// Delete): `focus` 'menu' keeps the row lit, surface2 with its buttons and no ring, since the ring has gone into the
+// menu, and `menu` stands the F18 panel at the row (TvOptionsMenu), right edge on its buttons, as F18 does on the
+// phone. `run` is the long name's marquee under the D-pad (K32): 'mid' a frame of the run, 'end' its pause at the
+// end; `mark` draws the run's marker under it.
+function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, focus = null, selected = false, connected = false, pinging = false, pending = false, state = 'calm', menu = null, run = null, mark = false, density }) {
   const d = useDensity(density);
   const live = focus != null || d.touch;
   const quiet = d.touch ? 'var(--muted-fg)' : undefined;
@@ -537,7 +588,7 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
     <div style={{ position: 'relative', height: LIST_ROW_TALL, boxSizing: 'border-box', padding: '0 8px 0 12px', borderRadius: 12, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flexShrink: 0, ...look }}>
       <Flag code={flag} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={ROW_TEXT}>{name}</span>
+        {run ? <TvMarquee text={name} run={run} mark={mark} /> : <span style={ROW_TEXT}>{name}</span>}
         {sub}
       </div>
       {pending ? <Loader bars={3} /> : <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />}
@@ -546,14 +597,11 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
           <>
             <IconBtnToggle on={favourite} state={focus === 'star' ? 'focus' : 'calm'} lit={!d.touch} />
             <IconBtn icon="pulse" state={pinging ? 'loading' : focus === 'ping' ? 'focus' : 'calm'} style={pinging && focus === 'ping' ? TV_FOCUS : { color: quiet }} />
-            {options === 'own' && <IconBtn icon="more_vert" state={focus === 'options' ? 'focus' : 'calm'} style={menu ? { color: 'var(--muted-fg)' } : undefined} />}
-            {options === 'slot' && <span style={BUTTON_SLOT} />}
           </>
         ) : (
           <>
             <span style={BUTTON_SLOT}>{favourite && <Icon name="star" size={16} />}</span>
             <span style={BUTTON_SLOT}>{pinging && <Loader bars={3} />}</span>
-            {options && <span style={BUTTON_SLOT} />}
           </>
         )}
       </span>
@@ -564,11 +612,12 @@ function TvServerRow({ flag, name, protocol, provider, ping, favourite = false, 
 
 // ── K33: options and delete ──
 
-// What the phone's options do that the row's ★ and ping do not, for a remote. A server of the user's own: Rename (the
-// K34 typing overlay), Share (a screen under Home with K29's code, TV58) and Delete, last, in danger-fg. A provider:
-// Details (the subscription's details as a screen under Home), Rename, Delete. Account and Support are left out:
-// they open a browser, and a TV has none. Delete opens the F13 dialog with Cancel in focus: nothing is deleted from
-// the menu itself.
+// What the phone's options do that the row's ★ and ping do not, for a remote, behind a long OK (or the Menu key). A
+// server of the user's own: Rename (the K34 typing overlay), Share (a screen under Home with K29's code, TV58) and
+// Delete, last, in danger-fg. A provider: Details (the subscription's details as a screen under Home) and Delete. A
+// subscription is never renamed: its name is the provider's (B-0204). Account and Support are left out: they open a
+// browser, and a TV has none. Delete opens the F13 dialog with Cancel in focus: nothing is deleted from the menu
+// itself.
 const TV_OWN_SERVER_OPTIONS = [
   { icon: 'pencil', label: 'Rename' },
   { icon: 'share', label: 'Share' },
@@ -577,16 +626,16 @@ const TV_OWN_SERVER_OPTIONS = [
 
 const TV_PROVIDER_OPTIONS = [
   { icon: 'info', label: 'Details' },
-  { icon: 'pencil', label: 'Rename' },
   { icon: 'delete_forever', label: 'Delete', danger: true },
 ];
 
-// The F18 panel the ⋮ opens on the TV: under its anchor, 4 from it, right edge on the ⋮ (`up` above it where the
-// screen ends first). The item the D-pad is on lifts its fill one step over the panel's surface2 and takes the ring,
-// as a focused row does (K32). ↑↓ walk the items, OK chooses, Back closes it; the ring goes back to the ⋮.
-function TvOptionsMenu({ items, focus = null, up = false, right = 8 }) {
+// The F18 panel a long OK opens on the TV, at its row or tile, 4 from it: a row's under the row, right edge on its
+// buttons (`up` above it where the screen ends first); a tile's under the tile, left edge on it (TvShelf places it).
+// The item the D-pad is on lifts its fill one step over the panel's surface2 and takes the ring, as a focused row
+// does (K32). ↑↓ walk the items, OK chooses, Back closes it; the ring goes back to the row or the tile.
+function TvOptionsMenu({ items, focus = null, up = false, right = 8, left = null }) {
   return (
-    <MenuPanel style={{ position: 'absolute', zIndex: 10, right, ...(up ? { bottom: 'calc(100% + 4px)' } : { top: 'calc(100% + 4px)' }), gap: 4 }}>
+    <MenuPanel style={{ position: 'absolute', zIndex: 10, ...(left == null ? { right } : { left }), ...(up ? { bottom: 'calc(100% + 4px)' } : { top: 'calc(100% + 4px)' }), gap: 4 }}>
       {items.map((item) => (
         <div key={item.label} style={{ borderRadius: 8, background: focus === item.label ? 'var(--surface3)' : 'transparent' }}>
           <MenuItem {...item} state={focus === item.label ? 'focus' : 'calm'} />
@@ -606,6 +655,9 @@ const TV_OWN_SERVERS = [
   { flag: null, name: 'Proxy at work', protocol: { transport: 'socks', unencrypted: true }, ping: 310 },
 ];
 
+// A server of the user's own with a name longer than its row: the marquee's specimen (K32) and TV59.
+const TV_LONG_OWN = { flag: 'de', name: 'Office in Frankfurt behind the second router', protocol: { transport: 'vless', network: 'tcp' }, ping: 84 };
+
 // The own server Share shows on the TV (TV58); made up, the key is not real.
 const TV_SHARED_OWN = {
   name: 'Office',
@@ -617,7 +669,7 @@ const TV_SHARED_OWN = {
 // across — the provider, named, so the row never reads as the Auto of the country under it — and the ping; its
 // button slots stay empty, Auto is not a favourite and is pinged with the pool. TvListArea pins it over the
 // countries and the servers both.
-function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87, focused = false, selected = false, options = false, density }) {
+function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87, focused = false, selected = false, density }) {
   const d = useDensity(density);
   const look = focused ? { background: selected ? SELECTED_ROW : 'var(--surface2)', ...TV_FOCUS } : { background: selected ? SELECTED_ROW : 'transparent' };
   return (
@@ -630,7 +682,7 @@ function TvAutoRow({ pool = 'Glitch VPN', caption = autoAcross(pool), ping = 87,
         <span style={ROW_META}>{caption}</span>
       </div>
       <Ping ms={ping} style={{ minWidth: 40, textAlign: 'right' }} />
-      <span style={{ width: options ? `calc(3 * var(--icon-btn) + ${2 * d.buttonGap}px)` : `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />
+      <span style={{ width: `calc(2 * var(--icon-btn) + ${d.buttonGap}px)`, flexShrink: 0 }} />
     </div>
   );
 }
@@ -787,13 +839,14 @@ function TvListArea({ columns = true, auto = {}, countries, more, countryFocus =
 // `scrolled` is the page with the D-pad gone down into the list: the shelf has folded into its strip (TvShelfStrip),
 // the head stands under it and the list takes the rest. The hero stays: ← from the countries or the list reaches the
 // mascot.
-function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, overlay, children }) {
+// `tileMenuAt` and `tileMenu` are a provider's options, opened by a long OK on its tile (TvShelf's `menuAt`, `menu`).
+function TvHome({ state = 'disconnected', focus = null, navFocus = null, tiles = TV_TILES, tileFocus = null, open = 'Glitch VPN', selected = 'Glitch VPN', shelfStart = 0, scrolled = false, empty = false, tileMenuAt = null, tileMenu = null, overlay, children }) {
   return (
     <TvStage overlay={overlay}>
       <div style={{ height: '100%', display: 'flex', gap: TV_GUTTER }}>
         <TvHero state={state} focus={focus === 'mascot'} navFocus={navFocus} empty={empty} />
         <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: TV_BAND_GAP }}>
-          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} />}
+          {!scrolled && !empty && <TvShelf tiles={tiles} focus={tileFocus} open={open} selected={selected} start={shelfStart} menuAt={tileMenuAt} menu={tileMenu} />}
           {scrolled && !empty && <TvShelfStrip tiles={tiles} open={open} start={shelfStart} />}
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         </div>
@@ -846,6 +899,8 @@ XP.specs.K32 = () => (
           tvCell('строка · focus', <TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="row" />),
           tvCell('строка · focus на ★', <TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" />),
           tvCell('строка · выбрано и подключено', <TvServerRow flag="nl" name="Amsterdam 1" protocol={{ transport: 'vless', network: 'xhttp' }} ping={87} selected connected />),
+          tvCell('длинное имя · покой, бег, пауза в конце', <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><TvServerRow {...TV_LONG_OWN} /><TvServerRow {...TV_LONG_OWN} focus="row" run="mid" mark /><TvServerRow {...TV_LONG_OWN} focus="row" run="end" /></div>),
+          tvCell('длинное имя · плитка, бег', <TvTile tile={TV_MANY_TILES[9]} look="focused" run="mid" mark />),
           tvCell('кнопка · focus', <div style={{ display: 'flex', gap: 16 }}><BtnSecondary label="Ping all" icon="pulse" state="focus" /><BtnPrimary label="Add configuration" state="focus" /></div>),
           tvCell('полоса экрана · назад, покой', <TvScreenBand back="Info" title="Logs" actions={<BtnSecondary label="Send" icon="send" />} />, TV_BOX.width + 16),
           tvCell('полоса экрана · назад, focus', <TvScreenBand back="Settings" backFocus title="Language" />, TV_BOX.width + 16),
@@ -896,7 +951,15 @@ XP.specs.K32 = () => (
           t: 'Back и пульт',
           items: [
             'Back — на один уровень вверх, всегда. На Home цепочка одна: из списка, столбца стран и головы — на полку (полоса разворачивается, фокус на открытой плитке, список снова с начала, TV8); с полки — на маскота; с маскота — диалог выхода. Навигация в эту цепочку не входит: она выбирает страницу, а не уровень Home; Back с неё — на маскота. На Settings и Info: из main — на раздел или строку в lead, оттуда — на навигацию, с неё — Home на маскота; с экрана — туда, откуда открыли, с фокусом на том, что открыло; кнопка назад в полосе экрана делает то же. С маскота на Home Back открывает F13 «Exit Glitch VPN?»: Cancel (фокус по умолчанию) и Exit; тело «The VPN stays on.», когда туннель поднят. Второй Back подряд — это Cancel.',
-            'OK — основное действие. Play/Pause — Ping all открытой плитки; CH+ и CH− (⏩ ⏪) — следующая и предыдущая страна. Что делается со строкой, стоит в ней кнопками; остальное, что телефон делает со своим сервером и с провайдером, — за видимой ⋮ (K33, «Опции и удаление»), а долгий OK и клавиша Menu открывают то же меню. D-pad-порядок написан над каждым кадром.',
+            'OK — основное действие. Play/Pause — Ping all открытой плитки; CH+ и CH− (⏩ ⏪) — следующая и предыдущая страна. Что делается со строкой часто, стоит в ней кнопками (★, пинг); остальное, что телефон делает со своим сервером и с провайдером, — в меню, которое открывает долгий OK на строке или плитке, а где у пульта есть клавиша Menu — и она (K33, «Опции и удаление»). Видимой ⋮ на TV нет. D-pad-порядок написан над каждым кадром.',
+          ],
+        },
+        {
+          t: 'Длинное имя (ревью человека 2026-11-19)',
+          items: [
+            'Имя, которое строка или плитка режет многоточием, бежит, пока на нём стоит D-pad: через 1 с после прихода фокуса текст едет влево со скоростью бегущей строки Android (TextView, 30 dp/с) до своего конца, стоит там 1.5 с, возвращается к началу за 300 мс на общей кривой, ждёт 1 с и бежит снова — пока фокус не ушёл. Ушёл фокус — имя сразу стоит в начале с многоточием. Пока имя бежит, многоточия нет: спрятанный край гаснет в заливку под ним на 12, с той стороны, где текст скрыт. Имя, что помещается, и строки не в фокусе не движутся: у них многоточие (TV59).',
+            'Где: имя сервера в строке, имя плитки на полке, голова открытой плитки. Голова пишет имя в две строки и режет только после второй; тогда бежит её вторая строка — остаток имени одной строкой, — пока D-pad на голове (Update, Ping all), а первая стоит. Бежит одно имя на экране — то, под которым D-pad: плитка в фокусе бежит, голова под ней стоит. Полоса имён (TvShelfStrip) не бежит: фокуса у неё нет. Системные анимации выключены (Remove animations, масштаб длительности 0) — не бежит ничего: многоточие, как в покое.',
+            'Отвергнуто: бег сразу с фокусом — D-pad проходит по строкам, и каждая дёргалась бы на пути; бег туда и обратно с той же скоростью — текст, едущий назад, не читается, а движения вдвое больше; кольцевой бег с зазором, как у TextView, — начало и конец имени на экране разом, имя читается как два; возврат прыжком — глаз теряет начало; перенос имени на вторую строку в фокусе — строка растёт и двигает список под D-pad; бег всех обрезанных имён в виде — экран бегущих строк.',
           ],
         },
       ]}
@@ -926,9 +989,8 @@ XP.specs.K33 = () => (
           tvMainCell('голова · длинное имя', <TvPaneHead name="Northern Lights Secure Network" facts={<SubscriptionFacts used={8.1} limit={50} expires="30.11.2026" updated="Updated at 09:12" />} />),
           tvMainCell('голова · подписка', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} />),
           tvMainCell('голова · Ping all идёт', <TvPaneHead name="Glitch VPN" facts={<SubscriptionFacts />} focus="ping" busy="ping" />),
-          tvMainCell('строка своего сервера · ⋮ в фокусе', <><TvAutoRow pool="My own servers" ping={61} options /><TvServerRow {...TV_OWN_SERVERS[1]} options="own" focus="options" /></>),
-          tvMainCell('строка своего сервера · меню ⋮ открыто', <div style={{ position: 'relative', paddingTop: 128 }}><TvServerRow {...TV_OWN_SERVERS[1]} options="own" focus="row-open" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} /></div>),
-          tvMainCell('голова · ⋮ провайдера, меню открыто', <div style={{ height: 150 }}><TvPaneHead name="SpeedyVPN" facts={<SubscriptionFacts />} options focus="options-open" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Details" right={0} />} /></div>),
+          tvMainCell('свой сервер · долгий OK, меню у строки', <div style={{ position: 'relative', paddingTop: 128 }}><TvServerRow {...TV_OWN_SERVERS[1]} focus="menu" menu={<TvOptionsMenu items={TV_OWN_SERVER_OPTIONS} focus="Delete" up />} /></div>),
+          tvMainCell('провайдер · долгий OK на плитке, меню под ней', <div style={{ height: 190 }}><TvShelf focus="SpeedyVPN" open="SpeedyVPN" menuAt="SpeedyVPN" menu={<TvOptionsMenu items={TV_PROVIDER_OPTIONS} focus="Details" left={0} />} /></div>),
           tvMainCell('строка · ★ контур и заливка', <><TvServerRow flag="nl" name="Amsterdam 3" protocol={{ transport: 'vless', network: 'xhttp' }} ping={112} focus="star" /><TvServerRow flag="nl" name="Amsterdam 2" protocol={{ transport: 'vless', network: 'xhttp' }} ping={94} favourite focus="star" /></>),
           tvMainCell('Auto провайдера · закреплён, фокус', <TvAutoRow focused selected />),
           tvMainCell('страны развёрнуты · D-pad в столбце', <TvListArea countryFocus="Germany" inView="Germany"><TvServerList countries={TV_COUNTRIES.slice(1)} /></TvListArea>, TV_MAIN + 16, 300),
@@ -960,8 +1022,8 @@ XP.specs.K33 = () => (
           items: [
             'Выбрано: одна полка полноразмерных плиток, сколько бы их ни было. За ключевой линией — полторы плитки от левого края — фокус стоит на месте, а ряд едет под ним: глаз не гоняется за кольцом, и с обеих сторон фокуса видна срезанная плитка; у концов ряд останавливается, и фокус доходит до края. Справа плитки уходят за безопасную зону до края экрана, слева срезанная плитка уходит в затухание. Под полкой бегунок — тонкий бегунок F2 на боку: 4, divider, на дорожке surface2 шириной колонки: длина полки и место вида в ней сразу, без слов и перевода. Рисуется, только когда полка длиннее колонки.',
             'Быстро: порядок по последнему использованию держит нужные впереди — провайдер выбора в силе третья плитка, давно не нужный — в конце. Удержание → прогоняет ряд автоповтором пульта, а серверы под полкой ждут, пока D-pad постоит 300 мс: проходимая плитка ничего не открывает и не грузит. Ряд помнит место: ушёл фокус в список или на маскота — полка стоит, где была (TV17).',
-            'Длинное имя: на плитке — одна строка с многоточием (F7); целиком — в голове под полкой, до двух строк (около 26 знаков в строке рядом с кнопками), как заголовок контейнера; многоточие только за второй строкой (TV35).',
-            'Отвергнуто: второй ряд плиток — у списка уходит 84 высоты (в покое под головой остались бы Auto и один сервер вместо двух), а ↓ с первого ряда попадает во второй, а не в серверы; мелкие плитки с одним именем — пропадает мета K10 («traffic ended», срок), которая и отличает плитку, длинному имени места меньше, а 4 видимых вместо 3 при десяти подписках ничего не решают; плитка «More» — редкий провайдер прячется за экраном и Back, хотя порядок по использованию и так держит частых впереди; бегущее имя (marquee Leanback) на плитке в фокусе — имя целиком и так стоит в голове прямо под ней, а движение в спокойной полке тянет глаз; счётчик «4 of 10» — слова и цифры, которые надо прочесть и перевести, бегунок говорит то же сразу.',
+            'Длинное имя: на плитке — одна строка с многоточием (F7), а в фокусе оно бежит (K32, «Длинное имя»); целиком — в голове под полкой, до двух строк (около 26 знаков в строке рядом с кнопками), как заголовок контейнера; многоточие только за второй строкой (TV35).',
+            'Отвергнуто: второй ряд плиток — у списка уходит 84 высоты (в покое под головой остались бы Auto и один сервер вместо двух), а ↓ с первого ряда попадает во второй, а не в серверы; мелкие плитки с одним именем — пропадает мета K10 («traffic ended», срок), которая и отличает плитку, длинному имени места меньше, а 4 видимых вместо 3 при десяти подписках ничего не решают; плитка «More» — редкий провайдер прячется за экраном и Back, хотя порядок по использованию и так держит частых впереди;  счётчик «4 of 10» — слова и цифры, которые надо прочесть и перевести, бегунок говорит то же сразу.',
           ],
         },
         {
@@ -985,13 +1047,13 @@ XP.specs.K33 = () => (
           ],
         },
         {
-          t: 'Опции и удаление (ревью человека 2026-11-19: «на TV нельзя удалить сервер»)',
+          t: 'Опции и удаление (ревью человека 2026-11-19: «на TV нельзя удалить сервер»; второй круг — 2026-11-19)',
           items: [
-            'Вход — видимая ⋮. Свой сервер: третья F1 ghost icon-btn ⋮ (more_vert) в строке после ★ и пинга; как они, показывается на строке под D-pad, в покое её слот пуст; → со строки: ★, пинг, ⋮. Провайдер: ⋮ в голове открытой плитки после Update и Ping all, как у планшета (K36); ↑ из списка на голову, → до ⋮. OK открывает меню F18 у якоря, правый край на ⋮, под ним, а где экран кончается раньше — над ним (TV51): ↑↓ по пунктам, пункт под D-pad — surface3 и кольцо, OK выбирает, Back закрывает, кольцо возвращается на ⋮. Долгий OK на строке или плитке и клавиша Menu, где она есть у пульта, открывают то же меню: ярлык для знающих соглашение Android TV, учить его не нужно — ⋮ видна (TV50, TV55).',
-            'Что в меню. Свой сервер: Rename (оверлей набора K34 с именем), Share (экран под Home: код K29 для камеры телефона и ссылка целиком, без Copy и Share — их на TV некуда деть, фокус на кнопке назад, TV58), Delete. Провайдер: Details (детали подписки экраном под Home, как AS12, без копирования), Rename, Delete. Delete последним, danger-fg. Account и Support не переносятся: они открывают браузер, а его на TV нет. «Add to favourites» и «Check ping» словами, как в меню телефона, не повторяются: их кнопки стоят рядом в той же строке. У сервера провайдера ⋮ нет — всё, что с ним делается, уже в строке; в списке, где есть свой сервер (My own servers, Favourites), слот ⋮ держат все строки и закреплённый Auto, чтобы пинги стояли на одном крае. У My own servers в голове ⋮ нет: группу не удаляют и не переименовывают.',
-            'Удаление. Delete открывает F13 со словами приложения: «Delete server?» и имя в scope (TV52); «Delete provider?», «Its servers and routing group are deleted too.» и имя (TV56). Фокус на Cancel, как в TV7; Cancel и Back закрывают диалог, кольцо возвращается на ⋮. Сервер удалён — тост F8 «Server deleted» с Undo, как на телефоне; на TV он берёт фокус на Undo (F8 remote, как TV44) и стоит до OK или Back (TV53); Undo возвращает сервер на место и кольцо на его строку. Провайдер, как и на телефоне, удаляется без Undo.',
-            'Куда встаёт фокус. После сервера (когда тост ушёл) — на строку, вставшую на его место, то есть следующую; удалён последний в списке — на строку над ним; последний в своей стране — на первую строку следующей страны. Удалён последний свой сервер — плитка My own servers уходит с полки, фокус на плитку, вставшую на её место. После провайдера — его плитка уходит, фокус на ту, что встала на её место, её серверы уже под полкой (TV57); удалена последняя перед «+» — на предыдущую, не на «+». Ушла последняя конфигурация — пустой Home (K3) с Add configuration в фокусе (TV6); после своего сервера сначала тост с Undo (TV54). Удалён провайдер выбора в силе — выбор, до которого больше не дотянуться, сбрасывается, как на телефоне и десктопе.',
-            'Отвергнуто: кнопка «удалить» третьей в строке — разрушительное в одном нажатии от пинга, а Rename и Share всё равно нужен вход; меню только по долгому OK или Menu, без видимой ⋮ — его не найти: долгое нажатие на экране ничем не показано, а клавиши Menu у многих пультов нет; режим Edit списка с × на строках, как у полей телефона, — лишнее состояние ради редкого действия; боковая панель опций, как в Google TV, — три пункта не стоят контейнера, а F18 и есть меню опций на каждой оболочке; ⋮ у каждого сервера со словами избранного и пинга, как на телефоне, — повтор кнопок рядом и лишняя остановка D-pad в каждой строке провайдера.',
+            'Вход — долгий OK (ревью человека). Свой сервер: долгий OK на строке, а где у пульта есть клавиша Menu — и она, открывает меню F18 у строки, как долгое нажатие на телефоне: под ней, правый край на её кнопках, а где экран кончается раньше — над ней (TV50, TV51). Строка остаётся поднятой (surface2, её кнопки видны) без кольца: кольцо ушло в меню. Провайдер: долгий OK на его плитке открывает меню под плиткой, левым краем на ней, поверх головы и списка (TV55); плитка поднята так же, без кольца. ↑↓ по пунктам, пункт под D-pad — surface3 и кольцо, OK выбирает, Back закрывает, кольцо возвращается на строку или плитку. Видимой ⋮ на TV нет: ни в строке, ни у Auto, ни в голове открытой плитки. У сервера провайдера, у Auto и у плиток Auto, Favourites, My own servers и «+» долгий OK не открывает ничего: со строкой всё делается её кнопками, а группу не удаляют и не переименовывают. Планшет (K36) ⋮ в голове оставляет: у пальца нет фокуса, который бы её заменил.',
+            'Что в меню. Свой сервер: Rename (оверлей набора K34 с именем), Share (экран под Home: код K29 для камеры телефона и ссылка целиком, без Copy и Share — их на TV некуда деть, фокус на кнопке назад, TV58), Delete. Провайдер: Details (детали подписки экраном под Home, как AS12, без копирования) и Delete. Подписку не переименовывают: её имя — имя провайдера (B-0204). Account и Support не переносятся: они открывают браузер, а его на TV нет. Delete последним, danger-fg. «Add to favourites» и «Check ping» словами, как в меню телефона, не повторяются: их кнопки стоят в той же строке.',
+            'Удаление. Delete открывает F13 со словами приложения: «Delete server?» и имя в scope (TV52); «Delete provider?», «Its servers and routing group are deleted too.» и имя (TV56). Фокус на Cancel, как в TV7; Cancel и Back закрывают диалог, кольцо возвращается на строку или плитку. Delete удаляет сразу и без тоста, сервер так же, как провайдер: подтверждение с Cancel в фокусе уже есть, а тост с Undo на TV взял бы фокус и стоил бы лишний Back после каждого удаления (решение человека 2026-11-19).',
+            'Куда встаёт фокус — сразу, как диалог закрылся. После сервера — на строку, вставшую на его место, то есть следующую (TV53); удалён последний в списке — на строку над ним; последний в своей стране — на первую строку следующей страны. Удалён последний свой сервер — плитка My own servers уходит с полки, фокус на плитку, вставшую на её место. После провайдера — его плитка уходит, фокус на ту, что встала на её место, её серверы уже под полкой (TV57); удалена последняя перед «+» — на предыдущую, не на «+». Ушла последняя конфигурация — пустой Home (K3) с Add configuration в фокусе (TV54, тот же Home, что TV6). Удалён провайдер выбора в силе — выбор, до которого больше не дотянуться, сбрасывается, как на телефоне и десктопе.',
+            'Отвергнуто: видимая ⋮ в строке своего сервера, у Auto и в голове открытой плитки (первый рисунок) — человек: на Android TV опции открывает долгий OK, это соглашение платформы, а ⋮ — ещё одна остановка D-pad в каждой строке; меню провайдера у головы — голову D-pad достаёт только на Update и Ping all, долгий OK на них значил бы другое, а плитка и есть провайдер; тост «Server deleted» с Undo, державший фокус (первый рисунок), — человек: подтверждения достаточно; Rename провайдера (первый рисунок) — B-0204; кнопка «удалить» третьей в строке — разрушительное в одном нажатии от пинга, а Rename и Share всё равно нужен вход; режим Edit списка с × на строках — лишнее состояние ради редкого действия; боковая панель опций, как в Google TV, — два-три пункта не стоят контейнера, а F18 и есть меню опций на каждой оболочке.',
           ],
         },
       ]}
@@ -1694,6 +1756,8 @@ Object.assign(window, {
   TvOptionsMenu,
   TV_OWN_SERVER_OPTIONS,
   TV_PROVIDER_OPTIONS,
+  TV_LONG_OWN,
+  TvMarquee,
   TV_OWN_SERVERS,
   TV_SHARED_OWN,
   TV_TOAST_BOX,
