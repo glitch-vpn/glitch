@@ -1009,3 +1009,18 @@ over 12 dp; one name at a time; the open tile's head runs its second line only w
 it; none with the system's animations off. TV59 shows a name running.
 
 - Cost: designer (Opus), about 330k tokens over the round, 12 minutes.
+
+## Slice 9b reviewed, 2026-11-19
+
+The cause: Gboard for TV takes the remote's arrows and OK only from a keyboard shown forced
+(`SHOW_FORCED`), as Android's own fields show it; Flutter shows it unforced. `TvTypingField` forces it
+on every focus gain and on OK, and stands the app's D-pad aside while a field types; Import from file
+is hidden where no activity opens a document. Walked on the stick: TV18 without Import from file; TV20's
+keyboard driven by the remote to ✓ and on to TV21. Check addresses not walked: «Collect diagnostics»
+needs a subscription, which the stick lacks.
+Two reviews (Opus, xhigh): the second found Done on an empty or duplicate check address throwing on the
+phone and the desktop (the row committed twice, on Done and on losing the focus), and `onPause` hiding
+the keyboard on every Android device.
+Decided by the coordinator: on the TV, a config text (TV21, and the drawer a link from outside opens) is
+read-only until the typing overlay's slice, which makes it a stop whose OK opens the overlay, as every
+TV field does.
