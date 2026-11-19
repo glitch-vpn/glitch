@@ -44,7 +44,7 @@ const textTypeGroup = XTypeGroup(
 
 /// Android's picker copies the file into the app's cache, in a folder of its
 /// own, and never removes it, so a config with keys would stay there in plain
-/// text. On [onAndroid] that folder is deleted once the file is read, whatever
+/// text. On [android] that folder is deleted once the file is read, whatever
 /// the read came to, when it is a folder of the cache and nothing else.
 ///
 /// Android's dialog filters by MIME type, which hides a WireGuard or AmneziaWG
@@ -54,14 +54,14 @@ Future<PickedTextFile> pickTextFile({
   required int maximumBytes,
   Future<XFile?> Function({List<XTypeGroup> acceptedTypeGroups}) open =
       openFile,
-  bool? onAndroid,
+  bool? android,
   Future<Directory> Function() cacheDirectory = getTemporaryDirectory,
 }) async {
-  final android = onAndroid ?? Platform.isAndroid;
+  final isAndroid = android ?? Platform.isAndroid;
   final XFile? file;
   try {
     file = await open(
-      acceptedTypeGroups: android ? const [] : const [textTypeGroup],
+      acceptedTypeGroups: isAndroid ? const [] : const [textTypeGroup],
     );
   } on Exception {
     // A device with no document picker, or one the plugin refuses to raise.
@@ -77,7 +77,7 @@ Future<PickedTextFile> pickTextFile({
   } on FileSystemException {
     return const PickedUnreadable();
   } finally {
-    if (android) await _deleteCopy(file.path, cacheDirectory);
+    if (isAndroid) await _deleteCopy(file.path, cacheDirectory);
   }
 }
 

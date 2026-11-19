@@ -32,7 +32,7 @@ void main() {
       pickTextFile(
         maximumBytes: maximumBytes,
         open: ({acceptedTypeGroups = const []}) async => XFile(file.path),
-        onAndroid: true,
+        android: true,
         cacheDirectory: () async => cache,
       );
 
@@ -90,7 +90,7 @@ void main() {
     final picked = await pickTextFile(
       maximumBytes: 1024,
       open: ({acceptedTypeGroups = const []}) async => XFile(file.path),
-      onAndroid: false,
+      android: false,
       cacheDirectory: () async => cache,
     );
 
@@ -102,7 +102,7 @@ void main() {
     final picked = await pickTextFile(
       maximumBytes: 1024,
       open: ({acceptedTypeGroups = const []}) async => null,
-      onAndroid: true,
+      android: true,
       cacheDirectory: () async => cache,
     );
 
@@ -115,7 +115,7 @@ void main() {
       open:
           ({acceptedTypeGroups = const []}) =>
               throw PlatformException(code: 'no_activity'),
-      onAndroid: true,
+      android: true,
       cacheDirectory: () async => cache,
     );
 
@@ -130,7 +130,7 @@ void main() {
         offered = acceptedTypeGroups;
         return null;
       },
-      onAndroid: false,
+      android: false,
       cacheDirectory: () async => cache,
     );
 
@@ -146,7 +146,7 @@ void main() {
         offered = acceptedTypeGroups;
         return null;
       },
-      onAndroid: true,
+      android: true,
       cacheDirectory: () async => cache,
     );
 
@@ -184,7 +184,7 @@ void main() {
       open:
           ({acceptedTypeGroups = const []}) =>
               throw const FormatException('native'),
-      onAndroid: true,
+      android: true,
       cacheDirectory: () async => cache,
     );
 

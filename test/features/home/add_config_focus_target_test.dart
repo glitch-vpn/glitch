@@ -8,10 +8,6 @@ import 'package:glitch_vpn/features/home/presentation/add_config_stepper.dart';
 
 import '../../support/pump_screen.dart';
 
-// What the stepper tells a remote's focus target about each of its buttons:
-// Add is not a stop while there is nothing to add, and is one OK does nothing
-// on while it stores.
-
 void main() {
   setUpAll(loadAppFonts);
 

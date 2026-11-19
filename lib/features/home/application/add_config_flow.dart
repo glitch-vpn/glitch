@@ -412,13 +412,18 @@ class AddConfigFlow extends ChangeNotifier {
   /// its length.
   bool _loading = false;
 
+  /// Forgets what the field read as and any read still under way.
+  void _dropRead() {
+    _errorTimer?.cancel();
+    _reads++;
+    _link = null;
+  }
+
   /// Puts [text], which arrived in one piece as a paste does, in the field and
   /// answers what the flow made of it. What an earlier text read as is dropped
   /// first, so the answer is this text's alone.
   Future<LoadedText> load(String text) {
-    _errorTimer?.cancel();
-    _reads++;
-    _link = null;
+    _dropRead();
     _fieldError = null;
     _readText = '';
     _recognition = Future.value(LoadedText.nothing);
@@ -434,9 +439,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Says the field's text is not one the flow reads, for a file that could
   /// not be turned into text at all.
   void rejectUnreadable() {
-    _errorTimer?.cancel();
-    _reads++;
-    _link = null;
+    _dropRead();
     _fieldError = AddConfigFieldError.unreadable;
     notifyListeners();
   }
