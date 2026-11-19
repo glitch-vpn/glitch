@@ -841,3 +841,33 @@ check are clean. Walk on the stick running.
   minutes; fullstack (Sonnet, the third round), about 146k tokens, 60 tool calls, 15 minutes;
   domain-reviewer (Opus, xhigh), about 304k tokens, about 120 tool calls over two passes, about 32
   minutes, one blocking finding (the picker's cache copy) and fourteen to fix.
+
+## Decided, 2026-11-19 (the person)
+
+Typing in a field inside a list on the TV, with the system keyboard over half the screen, is not
+something the interface invites: the person wants an overlay instead. OK on any text field on the TV
+dims the screen and stands the field, with its label, in the middle above the keyboard; Done or Back
+closes it and the focus is back on the row. It serves every TV input: Check addresses (TV37), and
+Routing's own DNS address, which TV39 leaves out today for want of a keyboard. A local web page with a
+QR to edit from a phone was weighed and not taken: a second listener on the LAN beside the device link,
+in the clear (K34 already rejects an http page), with its own authorisation and pages; and the Google
+TV app on a phone already types into whichever field holds the TV's focus. The design draws the overlay
+first; a code slice then replaces slice 9a's typing in the row.
+
+## Card (design: the TV's typing overlay)
+Goal: The pages draw how a text field is edited on the TV: an overlay over the dimmed screen with the
+field and its label in the middle, standing above the system keyboard, read with the remote.
+Out of scope: code; the phone and the desktop; the device link's own fields (TV20 stays as drawn, a
+screen whose only content is the field, unless the overlay is better there too: say so).
+Domains: design — `design/cross-platform/kit-tv.jsx` (K32 or K34, a kit piece of its own) and the TV
+frames that type: TV37 with a check address being edited, and TV39 regaining an own DNS address.
+Contract: none.
+Design: 960×540 with the TV insets, ×1.25; the keyboard is the system's, drawn as the placeholder
+`TvSystemKeyboard` already draws (lower half); the focus ring and dim follow the kit's tokens; what the
+D-pad does while typing (← → move the caret), Done, Back, an empty or invalid entry, and where the
+focus returns. The pages win; the `glitch-design-system` skill's «Review rules» apply.
+Copy: English drafted on the frames; a label the field already has is reused.
+Flows: none; the person reviews the pages.
+Done when: `python -I tool/design/design_index.py` rerun and committed; each new or changed frame
+rendered from disk and looked at; the digest not touched.
+Base: oss at the commit the designer starts from.
