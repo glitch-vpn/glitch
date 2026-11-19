@@ -1024,3 +1024,19 @@ the keyboard on every Android device.
 Decided by the coordinator: on the TV, a config text (TV21, and the drawer a link from outside opens) is
 read-only until the typing overlay's slice, which makes it a stop whose OK opens the overlay, as every
 TV field does.
+
+## Slice 9b merged, 2026-11-19
+
+c178ce02..d69ec06e: `TvTypingField` forces the keyboard on every focus gain and on OK
+(`keyboardForcerProvider`, the `television` channel); the app stands its D-pad aside while a TV field
+types; a check address is a single-line url field with Done on every shell, committed once whatever
+reaches it; Import from file is hidden where nothing opens a document (`canOpenDocument` on the
+`documents` channel); on the TV a config text is read-only until the overlay's slice; the keyboard is
+hidden on pause only after a forced show. The debug APK builds, the whole suite passed (5956), analyze
+and the areas check are clean. Not walked: Check addresses on the stick, and the phone's own fields
+across a consent or share dialog.
+
+- Cost: fullstack (Sonnet), about 327k tokens, about 240 tool calls over two rounds, about 62 minutes;
+  fullstack (Sonnet, high, the third round), about 106k tokens, 36 tool calls, 7 minutes;
+  domain-reviewer (Opus, xhigh), about 243k tokens, about 85 tool calls over two passes, about 20
+  minutes, two blocking findings in the first and one in the second.
