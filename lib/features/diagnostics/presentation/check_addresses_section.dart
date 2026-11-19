@@ -252,7 +252,12 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       context,
       label: context.t.diagnostics.checkAddresses,
       initialText: row.saved ?? '',
-      commit: (text) => _apply(row, text),
+      commit: (text) {
+        final refusal = _apply(row, text);
+        return refusal == null
+            ? const TvTypingWritten()
+            : TvTypingRefused(refusal);
+      },
     );
     if (!mounted) return;
     if (row.saved == null && _rows.contains(row)) _drop(row);

@@ -20,19 +20,27 @@ void main() {
 
   late void Function() hostSaysHidden;
 
-  Future<void> pumpOverlay(WidgetTester tester, {String text = ''}) async {
+  bool? written;
+
+  Future<void> pumpOverlay(
+    WidgetTester tester, {
+    String text = '',
+    TvTypingCommit? commit,
+  }) async {
+    written = null;
     await pumpScreen(
       tester,
       Builder(
         builder:
             (context) => TextButton(
               onPressed:
-                  () => showTvTypingOverlay(
-                    context,
-                    label: 'Field',
-                    initialText: text,
-                    commit: (_) => null,
-                  ),
+                  () async =>
+                      written = await showTvTypingOverlay(
+                        context,
+                        label: 'Field',
+                        initialText: text,
+                        commit: commit ?? (_) => const TvTypingWritten(),
+                      ),
               child: const Text('open'),
             ),
       ),
@@ -123,6 +131,39 @@ void main() {
       final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
 
       expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
+    });
+  });
+
+  group('what a field answers to the text', () {
+    testWidgets('written closes the overlay and answers true', (tester) async {
+      await pumpOverlay(tester, commit: (_) => const TvTypingWritten());
+
+      await pressKeyboardDone(tester);
+
+      expect(find.text('Field'), findsNothing);
+      expect(written, isTrue);
+    });
+
+    testWidgets('left alone closes it and answers false', (tester) async {
+      await pumpOverlay(tester, commit: (_) => const TvTypingLeftAlone());
+
+      await pressKeyboardDone(tester);
+
+      expect(find.text('Field'), findsNothing);
+      expect(written, isFalse);
+    });
+
+    testWidgets('refused keeps it open with the message', (tester) async {
+      await pumpOverlay(
+        tester,
+        commit: (_) => const TvTypingRefused('Not a thing'),
+      );
+
+      await pressKeyboardDone(tester);
+
+      expect(find.text('Not a thing'), findsOneWidget);
+      expect(find.text('Field'), findsOneWidget);
+      expect(written, isNull);
     });
   });
 }

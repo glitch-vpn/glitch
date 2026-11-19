@@ -35,13 +35,13 @@ Future<LoadedText> typeIntoAddConfig(
     wide: true,
     multiline: before.contains('\n'),
     commit: (text) async {
-      if (text.trim().isEmpty) return null;
+      if (text.trim().isEmpty) return const TvTypingLeftAlone();
       loaded = await flow.load(text);
-      if (loaded != LoadedText.unreadable) return null;
-      return switch (flow.fieldError) {
+      if (loaded != LoadedText.unreadable) return const TvTypingWritten();
+      return TvTypingRefused(switch (flow.fieldError) {
         AddConfigFieldError.encrypted => t.addConfig.cryptUnsupported,
         _ => t.configImport.malformedLink,
-      };
+      });
     },
   );
 

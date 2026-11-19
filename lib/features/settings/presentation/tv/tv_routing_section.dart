@@ -210,8 +210,8 @@ class TvDnsServerScreen extends ConsumerWidget {
         message: context.t.settings.dns.serverFormats,
         multiline: customServers.contains('\n'),
         commit: (text) async {
-          if (text.trim().isEmpty) return null;
-          if (!dnsServersRead(text)) return failure;
+          if (text.trim().isEmpty) return const TvTypingLeftAlone();
+          if (!dnsServersRead(text)) return TvTypingRefused(failure);
           final stored = await editor.setCustomDnsServers(
             routing.defaultGroupId,
             text,
@@ -223,7 +223,7 @@ class TvDnsServerScreen extends ConsumerWidget {
           } else if (context.mounted) {
             reportRoutingWrite(context, ref, stored);
           }
-          return null;
+          return const TvTypingWritten();
         },
       );
       if (applied && context.mounted) closeGlitchPanel(context);

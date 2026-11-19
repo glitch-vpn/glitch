@@ -16,10 +16,32 @@ import 'glitch_field.dart';
 import 'keyboard_forcer.dart';
 import 'tv_typing_field.dart';
 
-/// What a field does with the text the overlay hands it: writes it and answers
-/// null, or refuses it and answers the message the field then shows. An empty
-/// text is the field's to interpret: it may remove its row, or write nothing.
-typedef TvTypingCommit = FutureOr<String?> Function(String text);
+/// What a field did with the text the overlay handed it. An empty text is the
+/// field's to interpret: it may remove its row ([TvTypingWritten]) or write
+/// nothing ([TvTypingLeftAlone]).
+sealed class TvTypingOutcome {
+  const TvTypingOutcome();
+}
+
+/// The field took the text; the overlay closes.
+final class TvTypingWritten extends TvTypingOutcome {
+  const TvTypingWritten();
+}
+
+/// The field took nothing and has nothing to say, as an empty link; the overlay
+/// closes as Cancel does.
+final class TvTypingLeftAlone extends TvTypingOutcome {
+  const TvTypingLeftAlone();
+}
+
+/// The text does not read: the overlay stays open and the field shows [message].
+final class TvTypingRefused extends TvTypingOutcome {
+  const TvTypingRefused(this.message);
+
+  final String message;
+}
+
+typedef TvTypingCommit = FutureOr<TvTypingOutcome> Function(String text);
 
 /// K34's typing overlay: the screen under a scrim, and over the system
 /// keyboard a panel with the field's [label] and a field typed through
@@ -147,16 +169,23 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   Future<void> _commit() async {
     if (_committing) return;
     _committing = true;
-    final String? error;
+    final TvTypingOutcome outcome;
     try {
-      error = await widget.commit(_controller.text);
+      outcome = await widget.commit(_controller.text);
     } finally {
       _committing = false;
     }
     if (!mounted) return;
-    if (error == null) {
-      Navigator.of(context).pop(true);
-      return;
+    final String error;
+    switch (outcome) {
+      case TvTypingWritten():
+        Navigator.of(context).pop(true);
+        return;
+      case TvTypingLeftAlone():
+        Navigator.of(context).pop(false);
+        return;
+      case TvTypingRefused(:final message):
+        error = message;
     }
     setState(() {
       _error = error;
