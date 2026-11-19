@@ -1067,3 +1067,18 @@ Done when: goldens of TV20, TV39 and TV45–TV49 in the four themes, read; widge
 Done, Back, Save, Cancel, empty and invalid paths and where the focus returns; `flutter analyze` clean;
 the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; the style-reviewer run.
 Base: oss at 8e31a0b4.
+
+## Slice 11 reviewed, 2026-11-19
+
+fullstack built the overlay over two rounds (0296229b..ccf13b70) and walked it on the stick: the host
+takes the first Back before Gboard for TV (which floats, reports no inset and consumes Back), hides
+the keyboard and tells Dart, so Cancel and Save appear; TV20 scrolls a long link to its end; TV39's
+Custom works. The review (Opus, xhigh) found one blocking defect — on TV21, opening the config text and
+closing it unchanged leaves Add storing nothing — and to fix: the panel 40 dp low (`keyboardHeight - gap`
+where K34 has `+`), the host's `keyboardUp` surviving a hide that is not a Back, one handler for the
+shared `television` channel that every overlay's stop clears, no test that closing stops the watch, the
+scroll listener reacting to the field's own scrollable, docs made untrue, and `_apply`'s `String?`.
+The builder's context had reached 480k, so the round goes to a fresh agent.
+
+- Cost so far: fullstack (Sonnet), about 481k tokens, about 300 tool calls over two rounds, about 63
+  minutes; domain-reviewer (Opus, xhigh), one pass, one blocking finding.

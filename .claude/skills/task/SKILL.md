@@ -90,7 +90,9 @@ something must be carried over carefully. `max` is for the person to ask for.
 
 Blocking review findings go back to the agent that wrote the change, once. If its next round still has
 one, or it reports it is stuck, a new agent continues on the same branch, given the card, the branch
-and the findings.
+and the findings. A builder whose context has passed about 300k tokens hands its review round to a new agent
+at once: every turn re-reads the whole context, and a fresh agent given the findings costs less
+(2026-11-19, a 480k overlay builder).
 
 ## 3. Copy before UI
 
