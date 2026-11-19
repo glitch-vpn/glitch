@@ -239,3 +239,18 @@ send took several seconds on the phone).
   rounds, about 27 minutes; security-reviewer (Opus), about 270k tokens, about 85 tool calls over four
   passes, about 29 minutes, two blocking findings in the first; domain-reviewer (Opus, xhigh), about
   303k tokens, about 115 tool calls over two passes, about 20 minutes, one blocking finding in the first.
+
+## Decided, 2026-11-19 (the person)
+
+The TV's codes open the app from a phone's own camera:
+- the device link's QR, in both directions (TV19 for a config to the TV; TV29, TV33 and the
+  Inspector's Send for a report, logs or connections from it), becomes a link under the app's
+  registered scheme, `glitchvpn://`, which opens Send to TV or Receive from TV with the address and
+  the code filled; nothing moves until the person chooses what to send or accepts what arrives, and
+  the address rule (a private IPv4 only) holds for a link from outside as for a scan; the app's own
+  scanner reads it too. `link_invitation.dart`'s `glitch-link:1:…` form changes to it, and
+  `incomingLinkFrom` (`docs/map/data.md`, *A link from outside*) gains the form;
+- an own server's Share on the TV (TV58, B-0469) shows a `glitchvpn://` server link, the existing
+  incoming form, so a phone's camera opens Add configuration with it.
+The TV's instruction lines change with it (TV19, TV22, TV29, TV33, TV58): the copywriter drafts them
+for the person's approval.
