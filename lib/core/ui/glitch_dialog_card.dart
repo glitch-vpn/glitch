@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/glitch_tokens.dart';
 
-/// F13's card: the surface, a border ring, the dialog radius and `spacing-lg`
-/// of padding, with no shadow. [GlitchDialog] and the television's typing
-/// panel stand in it.
+/// F13's card, with no shadow.
 class GlitchDialogCard extends StatelessWidget {
   const GlitchDialogCard({required this.child, super.key});
 

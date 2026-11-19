@@ -10,11 +10,12 @@ import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import android.widget.FrameLayout
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
@@ -115,14 +116,17 @@ class MainActivity : FlutterActivity() {
             takeBackForKeyboard(event) || super.dispatchKeyEventPreIme(event)
     }
 
-    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val content = findViewById<ViewGroup>(android.R.id.content)
         val flutterView = content.getChildAt(0) ?: return
         val params = flutterView.layoutParams
         content.removeView(flutterView)
         val watcher = KeyboardBackWatcher()
-        watcher.addView(flutterView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        watcher.addView(flutterView, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        ))
         content.addView(watcher, params)
         flutterView.requestFocus()
     }
@@ -293,7 +297,6 @@ class MainActivity : FlutterActivity() {
         const val TELEVISION_CHANNEL = "io.github.glitchvpn/television"
         // The same name is in `link_name.dart`.
         const val DEVICE_CHANNEL = "io.github.glitchvpn/device"
-        const val MATCH_PARENT = ViewGroup.LayoutParams.MATCH_PARENT
         const val DOCUMENT_STUBS_PACKAGE = "com.google.android.tv.frameworkpackagestubs"
         const val CREATE_DOCUMENT_REQUEST = 7410
     }

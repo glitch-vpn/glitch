@@ -27,6 +27,11 @@ import 'scanner_preview.dart';
 import 'subscription_details_body.dart';
 import 'supported_formats.dart';
 
+/// What a remote wraps the stepper's config field in: the television's stop
+/// whose OK types the config in K34's overlay. Null wraps nothing.
+typedef AddConfigFieldStop =
+    Widget Function(BuildContext context, Widget field);
+
 /// K7: the add stepper's content for [flow], as the container holds it. The
 /// actions are the footer, so a drawer pins them to its bottom and a sheet
 /// keeps them under the body.
@@ -36,11 +41,6 @@ import 'supported_formats.dart';
 ///
 /// [fillSheet] holds a phone's sheet at K7's height from one step to the
 /// next; a drawer fills its own height.
-/// What a remote wraps the stepper's config field in: the television's stop
-/// whose OK types the config in K34's overlay. Null wraps nothing.
-typedef AddConfigFieldStop =
-    Widget Function(BuildContext context, Widget field);
-
 GlitchPanelContent addConfigStepperContent(
   BuildContext context,
   AddConfigFlow flow, {
@@ -129,7 +129,6 @@ class AddConfigStepperBody extends StatelessWidget {
   /// False where there is no clipboard to take from (the television).
   final bool showPaste;
 
-  /// The television's stop for the config text; see [AddConfigFieldStop].
   final AddConfigFieldStop? fieldStop;
 
   /// False where a remote walks the step: «Supported formats» is drawn but

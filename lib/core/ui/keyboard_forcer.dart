@@ -17,16 +17,22 @@ part 'keyboard_forcer.g.dart';
 /// keyboard is as Flutter shows it.
 typedef KeyboardForcer = Future<void> Function();
 
-@Riverpod(keepAlive: true)
-KeyboardForcer keyboardForcer(Ref ref) => () async {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+/// Asks the host for [method], which does nothing where the host has no keyboard
+/// to act on.
+Future<void> _askTelevision(String method) async {
   try {
-    await televisionChannel.invokeMethod<void>('showKeyboardForced');
+    await televisionChannel.invokeMethod<void>(method);
   } on PlatformException {
     // The keyboard stays as Flutter showed it.
   } on MissingPluginException {
     // No Android host.
   }
+}
+
+@Riverpod(keepAlive: true)
+KeyboardForcer keyboardForcer(Ref ref) => () async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+  await _askTelevision('showKeyboardForced');
 };
 
 /// Tells the app when the system keyboard hides itself. Android TV's keyboard
@@ -40,22 +46,12 @@ typedef KeyboardWatcher = VoidCallback Function(VoidCallback onHidden);
 KeyboardWatcher keyboardWatcher(Ref ref) => (onHidden) {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return () {};
 
-  Future<void> tell(String method) async {
-    try {
-      await televisionChannel.invokeMethod<void>(method);
-    } on PlatformException {
-      // No keyboard to watch.
-    } on MissingPluginException {
-      // No Android host.
-    }
-  }
-
   televisionChannel.setMethodCallHandler((call) async {
     if (call.method == 'keyboardHidden') onHidden();
   });
-  unawaited(tell('watchKeyboard'));
+  unawaited(_askTelevision('watchKeyboard'));
   return () {
     televisionChannel.setMethodCallHandler(null);
-    unawaited(tell('stopWatchingKeyboard'));
+    unawaited(_askTelevision('stopWatchingKeyboard'));
   };
 };
