@@ -76,6 +76,16 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   replace it with an unforced show. A forced show can leave the keyboard up after the app is left on API 29, so
   `MainActivity.onPause` hides it, and only after a forced show (a flag the show sets and the hide clears): any other
   keyboard stays up across a consent, permission or file dialog.
+- **The television's first keyboard Back is taken before the IME.** `MainActivity` wraps the Flutter view in
+  `KeyboardBackWatcher`, and `dispatchKeyEventPreIme` sees the key before the keyboard does. While Dart is watching
+  and the keyboard is up, that first Back is taken there: the keyboard is hidden and Dart is told `keyboardHidden`.
+  Dart starts the watch with `watchKeyboard` and ends it with `stopWatchingKeyboard` (`KeyboardWatcher`,
+  `lib/core/ui/keyboard_forcer.dart`); `keyboardHandled` says the keyboard is no longer one the host should take
+  Back for, which is when Cancel and Save are showing or a route covers the overlay. `onPause` clears that too,
+  since leaving the app hides a forced keyboard. The host calls Dart on this channel only with `keyboardHidden`,
+  and only while that watch is on. The channel has one handler on the Dart side, set before `watchKeyboard` and
+  cleared when the last listener stops, so the host's call is not sent with no one to answer it; nothing else sets
+  a handler on `televisionChannel`.
 - **A diagnostics report is saved through `MainActivity`'s channel `io.github.glitchvpn/documents`**:
   `createDocument` (`name`, `mimeType`, `bytes`) opens `ACTION_CREATE_DOCUMENT`, writes the bytes to the
   file the user picks and answers true, or false when the dialog is closed; a second call while one is

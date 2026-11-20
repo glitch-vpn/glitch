@@ -155,12 +155,15 @@ components and the containers, and this file does not repeat them.
   keyboard, and a field a remote types is never typed in its row: OK opens K34's overlay
   (`showTvTypingOverlay`, `lib/core/ui/tv_typing_overlay.dart`), a route over the screen with the scrim, a panel
   holding the field's label and the field, and the system keyboard under it. The caller keeps its own value and rules
-  and hands the overlay a `commit` that answers null once it wrote, or the message the field then shows (the overlay
-  stays open and brings the keyboard back); an empty text is the caller's to read (a check address removes its row, a
-  link or Custom acts as Cancel). The first Back hides the keyboard: the system takes it and the overlay learns it
-  from the keyboard inset falling to zero, or from the Back reaching the app, and shows Cancel and Save with the focus
-  on Save; a second Back or Cancel closes without writing, and OK on the field (`TvTypingField.onKeyboardShown`)
-  brings the keyboard back. The field in the panel is a `TvTypingField`
+  and hands the overlay a `commit` that answers a `TvTypingOutcome`: written closes it, left alone closes it as
+  Cancel does (an empty link or Custom; an empty check address removes its row and is written), and refused keeps
+  it open with the message the field shows and brings the keyboard back. The first Back hides the keyboard. On
+  Android the host's `KeyboardBackWatcher` takes that Back before the IME, hides the keyboard and tells the overlay
+  (`keyboardHidden`, `docs/map/platform.md`); where a keyboard reports an inset, the overlay also learns the hide
+  from the inset falling to zero. Either way it shows Cancel and Save with the focus on Save and tells the host the
+  keyboard is handled, so the next Back is not taken for it. While a route covers the overlay the host is told the
+  same, and a hide it reports is ignored until the overlay's route is current again. A second Back or Cancel closes
+  without writing, and OK on the field (`TvTypingField.onKeyboardShown`) brings the keyboard back. The field in the panel is a `TvTypingField`
   (`lib/core/ui/tv_typing_field.dart`): the keyboard is shown forced each time the field gains the
   focus and when OK reaches the app while it holds it (`keyboardForcerProvider`, `lib/core/ui/keyboard_forcer.dart`), which is
   the only way Android TV's keyboard takes the remote's arrows and OK, and the app's own D-pad order stands aside
@@ -202,8 +205,9 @@ caret through the embedding and no arrow leaves the field. A check address is a 
   row (TV49), and a routing link goes to the routing import with TV18 as it was. Type a link is TV20, the overlay over
   TV18 (`typeIntoAddConfig`, `tv/tv_type_into_flow.dart`, wide, taking what is saved as a paste is taken: one that
   reads goes on to TV21, one that does not keeps the overlay open, and any text that does not read leaves the flow
-  with the text it had). TV21's config text, and the drawer a link from outside opens, is `AddConfigField` with
-  `typesInOverlay`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
+  with the text it had). A close on the text the flow already holds does not read it again: `AddConfigFlow.load`
+  drops the read it has, and the same text is not read a second time. TV21's config text, and the drawer a link
+  from outside opens, is `AddConfigField` with `typesInOverlay`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen wraps in `TvFocusBox` through `focusTarget`: the fetching button stays a stop, and a failed fetch starts
   on Keep, never on Delete. Back from TV21 asks «Stop adding?» through `confirmAddConfigExit`, as the phone's guard

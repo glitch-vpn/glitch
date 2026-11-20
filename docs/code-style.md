@@ -265,7 +265,9 @@ The television is the exception: a remote steps faster than the fade runs, so `G
 its fill at once there (`GlitchDensity.television`).
 A shared widget does not wrap itself for the television's D-pad: the TV screen wraps it in `TvFocusBox`
 and passes what it needs (a `lifted` flag, a `rowBuilder`, a focus-target wrapper) as parameters.
-A text field in a TV list goes through `RemoteFieldTarget`; its behaviour is in `docs/map/app-ui.md`. A TV field that is alone on its screen is wrapped in `TvTypingField`, which shows the keyboard forced and takes the arrows and OK out of the app's D-pad order; a field in a list is wrapped while it types.
+A text field the television types is a stop whose OK opens the typing overlay; what that does is in
+`docs/map/app-ui.md`. The overlay's field is a `TvTypingField`, which shows the keyboard forced and takes the
+arrows and OK out of the app's D-pad order.
 
 ```dart
 // Bad
