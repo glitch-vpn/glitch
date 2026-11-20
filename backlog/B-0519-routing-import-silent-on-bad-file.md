@@ -30,4 +30,4 @@ Carry `PickedUnreadable` through `ProfileFiles.pick` to the screen; the words ex
 
 ## Cost
 
-The coordinating session made the change itself. Opus reviewers were unavailable, so the session read the diff against the card and `docs/code-style.md`.
+The coordinating session made the change. Domain review on Grok 4.7 Extra High found nothing. Style review on the same model found two comments that restated the code; they were deleted. QA was not run: the card names no flow, and the task said not to drive a device.
