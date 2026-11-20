@@ -169,6 +169,24 @@ void main() {
 
       expect(keyboardShows, greaterThan(shows));
     });
+
+    testWidgets('a keyboard that has already gone shows Cancel and Save '
+        'without asking for it again', (tester) async {
+      await pumpOverlay(tester);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await pumpFrames(tester, frames: 2);
+      await coverOverlay(tester);
+      tester.view.resetViewInsets();
+      await pumpFrames(tester, frames: 2);
+      final shows = keyboardShows;
+
+      Navigator.of(tester.element(find.text('over'))).pop();
+      await pumpFrames(tester, frames: 3);
+
+      expect(find.text(_labels.common.save), findsOneWidget);
+      expect(keyboardShows, shows);
+    });
   });
 
   testWidgets('closing the overlay stops watching the keyboard', (

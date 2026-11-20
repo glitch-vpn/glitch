@@ -123,6 +123,10 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   /// The host takes the next Back to hide the keyboard. False once the app has
   /// shown Cancel and Save, or a route covers this one.
   bool _hostHoldsBack = false;
+
+  /// The keyboard reported an inset and that inset has since fallen. Focus
+  /// coming back must not ask for it again; an OK on the field does.
+  bool _keyboardDismissed = false;
   bool _fieldScrolls = false;
   bool _latestFieldScrolls = false;
   bool _syncScheduled = false;
@@ -152,23 +156,27 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   bool get _onTop => ModalRoute.of(context)?.isCurrent ?? true;
 
   /// The system hid the keyboard: its inset fell after it had been up, where a
-  /// keyboard has an inset to report. A route over the overlay takes the
-  /// host's Back as any other, and coming back asks for the keyboard again.
+  /// keyboard has an inset to report. That is recorded even while a route
+  /// covers the overlay, so coming back does not ask for a keyboard that has
+  /// already gone: it shows Cancel and Save. A route over the overlay takes
+  /// the host's Back as any other. Coming back asks for the keyboard again
+  /// only while it is still up.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_onTop) {
-      if (_keyboardUp) _releaseHost();
-      return;
-    }
-    if (_keyboardUp) _claimHost();
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     if (inset > 0) {
       _sawKeyboard = true;
     } else if (_sawKeyboard && _keyboardUp) {
       _sawKeyboard = false;
-      _showButtons();
+      _keyboardDismissed = true;
     }
+    if (!_onTop) {
+      if (_keyboardUp) _releaseHost();
+      return;
+    }
+    if (_keyboardDismissed && _keyboardUp) _showButtons();
+    if (_keyboardUp) _claimHost();
   }
 
   void _claimHost() {
@@ -177,6 +185,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   }
 
   void _askHostToTakeBack() {
+    _keyboardDismissed = false;
     _hostHoldsBack = true;
     unawaited(ref.read(keyboardForcerProvider)());
   }
@@ -195,9 +204,14 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     });
   }
 
-  void _keyboardShown() {
+  /// Focus after the inset has fallen leaves the keyboard down. OK brings it
+  /// back.
+  bool _keyboardShown(bool fromKey) {
+    if (fromKey) _keyboardDismissed = false;
+    if (_keyboardDismissed) return false;
     _hostHoldsBack = true;
     if (!_keyboardUp) setState(() => _keyboardUp = true);
+    return true;
   }
 
   /// The text field's scrollable inside the panel reports too, and its extent

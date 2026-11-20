@@ -27,9 +27,10 @@ class TvTypingField extends ConsumerWidget {
   final Widget child;
   final bool enabled;
 
-  /// Called whenever the field asks for the keyboard, so a host that shows
-  /// something in its place while the keyboard is hidden knows it is back.
-  final VoidCallback? onKeyboardShown;
+  /// Called whenever the field asks for the keyboard. [fromKey] is an OK the
+  /// app received, which means the keyboard was dismissed; focus is the field
+  /// gaining it. Returning false leaves the keyboard down.
+  final bool Function(bool fromKey)? onKeyboardShown;
 
   static final _shortcuts = <ShortcutActivator, Intent>{
     for (final key in const [
@@ -44,8 +45,8 @@ class TvTypingField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void showKeyboard() {
-      onKeyboardShown?.call();
+    void showKeyboard({required bool fromKey}) {
+      if (onKeyboardShown?.call(fromKey) == false) return;
       unawaited(ref.read(keyboardForcerProvider)());
     }
 
@@ -55,10 +56,10 @@ class TvTypingField extends ConsumerWidget {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: (focused) {
-          if (enabled && focused) showKeyboard();
+          if (enabled && focused) showKeyboard(fromKey: false);
         },
         onKeyEvent: (_, event) {
-          if (enabled && isTvSelect(event)) showKeyboard();
+          if (enabled && isTvSelect(event)) showKeyboard(fromKey: true);
           return KeyEventResult.ignored;
         },
         child: child,
