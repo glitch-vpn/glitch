@@ -116,8 +116,13 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   final _cancel = FocusNode();
   final _save = FocusNode();
 
+  late final KeyboardWatcher _watcher;
   late final VoidCallback _stopWatchingKeyboard;
   bool _keyboardUp = true;
+
+  /// The host takes the next Back to hide the keyboard. False once the app has
+  /// shown Cancel and Save, or a route covers this one.
+  bool _hostHoldsBack = false;
   bool _fieldScrolls = false;
   bool _sawKeyboard = false;
   bool _committing = false;
@@ -126,8 +131,9 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   @override
   void initState() {
     super.initState();
-    _stopWatchingKeyboard = ref.read(keyboardWatcherProvider).listen(() {
-      if (mounted && _keyboardUp) setState(_showButtons);
+    _watcher = ref.read(keyboardWatcherProvider);
+    _stopWatchingKeyboard = _watcher.listen(() {
+      if (mounted && _keyboardUp && _onTop) setState(_showButtons);
     });
   }
 
@@ -141,11 +147,19 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     super.dispose();
   }
 
+  bool get _onTop => ModalRoute.of(context)?.isCurrent ?? true;
+
   /// The system hid the keyboard: its inset fell after it had been up, where a
-  /// keyboard has an inset to report.
+  /// keyboard has an inset to report. A route over the overlay takes the
+  /// host's Back as any other, and coming back asks for the keyboard again.
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_onTop) {
+      if (_keyboardUp) _releaseHost();
+      return;
+    }
+    if (_keyboardUp) _claimHost();
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     if (inset > 0) {
       _sawKeyboard = true;
@@ -155,14 +169,28 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     }
   }
 
+  void _claimHost() {
+    if (_hostHoldsBack) return;
+    _hostHoldsBack = true;
+    unawaited(ref.read(keyboardForcerProvider)());
+  }
+
+  void _releaseHost() {
+    if (!_hostHoldsBack) return;
+    _hostHoldsBack = false;
+    _watcher.keyboardHandled();
+  }
+
   void _showButtons() {
     _keyboardUp = false;
+    _releaseHost();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && !_keyboardUp) _save.requestFocus();
     });
   }
 
   void _keyboardShown() {
+    _hostHoldsBack = true;
     if (!_keyboardUp) setState(() => _keyboardUp = true);
   }
 
@@ -193,6 +221,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      _hostHoldsBack = true;
       _field.requestFocus();
       unawaited(ref.read(keyboardForcerProvider)());
     });

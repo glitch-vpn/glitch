@@ -135,4 +135,19 @@ void main() {
       expect(asked, ['watchKeyboard', 'stopWatchingKeyboard']);
     });
   });
+
+  test('handled tells the host the keyboard is no longer up', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      asked.add(call.method);
+      return null;
+    });
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    container.read(keyboardWatcherProvider).keyboardHandled();
+
+    expect(asked, ['keyboardHandled']);
+  });
 }

@@ -29,7 +29,9 @@ import kotlin.concurrent.thread
  * a limit, which a background download waits on when the user asked it to. Opens the system's VPN
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over. Says whether the device is a television,
- * and the name its user gave it, which the device link shows the other end.
+ * and the name its user gave it, which the device link shows the other end. On a television,
+ * takes the keyboard's first Back before the keyboard does, until Dart says that keyboard
+ * is handled or stops watching.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -163,6 +165,10 @@ class MainActivity : FlutterActivity() {
                 keyboardUp = false
                 result.success(null)
             }
+            "keyboardHandled" -> {
+                keyboardUp = false
+                result.success(null)
+            }
             "stopWatchingKeyboard" -> {
                 watchingKeyboard = false
                 keyboardUp = false
@@ -175,6 +181,9 @@ class MainActivity : FlutterActivity() {
     // A forced show can leave the keyboard up once the app is left on API 29, so it goes with the app.
     // Only that show: an ordinary keyboard stays with its field across a dialog or the share sheet.
     override fun onPause() {
+        // Leaving the app hides a forced keyboard, so the next Back is not one
+        // the app is still waiting to take for it.
+        keyboardUp = false
         if (keyboardForcedShown) {
             val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
             manager.hideSoftInputFromWindow(window.decorView.windowToken, 0)

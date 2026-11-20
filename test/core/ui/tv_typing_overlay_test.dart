@@ -20,6 +20,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   late _FakeWatcher watcher;
+  var keyboardShows = 0;
 
   bool? written;
 
@@ -29,6 +30,7 @@ void main() {
     TvTypingCommit? commit,
   }) async {
     written = null;
+    keyboardShows = 0;
     watcher = _FakeWatcher();
     await pumpScreen(
       tester,
@@ -48,7 +50,9 @@ void main() {
       ),
       mode: ShellMode.television,
       overrides: [
-        keyboardForcerProvider.overrideWithValue(() async {}),
+        keyboardForcerProvider.overrideWithValue(() async {
+          keyboardShows++;
+        }),
         keyboardWatcherProvider.overrideWithValue(watcher),
       ],
       // The overlay's field keeps a caret blinking, which never settles.
@@ -102,6 +106,69 @@ void main() {
       tester.getBottomLeft(panel).dy,
       moreOrLessEquals(keyboardTop - TvLayout.typingKeyboardGap * scale),
     );
+  });
+
+  testWidgets(
+    'showing Cancel and Save tells the host the keyboard is handled',
+    (tester) async {
+      await pumpOverlay(tester);
+      expect(watcher.handled, 0);
+
+      watcher.hostSaysHidden();
+      await pumpFrames(tester, frames: 2);
+
+      expect(watcher.handled, 1);
+    },
+  );
+
+  group('a route over the overlay', () {
+    Future<void> coverOverlay(WidgetTester tester) async {
+      Navigator.of(tester.element(find.byType(GlitchDialogCard))).push(
+        MaterialPageRoute<void>(
+          builder:
+              (_) => const Material(
+                child: Center(
+                  child: TextButton(onPressed: null, child: Text('over')),
+                ),
+              ),
+        ),
+      );
+      await pumpFrames(tester, frames: 3);
+    }
+
+    testWidgets('tells the host the keyboard is handled, so its Back is not '
+        'taken', (tester) async {
+      await pumpOverlay(tester);
+
+      await coverOverlay(tester);
+
+      expect(watcher.handled, 1);
+    });
+
+    testWidgets('is not answered by a keyboard hide the host reports', (
+      tester,
+    ) async {
+      await pumpOverlay(tester);
+      await coverOverlay(tester);
+
+      watcher.hostSaysHidden();
+      await pumpFrames(tester, frames: 2);
+
+      expect(find.text(_labels.common.save), findsNothing);
+    });
+
+    testWidgets('asks for the keyboard again once it is current', (
+      tester,
+    ) async {
+      await pumpOverlay(tester);
+      final shows = keyboardShows;
+      await coverOverlay(tester);
+
+      Navigator.of(tester.element(find.text('over'))).pop();
+      await pumpFrames(tester, frames: 3);
+
+      expect(keyboardShows, greaterThan(shows));
+    });
   });
 
   testWidgets('closing the overlay stops watching the keyboard', (
@@ -197,6 +264,7 @@ void main() {
 /// A host that says nothing until a test has it say the keyboard is hidden.
 class _FakeWatcher extends KeyboardWatcher {
   final _listeners = <VoidCallback>[];
+  var handled = 0;
 
   int get listening => _listeners.length;
 
@@ -211,4 +279,7 @@ class _FakeWatcher extends KeyboardWatcher {
     _listeners.add(onHidden);
     return () => _listeners.remove(onHidden);
   }
+
+  @override
+  void keyboardHandled() => handled++;
 }

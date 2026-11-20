@@ -69,6 +69,12 @@ class KeyboardWatcher {
       unawaited(_askTelevision('stopWatchingKeyboard'));
     };
   }
+
+  /// Says the app no longer treats the keyboard as up, so the host's next Back
+  /// is not taken for it.
+  void keyboardHandled() {
+    if (_hosted) unawaited(_askTelevision('keyboardHandled'));
+  }
 }
 
 @Riverpod(keepAlive: true)
