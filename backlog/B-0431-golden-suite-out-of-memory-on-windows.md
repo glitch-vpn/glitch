@@ -39,3 +39,27 @@ of memory twice while two agents ran their own tests in other worktrees: two fil
 `Out of memory` from `flutter_tester` (crash while compiling `RenderObjectSemantics.markNeedsUpdate`), the run then
 crawled at one test per 45 s. Each tester at the default concurrency holds its own heap; the whole suite wants
 a quiet machine or a lower `--concurrency`.
+
+## Card
+
+Goal: The golden suite runs as one `flutter test test/golden` on Windows, and a finished run leaves no tester process.
+Out of scope: a second test run in another worktree; redrawing any image.
+Domains: repo, the Windows test-runner cap. app-ui, the note of that cap beside the golden suites.
+Contract: none
+Design: none
+Copy: none
+Flows: none
+Done when: `flutter test test/golden` exits 0 with no PNG changed, and the peak memory is recorded.
+Base: oss at db0e2b634
+
+## Done, 2026-11-20
+
+Windows runs four test files at once (`dart_test.yaml`, 49e3c0b7). The runner's default is half the processors, ten on this machine. A golden tester holds about 250 MB and the compiler about 750 MB; images are not kept from one comparison to the next.
+
+Before the cap, `flutter test test/golden` passed: 972 tests, peak 3561 MB private across the test processes, 10 testers, none left afterwards, no PNG changed. Commit charge free during that run stayed above 9 GB. The same command had crashed on 2026-11-14, when less room was free, and the suite was then run in batches of about eight files.
+
+After the cap, the same command with no other flag passed: 972 tests, peak 1990 MB private, 4 testers, none left afterwards, no PNG changed. One sample in the trace summed unrelated processes and is not that peak. The run took about as long as the uncapped one, because files are still compiled one at a time.
+
+## Cost
+
+The coordinating session made the change. No agent.

@@ -98,7 +98,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0450](backlog/B-0450-design-pages-fold-remnants.md) `design` The pages still document rows that fold in place where none does
 - [B-0446](backlog/B-0446-held-process-rule-no-icon.md) `app-ui` `platform` A process rule for a program not in the installed list has no icon on Windows
 - [B-0433](backlog/B-0433-several-rules-removed-toast-singular.md) `copy` `app-ui` Deleting several selected rules says «Rule removed»
-- [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
 - [B-0390](backlog/B-0390-core-test-order-leak.md) `vpn` A core test fails when a routed xray config was built before it
 - [B-0392](backlog/B-0392-core-sniffing-test-flakes-xray-only.md) `vpn` A core sniffing test fails now and then in the xray-only build
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
@@ -130,6 +129,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
 - [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it
 - [B-0519](backlog/B-0519-routing-import-silent-on-bad-file.md) `app-ui` Routing's New group from file says nothing for a file that does not read
 - [B-0521](backlog/B-0521-windows-drops-every-app-link.md) `platform` Windows drops every glitchvpn:// link
