@@ -48,7 +48,7 @@ final class KeyboardForcerProvider
   }
 }
 
-String _$keyboardForcerHash() => r'176079ac56816d737fc3708ddf2c1cc52b30b39d';
+String _$keyboardForcerHash() => r'7aaa99076eb53be24e274625a9243be10c83ddd3';
 
 @ProviderFor(keyboardWatcher)
 final keyboardWatcherProvider = KeyboardWatcherProvider._();
@@ -90,4 +90,4 @@ final class KeyboardWatcherProvider
   }
 }
 
-String _$keyboardWatcherHash() => r'5bc6122a898d5e51194848960b43c76fd994ae8f';
+String _$keyboardWatcherHash() => r'adc1fc138dd5145cea9aab3fe7e6fb6da9092d35';

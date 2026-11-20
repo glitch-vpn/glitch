@@ -19,7 +19,7 @@ final _labels = AppLocale.en.buildSync();
 void main() {
   setUpAll(loadAppFonts);
 
-  late void Function() hostSaysHidden;
+  late _FakeWatcher watcher;
 
   bool? written;
 
@@ -29,6 +29,7 @@ void main() {
     TvTypingCommit? commit,
   }) async {
     written = null;
+    watcher = _FakeWatcher();
     await pumpScreen(
       tester,
       Builder(
@@ -48,10 +49,7 @@ void main() {
       mode: ShellMode.television,
       overrides: [
         keyboardForcerProvider.overrideWithValue(() async {}),
-        keyboardWatcherProvider.overrideWithValue((onHidden) {
-          hostSaysHidden = onHidden;
-          return () {};
-        }),
+        keyboardWatcherProvider.overrideWithValue(watcher),
       ],
       // The overlay's field keeps a caret blinking, which never settles.
       settle: false,
@@ -84,7 +82,7 @@ void main() {
     await pumpOverlay(tester);
     expect(find.text(_labels.common.save), findsNothing);
 
-    hostSaysHidden();
+    watcher.hostSaysHidden();
     await pumpFrames(tester, frames: 2);
 
     expect(find.text(_labels.common.cancel), findsOneWidget);
@@ -104,6 +102,18 @@ void main() {
       tester.getBottomLeft(panel).dy,
       moreOrLessEquals(keyboardTop - TvLayout.typingKeyboardGap * scale),
     );
+  });
+
+  testWidgets('closing the overlay stops watching the keyboard', (
+    tester,
+  ) async {
+    await pumpOverlay(tester);
+    expect(watcher.listening, 1);
+
+    await pressKeyboardDone(tester);
+
+    expect(find.text('Field'), findsNothing);
+    expect(watcher.listening, 0);
   });
 
   group('a link longer than the panel can hold', () {
@@ -182,4 +192,23 @@ void main() {
       expect(written, isNull);
     });
   });
+}
+
+/// A host that says nothing until a test has it say the keyboard is hidden.
+class _FakeWatcher extends KeyboardWatcher {
+  final _listeners = <VoidCallback>[];
+
+  int get listening => _listeners.length;
+
+  void hostSaysHidden() {
+    for (final listener in List.of(_listeners)) {
+      listener();
+    }
+  }
+
+  @override
+  VoidCallback listen(VoidCallback onHidden) {
+    _listeners.add(onHidden);
+    return () => _listeners.remove(onHidden);
+  }
 }

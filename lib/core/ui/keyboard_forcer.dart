@@ -37,21 +37,39 @@ KeyboardForcer keyboardForcer(Ref ref) => () async {
 
 /// Tells the app when the system keyboard hides itself. Android TV's keyboard
 /// floats and takes the first Back without any inset or key reaching the app, so
-/// the host watches it and says so. Calls [onHidden] each time the keyboard goes
-/// from shown to hidden until the returned function stops it. Anywhere else the
-/// host has nothing to say.
-typedef KeyboardWatcher = VoidCallback Function(VoidCallback onHidden);
+/// the host (`KeyboardBackWatcher` in `MainActivity.kt`) takes that Back before
+/// the keyboard does, hides the keyboard and says `keyboardHidden`. The host
+/// reports only that Back. Anywhere else the host has nothing to say.
+///
+/// The television channel has one handler on the Dart side. It lives here, and
+/// every listener is called from it; the host watches while any listener does.
+class KeyboardWatcher {
+  final _listeners = <VoidCallback>[];
+
+  bool get _hosted =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Calls [onHidden] each time the host reports its Back hide, until the
+  /// returned function stops it.
+  VoidCallback listen(VoidCallback onHidden) {
+    if (!_hosted) return () {};
+    if (_listeners.isEmpty) {
+      televisionChannel.setMethodCallHandler((call) async {
+        if (call.method != 'keyboardHidden') return;
+        for (final listener in List.of(_listeners)) {
+          listener();
+        }
+      });
+      unawaited(_askTelevision('watchKeyboard'));
+    }
+    _listeners.add(onHidden);
+    return () {
+      if (!_listeners.remove(onHidden) || _listeners.isNotEmpty) return;
+      televisionChannel.setMethodCallHandler(null);
+      unawaited(_askTelevision('stopWatchingKeyboard'));
+    };
+  }
+}
 
 @Riverpod(keepAlive: true)
-KeyboardWatcher keyboardWatcher(Ref ref) => (onHidden) {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return () {};
-
-  televisionChannel.setMethodCallHandler((call) async {
-    if (call.method == 'keyboardHidden') onHidden();
-  });
-  unawaited(_askTelevision('watchKeyboard'));
-  return () {
-    televisionChannel.setMethodCallHandler(null);
-    unawaited(_askTelevision('stopWatchingKeyboard'));
-  };
-};
+KeyboardWatcher keyboardWatcher(Ref ref) => KeyboardWatcher();

@@ -126,7 +126,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   @override
   void initState() {
     super.initState();
-    _stopWatchingKeyboard = ref.read(keyboardWatcherProvider)(() {
+    _stopWatchingKeyboard = ref.read(keyboardWatcherProvider).listen(() {
       if (mounted && _keyboardUp) setState(_showButtons);
     });
   }
