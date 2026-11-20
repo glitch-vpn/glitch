@@ -2039,8 +2039,11 @@ class Translations$settings$routing$en {
 	/// en: 'Priority'
 	String get priority => 'Priority';
 
-	/// en: 'Rule removed'
-	String get removed => 'Rule removed';
+	/// en: '(one) {Rule removed} (other) {$n rules removed}'
+	String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Rule removed',
+		other: '${n} rules removed',
+	);
 
 	/// en: 'Drag to reorder'
 	String get dragToReorder => 'Drag to reorder';
@@ -3812,7 +3815,7 @@ extension on Translations {
 			'settings.routing.adsPreset' => 'Ads and trackers',
 			'settings.routing.ownServers' => 'Its servers only',
 			'settings.routing.priority' => 'Priority',
-			'settings.routing.removed' => 'Rule removed',
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Rule removed', other: '${n} rules removed', ), 
 			'settings.routing.dragToReorder' => 'Drag to reorder',
 			'settings.routing.splitTunneling' => 'Split tunneling',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} app', other: '${n} apps', ), 

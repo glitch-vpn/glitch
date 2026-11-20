@@ -1225,7 +1225,13 @@ class _Translations$settings$routing$ru extends Translations$settings$routing$en
 	@override String get adsPreset => 'Реклама и трекеры';
 	@override String get ownServers => 'Только его серверы';
 	@override String get priority => 'Приоритет';
-	@override String get removed => 'Правило удалено';
+	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
+		zero: 'Удалено ${n} правил',
+		one: 'Удалено ${n} правило',
+		few: 'Удалено ${n} правила',
+		many: 'Удалено ${n} правил',
+		other: 'Удалено ${n} правила',
+	);
 	@override String get dragToReorder => 'Перетащите для сортировки';
 	@override String get splitTunneling => 'Раздельное туннелирование';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n,
@@ -2477,7 +2483,7 @@ extension on TranslationsRu {
 			'settings.routing.adsPreset' => 'Реклама и трекеры',
 			'settings.routing.ownServers' => 'Только его серверы',
 			'settings.routing.priority' => 'Приоритет',
-			'settings.routing.removed' => 'Правило удалено',
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: 'Удалено ${n} правил', one: 'Удалено ${n} правило', few: 'Удалено ${n} правила', many: 'Удалено ${n} правил', other: 'Удалено ${n} правила', ), 
 			'settings.routing.dragToReorder' => 'Перетащите для сортировки',
 			'settings.routing.splitTunneling' => 'Раздельное туннелирование',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ru'))(n, zero: '${n} приложений', one: '${n} приложение', few: '${n} приложения', many: '${n} приложений', other: '${n} приложения', ), 

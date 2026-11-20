@@ -1169,7 +1169,9 @@ class _Translations$settings$routing$zh extends Translations$settings$routing$en
 	@override String get adsPreset => '广告和跟踪器';
 	@override String get ownServers => '仅其服务器';
 	@override String get priority => '优先级';
-	@override String get removed => '规则已移除';
+	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
+		other: '已移除 ${n} 条规则',
+	);
 	@override String get dragToReorder => '拖动以重新排序';
 	@override String get splitTunneling => '分流';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n,
@@ -2409,7 +2411,7 @@ extension on TranslationsZh {
 			'settings.routing.adsPreset' => '广告和跟踪器',
 			'settings.routing.ownServers' => '仅其服务器',
 			'settings.routing.priority' => '优先级',
-			'settings.routing.removed' => '规则已移除',
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '已移除 ${n} 条规则', ), 
 			'settings.routing.dragToReorder' => '拖动以重新排序',
 			'settings.routing.splitTunneling' => '分流',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('zh'))(n, other: '${n} 个应用', ), 

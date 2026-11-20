@@ -604,7 +604,10 @@
       "adsPreset": "Ads and trackers",
       "ownServers": "Its servers only",
       "priority": "Priority",
-      "removed": "Rule removed",
+      "removed": {
+        "one": "Rule removed",
+        "other": "$n rules removed"
+      },
       "dragToReorder": "Drag to reorder",
       "splitTunneling": "Split tunneling",
       "appCount": {

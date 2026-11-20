@@ -595,7 +595,9 @@
       "adsPreset": "Reklamlar ve izleyiciler",
       "ownServers": "Yalnızca kendi sunucuları",
       "priority": "Öncelik",
-      "removed": "Kural kaldırıldı",
+      "removed": {
+        "other": "$n kural kaldırıldı"
+      },
       "dragToReorder": "Sıralamak için sürükleyin",
       "splitTunneling": "Bölünmüş tünelleme",
       "appCount": {

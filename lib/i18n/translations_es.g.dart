@@ -1183,7 +1183,10 @@ class _Translations$settings$routing$es extends Translations$settings$routing$en
 	@override String get adsPreset => 'Anuncios y rastreadores';
 	@override String get ownServers => 'Solo sus servidores';
 	@override String get priority => 'Prioridad';
-	@override String get removed => 'Regla eliminada';
+	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: 'Regla eliminada',
+		other: '${n} reglas eliminadas',
+	);
 	@override String get dragToReorder => 'Arrastra para reordenar';
 	@override String get splitTunneling => 'Túnel dividido';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
@@ -2426,7 +2429,7 @@ extension on TranslationsEs {
 			'settings.routing.adsPreset' => 'Anuncios y rastreadores',
 			'settings.routing.ownServers' => 'Solo sus servidores',
 			'settings.routing.priority' => 'Prioridad',
-			'settings.routing.removed' => 'Regla eliminada',
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: 'Regla eliminada', other: '${n} reglas eliminadas', ), 
 			'settings.routing.dragToReorder' => 'Arrastra para reordenar',
 			'settings.routing.splitTunneling' => 'Túnel dividido',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n, one: '${n} app', other: '${n} apps', ), 

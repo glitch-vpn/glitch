@@ -604,7 +604,10 @@
       "adsPreset": "Anuncios y rastreadores",
       "ownServers": "Solo sus servidores",
       "priority": "Prioridad",
-      "removed": "Regla eliminada",
+      "removed": {
+        "one": "Regla eliminada",
+        "other": "$n reglas eliminadas"
+      },
       "dragToReorder": "Arrastra para reordenar",
       "splitTunneling": "Túnel dividido",
       "appCount": {

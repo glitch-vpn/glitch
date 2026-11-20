@@ -604,7 +604,10 @@
       "adsPreset": "Werbung und Tracker",
       "ownServers": "Nur eigene Server",
       "priority": "Priorität",
-      "removed": "Regel entfernt",
+      "removed": {
+        "one": "Regel entfernt",
+        "other": "$n Regeln entfernt"
+      },
       "dragToReorder": "Zum Sortieren ziehen",
       "splitTunneling": "Split-Tunneling",
       "appCount": {

@@ -1169,7 +1169,9 @@ class _Translations$settings$routing$tr extends Translations$settings$routing$en
 	@override String get adsPreset => 'Reklamlar ve izleyiciler';
 	@override String get ownServers => 'Yalnızca kendi sunucuları';
 	@override String get priority => 'Öncelik';
-	@override String get removed => 'Kural kaldırıldı';
+	@override String removed({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
+		other: '${n} kural kaldırıldı',
+	);
 	@override String get dragToReorder => 'Sıralamak için sürükleyin';
 	@override String get splitTunneling => 'Bölünmüş tünelleme';
 	@override String appCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n,
@@ -2410,7 +2412,7 @@ extension on TranslationsTr {
 			'settings.routing.adsPreset' => 'Reklamlar ve izleyiciler',
 			'settings.routing.ownServers' => 'Yalnızca kendi sunucuları',
 			'settings.routing.priority' => 'Öncelik',
-			'settings.routing.removed' => 'Kural kaldırıldı',
+			'settings.routing.removed' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, other: '${n} kural kaldırıldı', ), 
 			'settings.routing.dragToReorder' => 'Sıralamak için sürükleyin',
 			'settings.routing.splitTunneling' => 'Bölünmüş tünelleme',
 			'settings.routing.appCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('tr'))(n, one: '${n} uygulama', other: '${n} uygulama', ), 

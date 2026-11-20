@@ -29,6 +29,7 @@ import 'package:glitch_vpn/data/vpn/vpn_service.dart'
 import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
 import 'package:glitch_vpn/features/settings/presentation/applies_to.dart';
+import 'package:glitch_vpn/features/settings/presentation/routing_rules_section.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
@@ -248,11 +249,38 @@ void main() {
     await tester.tap(find.byIcon(GlitchIcons.close).first);
     await pumpFrames(tester);
 
-    expect(find.text(labels.removed), findsOneWidget);
+    expect(find.text('Rule removed'), findsOneWidget);
     await tester.tap(find.text(AppLocale.en.translations.common.undo));
     await pumpFrames(tester);
 
     expect(repository.added, [(1, RuleKind.domain, '.ru', RuleOutcome.direct)]);
+  });
+
+  // This interaction test covers deletion and Undo beyond the routing goldens.
+  testWidgets('removing selected rules shows their count and offers Undo', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    final ruleCheckboxes = find.descendant(
+      of: find.byType(RoutingRulesSection),
+      matching: find.byType(GlitchCheckbox),
+    );
+    await tester.tap(ruleCheckboxes.first);
+    await pumpFrames(tester);
+    await tester.tap(ruleCheckboxes.at(1));
+    await pumpFrames(tester);
+    await tester.tap(find.text(common.delete));
+    await pumpFrames(tester);
+
+    expect(repository.deleted, [1, 2]);
+    expect(find.text('2 rules removed'), findsOneWidget);
+    await tester.tap(find.text(common.undo));
+    await pumpFrames(tester);
+    expect(repository.added, [
+      (1, RuleKind.domain, '.ru', RuleOutcome.direct),
+      (1, RuleKind.ip, '10.0.0.0/8', RuleOutcome.direct),
+    ]);
   });
 
   group('the text view', () {

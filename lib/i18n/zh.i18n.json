@@ -595,7 +595,9 @@
       "adsPreset": "广告和跟踪器",
       "ownServers": "仅其服务器",
       "priority": "优先级",
-      "removed": "规则已移除",
+      "removed": {
+        "other": "已移除 $n 条规则"
+      },
       "dragToReorder": "拖动以重新排序",
       "splitTunneling": "分流",
       "appCount": {

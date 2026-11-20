@@ -41,23 +41,27 @@ void reportRoutingWrite(
   if (result is Ok) announceRoutingChange(context, ref);
 }
 
-/// K16's second toast: a removal comes back with Undo, with no dialog in
-/// between. [restore] puts back what was removed.
-void announceRemoved(BuildContext context, Future<void> Function() restore) {
+/// K16 puts Undo in the confirmation toast so removal takes one action.
+void announceRemoved(
+  BuildContext context,
+  Future<void> Function() restore, {
+  int ruleCount = 1,
+}) {
   GlitchToastMessenger.maybeOf(context)?.show(
     type: GlitchToastType.success,
-    message: context.t.settings.routing.removed,
+    message: context.t.settings.routing.removed(n: ruleCount),
     actionLabel: context.t.common.undo,
     onAction: restore,
   );
 }
 
-/// Removed rules of a group, which Undo adds back one by one.
 void announceRuleRemoved(
   BuildContext context,
   WidgetRef ref,
   List<RoutingRule> removed,
 ) {
+  if (removed.isEmpty) return;
+
   final repository = ref.read(ruleRepositoryProvider);
   final report = repositoryFailureReporter(context);
 
@@ -72,5 +76,5 @@ void announceRuleRemoved(
         ),
       );
     }
-  });
+  }, ruleCount: removed.length);
 }
