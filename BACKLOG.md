@@ -89,7 +89,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0476](backlog/B-0476-add-config-sheet-landscape-overflow.md) `app-ui` The add-config sheet overflows in landscape with the keyboard up
 - B-0470 private
 - B-0467 private
-- [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
 - [B-0465](backlog/B-0465-xray-direct-resolver-unused-asis.md) `vpn` On xray with fake-ip, a direct-tier name is not asked of the user's direct resolver
 - [B-0464](backlog/B-0464-dns-screen-direct-resolvers-unused.md) `vpn` `app-ui` `copy` The DNS screen does not say when xray leaves the direct resolvers unused
 - [B-0463](backlog/B-0463-inspector-shows-refused-direct-flows.md) `vpn` `app-ui` The Routing Inspector shows a direct app's flow the core refused
@@ -129,6 +128,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
 - [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
 - [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it
 - [B-0519](backlog/B-0519-routing-import-silent-on-bad-file.md) `app-ui` Routing's New group from file says nothing for a file that does not read
