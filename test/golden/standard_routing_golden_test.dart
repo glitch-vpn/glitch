@@ -19,6 +19,7 @@ import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show VpnEngine;
 
 import '../support/fixtures.dart';
+import '../support/fixed_app_picker.dart';
 import '../support/pump_screen.dart';
 import '../support/geo_settings_host.dart';
 
@@ -84,32 +85,26 @@ final _emptyProjection = StandardProjection.read(
   groups: [ruleGroupWithRules()],
 );
 
-class _StaticAppPicker extends AppPickerController {
-  @override
-  AppPickerState build() => const AppPickerReady(
-    apps: [
-      PickableApp(
-        value: 'com.android.chrome',
-        label: 'Google Chrome',
-        subtitle: null,
-        iconKey: 'chrome',
-      ),
-      PickableApp(
-        value: _telegram,
-        label: 'Telegram',
-        subtitle: null,
-        iconKey: 'telegram',
-      ),
-      PickableApp(
-        value: 'com.weather.tracker',
-        label: 'Weather Tracker',
-        subtitle: null,
-        iconKey: 'weather',
-      ),
-    ],
-    icons: {},
-  );
-}
+const _pickerApps = [
+  PickableApp(
+    value: 'com.android.chrome',
+    label: 'Google Chrome',
+    subtitle: null,
+    iconKey: 'chrome',
+  ),
+  PickableApp(
+    value: _telegram,
+    label: 'Telegram',
+    subtitle: null,
+    iconKey: 'telegram',
+  ),
+  PickableApp(
+    value: 'com.weather.tracker',
+    label: 'Weather Tracker',
+    subtitle: null,
+    iconKey: 'weather',
+  ),
+];
 
 const _download = GeoDownload(
   received: 12 * 1024 * 1024,
@@ -132,7 +127,7 @@ List<Override> _overrides(
   ),
   standardRoutingProvider.overrideWith((ref) => Stream.value(projection)),
   installedAppLabelProvider(_telegram).overrideWith((ref) async => 'Telegram'),
-  appPickerControllerProvider.overrideWith(_StaticAppPicker.new),
+  appPickerControllerProvider.overrideWith(() => FixedAppPicker(_pickerApps)),
   geoSettingsControllerProvider(
     groupId: 1,
     geoipUrl: null,

@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
@@ -12,20 +13,26 @@ import 'package:glitch_vpn/features/settings/application/app_picker_controller.d
 import 'package:glitch_vpn/features/settings/presentation/app_picker_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/fixed_app_picker.dart';
 import '../support/panel_host.dart';
 import '../support/pump_screen.dart';
 
 /// Seeds the picker with a fixed state so the golden never touches the plugin or
 /// the platform. Icons are left empty on purpose: real icon bytes are runtime
 /// PNGs and non-deterministic, so every row draws its placeholder circle.
-class _StaticAppPickerController extends AppPickerController {
-  _StaticAppPickerController(this._value);
-
-  final AppPickerState _value;
-
-  @override
-  AppPickerState build() => _value;
-}
+Override _fixedPicker(AppPickerState state) =>
+    appPickerControllerProvider.overrideWith(
+      () => switch (state) {
+        AppPickerReady(:final apps, :final icons) => FixedAppPicker(
+          apps,
+          icons: icons,
+        ),
+        AppPickerUnavailable(:final failure) => FixedAppPicker.unavailable(
+          failure,
+        ),
+        AppPickerLoading() => FixedAppPicker.loading(),
+      },
+    );
 
 const _apps = [
   PickableApp(
@@ -56,11 +63,7 @@ Future<void> _pump(
   await pumpPanelHost(
     tester,
     variant: variant,
-    overrides: [
-      appPickerControllerProvider.overrideWith(
-        () => _StaticAppPickerController(state),
-      ),
-    ],
+    overrides: [_fixedPicker(state)],
   );
   await showPanelOverHost(
     tester,

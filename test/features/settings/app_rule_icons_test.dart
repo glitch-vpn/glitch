@@ -22,6 +22,7 @@ import 'package:glitch_vpn/features/settings/presentation/standard_routing_body.
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/fixed_app_picker.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
 
@@ -62,21 +63,6 @@ final _artwork = Uint8List.fromList(
     '60e6kgAAAABJRU5ErkJggg==',
   ),
 );
-
-class _PickerWithArtwork extends AppPickerController {
-  @override
-  AppPickerState build() => AppPickerReady(
-    apps: const [
-      PickableApp(
-        value: _telegram,
-        label: 'Telegram',
-        subtitle: _telegram,
-        iconKey: _telegram,
-      ),
-    ],
-    icons: {_telegram: _artwork},
-  );
-}
 
 bool _drawsArtwork(Widget widget) =>
     widget is Image &&
@@ -183,7 +169,19 @@ void main() {
     final host = await pumpPanelHost(
       tester,
       overrides: [
-        appPickerControllerProvider.overrideWith(_PickerWithArtwork.new),
+        appPickerControllerProvider.overrideWith(
+          () => FixedAppPicker(
+            const [
+              PickableApp(
+                value: _telegram,
+                label: 'Telegram',
+                subtitle: _telegram,
+                iconKey: _telegram,
+              ),
+            ],
+            icons: {_telegram: _artwork},
+          ),
+        ),
       ],
     );
     final projection = StandardProjection.read(

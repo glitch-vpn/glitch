@@ -18,6 +18,7 @@ import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/split_tunneling_panel.dart';
 
 import 'advanced_routing_host.dart';
+import 'fixed_app_picker.dart';
 import 'home_harness.dart' show inMemoryStore;
 import 'panel_host.dart';
 
@@ -38,12 +39,6 @@ class SplitTunnelingRepository extends RecordingRuleRepository {
     moved.add((ruleId, outcome));
     return const Ok(null);
   }
-}
-
-class _StaticAppPicker extends AppPickerController {
-  @override
-  AppPickerState build() =>
-      const AppPickerReady(apps: splitTunnelingApps, icons: {});
 }
 
 const splitTunnelingApps = [
@@ -106,7 +101,9 @@ Future<SplitTunnelingRepository> openSplitTunneling(
       state: splitTunnelingState(),
       variant: variant,
     ),
-    appPickerControllerProvider.overrideWith(_StaticAppPicker.new),
+    appPickerControllerProvider.overrideWith(
+      () => FixedAppPicker(splitTunnelingApps),
+    ),
   ];
   final host = await pumpPanelHost(
     tester,

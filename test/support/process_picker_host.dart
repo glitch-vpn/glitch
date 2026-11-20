@@ -18,6 +18,7 @@ import 'package:glitch_vpn/features/settings/application/routing_notifier.dart';
 import 'package:glitch_vpn/features/settings/presentation/split_tunneling_panel.dart';
 
 import 'advanced_routing_host.dart';
+import 'fixed_app_picker.dart';
 import 'home_harness.dart' show inMemoryStore;
 import 'panel_host.dart';
 import 'split_tunneling_host.dart' show SplitTunnelingRepository;
@@ -48,17 +49,6 @@ class FakeExecutableFile implements ExecutableFile {
     asked++;
     return name;
   }
-}
-
-class _StaticWindowsApps extends AppPickerController {
-  @override
-  AppPickerState build() =>
-      const AppPickerReady(apps: windowsInstalledApps, icons: {});
-
-  /// The rows are fixed: a search would reload them from the host's own source,
-  /// which lists nothing where the plugin has no Windows backend.
-  @override
-  void search(String query) {}
 }
 
 const windowsInstalledApps = [
@@ -163,5 +153,6 @@ openWindowsSplitTunneling(
 }
 
 /// The Installed tab's apps, fixed.
-Override windowsAppPicker() =>
-    appPickerControllerProvider.overrideWith(_StaticWindowsApps.new);
+Override windowsAppPicker() => appPickerControllerProvider.overrideWith(
+  () => FixedAppPicker(windowsInstalledApps),
+);

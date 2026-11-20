@@ -17,25 +17,20 @@ import 'package:glitch_vpn/features/settings/presentation/rule_form_sheet.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
 import '../../support/fixtures.dart';
+import '../../support/fixed_app_picker.dart';
 import '../../support/panel_host.dart';
 import '../../support/process_picker_host.dart';
 import '../../support/pump_screen.dart';
 
-class _ManyApps extends AppPickerController {
-  @override
-  AppPickerState build() => AppPickerReady(
-    apps: [
-      for (var index = 0; index < 30; index++)
-        PickableApp(
-          value: 'tool$index.exe',
-          label: 'Tool $index',
-          subtitle: null,
-          iconKey: 'tool$index.exe',
-        ),
-    ],
-    icons: const {},
-  );
-}
+final _manyApps = [
+  for (var index = 0; index < 30; index++)
+    PickableApp(
+      value: 'tool$index.exe',
+      label: 'Tool $index',
+      subtitle: null,
+      iconKey: 'tool$index.exe',
+    ),
+];
 
 void main() {
   setUpAll(loadAppFonts);
@@ -49,7 +44,9 @@ void main() {
         tester,
         mode: ShellMode.desktopAdvanced,
         overrides: <Override>[
-          appPickerControllerProvider.overrideWith(_ManyApps.new),
+          appPickerControllerProvider.overrideWith(
+            () => FixedAppPicker(_manyApps),
+          ),
           runningProcessesSourceProvider.overrideWithValue(
             FakeRunningProcesses(const []),
           ),
