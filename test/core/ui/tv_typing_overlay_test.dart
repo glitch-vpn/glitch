@@ -183,6 +183,55 @@ void main() {
     expect(watcher.listening, 0);
   });
 
+  testWidgets('a scrollable inside the field does not move the cut', (
+    tester,
+  ) async {
+    await pumpOverlay(tester);
+
+    final inner = tester.element(find.byType(EditableText));
+    ScrollMetricsNotification(
+      metrics: FixedScrollMetrics(
+        minScrollExtent: 0,
+        maxScrollExtent: 500,
+        pixels: 0,
+        viewportDimension: 100,
+        axisDirection: AxisDirection.right,
+        devicePixelRatio: 1,
+      ),
+      context: inner,
+    ).dispatch(inner);
+    await pumpFrames(tester, frames: 2);
+
+    final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
+    expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
+  });
+
+  testWidgets('the cut follows the last metrics of a layout', (tester) async {
+    await pumpOverlay(tester);
+
+    final clipElement = tester.element(find.byType(ClipRect).first);
+    void notify(double extent) {
+      ScrollMetricsNotification(
+        metrics: FixedScrollMetrics(
+          minScrollExtent: 0,
+          maxScrollExtent: extent,
+          pixels: 0,
+          viewportDimension: 100,
+          axisDirection: AxisDirection.down,
+          devicePixelRatio: 1,
+        ),
+        context: clipElement,
+      ).dispatch(clipElement);
+    }
+
+    notify(500);
+    notify(0);
+    await pumpFrames(tester, frames: 2);
+
+    final clip = tester.widget<ClipRect>(find.byType(ClipRect).first);
+    expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
+  });
+
   group('a link longer than the panel can hold', () {
     final longText = List.filled(60, 'vless://example.net:443?a=b').join('&');
 

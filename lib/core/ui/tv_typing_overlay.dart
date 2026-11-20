@@ -124,6 +124,8 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   /// shown Cancel and Save, or a route covers this one.
   bool _hostHoldsBack = false;
   bool _fieldScrolls = false;
+  bool _latestFieldScrolls = false;
+  bool _syncScheduled = false;
   bool _sawKeyboard = false;
   bool _committing = false;
   String? _error;
@@ -192,6 +194,27 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   void _keyboardShown() {
     _hostHoldsBack = true;
     if (!_keyboardUp) setState(() => _keyboardUp = true);
+  }
+
+  /// Whether the panel's own view scrolls. The text field's scrollable inside
+  /// it reports too, and its extent moves with every line typed, so only the
+  /// outermost one counts. Several metrics arrive in one layout; the last is
+  /// the one a rebuild reads.
+  bool _trackFieldScroll(ScrollMetricsNotification notification) {
+    if (notification.depth != 0) return false;
+    _latestFieldScrolls = notification.metrics.maxScrollExtent > 0;
+    if (_latestFieldScrolls != _fieldScrolls && !_syncScheduled) {
+      _syncScheduled = true;
+      // A metrics notification arrives during layout, where a rebuild is not
+      // allowed.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _syncScheduled = false;
+        if (mounted && _fieldScrolls != _latestFieldScrolls) {
+          setState(() => _fieldScrolls = _latestFieldScrolls);
+        }
+      });
+    }
+    return false;
   }
 
   Future<void> _commit() async {
@@ -332,21 +355,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
                               child: NotificationListener<
                                 ScrollMetricsNotification
                               >(
-                                onNotification: (notification) {
-                                  final scrolls =
-                                      notification.metrics.maxScrollExtent > 0;
-                                  if (scrolls != _fieldScrolls) {
-                                    WidgetsBinding.instance
-                                        .addPostFrameCallback((_) {
-                                          if (mounted) {
-                                            setState(
-                                              () => _fieldScrolls = scrolls,
-                                            );
-                                          }
-                                        });
-                                  }
-                                  return false;
-                                },
+                                onNotification: _trackFieldScroll,
                                 child: ClipRect(
                                   clipper: _RingRoom(
                                     reach,
