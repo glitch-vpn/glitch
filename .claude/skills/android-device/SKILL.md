@@ -20,11 +20,12 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   After `flutter clean`, `flutter run` stops at once with «package identifier or launch activity not
   found»: the launcher is an `<activity-alias>` (the icon disguise), which the tool reads only from a
   built APK, not from the manifest. Build once with `flutter build apk --debug`, then `flutter run`.
-- A build can report success with an APK that holds no assets (the build record of another path,
-  `windows-host`, *One path to the checkout*): the app then crashes on a missing shader and draws blank
-  icons. Count them before installing — `unzip -l <apk> | grep -c flutter_assets` is about 280 — and
-  run `flutter clean` and build again when it is a handful.
-  `flutter test -d` uninstalls the package first, and so does a failed reinstall: the configs go, and
+- A build started through a link to the checkout stops and names the folder to build from
+  (`docs/map/platform.md`, *Android*). An APK already built through a link can still hold no assets:
+  the app then crashes on a missing shader and draws blank icons. Count them before installing —
+  `unzip -l <apk> | grep -c flutter_assets` is about 280 — and run `flutter clean` and build from the
+  real path when it is a handful (`windows-host`, *One path to the checkout*).
+- `flutter test -d` uninstalls the package first, and so does a failed reinstall: the configs go, and
   with them the database key the AndroidKeyStore held, which nothing restores — backup is off on
   purpose (`docs/map/platform.md`, *Android*). Never `pm clear` a device whose configs matter.
 - The app's own screens are driven through Marionette, not coordinates (`marionette`); adb and a

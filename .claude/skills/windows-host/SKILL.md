@@ -60,6 +60,9 @@ build's that the new one did not write, so a build from one path deletes the fil
 wrote: the app builds without `kernel_blob.bin` and the window fails to start, or without
 `AssetManifest.bin` and the fonts, and every icon is a blank box. An editor or another session opened
 at the other path does this as surely as a command run there. `flutter clean` clears the record.
+The Android build refuses that second path and names the directory to build from
+(`docs/map/platform.md`, *Android*). A Windows build does not: CMake's real-path lookup leaves a
+junction as it was given.
 
 Kotlin's incremental compiler stores plugin sources relative to the project, and with a plugin on one
 drive and the project on another the Android build fails with `this and base files have different

@@ -34,3 +34,14 @@ Probe, 2026-11-17: `gradlew help` started from the junction sees `settingsDir` a
 `android/settings.gradle.kts`. A second build through the junction after a clean also packed three
 assets: any build through the link breaks, not only one after builds from `F:`. The person, the same
 day: not worth the check now.
+
+## Card
+Goal: A build started through a link to the checkout stops at once and names the folder to build from, and how to change to it.
+Out of scope: deleting or changing the junction; rewriting the build onto the real path; a Windows stop, because CMake's real-path lookup does not resolve a Windows junction.
+Domains: platform (`android/settings.gradle.kts` stops the Android build). The platform rule is in `docs/map/platform.md`; `windows-host` and `android-device` point at it.
+Contract: none
+Design: none
+Copy: none
+Flows: none. The message is a failed build, not a screen.
+Done when: `gradlew help` from the real checkout succeeds; the same command from the junction fails and names the real checkout; `flutter analyze` is clean. Do not run the app.
+Base: oss at db0e2b634b83fdf0d5cdfd3c50bf90a9e64aaa7a

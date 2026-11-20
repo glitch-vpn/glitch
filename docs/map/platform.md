@@ -13,6 +13,12 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 
 ### Android
 
+- **A build through a link to the checkout stops.** `android/settings.gradle.kts` compares the
+  project directory with its real path and fails before any task, naming the directory to build
+  from. Flutter records outputs by the path text it was given, so a build through a junction or a
+  symlink ships an APK without its fonts and native libraries (`windows-host`, *One path to the
+  checkout*). The comparison is the path text, because the link and its target are one directory. The
+  Windows build has no copy of this check: CMake's real-path lookup does not resolve a Windows junction.
 - **The app draws edge-to-edge**: `drawUnderSystemBars()` (`lib/app/system_bars.dart`) asks for
   `SystemUiMode.edgeToEdge` at start, since below Android 15 the window otherwise ends above the
   navigation bar and the system paints it its own colour. `GlitchNavigationBar` makes that bar
