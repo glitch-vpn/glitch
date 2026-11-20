@@ -43,4 +43,6 @@ The picker tests — the stub, the controller, the process and split-tunnel pick
 
 ## Cost
 
-The coordinator made the change itself. No separate builder, and no device walk. The style review was read against the diff; the reviewer could not be started. No blocking findings.
+The coordinator made the change itself. No separate builder, and no device walk: the card names no flow, and the task said not to drive a device.
+
+Reviewed after the commits, both on Grok 4.7 Extra High: the style review and the app-ui review. Neither had a finding. The pre-commit passes for comments and names were part of the style review.
