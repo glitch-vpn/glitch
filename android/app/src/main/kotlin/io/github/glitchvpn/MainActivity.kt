@@ -30,8 +30,8 @@ import kotlin.concurrent.thread
  * settings, where the user turns the always-on VPN and its lockdown on, and names the Android release. Writes a file the user picks
  * through the system's document picker, from bytes Dart hands over. Says whether the device is a television,
  * and the name its user gave it, which the device link shows the other end. On a television,
- * takes the keyboard's first Back before the keyboard does, until Dart says that keyboard
- * is handled or stops watching.
+ * takes the keyboard's first Back before the keyboard does while that keyboard is up for the
+ * app. Dart saying it is handled, stopping the watch, and leaving the app all end that wait.
  */
 class MainActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
@@ -98,8 +98,10 @@ class MainActivity : FlutterActivity() {
     /**
      * A television's keyboard floats: it reports no inset, and it takes the first Back for itself
      * without the app seeing it. Back reaches the app's views before the keyboard, so while the
-     * app watches the keyboard it takes that first Back, hides the keyboard itself and says so; the
-     * next Back goes on as any other.
+     * keyboard is up for the app it takes that first Back, hides the keyboard itself and says so;
+     * the next Back goes on as any other. The watch can still be on after that Back, after Dart
+     * says the keyboard is handled, and after the app is left: those end the keyboard being up,
+     * not the watch.
      */
     private fun takeBackForKeyboard(event: KeyEvent): Boolean {
         if (!keyboardUp || event.keyCode != KeyEvent.KEYCODE_BACK) return false
