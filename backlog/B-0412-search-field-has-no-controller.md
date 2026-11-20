@@ -14,3 +14,11 @@ The shared search field takes no controller, so «clear the search» after a pic
 ## What should happen
 
 `GlitchSearchField` takes a controller (or exposes a clear), and the pickers clear it through that.
+
+## Done, 2026-11-20
+
+The shared search takes a controller. Clearing empties the text and tells the list, and the field keeps its focus. Add rule and split tunneling clear through it. 8b8f2340.
+
+## Cost
+
+The coordinating session made the change. Style and domain review agents were not run: the reviewer model was unavailable. The diff was read against the card and `docs/code-style.md`.

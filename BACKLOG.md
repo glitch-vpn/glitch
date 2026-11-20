@@ -103,7 +103,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0392](backlog/B-0392-core-sniffing-test-flakes-xray-only.md) `vpn` A core sniffing test fails now and then in the xray-only build
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
 - [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
-- [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it
 - [B-0362](backlog/B-0362-geo-rule-without-tag-falls-through.md) `vpn` `data` A block or proxy rule whose geo file was skipped or lacks the tag falls to the catch-all
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
@@ -131,6 +130,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it
 - [B-0519](backlog/B-0519-routing-import-silent-on-bad-file.md) `app-ui` Routing's New group from file says nothing for a file that does not read
 - [B-0521](backlog/B-0521-windows-drops-every-app-link.md) `platform` Windows drops every glitchvpn:// link
 - [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
