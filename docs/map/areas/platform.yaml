@@ -3,9 +3,10 @@
 domain: platform
 areas:
   - id: platform/android
-    what: The Android module — the manifest, MainActivity, resources, backup rules and Gradle
+    what: The Android module — the manifest, MainActivity, resources, backup rules and Gradle — and the script that renders its television banners
     paths:
       - android/**
+      - tool/android/**
       - lib/app/launcher_disguise.dart
       - lib/app/television.dart
       - lib/app/television.g.dart
