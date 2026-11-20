@@ -266,7 +266,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
             final buttonsRow =
                 _keyboardUp ? 0.0 : (metrics.spacingSm + metrics.control);
             final top = TvLayout.safeVertical;
-            final bottom = keyboardHeight - TvLayout.typingKeyboardGap * scale;
+            final bottom = keyboardHeight + TvLayout.typingKeyboardGap * scale;
             final width =
                 widget.wide
                     ? constraints.maxWidth - 2 * TvLayout.safeHorizontal

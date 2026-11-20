@@ -8,6 +8,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog_card.dart';
 import 'package:glitch_vpn/core/ui/keyboard_forcer.dart';
+import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/ui/tv_typing_overlay.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -88,6 +89,21 @@ void main() {
 
     expect(find.text(_labels.common.cancel), findsOneWidget);
     expect(FocusManager.instance.primaryFocus?.debugLabel, _labels.common.save);
+  });
+
+  testWidgets('the panel stands its gap above the keyboard', (tester) async {
+    await pumpOverlay(tester);
+
+    final panel = find.byType(GlitchDialogCard);
+    final scale = tester.element(panel).tokens.metrics.scale;
+    final stageHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    final keyboardTop = stageHeight * (1 - TvLayout.keyboardShare);
+
+    expect(
+      tester.getBottomLeft(panel).dy,
+      moreOrLessEquals(keyboardTop - TvLayout.typingKeyboardGap * scale),
+    );
   });
 
   group('a link longer than the panel can hold', () {
