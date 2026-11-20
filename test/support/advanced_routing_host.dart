@@ -13,6 +13,7 @@ import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/result.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/data_providers.dart' hide preferences;
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -43,16 +44,16 @@ import 'routing_fixtures.dart';
 
 /// The files the user would save or pick, as a test hands them over.
 class FakeProfileFiles implements ProfileFiles {
-  FakeProfileFiles({this.picked});
+  FakeProfileFiles({this.picked = const NothingPicked()});
 
-  final String? picked;
+  final PickedTextFile picked;
   final saved = <(String, String)>[];
 
   @override
   Future<void> save(String name, String text) async => saved.add((name, text));
 
   @override
-  Future<String?> pick() async => picked;
+  Future<PickedTextFile> pick() async => picked;
 }
 
 /// A rule repository that writes nothing and remembers what it was asked, so a

@@ -13,7 +13,10 @@ import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/theme/glitch_icons.g.dart';
 import 'package:glitch_vpn/core/ui/glitch_checkbox.dart';
 import 'package:glitch_vpn/core/ui/glitch_select.dart';
+import 'package:glitch_vpn/core/ui/glitch_radio.dart';
+import 'package:glitch_vpn/core/ui/glitch_surface.dart';
 import 'package:glitch_vpn/core/ui/glitch_toggle.dart';
+import 'package:glitch_vpn/core/utils/picked_text_file.dart';
 import 'package:glitch_vpn/data/db/app_database.dart'
     show manualProviderDefaultName;
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -364,7 +367,7 @@ void main() {
     tester,
   ) async {
     final files = FakeProfileFiles(
-      picked: '{"name":"Office","direct":["example.org"]}',
+      picked: const PickedText('{"name":"Office","direct":["example.org"]}'),
     );
     await pumpPage(tester, files: files);
 
@@ -380,6 +383,70 @@ void main() {
     await pumpFrames(tester, frames: 12);
 
     expect(repository.created, [('Office', 1)]);
+  });
+
+  // New group's goldens never pick a file, so a refusal and a closed picker
+  // are invisible to them.
+  testWidgets('a file that does not read says so as a paste would', (
+    tester,
+  ) async {
+    final files = FakeProfileFiles(picked: const PickedUnreadable());
+    await pumpPage(tester, files: files);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text(labels.newGroup.fromFile));
+    await pumpFrames(tester, frames: 12);
+
+    expect(
+      find.text(AppLocale.en.translations.routingLink.refused.profile),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<GlitchToast>(find.byType(GlitchToast)).type,
+      GlitchToastType.warning,
+    );
+    expect(_radioOn(tester, labels.newGroup.fromFile), isFalse);
+    expect(repository.created, isEmpty);
+  });
+
+  testWidgets('nothing picked says nothing', (tester) async {
+    final files = FakeProfileFiles(picked: const NothingPicked());
+    await pumpPage(tester, files: files);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.text(labels.newGroup.fromFile));
+    await pumpFrames(tester, frames: 12);
+
+    expect(find.byType(GlitchToast), findsNothing);
+    expect(_radioOn(tester, labels.newGroup.fromFile), isFalse);
+    expect(repository.created, isEmpty);
+  });
+
+  testWidgets('a paste that is no profile says the profile was refused', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+
+    await tester.tap(find.text(labels.group.kNew));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, 'Mine');
+    await tester.tap(find.text(labels.newGroup.fromLink));
+    await pumpFrames(tester, frames: 12);
+    await tester.enterText(find.byType(EditableText).last, 'not a profile');
+    await pumpFrames(tester, frames: 12);
+    await tester.tap(find.widgetWithText(GlitchButton, labels.newGroup.create));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await pumpFrames(tester, frames: 12);
+
+    expect(
+      find.text(AppLocale.en.translations.routingLink.refused.profile),
+      findsOneWidget,
+    );
+    expect(repository.created, isEmpty);
   });
 
   group('where a group applies', () {
@@ -739,4 +806,16 @@ void main() {
       lessThanOrEqualTo(edge),
     );
   });
+}
+
+bool _radioOn(WidgetTester tester, String label) {
+  final surface =
+      find
+          .ancestor(of: find.text(label), matching: find.byType(GlitchSurface))
+          .first;
+  return tester
+      .widget<GlitchRadio>(
+        find.descendant(of: surface, matching: find.byType(GlitchRadio)),
+      )
+      .value;
 }

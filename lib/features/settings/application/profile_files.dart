@@ -26,9 +26,7 @@ abstract interface class ProfileFiles {
   /// writes nothing.
   Future<void> save(String name, String text);
 
-  /// The text of the file the user picks, or null when none was picked or the
-  /// file is too large to be a profile.
-  Future<String?> pick();
+  Future<PickedTextFile> pick();
 }
 
 class SystemProfileFiles implements ProfileFiles {
@@ -53,12 +51,8 @@ class SystemProfileFiles implements ProfileFiles {
   }
 
   @override
-  Future<String?> pick() async => switch (await pickTextFile(
-    maximumBytes: maximumProfileFileBytes,
-  )) {
-    PickedText(:final text) => text,
-    NothingPicked() || PickedUnreadable() => null,
-  };
+  Future<PickedTextFile> pick() =>
+      pickTextFile(maximumBytes: maximumProfileFileBytes);
 }
 
 @Riverpod(keepAlive: true)

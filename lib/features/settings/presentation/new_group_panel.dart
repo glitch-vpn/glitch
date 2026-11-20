@@ -18,6 +18,7 @@ import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/glitch_select.dart';
 import '../../../core/ui/glitch_surface.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/utils/picked_text_file.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../application/profile_files.dart';
@@ -138,20 +139,28 @@ Future<void> showNewGroup(BuildContext context, WidgetRef ref) {
   );
 }
 
+void _refuseProfile(GlitchToastMessenger? toasts, Translations translations) {
+  toasts?.show(
+    type: GlitchToastType.warning,
+    message: translations.routingLink.refused.profile,
+  );
+}
+
 Future<RoutingLinkImport?> _readLink(
   String raw,
   GlitchToastMessenger? toasts,
   Translations translations,
 ) async {
-  final incoming = await readIncomingLink(raw.trim());
-  if (incoming is! IncomingRoutingProfile) {
-    toasts?.show(
-      type: GlitchToastType.warning,
-      message: translations.routingLink.refused.profile,
-    );
-    return null;
+  switch (await readIncomingLink(raw.trim())) {
+    case IncomingRoutingProfile(:final json):
+      return _readProfile(json, toasts, translations);
+    case IncomingImport() ||
+        IncomingConfigs() ||
+        IncomingDeviceLink() ||
+        IncomingRefused():
+      _refuseProfile(toasts, translations);
+      return null;
   }
-  return _readProfile(incoming.json, toasts, translations);
 }
 
 /// Reads the profile document a link or a file carries, saying why when it is
@@ -164,10 +173,7 @@ Future<RoutingLinkImport?> _readProfile(
   final read = await readRoutingLinkOnWorker(json);
   switch (read) {
     case null:
-      toasts?.show(
-        type: GlitchToastType.warning,
-        message: translations.routingLink.refused.profile,
-      );
+      _refuseProfile(toasts, translations);
       return null;
     case Err(:final failure):
       toasts?.show(
@@ -180,23 +186,30 @@ Future<RoutingLinkImport?> _readProfile(
   }
 }
 
-/// Asks for a file and reads the profile in it; a file that is no profile is
-/// said so and leaves the choice as it was.
+/// Asks for a file and reads the profile in it. A closed dialog stays quiet.
+/// A file the app cannot read, or that is no profile, is said so and the
+/// choice stays.
 Future<void> _pickFile(
   _NewGroupDraft draft,
   ProfileFiles files,
   GlitchToastMessenger? toasts,
   Translations translations,
 ) async {
-  final text = await files.pick();
-  if (text == null) return;
-  final read = await _readProfile(text, toasts, translations);
-  if (read == null) return;
-  draft.fileProfile = read;
-  if (draft.name.text.trim().isEmpty) {
-    draft.name.text = read.suggestedName ?? '';
+  switch (await files.pick()) {
+    case NothingPicked():
+      return;
+    case PickedUnreadable():
+      _refuseProfile(toasts, translations);
+      return;
+    case PickedText(:final text):
+      final read = await _readProfile(text, toasts, translations);
+      if (read == null) return;
+      draft.fileProfile = read;
+      if (draft.name.text.trim().isEmpty) {
+        draft.name.text = read.suggestedName ?? '';
+      }
+      draft.pick(_Source.file);
   }
-  draft.pick(_Source.file);
 }
 
 class _NewGroupDraft extends ChangeNotifier {

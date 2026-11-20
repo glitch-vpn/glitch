@@ -160,8 +160,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   Windows offers text extensions; Android offers every file, since its dialog filters by MIME type and
   the plugin gives a WireGuard or AmneziaWG `.conf` none. A file over the caller's cap or not UTF-8 is
   unreadable, and an exception from the picker, a device with no document picker included, picks
-  nothing. The television says an unreadable file so like a paste; Routing's import does not yet
-  (B-0519), and the file's size is checked after the picker's copy (B-0518). Android's picker copies the
+  nothing. The television and Routing's New group say an unreadable file so like a paste. The file's
+  size is checked after the picker's copy (B-0518). Android's picker copies the
   file to `getCacheDir()/<uuid>/<name>` and never removes it, so the helper deletes that folder after the
   read, whatever the read came to and only when its parent is `getTemporaryDirectory()`: a config's keys
   do not stay outside the encrypted store.
