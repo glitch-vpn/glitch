@@ -48,9 +48,11 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
   lacks `NOT_METERED` even when the Wi-Fi beneath it has it (measured on a Redmi Note 10 Pro, MIUI), so
   the answer reads metered while connected.
 - **Android TV lists and launches the same APK.** Each launcher alias carries `LEANBACK_LAUNCHER` beside
-  `LAUNCHER`, so a disguised launcher shows on a television too; the application's `android:banner` is
-  `drawable-nodpi/tv_banner.png` (320x180, the mascot on black with the brand's pink and blue offsets, drawn
-  from `assets/images/dog.svg`); `touchscreen` and `leanback` are `uses-feature` with `required="false"`.
+  `LAUNCHER`, so a disguised launcher shows on a television too, and its own `android:banner`
+  (`drawable-nodpi/tv_banner_glitch.png`, `tv_banner_weather.png`, `tv_banner_camera.png`, 320x180): the
+  alias's mimic SVG centred on that icon's background colour from `res/values/launcher_disguise.xml`, with
+  no text. `python -I tool/android/tv_banners.py` renders them from `design/assets/images/mimic/`.
+  `touchscreen` and `leanback` are `uses-feature` with `required="false"`.
   `MainActivity`'s channel `io.github.glitchvpn/television` answers `isTelevision`
   (`UiModeManager.currentModeType == UI_MODE_TYPE_TELEVISION` or the leanback feature); Dart reads it once as
   `isTelevisionProvider` (`lib/app/television.dart`), false off Android.
