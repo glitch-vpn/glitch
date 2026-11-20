@@ -205,8 +205,8 @@ caret through the embedding and no arrow leaves the field. A check address is a 
   row (TV49), and a routing link goes to the routing import with TV18 as it was. Type a link is TV20, the overlay over
   TV18 (`typeIntoAddConfig`, `tv/tv_type_into_flow.dart`, wide, taking what is saved as a paste is taken: one that
   reads goes on to TV21, one that does not keeps the overlay open, and any text that does not read leaves the flow
-  with the text it had). A close on the text the flow already holds does not read it again: `AddConfigFlow.load`
-  drops the read it has, and the same text is not read a second time. TV21's config text, and the drawer a link
+  with the text it had). A close on text the flow already holds leaves it: `AddConfigFlow.load` drops the
+  read it has before it puts the text back. TV21's config text, and the drawer a link
   from outside opens, is `AddConfigField` with `typesInOverlay`: one stop whose OK opens the same overlay. TV21 is K7's `AddConfigStepperBody` (`showPaste:
   false`, `fillSheet` so Add stands at the foot of K7's height) and `AddConfigStepperActions`, whose buttons the
   screen wraps in `TvFocusBox` through `focusTarget`: the fetching button stays a stop, and a failed fetch starts

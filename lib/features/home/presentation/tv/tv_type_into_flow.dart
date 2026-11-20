@@ -17,9 +17,9 @@ import '../add_config_stepper.dart';
 /// config text of TV21), taking what is saved as a paste is taken. One that
 /// reads is the flow's text from then on; one that does not keeps the overlay
 /// open with the field's message, and an empty one acts as Cancel. Whatever
-/// does not read leaves the flow with the text it had before. Text the flow
-/// already holds is not read again: [AddConfigFlow.load] drops the read it has
-/// before it puts the text back, and the same text does not read a second time.
+/// does not read leaves the flow with the text it had before.
+/// [AddConfigFlow.load] drops the read it has before it puts the text back, so
+/// text the flow already holds is left as it is.
 ///
 /// Answers what the saved text was read as.
 Future<LoadedText> typeIntoAddConfig(

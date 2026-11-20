@@ -183,6 +183,8 @@ void main() {
     expect(watcher.listening, 0);
   });
 
+  // A golden never injects the field's own scrollable, so it cannot see a cut
+  // taken from that instead of the panel.
   testWidgets('a scrollable inside the field does not move the cut', (
     tester,
   ) async {
@@ -206,6 +208,8 @@ void main() {
     expect(clip.clipper!.getClip(const Size(100, 100)).top, lessThan(0));
   });
 
+  // A golden never sends two metrics in one layout, so it cannot see an
+  // earlier one winning the cut.
   testWidgets('the cut follows the last metrics of a layout', (tester) async {
     await pumpOverlay(tester);
 

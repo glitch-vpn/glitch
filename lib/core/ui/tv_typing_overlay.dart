@@ -173,6 +173,10 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
 
   void _claimHost() {
     if (_hostHoldsBack) return;
+    _askHostToTakeBack();
+  }
+
+  void _askHostToTakeBack() {
     _hostHoldsBack = true;
     unawaited(ref.read(keyboardForcerProvider)());
   }
@@ -196,10 +200,9 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     if (!_keyboardUp) setState(() => _keyboardUp = true);
   }
 
-  /// Whether the panel's own view scrolls. The text field's scrollable inside
-  /// it reports too, and its extent moves with every line typed, so only the
-  /// outermost one counts. Several metrics arrive in one layout; the last is
-  /// the one a rebuild reads.
+  /// The text field's scrollable inside the panel reports too, and its extent
+  /// moves with every line typed, so only the outermost one counts. Several
+  /// metrics arrive in one layout; the last is the one a rebuild reads.
   bool _trackFieldScroll(ScrollMetricsNotification notification) {
     if (notification.depth != 0) return false;
     _latestFieldScrolls = notification.metrics.maxScrollExtent > 0;
@@ -244,9 +247,10 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _hostHoldsBack = true;
       _field.requestFocus();
-      unawaited(ref.read(keyboardForcerProvider)());
+      // Done dismisses the keyboard, so a refusal asks again even when the
+      // host already holds Back.
+      _askHostToTakeBack();
     });
   }
 

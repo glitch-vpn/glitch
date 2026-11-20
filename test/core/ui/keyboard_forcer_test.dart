@@ -136,7 +136,7 @@ void main() {
     });
   });
 
-  test('handled tells the host the keyboard is no longer up', () {
+  test('the host is told when the keyboard is no longer up', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final asked = <String>[];
     messenger.setMockMethodCallHandler(channel, (call) async {
