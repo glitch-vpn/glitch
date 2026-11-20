@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -785,6 +786,47 @@ void main() {
       ]);
       expect(await settings().readConnectedServerIds(), hasLength(2));
     });
+
+    test(
+      'returning the engine to Auto keeps the server selection on Auto',
+      () async {
+        final linked = linking({VpnEngine.xray, VpnEngine.mihomo});
+        await controller().addConfigs(xrayCarriedLink('vless', 'ordinary'));
+        await controller().addConfigs(
+          File('test/fixtures/amnezia.conf').readAsStringSync(),
+        );
+        const autoSelection = SelectedAllProviders();
+        valueOf(await controller().selectAllProviders());
+
+        valueOf(await settings().setEngineMode(EngineMode.xray));
+        valueOf(await controller().connect());
+        expect(linked.connected!.map((server) => server.protocol), [
+          ServerProtocol.vless,
+        ]);
+        linked.emit(VpnStatus.connected);
+        final reportedServer = liveServer('ordinary');
+        linked.emitSelection(
+          reportedPool(servers: [reportedServer], selected: reportedServer),
+        );
+        await pumpEventQueue();
+
+        await controller().disconnect();
+        linked.emit(VpnStatus.disconnected);
+        await pumpEventQueue();
+        valueOf(await settings().setEngineMode(EngineMode.auto));
+
+        expect(container.read(homeControllerProvider).selection, autoSelection);
+        expect(await settings().readSelection(), autoSelection);
+        valueOf(await controller().connect());
+        expect(linked.preferences?.engineMode, EngineMode.auto);
+        expect(
+          linked.connected!.map((server) => server.protocol),
+          unorderedEquals([ServerProtocol.vless, ServerProtocol.amneziaWg]),
+        );
+        expect(container.read(homeControllerProvider).selection, autoSelection);
+        expect(await settings().readSelection(), autoSelection);
+      },
+    );
 
     test('is stored and comes back after a restart', () async {
       await seed();
