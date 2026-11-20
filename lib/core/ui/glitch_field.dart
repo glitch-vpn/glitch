@@ -45,8 +45,6 @@ enum GlitchFieldTone {
   };
 }
 
-/// Empties [controller] and tells [onChanged].
-///
 /// [TextEditingController.clear] leaves `onChanged` uncalled, so a list
 /// filtered from the field would keep the old query. The clear control and a
 /// search emptied from outside both go through here.

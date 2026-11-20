@@ -88,7 +88,6 @@ void main() {
           controller: controller,
           onChanged: reported.add,
         ),
-        settle: false,
       );
 
       controller.clear();

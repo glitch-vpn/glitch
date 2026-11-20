@@ -117,6 +117,7 @@ void main() {
             .text,
         isEmpty,
       );
+      // Replacing the field to empty it would drop the caret.
       expect(tester.state(find.byType(GlitchSearchField)), same(search));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),

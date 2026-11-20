@@ -21,4 +21,4 @@ The shared search takes a controller. Clearing empties the text and tells the li
 
 ## Cost
 
-The coordinating session made the change. Style and domain review agents were not run: the reviewer model was unavailable. The diff was read against the card and `docs/code-style.md`.
+The coordinating session made the change. Style review's four notes are fixed with it: both Browse tests say why the field must stay, the unfocused pump settles, and the clear comment no longer restates its signature. Domain review and the Windows walk follow.
