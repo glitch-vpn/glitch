@@ -204,29 +204,36 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   /// the first call dropped is not committed again.
   void _commit(_Address row) {
     if (!_rows.contains(row)) return;
-    if (_apply(row, row.controller.text) != null) {
-      setState(() => row.invalid = true);
+    switch (_apply(row, row.controller.text)) {
+      case TvTypingWritten() || TvTypingLeftAlone():
+        break;
+      case TvTypingRefused():
+        setState(() => row.invalid = true);
     }
   }
 
   /// Applies [raw] to [row]: a valid address is saved, an empty one drops the
   /// row, and anything else is refused with the message the field shows,
   /// unsaved.
-  String? _apply(_Address row, String raw) {
+  TvTypingOutcome _apply(_Address row, String raw) {
     final text = raw.trim();
-    if (text == (row.saved ?? '') && text.isNotEmpty) return null;
+    if (text == (row.saved ?? '') && text.isNotEmpty) {
+      return const TvTypingWritten();
+    }
 
     if (text.isEmpty) {
       final hadSaved = row.saved != null;
       _drop(row);
       if (hadSaved) _write();
-      return null;
+      return const TvTypingWritten();
     }
-    if (!isValidCheckAddress(text)) return context.t.url.schemeUnsupported;
+    if (!isValidCheckAddress(text)) {
+      return TvTypingRefused(context.t.url.schemeUnsupported);
+    }
     if (_rows.any((other) => other != row && other.saved == text)) {
       _drop(row);
       _write();
-      return null;
+      return const TvTypingWritten();
     }
     setState(() {
       row.invalid = false;
@@ -234,7 +241,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       row.controller.text = text;
     });
     _write();
-    return null;
+    return const TvTypingWritten();
   }
 
   /// Takes [row] out; a remote standing on it keeps its place.
@@ -252,12 +259,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       context,
       label: context.t.diagnostics.checkAddresses,
       initialText: row.saved ?? '',
-      commit: (text) {
-        final refusal = _apply(row, text);
-        return refusal == null
-            ? const TvTypingWritten()
-            : TvTypingRefused(refusal);
-      },
+      commit: (text) => _apply(row, text),
     );
     if (!mounted) return;
     if (row.saved == null && _rows.contains(row)) _drop(row);
