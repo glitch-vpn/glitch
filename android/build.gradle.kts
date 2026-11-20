@@ -1,3 +1,6 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
+
 allprojects {
     repositories {
         google()
@@ -15,6 +18,13 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+
+    pluginManager.withPlugin("com.android.library") {
+        val appNdkVersion = rootProject.project(":app").extensions.getByType<ApplicationExtension>().ndkVersion
+        extensions.getByType<LibraryAndroidComponentsExtension>().finalizeDsl {
+            it.ndkVersion = appNdkVersion
+        }
+    }
 }
 
 // Force compileSdk 36 for plugins that ship with lower (e.g. fluttertoast at 33)
