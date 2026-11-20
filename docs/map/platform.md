@@ -104,6 +104,8 @@ the TUN on Android, the service and UAC on Windows — is the plugin's (`docs/ma
 
 ### Windows
 
+- The Windows runner's version resource supplies the company and product names for the database
+  and secure storage folder (`docs/map/data.md`, *The encrypted database*).
 - **`ensureAdmin()` returning false is not an error**: UAC launched an elevated process and this one
   is about to exit. Code that carries on unelevated is the bug.
 - The installer installs the `GlitchVpnCore` service, which runs as LocalSystem and admits only

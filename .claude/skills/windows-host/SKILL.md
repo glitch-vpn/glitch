@@ -81,17 +81,14 @@ at once is capped in `dart_test.yaml` (`docs/map/app-ui.md`, *Tests*).
 
 - The app's own window is driven through Marionette (`marionette`), not by clicks and screenshots; the
   window tools below are for its frame, the tray, UAC and the installer.
-- `flutter run -d windows` builds and runs the app here; so does `flutter build windows --debug`, whose
-  binary is `build\windows\x64\runner\Debug\glitch.exe` (that running it is part of the work:
-  CLAUDE.md, *Environment*).
+- `flutter run -d windows` builds and launches the app here. `flutter build windows --debug` writes
+  `build\windows\x64\runner\Debug\glitch.exe` for a separate launch.
 - An installed Glitch VPN runs the `GlitchVpnCore` service from startup (`CLAUDE.local.md` says
   whether this machine has one). Look before starting anything —
   `Get-Process glitch -ErrorAction SilentlyContinue`, `Get-Service GlitchVpnCore` — and never stop,
   restart or reconfigure a service you did not start.
-- A debug build and an installed release share one database (`%APPDATA%\app.glitch.vpn\Glitch\glitch.db`):
-  what a walk changes in the debug app — the mode, the engine, a rule — the person's installed app opens
-  with. Change only what the walk must, and put each back through the app's own screens before leaving; a
-  change that cannot be put back is not made.
+- For the debug and release database and secure storage folders, see `docs/map/data.md`,
+  *The encrypted database*.
 - The person may be using the machine during a walk, so nothing a walk sends may reach another window:
   `SendKeys` and a real pointer go to whatever holds the foreground, and once typed a test value and Enter
   into the person's own window (2026-11-14). Post `WM_KEYDOWN`/`WM_KEYUP` (Enter, Tab) and `WM_CHAR` (text)

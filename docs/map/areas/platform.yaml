@@ -27,6 +27,7 @@ areas:
       - assets/images/tray_*.ico
     tests:
       - flutter build windows --debug
+      - powershell -NoProfile -File windows/test_data_folder.ps1 Debug
     checks: [AF-01/launch, AF-01/window]
     checklists: [UC-03, UC-05]
 

@@ -89,7 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
+#ifdef _DEBUG
+            VALUE "CompanyName", "app.glitch.vpn.debug" "\0"
+#else
             VALUE "CompanyName", "app.glitch.vpn" "\0"
+#endif
             VALUE "FileDescription", "Glitch" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "glitch" "\0"
