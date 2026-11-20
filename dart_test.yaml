@@ -1,0 +1,9 @@
+# How many test files run at once on Windows. Each file is its own Flutter
+# process, and a golden file holds a full screen. The runner's default is half
+# the processors, which is enough of those processes to exhaust commit charge.
+# Four at a time is the room one `flutter test test/golden` needs
+# (docs/map/app-ui.md, Tests). A command that passes --concurrency uses that
+# number instead, as the Windows CI job does.
+on_os:
+  windows:
+    concurrency: 4

@@ -958,5 +958,8 @@ Areas: `docs/map/areas/app-ui.yaml`.
 - `test/app/`, `test/core/` (but `l10n`), `test/features/` — widget and notifier tests, one subject a
   file.
 - `test/golden/` — the golden suites, images in `test/golden/goldens/`; a failed run writes
-  `test/golden/failures/`, gitignored.
+  `test/golden/failures/`, gitignored. On Windows, `dart_test.yaml` runs four test files at
+  once, for the whole run. A golden file is its own Flutter process, and the runner's default
+  of half the processors exhausts commit charge. A command that passes `--concurrency` uses
+  that number, as CI does.
 - `test/support/pump_screen.dart` (`pumpScreen`, the golden matrix), `panel_host.dart` (a shell to open a sheet or drawer over, for a panel golden), `home_harness.dart`, `console.dart`.
