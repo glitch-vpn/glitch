@@ -278,6 +278,44 @@ void main() {
         expect(_text(_t.addConfig.submit), findsOneWidget);
       });
     });
+
+    final closesUnchanged = <String, Future<void> Function(WidgetTester)>{
+      'Back, then Back': (tester) async {
+        await pressBack(tester);
+        await pressBack(tester);
+      },
+      'Back, then Cancel': (tester) async {
+        await pressBack(tester);
+        await pressKeys(tester, [
+          LogicalKeyboardKey.arrowLeft,
+          LogicalKeyboardKey.select,
+        ]);
+      },
+      'Back, then Save on the same text': (tester) async {
+        await pressBack(tester);
+        await pressKeys(tester, [LogicalKeyboardKey.select]);
+      },
+      'Done on the same text': pressKeyboardDone,
+      'Done on an emptied field': (tester) async {
+        await typeOnKeyboard(tester, '');
+        await pressKeyboardDone(tester);
+      },
+    };
+    closesUnchanged.forEach((name, close) {
+      testWidgets('$name leaves Add storing the config', (tester) async {
+        await underAndroid(() async {
+          await openConfigText(tester);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+          await close(tester);
+          await pressKeys(tester, [LogicalKeyboardKey.arrowDown]);
+          expect(_focused(), _t.addConfig.submit);
+          await pressKeys(tester, [LogicalKeyboardKey.select]);
+
+          expect(RecordingAddController.stored, [tvAddedServer]);
+        });
+      });
+    });
   });
 
   testWidgets('Add stores a config and returns to Home', (tester) async {

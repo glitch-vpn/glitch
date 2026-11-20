@@ -17,7 +17,9 @@ import '../add_config_stepper.dart';
 /// config text of TV21), taking what is saved as a paste is taken. One that
 /// reads is the flow's text from then on; one that does not keeps the overlay
 /// open with the field's message, and an empty one acts as Cancel. Whatever
-/// does not read leaves the flow with the text it had before.
+/// does not read leaves the flow with the text it had before. Text the flow
+/// already holds is not read again: [AddConfigFlow.load] drops the read it has
+/// before it puts the text back, and the same text does not read a second time.
 ///
 /// Answers what the saved text was read as.
 Future<LoadedText> typeIntoAddConfig(
@@ -35,17 +37,25 @@ Future<LoadedText> typeIntoAddConfig(
     wide: true,
     multiline: before.contains('\n'),
     commit: (text) async {
-      if (text.trim().isEmpty) return const TvTypingLeftAlone();
-      loaded = await flow.load(text);
-      if (loaded != LoadedText.unreadable) return const TvTypingWritten();
-      return TvTypingRefused(switch (flow.fieldError) {
+      TvTypingOutcome refused() => TvTypingRefused(switch (flow.fieldError) {
         AddConfigFieldError.encrypted => t.addConfig.cryptUnsupported,
         _ => t.configImport.malformedLink,
       });
+      if (text.trim().isEmpty) return const TvTypingLeftAlone();
+      if (text == flow.input.text) {
+        if (flow.canSubmit) {
+          loaded = LoadedText.reads;
+          return const TvTypingWritten();
+        }
+        return refused();
+      }
+      loaded = await flow.load(text);
+      if (loaded != LoadedText.unreadable) return const TvTypingWritten();
+      return refused();
     },
   );
 
-  if (loaded != LoadedText.reads) {
+  if (loaded != LoadedText.reads && flow.input.text != before) {
     if (before.trim().isEmpty) {
       flow.input.clear();
     } else {
