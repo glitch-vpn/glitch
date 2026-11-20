@@ -11,8 +11,8 @@ $ErrorActionPreference = 'Stop'
 
 $executablePath = Join-Path $PSScriptRoot "../build/windows/x64/runner/$BuildMode/glitch.exe"
 $executable = Get-Item -LiteralPath $executablePath
-$versionInfo = $executable.VersionInfo
-$dataFolder = "$($versionInfo.CompanyName)\$($versionInfo.ProductName)"
+$versionResource = $executable.VersionInfo
+$dataFolder = "$($versionResource.CompanyName)\$($versionResource.ProductName)"
 
 $expectedFolder = if ($BuildMode -eq 'Debug') {
     'app.glitch.vpn.debug\Glitch'
