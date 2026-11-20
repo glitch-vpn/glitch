@@ -163,8 +163,6 @@ Future<RoutingLinkImport?> _readLink(
   }
 }
 
-/// Reads the profile document a link or a file carries, saying why when it is
-/// refused.
 Future<RoutingLinkImport?> _readProfile(
   String json,
   GlitchToastMessenger? toasts,
@@ -186,9 +184,6 @@ Future<RoutingLinkImport?> _readProfile(
   }
 }
 
-/// Asks for a file and reads the profile in it. A closed dialog stays quiet.
-/// A file the app cannot read, or that is no profile, is said so and the
-/// choice stays.
 Future<void> _pickFile(
   _NewGroupDraft draft,
   ProfileFiles files,
