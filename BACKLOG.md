@@ -69,7 +69,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
-- [B-0519](backlog/B-0519-routing-import-silent-on-bad-file.md) `app-ui` Routing's New group from file says nothing for a file that does not read
 - [B-0516](backlog/B-0516-awg-reads-connected-carrying-nothing.md) `vpn` `app-ui` An awg session whose server never answers reads «Connected» for minutes
 - [B-0515](backlog/B-0515-diagnostics-stopped-early-counts-zero.md) `app-ui` `copy` A diagnostics run stopped before any server finished reads «0 of 0 servers»
 - [B-0512](backlog/B-0512-logs-length-setting-and-files.md) `app-ui` `data` `vpn` `copy` `design` Logs and the request inspector keep as many lines as the user sets, and write to a file
@@ -132,6 +131,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0519](backlog/B-0519-routing-import-silent-on-bad-file.md) `app-ui` Routing's New group from file says nothing for a file that does not read
 - [B-0521](backlog/B-0521-windows-drops-every-app-link.md) `platform` Windows drops every glitchvpn:// link
 - [B-0504](backlog/B-0504-core-resolution-test-races.md) `vpn` A core test's cleanup races mihomo's resolver under -race
 - [B-0509](backlog/B-0509-windows-connect-slow-reads-disconnected.md) `vpn` `app-ui` On Windows a connect and a disconnect take long, and a connect reads Disconnected midway
