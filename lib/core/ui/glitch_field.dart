@@ -45,6 +45,19 @@ enum GlitchFieldTone {
   };
 }
 
+/// Empties [controller] and tells [onChanged].
+///
+/// [TextEditingController.clear] leaves `onChanged` uncalled, so a list
+/// filtered from the field would keep the old query. The clear control and a
+/// search emptied from outside both go through here.
+void clearSearchText(
+  TextEditingController controller,
+  ValueChanged<String>? onChanged,
+) {
+  controller.clear();
+  onChanged?.call('');
+}
+
 /// The app's one text field (F2): five types, the tones and a compact search.
 /// A config shows its value whole, wrapping onto further lines.
 ///
@@ -299,10 +312,7 @@ class _GlitchFieldState extends State<GlitchField> {
   bool get _showsCounter =>
       widget.byteLimit != null && _bytes * 5 >= widget.byteLimit! * 4;
 
-  void _clear() {
-    widget.controller.clear();
-    widget.onChanged?.call('');
-  }
+  void _clear() => clearSearchText(widget.controller, widget.onChanged);
 
   /// The tone owns the ring. A search takes the focus ring only; its fill
   /// carries hover (`SEARCH_LOOK`).

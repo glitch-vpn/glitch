@@ -20,6 +20,7 @@ class ProcessSearchLine extends StatelessWidget {
     required this.source,
     required this.onQuery,
     required this.onSource,
+    this.controller,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class ProcessSearchLine extends StatelessWidget {
   final ProcessSource source;
   final ValueChanged<String> onQuery;
   final ValueChanged<ProcessSource> onSource;
+
+  /// Empties the search after a pick. Absent where a pick leaves the panel.
+  final GlitchSearchController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,7 @@ class ProcessSearchLine extends StatelessWidget {
               minWidth: searchMinimumWidth * metrics.scale,
             ),
             child: GlitchSearchField(
+              controller: controller,
               placeholder: context.t.common.search,
               onChanged: onQuery,
             ),

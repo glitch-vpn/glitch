@@ -6,18 +6,28 @@ import 'package:flutter/material.dart';
 
 import 'glitch_field.dart';
 
-/// F2's search over a list, owning the text it holds: the caller hears each
-/// change and keeps no controller.
+/// Clears one [GlitchSearchField] without replacing it, so the field keeps
+/// its focus. One controller drives one field.
+class GlitchSearchController {
+  _GlitchSearchFieldState? _field;
+
+  void clear() => _field?._clear();
+}
+
+/// F2's search over a list. The field owns the text; the caller hears each
+/// change. [controller] empties that text without replacing the field.
 class GlitchSearchField extends StatefulWidget {
   const GlitchSearchField({
     required this.placeholder,
     required this.onChanged,
+    this.controller,
     this.compact = false,
     super.key,
   });
 
   final String placeholder;
   final ValueChanged<String> onChanged;
+  final GlitchSearchController? controller;
 
   /// The 32 search of a phone toolbar, where every control of the row has one
   /// height.
@@ -31,10 +41,29 @@ class _GlitchSearchFieldState extends State<GlitchSearchField> {
   final _controller = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller?._field = this;
+  }
+
+  @override
+  void didUpdateWidget(GlitchSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+    if (oldWidget.controller?._field == this) {
+      oldWidget.controller?._field = null;
+    }
+    widget.controller?._field = this;
+  }
+
+  @override
   void dispose() {
+    if (widget.controller?._field == this) widget.controller?._field = null;
     _controller.dispose();
     super.dispose();
   }
+
+  void _clear() => clearSearchText(_controller, widget.onChanged);
 
   @override
   Widget build(BuildContext context) => GlitchField(

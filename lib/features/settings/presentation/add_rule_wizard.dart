@@ -50,7 +50,7 @@ Future<void> showAddRuleWizard(
   final editor = ref.read(standardRoutingEditorProvider);
   final region = deviceRegion ?? PlatformDispatcher.instance.locale.countryCode;
   final windows = defaultRoutingPlatform() == RoutingPlatform.desktop;
-  final searchReset = ValueNotifier<int>(0);
+  final searchController = GlitchSearchController();
 
   /// A name the user picks from a file joins the rule's apps as a typed one
   /// does, and the search is emptied so it stands in view.
@@ -58,8 +58,7 @@ Future<void> showAddRuleWizard(
     final name =
         await ref.read(processPickerControllerProvider.notifier).browse();
     if (name == null) return;
-    searchReset.value++;
-    ref.read(appPickerControllerProvider.notifier).search('');
+    searchController.clear();
     if (!flow.apps.contains(name)) flow.toggleApp(name);
   }
 
@@ -130,12 +129,16 @@ Future<void> showAddRuleWizard(
             SliverToBoxAdapter(
               child: SizedBox(height: panelContext.tokens.metrics.spacingSm),
             ),
-            _AppSlivers(flow: flow, windows: windows, searchReset: searchReset),
+            _AppSlivers(
+              flow: flow,
+              windows: windows,
+              searchController: searchController,
+            ),
           ],
         ),
       };
     },
-  ).whenComplete(searchReset.dispose);
+  );
 }
 
 /// The step bars over the step's content, 12 apart.
@@ -345,14 +348,12 @@ class _AppSlivers extends ConsumerStatefulWidget {
   const _AppSlivers({
     required this.flow,
     required this.windows,
-    required this.searchReset,
+    required this.searchController,
   });
 
   final AddRuleFlow flow;
   final bool windows;
-
-  /// Counts up when something other than the user empties the search.
-  final ValueNotifier<int> searchReset;
+  final GlitchSearchController searchController;
 
   @override
   ConsumerState<_AppSlivers> createState() => _AppSliversState();
@@ -360,20 +361,6 @@ class _AppSlivers extends ConsumerStatefulWidget {
 
 class _AppSliversState extends ConsumerState<_AppSlivers> {
   String _query = '';
-
-  @override
-  void initState() {
-    super.initState();
-    widget.searchReset.addListener(_clearQuery);
-  }
-
-  @override
-  void dispose() {
-    widget.searchReset.removeListener(_clearQuery);
-    super.dispose();
-  }
-
-  void _clearQuery() => setState(() => _query = '');
 
   void _search(String query) {
     setState(() => _query = query);
@@ -403,7 +390,7 @@ class _AppSliversState extends ConsumerState<_AppSlivers> {
                   onChanged: _search,
                 )
                 : ProcessSearchLine(
-                  key: ValueKey(widget.searchReset.value),
+                  controller: widget.searchController,
                   source: processPicker.source,
                   onQuery: _search,
                   onSource:
@@ -450,8 +437,7 @@ class _AppSliversState extends ConsumerState<_AppSlivers> {
             return UseNameRow(
               name: offer,
               onTap: () {
-                widget.searchReset.value++;
-                ref.read(appPickerControllerProvider.notifier).search('');
+                widget.searchController.clear();
                 if (!flow.apps.contains(offer)) flow.toggleApp(offer);
               },
             );

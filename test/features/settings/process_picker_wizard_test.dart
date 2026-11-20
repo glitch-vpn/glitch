@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show TargetPlatform;
 import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
+import 'package:glitch_vpn/core/ui/glitch_search_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
@@ -71,11 +72,21 @@ void main() {
       await tester.enterText(find.byType(EditableText).first, 'curl');
       await tester.pump(const Duration(milliseconds: 300));
       await pumpFrames(tester);
+      final search = tester.state(find.byType(GlitchSearchField));
       await tester.tap(find.text('Use curl.exe'));
       await pumpFrames(tester);
 
       expect(find.text('curl.exe'), findsOneWidget);
       expect(find.text('Add 1'), findsOneWidget);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .controller
+            .text,
+        isEmpty,
+      );
+      // Replacing the field to empty it would drop the caret.
+      expect(tester.state(find.byType(GlitchSearchField)), same(search));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
@@ -89,12 +100,24 @@ void main() {
         browsed: 'tool.exe',
       );
 
+      await tester.enterText(find.byType(EditableText).first, 'curl');
+      await tester.pump(const Duration(milliseconds: 300));
+      await pumpFrames(tester);
+      final search = tester.state(find.byType(GlitchSearchField));
       await tester.tap(find.text('Browse…'));
       await pumpFrames(tester);
 
       expect(file.asked, 1);
       expect(find.text('tool.exe'), findsOneWidget);
       expect(find.text('Add 1'), findsOneWidget);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText).first)
+            .controller
+            .text,
+        isEmpty,
+      );
+      expect(tester.state(find.byType(GlitchSearchField)), same(search));
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );

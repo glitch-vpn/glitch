@@ -14,6 +14,7 @@ import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_loader.dart';
+import '../../../core/ui/glitch_search_field.dart';
 import '../../../core/ui/glitch_segmented.dart';
 import '../../../data/db/app_database.dart' show RoutingRule;
 import '../../../data/db/tables.dart';
@@ -33,7 +34,7 @@ import 'routing_changes.dart';
 /// ticking an app the other list holds moves it here rather than doubling.
 Future<void> showSplitTunneling(BuildContext context, int groupId) {
   final outcome = ValueNotifier<RuleOutcome>(RuleOutcome.direct);
-  final searchReset = ValueNotifier<int>(0);
+  final searchController = GlitchSearchController();
   final kind =
       defaultRoutingPlatform() == RoutingPlatform.android
           ? RuleKind.app
@@ -53,7 +54,7 @@ Future<void> showSplitTunneling(BuildContext context, int groupId) {
                   ? _BrowseFooter(
                     groupId: groupId,
                     outcome: outcome.value,
-                    searchReset: searchReset,
+                    searchController: searchController,
                   )
                   : null,
           slivers: [
@@ -62,14 +63,11 @@ Future<void> showSplitTunneling(BuildContext context, int groupId) {
               kind: kind,
               outcome: outcome.value,
               onOutcome: (value) => outcome.value = value,
-              searchReset: searchReset,
+              searchController: searchController,
             ),
           ],
         ),
-  ).whenComplete(() {
-    outcome.dispose();
-    searchReset.dispose();
-  });
+  ).whenComplete(outcome.dispose);
 }
 
 /// The group's rules as the routing state holds them now.
@@ -89,12 +87,11 @@ Future<void> _addProcessName(
   required int groupId,
   required RuleOutcome outcome,
   required String name,
-  required ValueNotifier<int> searchReset,
+  required GlitchSearchController searchController,
 }) async {
   final report = repositoryFailureReporter(context);
   final rules = _rulesOf(ref, groupId);
-  searchReset.value++;
-  ref.read(appPickerControllerProvider.notifier).search('');
+  searchController.clear();
   final held =
       rules
           .where((rule) => rule.kind == RuleKind.process && rule.value == name)
@@ -122,12 +119,12 @@ class _BrowseFooter extends ConsumerWidget {
   const _BrowseFooter({
     required this.groupId,
     required this.outcome,
-    required this.searchReset,
+    required this.searchController,
   });
 
   final int groupId;
   final RuleOutcome outcome;
-  final ValueNotifier<int> searchReset;
+  final GlitchSearchController searchController;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Center(
@@ -143,7 +140,7 @@ class _BrowseFooter extends ConsumerWidget {
           groupId: groupId,
           outcome: outcome,
           name: name,
-          searchReset: searchReset,
+          searchController: searchController,
         );
       },
     ),
@@ -157,16 +154,14 @@ class _SplitTunnelingSlivers extends ConsumerStatefulWidget {
     required this.kind,
     required this.outcome,
     required this.onOutcome,
-    required this.searchReset,
+    required this.searchController,
   });
 
   final int groupId;
   final RuleKind kind;
   final RuleOutcome outcome;
   final ValueChanged<RuleOutcome> onOutcome;
-
-  /// Counts up when something other than the user empties the search.
-  final ValueNotifier<int> searchReset;
+  final GlitchSearchController searchController;
 
   @override
   ConsumerState<_SplitTunnelingSlivers> createState() =>
@@ -178,20 +173,6 @@ class _SplitTunnelingSliversState
   String _query = '';
 
   bool get _windows => widget.kind == RuleKind.process;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.searchReset.addListener(_clearQuery);
-  }
-
-  @override
-  void dispose() {
-    widget.searchReset.removeListener(_clearQuery);
-    super.dispose();
-  }
-
-  void _clearQuery() => setState(() => _query = '');
 
   void _search(String query) {
     setState(() => _query = query);
@@ -286,7 +267,7 @@ class _SplitTunnelingSliversState
               AppSearchLine(placeholder: t.common.search, onChanged: _search)
             else
               ProcessSearchLine(
-                key: ValueKey(widget.searchReset.value),
+                controller: widget.searchController,
                 source: processPicker.source,
                 onQuery: _search,
                 onSource:
@@ -362,7 +343,7 @@ class _SplitTunnelingSliversState
                   groupId: widget.groupId,
                   outcome: widget.outcome,
                   name: offer,
-                  searchReset: widget.searchReset,
+                  searchController: widget.searchController,
                 ),
           );
         }

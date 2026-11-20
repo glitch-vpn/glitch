@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_search_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_segmented.dart';
 import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/vpn/installed_apps_source.dart';
@@ -186,6 +187,7 @@ void main() {
 
         expect(find.text('Use curl.exe'), findsOneWidget);
 
+        final search = tester.state(find.byType(GlitchSearchField));
         await tester.tap(find.text('Use curl.exe'));
         await tester.pumpAndSettle();
         await tester.pump(const Duration(milliseconds: 300));
@@ -197,6 +199,8 @@ void main() {
           find.byType(EditableText).first,
         );
         expect(field.controller.text, isEmpty);
+        // Replacing the field to empty it would drop the caret.
+        expect(tester.state(find.byType(GlitchSearchField)), same(search));
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
@@ -229,6 +233,8 @@ void main() {
           browsed: 'tool.exe',
         );
 
+        await type(tester, 'curl');
+        final search = tester.state(find.byType(GlitchSearchField));
         await tester.tap(find.text('Browse…'));
         await tester.pumpAndSettle();
 
@@ -236,6 +242,14 @@ void main() {
         expect(host.repository.added, [
           (1, RuleKind.process, 'tool.exe', RuleOutcome.direct),
         ]);
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText).first)
+              .controller
+              .text,
+          isEmpty,
+        );
+        expect(tester.state(find.byType(GlitchSearchField)), same(search));
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
