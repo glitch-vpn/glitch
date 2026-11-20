@@ -78,6 +78,36 @@ void main() {
       expect(reported, ['curl', '']);
     });
 
+    testWidgets('a tap outside that clears puts the caret back', (
+      tester,
+    ) async {
+      final controller = GlitchSearchController();
+      await pumpScreen(
+        tester,
+        Column(
+          children: [
+            GlitchSearchField(
+              placeholder: 'Search',
+              controller: controller,
+              onChanged: (_) {},
+            ),
+            TextButton(onPressed: controller.clear, child: const Text('Use')),
+          ],
+        ),
+        // The focused field's caret blinks for ever.
+        settle: false,
+      );
+
+      await tester.enterText(find.byType(EditableText), 'curl');
+      await tester.pump();
+      await tester.tap(find.text('Use'));
+      await tester.pump();
+
+      final editable = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editable.controller.text, isEmpty);
+      expect(editable.focusNode.hasFocus, isTrue);
+    });
+
     testWidgets('tells the listener when nothing is typed', (tester) async {
       final controller = GlitchSearchController();
       final reported = <String>[];

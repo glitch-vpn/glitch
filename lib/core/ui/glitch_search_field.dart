@@ -39,6 +39,7 @@ class GlitchSearchField extends StatefulWidget {
 
 class _GlitchSearchFieldState extends State<GlitchSearchField> {
   final _controller = TextEditingController();
+  final _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -60,16 +61,22 @@ class _GlitchSearchFieldState extends State<GlitchSearchField> {
   void dispose() {
     if (widget.controller?._field == this) widget.controller?._field = null;
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
-  void _clear() => clearSearchText(_controller, widget.onChanged);
+  void _clear() {
+    clearSearchText(_controller, widget.onChanged);
+    // The tap that clears lands outside the field, which drops the caret.
+    _focusNode.requestFocus();
+  }
 
   @override
   Widget build(BuildContext context) => GlitchField(
     type: GlitchFieldType.search,
     compact: widget.compact,
     controller: _controller,
+    focusNode: _focusNode,
     placeholder: widget.placeholder,
     onChanged: widget.onChanged,
   );

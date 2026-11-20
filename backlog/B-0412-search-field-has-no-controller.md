@@ -21,4 +21,4 @@ The shared search takes a controller. Clearing empties the text and tells the li
 
 ## Cost
 
-The coordinating session made the change. Style review's four notes are fixed with it: both Browse tests say why the field must stay, the unfocused pump settles, and the clear comment no longer restates its signature. Domain review and the Windows walk follow.
+The coordinating session made the change. Style review's four notes are fixed with it: both Browse tests say why the field must stay, the unfocused pump settles, and the clear comment no longer restates its signature. Domain review's blocking finding, a tap outside the field dropping the caret before the clear, is fixed by putting the caret back. The Windows walk follows.

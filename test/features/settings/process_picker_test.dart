@@ -201,6 +201,7 @@ void main() {
         expect(field.controller.text, isEmpty);
         // Replacing the field to empty it would drop the caret.
         expect(tester.state(find.byType(GlitchSearchField)), same(search));
+        expect(field.focusNode.hasFocus, isTrue);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
@@ -251,6 +252,13 @@ void main() {
         );
         // Replacing the field to empty it would drop the caret.
         expect(tester.state(find.byType(GlitchSearchField)), same(search));
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText).first)
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
       },
       variant: TargetPlatformVariant.only(TargetPlatform.windows),
     );
