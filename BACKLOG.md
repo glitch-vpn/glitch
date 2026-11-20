@@ -82,7 +82,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0494](backlog/B-0494-core-smoke-fails-single-engine.md) `vpn` The core's smoke suite fails when one engine is built out
 - [B-0495](backlog/B-0495-linkrelay-close-test-flaky.md) `vpn` The link relay's close test fails one run in three
 - [B-0498](backlog/B-0498-xray-inspector-names-no-process.md) `vpn` On Windows, xray's Inspector names no process for a process rule
-- [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
 - [B-0500](backlog/B-0500-one-ndk-version.md) `platform` `repo` The app and its plugins build with one Android NDK
 - [B-0501](backlog/B-0501-user-server-collections.md) `data` `app-ui` `copy` `design` The user makes groups of servers from several providers — after the release (the person)
 - [B-0484](backlog/B-0484-direct-ipv6-refused-without-exit-ipv6.md) `vpn` A direct-routed IPv6 destination is refused when the proxy exit has no IPv6
@@ -129,6 +128,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
 - [B-0466](backlog/B-0466-picker-test-stubs-search-host.md) `app-ui` Test stubs of the app picker reload from the host when a search runs
 - [B-0431](backlog/B-0431-golden-suite-out-of-memory-on-windows.md) `repo` The whole golden suite runs out of memory in one process on Windows
 - [B-0412](backlog/B-0412-search-field-has-no-controller.md) `app-ui` Clearing the shared search field means rebuilding it

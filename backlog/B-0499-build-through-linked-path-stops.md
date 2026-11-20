@@ -45,3 +45,11 @@ Copy: none
 Flows: none. The message is a failed build, not a screen.
 Done when: `gradlew help` from the real checkout succeeds; the same command from the junction fails and names the real checkout; `flutter analyze` is clean. Do not run the app.
 Base: oss at db0e2b634b83fdf0d5cdfd3c50bf90a9e64aaa7a
+
+## Done
+
+The Android build stops when its project directory is a junction or a symlink, and the message names the resolved folder and says to change to it. `gradlew help` from the real checkout succeeds and from the junction fails with that message. `flutter analyze` is clean. A Windows build is unchanged, because CMake's real-path lookup does not resolve a junction. 6c8c86f69c0831550a8231618b47786c1e38ccc6.
+
+## Cost
+
+The coordinating session made the change itself. Domain and style reviewers could not be launched, so the session read the diff against the card and `docs/code-style.md`. QA was not run: the change is a failed build, and the app was not run.
