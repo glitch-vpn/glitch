@@ -13,6 +13,7 @@ import 'package:glitch_vpn/app/shell/tv_shell.dart';
 import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/tv_running_text.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
@@ -362,4 +363,52 @@ Future<void> focusPillItem(
 Future<void> typeOnKeyboard(WidgetTester tester, String text) async {
   tester.testTextInput.enterText(text);
   await pumpFrames(tester, frames: 2);
+}
+
+/// K32's five servers of the user's own, with their pings and no country, so
+/// the list stays flat; [longName] stands
+/// in for «Office», the name longer than its row.
+ProviderWithServers ownServersGroup({String? longName}) {
+  final named = [
+    ('Home router', null, 61),
+    (longName ?? 'Office', null, 84),
+    ('Helsinki VPS', null, 132),
+    ('Old VPS', null, 240),
+    ('Proxy at work', null, 310),
+  ];
+  return manualGroupOf([
+    for (final (index, (name, country, ping)) in named.indexed)
+      savedServer(
+        31 + index,
+        name,
+        countryCode: country,
+      ).copyWith(lastPingMs: Value(ping)),
+  ]);
+}
+
+/// The distance a running name has moved, in pixels.
+double runShift(WidgetTester tester) =>
+    -tester
+        .widget<Transform>(
+          find.descendant(
+            of: find.byType(TvRunningText),
+            matching: find.byType(Transform),
+          ),
+        )
+        .transform
+        .getTranslation()
+        .x;
+
+/// Pumps a run that has begun to the middle of its slide, K32's
+/// `round(over / 2)`, in frames of 50 ms.
+Future<void> pumpToRunMiddle(WidgetTester tester, String name) async {
+  final box = find.ancestor(
+    of: find.text(name),
+    matching: find.byType(ClipRect),
+  );
+  final overflow =
+      tester.getSize(find.text(name)).width - tester.getSize(box.first).width;
+  for (var frame = 0; frame < 400 && runShift(tester) < overflow / 2; frame++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
