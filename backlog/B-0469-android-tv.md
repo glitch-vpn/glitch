@@ -1316,3 +1316,40 @@ Stale on the pages, to change in the next design round, where the code follows w
   link that holds them (B-0473, part 2a).
 - Flow T's step 5 lists Settings' sections without Connection, which K35 includes (TV42, TV43).
 - Cost: design-system-sync (Sonnet), about 200k tokens, 71 tool calls, 7 minutes.
+
+## The person's answers on TV60–TV65, 2026-11-23
+
+1. No search in split tunnelling: a TV has few apps.
+2. The ticked apps are not lifted: the list runs by name. The rule type comes back: the choice of
+   direct or proxy, in the lead under «Hide system apps».
+3. The subscription's address stays masked on the TV, to revisit if users ask.
+4. The TLS fingerprint stays a general setting, with no choice per provider: Details on the TV has none.
+   Read by the coordinator as the TV's Connection gaining the general TLS fingerprint (today it has
+   none), a row that opens a choice screen as Language does (TV24); told to the person with that reading.
+5. One D-pad stop per read-only block.
+6. «Couldn't update — it will retry» breaks the rule against separator glyphs: the copywriter rewords it
+   (TV16, TV65 and the phone).
+
+## Card (design: split tunnelling's rule type, the TV's TLS fingerprint, and the stale lines)
+Goal: The pages draw the person's answers and stop drawing lines the code no longer ships.
+Out of scope: code; Details (TV63–TV65) beyond the fingerprint's absence, which the person approved.
+Domains: design.
+Contract: none.
+Design:
+- TV60–TV62: the apps by name only, with none lifted; the lead under «Hide system apps» gains the rule
+  type, direct or proxy, as the phone's Standard lists name them. Draw how the D-pad changes it without
+  changing it by passing through it.
+- The TV's Connection (TV42) gains TLS fingerprint, a row that opens a choice screen as Language does
+  (TV24), with K15's values.
+- The stale lines:
+  - TV58's line is «Scan with your phone's camera»;
+  - TV19, TV22 and TV29 and K34's ways to add take «Scan with your phone's camera» under the code and
+    «In Glitch VPN on a computer, choose Send to TV and enter the address and code» for the computer;
+  - K34 and K38 say the QR carries a `glitchvpn://link/…` link holding the address, the port and the
+    code;
+  - flow T's step 5 lists Connection among Settings' sections.
+Copy: the shipped strings (`lib/i18n/en.i18n.json`), quoted; a new one is listed for the copywriter.
+Flows: none.
+Done when: the frames are on the pages, with their `flow-T.js` entries, and the report lists the
+decisions and any question for the person with options and a recommendation.
+Base: oss at the commit that adds this card (the brief names it).
