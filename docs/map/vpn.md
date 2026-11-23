@@ -262,7 +262,7 @@ whose firewall drops ICMP; it is not evidence of a dead server, and the app meas
 ### What the plugin already has, and what it does not do
 
 Already there, and not to be rebuilt: the app listing on Android (`appsListing`, `appsIcon`) and its check of which given packages are
-installed (`appsInstalled`) and on
+installed (`appsInstalled`) and a package's label (`appsLabel`, one `getApplicationInfo` per package, not the listing) and on
 Windows (`listInstalledApps`, `pickExecutable`, `appIcons`), `measurePings`, the inspector and the log
 verbosity, `splitTunnelingType` / `splitTunnelingApps`, the `routing:` and `dns:` parameters of
 `connect()`, and state replay on reattach. Nothing is needed from it for the HWID, which is made

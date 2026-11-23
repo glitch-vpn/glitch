@@ -118,25 +118,13 @@ class InstalledAppsSource {
     }
   }
 
-  /// The label of one Android app by [package], system apps included and
-  /// wherever the app sits in the picker's listing; null when it is not
-  /// installed, off Android, or the lookup failed. The existence check is
-  /// cheap, so a removed app never costs the listing.
+  /// The label of one Android app by [package], system apps included; null when
+  /// it is not installed, off Android, or the lookup failed. The plugin reads
+  /// that one package, never the device's listing.
   Future<String?> label(String package) async {
     if (_platform != RoutingPlatform.android) return null;
     try {
-      if (!(await _core.appsInstalled([package])).contains(package)) {
-        return null;
-      }
-      final page = await _core.appsListing(
-        null,
-        query: package,
-        launchableOnly: false,
-      );
-      for (final info in page.items) {
-        if (info.packageName == package) return info.appName;
-      }
-      return null;
+      return (await _core.appsLabel([package]))[package];
     } catch (_) {
       return null;
     }

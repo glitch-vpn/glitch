@@ -130,57 +130,35 @@ void main() {
     );
 
     group('label', () {
-      void installed(Set<String> packages) => when(
-        () => core.appsInstalled(any()),
-      ).thenAnswer((_) async => packages);
-
       test(
-        'finds a system app by its package, past the picker listing',
+        'names a package from one appsLabel call, not the listing',
         () async {
-          installed({'com.android.chrome'});
           when(
-            () => core.appsListing(
-              any(),
-              query: 'com.android.chrome',
-              launchableOnly: false,
-              limit: any(named: 'limit'),
-            ),
-          ).thenAnswer(
-            (_) async => AndroidAppsPage(
-              items: const [
-                AndroidAppInfo(
-                  packageName: 'com.android.chrome.beta',
-                  appName: 'Chrome Beta',
-                ),
-                AndroidAppInfo(
-                  packageName: 'com.android.chrome',
-                  appName: 'Chrome',
-                ),
-              ],
-              total: 2,
-            ),
-          );
+            () => core.appsLabel(any()),
+          ).thenAnswer((_) async => {'com.android.chrome': 'Chrome'});
 
           expect(await source().label('com.android.chrome'), 'Chrome');
+          verify(() => core.appsLabel(['com.android.chrome'])).called(1);
+          verifyNever(() => core.appsInstalled(any()));
+          verifyNever(
+            () => core.appsListing(
+              any(),
+              query: any(named: 'query'),
+              launchableOnly: any(named: 'launchableOnly'),
+              limit: any(named: 'limit'),
+            ),
+          );
         },
       );
 
-      test('is null without a listing for a package not installed', () async {
-        installed(const {});
+      test('is null for a package the core does not answer', () async {
+        when(() => core.appsLabel(any())).thenAnswer((_) async => const {});
 
         expect(await source().label('com.gone'), isNull);
-        verifyNever(
-          () => core.appsListing(
-            any(),
-            query: any(named: 'query'),
-            launchableOnly: any(named: 'launchableOnly'),
-            limit: any(named: 'limit'),
-          ),
-        );
       });
 
       test('is null when the core throws', () async {
-        when(() => core.appsInstalled(any())).thenThrow(Exception('died'));
+        when(() => core.appsLabel(any())).thenThrow(Exception('died'));
 
         expect(await source().label('com.one'), isNull);
       });
