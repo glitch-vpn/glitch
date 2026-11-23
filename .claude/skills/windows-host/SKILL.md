@@ -82,7 +82,8 @@ at once is capped in `dart_test.yaml` (`docs/map/app-ui.md`, *Tests*).
 - The app's own window is driven through Marionette (`marionette`), not by clicks and screenshots; the
   window tools below are for its frame, the tray, UAC and the installer.
 - `flutter run -d windows` builds and launches the app here. `flutter build windows --debug` writes
-  `build\windows\x64\runner\Debug\glitch.exe` for a separate launch.
+  `build\windows\x64\runner\Debug\glitch.exe` for a separate launch;
+  running it is part of the work (CLAUDE.md, *Environment*).
 - An installed Glitch VPN runs the `GlitchVpnCore` service from startup (`CLAUDE.local.md` says
   whether this machine has one). Look before starting anything —
   `Get-Process glitch -ErrorAction SilentlyContinue`, `Get-Service GlitchVpnCore` — and never stop,
