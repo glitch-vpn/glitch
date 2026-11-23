@@ -8,6 +8,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
+  - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
   - [B-0473](backlog/B-0473-send-diagnostics-to-device.md) `app-ui` `data` `platform` `copy` `design` Diagnostics, logs and the Inspector can be sent to another device of the user's
   - [B-0517](backlog/B-0517-link-from-outside-on-tv.md) `app-ui` A config link from outside opens the phone's panel on the TV
   - [B-0518](backlog/B-0518-picked-file-read-whole.md) `platform` `app-ui` A picked file is read whole into memory before its size is checked
