@@ -23,3 +23,8 @@ double measureLineWidth(BuildContext context, String text, TextStyle style) {
   painter.dispose();
   return width;
 }
+
+/// The height of one line of [style] at the context's text scale. The style
+/// carries its size and its line height, as every token style does.
+double lineHeightOf(BuildContext context, TextStyle style) =>
+    MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;

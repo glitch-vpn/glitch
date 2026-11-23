@@ -11,6 +11,7 @@ import '../../../../core/l10n/subscription_text.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/measure_line_width.dart';
 import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/traffic_bar.dart';
 import '../../../../core/ui/tv_focus.dart';
@@ -67,7 +68,7 @@ class TvPaneHead extends StatelessWidget {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final titleStyle = tokens.typography.title;
-    final factLine = _lineOf(tokens.typography.bodyS);
+    final factLine = lineHeightOf(context, tokens.typography.bodyS);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -83,7 +84,9 @@ class TvPaneHead extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    top: (metrics.control - _lineOf(titleStyle)) / 2,
+                    top:
+                        (metrics.control - lineHeightOf(context, titleStyle)) /
+                        2,
                   ),
                   child: _HeadName(
                     name,
@@ -207,11 +210,9 @@ Widget plainFact(BuildContext context, String text) {
   );
 }
 
-/// A text style's line, in pixels.
-double _lineOf(TextStyle style) => style.fontSize! * style.height!;
-
-/// The head's name: two lines, and past them the second line runs while
-/// [running], as a row's name does, with the first line fixed above it.
+/// The head's name: two lines, and past them the second line is a running text
+/// under a fixed first line, so it runs while [running] and is cut with an
+/// ellipsis otherwise.
 class _HeadName extends StatelessWidget {
   const _HeadName(this.name, {required this.running, required this.style});
 
@@ -221,15 +222,6 @@ class _HeadName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final plain = Text(
-      name,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      style: style,
-    );
-    if (!running || MediaQuery.disableAnimationsOf(context)) {
-      return plain;
-    }
     final textScaler = MediaQuery.textScalerOf(context);
     final direction = Directionality.of(context);
     final locale = Localizations.maybeLocaleOf(context);
@@ -256,7 +248,12 @@ class _HeadName extends StatelessWidget {
                 .end;
         painter.dispose();
         if (lines.length <= 2) {
-          return plain;
+          return Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          );
         }
 
         return Column(
@@ -270,7 +267,7 @@ class _HeadName extends StatelessWidget {
             ),
             TvRunningText(
               name.substring(firstLineEnd).trimLeft(),
-              running: true,
+              running: running,
               style: style,
             ),
           ],

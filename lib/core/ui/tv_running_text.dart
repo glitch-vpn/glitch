@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/glitch_motion.dart';
+import '../theme/glitch_tokens.dart';
 import 'measure_line_width.dart';
 
 /// Pixels within which a width counts as fitting and an offset as at an end;
@@ -12,12 +13,13 @@ import 'measure_line_width.dart';
 const double _edgeTolerance = 1;
 
 /// The numbers of K32's «Длинное имя» (`design/cross-platform/kit-tv.jsx`,
-/// `TvMarquee`): the only copy in the code.
-abstract final class TvRunningTextTiming {
+/// `TvMarquee`): the only copy in the code. Distances are design pixels, to be
+/// multiplied by `metrics.scale` where they are drawn.
+abstract final class TvRunningTextMotion {
   /// The wait before a run, at the start and again after each return.
   static const Duration wait = Duration(seconds: 1);
 
-  /// The slide to the end, in logical pixels a second.
+  /// The slide to the end, in design pixels a second.
   static const double speed = 30;
 
   /// The pause with the end showing.
@@ -26,7 +28,7 @@ abstract final class TvRunningTextTiming {
   /// The slide back, on the curve F14 to F17 share (K32: «на общей кривой»).
   static const Duration slideBack = Duration(milliseconds: 300);
 
-  /// The width of the fade over a hidden side.
+  /// The width of the fade over a hidden side, in design pixels.
   static const double fade = 12;
 
   static Duration slideForward(double overflow) =>
@@ -38,22 +40,22 @@ abstract final class TvRunningTextTiming {
   /// How far the text has moved left, [elapsed] into a cycle.
   static double offsetAt(Duration elapsed, double overflow) {
     final forward = slideForward(overflow);
-    var t = elapsed - wait;
-    if (t <= Duration.zero) {
+    final sinceStart = elapsed - wait;
+    if (sinceStart <= Duration.zero) {
       return 0;
     }
-    if (t < forward) {
-      return overflow * t.inMicroseconds / forward.inMicroseconds;
+    if (sinceStart < forward) {
+      return overflow * sinceStart.inMicroseconds / forward.inMicroseconds;
     }
-    t -= forward + pauseAtEnd;
-    if (t <= Duration.zero) {
+    final sinceEnd = sinceStart - forward - pauseAtEnd;
+    if (sinceEnd <= Duration.zero) {
       return overflow;
     }
-    if (t < slideBack) {
+    if (sinceEnd < slideBack) {
       return overflow *
           (1 -
               GlitchMotion.sharedCurve.transform(
-                t.inMicroseconds / slideBack.inMicroseconds,
+                sinceEnd.inMicroseconds / slideBack.inMicroseconds,
               ));
     }
     return 0;
@@ -88,8 +90,8 @@ class TvRunningText extends StatelessWidget {
       return plain;
     }
     final textWidth = measureLineWidth(context, text, style);
-    final lineHeight =
-        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    final lineHeight = lineHeightOf(context, style);
+    final scale = context.tokens.metrics.scale;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -105,6 +107,7 @@ class TvRunningText extends StatelessWidget {
           width: constraints.maxWidth,
           textWidth: textWidth,
           height: lineHeight,
+          scale: scale,
         );
       },
     );
@@ -119,6 +122,7 @@ class _Run extends StatefulWidget {
     required this.width,
     required this.textWidth,
     required this.height,
+    required this.scale,
   });
 
   final String text;
@@ -127,21 +131,24 @@ class _Run extends StatefulWidget {
   final double width;
   final double textWidth;
   final double height;
+  final double scale;
 
   @override
   State<_Run> createState() => _RunState();
 }
 
 class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
+  double get _designOverflow => widget.overflow / widget.scale;
+
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: TvRunningTextTiming.cycle(widget.overflow),
+    duration: TvRunningTextMotion.cycle(_designOverflow),
   )..repeat();
 
   @override
   void didUpdateWidget(_Run oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final cycle = TvRunningTextTiming.cycle(widget.overflow);
+    final cycle = TvRunningTextMotion.cycle(_designOverflow);
     if (cycle != _controller.duration) {
       _controller
         ..duration = cycle
@@ -158,7 +165,7 @@ class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final overflow = widget.overflow;
-    final fadeStop = TvRunningTextTiming.fade / widget.width;
+    final fadeStop = TvRunningTextMotion.fade * widget.scale / widget.width;
 
     return SizedBox(
       height: widget.height,
@@ -167,7 +174,9 @@ class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
           animation: _controller,
           builder: (context, child) {
             final elapsed = _controller.duration! * _controller.value;
-            final offset = TvRunningTextTiming.offsetAt(elapsed, overflow);
+            final offset =
+                TvRunningTextMotion.offsetAt(elapsed, _designOverflow) *
+                widget.scale;
             final hiddenAtStart = offset > _edgeTolerance;
             final hiddenAtEnd = offset < overflow - _edgeTolerance;
 
