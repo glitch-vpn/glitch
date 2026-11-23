@@ -20,7 +20,7 @@ import '../support/tv_split_tunneling_host.dart';
 
 // Flow T's Settings as K35 draws it, at 960×540 in the four themes: the
 // sections in the lead, a section's rows in main, and the screens under
-// Settings (Language, the DNS server, the licences and a licence's text).
+// Settings (Language, the TLS fingerprint, the DNS server, the licences and a licence's text).
 
 final _labels = AppLocale.en.buildSync();
 
@@ -54,7 +54,7 @@ Future<void> _openDnsServer(
     variant: variant,
     customDnsServers: customDnsServers,
   );
-  await pressKeys(tester, [_down, _right, _down, _down, _down, _select]);
+  await pressKeys(tester, [_down, _down, _right, _down, _down, _down, _select]);
 }
 
 void _frames(
@@ -89,17 +89,30 @@ void main() {
     await pressKeys(tester, [_right, _select]);
   });
 
+  // TV42: Connection, the D-pad on the TLS fingerprint row.
+  _frames('tv42', 'Connection', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right]);
+  });
+
+  // TV66: the TLS fingerprint choice, a screen of its own; From the server is
+  // in force and holds the D-pad, and the list runs under the column's foot.
+  _frames('tv66', 'the TLS fingerprint choice', (tester, variant) async {
+    await pumpTvSettings(tester, variant: variant);
+    await pressKeys(tester, [_down, _right, _select]);
+  });
+
   // TV25: Routing, the D-pad on the ads preset.
   _frames('tv25', 'Routing', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right, _down]);
+    await pressKeys(tester, [_down, _down, _right, _down]);
   });
 
   // TV25 with the D-pad on Split tunneling, the first row of a block whose next
   // row stands under the ring.
   _frames('tv25_split', 'Routing, Split tunneling', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _right]);
+    await pressKeys(tester, [_down, _down, _right]);
     await downTo(tester, 'Split tunneling');
   });
 
@@ -107,7 +120,7 @@ void main() {
   // at the foot of the main column holds the D-pad on Reconnect.
   _frames('tv44', 'the Reconnect toast', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant, sessionUp: true);
-    await pressKeys(tester, [_down, _right, _down, _select]);
+    await pressKeys(tester, [_down, _down, _right, _down, _select]);
   });
 
   // TV60: split tunnelling in All through VPN, so it opens on Bypass VPN; the
@@ -148,13 +161,13 @@ void main() {
   // TV26: Announcements, the D-pad on the second provider.
   _frames('tv26', 'Announcements', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _right, _down]);
+    await pressKeys(tester, [_down, _down, _down, _right, _down]);
   });
 
   // TV27: About, the D-pad on Collect diagnostics.
   _frames('tv27', 'About', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _down, _right]);
+    await pressKeys(tester, [_down, _down, _down, _down, _right]);
   });
 
   // TV39: the DNS server, the D-pad on Cloudflare, Automatic in force and an
@@ -191,14 +204,30 @@ void main() {
   // Mihomo, which stands at the foot of the list and would scroll it.
   _frames('tv40', 'the licences', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _down, _right, _down, _select]);
+    await pressKeys(tester, [
+      _down,
+      _down,
+      _down,
+      _down,
+      _right,
+      _down,
+      _select,
+    ]);
     await downTo(tester, 'Xray-Core');
   });
 
   // TV41: a licence's text, held by the D-pad.
   _frames('tv41', 'a licence text', (tester, variant) async {
     await pumpTvSettings(tester, variant: variant);
-    await pressKeys(tester, [_down, _down, _down, _right, _down, _select]);
+    await pressKeys(tester, [
+      _down,
+      _down,
+      _down,
+      _down,
+      _right,
+      _down,
+      _select,
+    ]);
     await downTo(tester, 'Mihomo');
     await pressKeys(tester, [_select]);
   });

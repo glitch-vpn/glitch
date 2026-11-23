@@ -248,6 +248,7 @@ Future<LiveRuleRepository> openTvSplitTunneling(
   );
   await pressKeys(tester, [
     LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowRight,
   ]);
   await downTo(

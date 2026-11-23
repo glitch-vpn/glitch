@@ -81,6 +81,7 @@ Future<void> pumpTvSettings(
   WidgetTester tester, {
   ThemeVariant variant = ThemeVariant.dark,
   StandardDns standardDns = StandardDns.automatic,
+  String? tlsFingerprint,
   String? customDnsServers,
   ValueChanged<ShellDestination>? chosen,
   bool sessionUp = false,
@@ -95,6 +96,7 @@ Future<void> pumpTvSettings(
     themeMode: variant.mode,
     lightPalette: variant.palette,
     standardDns: standardDns,
+    tlsFingerprint: tlsFingerprint,
   );
 
   await pumpHome(
@@ -167,6 +169,7 @@ Future<void> pumpTvDiagnostics(
     ],
   );
   await pressKeys(tester, [
+    LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.arrowDown,

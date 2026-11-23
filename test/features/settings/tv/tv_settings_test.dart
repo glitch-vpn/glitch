@@ -16,6 +16,8 @@ import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
+import 'package:glitch_vpn/data/vpn/engine_support.dart'
+    show EngineMode, tlsFingerprintChoices;
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -41,7 +43,13 @@ String _section(String name) => 'tv section TvSettingsSection.$name';
 /// Walks the lead from the section the D-pad stands on, the first when it
 /// stands elsewhere, to [name].
 Future<void> _toSection(WidgetTester tester, String name) async {
-  const order = ['interface', 'routing', 'announcements', 'about'];
+  const order = [
+    'interface',
+    'connection',
+    'routing',
+    'announcements',
+    'about',
+  ];
   final from = order.indexWhere(
     (section) => focusedSpot() == _section(section),
   );
@@ -101,6 +109,10 @@ void main() {
     await pumpTvSettings(tester);
 
     await pressKeys(tester, [_down]);
+    expect(focusedSpot(), _section('connection'));
+    expect(find.text(_t.tlsFingerprint.title), findsOneWidget);
+
+    await pressKeys(tester, [_down]);
     expect(focusedSpot(), _section('routing'));
     expect(find.text(_t.routing.adsPreset), findsOneWidget);
 
@@ -121,6 +133,7 @@ void main() {
 
     for (final (name, count) in [
       ('interface', 2),
+      ('connection', 1),
       ('routing', 4),
       ('announcements', 2),
       ('about', 2),
@@ -139,7 +152,13 @@ void main() {
 
     expect(
       {for (final entry in rows.entries) entry.key: entry.value.length},
-      {'interface': 2, 'routing': 4, 'announcements': 2, 'about': 2},
+      {
+        'interface': 2,
+        'connection': 1,
+        'routing': 4,
+        'announcements': 2,
+        'about': 2,
+      },
     );
   });
 
@@ -308,6 +327,95 @@ void main() {
 
       expect(focusedSpot(), 'Cloudflare');
       expect(_focusedFills(tester), contains(_colors(tester).surface2));
+    });
+  });
+
+  group('Connection', () {
+    Future<void> openFingerprint(WidgetTester tester) async {
+      await _toSection(tester, 'connection');
+      await pressKeys(tester, [_right, _select]);
+    }
+
+    testWidgets('the row shows the value in force', (tester) async {
+      await pumpTvSettings(tester, tlsFingerprint: 'firefox');
+      await _toSection(tester, 'connection');
+      await pressKeys(tester, [_right]);
+
+      expect(focusedSpot(), _t.tlsFingerprint.title);
+      expect(find.text('firefox'), findsOneWidget);
+    });
+
+    testWidgets('with none chosen the row says From the server', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await _toSection(tester, 'connection');
+
+      expect(find.text(_t.tlsFingerprint.fromServer), findsOneWidget);
+    });
+
+    testWidgets('OK opens the names with the current one focused', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester, tlsFingerprint: 'firefox');
+      await openFingerprint(tester);
+
+      expect(find.text(_t.tlsFingerprint.fromServer), findsOneWidget);
+      expect(focusedSpot(), 'firefox');
+    });
+
+    testWidgets('OK on From the server opens on it when none is chosen', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await openFingerprint(tester);
+
+      expect(focusedSpot(), _t.tlsFingerprint.fromServer);
+    });
+
+    testWidgets('OK on a name writes it and returns to the row', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await openFingerprint(tester);
+      await pressKeys(tester, [_down, _select]);
+      await pumpFrames(tester, frames: 3);
+
+      expect(focusedSpot(), _t.tlsFingerprint.title);
+      expect((await _stored(tester)).tlsFingerprint, isNotNull);
+    });
+
+    testWidgets('a name reached near the foot stands above the fade', (
+      tester,
+    ) async {
+      await pumpTvSettings(tester);
+      await openFingerprint(tester);
+      final names = tlsFingerprintChoices(EngineMode.auto);
+      await downTo(tester, names[names.length - 2]);
+      await settleTv(tester);
+
+      final fade = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(TvMoreBelow),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      expect(
+        FocusManager.instance.primaryFocus!.rect.bottom,
+        lessThanOrEqualTo(fade.top + 0.5),
+      );
+    });
+
+    testWidgets('Back leaves without writing', (tester) async {
+      await pumpTvSettings(tester);
+      await openFingerprint(tester);
+      await pressKeys(tester, [_down]);
+      await pressBack(tester);
+
+      expect(focusedSpot(), _t.tlsFingerprint.title);
+      expect((await _stored(tester)).tlsFingerprint, isNull);
     });
   });
 
