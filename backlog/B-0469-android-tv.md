@@ -1492,3 +1492,35 @@ needs to be lazy.
 - Review: domain-reviewer (Opus, high), one blocking finding (a file in no area) and four should-fix.
 - Cost: fullstack (Sonnet), about 256k tokens, about 90 tool calls over two rounds, about 19 minutes;
   domain-reviewer (Opus, high), about 151k, 65 calls, 9 minutes.
+
+## Card (code, slice 16: the TV's TLS fingerprint)
+Goal: The TV's Settings gain Connection with a TLS fingerprint row (TV42). Its OK opens TV66, a choice
+screen like Language's (TV24): «From the server», then the fingerprint names the engine offers, with the
+current one marked.
+Out of scope: the connection mode and Proxy (TV42's other rows, TV43), which wait for B-0030; a
+fingerprint per provider (the person: none on the TV).
+Domains: app-ui (the TV's settings).
+Contract: none. One mechanism:
+- the value is the general `tlsFingerprint` preference the phone's and desktop's `TlsFingerprintSelect`
+  writes (`settings_controls.dart`: `tlsFingerprintInForce`, `tlsFingerprintOptions`);
+- the section joins `TvSettingsSection` in the place flow T's step 5 and K35 give it;
+- the choice screen is Language's (`tv_language_screen.dart`), made the one choice-list screen both use,
+  as the pages' `TvMenuChoices` is.
+Design: TV42 (the TLS fingerprint block under where the mode's block will stand; for now the section
+holds this block alone), TV66, K35, flow T step 5 (`design/cross-platform/flow-T.js`,
+`screens-tv-settings.jsx`, `kit-tv.jsx`). The list runs past the column's foot into the fade, and a
+reached row stays above it. The pages win.
+Copy: existing — «Connection», «TLS fingerprint», «From the server» (`tlsFingerprint.*`); the engine's
+names are identifiers, not translated.
+Flows: on the stick: Settings › Connection › TLS fingerprint, pick a name, Back shows it on the row;
+pick «From the server» again.
+Done when:
+- goldens of TV42 (this section) and TV66 in the four themes, read, and TV24 unchanged;
+- widget tests:
+  - the row shows the value in force;
+  - OK opens the list with the current one focused;
+  - OK on a name writes the preference and returns to the row;
+  - Back leaves without writing;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
+  passes; the style-reviewer run.
+Base: oss at the commit that adds this card (the brief names it).
