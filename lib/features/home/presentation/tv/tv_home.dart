@@ -1200,6 +1200,9 @@ class _Pane extends ConsumerWidget {
           onPing: model.hasServers ? state._pingAll : null,
           updating: updating,
           pinging: pinging,
+          running:
+              hub.current?.zone == TvZone.update ||
+              hub.current?.zone == TvZone.ping,
           updateFocus: hub.node(const TvSpot(TvZone.update)),
           pingFocus: hub.node(const TvSpot(TvZone.ping)),
           onUpdateKeyEvent:

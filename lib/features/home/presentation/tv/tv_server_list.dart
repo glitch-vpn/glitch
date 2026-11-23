@@ -15,6 +15,7 @@ import '../../../../core/ui/glitch_loader.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/keyboard_focus.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_running_text.dart';
 import '../../../../data/db/app_database.dart';
 import '../../../../data/server_display_name.dart';
 import '../../../../i18n/translations.g.dart';
@@ -289,10 +290,9 @@ class TvServerRow extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: metrics.spacing2xs,
                           children: [
-                            Text(
+                            TvRunningText(
                               serverDisplayName(server),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              running: here,
                               style: tokens.typography.rowTitle.copyWith(
                                 color: colors.fg,
                               ),

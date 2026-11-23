@@ -1,0 +1,204 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+
+/// The numbers of K32's «Длинное имя» (`design/cross-platform/kit-tv.jsx`,
+/// `TvMarquee`): the only copy in the code.
+abstract final class TvRunningTextTiming {
+  /// The wait before a run, at the start and again after each return.
+  static const Duration wait = Duration(seconds: 1);
+
+  /// The slide to the end, in logical pixels a second.
+  static const double speed = 30;
+
+  /// The pause with the end showing.
+  static const Duration pauseAtEnd = Duration(milliseconds: 1500);
+
+  /// The slide back.
+  static const Duration slideBack = Duration(milliseconds: 300);
+
+  /// The width of the fade over a hidden side.
+  static const double fade = 12;
+
+  static Duration slideForward(double overflow) =>
+      Duration(microseconds: (overflow / speed * 1e6).round());
+
+  static Duration cycle(double overflow) =>
+      wait + slideForward(overflow) + pauseAtEnd + slideBack;
+
+  /// How far the text has moved left, [elapsed] into a cycle.
+  static double offsetAt(Duration elapsed, double overflow) {
+    final forward = slideForward(overflow);
+    var t = elapsed - wait;
+    if (t <= Duration.zero) {
+      return 0;
+    }
+    if (t < forward) {
+      return overflow * t.inMicroseconds / forward.inMicroseconds;
+    }
+    t -= forward + pauseAtEnd;
+    if (t <= Duration.zero) {
+      return overflow;
+    }
+    if (t < slideBack) {
+      return overflow * (1 - t.inMicroseconds / slideBack.inMicroseconds);
+    }
+    return 0;
+  }
+}
+
+/// A single-line text that, while [running], slides to show what its box cuts
+/// and back, as K32 draws it. Out of focus, with a name that fits, or with the
+/// system's animations off it is a plain ellipsized [Text] and holds no ticker.
+class TvRunningText extends StatelessWidget {
+  const TvRunningText(
+    this.text, {
+    required this.style,
+    required this.running,
+    super.key,
+  });
+
+  final String text;
+  final TextStyle style;
+  final bool running;
+
+  @override
+  Widget build(BuildContext context) {
+    final plain = Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    if (!running || MediaQuery.disableAnimationsOf(context)) {
+      return plain;
+    }
+    final textScaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          maxLines: 1,
+          textDirection: direction,
+          textScaler: textScaler,
+        )..layout();
+        final textWidth = painter.width;
+        final height = painter.height;
+        painter.dispose();
+        final overflow = textWidth - constraints.maxWidth;
+        if (!constraints.hasBoundedWidth || overflow <= 0.5) {
+          return plain;
+        }
+
+        return _Run(
+          text: text,
+          style: style,
+          overflow: overflow,
+          width: constraints.maxWidth,
+          textWidth: textWidth,
+          height: height,
+        );
+      },
+    );
+  }
+}
+
+class _Run extends StatefulWidget {
+  const _Run({
+    required this.text,
+    required this.style,
+    required this.overflow,
+    required this.width,
+    required this.textWidth,
+    required this.height,
+  });
+
+  final String text;
+  final TextStyle style;
+  final double overflow;
+  final double width;
+  final double textWidth;
+  final double height;
+
+  @override
+  State<_Run> createState() => _RunState();
+}
+
+class _RunState extends State<_Run> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: TvRunningTextTiming.cycle(widget.overflow),
+  )..repeat();
+
+  @override
+  void didUpdateWidget(_Run oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final cycle = TvRunningTextTiming.cycle(widget.overflow);
+    if (cycle != _controller.duration) {
+      _controller
+        ..duration = cycle
+        ..repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final overflow = widget.overflow;
+    final fadeStop = TvRunningTextTiming.fade / widget.width;
+
+    return SizedBox(
+      height: widget.height,
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final elapsed = _controller.duration! * _controller.value;
+            final offset = TvRunningTextTiming.offsetAt(elapsed, overflow);
+            final hiddenAtStart = offset > 0.5;
+            final hiddenAtEnd = offset < overflow - 0.5;
+
+            return ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback:
+                  (bounds) => LinearGradient(
+                    colors: [
+                      hiddenAtStart ? Colors.transparent : Colors.black,
+                      Colors.black,
+                      Colors.black,
+                      hiddenAtEnd ? Colors.transparent : Colors.black,
+                    ],
+                    stops: [0, fadeStop, 1 - fadeStop, 1],
+                  ).createShader(bounds),
+              child: OverflowBox(
+                alignment: Alignment.centerLeft,
+                minWidth: 0,
+                maxWidth: widget.textWidth,
+                child: Transform.translate(
+                  offset: Offset(-offset, 0),
+                  child: child,
+                ),
+              ),
+            );
+          },
+          child: Text(
+            widget.text,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            style: widget.style,
+          ),
+        ),
+      ),
+    );
+  }
+}

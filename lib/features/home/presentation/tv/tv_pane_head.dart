@@ -14,6 +14,7 @@ import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/traffic_bar.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_running_text.dart';
 import '../../../../core/utils/timestamp_format.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
@@ -38,6 +39,7 @@ class TvPaneHead extends StatelessWidget {
     this.onPing,
     this.updating = false,
     this.pinging = false,
+    this.running = false,
     super.key,
   });
 
@@ -52,6 +54,9 @@ class TvPaneHead extends StatelessWidget {
   final VoidCallback? onPing;
   final bool updating;
   final bool pinging;
+
+  /// The D-pad is on the head: a name past two lines runs its second line.
+  final bool running;
   final FocusNode updateFocus;
   final FocusNode pingFocus;
   final KeyEventResult Function(KeyEvent event) onUpdateKeyEvent;
@@ -80,10 +85,9 @@ class TvPaneHead extends StatelessWidget {
                   padding: EdgeInsets.only(
                     top: (metrics.control - _lineOf(titleStyle)) / 2,
                   ),
-                  child: Text(
+                  child: _HeadName(
                     name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    running: running,
                     style: titleStyle.copyWith(color: tokens.colors.fg),
                   ),
                 ),
@@ -205,3 +209,68 @@ Widget plainFact(BuildContext context, String text) {
 
 /// A text style's line, in pixels.
 double _lineOf(TextStyle style) => style.fontSize! * style.height!;
+
+/// The head's name: two lines, and past them the second line runs while
+/// [running], as a row's name does, with the first line fixed above it.
+class _HeadName extends StatelessWidget {
+  const _HeadName(this.name, {required this.running, required this.style});
+
+  final String name;
+  final bool running;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final plain = Text(
+      name,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    if (!running || MediaQuery.disableAnimationsOf(context)) {
+      return plain;
+    }
+    final textScaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: name, style: style),
+          textDirection: direction,
+          textScaler: textScaler,
+        )..layout(maxWidth: constraints.maxWidth);
+        final lines = painter.computeLineMetrics();
+        final firstLineEnd =
+            painter
+                .getLineBoundary(
+                  painter.getPositionForOffset(
+                    Offset(0, lines.first.height / 2),
+                  ),
+                )
+                .end;
+        painter.dispose();
+        if (lines.length <= 2) {
+          return plain;
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              name.substring(0, firstLineEnd).trimRight(),
+              maxLines: 1,
+              overflow: TextOverflow.clip,
+              style: style,
+            ),
+            TvRunningText(
+              name.substring(firstLineEnd).trimLeft(),
+              running: true,
+              style: style,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

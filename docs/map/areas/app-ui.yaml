@@ -470,6 +470,7 @@ areas:
       - lib/core/layout/tv_layout.dart
       - lib/core/ui/tv_focus.dart
       - lib/core/ui/tv_more_below.dart
+      - lib/core/ui/tv_running_text.dart
       - lib/core/ui/tv_screen.dart
       - lib/core/ui/tv_settings_rows.dart
       - lib/core/ui/keyboard_forcer*.dart
@@ -495,7 +496,7 @@ areas:
       - test/golden/tv_*
       - test/golden/goldens/tv_*
     tests:
-      - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_screen_test.dart test/features/home/tv test/features/settings/tv
+      - flutter test test/app/shell/tv_shell_test.dart test/app/shell/tv_shell_enter_page_test.dart test/core/ui/tv_focus_test.dart test/core/ui/tv_running_text_test.dart test/core/ui/tv_screen_test.dart test/features/home/tv test/features/settings/tv
       - flutter test test/golden/tv_home_golden_test.dart test/golden/tv_settings_golden_test.dart test/golden/tv_info_golden_test.dart test/golden/tv_add_golden_test.dart
     checks: [AF-02/connect]
     checklists: []

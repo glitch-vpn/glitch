@@ -11,6 +11,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_running_text.dart';
 import 'tv_focus_hub.dart';
 
 /// One tile of K33's shelf: Auto across every provider, or a group.
@@ -286,10 +287,9 @@ class _Tile extends StatelessWidget {
                       color: colors.fg,
                     ),
                   Expanded(
-                    child: Text(
+                    child: TvRunningText(
                       tile.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      running: focused,
                       style: tokens.typography.rowTitle.copyWith(
                         color: colors.fg,
                       ),

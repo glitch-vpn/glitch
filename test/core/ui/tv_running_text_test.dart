@@ -1,0 +1,172 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/tv_running_text.dart';
+
+// K32's «Длинное имя»: the run's timeline, and which names hold a ticker.
+
+const _long = 'Office in Frankfurt behind the second router and its cable';
+const _style = TextStyle(fontSize: 16, fontFamily: 'Roboto');
+const _width = 160.0;
+
+Widget _names({
+  required List<(String, bool)> names,
+  bool disableAnimations = false,
+}) => MaterialApp(
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: disableAnimations),
+    child: Material(
+      child: Column(
+        children: [
+          for (final (name, running) in names)
+            SizedBox(
+              width: _width,
+              child: TvRunningText(name, running: running, style: _style),
+            ),
+        ],
+      ),
+    ),
+  ),
+);
+
+double _shift(WidgetTester tester) {
+  final transform = tester.widget<Transform>(
+    find.descendant(
+      of: find.byType(TvRunningText),
+      matching: find.byType(Transform),
+    ),
+  );
+  return -transform.transform.getTranslation().x;
+}
+
+void main() {
+  const overflow = 200.0;
+  final forward = TvRunningTextTiming.slideForward(overflow);
+
+  test('the timeline waits, slides at 30 dp/s, pauses, returns, waits', () {
+    double at(Duration elapsed) =>
+        TvRunningTextTiming.offsetAt(elapsed, overflow);
+
+    expect(forward, const Duration(microseconds: 6666667));
+    expect(at(const Duration(milliseconds: 999)), 0);
+    expect(at(const Duration(seconds: 2)), closeTo(30, 0.001));
+    expect(at(const Duration(seconds: 1) + forward), overflow);
+    expect(
+      at(const Duration(seconds: 1) + forward + const Duration(seconds: 1)),
+      overflow,
+    );
+    expect(
+      at(
+        const Duration(seconds: 1) +
+            forward +
+            const Duration(milliseconds: 1650),
+      ),
+      closeTo(overflow / 2, 0.001),
+    );
+    expect(at(TvRunningTextTiming.cycle(overflow)), 0);
+  });
+
+  testWidgets('nothing moves before 1 s, then the name slides', (tester) async {
+    await tester.pumpWidget(_names(names: [(_long, true)]));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(_shift(tester), 0);
+
+    await tester.pump(const Duration(milliseconds: 1100));
+    expect(_shift(tester), greaterThan(0));
+  });
+
+  testWidgets('the run reaches the end, pauses, returns and repeats', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_names(names: [(_long, true)]));
+    await tester.pump();
+    final first = tester.widget<Text>(find.text(_long));
+    expect(first.softWrap, false);
+
+    final painter = TextPainter(
+      text: const TextSpan(text: _long, style: _style),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final end = painter.width - _width;
+    painter.dispose();
+    final slide = TvRunningTextTiming.slideForward(end);
+
+    await tester.pump(TvRunningTextTiming.wait + slide);
+    expect(_shift(tester), closeTo(end, 0.5));
+
+    await tester.pump(const Duration(milliseconds: 1400));
+    expect(_shift(tester), closeTo(end, 0.5), reason: 'paused at the end');
+
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(_shift(tester), lessThan(end));
+    expect(_shift(tester), greaterThan(0));
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(_shift(tester), 0);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(_shift(tester), greaterThan(0), reason: 'a second run');
+  });
+
+  testWidgets('it stops, and holds no ticker, when the focus leaves', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_names(names: [(_long, true)]));
+    await tester.pump(const Duration(seconds: 2));
+    expect(SchedulerBinding.instance.transientCallbackCount, greaterThan(0));
+
+    await tester.pumpWidget(_names(names: [(_long, false)]));
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
+    expect(
+      tester.widget<Text>(find.text(_long)).overflow,
+      TextOverflow.ellipsis,
+    );
+  });
+
+  testWidgets('a name that fits never runs', (tester) async {
+    await tester.pumpWidget(_names(names: [('Office', true)]));
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
+  });
+
+  testWidgets('with animations off nothing runs', (tester) async {
+    await tester.pumpWidget(
+      _names(names: [(_long, true)], disableAnimations: true),
+    );
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(SchedulerBinding.instance.transientCallbackCount, 0);
+    expect(
+      tester.widget<Text>(find.text(_long)).overflow,
+      TextOverflow.ellipsis,
+    );
+  });
+
+  testWidgets('only the focused name runs', (tester) async {
+    await tester.pumpWidget(
+      _names(
+        names: [
+          ('$_long one', false),
+          ('$_long two', true),
+          ('$_long three', false),
+        ],
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(
+      find.descendant(
+        of: find.byType(TvRunningText),
+        matching: find.byType(Transform),
+      ),
+      findsOneWidget,
+    );
+    expect(SchedulerBinding.instance.transientCallbackCount, 1);
+  });
+}
