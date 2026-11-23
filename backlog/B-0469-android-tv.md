@@ -1246,3 +1246,36 @@ wiring points, and hard-coding any of the three to true or false fails them. The
   minutes; domain-reviewer (Opus, high), about 120k tokens, 47 tool calls, 8 minutes, no blocking
   findings; style-reviewer, about 74k tokens, 16 tool calls, 2 minutes, two blocking (the scale, a
   duplicated test helper).
+
+## Slice 12 merged, 2026-11-23
+
+b0a46c0f..90f48f1b: a long OK (or the Menu key) on an own server's row opens F18 at the row with Rename,
+Share and Delete (`ownServerMenu`, which shares its items with `serverMenu`).
+- **OK.** `TvLongPress` (`tv_focus.dart`) reads a held OK as one press. Every row of the server list
+  chooses on the release, as Android's views do. A press is cancelled when the focus moves. `TvKeyMap`
+  swallows OK's key repeats on every TV screen; before, a held OK fired a focused button every 50 ms.
+- **The menu.** It stands on the row's buttons, above the row when below would cross the safe area. The
+  row stays lifted behind the menu and the dialog. The list keeps its order while a menu or the delete
+  dialog is open, so a ping landing does not close the menu. A row leaving under an open menu reports
+  the close.
+- **Delete.** `deleteServer(undoable: false)` deletes with no toast, and the ring lands where TV53 and
+  TV54 say.
+- **Rename.** It goes through the overlay.
+- **Share (TV58).** A screen under Home shows `serverShareLink` of the shared link in a code under
+  `deviceLink.scanWithCamera`, and the phone's rows (`ShareServerRows`, now shared) without Copy and
+  Share. The link block is a reading stop when it overflows. A link that is not one server or does not
+  fit a code shows the link alone.
+
+The share's code reads back as that server for all thirteen kinds of own server. `TvLayout.safeArea`
+and `tvScrollOnArrows` are shared. The whole suite passed (6138), analyze and the areas check are clean.
+The pages' TV58 still draws the line «In Glitch VPN on your phone, choose QR in Add configuration»; the
+person approved `deviceLink.scanWithCamera` for it later (B-0473), so the page goes back to the design.
+Not walked on the stick yet.
+- Cost:
+  - fullstack (Sonnet), about 321k tokens, 144 tool calls, 31 minutes;
+  - domain-reviewer (Opus, high), about 195k, 80 calls, 12 minutes, one blocking finding (a held OK's
+    repeats chose Rename);
+  - style-reviewer, about 124k, 22 calls, 3 minutes, four blocking;
+  - fullstack (Sonnet), the fix round in a fresh agent, about 323k, 143 calls, 33 minutes;
+  - domain-reviewer (Opus, high), the verify pass, about 164k, 58 calls, 9 minutes, nothing blocking;
+  - fullstack (Sonnet), the last finding (the menu closing on a ping), about 94k, 20 calls, 3 minutes.
