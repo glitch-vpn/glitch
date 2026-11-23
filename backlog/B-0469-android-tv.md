@@ -1380,3 +1380,11 @@ No new strings. Asked of the person: whether split tunnelling opens on the list 
 
 From the review of B-0473 part 2b-i, for the design: TV19's «Receiving from <name>» line (approved copy)
 is not drawn on the frame, and a TV with no LAN address to listen on has no frame.
+
+## The person's answers, 2026-11-23 (later)
+
+- Split tunnelling on the TV opens on the list the routing mode makes useful, as drawn (TV60).
+- The strip's back label to Add configuration is `addConfig.titleShort`: RU «Добавление», EN «Add
+  configuration» unchanged.
+- TV19's and TV22's title, cut in Russian at 1280×720: «С телефона или компьютера» was rejected, since it
+  does not say what the screen is. The copywriter drafts others.
