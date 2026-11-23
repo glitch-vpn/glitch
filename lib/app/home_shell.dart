@@ -29,6 +29,7 @@ import '../features/hotspot/presentation/hotspot_screen.dart';
 import '../features/notifications/application/announcements.dart';
 import '../features/notifications/presentation/notification_centre.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/tv/tv_settings_screen.dart';
 import '../features/settings/presentation/tv/tv_settings_sections.dart';
 import '../i18n/translations.g.dart';
 import 'desktop_window.dart';
@@ -144,15 +145,16 @@ class HomeShell extends ConsumerWidget {
     LauncherDisguise disguise,
   ) => switch (destination) {
     ShellDestination.home => const HomeScreen(),
-    ShellDestination.settings => SettingsScreen(
-      readLauncherIdentity: disguise.supported ? disguise.read : null,
-      selectLauncherIdentity: disguise.supported ? disguise.select : null,
-      onCollectDiagnostics:
-          () =>
-              context.shellMode.isTelevision
-                  ? pushTvDiagnostics(context)
-                  : showDiagnosticsPanel(context),
-    ),
+    ShellDestination.settings =>
+      context.shellMode.isTelevision
+          ? TvSettingsScreen(
+            onCollectDiagnostics: () => pushTvDiagnostics(context),
+          )
+          : SettingsScreen(
+            readLauncherIdentity: disguise.supported ? disguise.read : null,
+            selectLauncherIdentity: disguise.supported ? disguise.select : null,
+            onCollectDiagnostics: () => showDiagnosticsPanel(context),
+          ),
     ShellDestination.info => ConnectionInfoPage(
       selection: _connectionSelection(ref),
     ),

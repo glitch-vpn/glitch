@@ -12,7 +12,7 @@ import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../i18n/translations.g.dart';
-import '../../../licences/presentation/tv_licences_screen.dart';
+import '../../../licences/presentation/tv/tv_licences_screen.dart';
 import '../about_tab.dart';
 
 /// K35's About: the versions with no copy buttons, since a remote has nothing

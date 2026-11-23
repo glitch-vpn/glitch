@@ -19,7 +19,7 @@ import 'package:glitch_vpn/data/vpn/vpn_service.dart' show ConnectFailure;
 import 'package:glitch_vpn/features/diagnostics/presentation/tv/tv_diagnostics_screen.dart';
 import 'package:glitch_vpn/features/settings/application/routing_reconnect.dart';
 import 'package:glitch_vpn/features/settings/application/standard_routing.dart';
-import 'package:glitch_vpn/features/settings/presentation/settings_screen.dart';
+import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_screen.dart';
 import 'package:glitch_vpn/features/settings/presentation/tv/tv_settings_sections.dart';
 import 'package:glitch_vpn_core/glitch_vpn_core.dart' show CoreVersions;
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
@@ -106,7 +106,7 @@ Future<void> pumpTvSettings(
       lead: const TvSettingsSections(),
       body: Builder(
         builder:
-            (context) => SettingsScreen(
+            (context) => TvSettingsScreen(
               onCollectDiagnostics:
                   diagnosticsOpen ? () => pushTvDiagnostics(context) : () {},
             ),

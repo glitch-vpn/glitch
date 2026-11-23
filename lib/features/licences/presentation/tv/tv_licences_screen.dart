@@ -5,21 +5,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/layout/tv_layout.dart';
-import '../../../core/theme/glitch_tokens.dart';
-import '../../../core/ui/glitch_button.dart';
-import '../../../core/ui/glitch_loader.dart';
-import '../../../core/ui/glitch_section.dart';
-import '../../../core/ui/glitch_settings_group.dart';
-import '../../../core/ui/tv_focus.dart';
-import '../../../core/ui/tv_more_below.dart';
-import '../../../core/ui/tv_screen.dart';
-import '../../../core/ui/tv_settings_rows.dart';
-import '../../../i18n/translations.g.dart';
-import '../application/licence_catalogue_provider.dart';
-import '../data/component_licences.dart';
-import '../data/licence_catalogue.dart';
-import 'licences_panel.dart';
+import '../../../../core/layout/tv_layout.dart';
+import '../../../../core/theme/glitch_tokens.dart';
+import '../../../../core/ui/glitch_button.dart';
+import '../../../../core/ui/glitch_loader.dart';
+import '../../../../core/ui/glitch_section.dart';
+import '../../../../core/ui/glitch_settings_group.dart';
+import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_more_below.dart';
+import '../../../../core/ui/tv_screen.dart';
+import '../../../../core/ui/tv_settings_rows.dart';
+import '../../../../i18n/translations.g.dart';
+import '../../application/licence_catalogue_provider.dart';
+import '../../data/component_licences.dart';
+import '../../data/licence_catalogue.dart';
+import '../licences_panel.dart';
 
 /// K20's open-source licences on a television (TV40): a screen under Settings
 /// from About's row, the note with the source's address written out, then the
