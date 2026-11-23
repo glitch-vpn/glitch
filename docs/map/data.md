@@ -583,9 +583,12 @@ refresh added afterwards is not in the tunnel.
 
 ### The encrypted database
 
-- On Windows, the database and its secure storage use the roaming application support folder.
-  `windows/runner/Runner.rc` supplies the company and product names for
-  `%APPDATA%\app.glitch.vpn.debug\Glitch` in debug and `%APPDATA%\app.glitch.vpn\Glitch` in release.
+- On Windows, the database and the `.secure` files of the secure storage use the roaming application
+  support folder. `windows/runner/Runner.rc` supplies the company and product names for
+  `%APPDATA%\app.glitch.vpn.debug\Glitch` in a Debug or Profile build and
+  `%APPDATA%\app.glitch.vpn\Glitch` in Release. The AES key that encrypts those files is not in the
+  folder: it is one Credential Manager entry that every build shares, since the plugin's
+  `windows/CMakeLists.txt` derives its name from the executable's name, the same in every mode.
 - Drift owns the schema, the migrations and the queries. Every schema change bumps `schemaVersion`
   and ships a migration and a migration test; the SQL of an existing migration never changes.
 - **A stored enum value the code no longer names is migrated, not read.** `EnumNameConverter` throws on a
