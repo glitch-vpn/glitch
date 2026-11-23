@@ -6,18 +6,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../support/home_harness.dart' show CountingRefresh;
 import '../support/pump_screen.dart';
 import '../support/tv_harness.dart';
+import '../support/tv_providers_harness.dart';
 
 // Flow T's Home as K32 and K33 draw it, at 960×540 in the four themes. The
 // choice in force is Glitch VPN's Auto; connected, the tunnel runs through
-// Amsterdam 1.
+// Amsterdam 1. A subscription's tile options and details are Glitch VPN's.
 
 const _right = LogicalKeyboardKey.arrowRight;
 const _left = LogicalKeyboardKey.arrowLeft;
 const _down = LogicalKeyboardKey.arrowDown;
+const _select = LogicalKeyboardKey.select;
 const _longName = 'Office in Frankfurt behind the second router';
+
+final _labels = AppLocale.en.translations;
 
 Future<void> _expectGolden(WidgetTester tester, String name, String theme) =>
     expectLater(
@@ -147,5 +153,63 @@ void main() {
     await pressKeys(tester, [_right, _right, _right, _down, _down, _down]);
     await settleTv(tester);
     await pumpToRunMiddle(tester, _longName);
+  });
+
+  // TV55: a long OK on a subscription's tile; the menu under it, left edge on
+  // it, the tile raised without a ring.
+  _frames('tv55', 'a tile options', (tester, variant) async {
+    CountingRefresh.reset();
+    await pumpTvProviders(tester, variant: variant);
+    await focusTile(tester, glitchTileSpot);
+    await openTileMenu(tester);
+  });
+
+  // TV56: OK on Delete, F13 with Cancel in focus.
+  _frames('tv56', 'Delete provider', (tester, variant) async {
+    CountingRefresh.reset();
+    await pumpTvProviders(tester, variant: variant);
+    await focusTile(tester, glitchTileSpot);
+    await openTileMenu(tester);
+    await chooseInMenu(tester, _labels.home.delete);
+    await pumpFrames(tester, frames: 12);
+  });
+
+  // TV57: SecureNet deleted, the ring on the tile that took its place.
+  _frames('tv57', 'a provider deleted', (tester, variant) async {
+    CountingRefresh.reset();
+    final providers = await pumpTvProviders(tester, variant: variant);
+    await focusTile(tester, secureNetTileSpot);
+    await openTileMenu(tester);
+    await chooseInMenu(tester, _labels.home.delete);
+    await pumpFrames(tester, frames: 12);
+    await pressKeys(tester, [_right, _select]);
+    await pumpFrames(tester, frames: 12);
+    await providers.without(3, tvGroups().take(3).toList());
+    await pumpFrames(tester, frames: 12);
+  });
+
+  Future<void> openDetails(WidgetTester tester, ThemeVariant variant) async {
+    CountingRefresh.reset();
+    await pumpTvProviders(tester, variant: variant);
+    await openGlitchDetails(tester);
+  }
+
+  // TV63: Details, the D-pad on Update.
+  _frames('tv63', 'a subscription details', openDetails);
+
+  // TV64: ↓ past Interval to the DNS, the column moved up to hold it whole.
+  _frames('tv64', 'the DNS as a reading stop', (tester, variant) async {
+    await openDetails(tester, variant);
+    await pressKeys(tester, [_down, _down, _down]);
+    await settleTv(tester);
+  });
+
+  // TV65: Update did not go through; the warning under Updates, the D-pad
+  // still on Update.
+  _frames('tv65', 'an update that failed', (tester, variant) async {
+    await openDetails(tester, variant);
+    CountingRefresh.fetchFails = true;
+    await pressKeys(tester, [_select]);
+    await pumpFrames(tester, frames: 6);
   });
 }

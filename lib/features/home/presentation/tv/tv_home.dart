@@ -52,9 +52,11 @@ import '../../application/subscription_status.dart';
 import '../left_out_line.dart';
 import '../server_actions.dart'
     show
+        deleteProvider,
         deleteServer,
         measureGroupPings,
         measureServerPing,
+        providerMenu,
         toggleServerFavourite;
 import 'tv_focus_hub.dart';
 import 'tv_hero.dart';
@@ -62,6 +64,7 @@ import 'tv_pane_head.dart';
 import 'tv_server_list.dart';
 import 'tv_share_server.dart';
 import 'tv_shelf.dart';
+import 'tv_subscription_details.dart';
 
 /// K32 and K33: Android TV's Home, one page. At the left the lead column (the
 /// logo, the navigation, the mascot and what it connects); at the right the
@@ -153,18 +156,19 @@ class _TvHomeState extends ConsumerState<TvHome> {
   final _listScroll = ScrollController();
   final _countryScroll = ScrollController();
 
-  /// Tells a long OK on an own server's row from a short one.
+  /// Tells a long OK on an own server's row or a provider's tile from a short
+  /// one.
   final _longOk = TvLongPress();
 
-  /// The server whose options are open, and the way to close them.
-  ({int serverId, VoidCallback close})? _openMenu;
+  /// The row or the tile whose options are open, and the way to close them.
+  ({TvSpot spot, VoidCallback close})? _openMenu;
 
-  /// Whether an own server's delete dialog is up.
+  /// Whether a delete dialog is up, an own server's or a provider's.
   bool _deleting = false;
 
   /// Where the focus returns once what took it away is gone and the page has
-  /// nothing else to keep it on: the row a menu or a dialog came from, or the
-  /// row that took a deleted one's place.
+  /// nothing else to keep it on: the row or the tile a menu or a dialog came
+  /// from, or the one that took a deleted one's place.
   TvSpot? _landing;
 
   /// The tile the D-pad opened, null while the page follows the choice in
@@ -299,6 +303,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     final translations = context.t;
     final tokens = context.tokens;
     final colors = tokens.colors;
+    final provider = group.provider;
     final fact = switch (group.kind) {
       ServerGroupKind.favourites => (
         text:
@@ -320,17 +325,35 @@ class _TvHomeState extends ConsumerState<TvHome> {
       ),
     };
 
+    final tileName = serverGroupTitle(translations, group);
+
     return TvTile(
       id: group.key,
       icon:
           group.kind == ServerGroupKind.favourites
               ? tokens.icons.favourite
               : null,
-      name: serverGroupTitle(translations, group),
+      name: tileName,
       meta: fact.text,
       metaColor: deadlineToneColor(colors, fact.tone),
       pingMilliseconds: bestPingOf(group.servers),
       chosen: chosen,
+      menuItems:
+          provider == null || provider.kind != ProviderKind.subscription
+              ? null
+              : providerMenu(
+                context,
+                provider: provider,
+                subscription: null,
+                onDetails:
+                    () => unawaited(
+                      _showDetails(group.key, provider.id, tileName),
+                    ),
+                onDelete:
+                    () => unawaited(
+                      _deleteProvider(group.key, provider, tileName),
+                    ),
+              ),
     );
   }
 
@@ -413,6 +436,22 @@ class _TvHomeState extends ConsumerState<TvHome> {
   bool get _hasServers => _model?.allServers.isNotEmpty ?? false;
 
   // ───────────────────────────── the D-pad ──────────────────────────────
+
+  /// Whether an own server's row stays raised: its options are open, or the
+  /// focus is about to return to it.
+  bool _liftsRow(int serverId) {
+    final spot = TvSpot(TvZone.server, serverId);
+    return _openMenu?.spot == spot || _landing == spot;
+  }
+
+  /// The tile that stays raised with no ring: its options are open, or the
+  /// focus is about to return to it.
+  Object? get _liftedTileId {
+    for (final spot in [_openMenu?.spot, _landing]) {
+      if (spot != null && spot.zone == TvZone.tile) return spot.key;
+    }
+    return null;
+  }
 
   /// Whether the groups could not be read, so the main column holds the
   /// failure card.
@@ -944,14 +983,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
     );
   }
 
-  /// An own server's options opened or closed. Closed with nothing else on
-  /// top of Home (Back, Esc, a tap outside), the focus returns to the row.
-  void _menuChanged(int serverId, VoidCallback? close) {
+  /// The options of a row or a tile opened or closed. Closed with nothing else
+  /// on top of Home (Back, Esc, a tap outside), the focus returns to it.
+  void _menuChanged(TvSpot spot, VoidCallback? close) {
     if (!mounted) return;
-    if (close == null) _landing = TvSpot(TvZone.server, serverId);
+    if (close == null) _landing = spot;
     setState(
-      () =>
-          _openMenu = close == null ? null : (serverId: serverId, close: close),
+      () => _openMenu = close == null ? null : (spot: spot, close: close),
     );
   }
 
@@ -1012,6 +1050,48 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (!mounted) return;
     if (deleted) {
       _landing = neighbour == null ? null : TvSpot(TvZone.server, neighbour.id);
+    }
+    _returnFocus();
+  }
+
+  /// Details of a subscription: a screen under Home, and Back returns the ring
+  /// to the tile.
+  Future<void> _showDetails(GroupKey key, int providerId, String name) async {
+    _landing = TvSpot(TvZone.tile, key);
+    await pushTvSubscriptionDetails(
+      context,
+      providerId: providerId,
+      name: name,
+    );
+    if (mounted) _returnFocus();
+  }
+
+  /// Delete asks first. The ring lands on the tile that took the deleted one's
+  /// place, the one before where it was the last before the add tile (TV57).
+  Future<void> _deleteProvider(
+    GroupKey key,
+    ConfigProvider provider,
+    String name,
+  ) async {
+    final tiles = _model!.tiles;
+    final index = tiles.indexWhere((tile) => tile.id == key);
+    final neighbour = switch (index) {
+      < 0 => null,
+      final at when at + 1 < tiles.length => tiles[at + 1],
+      final at when at > 0 => tiles[at - 1],
+      _ => null,
+    };
+    _landing = TvSpot(TvZone.tile, key);
+    _deleting = true;
+    final bool deleted;
+    try {
+      deleted = await deleteProvider(context, ref, provider, name);
+    } finally {
+      _deleting = false;
+    }
+    if (!mounted) return;
+    if (deleted) {
+      _landing = neighbour == null ? null : TvSpot(TvZone.tile, neighbour.id);
     }
     _returnFocus();
   }
@@ -1220,6 +1300,9 @@ class _MainColumn extends ConsumerWidget {
                     openId: openId,
                     holdIndex: state._holdIndex,
                     addLabel: context.t.accessibility.add,
+                    longOk: state._longOk,
+                    liftedId: state._liftedTileId,
+                    onMenuChanged: state._menuChanged,
                     onKeyEvent: state._onKeyEvent,
                     onSelect: (spot) {
                       if (spot.zone == TvZone.addTile) {
@@ -1423,9 +1506,7 @@ class _ListArea extends ConsumerWidget {
       pendingPing:
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
       own: ownerOf[server.id]?.kind == ProviderKind.manual,
-      lifted:
-          state._openMenu?.serverId == server.id ||
-          state._landing == TvSpot(TvZone.server, server.id),
+      lifted: state._liftsRow(server.id),
       providerName:
           group != null && group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)

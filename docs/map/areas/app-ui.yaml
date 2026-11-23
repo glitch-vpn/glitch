@@ -502,6 +502,7 @@ areas:
       - test/support/tv_add_harness.dart
       - test/support/tv_harness.dart
       - test/support/tv_info_harness.dart
+      - test/support/tv_providers_harness.dart
       - test/support/tv_settings_harness.dart
       - test/support/tv_split_tunneling_host.dart
       - test/golden/tv_*

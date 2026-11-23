@@ -254,6 +254,25 @@ components and the containers, and this file does not repeat them.
   undoable: false)`, which leaves out the toast, and lands the ring on the row that took the deleted one's place in
   the list's flat order, the row above after the last, and where nothing is left on what `_keepFocus` falls back to.
 
+- **A subscription's tile on the television** (TV55 to TV57, TV63 to TV65): a long OK or the Menu key on the tile
+  of a provider whose kind is a subscription opens F18 under the tile with its left edge on it
+  (`GlitchMenuController.open(endAligned: false)`), over the head; the user's own tile, Auto and the add tile
+  carry none (`TvTile.menuItems` is null), and OK on them chooses on the release as everywhere. The items are
+  `providerMenu`'s Details and Delete: Rename is the user's own group's, Account and Support need the
+  `subscription` the television does not pass (no browser), and an item with no callback is left out. The press is
+  the page's one `TvLongPress` and `_menuChanged(spot, close)` serves rows and tiles alike, so `_openMenu`,
+  `_landing` and `_inHeldOrder` hold for both; the tile stays raised with no ring while its menu is open or the
+  focus is about to return to it (`TvShelf.liftedId`). Delete is `deleteProvider`, which answers whether the
+  provider went, and the ring lands on the tile after it, the one before where it was the last before the add tile.
+  Details is `pushTvSubscriptionDetails` (`tv_subscription_details.dart`), a screen under Home on
+  `subscriptionDetailsProvider`: the lead holds the masked address and the server count with no show or copy and
+  no stop, the main column Update (`refreshProvider(toastsFetchFailure: false)`; a failed one shows
+  `GlitchContentWarning` under Updates and the D-pad stays on the button), Interval (`tvStepThrough`, picking at
+  once) and the routing profile and the DNS as one reading stop each (`TvFocusBox`, `GlitchSettingsGroup.unclipped(fill:)`
+  for the hover fill, OK does nothing). The routing profile is read by a provider of its own, so the screen can
+  open before the details exist and moves the D-pad to Update when they arrive. The provider's own TLS
+  fingerprint is not here: on the television it is the general setting alone.
+
 - The advanced window never goes below its frame and may go above it: the extra width goes to the
   advanced home's servers table, whose server column takes it while ping, protocol and updated keep
   their widths: the design's, or the ones the user dragged in the head (`ServersTableColumns`; a handle at the

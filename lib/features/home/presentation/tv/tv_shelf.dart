@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/badges/ping_badge.dart';
+import '../../../../core/ui/glitch_options_menu.dart';
 import '../../../../core/ui/glyph_slot.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_running_text.dart';
@@ -25,6 +26,7 @@ class TvTile {
     this.icon,
     this.pingMilliseconds,
     this.chosen = false,
+    this.menuItems,
   });
 
   /// `'auto'` or a group's key.
@@ -39,6 +41,9 @@ class TvTile {
 
   /// The group the choice in force stands in: a check at the end of its name.
   final bool chosen;
+
+  /// What a long OK on the tile offers; null for a tile with no options.
+  final List<GlitchMenuItem>? menuItems;
 }
 
 /// The shelf's geometry in logical pixels, worked out once for both the shelf
@@ -82,8 +87,11 @@ class TvShelf extends StatelessWidget {
     required this.openId,
     required this.holdIndex,
     required this.addLabel,
+    required this.longOk,
+    required this.liftedId,
     required this.onKeyEvent,
     required this.onSelect,
+    required this.onMenuChanged,
     super.key,
   });
 
@@ -102,8 +110,19 @@ class TvShelf extends StatelessWidget {
 
   /// What a screen reader says of the add tile.
   final String addLabel;
+
+  /// Tells a short OK from a held one: a tile chooses on the release, and a
+  /// tile with options opens them on a held one.
+  final TvLongPress longOk;
+
+  /// The tile whose options are open, or that the focus is about to return to:
+  /// it stays raised, with the ring elsewhere.
+  final Object? liftedId;
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final ValueChanged<TvSpot> onSelect;
+
+  /// A tile's options opened, with the way to close them, or closed, with none.
+  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -159,12 +178,16 @@ class TvShelf extends StatelessWidget {
                             children: [
                               for (final tile in tiles)
                                 _Tile(
+                                  key: ValueKey(tile.id),
                                   tile: tile,
                                   spot: TvSpot(TvZone.tile, tile.id),
                                   hub: hub,
                                   open: tile.id == openId,
+                                  lifted: tile.id == liftedId,
+                                  longOk: longOk,
                                   onKeyEvent: onKeyEvent,
                                   onSelect: onSelect,
+                                  onMenuChanged: onMenuChanged,
                                 ),
                               _AddTile(
                                 label: addLabel,
@@ -221,109 +244,166 @@ class _Fade extends StatelessWidget {
   }
 }
 
-class _Tile extends StatelessWidget {
+class _Tile extends StatefulWidget {
   const _Tile({
     required this.tile,
     required this.spot,
     required this.hub,
     required this.open,
+    required this.lifted,
+    required this.longOk,
     required this.onKeyEvent,
     required this.onSelect,
+    required this.onMenuChanged,
+    super.key,
   });
 
   final TvTile tile;
   final TvSpot spot;
   final TvFocusHub hub;
   final bool open;
+  final bool lifted;
+  final TvLongPress longOk;
   final KeyEventResult Function(TvSpot spot, KeyEvent event) onKeyEvent;
   final ValueChanged<TvSpot> onSelect;
+  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
+
+  @override
+  State<_Tile> createState() => _TileState();
+}
+
+class _TileState extends State<_Tile> {
+  final _menu = GlitchMenuController();
+  bool _menuOpen = false;
+
+  @override
+  void dispose() {
+    // A tile that leaves under its open menu takes the menu with it, which
+    // then reports no close of its own.
+    if (_menuOpen) {
+      final spot = widget.spot;
+      final onMenuChanged = widget.onMenuChanged;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => onMenuChanged(spot, null),
+      );
+    }
+    super.dispose();
+  }
+
+  void _openOptions() {
+    // A long OK that outlasted a move of the D-pad opens nothing.
+    if (widget.hub.isCurrent(widget.spot)) {
+      _menu.open(focusFirst: true, endAligned: false);
+    }
+  }
+
+  KeyEventResult _onKeyEvent(KeyEvent event) {
+    final result = widget.longOk.handle(
+      event,
+      onShort: () => widget.onSelect(widget.spot),
+      onLong: widget.tile.menuItems == null ? null : _openOptions,
+    );
+    if (result == KeyEventResult.handled) return result;
+    return widget.onKeyEvent(widget.spot, event);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final tile = widget.tile;
     final tokens = context.tokens;
     final colors = tokens.colors;
     final metrics = tokens.metrics;
-    final focused = hub.isCurrent(spot);
+    final focused = widget.hub.isCurrent(widget.spot);
+
+    final card = TvFocusFrame(
+      node: widget.hub.node(widget.spot),
+      ringed: focused,
+      radius: TvLayout.rowRadius * metrics.scale,
+      onKeyEvent: _onKeyEvent,
+      child: Container(
+        width: TvLayout.tileWidth * metrics.scale,
+        height: TvLayout.tileHeight * metrics.scale,
+        padding: EdgeInsets.all(metrics.spacingSm),
+        decoration: BoxDecoration(
+          color:
+              focused || widget.lifted
+                  ? colors.surface2
+                  : widget.open
+                  ? colors.surface3
+                  : colors.surface,
+          borderRadius: BorderRadius.circular(
+            TvLayout.rowRadius * metrics.scale,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              spacing: metrics.spacingXs,
+              children: [
+                if (tile.icon != null)
+                  GlyphSlot(
+                    icon: tile.icon!,
+                    size: TvLayout.rowGlyph,
+                    color: colors.fg,
+                  ),
+                Expanded(
+                  child: TvRunningText(
+                    tile.name,
+                    running: focused,
+                    style: tokens.typography.rowTitle.copyWith(
+                      color: colors.fg,
+                    ),
+                  ),
+                ),
+                if (tile.chosen)
+                  GlyphSlot(
+                    icon: tokens.icons.check,
+                    size: TvLayout.rowGlyph,
+                    color: colors.accentGreenFg,
+                  ),
+              ],
+            ),
+            Row(
+              spacing: metrics.spacingXs,
+              children: [
+                Expanded(
+                  child: Text(
+                    tile.meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tokens.typography.bodyS.copyWith(
+                      color: tile.metaColor,
+                    ),
+                  ),
+                ),
+                if (tile.pingMilliseconds != null)
+                  PingBadge(milliseconds: tile.pingMilliseconds),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final items = tile.menuItems;
 
     return Semantics(
       button: true,
-      selected: open,
-      child: TvFocusFrame(
-        node: hub.node(spot),
-        ringed: focused,
-        radius: TvLayout.rowRadius * metrics.scale,
-        onKeyEvent: (event) {
-          if (isTvSelect(event)) {
-            onSelect(spot);
-            return KeyEventResult.handled;
-          }
-          return onKeyEvent(spot, event);
-        },
-        child: Container(
-          width: TvLayout.tileWidth * metrics.scale,
-          height: TvLayout.tileHeight * metrics.scale,
-          padding: EdgeInsets.all(metrics.spacingSm),
-          decoration: BoxDecoration(
-            color:
-                focused
-                    ? colors.surface2
-                    : open
-                    ? colors.surface3
-                    : colors.surface,
-            borderRadius: BorderRadius.circular(
-              TvLayout.rowRadius * metrics.scale,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  if (tile.icon != null)
-                    GlyphSlot(
-                      icon: tile.icon!,
-                      size: TvLayout.rowGlyph,
-                      color: colors.fg,
-                    ),
-                  Expanded(
-                    child: TvRunningText(
-                      tile.name,
-                      running: focused,
-                      style: tokens.typography.rowTitle.copyWith(
-                        color: colors.fg,
-                      ),
-                    ),
-                  ),
-                  if (tile.chosen)
-                    GlyphSlot(
-                      icon: tokens.icons.check,
-                      size: TvLayout.rowGlyph,
-                      color: colors.accentGreenFg,
-                    ),
-                ],
+      selected: widget.open,
+      child:
+          items == null
+              ? card
+              : GlitchRowMenu(
+                controller: _menu,
+                safeInset: TvLayout.safeArea,
+                onOpenChanged: (open) {
+                  _menuOpen = open;
+                  widget.onMenuChanged(widget.spot, open ? _menu.close : null);
+                },
+                items: items,
+                child: card,
               ),
-              Row(
-                spacing: metrics.spacingXs,
-                children: [
-                  Expanded(
-                    child: Text(
-                      tile.meta,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tokens.typography.bodyS.copyWith(
-                        color: tile.metaColor,
-                      ),
-                    ),
-                  ),
-                  if (tile.pingMilliseconds != null)
-                    PingBadge(milliseconds: tile.pingMilliseconds),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

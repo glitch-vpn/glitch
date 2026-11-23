@@ -56,8 +56,9 @@ class TvListActions {
   final ValueChanged<SavedServer> onShare;
   final ValueChanged<SavedServer> onDelete;
 
-  /// A row's options opened, with the way to close them, or closed, with none.
-  final void Function(int serverId, VoidCallback? close) onMenuChanged;
+  /// The options of the row or the tile at a spot opened, with the way to
+  /// close them, or closed, with none.
+  final void Function(TvSpot spot, VoidCallback? close) onMenuChanged;
 }
 
 /// A provider's servers of one country, by best ping like the list is.
@@ -462,10 +463,10 @@ class _ServerOptionsState extends State<_ServerOptions> {
     // A row that leaves under its open menu takes the menu with it, which then
     // reports no close of its own.
     if (_open) {
-      final id = widget.server.id;
+      final spot = TvSpot(TvZone.server, widget.server.id);
       final onMenuChanged = widget.actions.onMenuChanged;
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => onMenuChanged(id, null),
+        (_) => onMenuChanged(spot, null),
       );
     }
     super.dispose();
@@ -481,7 +482,10 @@ class _ServerOptionsState extends State<_ServerOptions> {
       safeInset: TvLayout.safeArea,
       onOpenChanged: (open) {
         _open = open;
-        actions.onMenuChanged(server.id, open ? widget.controller.close : null);
+        actions.onMenuChanged(
+          TvSpot(TvZone.server, server.id),
+          open ? widget.controller.close : null,
+        );
       },
       items: ownServerMenu(
         context,

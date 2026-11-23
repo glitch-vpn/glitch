@@ -23,8 +23,8 @@ import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
 // TV50 to TV54: a long OK, or the remote's Menu key, on a server of the user's
-// own opens its options at the row; a provider's server, Auto and the tiles take
-// none. Delete asks first and leaves no toast.
+// own opens its options at the row; a provider's server and Auto take none (a
+// subscription's tile has its own: tv_home_provider_options_test.dart). Delete asks first and leaves no toast.
 
 const _right = LogicalKeyboardKey.arrowRight;
 const _down = LogicalKeyboardKey.arrowDown;
@@ -157,8 +157,7 @@ void main() {
       expect(homeStateOf(tester).selectedGroupAuto, const ProviderGroupKey(2));
     });
 
-    testWidgets('nothing opens on a tile, the user\'s own included, or the '
-        '«+»', (tester) async {
+    testWidgets('nothing opens on Auto\'s tile', (tester) async {
       await pumpTvOwnServers(tester);
       await pressKeys(tester, [_right]);
       for (var step = 0; step < 8; step++) {
