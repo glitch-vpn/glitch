@@ -1,9 +1,13 @@
-# ABOUTME: Checks the Windows data folder from the executable's version resource.
-# ABOUTME: Reading the resource keeps the database and secure storage unopened.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Checks the Windows data folder from the executable's version resource, which
+# leaves the database and secure storage unopened.
 
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Debug', 'Release')]
+    [ValidateSet('Debug', 'Profile', 'Release')]
     [string]$BuildMode
 )
 
@@ -14,7 +18,7 @@ $executable = Get-Item -LiteralPath $executablePath
 $versionResource = $executable.VersionInfo
 $dataFolder = "$($versionResource.CompanyName)\$($versionResource.ProductName)"
 
-$expectedFolder = if ($BuildMode -eq 'Debug') {
+$expectedFolder = if ($BuildMode -ne 'Release') {
     'app.glitch.vpn.debug\Glitch'
 } else {
     'app.glitch.vpn\Glitch'

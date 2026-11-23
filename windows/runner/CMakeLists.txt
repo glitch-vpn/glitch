@@ -27,6 +27,10 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_MINOR=${FLUTT
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_PATCH=${FLUTTER_VERSION_PATCH}")
 target_compile_definitions(${BINARY_NAME} PRIVATE "FLUTTER_VERSION_BUILD=${FLUTTER_VERSION_BUILD}")
 
+# Every build but Release keeps its data in the debug folder (docs/map/data.md, *The
+# encrypted database*), so a Profile build never opens an installed release's database.
+target_compile_definitions(${BINARY_NAME} PRIVATE "$<$<NOT:$<CONFIG:Release>>:GLITCH_DEBUG_DATA_FOLDER>")
+
 # Disable Windows macros that collide with C++ standard library functions.
 target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 

@@ -89,7 +89,7 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-#ifdef _DEBUG
+#ifdef GLITCH_DEBUG_DATA_FOLDER
             VALUE "CompanyName", "app.glitch.vpn.debug" "\0"
 #else
             VALUE "CompanyName", "app.glitch.vpn" "\0"
