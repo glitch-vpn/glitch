@@ -1470,3 +1470,25 @@ Done when:
 - `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
   passes; the style-reviewer run.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Slice 15 merged, 2026-11-24
+
+fd5ab73a..422a3a06: Settings › Routing › Split tunneling opens its own screen on the TV
+(`tv_split_tunneling_screen.dart`) in place of the phone's list.
+- **The lead** holds «Hide system apps» (on, not remembered) and the rule type as `TvChoiceRow`s: the
+  DNS screen's row, moved out, as K16's one-line TV row is. ↑↓ walk the rule type without changing it,
+  and OK picks.
+- **The list** runs by name, with a tick in place through `SplitTunnelingController`, and «Moves from …»
+  for an app the other list holds.
+- **Opening.** It opens on the list the routing mode makes useful, with the D-pad on the first app once
+  the apps load, unless a key, OK included, came first.
+- **Moves.** ↑ from the first app goes to the way back, and a reached row stays above the fade.
+- **Leaving.** One Reconnect toast after a change with the tunnel up.
+- **Icons.** `AppIcon` decodes at its drawn size (phone included).
+
+Tests: a live routing state for the ticks; a held listing for OK during loading. The whole suite passed
+(6281). The list is a plain column: the walk with «Hide system apps» off on the stick decides whether it
+needs to be lazy.
+- Review: domain-reviewer (Opus, high), one blocking finding (a file in no area) and four should-fix.
+- Cost: fullstack (Sonnet), about 256k tokens, about 90 tool calls over two rounds, about 19 minutes;
+  domain-reviewer (Opus, high), about 151k, 65 calls, 9 minutes.
