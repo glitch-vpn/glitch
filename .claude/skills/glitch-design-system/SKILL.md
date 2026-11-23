@@ -868,7 +868,7 @@ checked, state })`.
 
 - **when:** actions on the row the ⋮ belongs to: a provider, my own configs, a server, an
   extension device. Auto rows (K10–K12) have no ⋮ and no menu (K10, K12 cards): the balancer strategies
-  are set in Settings, one per engine (K14, K15). On the phone no row has a ⋮: any server's menu opens by a long press on its row (phone, tablet), and by a right click on the desktop, where the ⋮ is in the row: the panel then stands under the row, right edge on its buttons.
+  are set in Settings, one per engine (K14, K15). On the phone no row has a ⋮: any server's menu opens by a long press on its row (phone, tablet), and by a right click on the desktop, where the ⋮ is in the row: the panel then stands under the row, right edge on its buttons. On the TV there is no visible ⋮ either: a long OK (and the remote's Menu key) on a server of the user's own, or on a provider's tile, opens the menu at it (K33, «Options and delete»).
 - **anchor:** `more_vert` 16 in a 32 box; `muted-fg` while the menu is open.
 - **place:** under the anchor, 4 from it, left edge on the anchor. No room below — upward, 4 above the
   anchor. Would cross the container's right edge — right edge on the anchor.
@@ -885,7 +885,7 @@ checked, state })`.
 - **motion:** appear — opacity and scale .96 → 1 from the anchor's corner, 150ms ease-out; hide —
   opacity, 100ms ease-in.
 - **Kinds:** provider — Account, Support, Details, Delete (K10, K12; Account and Support only when the
-  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10; Share opens K29); server — «Add to favourites» or «Remove from favourites», «Check ping», and for a server of the user's own also Rename and Share (K11, K12, K36; the card «Server options · app»; B-0471, B-0472); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
+  subscription gave a link; Details always, opens the subscription details AS12, AP10, AM14); my own configs — Rename, Share (K10; Share opens K29); server — «Add to favourites» or «Remove from favourites», «Check ping», and for a server of the user's own also Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo; SM23) (K11, K12, K36; the card «Server options · app»; B-0471, B-0472); extension device — Удалить (→ E3b). The replica's `MenuPanel` also
   sits under a field (suggestions) or a chip (its menu).
 
 ### F19 — Settings group
@@ -1214,7 +1214,7 @@ App-only components on `design/Cross-platform app.dc.html`, registered as `XP.sp
 components come from the UI-kit through their `design/cross-platform/system.jsx` replicas; a K-card exists only for what the
 UI-kit lacks. Frame ids: flow prefix A (Add Config), S (Server selection), N (Settings), U (Notifications), I (Connection
 info), D (Diagnostics for support), H (Wi-Fi hotspot), then S simple / P advanced / M mobile, then the step — AS1, NM3. The
-two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV44`, B (the tablet) `TB1`–`TB17`.
+two platform flows are numbered by frame only: T (Android TV) is `TV1`–`TV65`, B (the tablet) `TB1`–`TB17`.
 
 Each jsx file runs in its own scope and publishes its components on `window` (`Object.assign(window,
 {…})`). The exports column lists what each card's section publishes.
@@ -1239,23 +1239,23 @@ Each jsx file runs in its own scope and publishes its components on `window` (`O
 | K16 | Routing — Standard: toolbar, list sections, Block and Provider rules, DNS server, the Add rule wizard, toast; Advanced: Catch All and FakeIp over the groups, the groups as one list with where they apply, the group's head with ⋮, Applies to, New group, Delete, the What applies view, Rules, Add rule, the Add rule and Edit rule drawer, text; the outcome — a server, a group, a chain, the Route to choice | `design/cross-platform/kit-settings-routing.jsx` | below |
 | K17 | Geo files — geodat: not downloaded, loaded, downloading, failed, the built-in address; the Geo files row with its value and the body of its panel | `design/cross-platform/kit-settings-geo.jsx` | `GEO_FILES`, `GeodatStatus`, `Geodat({ file, state, builtIn })`, `GeoFilesRow`, `GeoFilesSheet`, `GeoFilesDrawer`, `GEO_FILES_VALUE` |
 | K18 | Split tunneling — rule type, app row, on Windows running processes, a typed name and a file, drawer and sheet | `design/cross-platform/kit-settings-split-tunneling.jsx` | `RuleTypeRow`, `AppRow`, `TypedProcessRow`, `PROCESS_SOURCES`, `ProcessSearchLine`, `WINDOWS_APPS`, `WINDOWS_RUNNING`, `HELD_PROCESS`, `ANDROID_APPS`, `SplitTunnelingBody`, `SplitTunnelingFooter` |
-| K19 | DNS — a routing group's row with its value and its panel: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DNS_PRESETS`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `DnsRecordsField`, `DnsSectionRow`, `DnsBody`, `DnsSheet`, `DnsDrawer`, `SAMPLE_RECORDS` |
+| K19 | DNS — a routing group's row with its value and its panel: servers, Domain Strategy, the default group's own records; Standard: the DNS server section in Routing | `design/cross-platform/kit-settings-dns.jsx` | `DOMAIN_STRATEGIES`, `DNS_PRESETS`, `DNS_FORMATS`, `DNS_SERVER_ERROR`, `DnsStandard`, `EngineTags`, `DnsRecords`, `DnsRecordRow`, `DnsRecordsField`, `DnsSectionRow`, `DnsBody`, `DnsSheet`, `DnsDrawer`, `SAMPLE_RECORDS` |
 | K20 | About — versions of the app, the core and the engines, copying and the entry to Support diagnostics, the entry to Receive from TV, the open-source licences (a list and a licence's text) | `design/cross-platform/kit-settings-about.jsx` | `VersionsList({ versions, copied, copyable })`, `VersionRow({ name, version, copied, copyable })` (on the TV, K35, `copyable` false leaves out the copy button: a remote has nothing to paste a version into), `VERSIONS`, `WITHOUT_CORE`, `SupportRow`, `ReceiveFromTvRow({ density, state })`, `AboutTab`, `LicencesRow`, `LICENCES_SOURCE`, `LICENCE_GROUPS`, `LicencesNote`, `LicenceRow`, `LicencesList`, `LicenceText`, `LicencesDrawer`, `LicencesSheet`, `ScrolledToLicence` |
 | K21 | The phone's Routing screen — screen header, the link row, Advanced, a rule, the outcome — a server | `design/cross-platform/kit-settings-phone.jsx` | `NavRow`, `NavGroup` (entries `routing`, `logs`, `inspector`), `PhoneConnection`, `PhoneRoutingAdvanced`, `PhoneGroupSection`, `PhoneRuleRow`, `PhoneRulesBar`, `RuleForm({ type, types, value, outcome, target, valueState, message })` (the desktop's `RuleDrawer`, K16, holds it too), `RuleSheet`, `MOBILE_RULES_SELECTED` |
 | K22 | Connection info — the advanced strip and the phone's card: server, time, addresses, protocol, traffic, status; in a proxy mode the proxy's address and, behind it, the address and the credentials | `design/cross-platform/kit-info.jsx` | `ConnectionStrip({ …, proxy })`, `ConnectionSummaryCard({ …, proxy })`, `proxyUrl`, `PROXY_ACCESS`, `ProxyAddressLink`, `ProxyAccessBody`, `ProxyAccessFooter`, `ProxyAccessDrawer`, `ProxyAccessSheet`, `CONNECTION_SAMPLE`, `ADDRESS_STATES` |
 | K23 | Logs — level, toolbar, table, row; on the phone a two-line row, the stream actions in the screen header | `design/cross-platform/kit-info.jsx` | `LogLevelSegmented`, `LOG_LEVELS`, `LogsToolbar`, `PhoneStreamActions`, `LogsTableHead`, `LogRow`, `LogsTable`, `PhoneLogRow`, `SAMPLE_LOGS`, `LEVEL_COLOR` |
 | K24 | Routing Inspector — toolbar with the outcome tabs All \| direct \| proxy \| reject, connections table, row, the outcome in its outbound's colour; on the phone a two-line row | `design/cross-platform/kit-info.jsx` | `InspectorToolbar`, `InspectorTableHead`, `InspectorRow`, `InspectorTable`, `PhoneInspectorRow`, `PhoneInspectorList`, `SAMPLE_CONNECTIONS`, `outcomeColor`, `outcomeOf`, `OUTCOME_FILTERS`, `OutcomeFilter`, `NoConnections` |
 | K25 | Record details — the right column in advanced and the phone's sheet: fields, message, engine note, copying | `design/cross-platform/kit-info.jsx` | `RecordDetails`, `DetailField`, `LogDetails`, `ConnectionDetails`, `DETAILS_COLUMN` |
-| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `ADDRESS_REMOVED`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesSection`, `DiagnosticsProviderStep` |
+| K26 | Diagnostics, step 1 — the provider as K10 choice rows, check addresses (F2 config fields that wrap), Run | `design/cross-platform/kit-support.jsx` | `DIAGNOSTICS_PROVIDERS`, `CHECK_ADDRESSES`, `ADDRESS_REMOVED`, `INVALID_CHECK_ADDRESS`, `DiagnosticsProviderList`, `CheckAddressRow`, `CheckAddressesSection` (both take `removable`; false is the TV's row, which has no remove button: an address emptied in the typing overlay leaves the list), `DiagnosticsProviderStep` |
 | K27 | Diagnostics, step 2 — progress, the head and a server row: waiting, checking, done, failed | `design/cross-platform/kit-support.jsx` | `DiagnosticServerRow`, `DiagnosticsListHead`, `DiagnosticsProgress`, `DiagnosticsList`, `sampleRun`, `RUN_FAILURES`, `RUN_PARTIAL` |
 | K28 | Diagnostics, step 3 — summary, Save and Share, the provider's support link | `design/cross-platform/kit-support.jsx` | `DiagnosticsSummary`, `failureCounts`, `DiagnosticsActions`, `DiscardReportDialog` |
 | K29 | Share your own server — QR code, link or config with copy, system Share | `design/cross-platform/kit-servers.jsx` | `SHARED_SERVER`, `SHARED_CONFIG_SERVER`, `ServerNameRow`, `QrCode`, `ShareServer` |
 | K30 | Notification centre — a provider's announcement in an F8 card, the 300-character budget, the empty centre, the providers' switches in Settings | `design/cross-platform/kit-notifications.jsx` | `ANNOUNCE_BUDGET`, `ANNOUNCEMENTS`, `ANNOUNCEMENT_SWITCHES`, `AnnouncementCard`, `NotificationCentre`, `NotificationsDrawer`, `AnnouncementSwitches`, `PhoneAnnouncementSwitches` |
 | K31 | Share logs and connections — the preview of what leaves, Hide app names, Copy and Share; a drawer and a sheet; the same container for what a TV sent (K38), titled by what came | `design/cross-platform/kit-info.jsx` | `RecordShare({ container, textFor, hideApps, copied, title, head, icon })` (`title` names what came, «Logs» or «Connections»; `head` stands in the switch's place, the line naming the TV; the TV set Hide app names before it sent, so the row is not offered again), `HideAppNamesRow`, `SharePreview`, `ShareActions`, `logsShareText`, `connectionsShareText`, `SHARE_LOGS`, `SHARE_CONNECTIONS`, `logsOnScreen`, `connectionsOnScreen` |
-| K32 | Android TV: the shell and the language of focus — the canvas and the grid, the F5 navigation on top, focus outside and in the visor's shape, Back | `design/cross-platform/kit-tv.jsx` | `TV_SCALE`, `TV_CANVAS`, `TV_SAFE`, `TV_BOX`, `TV_MAIN`, `TV_LEAD`, `TV_GUTTER`, `TV_BAND`, `TV_FOCUS`, `FOCUS_ROOM`, `TvZoom`, `TvStage`, `TvPage`, `TvScreen`, `TvDensity` (the density context K36 shares: `tv` or `touch`) |
-| K33 | Android TV: Home — the hero with the mascot, the providers' tiles, the open tile's servers, ★ and ping in the row, the countries column | `design/cross-platform/kit-tv.jsx` | `TvHome`, `TvHero`, `TvShelf`, `TvShelfStrip`, `TvPaneHead`, `SubscriptionFacts`, `TvServerRow`, `TvAutoRow`, `TvServerList`, `TvListArea`, `TvCountryColumn`, `TvTile`, `TV_TILES`, `TV_MANY_TILES`, `TV_MASCOT`, `TV_COUNTRIES`, `MoreBelow` |
-| K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays`, `TvSystemKeyboard`, `TV_TYPED` |
-| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus` |
+| K32 | Android TV: the shell and the language of focus — the canvas and the grid, the F5 navigation on top, focus outside and in the visor's shape, Back | `design/cross-platform/kit-tv.jsx` | `TV_SCALE`, `TV_CANVAS`, `TV_SAFE`, `TV_BOX`, `TV_MAIN`, `TV_LEAD`, `TV_GUTTER`, `TV_BAND`, `TV_FOCUS`, `FOCUS_ROOM`, `TvZoom`, `TvStage`, `TvPage`, `TvScreen`, `TvDensity` (the density context K36 shares: `tv` or `touch`), `TvMarquee({ text, run, mark })` (the long name's run; `mark` is the pages' dashed motion marker, not product) |
+| K33 | Android TV: Home — the hero with the mascot, the providers' tiles, the open tile's servers, ★ and ping in the row, the countries column | `design/cross-platform/kit-tv.jsx` | `TvHome`, `TvHero`, `TvShelf`, `TvShelfStrip`, `TvPaneHead`, `SubscriptionFacts`, `TvServerRow`, `TvAutoRow`, `TvServerList`, `TvListArea`, `TvCountryColumn`, `TvTile`, `TV_TILES`, `TV_MANY_TILES`, `TV_MASCOT`, `TV_COUNTRIES`, `MoreBelow`, `TvOptionsMenu` (the F18 panel a long OK opens), `TV_OWN_SERVER_OPTIONS`, `TV_PROVIDER_OPTIONS`, `TV_OWN_SERVERS`, `TV_LONG_OWN`, `TV_SHARED_OWN`, `TvSubscriptionDetails`, `TV_SPEEDY_SUBSCRIPTION` |
+| K34 | Android TV: the link with a phone or computer — the code, receiving a config, sending a report and logs, security; the ways to add; the typing overlay | `design/cross-platform/kit-tv.jsx` | `TvLinkCode`, `TvLinkClosed`, `TvLinkText`, `TvPayload`, `TvAddWays({ focus, failed })`, `TV_FILE_UNREADABLE`, `TvSystemKeyboard`, `TV_KEYBOARD`, `TvTypingPanel`, `TvTypingOverlay({ keyboard, wide })`, `TV_TYPING_WIDTH`, `TV_TYPING_WIDE`, `TV_TYPING_ADDRESS`, `TV_CHECK_ADDRESS_LABEL`, `TV_DNS_LABEL`, `TV_LINK_LABEL`, `TV_TYPED` |
+| K35 | Android TV: Settings, diagnostics and Info for a remote — the sections, what stays, Connection (the mode and the proxy's panel), the licences, Logs and Inspector with Send | `design/cross-platform/kit-tv.jsx` | `TvConnectionBody`, `TvProxyBody`, `TvLicencesList`, `TvLicenceText`, `TV_NEW_PASSWORD`, `TvSectionList`, `TvSettingsPage`, `TvInterfaceBody`, `TvRoutingBody`, `TvNotificationsBody`, `TvLanguageChoices`, `TvAboutBody`, `TvInfoLinks`, `TvFocusRow`, `TvGroup`, `TvChoiceGroup`, `TvSegmentFocus`, `TV_APPS`, `TV_ALL_PACKAGES`, `TvSplitTunnelingLead`, `TvSplitTunnelingList` |
 | K36 | The tablet — when the layout applies, the TV Home grid for a finger, the row with ★ and ping, the navigation, Settings and Info as a list and its detail, the drawer in place of the sheet, portrait | `design/cross-platform/kit-tablet.jsx` | `TABLET`, `TABLET_PORTRAIT`, `TABLET_COMPACT`, `tabletGeometry`, `TabletStage`, `TabletBand`, `TabletHome`, `TabletHead`, `TabletProviderMenu`, `TabletServerMenu`, `TabletPage`, `TabletSettings`, `TabletInfo`, `TabletLogsToolbar`, `TabletScroll`, `TabletPortraitHome`, `TABLET_SECTIONS` |
 | K37 | Wi-Fi hotspot (Windows) — the switch in Connection, the rail's item, the screen: the state row and its action, the network as one F19 facts row, the «Block connections without VPN» switch, the «Wi-Fi network» and «Share Wi-Fi» drawers, devices with their block | `design/cross-platform/kit-hotspot.jsx` | `HOTSPOT`, `HOTSPOT_STATES`, `HOTSPOT_ERRORS`, `HOTSPOT_NETWORK`, `HOTSPOT_BANDS`, `HOTSPOT_DEVICES`, `HOTSPOT_BLOCKED`, `wifiQrText`, `HOTSPOT_ON_AIR`, `hotspotState`, `HotspotStateAction`, `HotspotStateRow`, `HotspotNetworkRow`, `BlockWithoutVpnRow`, `HotspotBlock`, `HotspotNetworkSettings`, `HotspotNetworkDrawer`, `HotspotShare`, `HotspotShareDrawer`, `DeviceFacts`, `DeviceRow`, `HotspotDevices`, `HotspotPage` (the switch row is K15's `HotspotSwitchRow`) |
 | K38 | The device link on the phone and the computer — Send to TV and Receive from TV: the camera or the address and the code, what to send, sent, receiving, the failures | `design/cross-platform/kit-link.jsx` | `LINKED_TV`, `LINK_ERROR`, `LINK_NOTES`, `LinkScanner`, `LinkCodeForm`, `LinkFailure`, `LinkPeer`, `LinkConfigChoice`, `LinkSent`, `LinkReceiving`, `SendToTv({ container, step, form, failure, selected, connect, send, what })`, `ReceiveFromTv({ container, step, form, connect })` |
@@ -1332,6 +1332,9 @@ Shared, with no card of their own:
 - `design/cross-platform/system.jsx`: `SHEET_FOOTER` (what a footer of one row of F1 buttons adds to the F6 panel: gap 12 and `--control`), beside `SHEET_CHROME`.
 - `design/cross-platform/kit-support.jsx`: `DiagnosticsWizard` (the wizard in its container: the F12
   drawer on desktop, the F6 sheet on the phone).
+- `design/cross-platform/screens-add-config-more.jsx`: `SubscriptionAddressRow({ label, address, host, revealed,
+  copied, controls })` (`controls` false leaves the address masked with neither button: the TV, K33), `DetailsSection`,
+  `AddressText`, `REFRESH_INTERVALS`, `DETAILS_TITLE`.
 - `design/cross-platform/screens-server-selection.jsx`: `SimpleServerHome`, `AdvancedServerHome`,
   `MobileServerHome`, `PHONE_SHEET_MAX` (675).
 - `design/cross-platform/screens-settings.jsx`: `SettingsWindow`, `AboutPage`, `MobileSettings({ section, past, sheet, dialog, toast, advanced, updates, killSwitch, probe, mode, proxy })` (`section` starts the page at that section, or `past` px below its top, above it when negative, so a scrolled frame's top cut falls between rows and stays between the same rows whatever the sections after it grow to; `advanced` is the mode, which sets INTERFACE's Mode row and CONNECTION's rows; `updates`, `killSwitch` and `probe` are what CONNECTION's rows read, `mode` and `proxy` the connection mode's block; `dialog` an F13 dialog over the page), and the cuts it takes spread in: `ABOUT_CUT` (`{ section: 'About', past: -96 }`: the page runs out before ABOUT can reach the top, so the cut falls on the 24 above the Routing row), `FINGERPRINT_CUT` (`{ section: 'Connection', past: 556 }`: under the TLS fingerprint and the Ping address sheets, between the balancer rows and TLS fingerprint) and `UPDATES_CUT` (`{ section: 'Connection', past: 688 }`: under Download updates, between Ping address and Background downloads).
@@ -1348,14 +1351,14 @@ UI-kit component goes into its card and its replica together.
 | prefix | flow | desktop simple 744×730 | desktop advanced 1180×730 | mobile 390×844 |
 |---|---|---|---|---|
 | A | Add Config («Добавление конфига») | AS0–AS26 | AP0–AP3, AP5–AP16 | AM0–AM29 |
-| S | Server selection («Выбор сервера») | SS1–SS8 | SP1–SP6 | SM1–SM13 |
+| S | Server selection («Выбор сервера») | SS1–SS15 | SP1–SP12 | SM1–SM23 |
 | N | Settings («Настройки») | NS1–NS15 | NP1–NP36 | NM1–NM50 |
 | U | Notifications («Уведомления») | US1–US2 | UP1 | UM1–UM4 |
 | I | Connection info («Сведения о подключении») | — | IP1–IP7 | IM1–IM9 |
 | D | Diagnostics for support («Диагностика для поддержки»), and Receive from TV | DS1–DS8 | DP1–DP4 | DM1–DM9 |
 | H | Wi-Fi hotspot («Точка доступа Wi-Fi», Windows only) | HS1–HS7 | HP1, HP2 | — |
 
-The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV44` at 960 × 540,
+The two platform flows have their own canvases: **T** Android TV («Android TV»), `TV1`–`TV65` at 960 × 540,
 and **B** the tablet («Планшет»), `TB1`–`TB17` at 1280 × 800 (`TB16` 800 × 1280, `TB17` 960 × 600). The
 frames of the licences and the proxy panel on those two platforms — `TV40`–`TV43`, `TB18`, `TB19` — are drawn in
 flow N's own rows «Android TV» and «Планшет» (`flow-N.js`), not in `flow-T.js` or `flow-B.js`. Both are
@@ -1491,7 +1494,7 @@ ping at xray, URL test at mihomo).
 | 14 | The mode chip, its menu | SP6 |
 | 15 | Home, the proxy's address open | SS8, SM13 |
 | 16 | Favourites | SS9, SM14 (and SS4, SM4, SP1) |
-| 17 | Server options | SS10, SP7, SM15 |
+| 17 | Server options | SS10, SP7, SM15, SM23 (an own server's, with Delete) |
 | 18 | Ping of one server | SS11, SP8, SM16 |
 | 19 | The last star removed | SS12, SP9, SM17 |
 | 20 | No favourites | SS13, SP10, SM18 |
@@ -1499,7 +1502,7 @@ ping at xray, URL test at mihomo).
 | 22 | A server from Favourites | SS15, SP12, SM21, SM22 |
 
 The page's frame list puts the phone's frames in the order SM9, SM1, SM2, SM6, SM7, SM3, SM4, SM10, SM11,
-SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
+SM5, SM8, SM12, SM13, SM14, SM15, SM16, SM17, SM18, SM19, SM20, SM21, SM22, SM23. Every step has a rule except 14 (its frame SP6 is described in step 13); steps 6, 7, 9, 10 and 11 are phone-only. SS6 is step 8, «Auto, left-out servers» («Auto, исключённые серверы»), the simple drawer
 with the left-out line open; step 6 is phone-only (SM6).
 
 Step rules:
@@ -1609,7 +1612,7 @@ Step rules:
     Favourites below the providers (the place must match the TV and tablet: Auto, Favourites, providers).
 17. **Server options** (SS10, SP7, SM15; B-0471, B-0472). Every server has the F18 options (the card «Server
     options»): «Add to favourites» or «Remove from favourites», «Check ping», for one's own server also
-    Rename and Share. The favourite item repeats the star in words — for TalkBack and for whoever does not
+    Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo; SM23). The favourite item repeats the star in words — for TalkBack and for whoever does not
     recognise the glyph, as on the tablet (K36). Desktop: the ⋮ at the end of the row under the pointer
     (SS10, SP7); a right click on the row opens the same menu. Phone: no row has a ⋮; the options of any
     server, one's own too, open by a long press on the row: the row pressed, the panel
@@ -1802,11 +1805,11 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   one press marks and unmarks, no toast; the position is the glyph, not colour, as on the TV and tablet
   (K33, K36). Phone: a star in every row, the outline `muted-fg`, the fill `fg`; no ⋮ in any row, one's own server's
   too. The options of any server open by a long press on the row: the row pressed, the F18 panel under it, right edge on
-  its buttons, as on the tablet; one's own server's has Rename and Share besides. Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
+  its buttons, as on the tablet; one's own server's has Rename, Share and Delete besides (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Desktop: the star slot 28 and the ⋮ slot 32, 8 apart, in every row;
   they fill under the pointer, in keyboard focus and while the menu is open (the outline is then `fg`);
   a favourite's fill always stands. A right click on the row opens the same options. The options (F18):
-  «Add to favourites» / «Remove from favourites», «Check ping», and for one's own server also Rename and
-  Share. Check ping closes the menu and puts the F1 loader of 3 bars into the row's ping slot until the
+  «Add to favourites» / «Remove from favourites», «Check ping», and for one's own server also Rename, Share and
+  Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Check ping closes the menu and puts the F1 loader of 3 bars into the row's ping slot until the
   number comes (K8 colour); the list is not re-sorted, during or after. **Favourites list** (from
   K10): ← and «Favourites», in the summary's place the count and `pulse` (Ping all), the search «Search in
   Favourites», the servers of every provider and one's own by ping, the provider on the second line in the
@@ -1843,7 +1846,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-servers.j
   `surface2`; selected is `surface3` with no ring (`surface2` in dark cannot be told from hover) and the
   pointer leaves it as it is. **Actions** (B-0471, B-0472): the star is a dense F1 icon-btn · toggle 24,
   outline — not a favourite, fill — a favourite; ⋮ opens the server's F18 options: «Add to favourites» /
-  «Remove from favourites», «Check ping», and for one's own server also Rename and Share. Both show under the
+  «Remove from favourites», «Check ping», and for one's own server also Rename, Share and Delete (last, `danger-fg`: F13 «Delete server?», then the toast «Server deleted» with Undo). Both show under the
   pointer, in keyboard focus and while the menu is open (the outline is then `fg`); a favourite's fill
   always stands. A right click on the line opens the same menu. Check ping — the F1 loader of 3 bars at the
   right edge of the ping column until the number comes; the table is not re-sorted. Rejected: ⋮ on one's
@@ -3021,7 +3024,7 @@ K-card rules of the flow (from the cards in `design/cross-platform/kit-settings-
   confirmed by the icon itself, no F8 toast: `copy` turns into `check` `accent-green` for 1s, as the F1
   «copied» state. Simple and advanced are the same; the status bar on simple is as in SS1. On the phone the
   ABOUT section is this block and, 24 under it, the Support group (`AboutPhone`). The Support row is in Flow D.
-- **K20 Open-source licences (B-0158, the texts are drafts):** the About tab's last block, 24 under Support (in the drawn About tab and phone section Receive from TV stands between them, `AboutTab`, `AboutPhone`) — one F19
+- **K20 Open-source licences (B-0158, the texts are drafts):** the About tab's last block, 24 under the Receive from TV block (K38; in the drawn About tab and phone section it stands after Support, `AboutTab`, `AboutPhone`) — one F19
   link row «Open-source licences» with › 12 (40 on the desktop, 48 on the phone). It opens the list: the F12 drawer on
   the desktop (advanced as simple), the F6 sheet without × on the phone, the touch F12 drawer on the tablet in
   landscape (TB18), a screen under Settings on the TV (TV40). At the top the line «This app as a whole is licensed
@@ -3219,7 +3222,7 @@ Step rules:
    it; 24 under it one F19 block — Network name (body) and Password whole (code 14/20, typed with a remote), each with
    copy; the button itself confirms the copy, no toast. HS7 — the password just copied.
 
-**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV44` in
+**Flow T — Android TV.** Cards K32–K35 in `design/cross-platform/kit-tv.jsx`; frames `TV1`–`TV65` in
 `screens-tv-shell.jsx`, `screens-tv-select.jsx`, `screens-tv-add.jsx` and `screens-tv-settings.jsx`; the step
 rules and every frame's label are `design/cross-platform/flow-T.js`. TV is a v1 target (B-0469). Everything is
 drawn on a 960 × 540 dp canvas (1920 × 1080 at xhdpi; the person's stick is 1280 × 720 at 213 dpi), inside a
@@ -3233,9 +3236,11 @@ named in the rules of K32–K35.
 | row | frames | cards |
 |---|---|---|
 | shell and Home | TV1–TV7 | K32, K33 |
-| provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more) | K33 |
-| link with a device and adding a config | TV18–TV22, TV29, TV30, TV33 | K34 (the back band: K32) |
-| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44 | K35 (the back band: K32) |
+| provider and server on Home | TV8–TV17, TV34, TV35 (ten subscriptions and more), TV59 (a long name under the D-pad) | K33, K32 |
+| options and delete | TV50–TV58 | K33 |
+| a subscription's details | TV63–TV65 | K33 |
+| link with a device and adding a config | TV18–TV22, TV49, TV29, TV30, TV33 | K34 (the back band: K32) |
+| Settings, diagnostics and Info | TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48 (the typing overlay, TV45–TV48), TV60–TV62 (split tunnelling) | K35 (the back band: K32; the overlay: K34) |
 
 - **K32 scale and grid:** a TV has no pointer and no touch, so the stage is the desktop scope of the
   tokens (`--control` 32, list row 48, F19 row 40) times 1.25 (`TV_SCALE`): body 14 reads as 17.5 dp, a 48
@@ -3310,8 +3315,27 @@ named in the rules of K32–K35.
   screen to where it was opened, with focus on what opened it; the band's back button does the same. From
   the mascot on Home Back opens F13 «Exit Glitch VPN?»: Cancel (the default focus) and Exit, body «The VPN
   stays on.» when the tunnel is up. A second Back in a row is Cancel (TV7). OK is the main action.
-  Play/Pause is Ping all of the open tile; CH+ and CH− (⏩ ⏪) are the next and previous country. There is
-  no long OK and no ⋮ menu: everything done to a row stands in it as buttons.
+  Play/Pause is Ping all of the open tile; CH+ and CH− (⏩ ⏪) are the next and previous country. What is done to a
+  row often stands in it as buttons (★, ping); the rest, which the phone does to its own server and to a provider,
+  is in the menu that a long OK on the row or tile opens, and the remote's Menu key where it has one (K33,
+  «Options and delete»). There is no visible ⋮ on the TV. The D-pad order is written over every frame.
+- **K32 a long name (the person's review, 2026-11-19; TV59):** a name that a row or a tile cuts with an ellipsis
+  runs while the D-pad stands on it: 1 s after the focus arrives the text moves left at the speed of Android's
+  TextView marquee (30 dp/s) to its end, stands there 1.5 s, returns to the start in 300 ms on the shared curve,
+  waits 1 s and runs again, until the focus has left. When the focus leaves, the name stands at the start with its
+  ellipsis. While the name runs there is no ellipsis: the hidden edge fades into the fill under it over 12, on the
+  side where the text is hidden. A name that fits, and rows not in focus, do not move: they have the ellipsis.
+  Where: the name of a server in its row, a tile's name on the shelf, the open tile's head. The head writes the
+  name in two lines and cuts only after the second; then its second line runs — the rest of the name in one line —
+  while the D-pad is on the head (Update, Ping all) and the first line stands. One name runs on the screen: the one
+  the D-pad is on — a focused tile runs, the head under it stands. The strip of names (`TvShelfStrip`) does not run:
+  it has no focus. With the system animations off (Remove animations, duration scale 0) nothing runs: the
+  ellipsis, as at rest. The dashed line with an arrow under a name in the frame is the page's marker, not the TV's.
+  Rejected: a run at once with the focus (the D-pad passes over rows, and each would twitch on the way); a run
+  there and back at the same speed (text moving backwards cannot be read, and there is twice the motion); a loop
+  with a gap, as TextView's (the start and the end of the name are on screen together, it reads as two names); a
+  return by a jump (the eye loses the start); wrapping the name in focus (the row grows and moves the list under the
+  D-pad); a run of all the cut names in view (a screen of marquees).
 - **K33 Home is one page:** at the left the hero: the logo and the navigation (K32), the mascot at D 140 and
   under it what it will connect or has connected: the status (K9's words, the timer in green when
   connected), the server's name in headline with its flag, the provider (`vpn_lock` 12 before it if the
@@ -3347,14 +3371,12 @@ named in the rules of K32–K35.
   unused one at the end). Holding → runs the row by the remote's auto-repeat, and the servers under the
   shelf wait until the D-pad has stood 300 ms: a tile passed over opens and loads nothing. The row
   remembers its place: if focus left for the list or the mascot, the shelf stands where it was (TV17). A long
-  name: one line with an ellipsis on the tile (F7); whole in the head under the shelf, up to two lines (about
+  name: one line with an ellipsis on the tile (F7), and it runs while the D-pad is on it (K32, «A long name»); whole in the head under the shelf, up to two lines (about
   26 characters a line beside the buttons) like a container's title; an ellipsis only after the second line
   (TV35). Rejected: a second row of tiles (the list loses 84 of height, ↓ from the first row lands in the
   second, not the servers); small tiles with only a name (K10's meta, «traffic ended» and the term, which
   tell tiles apart, is lost, and 4 visible instead of 3 at ten subscriptions solves nothing); a «More» tile
-  (a rare provider hides behind a screen and Back, while the order by use keeps frequent ones in front); a
-  running name (Leanback's marquee) on the focused tile (the whole name is in the head right under it, and
-  motion in a calm shelf pulls the eye); a counter «4 of 10» (words and digits to read and translate; the
+  (a rare provider hides behind a screen and Back, while the order by use keeps frequent ones in front); a counter «4 of 10» (words and digits to read and translate; the
   thumb says it at once).
 - **K33 head, row, favourite and ping:** the open tile's head is two lines. First: the name in title and
   at the right «Update» and «Ping all», F1 secondary with labels. Second: the subscription in one line, the
@@ -3423,6 +3445,69 @@ named in the rules of K32–K35.
   marks:** the ring is focus; `surface3` is the choice that will run (as a selected row everywhere; `check`
   only on its provider's tile); a green dot and «Connected» in the second line's place is the node the tunnel
   runs through (its protocol is in Info). Under Auto chosen and Amsterdam 1 connected, both are visible.
+- **K33 options and delete (the person's review, 2026-11-19: «a server cannot be deleted on the TV»; a second round the
+  same day; TV50–TV58):** the way in is a long OK. On a server of the user's own — a long OK on the row, and
+  the remote's Menu key where it has one — opens the F18 menu at the row, as a long press does on the phone: under
+  it, right edge on its buttons, and where the screen ends sooner, above it (TV50, TV51). The row stays lifted
+  (`surface2`, its buttons showing) with no ring: the ring has gone into the menu. On a provider, a long OK on its
+  tile opens the menu under the tile, left edge on it, over the head and the list (TV55); the tile is lifted the
+  same way, with no ring. ↑↓ along the items, the item under the D-pad is `surface3` with the ring, OK chooses, Back
+  closes and the ring returns to the row or tile. There is no visible ⋮ on the TV: not in a row, not at Auto, not in
+  the head of the open tile. On a provider's server, at Auto, and on the Auto, Favourites, My own servers and «+»
+  tiles a long OK opens nothing: a row is worked by its buttons, and a group is neither deleted nor renamed. The
+  tablet (K36) keeps its ⋮ in the head: a finger has no focus that would replace it.
+- **K33 what the menu holds:** an own server — Rename (the K34 typing overlay with the name), Share (a screen
+  under Home: K29's code for a phone's camera and the whole link, with no Copy and no Share, which a TV has nowhere
+  to put; the focus on the back button, TV58), Delete. A provider — Details (the subscription's details as a screen
+  under Home, TV63–TV65, below) and Delete. A subscription is not renamed: its name is the provider's (B-0204).
+  Account and Support do not carry over: they open a browser, and a TV has none. Delete is last, `danger-fg`.
+  «Add to favourites» and «Check ping» in words, as in the phone's menu, are not repeated: their buttons stand
+  in the same row.
+- **K33 deleting:** Delete opens F13 in the app's words: «Delete server?» with the name in scope (TV52);
+  «Delete provider?», «Its servers and routing group are deleted too.» and the name (TV56). The focus is on Cancel,
+  as in TV7; Cancel and Back close the dialog, the ring returns to the row or tile. Delete deletes at once with no
+  toast, a server as a provider: the confirmation with Cancel in focus is already there, and a toast with Undo on a TV
+  would take the focus and cost one more Back after every delete (the person, 2026-11-19). Note the phone differs:
+  there F13 is followed by the toast «Server deleted» with Undo (SM23, K11).
+- **K33 where the focus lands:** at once, as the dialog closes. After a server — on the row that took its place,
+  that is the next one (TV53); the last in the list deleted — on the row above it; the last in its country — on the
+  first row of the next country. The last own server deleted — the My own servers tile leaves the shelf, the focus on
+  the tile that took its place. After a provider — its tile leaves, the focus on the one that took its place, its
+  servers already under the shelf (TV57); the last tile before «+» deleted — on the previous one, not on «+». The
+  last configuration gone — the empty Home (K3) with Add configuration in focus (TV54, the same Home as TV6). A
+  deleted provider of the choice in force: the choice that can no longer be reached is reset, as on the phone and the
+  desktop.
+- **K33 rejected for options:** a visible ⋮ in the row of an own server, at Auto and in the head of the open tile
+  (the first drawing) — the person: on Android TV a long OK opens options, a platform convention, and ⋮ is one more
+  D-pad stop in every row; the provider's menu at the head — the D-pad reaches the head only on Update and Ping all,
+  a long OK on them would mean something else, and the tile is the provider; the toast «Server deleted» with Undo
+  that held the focus (the first drawing) — the person: the confirmation is enough; Rename of a provider — B-0204;
+  a «delete» button third in the row — a destructive action one press from ping, and Rename and Share need an entry
+  anyway; an Edit mode of the list with × on rows — an extra state for a rare action; a side panel of options, as in
+  Google TV — two or three items are not worth a container, and F18 is the options menu on every shell.
+- **K33 a subscription's details (B-0469, 2026-11-23; TV63–TV65):** the way in is Details in a provider tile's menu
+  (a long OK, TV55). A screen under Home (K32): «Home» in the band, the title the provider's name, as a licence's text
+  is titled with its component (TV41); Back and «Home» return the ring to the tile. The content is AS12's:
+  subscription, updates, routing profile, DNS; the same F19 value rows and the same words.
+- **K33 details, two columns:** the lead holds what the subscription is, short and always in view: its address under
+  the mask and the number of its servers; the D-pad does not go there. Main has what acts first, because a TV screen
+  opens with the D-pad at the top: UPDATES — «Update» (an F1 secondary with its word, K32; a loader in the button;
+  an error is TV16's warning under the block, the focus stays on the button, TV65) and Interval (K14's segments,
+  ←→ choose at once, as on the phone). Under them ROUTING PROFILE and DNS, which are only read; their addresses wrap
+  at their tokens and are never cut, so their length is the provider's and does not fit one screen. Therefore each
+  of the two blocks is one D-pad stop for reading: the hover fill and the ring outside the block, the column
+  scrolls to hold it whole (TV64), OK does nothing — as the licence's block of text (TV41).
+- **K33 details, address and fingerprint:** the subscription's address is under the mask, with no show and no copy:
+  a TV is a screen across a room and the address is the key to the subscription; there is nowhere to copy to.
+  CONNECTION (the provider's TLS fingerprint) does not carry over: TLS fingerprint in Settings › Connection on the
+  TV is Advanced (K35); the one chosen on the phone does not move to the TV, the default is «From the settings».
+  Rejected: one column in main in the phone's order (Subscription, Updates, …) — the screen would open with the focus
+  mid-page and an empty lead would stand under the back button; everything on one screen with no scroll — five
+  sections of value rows at ×1.25 are taller than the safe area already with short addresses, and a long geo-file
+  address (a GitHub release) takes two or three lines; every value row its own stop (as About in Android TV's
+  settings) — nine presses where two suffice; no stops, scrolling «blind» — the focus on the screen would vanish
+  (K32: one focus, always visible); a button to show the address — showing a key on a screen the whole room sees,
+  for nothing: there is nowhere on a TV to put it.
 - **K34 one link in both directions:** a TV has no keyboard, camera, clipboard or Share target, while the
   phone and the computer with Glitch VPN have all four. The link is one (B-0473): the TV shows a code, the
   other device reads it and connects to the TV over the local network. Then one of two things goes along
@@ -3462,14 +3547,77 @@ named in the rules of K32–K35.
   the empty Home. F19 rows without descriptions, the label names the way itself: Receive from phone or
   computer (first, the fastest; the same words are the title of the link screens TV19, TV22), Import from
   file (the system file picker: storage or USB, a .txt with a link, .json, .conf, YAML; no network), Type a
-  link (the F2 field «Config or subscription link» and the system keyboard: fit for a short link, not for a
-  config). The instruction on the link screen is one line «In Glitch VPN on your phone or computer, choose
+  link (the typing overlay over TV18 with the F2 field «Config or subscription link» across the safe area's width,
+  multi-line, and the system keyboard: TV20). A file that did not read is the second line of Import from file in `danger-fg` (TV49).
+  The instruction on the link screen is one line «In Glitch VPN on your phone or computer, choose
   Send to TV» (when sending from the TV, «…choose Receive from TV») and under it «Same network on both
   devices»; a dead code reads «Code expired». Rejected: a page over http from the TV for the phone's
   browser (no WebCrypto outside a secure context, the key would travel in the open); a cloud queue and a
   «code on a page» (a first-party endpoint); voice input (Google's service recognises the speech).
+- **K34 the typing overlay (the person, 2026-11-19; TV45–TV48, TV20):** a text field on the TV is typed in an
+  overlay, not in its row: OK on a field's row dims the screen with the `overlay` scrim (as under F13) and stands
+  the field with its label over the system keyboard (`TvSystemKeyboard`, the lower half: the system draws it, not the
+  app). So wherever a TV has input: the check address in diagnostics (TV45, TV48), an own DNS server (TV46, TV47), a
+  link or a config in adding (TV20), and the name in Rename (K33).
+- **K34 the overlay's panel:** F13's card — `surface`, a `border` ring, radius 16, padding 24, no shadow. Width 560
+  (700 dp): an address of up to about 55 characters of code 14 stands on one line. A link and a config (TV20) take
+  the safe area's width, 691 (864 dp), about 70 characters a line: it is the longest thing typed on a TV, and the
+  wider the line the fewer lines over the keyboard. The title is the field's label in the title role («Check
+  addresses», «DNS server», «Config or subscription link»); 12 under it the F2 config field in focus (the `fg` ring
+  and K32's focus ring, the caret) with its own message line: for DNS it is K19's formats line. The panel stands on
+  the keyboard: its bottom 16 above the keyboard's top, and it grows upward by the field's lines of 20 (a link or a
+  pasted config wraps at its tokens, F2) up to the safe area's top and no further; there the field gives way and
+  scrolls inside, as the config editor at its container's limit, with a thin thumb, and shows its end, where the
+  caret is (TV20). So the line being typed stands right over the keys and a new line does not move it. It was: the
+  panel in the centre of the upper half — a growing panel grew both ways and the line with the caret moved with
+  every new line. The row under the overlay keeps the stored value until Done or Save: the panel is a draft, not the
+  value. There is no ring on the row under the scrim: one focus on the screen.
+- **K34 the remote: Done, Back, Cancel and Save:** while the keyboard is on screen the D-pad is at it (its keys are the
+  system's). Where the D-pad reaches the field (a keyboard with no grid of its own: the Google TV app on a phone,
+  the ImeBridge), ← and → move the caret by a character; ↑ and ↓ lead nowhere. The keyboard's Done writes the value
+  and closes the overlay. The first Back only hides the keyboard (Android TV's IME takes it) and loses nothing: the
+  panel stands with what was typed, the field in the calm look of a filled one (the `strong-muted` ring, no caret),
+  and 12 under it two F13 buttons: Cancel (F1 secondary) at the left and Save (F1 primary) at the right, equal
+  width, gap 12 (TV48). The focus is on Save: the person typed in order to save, and OK does that at once. The
+  panel's top stays where it was: the row of buttons takes the place where the keyboard was, nothing above moves.
+  Without the keyboard the D-pad: ← → between Cancel and Save; ↑ from the buttons to the field, OK on the field
+  brings the keyboard back (TV45 again, the buttons go); ↓ from the field to Save. Save writes as Done does. Cancel and
+  the second Back close the overlay with no write: the stored value stays as it was; for the link in TV20 what was
+  typed is not kept — nothing is written until Add (K7). The habitual Back that hides a keyboard erases nothing, and
+  cancelling is explicit.
+- **K34 after closing, empty and wrong:** the focus is on the row the field belongs to, with K32's ring. Done or Save on
+  Custom applies the choice and returns, as any choice of TV39, to the DNS server row in Routing (with the tunnel up
+  the toast TV44). Done or Save on a link that reads leads to K7 step 2.2 (TV21). Empty and wrong are the same under
+  Done and Save. Empty: the field's placeholder in `muted-fg` (the link has none: the title already names the
+  field), the caret, the message line. Done or Save on an empty check address removes the row, as saving in the list
+  does (the focus on the next row or «Add address»); on an empty Custom and an empty link it is as Cancel. Wrong:
+  the overlay does not close — the `danger` ring and the field's message in its line («Only http and https
+  addresses are supported», «Not a DNS server address», «This link could not be read»); after Save the keyboard
+  returns by itself and the panel is as after Done (TV47): the next thing needed is to correct it. Typing clears the
+  error (F2). Rejected: the focus on Save after a refusal (a second OK would repeat it); the focus on the field with
+  no keyboard (an extra OK before typing).
+- **K34 rejected, and TV20:** typing in the list's own row (as it was) — the keyboard covers half the screen, the row
+  goes under it or jumps, and the person does not see what is typed; a local web page with a QR for typing from a
+  phone — a second listener in the LAN beside K34's link, in the open and with its own authorisation (K34
+  already rejects an http page), and the Google TV app on a phone prints into the field where the TV's focus is
+  anyway; the field straight on the scrim with no card — the screen's rows show through, two layers of text; a Done
+  button in the panel with the keyboard up — a second D-pad stop beside the keyboard's own Done, which does the
+  same; Back as cancel — typing with a remote is dear, and one press of the key habitually used to hide the keyboard
+  would erase it; a Back that closes the overlay with the typing kept (as it was) — there was no way to cancel.
+  Without the keyboard rejected: the panel in the centre of the whole screen — the field would go down 135 dp and the
+  eye loses it; Cancel and Save with the keyboard up — the D-pad at the keyboard does not reach them, and Done
+  already is Save; the focus on Cancel — the person did not type in order to cancel. TV20 (Type a link) is the
+  overlay over TV18 (the person, 2026-11-19): «Type a link» on TV18 opens it with the title «Config or subscription
+  link»; Done — TV21; Back as everywhere: the first hides the keyboard, the second returns to TV18 on the «Type a
+  link» row. The screen with one field is gone: one level less, and typing on a TV is one thing everywhere.
+- **K34 a file that did not read (TV49):** it used to open TV20 with the paste message. Now the focus returns to the
+  Import from file row and the message is its second line in `danger-fg`: «This file could not be read» (a draft for
+  the copywriter). The message stands where the D-pad is, at the way that did not work, like a field's message line.
+  The next OK on the row, or another way, clears it. Rejected: an F5 warning under the rows — it is yellow, and this is
+  an error, and it stands under the list, far from the row in focus; a toast — it goes by itself while the person looks
+  for what is wrong.
 - **K35 what stays on the TV:** the sections: Interface (Language, App theme), Routing in Standard (Routing
-  mode, Ads and trackers, Split tunneling, DNS server from the ready ones), Announcements (K30's switches;
+  mode, Ads and trackers, Split tunneling, DNS server: the ready ones and an own address, Custom), Announcements (K30's switches;
   the section is called so in the app, `settings.announcementsSection`), About (K20's versions without
   copying, and Support, then the licences' row). Connection holds the connection mode alone (K15): VPN and Proxy, and
   in Proxy the Proxy row, which opens the proxy's panel as a screen under Settings (TV42, TV43); the Kill switch cannot
@@ -3480,13 +3628,13 @@ named in the rules of K32–K35.
   section in main from the top, as F19 blocks of 40 rows (×1.25). ↑↓ along the sections change main at once,
   → goes into it; on a toggler OK toggles; a row with › opens a choice screen (K32: «Settings» in the logo's
   place, the title at the start of main, the list in main) with focus on the current — Language (TV24), DNS
-  server (TV39, ready ones only: a custom address cannot be typed on a TV); a choice applies and returns to
+  server (TV39: the ready ones and Custom; an own address is typed in K34's overlay, TV46, TV47); a choice applies and returns to
   the row. Back: choice → row → section → navigation. The row's ring is outside the F19 block, over its
   edge: the block does not cut it; the row under focus has the hover fill.
 - **K35 diagnostics, Logs, Inspector:** About › Support › Collect diagnostics runs the K26–K28 wizard as
   three TV screens under «Settings», with the step indicator: step 1 (TV37) — the providers as K10 choice
   rows and Check addresses in main, Run under them, where the D-pad ends; OK on a provider sets the radio
-  and moves focus to Run. Step 2 (TV38) — the run across the screen's width, Stop at the right of the band,
+  and moves focus to Run; OK on a check address opens K34's typing overlay (TV45, TV48), and the TV's address rows have no remove button. Step 2 (TV38) — the run across the screen's width, Stop at the right of the band,
   in focus; the back button and Back also stop it and lead to the result. The result (TV28) has, instead of
   Save and Share, one F1 primary «Send» at the right of the band, which opens the K34 link — the screen
   «Send to phone or computer» (TV29). Back or «Settings» with an unsent result — F13 «Discard the report?».
@@ -3496,14 +3644,66 @@ named in the rules of K32–K35.
   search is not shown on a TV). The table spans the safe area's width, as the band does, and has no Component column: Time 88, Level 56, Message the rest, 467 of the 691 (584 dp, about 64 code-s characters). With Component (136 and its gap 24) the message kept 307, and 39 in the main column alone: a line cannot be read; without it the message would keep 199 in main (249 dp). The component is not lost: it leaves with «Send» (K31). Rejected: the component as a prefix in the message cell (it eats the width of what is read); two lines per entry, as on the phone (5 entries on screen instead of 8); the table in main only, under a heading (199 for the message instead of 467, and an empty space at the left under the back button). Inspector (TV36) the same, K24's outcome tabs in place of the level, an
   Xray-Core session with no Rule column; it works while the screen is open. «Send» opens the K34 link with
   «Hide app names» (K31) over the code.
-- **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode, Ads and trackers, DNS server — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
+- **K35 toast with an action** (the person, 2026-11-17): an edit that applies on the next connection — Routing mode, Ads and trackers, DNS server, Split tunneling (on leaving its screen, TV62) — raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44). On the TV it takes the focus on «Reconnect» at once (the F1 ring) and stays until OK reconnects or Back dismisses it without reconnecting; the arrows do not take focus out of it. After OK and after Back the focus returns to the row that raised the toast. No timer and no × (F8 `remote`): Back on the remote closes it. Place: at the foot of the safe area, on the left edge of the main column, under the section's rows, so the row with the new value stays in view (`TvToastLayer`, `TV_TOAST_BOX`); no scrim: it is not a dialog, the page under it is the same. Rejected: a toast the focus does not reach, as on the desktop (it goes in 5s and «Reconnect» cannot be pressed from a remote: the edit waits for the next connection and the person does not know why); a × as a second D-pad stop (it does what Back does, an extra stop at the only action); a toast at the top, as on the phone (it covers the first rows of main, exactly those that raise it); a toast in the centre with a scrim (it reads as an F13 dialog, and it asks nothing).
+- **K35 split tunnelling (B-0469, 2026-11-23; TV60–TV62):** OK on the Split tunneling row in Routing (TV25) opens a
+  screen under Settings (TV60), not the phone's sheet: a TV has no touch, the D-pad goes a row a press, and typing is
+  only through K34's overlay. There is no rule type (direct / proxy): the TV is Standard, and the list the apps join
+  is set by the routing mode, as Standard's lists on the phone: in All through VPN the ticked apps bypass the VPN, in
+  Selected only they go through it. The overline over the list is its name (`LIST_TITLE`: «Bypass VPN», «Through VPN»).
+- **K35 split tunnelling, two columns:** the lead holds what shapes the list and is in view while it scrolls: «Hide
+  system apps», the phone's F3 checkbox, on by default and not remembered. On, it is what can be launched from the TV's
+  home (a Leanback entry), the preinstalled among them (YouTube); off, every package (TV61): that is how the system's
+  own are reached, for example Chromecast built-in, through which a cast from a phone goes. Main has K18's rows (icon
+  32, name, package, checkbox) in one F19 block; the row under the D-pad has the hover fill and the ring outside;
+  OK ticks or unticks, the row stays where it is. The ticked come first, then the rest by name — the order is set
+  when the screen opens, so what is already chosen shows and the row under the ring does not move. An app of the other
+  mode's list is K18's row «In Through VPN, moves here»; ticking it moves it.
+- **K35 split tunnelling, the toast:** K16's toast «Applies on next connection» with «Reconnect», with the tunnel up,
+  is raised once — when the screen is left for Routing after an edit (TV62), the focus on «Reconnect», afterwards on the
+  Split tunneling row. Not on every tick: a toast on a TV takes the focus, and every tick would cost a Back.
+  Rejected: the phone's sheet as it is — a search field that cannot be typed into from a remote without the overlay, and
+  a sheet by touch; a search as a row that opens K34's overlay — a TV has a screen or two of launchable apps, and typing
+  from a remote costs more than scrolling (a question to the person); the rule-type segments in the lead — Standard does not know them, and the D-pad passing
+  through segments would change the choice; a re-sort right after OK — the row would leave from under the ring; «Hide
+  system apps» as a switch — it is a filter of the view, not a setting, as on the phone.
 - **Flow T steps** (`tvSteps`): 1 shell and focus (K32); 2 Home, TV1–TV7 (K33): focus starts on the mascot (the `strong-muted` ring in the visor's shape in a `bg` band, and F4's hover: the frame cycles, the label glitches once as the focus arrives, TV1);
-  with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35 (K33):
+  with no servers one button «Add configuration»; 3 provider and server on Home, TV8–TV17, TV34, TV35, TV50–TV59,
+  TV63–TV65 (K33):
   a tile under the D-pad opens its servers at once; ↓ into the list folds the shelf into the strip of names
   above the head (the open one `surface3`), ↑ or Back unfold it; the navigation in the lead stands; each
-  frame says where it is entered from and where Back and ↑ lead — these are states of Home, not screens;
-  4 link with a device, TV18–TV22, TV29, TV30, TV33 (K34); 5 Settings, diagnostics and Info, TV23–TV28,
-  TV31, TV32, TV36–TV39, TV44 (K35); a change that applies on the next connection raises K16's toast, the focus on «Reconnect» (TV44).
+  frame says where it is entered from and where Back and ↑ lead — these are states of Home, not screens.
+  In a server's row two icon-btns: ★ favourite and the ping of this server. Hundreds of servers go by the countries
+  column (flag and name). Favourites is a tile; the favourites have an Auto, as a provider does, over their servers
+  (TV14). Ping all and Update are labelled, an error is a line under the head, an empty provider is the empty state.
+  Ten subscriptions and more are one shelf: the row moves under the focus, cut tiles at the sides and the thumb
+  under the shelf say there is more. A long name under the D-pad runs after a second, to its end and back, while
+  the focus stands (TV59, K32). Options and delete (TV50–TV58): a long OK on an own server or on a provider's tile
+  (and the Menu key) opens the F18 menu at it, there is no visible ⋮; a provider's has Details and Delete; Delete is
+  an F13 with the focus on Cancel; afterwards no toast, and the focus at once on what took the deleted one's place.
+  Details is the subscription's details as a screen under Home with the provider's name as its title (TV63–TV65):
+  in the lead the masked address and the number of servers, in main first what acts (Update, Interval), then the
+  routing profile and the DNS — each block one D-pad stop for reading, the column scrolls under it;
+  4 link with a device, TV18–TV22, TV49, TV29, TV30, TV33 (K34): one link in both directions: the TV shows a QR and
+  under it the address and a code of 6 characters for a computer; the QR carries the same code, one handshake
+  (CPace). The TV listens in the LAN for 2 minutes, one connection at a time. A config comes here (Receive from phone
+  or computer, then K7 step 2.2); a diagnostics report, the logs and the connections go from here. More ways to add:
+  a file (one that did not read is the message as a second line of Import from file, TV49) and typing a link in
+  K34's overlay over TV18 (TV20). The link screens have no Cancel of their own: its place is the back button in the band.
+  5 Settings, diagnostics and Info, TV23–TV28, TV31, TV32, TV36–TV39, TV44–TV48, TV60–TV62 (K35): sections in the
+  lead, a section in main (Interface, Routing in Standard, Announcements, About with Support). A row with › opens a
+  choice screen (the language; DNS server, and Custom with an own address). A text field is typed in K34's overlay:
+  the screen goes dim, the panel with the field and its label stands on the system keyboard and grows upward; Done
+  writes; the first Back hides the keyboard — under the field Cancel and Save, the focus on Save; the second Back or
+  Cancel close without a write; the focus is on the field's row (TV45 a check address, TV48 the keyboard hidden,
+  TV46 an empty Custom, TV47 an address that does not read). Diagnostics is three screens: the provider and Run, the
+  run with Stop, the result with «Send» (the screen «Send to phone or computer»); Info is K22's card and the Logs and
+  Routing Inspector rows, with «Send» on Logs and Inspector. Split tunneling (TV60–TV62) is a screen under Settings: in
+  the lead «Hide system apps», in main the apps of the routing mode's list (Bypass VPN or Through VPN, as Standard's
+  lists), the ticked first; OK ticks, the row stays; there is no search and no rule type. A change that applies on the
+  next connection (Routing mode, Ads and trackers, DNS server, Split tunneling — the toast is raised once, on leaving the
+  screen) raises, with the tunnel up, K16's toast «Applies on next connection» with «Reconnect» (TV44): the focus
+  at once on «Reconnect», the toast stands until OK reconnects or Back closes it; afterwards the focus is on the row
+  that raised it.
 
 **Flow B — the tablet.** Card K36 in `design/cross-platform/kit-tablet.jsx`; frames `TB1`–`TB17` in
 `screens-tablet.jsx`; the step rules and frame labels are `design/cross-platform/flow-B.js`. The tablet
@@ -3568,7 +3768,7 @@ rejected options are in K36's rules.
   tunnel up it reconnects), a tap on ★ goes into favourites and back at once, no toast; a tap on the pulse —
   a loader in the button, the number comes into the ping slot. A long press on a row opens an F18 menu under
   it, right-aligned over the buttons: the same in words («Add to favourites» or «Remove from favourites»,
-  «Check ping»), and for a server of the user's own also Rename and Share (K11). The menu is the way for
+  «Check ping»), and for a server of the user's own also Rename, Share and Delete (K11). The menu is the way for
   TalkBack and for those who do not recognise the glyphs; the buttons the quick way. The strings are drafts
   for the copywriter. Rejected: buttons only on the selected row (to mark a server it would have to be
   selected, and selecting reconnects); a long press only (the favourite hidden, while the person asked for
