@@ -75,6 +75,9 @@ areas:
       - test/features/home/config_file_picker_test.dart
       - lib/core/utils/platform_channels.dart
       - lib/core/utils/isolated_name.dart
+      - test/features/home/send_to_tv_test.dart
+      - test/golden/send_to_tv_golden_test.dart
+      - test/golden/goldens/send_to_tv_*
       - test/support/fake_qr_scanner.dart
       - test/support/scan_flow.dart
       - test/features/home/home_screen_test.dart

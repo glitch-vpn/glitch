@@ -21,13 +21,16 @@ import '../../../data/sources/payload_limit.dart';
 import '../../../data/vpn/engine_support.dart';
 import 'home_notifier.dart';
 import 'qr_scanner.dart';
+import 'send_to_tv_flow.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
 /// reads (2.1), a subscription link that reads (2.2), an http or local link
 /// that warns (2.3), the first fetch (3), the first fetch that failed (3.1) and
 /// the summary (4). A link from outside is described before any of them
-/// (AM10, AM16): [linkConfirm].
+/// (AM10, AM16): [linkConfirm]. K38's Send to TV is a step deeper than step 1:
+/// [sendToTv].
 enum AddConfigStep {
+  sendToTv,
   linkConfirm,
   empty,
   rawConfig,
@@ -121,7 +124,9 @@ class AddConfigFlow extends ChangeNotifier {
     IncomingImport? incoming,
     this.onRoutingProfile,
     QrScanner? scanner,
+    OpenSendLink? openSendLink,
   }) : _scanner = scanner,
+       _openSendLink = openSendLink,
        _incoming = incoming,
        _addSubscription = addSubscription,
        _deleteSubscription = deleteSubscription,
@@ -164,6 +169,11 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// Null where there is no camera to scan with: the desktop.
   final QrScanner? _scanner;
+
+  /// How Send to TV opens its link; null where the stepper offers no such way.
+  final OpenSendLink? _openSendLink;
+
+  SendToTvFlow? _sendToTv;
 
   final ConfigEditingController input = ConfigEditingController();
 
@@ -244,6 +254,7 @@ class AddConfigFlow extends ChangeNotifier {
   }
 
   AddConfigStep get step {
+    if (_sendToTv != null) return AddConfigStep.sendToTv;
     if (_incoming != null) return AddConfigStep.linkConfirm;
     if (_added != null) return AddConfigStep.added;
     if (_fetching) return AddConfigStep.fetching;
@@ -277,6 +288,35 @@ class AddConfigFlow extends ChangeNotifier {
   FetchFailure? get fetchFailure => _failed?.failure;
 
   bool get isDisposed => _disposed;
+
+  /// K38's Send to TV, while its step stands.
+  SendToTvFlow? get sendToTv => _sendToTv;
+
+  /// Step 1's «Send to TV» link shows while the field is empty: with a value
+  /// in it the person is adding that here.
+  bool get offersSendToTv =>
+      _openSendLink != null &&
+      _sendToTv == null &&
+      step == AddConfigStep.empty &&
+      input.text.isEmpty &&
+      _scan == null;
+
+  /// Goes a step deeper, to the form that opens the link.
+  void openSendToTv() {
+    final open = _openSendLink;
+    if (open == null || !offersSendToTv) return;
+    _sendToTv = SendToTvFlow(open: open)..addListener(notifyListeners);
+    notifyListeners();
+  }
+
+  /// ← to step 1: the link closes, the typed address and code are dropped.
+  void leaveSendToTv() {
+    final sending = _sendToTv;
+    if (sending == null) return;
+    _sendToTv = null;
+    sending.dispose();
+    notifyListeners();
+  }
 
   /// Where the camera replaces the field, what it shows; null while the field
   /// is shown.
@@ -624,6 +664,7 @@ class AddConfigFlow extends ChangeNotifier {
     _disposed = true;
     _errorTimer?.cancel();
     unawaited(_scanner?.stop());
+    _sendToTv?.dispose();
     input
       ..removeListener(_onInput)
       ..dispose();

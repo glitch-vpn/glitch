@@ -21,6 +21,7 @@ import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
 import '../application/pasted_link_reader.dart';
 import '../application/qr_scanner.dart';
+import '../application/send_to_tv_flow.dart';
 import 'add_config_stepper.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
@@ -77,6 +78,7 @@ Future<void> showAddConfig(
     incomingServers: incomingServers,
     incoming: incoming,
     scanner: hasCamera ? ref.read(qrScannerProvider) : null,
+    sendsToTv: true,
   );
   open.flow = flow;
   if (scan) unawaited(flow.startScanning());
@@ -95,6 +97,7 @@ AddConfigFlow newAddConfigFlow(
   IncomingConfigs? incomingServers,
   IncomingImport? incoming,
   QrScanner? scanner,
+  bool sendsToTv = false,
 }) {
   final controller = ref.read(homeControllerProvider.notifier);
   final routingHandler = ref.read(routingLinkHandlerProvider).open;
@@ -110,6 +113,7 @@ AddConfigFlow newAddConfigFlow(
             ? null
             : (json) => unawaited(routingHandler(json)),
     scanner: scanner,
+    openSendLink: sendsToTv ? openSendLink : null,
   );
 }
 
@@ -152,6 +156,7 @@ Future<void> showAddConfigPanel(
       return GlitchPanelContent(
         title: content.title,
         icon: content.icon,
+        onBack: content.onBack,
         bodyKey: content.bodyKey,
         body: content.body!,
         // The footer outlives the body's crossfade between steps, so the flow

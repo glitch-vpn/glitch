@@ -21,6 +21,7 @@ class SupportedFormats extends StatelessWidget {
   const SupportedFormats({
     required this.open,
     required this.onToggle,
+    this.trailing,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class SupportedFormats extends StatelessWidget {
   final bool open;
   final VoidCallback onToggle;
 
+  /// What stands at the right end of the toggle's line (K38's «Send to TV»).
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -47,12 +51,17 @@ class SupportedFormats extends StatelessWidget {
       open: open,
       onToggle: onToggle,
     );
-    if (!open) return Align(alignment: Alignment.centerLeft, child: toggle);
+    final line = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      spacing: metrics.spacingSm,
+      children: [toggle, if (trailing case final trailing?) trailing],
+    );
+    if (!open) return line;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(alignment: Alignment.centerLeft, child: toggle),
+        line,
         SizedBox(height: metrics.spacingXs),
         DecoratedBox(
           decoration: BoxDecoration(

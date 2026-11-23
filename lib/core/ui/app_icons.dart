@@ -31,6 +31,12 @@ class AppIcons {
   /// A device on the hotspot's network; a blocked one is [blocked].
   IconData get device => GlitchIcons.devices;
 
+  /// K38's «Send to TV»: the step's link and its Send.
+  IconData get sendToTv => GlitchIcons.send;
+
+  /// K38's sent state.
+  IconData get sent => GlitchIcons.checkCircle;
+
   IconData get connect => GlitchIcons.playArrow;
 
   IconData get disconnect => GlitchIcons.pause;
@@ -238,5 +244,7 @@ class AppIcons {
     exitApp,
     shareNetwork,
     device,
+    sendToTv,
+    sent,
   ];
 }

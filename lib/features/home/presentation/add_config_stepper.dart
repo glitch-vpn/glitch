@@ -26,6 +26,7 @@ import '../application/home_notifier.dart';
 import 'add_config_typing.dart';
 import 'link_confirm.dart';
 import 'scanner_preview.dart';
+import 'send_to_tv_step.dart';
 import 'subscription_details_body.dart';
 import 'supported_formats.dart';
 
@@ -48,6 +49,21 @@ GlitchPanelContent addConfigStepperContent(
 }) {
   final step = flow.step;
   final translations = context.t.addConfig;
+
+  if (flow.sendToTv case final sending?) {
+    return GlitchPanelContent(
+      title: context.t.deviceLink.sendToTv,
+      onBack: flow.leaveSendToTv,
+      bodyKey: sending.phase,
+      body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
+      footer: AddConfigStepperActions(
+        flow: flow,
+        onSubmit: onSubmit,
+        onDeleteUnfetched: onDeleteUnfetched,
+        onClose: () => closeGlitchPanel(context),
+      ),
+    );
+  }
 
   return GlitchPanelContent(
     title:
@@ -133,7 +149,9 @@ class AddConfigStepperBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (step == AddConfigStep.linkConfirm)
+          if (flow.sendToTv case final sending?)
+            SendToTvBody(flow: sending)
+          else if (step == AddConfigStep.linkConfirm)
             LinkConfirmBody(flow: flow)
           else if (step == AddConfigStep.added) ...[
             _Summary(added: flow.added!),
@@ -180,6 +198,14 @@ class AddConfigStepperBody extends StatelessWidget {
                       child: SupportedFormats(
                         open: flow.formatsOpen,
                         onToggle: flow.toggleFormats,
+                        trailing:
+                            flow.offersSendToTv
+                                ? GlitchButton.link(
+                                  label: context.t.deviceLink.sendToTv,
+                                  icon: tokens.icons.sendToTv,
+                                  onPressed: flow.openSendToTv,
+                                )
+                                : null,
                       ),
                     ),
                 ],
@@ -475,6 +501,9 @@ class AddConfigStepperActions extends StatelessWidget {
     final translations = context.t.addConfig;
     final step = flow.step;
 
+    if (flow.sendToTv case final sending?) {
+      return SendToTvActions(flow: sending, onDone: onClose);
+    }
     if (flow.scan != null) return _ScannerActions(flow: flow);
 
     return switch (step) {
