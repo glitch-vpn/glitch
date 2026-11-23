@@ -269,7 +269,7 @@ _open<Connection extends LinkConnection>({
   // The share is ready before the connection opens, so it leaves at once: the
   // listener drops a connection that sends nothing within `linkShareDeadline`,
   // which a slow device's two worker steps could outlast. It counts against
-  // the connection deadline, as the handshake it was part of did.
+  // the connection deadline.
   var abandoned = false;
   final _PreparedShare prepared;
   try {
@@ -287,7 +287,6 @@ _open<Connection extends LinkConnection>({
     abandoned = true;
     return const Err(LinkClosed());
   }
-  // The scalar is held across the connect and every path out wipes it.
   final Socket socket;
   try {
     socket = await connect(address, port, timeout: connectionDeadline);
@@ -336,18 +335,18 @@ bool _refused(SocketException error) =>
     const {1225, 10061, 111, 61}.contains(error.osError?.errorCode);
 
 /// This end's share of the key exchange, worked out from the code alone. It
-/// holds the scalar until [wipe]; the generator is gone once the share is.
+/// holds the scalar until [wipe].
 class _PreparedShare {
-  _PreparedShare(this.scalar, this.share);
+  _PreparedShare(this.scalar, this.initiatorShare);
 
   final Uint8List scalar;
-  final Uint8List share;
+  final Uint8List initiatorShare;
 
   void wipe() => scalar.fillRange(0, scalar.length, 0);
 }
 
-// [isAbandoned] is true once the caller's deadline has passed, and a share
-// finished after that is wiped here, since nobody is left to take it.
+// [isAbandoned] is true once the caller's deadline has passed: a step that
+// finishes after that wipes its scalar and generator and stops.
 Future<_PreparedShare> _prepareShare(
   String code,
   LinkDirection direction,
@@ -360,21 +359,19 @@ Future<_PreparedShare> _prepareShare(
     password: code.codeUnits,
     channelIdentifier: channelIdentifierFor(direction),
   );
-  if (isAbandoned()) {
-    generator.fillRange(0, generator.length, 0);
-    throw const LinkClosed();
-  }
-  final scalar = sampleScalar(random);
+  Uint8List? scalar;
   try {
-    final share = await publicShareOffIsolate(
+    if (isAbandoned()) throw const LinkClosed();
+    scalar = sampleScalar(random);
+    final initiatorShare = await publicShareOffIsolate(
       compute,
       scalar: scalar,
       generator: generator,
     );
     if (isAbandoned()) throw const LinkClosed();
-    return _PreparedShare(scalar, share);
+    return _PreparedShare(scalar, initiatorShare);
   } on Object {
-    scalar.fillRange(0, scalar.length, 0);
+    scalar?.fillRange(0, scalar.length, 0);
     rethrow;
   } finally {
     generator.fillRange(0, generator.length, 0);
@@ -389,11 +386,9 @@ Future<({LinkSession session, String name})> _handshake(
   LinkComputation compute,
   bool Function() isAbandoned,
 ) async {
-  final scalar = prepared.scalar;
-  final initiatorShare = prepared.share;
   final LinkSession? session;
   try {
-    wire.write(initiatorShare);
+    wire.write(prepared.initiatorShare);
     // A listener serves one connection at a time, so a share that does not
     // come is a listener held by another peer, and one that ends the
     // connection before it answers is one that cannot be reached.
@@ -406,14 +401,14 @@ Future<({LinkSession session, String name})> _handshake(
       throw const LinkPeerNotReached();
     }
     session = await LinkSession.derive(
-      ownScalar: scalar,
+      ownScalar: prepared.scalar,
       peerShare: responderShare,
-      initiatorShare: initiatorShare,
+      initiatorShare: prepared.initiatorShare,
       responderShare: responderShare,
       compute: compute,
     );
   } finally {
-    scalar.fillRange(0, scalar.length, 0);
+    prepared.wipe();
   }
   if (session == null) throw const LinkClosed();
   try {

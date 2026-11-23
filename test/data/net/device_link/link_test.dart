@@ -594,8 +594,7 @@ void main() {
       final listener = await _receiver(
         shareDeadline: const Duration(milliseconds: 500),
       );
-      // Each of the client's worker steps takes 300 ms: two of them before
-      // the share would outlast the deadline if they ran after connecting.
+      // Two 300 ms steps outlast the 500 ms share deadline.
       Future<Computed> slow<Computed>(
         FutureOr<Computed> Function() computation,
       ) async {
