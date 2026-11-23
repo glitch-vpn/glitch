@@ -183,7 +183,8 @@ built on this machine with mingw into `<core worktree>/build_output/ffi/windows`
 `glitch_vpn_core_service.exe` (`-tags service`) and Wintun's `wintun.dll`, with the Makefile's tags and
 ldflags — and the app built with `LIBGLITCHCORE_LOCAL=<core worktree>/build_output/ffi`; a plugin change
 through a `pubspec_overrides.yaml` naming its worktree, never committed. Tags, CI and the pin bump come
-once the feature has passed the walk, in one release for everything it needed; a fix the walk turns up
+once the feature has passed the walk (a tag of the core, the plugin or the fork is cut only on a commit
+whose CI is green), in one release for everything it needed; a fix the walk turns up
 goes into the same local build, not a release of its own (the person, 2026-11-18).
 
 ## 9. QA and the person's checklists

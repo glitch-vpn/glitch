@@ -69,6 +69,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0523](backlog/B-0523-plugin-ci-skips-kotlin-tests.md) `vpn` The plugin's CI never runs its Kotlin tests
 - [B-0516](backlog/B-0516-awg-reads-connected-carrying-nothing.md) `vpn` `app-ui` An awg session whose server never answers reads «Connected» for minutes
 - [B-0515](backlog/B-0515-diagnostics-stopped-early-counts-zero.md) `app-ui` `copy` A diagnostics run stopped before any server finished reads «0 of 0 servers»
 - [B-0512](backlog/B-0512-logs-length-setting-and-files.md) `app-ui` `data` `vpn` `copy` `design` Logs and the request inspector keep as many lines as the user sets, and write to a file
