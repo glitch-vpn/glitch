@@ -11,12 +11,15 @@ import 'glitch_surface.dart';
 /// K29's QR code of [data], dark on light in every theme. Draws nothing for a
 /// payload too long for any code.
 class GlitchQrCode extends StatelessWidget {
-  const GlitchQrCode({required this.data, super.key});
+  const GlitchQrCode({required this.data, this.side = defaultSide, super.key});
 
-  static const side = 240.0;
+  static const defaultSide = 240.0;
   static const quietZone = 20.0;
 
   final String data;
+
+  /// The drawn side in design pixels, the quiet zone in the same proportion.
+  final double side;
 
   /// Whether [data] is short enough for a code. `QrValidator` answers valid
   /// for any length: the package builds the bit buffer when the image is made,
@@ -44,7 +47,7 @@ class GlitchQrCode extends StatelessWidget {
       child: Container(
         width: side * scale,
         height: side * scale,
-        padding: EdgeInsets.all(quietZone * scale),
+        padding: EdgeInsets.all(quietZone * side / defaultSide * scale),
         decoration: BoxDecoration(color: colors.qrPaper, borderRadius: radius),
         foregroundDecoration: surfaceRing(colors.border, radius, scale),
         child: QrImageView(
