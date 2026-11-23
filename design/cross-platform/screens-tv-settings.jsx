@@ -71,6 +71,49 @@ XP.screens.TV25 = () => (
   </TvSettingsPage>
 );
 
+// TV60 split tunneling, a screen under Settings from Routing's row (K35): «Hide system apps» in the lead, the apps
+// of the routing mode's list in the main column, the ones in it first; the D-pad on Plex. Kodi stands in the
+// other mode's list and says so.
+XP.screens.TV60 = () => (
+  <TvScreen back="Settings" title="Split tunneling">
+    <div style={{ width: TV_LEAD, flexShrink: 0 }}>
+      <TvSplitTunnelingLead />
+    </div>
+    <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <TvSplitTunnelingList focus="Plex" />
+    </div>
+  </TvScreen>
+);
+
+// TV61 «Hide system apps» just unticked: every package, the system's own among the apps by name; the D-pad stays on
+// the checkbox's row, and the list starts again from its top.
+XP.screens.TV61 = () => (
+  <TvScreen back="Settings" title="Split tunneling">
+    <div style={{ width: TV_LEAD, flexShrink: 0 }}>
+      <TvSplitTunnelingLead hideSystem={false} focus />
+    </div>
+    <div style={{ width: TV_MAIN, flexShrink: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      <TvSplitTunnelingList apps={TV_ALL_PACKAGES} />
+    </div>
+  </TvScreen>
+);
+
+// TV62 back on Routing after the list changed, the tunnel up: K16's toast holds the D-pad on «Reconnect», raised once
+// on the way out rather than at every tick; the row reads the new count.
+XP.screens.TV62 = () => (
+  <TvPage
+    active="settings"
+    lead={<TvSectionList active="routing" />}
+    overlay={
+      <TvToastLayer>
+        <ReconnectToast remote />
+      </TvToastLayer>
+    }
+  >
+    <TvRoutingBody apps="4 apps" />
+  </TvPage>
+);
+
 // TV44 Routing, Ads and trackers just turned off with the tunnel up: K16's toast at the foot of the main column holds
 // the D-pad on «Reconnect» until OK or Back; either returns it to the Ads and trackers row.
 XP.screens.TV44 = () => (

@@ -343,6 +343,32 @@ XP.screens.TV58 = () => (
   </TvScreen>
 );
 
+// TV63 OK on Details in SpeedyVPN's options (TV55): its details as a screen under Home, titled with the provider; the
+// screen opens with the D-pad on Update, the first thing on it that acts.
+XP.screens.TV63 = () => (
+  <TvScreen back="Home" title={TV_SPEEDY_SUBSCRIPTION.name}>
+    <TvSubscriptionDetails />
+  </TvScreen>
+);
+
+// TV64 ↓ past Interval: the routing profile, then the DNS, each a reading stop; the D-pad on the DNS, the column
+// moved up to its end so the block stands whole.
+XP.screens.TV64 = () => (
+  <TvScreen back="Home" title={TV_SPEEDY_SUBSCRIPTION.name}>
+    <TvSubscriptionDetails focus="dns" scroll={TV64_SCROLL} />
+  </TvScreen>
+);
+
+const TV64_SCROLL = 256;
+
+// TV65 Update did not go through: TV16's warning under the block, standing until the next update, and the D-pad stays
+// on Update, where OK tries again.
+XP.screens.TV65 = () => (
+  <TvScreen back="Home" title={TV_SPEEDY_SUBSCRIPTION.name}>
+    <TvSubscriptionDetails update="failed" />
+  </TvScreen>
+);
+
 // TV59 a long name under the D-pad: an own server named longer than its row, a second after the focus came, halfway
 // through its run; the marker under it is the page's, not the TV's (K32, «Длинное имя»).
 XP.screens.TV59 = () => (

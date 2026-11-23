@@ -629,6 +629,78 @@ const TV_PROVIDER_OPTIONS = [
   { icon: 'delete_forever', label: 'Delete', danger: true },
 ];
 
+// A subscription's details on the TV: a screen under Home that Details in a provider tile's options opens (TV55),
+// titled with the provider's name, as a licence's screen is titled with its component (TV41); Back and «Home» return
+// to the tile. The content is AS12's, in the TV's two columns. The lead holds what the subscription is, short and
+// always in view: its address masked, with no show and no copy (a TV is a screen across a room, and nothing on it
+// takes a copy), and the number of its servers; nothing there takes the D-pad. The main column scrolls, and on the TV
+// what acts comes first, since a TV screen opens with the D-pad at its top: UPDATES — «Update», an F1 secondary with
+// its word (K32), and Interval, K14's segments, ←→ picking at once as on the phone — then the routing profile with its
+// geo files, then the DNS. Those two are read and changed nowhere, and their addresses wrap at their tokens and are
+// never cut, so their length is the provider's: each block is one D-pad stop, a reading stop with the hover fill and
+// the ring outside it, as the licence's text (TV41), and the column scrolls to hold it whole. OK on it does nothing.
+// CONNECTION's TLS fingerprint is left out, as Settings › Connection's is on the TV (K35: Advanced).
+const TV_SPEEDY_SUBSCRIPTION = {
+  name: 'SpeedyVPN',
+  host: 'https://speedyvpn.net/',
+  servers: 3,
+  updated: '08:40 26.08.2026',
+  routing: 'https://speedyvpn.net/api/v2/routing/profile-default.json',
+  geoip: 'https://github.com/speedyvpn/geo/releases/latest/download/geoip.dat',
+  geosite: 'https://github.com/speedyvpn/geo/releases/latest/download/geosite.dat',
+  dns: 'https://dns.speedyvpn.net/dns-query',
+  directDns: '77.88.8.8',
+};
+
+const TV_UPDATE_FAILED = "Couldn't update — it will retry";
+
+// A read-only block the D-pad stops on to read it: the hover fill and the ring outside it.
+const TV_READING_STOP = { ...TV_FOCUS, background: 'var(--surface2)' };
+
+// `focus` is what the D-pad holds: 'update', 'interval', 'routing' or 'dns'; `update` the button's state (calm,
+// loading) or 'failed', which puts TV16's warning under the block and keeps the focus on the button; `scroll` how far
+// the main column has moved up to hold the focused block whole.
+function TvSubscriptionDetails({ subscription = TV_SPEEDY_SUBSCRIPTION, focus = 'update', interval = 'auto', update = 'calm', scroll = 0 }) {
+  const s = subscription;
+  const value = (text) => <AddressText>{breakAtTokens(text)}</AddressText>;
+  const button = update === 'loading' ? 'loading' : focus === 'update' ? 'focus' : 'calm';
+  return (
+    <>
+      <div style={{ width: TV_LEAD, flexShrink: 0, minWidth: 0 }}>
+        <DetailsSection title="Subscription">
+          <SubscriptionAddressRow label="Address" host={s.host} controls={false} />
+          <SettingsGroupValueRow label="Servers">
+            <span style={{ ...T.codeS, color: 'var(--fg)' }}>{s.servers}</span>
+          </SettingsGroupValueRow>
+        </DetailsSection>
+      </div>
+      <div style={{ position: 'relative', width: TV_MAIN + 2 * FOCUS_ROOM, flexShrink: 0, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+        <div style={{ marginTop: -scroll, display: 'flex', flexDirection: 'column', gap: 24, minWidth: 0 }}>
+          <Section title="Updates">
+            <TvGroup>
+              <SettingsGroupRow density="desktop" label="Updated" value={s.updated} control={<BtnSecondary label="Update" icon="reset" state={button} />} />
+              <TvFocusRow on={focus === 'interval'}>
+                <SettingsGroupRow density="desktop" label="Interval" control={<Segmented options={REFRESH_INTERVALS} selected={interval} plate itemWidth={52} />} />
+              </TvFocusRow>
+            </TvGroup>
+            {update === 'failed' && <ContentWarning text={TV_UPDATE_FAILED} />}
+          </Section>
+          <DetailsSection title="Routing profile" groupStyle={focus === 'routing' ? TV_READING_STOP : undefined}>
+            <SettingsGroupValueRow label="Address">{value(s.routing)}</SettingsGroupValueRow>
+            <SettingsGroupValueRow label="Geoip.dat">{value(s.geoip)}</SettingsGroupValueRow>
+            <SettingsGroupValueRow label="Geosite.dat">{value(s.geosite)}</SettingsGroupValueRow>
+          </DetailsSection>
+          <DetailsSection title="DNS" groupStyle={focus === 'dns' ? TV_READING_STOP : undefined}>
+            <SettingsGroupValueRow label="Through VPN">{value(s.dns)}</SettingsGroupValueRow>
+            <SettingsGroupValueRow label="Bypass VPN">{value(s.directDns)}</SettingsGroupValueRow>
+          </DetailsSection>
+        </div>
+        {focus !== 'dns' && <MoreBelow />}
+      </div>
+    </>
+  );
+}
+
 // The F18 panel a long OK opens on the TV, at its row or tile, 4 from it: a row's under the row, right edge on its
 // buttons (`up` above it where the screen ends first); a tile's under the tile, left edge on it (TvShelf places it).
 // The item the D-pad is on lifts its fill one step over the panel's surface2 and takes the ring, as a focused row
@@ -1050,10 +1122,19 @@ XP.specs.K33 = () => (
           t: 'Опции и удаление (ревью человека 2026-11-19: «на TV нельзя удалить сервер»; второй круг — 2026-11-19)',
           items: [
             'Вход — долгий OK (ревью человека). Свой сервер: долгий OK на строке, а где у пульта есть клавиша Menu — и она, открывает меню F18 у строки, как долгое нажатие на телефоне: под ней, правый край на её кнопках, а где экран кончается раньше — над ней (TV50, TV51). Строка остаётся поднятой (surface2, её кнопки видны) без кольца: кольцо ушло в меню. Провайдер: долгий OK на его плитке открывает меню под плиткой, левым краем на ней, поверх головы и списка (TV55); плитка поднята так же, без кольца. ↑↓ по пунктам, пункт под D-pad — surface3 и кольцо, OK выбирает, Back закрывает, кольцо возвращается на строку или плитку. Видимой ⋮ на TV нет: ни в строке, ни у Auto, ни в голове открытой плитки. У сервера провайдера, у Auto и у плиток Auto, Favourites, My own servers и «+» долгий OK не открывает ничего: со строкой всё делается её кнопками, а группу не удаляют и не переименовывают. Планшет (K36) ⋮ в голове оставляет: у пальца нет фокуса, который бы её заменил.',
-            'Что в меню. Свой сервер: Rename (оверлей набора K34 с именем), Share (экран под Home: код K29 для камеры телефона и ссылка целиком, без Copy и Share — их на TV некуда деть, фокус на кнопке назад, TV58), Delete. Провайдер: Details (детали подписки экраном под Home, как AS12, без копирования) и Delete. Подписку не переименовывают: её имя — имя провайдера (B-0204). Account и Support не переносятся: они открывают браузер, а его на TV нет. Delete последним, danger-fg. «Add to favourites» и «Check ping» словами, как в меню телефона, не повторяются: их кнопки стоят в той же строке.',
+            'Что в меню. Свой сервер: Rename (оверлей набора K34 с именем), Share (экран под Home: код K29 для камеры телефона и ссылка целиком, без Copy и Share — их на TV некуда деть, фокус на кнопке назад, TV58), Delete. Провайдер: Details (детали подписки экраном под Home, TV63–TV65, ниже) и Delete. Подписку не переименовывают: её имя — имя провайдера (B-0204). Account и Support не переносятся: они открывают браузер, а его на TV нет. Delete последним, danger-fg. «Add to favourites» и «Check ping» словами, как в меню телефона, не повторяются: их кнопки стоят в той же строке.',
             'Удаление. Delete открывает F13 со словами приложения: «Delete server?» и имя в scope (TV52); «Delete provider?», «Its servers and routing group are deleted too.» и имя (TV56). Фокус на Cancel, как в TV7; Cancel и Back закрывают диалог, кольцо возвращается на строку или плитку. Delete удаляет сразу и без тоста, сервер так же, как провайдер: подтверждение с Cancel в фокусе уже есть, а тост с Undo на TV взял бы фокус и стоил бы лишний Back после каждого удаления (решение человека 2026-11-19).',
             'Куда встаёт фокус — сразу, как диалог закрылся. После сервера — на строку, вставшую на его место, то есть следующую (TV53); удалён последний в списке — на строку над ним; последний в своей стране — на первую строку следующей страны. Удалён последний свой сервер — плитка My own servers уходит с полки, фокус на плитку, вставшую на её место. После провайдера — его плитка уходит, фокус на ту, что встала на её место, её серверы уже под полкой (TV57); удалена последняя перед «+» — на предыдущую, не на «+». Ушла последняя конфигурация — пустой Home (K3) с Add configuration в фокусе (TV54, тот же Home, что TV6). Удалён провайдер выбора в силе — выбор, до которого больше не дотянуться, сбрасывается, как на телефоне и десктопе.',
             'Отвергнуто: видимая ⋮ в строке своего сервера, у Auto и в голове открытой плитки (первый рисунок) — человек: на Android TV опции открывает долгий OK, это соглашение платформы, а ⋮ — ещё одна остановка D-pad в каждой строке; меню провайдера у головы — голову D-pad достаёт только на Update и Ping all, долгий OK на них значил бы другое, а плитка и есть провайдер; тост «Server deleted» с Undo, державший фокус (первый рисунок), — человек: подтверждения достаточно; Rename провайдера (первый рисунок) — B-0204; кнопка «удалить» третьей в строке — разрушительное в одном нажатии от пинга, а Rename и Share всё равно нужен вход; режим Edit списка с × на строках — лишнее состояние ради редкого действия; боковая панель опций, как в Google TV, — два-три пункта не стоят контейнера, а F18 и есть меню опций на каждой оболочке.',
+          ],
+        },
+        {
+          t: 'Детали подписки (B-0469, 2026-11-23)',
+          items: [
+            'Вход — Details в меню плитки провайдера (долгий OK, TV55). Экран под Home (K32): «Home» в полосе, заголовок — имя провайдера, как у текста лицензии (TV41: имя того, что открыто); Back и «Home» возвращают кольцо на плитку. Содержимое — AS12: подписка, обновления, профиль маршрутизации, DNS; те же строки-значения F19 и те же слова.',
+            'Две колонки. В lead — что это за подписка, коротко и всегда на виду: адрес под маской и число серверов; D-pad туда не ходит. В main — сначала то, что действует, потому что экран TV открывается с D-pad наверху: UPDATES — «Update» (F1 secondary со словом, K32; лоадер в кнопке; ошибка — предупреждение TV16 под блоком, фокус остаётся на кнопке, TV65) и Interval (сегменты K14, ←→ выбирают сразу, как на телефоне). Под ними ROUTING PROFILE и DNS: их только читают, а адреса переносятся по токенам и не режутся, так что их длина — провайдерская и на один экран не помещается. Поэтому каждый из двух блоков — одна остановка D-pad для чтения: заливка hover и кольцо снаружи блока, колонка прокручивается, чтобы держать его целиком (TV64), OK ничего не делает — как блок текста лицензии (TV41).',
+            'Адрес подписки — под маской, без показа и без копирования: TV — экран через всю комнату, а адрес — ключ к подписке; копировать на TV некуда. CONNECTION (TLS fingerprint провайдера) на TV не переносится: TLS fingerprint в Settings › Connection на TV — Advanced (K35); выбранный на телефоне на TV не переходит, значение по умолчанию — «From the settings».',
+            'Отвергнуто: одна колонка в main в порядке телефона (Subscription, Updates, …) — экран открывался бы с фокусом посреди страницы, а пустая lead осталась бы под кнопкой назад; всё на одном экране без прокрутки — пять разделов строк-значений при ×1.25 выше безопасной зоны уже с короткими адресами, а длинный адрес гео-файла (выпуск на GitHub) — две-три строки; каждая строка-значение — своя остановка (как About в настройках Android TV) — девять нажатий там, где хватает двух; без остановок, прокрутка «вслепую» — фокус на экране пропал бы (K32: один фокус, всегда виден); кнопка показа адреса — показать ключ на экране, который видят все в комнате, ради чего — на TV его некуда вписать.',
           ],
         },
       ]}
@@ -1459,7 +1540,7 @@ function TvInterfaceBody({ focus = null }) {
   );
 }
 
-function TvRoutingBody({ focus = null, ads = true }) {
+function TvRoutingBody({ focus = null, ads = true, apps = '3 apps' }) {
   return (
     <>
       <TvGroup>
@@ -1474,13 +1555,81 @@ function TvRoutingBody({ focus = null, ads = true }) {
       </Section>
       <TvGroup>
         <TvFocusRow on={focus === 'split'}>
-          <SettingsGroupRow density="desktop" icon="category_search" label="Split tunneling" value="3 apps" trail="link" />
+          <SettingsGroupRow density="desktop" icon="category_search" label="Split tunneling" value={apps} trail="link" />
         </TvFocusRow>
         <TvFocusRow on={focus === 'dns'}>
           <SettingsGroupRow density="desktop" icon="dns" label="DNS server" value="Automatic" trail="link" />
         </TvFocusRow>
       </TvGroup>
     </>
+  );
+}
+
+// Split tunneling on the TV (K18 for a remote): a screen under Settings, from Routing's row. The TV is Standard, so
+// there is no rule type: the routing mode says which list the apps join, as Standard's lists do on the phone — in
+// «All through VPN» the checked apps bypass the VPN, in «Selected only» they go through it — and the list's
+// overline names it (K16's LIST_TITLE). The lead holds what shapes the list and stays in view while it scrolls:
+// «Hide system apps», the phone's F3 checkbox, on by default and not remembered. On, the list is what a person can
+// launch from the TV's home (a Leanback launcher entry), preinstalled apps such as YouTube among them; off, every
+// package. The main column is the apps as K18 rows in one F19 block the D-pad walks a row at a time: OK ticks the
+// row's checkbox, and the row stays where it is. The apps in the list come first, then the rest by name, in the
+// order the screen opened with. There is no search: typing goes through K34's overlay and a TV's launchable apps
+// are a screen or two.
+const TV_APPS = [
+  { name: 'Twitch', id: 'tv.twitch.android.app', checked: true },
+  { name: 'VLC', id: 'org.videolan.vlc', checked: true },
+  { name: 'YouTube', id: 'com.google.android.youtube.tv', checked: true },
+  { name: 'Kodi', id: 'org.xbmc.kodi', conflict: 'proxy' },
+  { name: 'Plex', id: 'com.plexapp.android' },
+  { name: 'Spotify', id: 'com.spotify.tv.android' },
+  { name: 'TV Bro', id: 'com.phlox.tvwebbrowser' },
+];
+
+// Every package, with Hide system apps off: the system's own among the apps, by name. Casting to the TV runs in
+// Chromecast built-in, a system package with no launcher entry: routing what a phone casts takes this list.
+const TV_ALL_PACKAGES = [
+  TV_APPS[0],
+  TV_APPS[1],
+  TV_APPS[2],
+  { name: 'Android TV Home', id: 'com.google.android.tvlauncher' },
+  { name: 'Chromecast built-in', id: 'com.google.android.apps.mediashell' },
+  { name: 'Google Play services', id: 'com.google.android.gms' },
+  { name: 'Google Play Store', id: 'com.android.vending' },
+  { name: 'Kodi', id: 'org.xbmc.kodi', conflict: 'proxy' },
+  { name: 'Live Channels', id: 'com.google.android.tv' },
+];
+
+// The overline's line and its 12 to the block (K16's Section): the lead's row stands level with the list's block.
+const TV_OVERLINE_LINE = 28;
+
+function TvSplitTunnelingLead({ hideSystem = true, focus = false }) {
+  return (
+    <div style={{ paddingTop: TV_OVERLINE_LINE }}>
+      <TvGroup>
+        <TvFocusRow on={focus}>
+          <SettingsGroupRow density="desktop" label="Hide system apps" control={<Checkbox on={hideSystem} />} />
+        </TvFocusRow>
+      </TvGroup>
+    </div>
+  );
+}
+
+// `mode` is the routing mode in force (ROUTING_MODES), whose list the checked apps are; `focus` the app the D-pad
+// holds.
+function TvSplitTunnelingList({ mode = 'proxy', apps = TV_APPS, focus = null }) {
+  return (
+    <div style={{ position: 'relative', flex: 1, minHeight: 0, padding: FOCUS_ROOM, margin: -FOCUS_ROOM, overflow: 'hidden' }}>
+      <Section title={LIST_TITLE[mode]}>
+        <TvGroup>
+          {apps.map((app) => (
+            <TvFocusRow key={app.id} on={app.name === focus}>
+              <AppRow {...app} />
+            </TvFocusRow>
+          ))}
+        </TvGroup>
+      </Section>
+      <MoreBelow />
+    </div>
   );
 }
 
@@ -1683,9 +1832,18 @@ XP.specs.K35 = () => (
           ],
         },
         {
+          t: 'Split tunneling (B-0469, 2026-11-23)',
+          items: [
+            'OK на строке Split tunneling в Routing (TV25) открывает экран под Settings (TV60), а не шторку телефона: у TV нет касания, D-pad идёт по строке за нажатие, набор — только через оверлей K34. Типа правила (direct / proxy) нет: TV — Standard, и список, в который встают приложения, задаёт режим маршрутизации, как списки Standard на телефоне: в All through VPN отмеченные идут мимо VPN, в Selected only — через него. Надчерта над списком — его имя (LIST_TITLE: «Bypass VPN», «Through VPN»).',
+            'Две колонки. В lead — то, что формирует список и видно, пока он прокручивается: «Hide system apps», чекбокс F3 телефона, включён по умолчанию и не запоминается. Включён — запускаемые с главного экрана TV (вход Leanback), предустановленные среди них (YouTube); снят — все пакеты (TV61): так достаются системные, например Chromecast built-in, через который идёт трансляция с телефона. В main — строки K18 (иконка 32, имя, пакет, чекбокс) одним блоком F19; строка под D-pad — заливка hover и кольцо снаружи; OK ставит или снимает галочку, строка остаётся на месте. Отмеченные стоят первыми, затем остальные по имени — порядок задаётся при открытии экрана, поэтому видно, что уже выбрано, а строка под кольцом не уезжает. Приложение из списка другого режима — строка K18 «In Through VPN, moves here», отметить — перенести.',
+            'Тост K16 «Applies on next connection» с «Reconnect» при поднятом туннеле поднимается один раз — когда с экрана уходят в Routing после правки (TV62), фокус на «Reconnect», после — на строке Split tunneling. На каждую галочку — нет: тост на TV забирает фокус, и каждая галочка стоила бы Back.',
+            'Отвергнуто: шторка телефона как есть — поле поиска, в которое с пульта не набрать без оверлея, и шторка по касанию; поиск строкой, открывающей оверлей K34 — запускаемых приложений на TV экран-два, набор с пульта дороже прокрутки (вопрос человеку); сегменты типа правила в lead — Standard их не знает, а D-pad, проходя через сегменты, менял бы выбор; пересортировка сразу после OK — строка уезжала бы из-под кольца; «Hide system apps» переключателем — это фильтр вида, не настройка, как на телефоне.',
+          ],
+        },
+        {
           t: 'Тост с действием',
           items: [
-            'Решение человека (2026-11-17). Правка, что применяется со следующим подключением, — Routing mode, Ads and trackers, DNS server — при поднятом туннеле поднимает тост K16 «Applies on next connection» с «Reconnect» (TV44). На TV он сразу забирает фокус на «Reconnect» (кольцо F1) и стоит, пока OK не переподключит или Back не закроет его без переподключения; стрелки фокус из тоста не уводят. После OK и после Back фокус возвращается на строку, что подняла тост. Таймера и × нет (F8 remote): закрывает Back пульта.',
+            'Решение человека (2026-11-17). Правка, что применяется со следующим подключением, — Routing mode, Ads and trackers, DNS server, Split tunneling (при выходе с экрана, TV62) — при поднятом туннеле поднимает тост K16 «Applies on next connection» с «Reconnect» (TV44). На TV он сразу забирает фокус на «Reconnect» (кольцо F1) и стоит, пока OK не переподключит или Back не закроет его без переподключения; стрелки фокус из тоста не уводят. После OK и после Back фокус возвращается на строку, что подняла тост. Таймера и × нет (F8 remote): закрывает Back пульта.',
             'Место — у низа безопасной зоны, по левому краю колонки main, под строками раздела: строка с новым значением видна, пока тост стоит. Без scrim: это не диалог, страница под ним та же.',
             'Отвергнуто: тост, до которого фокус не доходит, как на desktop (уходит за 5s, а «Reconnect» с пульта не нажать — правка ждёт следующего подключения, и человек не знает почему); × как вторая остановка D-pad (делает то же, что Back, и лишняя остановка у единственного действия); тост вверху, как на телефоне (закрывает первые строки main — ровно те, что его поднимают); тост по центру со scrim (читается как диалог F13, а он ничего не спрашивает).',
           ],
@@ -1753,6 +1911,12 @@ Object.assign(window, {
   TvLicenceText,
   TvInfoLinks,
   TvToastLayer,
+  TV_APPS,
+  TV_ALL_PACKAGES,
+  TvSplitTunnelingLead,
+  TvSplitTunnelingList,
+  TV_SPEEDY_SUBSCRIPTION,
+  TvSubscriptionDetails,
   TvOptionsMenu,
   TV_OWN_SERVER_OPTIONS,
   TV_PROVIDER_OPTIONS,

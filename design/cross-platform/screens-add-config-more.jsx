@@ -20,9 +20,10 @@ const AddressText = ({ children }) => <span style={{ ...T.codeS, color: 'var(--f
 
 // The subscription's address as an F19 value row: masked on one line until revealed, then in full,
 // wrapping. visibility_off while masked, visibility once shown (Extension New E1); copy confirms itself
-// (F1 «copied»).
-function SubscriptionAddressRow({ label, address, host, revealed = false, copied = false }) {
-  const actions = (
+// (F1 «copied»). `controls` false leaves the address masked with neither button: the TV (K33), a screen
+// across a room with nothing to paste into.
+function SubscriptionAddressRow({ label, address, host, revealed = false, copied = false, controls = true }) {
+  const actions = controls && (
     <>
       <IconBtn icon={revealed ? 'visibility' : 'visibility_off'} />
       <IconBtn icon="copy" copied={copied} />
@@ -535,3 +536,5 @@ Object.assign(XP.screens, {
   AM23: () => <MobileServerHome sheet={<MoveSheet insecure />} />,
   AM17: () => <MobileHome sheet={<LinkedStepThreeSheet />} />,
 });
+
+Object.assign(window, { SubscriptionAddressRow, DetailsSection, AddressText, REFRESH_INTERVALS, DETAILS_TITLE });
