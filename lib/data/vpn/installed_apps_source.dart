@@ -119,8 +119,7 @@ class InstalledAppsSource {
   }
 
   /// The label of one Android app by [package], system apps included; null when
-  /// it is not installed, off Android, or the lookup failed. The plugin reads
-  /// that one package, never the device's listing.
+  /// it is not installed, off Android, or the lookup failed.
   Future<String?> label(String package) async {
     if (_platform != RoutingPlatform.android) return null;
     try {

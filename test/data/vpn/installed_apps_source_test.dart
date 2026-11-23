@@ -130,26 +130,23 @@ void main() {
     );
 
     group('label', () {
-      test(
-        'names a package from one appsLabel call, not the listing',
-        () async {
-          when(
-            () => core.appsLabel(any()),
-          ).thenAnswer((_) async => {'com.android.chrome': 'Chrome'});
+      test('names a system app by its package', () async {
+        when(
+          () => core.appsLabel(any()),
+        ).thenAnswer((_) async => {'com.android.chrome': 'Chrome'});
 
-          expect(await source().label('com.android.chrome'), 'Chrome');
-          verify(() => core.appsLabel(['com.android.chrome'])).called(1);
-          verifyNever(() => core.appsInstalled(any()));
-          verifyNever(
-            () => core.appsListing(
-              any(),
-              query: any(named: 'query'),
-              launchableOnly: any(named: 'launchableOnly'),
-              limit: any(named: 'limit'),
-            ),
-          );
-        },
-      );
+        expect(await source().label('com.android.chrome'), 'Chrome');
+        verify(() => core.appsLabel(['com.android.chrome'])).called(1);
+        verifyNever(() => core.appsInstalled(any()));
+        verifyNever(
+          () => core.appsListing(
+            any(),
+            query: any(named: 'query'),
+            launchableOnly: any(named: 'launchableOnly'),
+            limit: any(named: 'limit'),
+          ),
+        );
+      });
 
       test('is null for a package the core does not answer', () async {
         when(() => core.appsLabel(any())).thenAnswer((_) async => const {});
