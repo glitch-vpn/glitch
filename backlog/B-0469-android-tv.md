@@ -1353,3 +1353,30 @@ Flows: none.
 Done when: the frames are on the pages, with their `flow-T.js` entries, and the report lists the
 decisions and any question for the person with options and a recommendation.
 Base: oss at the commit that adds this card (the brief names it).
+
+## The rule type, the TV's TLS fingerprint and the link's lines drawn, 2026-11-23
+
+designer, 4aa18a83 and 4af56e0a.
+- **Split tunnelling (TV60, TV61, TV67, TV68).** The apps run by name, with none lifted, under «Choose
+  apps». The lead holds «Hide system apps» and, under it, «Rule type» as two choice rows («Bypass VPN»,
+  «Through VPN»). ↑↓ walk them without changing anything, and OK picks. The screen opens on the list
+  the routing mode makes useful: Bypass VPN in All through VPN, Through VPN in Selected only.
+- **TLS fingerprint.** TV42 gains a TLS fingerprint block, which opens TV66, a choice screen like TV24.
+  `TvLanguageChoices` and `TvFingerprintChoices` share `TvMenuChoices`.
+- **The link screens' lines.**
+  - TV19 and TV22 show `chooseSendToTv` at the left over «Same network on both devices», and TV19 shows
+    `scanWithCamera` under the code.
+  - TV29 and TV33 show `chooseReceiveFromTv`, the approved line where the TV sends, at the left.
+  - TV58 shows `scanWithCamera`.
+  - K34 and K38 say the QR carries the `glitchvpn://link/…` link.
+- **Flow T.** Step 5 lists Connection.
+- **Outside the card.** «In Through VPN, moves here» became the shipped «Moves from Through VPN / Bypass
+  VPN» in `kit-settings-shared.jsx`, which moves NS3–NS5, NP5, NP25, NP26, NM4 and NM5 (not rendered).
+
+No new strings. Asked of the person: whether split tunnelling opens on the list the mode makes useful
+(drawn) or always on Bypass VPN as the phone does. The digest is stale again for K33, K34, K35 and
+«moves here».
+- Cost: designer (Opus), about 389k tokens, 117 tool calls, 13 minutes.
+
+From the review of B-0473 part 2b-i, for the design: TV19's «Receiving from <name>» line (approved copy)
+is not drawn on the frame, and a TV with no LAN address to listen on has no frame.
