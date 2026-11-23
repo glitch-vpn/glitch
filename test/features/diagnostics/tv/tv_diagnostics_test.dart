@@ -260,6 +260,19 @@ void main() {
       });
     });
 
+    testWidgets('Done on a row just added lands on that row', (tester) async {
+      await underAndroid(() async {
+        await openAddresses(tester);
+        await downTo(tester, _labels.diagnostics.addAddress);
+        await pressKeys(tester, [_select]);
+        await typeOnKeyboard(tester, changed);
+
+        await pressKeyboardDone(tester);
+
+        expect(focusedSpot(), changed);
+      });
+    });
+
     testWidgets('Cancel closes without writing and lands on the row', (
       tester,
     ) async {

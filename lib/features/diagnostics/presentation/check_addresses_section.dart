@@ -252,7 +252,8 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   }
 
   /// Types a row's address in K34's overlay on a remote. A row the user added
-  /// and did not keep goes again, and a row that goes passes the focus on.
+  /// and did not keep goes again, a row that stays takes the focus back, and a
+  /// row that goes passes it on.
   Future<void> _type(_Address row) async {
     final next = _nextStop(row);
     await showTvTypingOverlay(
@@ -263,7 +264,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
     );
     if (!mounted) return;
     if (row.saved == null && _rows.contains(row)) _drop(row);
-    if (!_rows.contains(row)) next.requestFocus();
+    (_rows.contains(row) ? row.stop : next).requestFocus();
   }
 
   /// A remote standing on a row about to go keeps its place: the focus moves
