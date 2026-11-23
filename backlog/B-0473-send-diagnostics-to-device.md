@@ -449,3 +449,51 @@ the whole suite passed (6239).
   about 122 tool calls over two rounds, about 30 minutes; fullstack (Sonnet, the alignment), about 187k,
   about 76 calls, about 38 minutes; domain-reviewer (Opus, xhigh), about 414k, 103 calls, 17 minutes;
   style-reviewer, about 216k over two passes.
+
+## Walked live, phone to stick, 2026-11-23
+
+qa, oss 5c287333, `io.github.glitchvpn.debug` on both. The stick's own Wi-Fi was failing, so it ran on
+the phone's hotspot. Passed:
+- the phone sent a made-up own server and the stick showed it at TV21; Add stored it, and Back stored
+  nothing;
+- three wrong codes read 2 tries left, then 1, then expired; the stick showed TV22, and New code gave a
+  fresh code and port;
+- an address where no host answers read «TV not reached» with the network line;
+- a closed code reads expired, by design (`link_client.dart`: a refused connection is an expired code);
+- Send to TV21 took under a second.
+
+Failed:
+- **The handshake freezes the stick's interface for 5.5–6 s** on every try, right or wrong: the
+  countdown stops and input is lost. On the phone, Connect takes about 7 s. The crypto runs on the UI
+  isolate (debug build).
+
+Seen:
+- with no LAN address, TV19 goes straight to TV22 «Connection closed» (no frame yet);
+- the Russian title of TV19 and TV22 is cut at 1280×720 («Получить с телефона или компь…»);
+- after a proven handshake the countdown restarts at 2:00.
+- Cost: qa (Opus, medium), about 204k tokens, 147 tool calls, 30 minutes.
+
+## Card (code, part 1b: the handshake off the UI isolate)
+Goal: A device link's handshake and its crypto never stall the screen. The TV's countdown keeps ticking
+and the remote keeps working while a phone connects; the phone's Connect shows its loader without a
+freeze.
+Out of scope: the protocol, its messages, the code and the deadlines (part 1 stands as reviewed); the
+screens.
+Domains: data (`lib/data/net/device_link/`: `cpace.dart`, `link_channel.dart`, the listener's and the
+client's handshake).
+Contract: none outside the folder; the `ListeningLink` and `SendingLink` seams keep their shape. One
+mechanism: the heavy steps (X25519, the hash-to-curve, SHA-512, the AEAD of a large payload) run through
+`Isolate.run`, as the geo pipeline and the process list already do. Sockets stay on the main isolate.
+Keys never cross an isolate as a `String` or a log line; what crosses is bytes, wiped after use where
+part 1 wipes them.
+Design: none.
+Copy: none.
+Flows: on the stick with the phone, as the walk of 2026-11-23: the countdown polled through a handshake
+ticks without a gap over 1 s; the time of Connect on the phone, on a debug and on a release build.
+Done when:
+- a test in which the handshake's crypto goes through the isolate runner (a seam in the folder's style)
+  and the main isolate stays free: a timer on the main isolate fires on time while a handshake runs;
+- part 1's tests all pass unchanged: wrong code, three tries, deadlines, the queue of two, wiping;
+- `flutter analyze` clean; `test/data/net/device_link` and the tests `tool/areas.dart` names pass;
+  `--check` passes; the style-reviewer run; a security-reviewer before it merges.
+Base: oss at the commit that adds this card (the brief names it).
