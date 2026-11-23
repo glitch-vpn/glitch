@@ -36,3 +36,32 @@ The timer is the plugin's: `_resetSessionChannels` (`glitch_vpn_core.dart`) rese
 channels at a session's edges but not `VpnStatsChannel`, so Home (`reportedStatsProvider`) shows the
 last tick until the new session's first. A session's channels reset together; the fix is the plugin's,
 and goes out as a new ref.
+
+## Card
+Goal: A server change while connected reads as one move: Home goes from Connected to Connecting and on
+to Connected, never through «Not connected», and the new session's timer starts from zero.
+Out of scope: a restore of the activity reading Not connected first (B-0537's note); the engine change
+in Settings, unless it goes through the same reconnect.
+Domains:
+- app-ui and vpn in the app: the status Home shows while `_reconnect` moves the tunnel;
+- the plugin `glitch_vpn_core_plugin`: a session's stats reset with its other channels.
+Contract: none. One mechanism: the app already counts a move in progress (`_moves` in
+`home_notifier.dart`); the status Home reads holds Connecting through the move instead of a second
+status path. The plugin's `_resetSessionChannels` is the one place a session's channels are cleared;
+`VpnStatsChannel` joins the server and IP channels there.
+Design: none; the existing Connecting and Connected states.
+Copy: none.
+Flows: on the phone, with the app built against the plugin's worktree (`pubspec_overrides.yaml`, never
+committed): changing the server while connected, on xray and mihomo, read frame by frame from a screen
+recording as on 2026-11-23; a fresh connect's timer.
+Done when:
+- app: a test in which a server change while connected never emits Not connected to Home, and one in
+  which a failed start after the drop still ends in Not connected with its failure;
+- plugin: a test in which the stats channel is empty after a session's end and before the next first
+  tick; `flutter analyze lib test` and `flutter test` pass in the plugin;
+- app: `flutter analyze` clean, the tests `tool/areas.dart` names pass, `--check` passes; the
+  style-reviewer run;
+- a separate reviewer for the plugin's diff (a public repository), then its release as a new ref and
+  the app's pin.
+Base: oss at the commit that adds this card (the brief names it); the plugin at `origin/main` (fb86da1,
+v0.2.36).

@@ -6,6 +6,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## In progress
 
+- [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
 - [B-0469](backlog/B-0469-android-tv.md) `app-ui` `platform` `design` The app on Android TV — right after M10, in v1 (the person)
   - [B-0522](backlog/B-0522-tv-banner-not-the-app-icon.md) `platform` The TV's banner is not the app's icon, and gives a disguised launcher away
   - [B-0525](backlog/B-0525-tv-custom-dns-cannot-be-cleared.md) `app-ui` An own DNS address cannot be cleared on the TV
@@ -73,7 +74,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 - [B-0538](backlog/B-0538-tv-hero-provider-line-overflows.md) `app-ui` The TV hero's provider line overflows with a long provider name
 - [B-0537](backlog/B-0537-plugin-restore-shows-connected-early.md) `vpn` Restoring the UI during a connect shows «connected» before the engine is up
-- [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
 - [B-0536](backlog/B-0536-stick-cpu-at-idle.md) `app-ui` `platform` The debug build on the TV stick used about 37 % CPU on an idle Home for hours
 - [B-0528](backlog/B-0528-one-way-out-for-a-file.md) `app-ui` `platform` A file leaves the app two ways, and the routing export leaves its copy in the cache
 - [B-0529](backlog/B-0529-one-redirect-walk-for-downloads.md) `data` `vpn` Subscription and geo downloads walk redirects with two copies of one policy
