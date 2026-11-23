@@ -42,7 +42,9 @@ description: Installing, running and checking Glitch VPN on an Android phone or 
   `{"id":1,"command":"delay","duration":2000}`, then `{"id":1,"command":"report","report":[65,0]}`
   (consumer usage 0x41, the D-pad's centre), a `delay` as long as the hold, and
   `{"id":1,"command":"report","report":[0,0]}`. A keyboard's Select usage arrives as an unknown key,
-  and `sendevent` is refused by SELinux. The device goes when the tool exits.
+  and `sendevent` is refused by SELinux. The device goes when the tool exits. From Git Bash with
+  `MSYS_NO_PATHCONV=1`, `adb push` needs the local file as a Windows path (`cygpath -w`); otherwise
+  nothing is pushed and `hid` exits 1 without saying why.
 
 ## The tunnel
 

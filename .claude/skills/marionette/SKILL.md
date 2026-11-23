@@ -125,6 +125,8 @@ before the first connection is only in the `flutter run` output.
   focus.
 - A toast lasts about four seconds; a tap where it stood after it has gone lands on the sheet's scrim and
   closes the sheet. Find the toast in the listing before tapping its action.
+- Once the keyboard rises, the sheet moves up: a tap at a field's old coordinates lands on the scrim
+  and closes the sheet. `press-key --key tab` moves from one field to the next reliably (2026-11-23).
 - An app started hours ago has lost its «VM service is listening» line from logcat (another app's, Fob's
   included, may be the only one left), and its port answers 403 without the token. `am force-stop` and
   `am start` print a new line; where a restart would disturb what is being kept (a VPN session), drive
