@@ -1090,11 +1090,14 @@ needs thinking through for the TV — today Settings › Routing › Split tunne
 (slice 8). It goes to the design with the subscription's Details on the TV, which the provider's menu
 offers and no frame draws yet.
 
-## Paused, 2026-11-19 (the weekly limit)
+## Slice 11 merged, 2026-11-23
 
-The person: 5% of the week's limit left until Saturday. Stopped and saved as WIP commits, not reviewed:
-- slice 11's review round: branch `worktree-agent-ac86e7e6bfc8c45ef`, WIP 69dea209 on ccf13b70 (rebased
-  on oss); the review's findings are in «Slice 11 reviewed»; resume it from there, then the stick walk;
-- split tunnelling and Details on the TV (design): not started, nothing on its branch;
-- B-0522's banners: branch `worktree-agent-a5ef7ecebe2db786e`, WIP 9c814fba, the script under way.
-Next after these: the options on a long OK (code), the device link's TV and phone screens (B-0473).
+The overlay, its first review round (finished by another agent while the limit was out, reviewed with
+every finding fixed and mutation-checked) and a second round (fullstack, Sonnet): with the keyboard
+hidden the arrows walk between the field and Cancel and Save and only OK brings the keyboard back; a
+new check address keeps its row's focus; a long link scrolls inside a whole ring under F2's thumb with
+the top line cut; the message line is reserved; TV39's Custom is stored and chosen; one arrow table
+(`tv_focus.dart`). Walked on the stick: TV20 with a long link, TV21 opened and cancelled, TV39 Custom
+saved and set back, Home while typing. The whole suite passed (6049), analyze and the areas check are
+clean. Left: B-0525 (an own DNS address cannot be cleared on the TV), B-0527 (one remote contract for
+shared widgets, in progress).
