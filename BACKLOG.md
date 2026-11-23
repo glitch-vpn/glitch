@@ -71,6 +71,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0534](backlog/B-0534-xray-runs-after-stop-during-start.md) `vpn` Under load, xray may keep running after a stop sent during its start
 - [B-0528](backlog/B-0528-one-way-out-for-a-file.md) `app-ui` `platform` A file leaves the app two ways, and the routing export leaves its copy in the cache
 - [B-0529](backlog/B-0529-one-redirect-walk-for-downloads.md) `data` `vpn` Subscription and geo downloads walk redirects with two copies of one policy
 - [B-0530](backlog/B-0530-one-usage-scale.md) `app-ui` K4's traffic bar is drawn three ways, and a nearly spent allowance reads calm in two
