@@ -15,6 +15,7 @@ import 'package:glitch_vpn/core/ui/tv_more_below.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
+import 'package:glitch_vpn/data/sources/dns_editor_text.dart';
 import 'package:glitch_vpn/features/licences/data/component_licences.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -472,6 +473,15 @@ void main() {
           await pumpFrames(tester, frames: 5);
 
           expect(focusedSpot(), _t.routing.dnsServer.title);
+          final container = ProviderScope.containerOf(
+            tester.element(find.byType(Navigator).first),
+          );
+          final preferences =
+              await container.read(settingsRepositoryProvider).read();
+          expect(preferences.standardDns, StandardDns.custom);
+          final groups =
+              await container.read(ruleRepositoryProvider).loadGroups();
+          expect(dnsResolvers(groups.first.group.dnsServers), ['1.1.1.1']);
         });
       });
 
