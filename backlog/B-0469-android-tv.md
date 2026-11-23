@@ -1299,3 +1299,20 @@ menu; K32 runs a name only while the D-pad stands on it, so it goes into slice 1
 `animator_duration_scale` does not stop a Flutter animation; the `android-device` skill now says which
 setting does, and how to hold a remote key.
 - Cost: qa (Opus, medium), about 221k tokens, 136 tool calls, 26 minutes.
+
+## The digest synced, 2026-11-23
+
+design-system-sync, 8b71e27a: the `glitch-design-system` digest runs to TV65. It covers K32's running
+name, K33's options, delete and Details, K34's typing overlay, K35's split tunnelling, and Delete in an
+own server's menu on the phone (SM23).
+
+Stale on the pages, to change in the next design round, where the code follows what the person approved:
+- TV58 draws «In Glitch VPN on your phone, choose QR in Add configuration»; the code shows
+  `deviceLink.scanWithCamera`.
+- TV19, TV22 and TV29 and K34's ways to add draw «In Glitch VPN on your phone or computer, choose Send
+  to TV» (`TV_SEND_TO_TV`). The approved lines are `deviceLink.scanWithCamera` under the code and
+  `deviceLink.chooseSendToTv` for the computer.
+- K34 and K38 say the QR carries the address, the port and the code. It carries the `glitchvpn://link/…`
+  link that holds them (B-0473, part 2a).
+- Flow T's step 5 lists Settings' sections without Connection, which K35 includes (TV42, TV43).
+- Cost: design-system-sync (Sonnet), about 200k tokens, 71 tool calls, 7 minutes.
