@@ -99,6 +99,7 @@ areas:
       - test/golden/server_favourites_golden_test.dart
       - test/golden/goldens/server_favourites_*
       - test/features/home/left_out_test.dart
+      - test/features/home/left_out_remote_test.dart
       - test/golden/left_out_golden_test.dart
       - test/golden/goldens/left_out_*
       - test/features/home/subscription_details_test.dart
