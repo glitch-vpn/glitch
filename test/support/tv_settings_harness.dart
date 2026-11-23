@@ -37,34 +37,31 @@ import 'tv_harness.dart';
 final tvRoutingProjection = tvRoutingProjectionWith();
 
 /// The same, with [customDnsServers] kept on the default group.
-StandardProjection tvRoutingProjectionWith({String? customDnsServers}) =>
-    StandardProjection.read(
-      mode: CatchAll.proxyAll,
-      appKind: RuleKind.app,
-      groups: [
-        ruleGroupWithRules(
-          dnsServers: customDnsServers,
-          rules: [
-            routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
-            routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
-            routingRule(
-              3,
-              RuleKind.app,
-              'org.example.mail',
-              RuleOutcome.direct,
-            ),
-            routingRule(4, RuleKind.app, 'org.example.maps', RuleOutcome.proxy),
-          ],
-        ),
-        ruleGroupWithRules(
-          id: 2,
-          provider: true,
-          providerId: 2,
-          name: 'Glitch VPN',
-          position: 1,
-        ),
+StandardProjection tvRoutingProjectionWith({
+  String? customDnsServers,
+  CatchAll mode = CatchAll.proxyAll,
+}) => StandardProjection.read(
+  mode: mode,
+  appKind: RuleKind.app,
+  groups: [
+    ruleGroupWithRules(
+      dnsServers: customDnsServers,
+      rules: [
+        routingRule(1, RuleKind.domain, 'sberbank.ru', RuleOutcome.direct),
+        routingRule(2, RuleKind.geoip, 'ru', RuleOutcome.direct),
+        routingRule(3, RuleKind.app, 'org.example.mail', RuleOutcome.direct),
+        routingRule(4, RuleKind.app, 'org.example.maps', RuleOutcome.proxy),
       ],
-    );
+    ),
+    ruleGroupWithRules(
+      id: 2,
+      provider: true,
+      providerId: 2,
+      name: 'Glitch VPN',
+      position: 1,
+    ),
+  ],
+);
 
 /// The core's report as K20 draws it.
 const tvVersions = CoreVersions(
@@ -87,6 +84,7 @@ Future<void> pumpTvSettings(
   String? customDnsServers,
   ValueChanged<ShellDestination>? chosen,
   bool sessionUp = false,
+  CatchAll mode = CatchAll.proxyAll,
   Future<Result<void, ConnectFailure>> Function()? reconnect,
   bool diagnosticsOpen = false,
   List<Override> extraOverrides = const [],
@@ -126,7 +124,10 @@ Future<void> pumpTvSettings(
       ),
       standardRoutingProvider.overrideWith(
         (ref) => Stream.value(
-          tvRoutingProjectionWith(customDnsServers: customDnsServers),
+          tvRoutingProjectionWith(
+            customDnsServers: customDnsServers,
+            mode: mode,
+          ),
         ),
       ),
       routingReconnectProvider.overrideWithValue(

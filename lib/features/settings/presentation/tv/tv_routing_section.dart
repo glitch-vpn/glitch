@@ -27,9 +27,9 @@ import '../../../../data/db/tables.dart';
 import '../../../../i18n/translations.g.dart';
 import '../../application/standard_routing.dart';
 import '../routing_changes.dart';
-import '../split_tunneling_panel.dart';
 import '../standard_dns_section.dart';
-import '../standard_routing_rows.dart';
+import 'tv_choice_row.dart';
+import 'tv_split_tunneling_screen.dart';
 
 /// K35's Routing in Standard: the routing mode, whose segments ← and → walk,
 /// the ads preset, Split tunneling and the DNS server, which opens its own
@@ -146,7 +146,12 @@ class _Routing extends ConsumerWidget {
               value: t.appCount(n: projection.appCount),
               trail: GlitchRowTrail.link,
               onSelect:
-                  () => showSplitTunneling(context, projection.defaultGroupId),
+                  () => pushTvSplitTunneling(
+                    context,
+                    ref,
+                    groupId: projection.defaultGroupId,
+                    mode: projection.mode,
+                  ),
             ),
             TvSettingsRow(
               icon: tokens.icons.dns,
@@ -246,13 +251,13 @@ class TvDnsServerScreen extends ConsumerWidget {
           padding: EdgeInsets.all(TvLayout.focusRoom * scale),
           child: GlitchSettingsGroup.unclipped(
             children: [
-              _ChoiceRow(
+              TvChoiceRow(
                 label: t.dnsServer.automatic,
                 selected: selected == StandardDns.automatic,
                 autofocus: focused == StandardDns.automatic,
                 onSelect: () => choose(StandardDns.automatic),
               ),
-              _ChoiceRow(
+              TvChoiceRow(
                 label: t.dnsServer.provider,
                 selected: selected == StandardDns.provider,
                 autofocus: focused == StandardDns.provider,
@@ -261,14 +266,14 @@ class TvDnsServerScreen extends ConsumerWidget {
                 onSelect: () => choose(StandardDns.provider),
               ),
               for (final (choice, name, address) in standardDnsPresets)
-                _ChoiceRow(
+                TvChoiceRow(
                   label: name,
                   hint: address,
                   selected: selected == choice,
                   autofocus: focused == choice,
                   onSelect: () => choose(choice),
                 ),
-              _ChoiceRow(
+              TvChoiceRow(
                 label: t.dnsServer.custom,
                 description: customServers.isEmpty ? null : customServers,
                 selected: selected == StandardDns.custom,
@@ -279,54 +284,6 @@ class TvDnsServerScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({
-    required this.label,
-    required this.selected,
-    required this.onSelect,
-    this.hint,
-    this.description,
-    this.enabled = true,
-    this.autofocus = false,
-  });
-
-  final String label;
-  final bool selected;
-  final String? hint;
-  final String? description;
-  final bool enabled;
-  final bool autofocus;
-  final VoidCallback onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = context.tokens.metrics.roundCard;
-
-    return TvFocusBox(
-      label: label,
-      radius: radius,
-      enabled: enabled,
-      autofocus: autofocus,
-      onSelect: onSelect,
-      builder:
-          (context, focused) => ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
-            child: StandardChoiceRow(
-              grouped: true,
-              lifted: focused,
-              label: label,
-              hint: hint,
-              description: description,
-              address: description != null,
-              enabled: enabled,
-              selected: selected,
-              onTap: onSelect,
-            ),
-          ),
     );
   }
 }

@@ -23,6 +23,7 @@ import '../../../support/licence_registry.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 import '../../../support/tv_settings_harness.dart';
+import '../../../support/tv_split_tunneling_host.dart' show FakeInstalledApps;
 
 // K35: the sections in the lead, a section's rows in main, the choices and the
 // licences on screens under Settings, and Back one level at a time.
@@ -393,19 +394,23 @@ void main() {
       expect(focusedSpot(), _t.routing.dnsServer.title);
     });
 
-    testWidgets('OK on Split tunneling opens it with the own group only', (
+    testWidgets('OK on Split tunneling opens its screen under Settings', (
       tester,
     ) async {
-      await pumpTvSettings(tester);
+      await pumpTvSettings(
+        tester,
+        extraOverrides: [
+          installedAppsSourceProvider.overrideWithValue(FakeInstalledApps()),
+        ],
+      );
       await _toSection(tester, 'routing');
       await pressKeys(tester, [_right, _down, _down, _select]);
 
-      // The row's own label and the panel's title.
-      expect(find.text(_t.routing.splitTunneling), findsNWidgets(2));
+      expect(find.text(_t.routing.splitTunneling), findsOneWidget);
+      expect(find.text(_t.routing.chooseApps.toUpperCase()), findsOneWidget);
 
-      // The panel's store streams close on a timer of their own.
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(milliseconds: 1));
+      await pressBack(tester);
+      expect(focusedSpot(), _t.routing.splitTunneling);
     });
 
     testWidgets('the DNS server opens its screen on the choice in force', (

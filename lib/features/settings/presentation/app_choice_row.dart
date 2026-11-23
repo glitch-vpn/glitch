@@ -34,6 +34,8 @@ class AppChoiceRow extends StatelessWidget {
     this.movesFrom,
     this.icon,
     this.detail = AppRowDetail.value,
+    this.grouped = false,
+    this.lifted = false,
     super.key,
   });
 
@@ -45,6 +47,12 @@ class AppChoiceRow extends StatelessWidget {
   final Uint8List? icon;
   final VoidCallback onTap;
   final AppRowDetail detail;
+
+  /// A row of an F19 block: square, the block draws the fill and the lines.
+  final bool grouped;
+
+  /// The row holds the television's D-pad: the fill the pointer gives it.
+  final bool lifted;
 
   @override
   Widget build(BuildContext context) {
@@ -66,14 +74,17 @@ class AppChoiceRow extends StatelessWidget {
       label: app.label,
       child: ExcludeSemantics(
         child: GlitchSurface(
-          calm: Colors.transparent,
+          calm: lifted ? colors.surface2 : Colors.transparent,
           hovered: colors.surface2,
           pressed: colors.surface3,
           onTap: onTap,
           decoration:
               (fill, _) => BoxDecoration(
                 color: fill,
-                borderRadius: BorderRadius.circular(metrics.roundControl),
+                borderRadius:
+                    grouped
+                        ? BorderRadius.zero
+                        : BorderRadius.circular(metrics.roundControl),
               ),
           child: Padding(
             padding: EdgeInsets.fromLTRB(

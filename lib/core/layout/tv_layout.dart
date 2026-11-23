@@ -31,6 +31,10 @@ abstract final class TvLayout {
   /// never cut.
   static const focusRoom = 6.0;
 
+  /// A section's overline and its gap to the block, which a lead's row clears
+  /// to stand level with a main block under its own overline (`TV_OVERLINE_LINE`).
+  static const overlineLine = 28.0;
+
   /// The logo's line, then the gap to the navigation, then the gap from that
   /// head to what the page puts under it in the lead column (K32's
   /// `TV_LEAD_LOGO_GAP` and `TV_LEAD_HEAD_GAP`).

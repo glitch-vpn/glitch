@@ -503,6 +503,11 @@ components and the containers, and this file does not repeat them.
   become invisible and cannot be removed. While a search re-queries, the rows stay rather than blanking
   to a spinner. A drawer on the desktop, a sheet on the phone. `AppChoiceRow` is the row, shared with
   the Add rule wizard's App step. The rule form's `app` picker is `AppPickerBody`, a fixed box of rows.
+  On the television it is a screen of its own under Settings (`tv_split_tunneling_screen.dart`, TV60):
+  Hide system apps and the rule type in the lead, the apps in one block in main, and no search. It opens on
+  Bypass VPN in All through VPN and Through VPN in Selected only. ↑↓ walk the rule type without choosing, OK
+  picks, and a tick leaves its row where it stands. The Reconnect toast comes once, when the screen is left
+  with a tick made and the tunnel up, not on each tick.
 - **The Windows process picker** (a `process` rule: split tunnelling, the wizard's App step, the rule
   form's `ProcessPickerSlivers`: lazy rows filling the drawer above a pinned «Browse…») adds to the installed list a second source and two ways to name an exe, all in
   `process_picker_controller.dart` and `process_picker_parts.dart`. «Installed | Running» shares the
