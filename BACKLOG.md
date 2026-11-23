@@ -71,6 +71,8 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Later
 
+- [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
+- [B-0536](backlog/B-0536-stick-cpu-at-idle.md) `app-ui` `platform` The debug build on the TV stick used about 37 % CPU on an idle Home for hours
 - [B-0534](backlog/B-0534-xray-runs-after-stop-during-start.md) `vpn` Under load, xray may keep running after a stop sent during its start
 - [B-0528](backlog/B-0528-one-way-out-for-a-file.md) `app-ui` `platform` A file leaves the app two ways, and the routing export leaves its copy in the cache
 - [B-0529](backlog/B-0529-one-redirect-walk-for-downloads.md) `data` `vpn` Subscription and geo downloads walk redirects with two copies of one policy

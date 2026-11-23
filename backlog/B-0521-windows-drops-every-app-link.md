@@ -31,3 +31,7 @@ Android's copy (`MainActivity.kt`) is right.
 The runner registers `io.github.glitchvpn/links`, and the three copies (the runner, `os_link_source.dart`,
 `MainActivity.kt`) name each other. The Windows debug build compiles; not yet walked live with a link
 opened from outside, which the next Windows walk takes.
+
+2026-11-23, walked on Windows (oss 5726b0d3): the debug app started with a made-up `glitchvpn://import/…`
+link opened Add configuration with that server; a second launch with the same link while it ran handed it
+to the running window.

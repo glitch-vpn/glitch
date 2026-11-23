@@ -32,3 +32,5 @@ barely moving».
 
 awg has no connection state of its own: its handshake can fail silently, so «up» comes from the TUN.
 Whether the app marks a session with no successful liveness probe, and after how long, is the question.
+
+2026-11-23, the walk on the phone: not awg alone — a vless grpc server that carries nothing stayed «Подключено» for over a minute on both xray and mihomo, 0 B down, the request through the tunnel timing out, IPv4 «Ещё не получен».
