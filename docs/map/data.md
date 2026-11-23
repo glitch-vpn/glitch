@@ -660,6 +660,11 @@ The link opens as soon as the code is read, names both ends, and only then moves
   `closesAt` is when the listener stops, for the TV's countdown. A sending listener is handed a callback
   and asks it when a proven peer wants the payload, so what it holds is current at that moment and a
   switch on the TV's screen needs no new code.
+  A screen holds a listener as `ListeningLink` (`code`, `direction`, `address`, `port`, `closesAt`, `peerNames`, `outcome`, `close`),
+  which a test stands in for without a socket. The convention for a screen that holds a link: the interface and
+  its opener type (`LinkOpener`) sit beside the class in `device_link/`, a generated provider hands the screen the
+  real opener (`configReceiverOpenerProvider`: it finds the LAN address and the device's name), and a test overrides
+  that provider with a fake listener it settles by hand; no test opens a socket.
 - **The phone or desktop connects** (`openLinkToSend`, `openLinkToReceive`), each yielding a
   `LinkSendConnection` or `LinkReceiveConnection` with the peer's name. The code is proven and both names are
   known before anything is chosen; `send` or `receive` then moves the one payload, and `close` at any point

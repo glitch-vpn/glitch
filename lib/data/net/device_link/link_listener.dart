@@ -50,6 +50,23 @@ final class LinkSent {
 /// wants it, so what it holds is as current as that moment.
 typedef LinkOutgoing = Future<Uint8List> Function();
 
+/// What a screen holds of an open listener, so a test can hand it a stand-in
+/// that opens no socket.
+abstract interface class ListeningLink<Outcome extends Object> {
+  String get code;
+  LinkDirection get direction;
+  InternetAddress get address;
+  int get port;
+  DateTime get closesAt;
+  Stream<String?> get peerNames;
+  Future<Result<Outcome, LinkFailure>> get outcome;
+  Future<void> close();
+}
+
+/// Opens a listener for a screen, which is the seam a test fills.
+typedef LinkOpener<Outcome extends Object> =
+    Future<Result<ListeningLink<Outcome>, LinkFailure>> Function();
+
 /// The end of the link that waits: the TV. It listens on one address and a
 /// random port, takes connections one after another, and ends with one
 /// transfer, one failure of its own, or a close.
@@ -63,7 +80,8 @@ typedef LinkOutgoing = Future<Uint8List> Function();
 /// A connection's secrets are held only while it runs, and are overwritten
 /// when it ends; nothing but the payload handed to the caller outlives the
 /// transfer.
-final class LinkListener<Outcome extends Object> {
+final class LinkListener<Outcome extends Object>
+    implements ListeningLink<Outcome> {
   LinkListener._({
     required ServerSocket server,
     required this.code,
@@ -221,16 +239,21 @@ final class LinkListener<Outcome extends Object> {
   }
 
   /// The six symbols the other device types or scans.
+  @override
   final String code;
+  @override
   final LinkDirection direction;
 
   /// Where the listener was bound; still readable once it has closed.
+  @override
   final InternetAddress address;
+  @override
   final int port;
 
   /// When the listener stops listening: its lifetime's end while it waits for
   /// a peer, and the transfer's end while a proven peer holds it. Read it
   /// again when [peerNames] says a peer came or went.
+  @override
   DateTime get closesAt => _closesAt;
 
   DateTime _closesAt;
@@ -262,10 +285,12 @@ final class LinkListener<Outcome extends Object> {
 
   /// What the listener ended with, or why. Completes once, and is settled
   /// before the peer that settled it is told.
+  @override
   Future<Result<Outcome, LinkFailure>> get outcome => _outcome.future;
 
   /// The name of a peer that has proven the code and named itself, and null
   /// when that peer is gone without a transfer. Ends with the listener.
+  @override
   Stream<String?> get peerNames => _peerNames.stream;
 
   void _start() {
@@ -535,6 +560,7 @@ final class LinkListener<Outcome extends Object> {
 
   /// Stops listening and cuts the connection in progress. A listener closed
   /// before it settled ends in [LinkClosed]. Safe to call again.
+  @override
   Future<void> close() async {
     _finish(const Err(LinkClosed()));
     await _server.close();
