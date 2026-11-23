@@ -1185,3 +1185,23 @@ Done when:
 - `flutter analyze` clean; the area's tests pass, `tv_arrows_test.dart` too; `--check` passes; the
   style-reviewer run.
 Base: oss at the commit that adds this card (the brief names it).
+
+## Card (design: split tunnelling and a subscription's Details on the TV)
+Goal: The pages draw split tunnelling on the TV, and a subscription's Details as a screen under Home that
+a provider tile's menu opens (TV55's Details).
+Context: today OK on Settings › Routing › Split tunnelling opens the phone's app list on the TV (slice
+8), and the person asked for it to be thought through for the TV (2026-11-19). A TV has no touch, the
+D-pad walks one row at a time, typing goes through K34's overlay, and a TV has fewer apps than a phone,
+many of them system packages. No frame draws a subscription's Details on the TV.
+Out of scope: code; the phone's and the desktop's frames.
+Domains: design.
+Contract: none.
+Design: the next free TV ids after TV59. What the screens hold comes from the phone's split
+tunnelling and subscription Details frames. The TV's rules are in K32 (rows, rings), K33 (Home, the
+strip's «Home») and K34 (typing), and TV18 and TV58 show a screen under Home.
+Copy: the phone's strings where they fit; a new string is listed in the report, for the copywriter.
+Flows: none.
+Done when: the frames are on the pages, each with its entry in `flow-T.js` saying how it is entered
+and where Back and the arrows lead. The report lists the decisions taken, and the questions for the
+person, each with its options and a recommendation.
+Base: oss at the commit that adds this card (the brief names it).
