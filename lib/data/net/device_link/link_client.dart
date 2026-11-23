@@ -360,6 +360,10 @@ Future<_PreparedShare> _prepareShare(
     password: code.codeUnits,
     channelIdentifier: channelIdentifierFor(direction),
   );
+  if (isAbandoned()) {
+    generator.fillRange(0, generator.length, 0);
+    throw const LinkClosed();
+  }
   final scalar = sampleScalar(random);
   try {
     final share = await publicShareOffIsolate(
