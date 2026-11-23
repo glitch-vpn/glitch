@@ -47,7 +47,12 @@ void _frames(
 }
 
 void main() {
-  setUpAll(loadAppFonts);
+  setUpAll(() async {
+    await loadAppFonts();
+    // The flags decode off the frame, and the image cache outlives a test, so
+    // a frame drawn first would show none.
+    await preloadFlags(const ['nl', 'de', 'fi']);
+  });
 
   // TV1: the D-pad starts on the mascot, the one main action.
   _frames('tv1', 'Home, not connected', (tester, variant) async {

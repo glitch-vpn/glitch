@@ -19,6 +19,7 @@ import 'package:glitch_vpn/core/layout/shell_mode.dart';
 import 'package:glitch_vpn/core/theme/glitch_theme.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
+import 'package:glitch_vpn/core/ui/country_flag.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/data_providers.dart'
     show appVersionProvider, hotspotServiceProvider;
@@ -254,6 +255,29 @@ Future<void> pumpScreen(
     await tester.pump(const Duration(milliseconds: 100));
   }
   await precacheVisibleImages(tester, settle: settle);
+}
+
+/// Decodes the flags of [countryCodes] into the image cache, so a frame that
+/// shows them draws them whichever test of the file runs first.
+Future<void> preloadFlags(Iterable<String> countryCodes) async {
+  for (final code in countryCodes) {
+    final decoded = Completer<void>();
+    final stream = AssetImage(
+      '${CountryFlag.assetDirectory}/$code.png',
+    ).resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    void finish() {
+      if (!decoded.isCompleted) decoded.complete();
+      stream.removeListener(listener);
+    }
+
+    listener = ImageStreamListener(
+      (_, _) => finish(),
+      onError: (_, _) => finish(),
+    );
+    stream.addListener(listener);
+    await decoded.future;
+  }
 }
 
 /// Widget tests never finish decoding an [Image] on their own, so anything
