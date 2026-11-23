@@ -590,6 +590,33 @@ void main() {
       await listener.close();
     });
 
+    test('a slow worker never spends the listener share deadline', () async {
+      final listener = await _receiver(
+        shareDeadline: const Duration(milliseconds: 500),
+      );
+      // Each of the client's worker steps takes 300 ms: two of them before
+      // the share would outlast the deadline if they ran after connecting.
+      Future<Computed> slow<Computed>(
+        FutureOr<Computed> Function() computation,
+      ) async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        return computation();
+      }
+
+      final opened = await openLinkToSend(
+        address: listener.address,
+        port: listener.port,
+        code: listener.code,
+        ownName: _phoneName,
+        random: Random(2),
+        addressRule: anyLinkAddress,
+        compute: slow,
+      );
+      final connection = valueOf(opened);
+      await connection.close();
+      await listener.close();
+    });
+
     test('a second connection waits while one is held', () async {
       final listener = await _receiver(
         shareDeadline: const Duration(milliseconds: 600),

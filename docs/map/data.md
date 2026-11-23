@@ -704,6 +704,9 @@ The link opens as soon as the code is read, names both ends, and only then moves
   last worker that its caller still waits. A computation's closure holds bytes only, never a socket. The
   sockets and the deadlines stay on the main isolate, and the runner is a seam (`compute`), filled by tests
   that delay a step and count the sessions left open (`link_isolate_test.dart`).
+  A client works out its generator and its share before it connects, so the share leaves at once and never spends
+  the listener's `linkShareDeadline`; that work counts against `connectionDeadline`, and its scalar is held across
+  the connect and wiped on every path out, a failed, timed-out or abandoned connect included.
 - Both ends prove the code with a tag over the transcript, the client first, so a listener answers a guess
   with a status byte and nothing keyed. Every guess that gets an answer is counted; three refused close the
   listener (`LinkAttemptsExhausted`); the count and the close are decided before the status is written, with

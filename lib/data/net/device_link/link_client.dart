@@ -266,26 +266,47 @@ _open<Connection extends LinkConnection>({
   final normalized = normalizeLinkCode(code);
   if (normalized == null) throw ArgumentError('The code is not a link code');
   if (!addressRule(address)) return const Err(LinkPeerNotReached());
+  // The share is ready before the connection opens, so it leaves at once: the
+  // listener drops a connection that sends nothing within `linkShareDeadline`,
+  // which a slow device's two worker steps could outlast. It counts against
+  // the connection deadline, as the handshake it was part of did.
+  var abandoned = false;
+  final _PreparedShare prepared;
+  try {
+    prepared = await _prepareShare(
+      normalized,
+      direction,
+      random ?? Random.secure(),
+      compute,
+      () => abandoned,
+    ).within(connectionDeadline);
+  } on LinkFailure catch (failure) {
+    abandoned = true;
+    return Err(failure);
+  } on Object {
+    abandoned = true;
+    return const Err(LinkClosed());
+  }
+  // The scalar is held across the connect and every path out wipes it.
   final Socket socket;
   try {
     socket = await connect(address, port, timeout: connectionDeadline);
   } on SocketException catch (error) {
+    prepared.wipe();
     return Err(
       _refused(error) ? const LinkCodeExpired() : const LinkPeerNotReached(),
     );
   } on Object {
+    prepared.wipe();
     return const Err(LinkPeerNotReached());
   }
   final wire = LinkWire(socket);
   LinkSession? session;
-  var abandoned = false;
   try {
     final peer = await _handshake(
       wire,
-      normalized,
-      direction,
+      prepared,
       ownName,
-      random ?? Random.secure(),
       queueDeadline,
       compute,
       () => abandoned,
@@ -303,6 +324,8 @@ _open<Connection extends LinkConnection>({
     wire.destroy();
     session?.wipe();
     return const Err(LinkClosed());
+  } finally {
+    prepared.wipe();
   }
 }
 
@@ -312,13 +335,23 @@ _open<Connection extends LinkConnection>({
 bool _refused(SocketException error) =>
     const {1225, 10061, 111, 61}.contains(error.osError?.errorCode);
 
-Future<({LinkSession session, String name})> _handshake(
-  LinkWire wire,
+/// This end's share of the key exchange, worked out from the code alone. It
+/// holds the scalar until [wipe]; the generator is gone once the share is.
+class _PreparedShare {
+  _PreparedShare(this.scalar, this.share);
+
+  final Uint8List scalar;
+  final Uint8List share;
+
+  void wipe() => scalar.fillRange(0, scalar.length, 0);
+}
+
+// [isAbandoned] is true once the caller's deadline has passed, and a share
+// finished after that is wiped here, since nobody is left to take it.
+Future<_PreparedShare> _prepareShare(
   String code,
   LinkDirection direction,
-  String ownName,
   Random random,
-  Duration queueDeadline,
   LinkComputation compute,
   bool Function() isAbandoned,
 ) async {
@@ -328,13 +361,34 @@ Future<({LinkSession session, String name})> _handshake(
     channelIdentifier: channelIdentifierFor(direction),
   );
   final scalar = sampleScalar(random);
-  final LinkSession? session;
   try {
-    final initiatorShare = await publicShareOffIsolate(
+    final share = await publicShareOffIsolate(
       compute,
       scalar: scalar,
       generator: generator,
     );
+    if (isAbandoned()) throw const LinkClosed();
+    return _PreparedShare(scalar, share);
+  } on Object {
+    scalar.fillRange(0, scalar.length, 0);
+    rethrow;
+  } finally {
+    generator.fillRange(0, generator.length, 0);
+  }
+}
+
+Future<({LinkSession session, String name})> _handshake(
+  LinkWire wire,
+  _PreparedShare prepared,
+  String ownName,
+  Duration queueDeadline,
+  LinkComputation compute,
+  bool Function() isAbandoned,
+) async {
+  final scalar = prepared.scalar;
+  final initiatorShare = prepared.share;
+  final LinkSession? session;
+  try {
     wire.write(initiatorShare);
     // A listener serves one connection at a time, so a share that does not
     // come is a listener held by another peer, and one that ends the
@@ -356,7 +410,6 @@ Future<({LinkSession session, String name})> _handshake(
     );
   } finally {
     scalar.fillRange(0, scalar.length, 0);
-    generator.fillRange(0, generator.length, 0);
   }
   if (session == null) throw const LinkClosed();
   try {
