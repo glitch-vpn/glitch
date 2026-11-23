@@ -16,6 +16,7 @@ import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_code.dart';
 import 'package:glitch_vpn/data/net/device_link/link_direction.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
+import 'package:glitch_vpn/data/net/device_link/link_isolate.dart';
 import 'package:glitch_vpn/data/net/device_link/link_listener.dart';
 import 'package:glitch_vpn/data/net/device_link/link_name.dart';
 import 'package:glitch_vpn/data/sources/payload_limit.dart';
@@ -151,6 +152,7 @@ Future<({LinkWire wire, LinkSession? session})> _sharedPeer(
     peerShare: responderShare,
     initiatorShare: share,
     responderShare: responderShare,
+    compute: runLinkComputation,
   );
   return (wire: wire, session: session);
 }
@@ -760,6 +762,7 @@ void main() {
             peerShare: shareB,
             initiatorShare: shareA,
             responderShare: shareB,
+            compute: runLinkComputation,
           ))!;
       expect(await session.tag(LinkKeyPurpose.receipt), hasLength(tagBytes));
       session.wipe();

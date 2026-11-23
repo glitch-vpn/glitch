@@ -21,26 +21,33 @@ Future<Result> runLinkComputation<Result>(
 
 // A computation's closure holds only the bytes it works on, never a socket or
 // an object that holds one. A secret crosses as bytes, is copied for the
-// worker, and the copy is wiped on both sides.
+// worker, and the copy is wiped on both sides, whether the runner returns,
+// fails or throws at once.
+
+void _wipe(Uint8List bytes) => bytes.fillRange(0, bytes.length, 0);
 
 /// `calculateGenerator` for [password], worked out on a worker.
 Future<Uint8List> calculateGeneratorOffIsolate(
   LinkComputation compute, {
   required List<int> password,
   required Uint8List channelIdentifier,
-}) {
+}) async {
   final passwordBytes = Uint8List.fromList(password);
-  return compute(() {
-    try {
-      return calculateGenerator(
-        passwordRelatedString: passwordBytes,
-        channelIdentifier: channelIdentifier,
-        sessionId: const [],
-      );
-    } finally {
-      passwordBytes.fillRange(0, passwordBytes.length, 0);
-    }
-  }).whenComplete(() => passwordBytes.fillRange(0, passwordBytes.length, 0));
+  try {
+    return await compute(() {
+      try {
+        return calculateGenerator(
+          passwordRelatedString: passwordBytes,
+          channelIdentifier: channelIdentifier,
+          sessionId: const [],
+        );
+      } finally {
+        _wipe(passwordBytes);
+      }
+    });
+  } finally {
+    _wipe(passwordBytes);
+  }
 }
 
 /// `publicShare` of [scalar] on a worker.
@@ -48,15 +55,25 @@ Future<Uint8List> publicShareOffIsolate(
   LinkComputation compute, {
   required Uint8List scalar,
   required Uint8List generator,
-}) {
+}) async {
   final scalarBytes = Uint8List.fromList(scalar);
-  return compute(() async {
-    try {
-      return await publicShare(scalar: scalarBytes, generator: generator);
-    } finally {
-      scalarBytes.fillRange(0, scalarBytes.length, 0);
-    }
-  }).whenComplete(() => scalarBytes.fillRange(0, scalarBytes.length, 0));
+  final generatorBytes = Uint8List.fromList(generator);
+  try {
+    return await compute(() async {
+      try {
+        return await publicShare(
+          scalar: scalarBytes,
+          generator: generatorBytes,
+        );
+      } finally {
+        _wipe(scalarBytes);
+        _wipe(generatorBytes);
+      }
+    });
+  } finally {
+    _wipe(scalarBytes);
+    _wipe(generatorBytes);
+  }
 }
 
 /// `intermediateSessionKey` on a worker.
@@ -65,18 +82,22 @@ Future<Uint8List?> intermediateSessionKeyOffIsolate(
   required Uint8List ownScalar,
   required Uint8List peerShare,
   required Uint8List transcript,
-}) {
+}) async {
   final scalarBytes = Uint8List.fromList(ownScalar);
-  return compute(() async {
-    try {
-      return await intermediateSessionKey(
-        ownScalar: scalarBytes,
-        peerShare: peerShare,
-        sessionId: const [],
-        transcript: transcript,
-      );
-    } finally {
-      scalarBytes.fillRange(0, scalarBytes.length, 0);
-    }
-  }).whenComplete(() => scalarBytes.fillRange(0, scalarBytes.length, 0));
+  try {
+    return await compute(() async {
+      try {
+        return await intermediateSessionKey(
+          ownScalar: scalarBytes,
+          peerShare: peerShare,
+          sessionId: const [],
+          transcript: transcript,
+        );
+      } finally {
+        _wipe(scalarBytes);
+      }
+    });
+  } finally {
+    _wipe(scalarBytes);
+  }
 }

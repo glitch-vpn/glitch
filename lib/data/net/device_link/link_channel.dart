@@ -243,7 +243,7 @@ final class LinkSession {
     required Uint8List peerShare,
     required Uint8List initiatorShare,
     required Uint8List responderShare,
-    LinkComputation compute = runLinkComputation,
+    required LinkComputation compute,
   }) async {
     final transcript = transcriptInitiatorResponder(
       initiatorShare: initiatorShare,
@@ -341,14 +341,18 @@ Future<Result> _runKeyed<Result, Input>(
   String label,
   Input input,
   _KeyedWork<Result, Input> work,
-) {
-  return compute<Result>(() async {
-    try {
-      return await work(key, transcript, label, input);
-    } finally {
-      key.fillRange(0, key.length, 0);
-    }
-  }).whenComplete(() => key.fillRange(0, key.length, 0));
+) async {
+  try {
+    return await compute<Result>(() async {
+      try {
+        return await work(key, transcript, label, input);
+      } finally {
+        key.fillRange(0, key.length, 0);
+      }
+    });
+  } finally {
+    key.fillRange(0, key.length, 0);
+  }
 }
 
 final _cipher = Chacha20.poly1305Aead();
