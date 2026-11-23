@@ -155,6 +155,12 @@ class AppIcons {
   IconData get importFromFile => GlitchIcons.hardDrive;
   IconData get typeLink => GlitchIcons.editNote;
 
+  /// TV18's first way: a config sent from the user's phone or computer.
+  IconData get receiveFromDevice => GlitchIcons.smartphone;
+
+  /// A device-link code that has closed (TV22).
+  IconData get linkClosed => GlitchIcons.timerOff;
+
   /// F13's exit dialog.
   IconData get exitApp => GlitchIcons.logout;
 
@@ -227,6 +233,8 @@ class AppIcons {
     favouriteOutline,
     importFromFile,
     typeLink,
+    receiveFromDevice,
+    linkClosed,
     exitApp,
     shareNetwork,
     device,
