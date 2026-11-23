@@ -16,6 +16,7 @@ import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/keyboard_focus.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../support/focused_menu_item.dart';
 import '../../support/pump_screen.dart';
 import '../../support/ring_clip.dart';
 import '../../support/semantics_expectations.dart';
@@ -277,11 +278,6 @@ void main() {
     await tester.tap(find.byType(GlitchOptionsMenu));
     await tester.pumpAndSettle();
 
-    String? focusedLabel() =>
-        FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<GlitchMenuRow>()
-            ?.label;
-
     final visited = <String?>[];
     for (final key in [
       LogicalKeyboardKey.arrowDown,
@@ -291,7 +287,7 @@ void main() {
     ]) {
       await tester.sendKeyEvent(key);
       await tester.pump();
-      visited.add(focusedLabel());
+      visited.add(menuItemInFocus());
     }
 
     expect(visited, ['One', 'Two', 'Three', 'Two']);

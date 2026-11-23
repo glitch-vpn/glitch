@@ -17,13 +17,12 @@ import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/servers_table_column_widths.dart';
 import 'package:glitch_vpn/data/repositories/settings_repository.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/features/home/presentation/advanced_home.dart';
 
 import 'fake_vpn_service.dart';
-import 'fixtures.dart' show xrayCarriedLink;
 import 'home_harness.dart';
 import 'pump_screen.dart' show pumpFrames;
+import 'seed_servers.dart';
 
 /// The advanced window 300 wider than its frame, where the servers table
 /// stretches.
@@ -53,33 +52,21 @@ Future<({AppDatabase db, List<ProviderWithServers> groups})> storeWithGroups({
         ),
       );
 
-  Future<List<SavedServer>> add(ConfigProvider provider, List<String> list) =>
-      Future.wait([
-        for (final (index, name) in list.indexed)
-          db
-              .into(db.servers)
-              .insertReturning(
-                ServersCompanion.insert(
-                  providerId: provider.id,
-                  rawLink: xrayCarriedLink('vless', name),
-                  protocol: ServerProtocol.vless,
-                  name: name,
-                  host: '$name.example.com',
-                  port: 443,
-                  sortIndex: Value(index),
-                  addedAt: DateTime.utc(2026),
-                ),
-              ),
-      ]);
-
   return (
     db: db,
     groups: [
-      ProviderWithServers(provider: manual, servers: await add(manual, names)),
+      ProviderWithServers(
+        provider: manual,
+        servers: await seedServers(db, manual.id, [
+          for (final name in names) (name, null),
+        ]),
+      ),
       if (remoteNames.isNotEmpty)
         ProviderWithServers(
           provider: remote,
-          servers: await add(remote, remoteNames),
+          servers: await seedServers(db, remote.id, [
+            for (final name in remoteNames) (name, null),
+          ]),
         ),
     ],
   );

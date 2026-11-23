@@ -14,32 +14,32 @@ import '../../../../app/shell/tv_lead_head.dart';
 import '../../../../app/shell/tv_navigation_pill.dart';
 import '../../../../core/format/deadline.dart' show DeadlineTone;
 import '../../../../core/l10n/balancer_text.dart';
+import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/l10n/provider_fact_text.dart';
 import '../../../../core/l10n/provider_name.dart';
-import '../../../../core/l10n/failure_text.dart';
 import '../../../../core/layout/shell_mode.dart';
 import '../../../../core/layout/tv_layout.dart';
 import '../../../../core/result.dart';
 import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/empty_state.dart';
-import '../../../../core/ui/store_failure_card.dart';
-import '../../../../core/ui/tv_more_below.dart';
-import '../../../../core/ui/remote_controls.dart';
-import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_container_route.dart';
 import '../../../../core/ui/glitch_content_warning.dart';
 import '../../../../core/ui/glitch_dialog.dart';
 import '../../../../core/ui/keyboard_focus.dart';
+import '../../../../core/ui/remote_controls.dart';
+import '../../../../core/ui/store_failure_card.dart';
 import '../../../../core/ui/subscription_tones.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_more_below.dart';
+import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../data/data_providers.dart';
 import '../../../../data/db/app_database.dart';
 import '../../../../data/db/tables.dart';
-import '../../../../data/repositories/server_group.dart';
 import '../../../../data/live_session.dart';
 import '../../../../data/repositories/active_connection.dart';
 import '../../../../data/repositories/config_repository.dart';
+import '../../../../data/repositories/server_group.dart';
 import '../../../../data/repositories/subscription_repository.dart';
 import '../../../../data/server_choice.dart';
 import '../../../../data/server_display_name.dart';
@@ -157,7 +157,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   final _longOk = TvLongPress();
 
   /// The server whose options are open, and the way to close them.
-  ({int serverId, VoidCallback close})? _menu;
+  ({int serverId, VoidCallback close})? _openMenu;
 
   /// Where the focus returns once what took it away is gone and the page has
   /// nothing else to keep it on: the row a menu or a dialog came from, or the
@@ -731,7 +731,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
     if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
     // The menu holds the focus on its own items, outside the hub.
-    if (_menu != null) return;
+    if (_openMenu != null) return;
     if (_landing case final landing? when _hub.isMounted(landing)) {
       _landing = null;
       _go(landing);
@@ -748,6 +748,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   void _onFocusMoved() {
+    // A press of OK that began on the row the focus has left is not a press of
+    // the row it arrived on.
+    _longOk.cancel();
     final spot = _hub.current;
     if (spot != null && spot.inList) _listSpot = spot;
     if (spot != null && _model != null) {
@@ -873,7 +876,7 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// the mascot to the exit dialog. The navigation is not a level of Home, so
   /// Back from it goes to the mascot.
   void _back() {
-    if (_menu case final open?) {
+    if (_openMenu case final open?) {
       open.close();
       return;
     }
@@ -937,15 +940,11 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// An own server's options opened or closed. Closed with nothing else on
   /// top of Home (Back, Esc, a tap outside), the focus returns to the row.
   void _menuChanged(int serverId, VoidCallback? close) {
+    if (!mounted) return;
+    if (close == null) _landing = TvSpot(TvZone.server, serverId);
     setState(
-      () => _menu = close == null ? null : (serverId: serverId, close: close),
-    );
-    if (close != null) return;
-    _landing = TvSpot(TvZone.server, serverId);
-    // The menu's focus scope leaves with this frame, and the focus manager
-    // settles it in a microtask: a request made before that is lost with it.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => scheduleMicrotask(_keepFocus),
+      () =>
+          _openMenu = close == null ? null : (serverId: serverId, close: close),
     );
   }
 
@@ -970,13 +969,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
         }
       },
     );
-    if (mounted) _landOnLanding();
+    if (mounted) _returnFocus();
   }
 
   Future<void> _shareServer(SavedServer server) async {
     _landing = TvSpot(TvZone.server, server.id);
     await pushTvShareServer(context, server);
-    if (mounted) _landOnLanding();
+    if (mounted) _returnFocus();
   }
 
   /// Delete asks first, and a delete takes no toast: the ring lands on the row
@@ -985,30 +984,28 @@ class _TvHomeState extends ConsumerState<TvHome> {
   Future<void> _deleteServer(SavedServer server) async {
     final rows = _model!.rows;
     final index = rows.indexWhere((row) => row.id == server.id);
-    final neighbour =
-        index < 0
-            ? null
-            : index + 1 < rows.length
-            ? rows[index + 1]
-            : index > 0
-            ? rows[index - 1]
-            : null;
+    final SavedServer? neighbour;
+    if (index < 0) {
+      neighbour = null;
+    } else if (index + 1 < rows.length) {
+      neighbour = rows[index + 1];
+    } else if (index > 0) {
+      neighbour = rows[index - 1];
+    } else {
+      neighbour = null;
+    }
     _landing = TvSpot(TvZone.server, server.id);
     final deleted = await deleteServer(context, ref, server, undoable: false);
     if (!mounted) return;
     if (deleted) {
       _landing = neighbour == null ? null : TvSpot(TvZone.server, neighbour.id);
     }
-    _landOnLanding();
+    _returnFocus();
   }
 
-  /// Puts the focus where it is to land once the route that held it is gone:
-  /// the route's own focus scope leaves with the frame, and a request made
-  /// before it settles is lost.
-  void _landOnLanding() {
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => scheduleMicrotask(_keepFocus),
-    );
+  /// Rebuilds, and the build's post-frame `_keepFocus` puts the focus where
+  /// it is to land once the route or the menu that held it is gone.
+  void _returnFocus() {
     if (mounted) setState(() {});
   }
 
@@ -1413,7 +1410,9 @@ class _ListArea extends ConsumerWidget {
       pendingPing:
           pinging && (server.lastPingMs == null || server.lastPingMs! < 0),
       own: ownerOf[server.id]?.kind == ProviderKind.manual,
-      menuOpen: state._menu?.serverId == server.id,
+      lifted:
+          state._openMenu?.serverId == server.id ||
+          state._landing == TvSpot(TvZone.server, server.id),
       providerName:
           group != null && group.kind.namesOwnerOnRows
               ? providerDisplayName(translations, ownerOf[server.id]!)
@@ -1478,6 +1477,7 @@ class _ListArea extends ConsumerWidget {
             if (model.hasAuto)
               TvAutoRow(
                 hub: hub,
+                longOk: state._longOk,
                 caption: autoCaption,
                 pingMilliseconds: bestPingOf(autoPool),
                 selected:

@@ -73,7 +73,7 @@ void main() {
 
   // TV51: a long OK, the menu at the row with the ring on Delete.
   _frames('tv51', 'its options', (tester, variant) async {
-    await _onOffice(tester, variant);
+    await _onOffice(tester, variant, servers: tvOwnServersOfficeThird, row: 3);
     await holdOk(tester);
     await releaseOk(tester);
     await pressKeys(tester, [
@@ -84,7 +84,7 @@ void main() {
 
   // TV52: OK on Delete, the dialog with Cancel in focus.
   _frames('tv52', 'Delete asks first', (tester, variant) async {
-    await _onOffice(tester, variant);
+    await _onOffice(tester, variant, servers: tvOwnServersOfficeThird, row: 3);
     await holdOk(tester);
     await releaseOk(tester);
     await chooseInMenu(tester, _t.home.delete);

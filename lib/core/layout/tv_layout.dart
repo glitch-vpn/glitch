@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'package:flutter/animation.dart';
+import 'package:flutter/painting.dart';
 
 /// The grid of K32 and K33, in the pages' own pixels: a size is multiplied by
 /// the stage's scale (`ShellMode.televisionScale`) where it is drawn, as the
@@ -13,6 +14,10 @@ abstract final class TvLayout {
   /// The title-safe inset in screen dp: 48 at the sides, 27 above and below.
   static const safeHorizontal = 48.0;
   static const safeVertical = 27.0;
+  static const safeArea = EdgeInsets.symmetric(
+    horizontal: safeHorizontal,
+    vertical: safeVertical,
+  );
 
   /// The lead column holds the logo, the navigation and the mascot; main is
   /// what the grid leaves.

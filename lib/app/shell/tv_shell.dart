@@ -46,10 +46,7 @@ class TvShell extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.tokens.colors.bg,
       body: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: TvLayout.safeHorizontal,
-          vertical: TvLayout.safeVertical,
-        ),
+        padding: TvLayout.safeArea,
         child:
             selected == ShellDestination.home
                 ? home

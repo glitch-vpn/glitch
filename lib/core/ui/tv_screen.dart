@@ -163,10 +163,7 @@ class _TvScreenState extends State<TvScreen> {
     return Scaffold(
       backgroundColor: tokens.colors.bg,
       body: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: TvLayout.safeHorizontal,
-          vertical: TvLayout.safeVertical,
-        ),
+        padding: TvLayout.safeArea,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: TvLayout.bandGap * scale,

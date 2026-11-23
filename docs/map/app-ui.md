@@ -223,17 +223,25 @@ components and the containers, and this file does not repeat them.
 - **An own server's options on the television** (TV50 to TV54, TV58): a long OK, or the remote's Menu key
   (`tvMenuKey`: Android's `KEYCODE_MENU` arrives as `LogicalKeyboardKey.contextMenu`, by Flutter's
   `kAndroidToLogicalKey`), on a row whose owner is the user's own provider opens F18 at the row, with no ⋮.
-  `TvLongPress` (`core/ui/tv_focus.dart`, beside the arrow table) is the one reading of a held OK: the long press
-  fires once OK has been held for `kLongPressTimeout`, and a short OK on such a row acts on the release, never
-  the press, so the release that ends a long OK chooses nothing. A row that takes no long OK (a provider's server,
-  Auto, a tile) keeps choosing on the press. The menu is `GlitchRowMenu` opened by `GlitchMenuController.open(focusFirst:
-  true)`, since a remote's hold is no key the anchor reads as the keyboard, with `serverMenu` called without the
-  favourite and ping callbacks, which leaves those two items out. `safeInset` keeps the panel inside the title-safe
-  area, which is no `MediaQuery` padding. Back is Home's own `PopScope`, so `_back` closes the open menu first
-  (`_menu`), and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which waits while a menu is open).
+  OK chooses on the release on every row of the server list, as Android's views take the D-pad centre:
+  `TvLongPress` (`core/ui/tv_focus.dart`, beside the arrow table) is the one reading of a held OK, shared by the
+  own rows, a provider's rows and Auto. A row with a long action fires it once OK has been held for
+  `kLongPressTimeout` and the release that ends it chooses nothing; a row with none (a provider's server, Auto)
+  chooses on the release however long OK was held. The page cancels the press when the focus moves, so a held OK
+  never chooses the row the arrow took it to. `TvKeyMap` swallows the key repeats of OK, which Android sends from
+  500 ms on, so a long OK that moved the focus into the menu does not press Rename. The menu is `GlitchRowMenu`
+  opened by `GlitchMenuController.open(focusFirst: true)`, since a remote's hold is no key the anchor reads as the
+  keyboard, anchored on the row inside its right padding (`_ServerOptions`, own rows only), with `ownServerMenu`,
+  which has no favourite or ping item, the row carrying both. `safeInset` (`TvLayout.safeArea`) keeps the panel
+  inside the title-safe area, which is no `MediaQuery` padding. Back is Home's own `PopScope`, so `_back` closes
+  the open menu first (`_openMenu`), and the focus returns to the row (`_landing`, consumed by `_keepFocus`, which
+  waits while a menu is open; the row stays lifted while its menu is open or the focus is about to return to it). A row that leaves under
+  its open menu reports the close from the anchor's dispose.
   Rename types through `RemoteControls.type` and writes through the repository; Share is `pushTvShareServer`
-  (`tv_share_server.dart`), `serverShareLink` of `sharedLinkOf` in `GlitchQrCode`, and no code, no line under it,
-  where `serverShareLink` refuses the link or `GlitchQrCode.fits` says it is too long; Delete is `deleteServer(...,
+  (`tv_share_server.dart`), `serverShareLink` of `sharedLinkOf` in `GlitchQrCode`, with the rows of the phone's
+  K29 (`ShareServerRows`, no Copy or Share), and no code, no line under it, where `isOneServerLink` says the link
+  is not one server or `GlitchQrCode.fits` says it is too long; a link longer than the screen makes the block a
+  reading stop (`tvScrollOnArrows`, as TV41); Delete is `deleteServer(...,
   undoable: false)`, which leaves out the toast, and lands the ring on the row that took the deleted one's place in
   the list's flat order, the row above after the last, and where nothing is left on what `_keepFocus` falls back to.
 

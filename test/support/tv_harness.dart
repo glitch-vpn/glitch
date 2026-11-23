@@ -6,8 +6,10 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/app/shell/shell_destination.dart';
@@ -17,28 +19,26 @@ import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/theme/theme_variant.dart';
 import 'package:glitch_vpn/core/ui/tv_running_text.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
+import 'package:glitch_vpn/data/live_session.dart';
 import 'package:glitch_vpn/data/repositories/active_connection.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/data/repositories/server_selection.dart';
-import 'package:glitch_vpn/data/sources/parsed_server.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/data/live_session.dart';
-import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/features/home/application/home_notifier.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
-import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:glitch_vpn/features/home/application/subscription_status.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_home.dart';
+import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
 import 'package:glitch_vpn_core/vpn_stats_channel.dart';
 import 'package:glitch_vpn_core/vpn_status_channel.dart';
 
 import 'fake_vpn_service.dart';
 import 'fixtures.dart';
+import 'focused_menu_item.dart';
 import 'home_harness.dart';
 import 'pump_screen.dart';
+import 'seed_servers.dart';
 
 /// The moment K33's sample is drawn at, so a deadline reads the same on every
 /// run.
@@ -418,31 +418,6 @@ Future<void> pumpToRunMiddle(WidgetTester tester, String name) async {
   }
 }
 
-/// Made-up servers of the user's own, ids 1 to 3 in this order.
-Future<void> seedOwnServers(
-  AppDatabase store,
-  List<(String name, String? country)> servers,
-) async {
-  for (final (index, (name, country)) in servers.indexed) {
-    await store
-        .into(store.servers)
-        .insert(
-          ServersCompanion.insert(
-            id: Value(index + 1),
-            providerId: 1,
-            rawLink: xrayCarriedLink('vless', name),
-            protocol: ServerProtocol.vless,
-            name: name,
-            host: '$name.example.com',
-            port: 443,
-            addedAt: DateTime.utc(2026),
-            countryCode: Value(country),
-            sortIndex: Value(index),
-          ),
-        );
-  }
-}
-
 Future<List<ProviderWithServers>> ownServerGroups(
   AppDatabase store, {
   bool withGlitch = true,
@@ -465,6 +440,16 @@ class TvOwnServers {
       groups.add(await ownServerGroups(store, withGlitch: withGlitch));
 }
 
+/// Five own servers with Office third: low enough that the menu under its row
+/// would cross the safe area's foot, so TV51 draws it above.
+const tvOwnServersOfficeThird = <(String, String?)>[
+  ('Home router', null),
+  ('Helsinki VPS', null),
+  ('Office', null),
+  ('Old VPS', null),
+  ('Proxy at work', null),
+];
+
 Future<TvOwnServers> pumpTvOwnServers(
   WidgetTester tester, {
   List<(String, String?)> servers = const [
@@ -476,7 +461,7 @@ Future<TvOwnServers> pumpTvOwnServers(
   ThemeVariant variant = ThemeVariant.dark,
 }) async {
   final store = inMemoryStore();
-  await seedOwnServers(store, servers);
+  await seedServers(store, 1, servers);
   final groups = StreamController<List<ProviderWithServers>>();
   addTearDown(groups.close);
   groups.add(await ownServerGroups(store, withGlitch: withGlitch));
@@ -505,10 +490,15 @@ Future<void> focusOwnRow(WidgetTester tester, int id) async {
   await downTo(tester, ownRowSpot(id));
 }
 
+/// OK held past the long-press timeout, as Android sends it: a repeat from the
+/// timeout on, then one every 50 ms while the key stays down.
 Future<void> holdOk(WidgetTester tester) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.select);
   await tester.pump(kLongPressTimeout + const Duration(milliseconds: 1));
-  await pumpFrames(tester, frames: 12);
+  for (var repeat = 0; repeat < 12; repeat++) {
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.select);
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }
 
 Future<void> releaseOk(WidgetTester tester) async {
@@ -519,11 +509,6 @@ Future<void> releaseOk(WidgetTester tester) async {
 HomeState homeStateOf(WidgetTester tester) => ProviderScope.containerOf(
   tester.element(find.byType(TvServerList)),
 ).read(homeControllerProvider);
-
-String? menuItemInFocus() {
-  final focus = FocusManager.instance.primaryFocus?.context;
-  return focus?.findAncestorWidgetOfExactType<GlitchMenuRow>()?.label;
-}
 
 Future<void> chooseInMenu(WidgetTester tester, String label) async {
   for (var step = 0; step < 4 && menuItemInFocus() != label; step++) {

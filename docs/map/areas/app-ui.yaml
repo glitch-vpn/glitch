@@ -489,6 +489,8 @@ areas:
       - test/features/home/tv/**
       - test/features/settings/tv/**
       - test/support/fake_remote_controls.dart
+      - test/support/focused_menu_item.dart
+      - test/support/seed_servers.dart
       - test/support/tv_add_harness.dart
       - test/support/tv_harness.dart
       - test/support/tv_info_harness.dart
@@ -621,6 +623,7 @@ areas:
       - test/support/overflow_collector.dart
       - test/support/settings_host.dart
       - test/support/advanced_home_harness.dart
+      - test/support/seed_servers.dart
       - test/support/geo_settings_host.dart
       - test/support/console.dart
       - test/support/copy_button.dart

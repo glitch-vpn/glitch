@@ -2,8 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glitch_vpn/core/ui/glitch_button.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
@@ -14,6 +16,7 @@ import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_share_server.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
+import '../../../support/focused_menu_item.dart';
 import '../../../support/pump_screen.dart';
 import '../../../support/tv_harness.dart';
 
@@ -31,34 +34,41 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('opening', () {
-    testWidgets('a long OK opens the menu with the focus on Rename, and the '
-        'release that ends it chooses nothing', (tester) async {
-      await pumpTvOwnServers(tester);
-      await focusOwnRow(tester, 2);
+    testWidgets(
+      'a long OK opens the menu with the focus on Rename, and neither '
+      'its key repeats nor its release reach the menu or choose the server',
+      (tester) async {
+        await pumpTvOwnServers(tester);
+        await focusOwnRow(tester, 2);
 
-      await holdOk(tester);
+        await holdOk(tester);
 
-      expect(find.byType(GlitchMenuPanel), findsOneWidget);
-      for (final label in [_t.home.rename, _t.serverSelection.share]) {
-        expect(find.text(label), findsOneWidget);
-      }
-      expect(find.text(_t.home.delete), findsOneWidget);
-      expect(find.text(_t.serverSelection.serverMenu.checkPing), findsNothing);
-      expect(
-        find.text(_t.serverSelection.serverMenu.addFavourite),
-        findsNothing,
-      );
-      expect(menuItemInFocus(), _t.home.rename);
+        expect(find.byType(GlitchMenuPanel), findsOneWidget);
+        for (final label in [_t.home.rename, _t.serverSelection.share]) {
+          expect(find.text(label), findsOneWidget);
+        }
+        expect(find.text(_t.home.delete), findsOneWidget);
+        expect(
+          find.text(_t.serverSelection.serverMenu.checkPing),
+          findsNothing,
+        );
+        expect(
+          find.text(_t.serverSelection.serverMenu.addFavourite),
+          findsNothing,
+        );
+        expect(menuItemInFocus(), _t.home.rename);
 
-      await releaseOk(tester);
+        await releaseOk(tester);
 
-      expect(find.byType(GlitchMenuPanel), findsOneWidget);
-      expect(
-        homeStateOf(tester).choosesServerIn(const ProviderGroupKey(1), 2),
-        isFalse,
-        reason: 'the release that ended the long OK chose nothing',
-      );
-    });
+        expect(find.byType(GlitchMenuPanel), findsOneWidget);
+        expect(menuItemInFocus(), _t.home.rename);
+        expect(
+          homeStateOf(tester).choosesServerIn(const ProviderGroupKey(1), 2),
+          isFalse,
+          reason: 'the release that ended the long OK chose nothing',
+        );
+      },
+    );
 
     testWidgets('the Menu key opens it', (tester) async {
       await pumpTvOwnServers(tester);
@@ -85,40 +95,39 @@ void main() {
       );
     });
 
-    testWidgets('the menu stands at the row, the row raised without a ring', (
+    // TV51: the menu's right edge on the row's buttons, above the row where
+    // under it the menu would cross the safe area's foot, under it otherwise.
+    for (final (side, row) in [('above', 3), ('under', 1)]) {
+      testWidgets('the menu stands at the row, $side it, the row raised '
+          'without a ring', (tester) async {
+        await pumpTvOwnServers(tester, servers: tvOwnServersOfficeThird);
+        await focusOwnRow(tester, row);
+        final rowFinder = find.byWidgetPredicate(
+          (widget) => widget is TvServerRow && widget.server.id == row,
+        );
+        final rowRect = tester.getRect(rowFinder);
+        final buttons = tester.getRect(
+          find
+              .descendant(of: rowFinder, matching: find.byType(GlitchButton))
+              .last,
+        );
+
+        await holdOk(tester);
+
+        final panel = tester.getRect(find.byType(GlitchMenuPanel));
+        expect(panel.right, closeTo(buttons.right, 1));
+        if (side == 'above') {
+          expect(panel.bottom, lessThanOrEqualTo(rowRect.top));
+        } else {
+          expect(panel.top, greaterThanOrEqualTo(rowRect.bottom));
+        }
+        expect(tester.widget<TvServerRow>(rowFinder).lifted, isTrue);
+      });
+    }
+
+    testWidgets("nothing opens on a provider's server or on Auto", (
       tester,
     ) async {
-      await pumpTvOwnServers(tester);
-      await focusOwnRow(tester, 2);
-      final row = tester.getRect(
-        find.byWidgetPredicate(
-          (widget) => widget is TvServerRow && widget.server.id == 2,
-        ),
-      );
-
-      await holdOk(tester);
-
-      final panel = tester.getRect(find.byType(GlitchMenuPanel));
-      expect(panel.right, closeTo(row.right, 1));
-      expect(
-        panel.overlaps(row) && panel.top < row.top || panel.top >= row.bottom,
-        isTrue,
-        reason: 'above or under the row, never over it',
-      );
-      expect(
-        tester
-            .widget<TvServerRow>(
-              find.byWidgetPredicate(
-                (widget) => widget is TvServerRow && widget.server.id == 2,
-              ),
-            )
-            .menuOpen,
-        isTrue,
-      );
-    });
-
-    testWidgets('nothing opens on a provider\'s server, Auto, a tile or the '
-        '«+»', (tester) async {
       await pumpTvOwnServers(tester);
 
       // A provider's server.
@@ -129,13 +138,21 @@ void main() {
       await holdOk(tester);
       expect(find.byType(GlitchMenuPanel), findsNothing);
       await releaseOk(tester);
+      await settleTv(tester);
+      expect(
+        homeStateOf(tester).choosesServerIn(const ProviderGroupKey(2), 11),
+        isTrue,
+      );
 
       // Auto, pinned under the head.
       await pressKeys(tester, [LogicalKeyboardKey.arrowUp]);
       expect(focusedSpot(), TvSpot(TvZone.auto).toString());
       await holdOk(tester);
       expect(find.byType(GlitchMenuPanel), findsNothing);
+      expect(homeStateOf(tester).selectedGroupAuto, isNull);
       await releaseOk(tester);
+      await settleTv(tester);
+      expect(homeStateOf(tester).selectedGroupAuto, const ProviderGroupKey(2));
     });
 
     testWidgets('nothing opens on a tile, the user\'s own included, or the '
@@ -167,6 +184,55 @@ void main() {
     expect(focusedSpot(), ownRowSpot(2));
   });
 
+  for (final (release, held) in [
+    ('before the timeout', const Duration(milliseconds: 100)),
+    ('past it', kLongPressTimeout * 2),
+  ]) {
+    testWidgets('a held OK that moved to another row with an arrow chooses '
+        'and opens nothing, released $release', (tester) async {
+      await pumpTvOwnServers(tester);
+      await focusOwnRow(tester, 1);
+
+      await tester.sendKeyDownEvent(_select);
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.sendKeyEvent(_down);
+      await tester.pump(held);
+      await releaseOk(tester);
+
+      expect(focusedSpot(), ownRowSpot(2));
+      expect(find.byType(GlitchMenuPanel), findsNothing);
+      final home = homeStateOf(tester);
+      for (final id in [1, 2]) {
+        expect(home.choosesServerIn(const ProviderGroupKey(1), id), isFalse);
+      }
+    });
+  }
+
+  testWidgets('a row that leaves under its open menu takes the menu with it, '
+      'and the focus stays on Home', (tester) async {
+    final ownServers = await pumpTvOwnServers(tester);
+    await focusOwnRow(tester, 2);
+    await holdOk(tester);
+    await releaseOk(tester);
+    expect(find.byType(GlitchMenuPanel), findsOneWidget);
+
+    final store = ownServers.store;
+    await (store.delete(store.servers)..where((row) => row.id.equals(2))).go();
+    await ownServers.reload();
+    await pumpFrames(tester, frames: 12);
+
+    expect(find.byType(GlitchMenuPanel), findsNothing);
+    expect(focusedSpot(), ownRowSpot(1));
+
+    await pressBack(tester);
+    await pumpFrames(tester, frames: 12);
+    expect(
+      focusedSpot(),
+      ownTileSpot,
+      reason: 'Back climbs, not closes a menu',
+    );
+  });
+
   group('Delete', () {
     Future<void> openDialog(WidgetTester tester, int id) async {
       await focusOwnRow(tester, id);
@@ -179,7 +245,7 @@ void main() {
 
     testWidgets('asks first, with Cancel in focus, and Cancel keeps the '
         'server', (tester) async {
-      final setup = await pumpTvOwnServers(tester);
+      final ownServers = await pumpTvOwnServers(tester);
       await openDialog(tester, 2);
       expect(
         find.descendant(
@@ -193,37 +259,50 @@ void main() {
       await pumpFrames(tester, frames: 12);
 
       expect(find.byType(GlitchDialog), findsNothing);
-      expect(await setup.store.select(setup.store.servers).get(), hasLength(3));
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(3),
+      );
       expect(focusedSpot(), ownRowSpot(2));
     });
 
     testWidgets('Back keeps the server too', (tester) async {
-      final setup = await pumpTvOwnServers(tester);
+      final ownServers = await pumpTvOwnServers(tester);
       await openDialog(tester, 2);
 
       await pressBack(tester);
       await pumpFrames(tester, frames: 12);
 
       expect(find.byType(GlitchDialog), findsNothing);
-      expect(await setup.store.select(setup.store.servers).get(), hasLength(3));
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(3),
+      );
       expect(focusedSpot(), ownRowSpot(2));
     });
 
-    Future<void> confirm(WidgetTester tester, TvOwnServers setup) async {
+    Future<void> confirm(
+      WidgetTester tester,
+      TvOwnServers ownServers, {
+      bool withGlitch = true,
+    }) async {
       await pressKeys(tester, [_right, _select]);
       await pumpFrames(tester, frames: 12);
-      await setup.reload();
+      await ownServers.reload(withGlitch: withGlitch);
       await pumpFrames(tester, frames: 12);
     }
 
     testWidgets('removes the server with no toast, the ring on the row that '
         'took its place', (tester) async {
-      final setup = await pumpTvOwnServers(tester);
+      final ownServers = await pumpTvOwnServers(tester);
       await openDialog(tester, 2);
 
-      await confirm(tester, setup);
+      await confirm(tester, ownServers);
 
-      expect(await setup.store.select(setup.store.servers).get(), hasLength(2));
+      expect(
+        await ownServers.store.select(ownServers.store.servers).get(),
+        hasLength(2),
+      );
       expect(find.byType(GlitchToast), findsNothing);
       expect(find.byType(GlitchDialog), findsNothing);
       expect(focusedSpot(), ownRowSpot(3));
@@ -232,10 +311,10 @@ void main() {
     testWidgets('after the list\'s last row, the ring goes to the row above', (
       tester,
     ) async {
-      final setup = await pumpTvOwnServers(tester);
+      final ownServers = await pumpTvOwnServers(tester);
       await openDialog(tester, 3);
 
-      await confirm(tester, setup);
+      await confirm(tester, ownServers);
 
       expect(focusedSpot(), ownRowSpot(2));
       expect(find.byType(GlitchToast), findsNothing);
@@ -243,34 +322,27 @@ void main() {
 
     testWidgets('after a country\'s last row, the ring goes to the next '
         'country\'s first', (tester) async {
-      final setup = await pumpTvOwnServers(
+      final ownServers = await pumpTvOwnServers(
         tester,
         servers: const [('Helsinki', 'fi'), ('Berlin', 'de'), ('Bonn', 'de')],
       );
       await openDialog(tester, 1);
 
-      await confirm(tester, setup);
+      await confirm(tester, ownServers);
 
       expect(focusedSpot(), ownRowSpot(2));
     });
 
     testWidgets('after the last configuration, Home is empty and the ring '
         'stands on Add configuration', (tester) async {
-      final setup = await pumpTvOwnServers(
+      final ownServers = await pumpTvOwnServers(
         tester,
         servers: const [('Office', null)],
         withGlitch: false,
       );
-      await focusOwnRow(tester, 1);
-      await holdOk(tester);
-      await releaseOk(tester);
-      await chooseInMenu(tester, _t.home.delete);
-      await pumpFrames(tester, frames: 12);
+      await openDialog(tester, 1);
 
-      await pressKeys(tester, [_right, _select]);
-      await pumpFrames(tester, frames: 12);
-      await setup.reload(withGlitch: false);
-      await pumpFrames(tester, frames: 12);
+      await confirm(tester, ownServers, withGlitch: false);
 
       expect(find.text(_t.home.empty.title), findsOneWidget);
       expect(focusedSpot(), const TvSpot(TvZone.addConfig).toString());
@@ -281,7 +353,7 @@ void main() {
   testWidgets('Rename types the name through the overlay and writes it', (
     tester,
   ) async {
-    final setup = await pumpTvOwnServers(tester);
+    final ownServers = await pumpTvOwnServers(tester);
     await focusOwnRow(tester, 2);
     await holdOk(tester);
     await releaseOk(tester);
@@ -292,7 +364,8 @@ void main() {
     await pressKeyboardDone(tester);
     await pumpFrames(tester, frames: 12);
 
-    final stored = await setup.store.select(setup.store.servers).get();
+    final stored =
+        await ownServers.store.select(ownServers.store.servers).get();
     expect(stored.firstWhere((server) => server.id == 2).name, 'Back office');
     expect(focusedSpot(), ownRowSpot(2));
   });

@@ -284,13 +284,12 @@ Future<void> measureGroupPings(
 
 /// F18's menu of a server: the favourite in words and «Check ping», then, for a
 /// server the user pasted, Rename, Share and Delete. A server of a provider
-/// passes none of the three. A row that already carries the star and the ping
-/// button leaves the first two out by passing no callback for them.
+/// passes none of the three.
 List<GlitchMenuItem> serverMenu(
   BuildContext context, {
-  bool favourite = false,
-  VoidCallback? onToggleFavourite,
-  VoidCallback? onCheckPing,
+  required bool favourite,
+  required VoidCallback onToggleFavourite,
+  required VoidCallback onCheckPing,
   VoidCallback? onRename,
   VoidCallback? onShare,
   VoidCallback? onDelete,
@@ -299,22 +298,52 @@ List<GlitchMenuItem> serverMenu(
   final translations = context.t;
 
   return [
-    if (onToggleFavourite != null)
-      GlitchMenuItem(
-        icon:
-            favourite ? tokens.icons.favourite : tokens.icons.favouriteOutline,
-        label:
-            favourite
-                ? translations.serverSelection.serverMenu.removeFavourite
-                : translations.serverSelection.serverMenu.addFavourite,
-        onSelected: onToggleFavourite,
-      ),
-    if (onCheckPing != null)
-      GlitchMenuItem(
-        icon: tokens.icons.measurePing,
-        label: translations.serverSelection.serverMenu.checkPing,
-        onSelected: onCheckPing,
-      ),
+    GlitchMenuItem(
+      icon: favourite ? tokens.icons.favourite : tokens.icons.favouriteOutline,
+      label:
+          favourite
+              ? translations.serverSelection.serverMenu.removeFavourite
+              : translations.serverSelection.serverMenu.addFavourite,
+      onSelected: onToggleFavourite,
+    ),
+    GlitchMenuItem(
+      icon: tokens.icons.measurePing,
+      label: translations.serverSelection.serverMenu.checkPing,
+      onSelected: onCheckPing,
+    ),
+    ..._ownServerItems(
+      context,
+      onRename: onRename,
+      onShare: onShare,
+      onDelete: onDelete,
+    ),
+  ];
+}
+
+/// The menu of a server of the user's own on a row that already carries the
+/// star and the ping button: Rename, Share and Delete alone.
+List<GlitchMenuItem> ownServerMenu(
+  BuildContext context, {
+  required VoidCallback onRename,
+  required VoidCallback onShare,
+  required VoidCallback onDelete,
+}) => _ownServerItems(
+  context,
+  onRename: onRename,
+  onShare: onShare,
+  onDelete: onDelete,
+);
+
+List<GlitchMenuItem> _ownServerItems(
+  BuildContext context, {
+  VoidCallback? onRename,
+  VoidCallback? onShare,
+  VoidCallback? onDelete,
+}) {
+  final tokens = context.tokens;
+  final translations = context.t;
+
+  return [
     if (onRename != null)
       GlitchMenuItem(
         icon: tokens.icons.rename,
