@@ -1101,3 +1101,87 @@ the top line cut; the message line is reserved; TV39's Custom is stored and chos
 saved and set back, Home while typing. The whole suite passed (6049), analyze and the areas check are
 clean. Left: B-0525 (an own DNS address cannot be cleared on the TV), B-0527 (one remote contract for
 shared widgets, in progress).
+
+## Card (code, slice 12: an own server's options on a long OK)
+Goal: On the TV, a long OK (or the remote's Menu key) on an own server's row opens its menu at the row.
+Rename types the name through the overlay. Share opens TV58: a code a phone's camera opens and the link
+whole. Delete asks «Delete server?» with Cancel in focus, then the row goes with no toast and the ring
+lands on the row that took its place, or on Add configuration when it was the last configuration.
+Out of scope: a provider tile's menu (slice 14); running names (slice 13). A provider's server, Auto,
+Favourites, My own servers and «+» take no long OK.
+Domains: app-ui (the TV's server list and Home; TV58 under Home).
+Contract: none. One mechanism for each part:
+- The long OK is read in one place of the TV's key layer, beside the arrow table (`tv_focus.dart`), so
+  the provider's tile takes the same in slice 14. A long OK fires once OK is held past the long-press
+  timeout, and its release does not also choose the server.
+- The menu is F18 (`GlitchOptionsMenu`) with `serverMenu`'s Rename, Share and Delete. On the TV the row
+  already carries ★ and ping, so `serverMenu` gains a way to leave those two items out; the TV does not
+  keep a second list.
+- The dialog is `confirmDelete`, as TV7. The delete is `deleteServer` in `server_actions.dart`, with
+  the toast left out on the TV: the toast is that function's parameter, not a copy of the function.
+- Rename is the overlay, through `RemoteControls.type`, writing through `renameServer`.
+- Share puts `serverShareLink` of the link the phone's `ShareServerBody` shares into `GlitchQrCode`,
+  under `deviceLink.scanWithCamera`, with that link whole below and no Copy or Share. A link that does
+  not fit a code (`GlitchQrCode` draws nothing for it) shows the link alone, without the code or its
+  line. The screen sits under Home the way TV18 does (the strip's «Home»).
+Design: TV50–TV54 and TV58 (`design/cross-platform/flow-T.js`, `screens-tv-select.jsx`), F18, F13,
+K29, K33. In TV51 the menu stands at the row, its right edge on the row's buttons, above the row when
+below would cross the safe area's bottom; the row is raised without a ring, and the ring is in the menu.
+↑↓ walk the menu and Back closes it onto the row. In TV53 the ring goes to the row that took the
+deleted one's place; after the list's last row, to the row above; after a country's last, to the next
+country's first row. In TV54, after the last configuration, Home is empty (K3) and the ring is on Add
+configuration. The `glitch-design-system` digest lags these frames: read the pages, and the pages win.
+Copy: existing — `home.rename`, `serverSelection.share`, `home.delete`,
+`home.confirmDelete.serverTitle`, `common.cancel`, `deviceLink.scanWithCamera`.
+Flows: on the stick, with a made-up own server added for the walk (never one of the person's):
+- a long OK opens the menu and a short OK still chooses;
+- Rename through the overlay;
+- Share opens TV58, and Back returns to the row;
+- in the dialog Cancel keeps the server and Delete removes it, with the ring on the next row.
+Done when:
+- goldens of TV50–TV54 and TV58 in the four themes, all read;
+- widget tests:
+  - a long OK and the Menu key open the menu; a short OK chooses;
+  - nothing opens on a provider's server, Auto, Favourites, My own servers or «+»;
+  - Back closes the menu onto the row;
+  - Cancel and Back in the dialog keep the server;
+  - Delete leaves no toast and puts the ring where TV53 and TV54 say;
+  - Rename writes;
+  - Share's code reads back through `incomingLinkFrom` as that server, for each kind of own server,
+    a WireGuard file included; a kind the reader refuses shows no code;
+  - a link too long for a code shows the link alone;
+- `flutter analyze` clean; the tests `tool/areas.dart` names pass, `tv_arrows_test.dart` too; `--check`
+  passes; the style-reviewer run.
+Base: oss at the commit that adds this card (the brief names it).
+
+## Card (code, slice 13: running names on the TV)
+Goal: On the TV, the focused row's name that does not fit runs, as K32's «Длинное имя» draws it:
+- after 1 s it slides to its end at 30 dp/s, pauses 1.5 s, slides back in 300 ms, waits 1 s, and
+  repeats while the focus stays;
+- the hidden side fades over 12 dp, one name runs at a time, and names out of focus end in an ellipsis;
+- nothing runs with the system's animations off.
+
+The same goes for a tile's name, and for the open tile's head's second line while the D-pad is on it.
+Out of scope: the options (slices 12 and 14); the phone and the desktop.
+Domains: app-ui (one running-text widget in `lib/core/ui/`, used by the TV's server row, the shelf's
+tile and the open tile's head).
+Contract: none. One mechanism: one widget, and its five numbers in one place with a comment naming K32.
+It reads animations off from `MediaQuery.disableAnimationsOf`, as the tree does. A name that fits, a
+row out of focus or animations off runs no ticker: on the stick, an idle Home costs CPU (B-0536).
+Design: TV59 and K32 (`design/cross-platform/kit-tv.jsx`, `flow-T.js`); the pages win.
+Copy: none.
+Flows: on the stick: a long own server's name runs when focused, and stops and resets when the focus
+leaves; a tile's long name does the same. With animations off (`settings put global
+animator_duration_scale 0`, restored after) nothing runs.
+Done when:
+- goldens of TV59 at the run's middle in the four themes, read. A repeating animation never settles: the
+  golden pumps to a fixed time (the `goldens` skill's traps);
+- widget tests:
+  - nothing runs before 1 s;
+  - the run reaches the end, pauses, returns and repeats;
+  - it stops when the focus leaves;
+  - a name that fits never runs, and with animations off nothing runs;
+  - only the focused name runs;
+- `flutter analyze` clean; the area's tests pass, `tv_arrows_test.dart` too; `--check` passes; the
+  style-reviewer run.
+Base: oss at the commit that adds this card (the brief names it).
