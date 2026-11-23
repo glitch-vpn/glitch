@@ -74,7 +74,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0537](backlog/B-0537-plugin-restore-shows-connected-early.md) `vpn` Restoring the UI during a connect shows «connected» before the engine is up
 - [B-0535](backlog/B-0535-server-change-flashes-disconnected.md) `vpn` `app-ui` A server change while connected flashes «Not connected» and the old session's timer
 - [B-0536](backlog/B-0536-stick-cpu-at-idle.md) `app-ui` `platform` The debug build on the TV stick used about 37 % CPU on an idle Home for hours
-- [B-0534](backlog/B-0534-xray-runs-after-stop-during-start.md) `vpn` Under load, xray may keep running after a stop sent during its start
 - [B-0528](backlog/B-0528-one-way-out-for-a-file.md) `app-ui` `platform` A file leaves the app two ways, and the routing export leaves its copy in the cache
 - [B-0529](backlog/B-0529-one-redirect-walk-for-downloads.md) `data` `vpn` Subscription and geo downloads walk redirects with two copies of one policy
 - [B-0530](backlog/B-0530-one-usage-scale.md) `app-ui` K4's traffic bar is drawn three ways, and a nearly spent allowance reads calm in two
@@ -139,6 +138,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0534](backlog/B-0534-xray-runs-after-stop-during-start.md) `vpn` Under load, xray may keep running after a stop sent during its start
 - [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
 - [B-0527](backlog/B-0527-one-remote-contract-for-shared-widgets.md) `app-ui` Shared widgets hand their fields and buttons to the remote three ways
 - [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
