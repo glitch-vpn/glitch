@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:glitch_vpn/core/ui/glitch_dialog.dart';
 import 'package:glitch_vpn/core/ui/glitch_options_menu.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/core/ui/tv_focus.dart';
+import 'package:glitch_vpn/data/db/app_database.dart' show ServersCompanion;
 import 'package:glitch_vpn/data/repositories/server_group.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_focus_hub.dart';
 import 'package:glitch_vpn/features/home/presentation/tv/tv_server_list.dart';
@@ -233,6 +235,32 @@ void main() {
     );
   });
 
+  /// Pings to rows 3 and 1, so a fresh sort would put them first: [3, 1, 2].
+  Future<void> landPings(TvOwnServers ownServers) async {
+    final store = ownServers.store;
+    for (final (id, ping) in [(3, 20), (1, 40)]) {
+      await (store.update(store.servers)..where(
+        (row) => row.id.equals(id),
+      )).write(ServersCompanion(lastPingMs: Value(ping)));
+    }
+    await ownServers.reload();
+  }
+
+  testWidgets('a ping that lands under an open menu keeps the order, '
+      'and the menu stays', (tester) async {
+    final ownServers = await pumpTvOwnServers(tester);
+    await focusOwnRow(tester, 2);
+    await holdOk(tester);
+    await releaseOk(tester);
+    final top = tester.getTopLeft(find.text('Office'));
+
+    await landPings(ownServers);
+    await pumpFrames(tester, frames: 12);
+
+    expect(find.byType(GlitchMenuPanel), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Office')), top);
+  });
+
   group('Delete', () {
     Future<void> openDialog(WidgetTester tester, int id) async {
       await focusOwnRow(tester, id);
@@ -305,6 +333,18 @@ void main() {
       );
       expect(find.byType(GlitchToast), findsNothing);
       expect(find.byType(GlitchDialog), findsNothing);
+      expect(focusedSpot(), ownRowSpot(3));
+    });
+
+    testWidgets('a ping that lands under the dialog does not move where the '
+        'ring lands', (tester) async {
+      final ownServers = await pumpTvOwnServers(tester);
+      await openDialog(tester, 2);
+
+      await landPings(ownServers);
+      await pumpFrames(tester, frames: 12);
+      await confirm(tester, ownServers);
+
       expect(focusedSpot(), ownRowSpot(3));
     });
 

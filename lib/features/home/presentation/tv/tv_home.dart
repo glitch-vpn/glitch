@@ -159,6 +159,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
   /// The server whose options are open, and the way to close them.
   ({int serverId, VoidCallback close})? _openMenu;
 
+  /// Whether an own server's delete dialog is up.
+  bool _deleting = false;
+
   /// Where the focus returns once what took it away is gone and the page has
   /// nothing else to keep it on: the row a menu or a dialog came from, or the
   /// row that took a deleted one's place.
@@ -331,10 +334,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
     );
   }
 
-  /// [fresh] in the order the list held when the focus entered it.
+  /// [fresh] in the order the list held when the focus entered it, which an
+  /// own server's open menu or delete dialog keeps too: the focus is then off
+  /// the rows, and a row that moved would take its menu with it.
   List<SavedServer> _inHeldOrder(Object listId, List<SavedServer> fresh) {
     final held = _heldOrder[listId];
-    if (held == null || _hub.current?.inList != true) {
+    final inList = _hub.current?.inList == true;
+    if (held == null || !(inList || _openMenu != null || _deleting)) {
       _heldOrder[listId] = [for (final server in fresh) server.id];
       return fresh;
     }
@@ -995,7 +1001,13 @@ class _TvHomeState extends ConsumerState<TvHome> {
       neighbour = null;
     }
     _landing = TvSpot(TvZone.server, server.id);
-    final deleted = await deleteServer(context, ref, server, undoable: false);
+    _deleting = true;
+    final bool deleted;
+    try {
+      deleted = await deleteServer(context, ref, server, undoable: false);
+    } finally {
+      _deleting = false;
+    }
     if (!mounted) return;
     if (deleted) {
       _landing = neighbour == null ? null : TvSpot(TvZone.server, neighbour.id);
