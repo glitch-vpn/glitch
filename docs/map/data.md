@@ -767,8 +767,10 @@ Areas: `docs/map/areas/data.yaml`.
   `lib/data/pending_removal_sweeper.dart`; `lib/data/live_session.dart` — the providers of the live
   session (`reportedStatusProvider`, `reportedStatsProvider`, `liveConnectionProvider`, `externalAddressesControllerProvider`,
   `connectionPhaseProvider`), read by the home and the Info destination alike. `sessionMoveProvider` is
-  set by the home's reconnect: while it holds, a `disconnecting` or `disconnected` report reads as
-  `connecting`, so a server change is one move and never shows Not connected.
+  the one owner of a move in flight: the home's reconnect `begin`s and `end`s it, `_isLive` reads it, and
+  while it holds a `disconnecting` or `disconnected` report reads as `connecting`, so a server change never
+  shows Not connected. A disconnect the user asks for `cancel`s it: the phase drops to the core's, and the
+  reconnect starts no new session.
 - `lib/core/utils/untrusted_input.dart` — `resolverIsLocal` and the other readers of addresses that
   arrived over the wire.
 - `docs/happ/` — Happ's own documentation, kept for reference.

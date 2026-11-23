@@ -46,7 +46,8 @@ import '../../support/results.dart';
 
 /// Stands in for the core's own teardown: `connect()` force-cleans a tunnel
 /// left in `disconnecting`, and the `disconnected` it emits doing so lands
-/// while the session replacing it is already recorded.
+/// while the session replacing it is already recorded. `reportsSteps` cannot
+/// script this: the drop comes from `connect()`, with no `disconnect()` call.
 class _DropsWhileConnecting extends FakeVpnService {
   @override
   Future<Result<void, ConnectFailure>> connect({
@@ -1409,6 +1410,97 @@ void main() {
       await pumpEventQueue();
       return servers;
     }
+
+    group('the connection phase through a pick', () {
+      final phases = <ConnectionPhase>[];
+
+      setUp(() async {
+        container.listen(
+          connectionPhaseProvider,
+          (_, next) => phases.add(next),
+          fireImmediately: true,
+        );
+        vpn.reportsSteps = true;
+      });
+
+      tearDown(phases.clear);
+
+      Future<List<SavedServer>> connectedAndWatched() async {
+        final servers = await connectedThroughFirstOfTwo();
+        await pumpEventQueue();
+        phases.clear();
+        return servers;
+      }
+
+      test('never reads not connected', () async {
+        final servers = await connectedAndWatched();
+
+        final moved = await controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+
+        expect(moved, isA<Ok<void, ConnectFailure>>());
+        expect(phases, isNot(contains(ConnectionPhase.disconnected)));
+        expect(phases, isNot(contains(ConnectionPhase.disconnecting)));
+        expect(phases, contains(ConnectionPhase.connecting));
+        expect(phases.last, ConnectionPhase.connected);
+      });
+
+      test(
+        'ends in the reported error when the start fails after the drop',
+        () async {
+          final servers = await connectedAndWatched();
+          vpn.failure = const CoreUnavailable();
+
+          final moved = await controller().selectServer(servers.last.id);
+          await pumpEventQueue();
+
+          expect(moved, isA<Err<void, ConnectFailure>>());
+          expect(phases, isNot(contains(ConnectionPhase.disconnected)));
+          expect(phases.last, ConnectionPhase.error);
+        },
+      );
+
+      test(
+        'ends not connected when the start never reaches the core',
+        () async {
+          await connectedAndWatched();
+          await db.delete(db.servers).go();
+
+          final moved = await controller().reconnect();
+          await pumpEventQueue();
+
+          expect(moved, isA<Err<void, ConnectFailure>>());
+          expect(phases.last, ConnectionPhase.disconnected);
+        },
+      );
+
+      test('stays down when the user disconnects during the move', () async {
+        final servers = await connectedAndWatched();
+        final started = vpn.connected;
+        final drop = Completer<void>();
+        vpn.holdNextDisconnect = drop;
+
+        final moving = controller().selectServer(servers.last.id);
+        await pumpEventQueue();
+        await controller().disconnect();
+        await pumpEventQueue();
+
+        expect(
+          container.read(connectionPhaseProvider),
+          ConnectionPhase.disconnected,
+        );
+
+        drop.complete();
+        await moving;
+        await pumpEventQueue();
+
+        expect(vpn.connected, same(started));
+        expect(
+          container.read(connectionPhaseProvider),
+          ConnectionPhase.disconnected,
+        );
+      });
+    });
 
     test('moves the tunnel onto it', () async {
       final servers = await connectedThroughFirstOfTwo();

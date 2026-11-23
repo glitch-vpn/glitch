@@ -386,20 +386,23 @@ abstract class _$ExternalAddressesController
   }
 }
 
-/// Whether the app is moving the tunnel onto another session: the old one is
-/// dropped and the new one not yet started. The core reports the drop in
-/// between, which is no ending the user asked for.
+/// How many moves of the tunnel onto another session are under way: the old
+/// session dropped and the new one not yet started. The core reports the drop
+/// in between, which is no ending the user asked for. A disconnect the user asks
+/// for [cancel]s the moves, so none of them starts its session.
 
 @ProviderFor(SessionMove)
 final sessionMoveProvider = SessionMoveProvider._();
 
-/// Whether the app is moving the tunnel onto another session: the old one is
-/// dropped and the new one not yet started. The core reports the drop in
-/// between, which is no ending the user asked for.
-final class SessionMoveProvider extends $NotifierProvider<SessionMove, bool> {
-  /// Whether the app is moving the tunnel onto another session: the old one is
-  /// dropped and the new one not yet started. The core reports the drop in
-  /// between, which is no ending the user asked for.
+/// How many moves of the tunnel onto another session are under way: the old
+/// session dropped and the new one not yet started. The core reports the drop
+/// in between, which is no ending the user asked for. A disconnect the user asks
+/// for [cancel]s the moves, so none of them starts its session.
+final class SessionMoveProvider extends $NotifierProvider<SessionMove, int> {
+  /// How many moves of the tunnel onto another session are under way: the old
+  /// session dropped and the new one not yet started. The core reports the drop
+  /// in between, which is no ending the user asked for. A disconnect the user asks
+  /// for [cancel]s the moves, so none of them starts its session.
   SessionMoveProvider._()
     : super(
         from: null,
@@ -419,31 +422,32 @@ final class SessionMoveProvider extends $NotifierProvider<SessionMove, bool> {
   SessionMove create() => SessionMove();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(bool value) {
+  Override overrideWithValue(int value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<bool>(value),
+      providerOverride: $SyncValueProvider<int>(value),
     );
   }
 }
 
-String _$sessionMoveHash() => r'b3d850a4abff8a1ebb61418b72e7fdc24e02c92b';
+String _$sessionMoveHash() => r'e5e81b62b95bfc22a572d7ae5ac30d8157d2d9f5';
 
-/// Whether the app is moving the tunnel onto another session: the old one is
-/// dropped and the new one not yet started. The core reports the drop in
-/// between, which is no ending the user asked for.
+/// How many moves of the tunnel onto another session are under way: the old
+/// session dropped and the new one not yet started. The core reports the drop
+/// in between, which is no ending the user asked for. A disconnect the user asks
+/// for [cancel]s the moves, so none of them starts its session.
 
-abstract class _$SessionMove extends $Notifier<bool> {
-  bool build();
+abstract class _$SessionMove extends $Notifier<int> {
+  int build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<bool, bool>;
+    final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<bool, bool>,
-              bool,
+              AnyNotifier<int, int>,
+              int,
               Object?,
               Object?
             >;
@@ -491,4 +495,4 @@ final class ConnectionPhaseProvider
   }
 }
 
-String _$connectionPhaseHash() => r'15c9c0a5182af3e5929a69fd9b14badfd05a9131';
+String _$connectionPhaseHash() => r'21385a3f3510e75a5679b02878238c04144df2e0';

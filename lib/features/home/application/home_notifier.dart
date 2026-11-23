@@ -312,8 +312,6 @@ class HomeController extends _$HomeController {
   Future<void> _stampProvider(ServerSelection selection) =>
       ref.read(configRepositoryProvider).markSelectionUsed(selection);
 
-  int _moves = 0;
-
   /// Read off the service rather than off [connectionPhaseProvider]: that one
   /// is fed by the status stream alone and answers `disconnected` until the
   /// first event of the process arrives.
@@ -323,7 +321,7 @@ class HomeController extends _$HomeController {
   /// otherwise take the silent path and leave the tunnel on the node the move
   /// it interrupted was carrying.
   bool _isLive() {
-    if (_moves > 0) return true;
+    if (ref.read(sessionMoveProvider.notifier).moving) return true;
     final status = ref.read(vpnServiceProvider).status.status;
     return status == VpnStatus.connected || status == VpnStatus.connecting;
   }
@@ -335,18 +333,19 @@ class HomeController extends _$HomeController {
   ///
   /// The node to start on is read after the drop rather than captured before
   /// it, so a pick made while the tunnel was coming down is the one the new
-  /// session carries.
+  /// session carries. A disconnect the user asks for during the move cancels
+  /// it, so the new session is not started.
   Future<Result<void, ConnectFailure>> _reconnect() async {
-    _moves++;
-    ref.read(sessionMoveProvider.notifier).begin();
+    final move = ref.read(sessionMoveProvider.notifier);
+    final token = move.begin();
     try {
       await ref.read(vpnServiceProvider).disconnect();
+      if (move.cancelled(token)) return const Ok(null);
       final selection = state.selection;
       if (selection == null) return const Err(NothingSelected());
       return await _startTunnel(selection);
     } finally {
-      _moves--;
-      if (_moves == 0) ref.read(sessionMoveProvider.notifier).end();
+      move.end(token);
     }
   }
 
@@ -827,7 +826,7 @@ class HomeController extends _$HomeController {
   }
 
   Future<void> disconnect() async {
-    ref.read(sessionMoveProvider.notifier).end();
+    ref.read(sessionMoveProvider.notifier).cancel();
     await ref.read(vpnServiceProvider).disconnect();
     ref.read(activeConnectionProvider).ended();
   }
