@@ -13,6 +13,7 @@ import '../../../core/theme/glitch_tokens.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/glitch_toast.dart';
+import '../../../core/ui/remote_controls.dart';
 import '../../../data/repositories/repository_failure.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../i18n/translations.g.dart';
@@ -21,7 +22,6 @@ import '../application/home_notifier.dart';
 import '../application/pasted_link_reader.dart';
 import '../application/qr_scanner.dart';
 import 'add_config_stepper.dart';
-import 'tv/tv_type_into_flow.dart';
 
 /// Where the open add stepper's flow is kept, so that every way of opening one
 /// finds the stepper already on screen.
@@ -50,13 +50,14 @@ final routingLinkHandlerProvider = Provider<RoutingLinkHandler>(
 /// server a link from outside names, the stepper opens on its confirmation, and
 /// an open stepper that is still idle shows it instead; one already fetching is
 /// left as it is. With [scan] the camera replaces the field, on the phone, which
-/// alone has one.
+/// alone has one. A [remote] types the config where the D-pad is the input.
 Future<void> showAddConfig(
   BuildContext context,
   WidgetRef ref, {
   IncomingConfigs? incomingServers,
   IncomingImport? incoming,
   bool scan = false,
+  RemoteControls? remote,
 }) async {
   final open = ref.read(openAddConfigProvider);
   final existing = open.flow;
@@ -80,7 +81,7 @@ Future<void> showAddConfig(
   open.flow = flow;
   if (scan) unawaited(flow.startScanning());
   try {
-    await showAddConfigPanel(context, flow: flow);
+    await showAddConfigPanel(context, flow: flow, remote: remote);
   } finally {
     if (identical(open.flow, flow)) open.flow = null;
   }
@@ -119,6 +120,7 @@ AddConfigFlow newAddConfigFlow(
 Future<void> showAddConfigPanel(
   BuildContext context, {
   required AddConfigFlow flow,
+  RemoteControls? remote,
 }) {
   final toasts = GlitchToastMessenger.maybeOf(context);
   final translations = context.t;
@@ -145,8 +147,7 @@ Future<void> showAddConfigPanel(
         onSubmit: actions.submit,
         onDeleteUnfetched: actions.deleteUnfetched,
         fillSheet: !mode.isDesktop,
-        fieldStop: mode.isTelevision ? tvAddConfigFieldStop(flow) : null,
-        formatsFocusable: !mode.isTelevision,
+        remote: remote,
       );
       return GlitchPanelContent(
         title: content.title,

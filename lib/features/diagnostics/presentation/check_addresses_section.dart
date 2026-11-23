@@ -18,22 +18,21 @@ import '../../../core/ui/glitch_tap_target.dart';
 import '../../../core/ui/glitch_toast.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/ui/list_edit_button.dart';
-import '../../../core/ui/tv_typing_overlay.dart';
+import '../../../core/ui/remote_controls.dart';
 import '../../../data/data_providers.dart';
 import '../../../data/net/check_addresses.dart';
 import '../../../i18n/translations.g.dart';
-import 'diagnostics_provider_step.dart' show RemoteFocusTarget;
 
 /// K26's «Check addresses»: a section with no card, collapsed until opened. The
 /// list is the stored one; every change is written through at once.
 class CheckAddressesSection extends ConsumerStatefulWidget {
-  const CheckAddressesSection({this.focusTarget, super.key});
+  const CheckAddressesSection({this.remote, super.key});
 
-  /// Makes the head, the fields and the buttons focus targets for a remote,
+  /// Makes the head, the fields and the buttons stops for a remote,
   /// which also has no long press to start editing: the remove buttons then
   /// stand beside the fields, as on the desktop, and OK on a field types its
   /// address in K34's overlay.
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
 
   @override
   ConsumerState<CheckAddressesSection> createState() =>
@@ -57,8 +56,8 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
     final tokens = context.tokens;
     final metrics = tokens.metrics;
     final stored = ref.watch(preferencesProvider).value?.checkAddresses;
-    final remote = widget.focusTarget != null;
-    final phone = !context.shellMode.isDesktop && !remote;
+    final remoteDriven = widget.remote != null;
+    final phone = !context.shellMode.isDesktop && !remoteDriven;
 
     Widget head() => SizedBox(
       height: _headExtent * metrics.scale,
@@ -105,7 +104,7 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingSm,
       children: [
-        widget.focusTarget?.call(
+        widget.remote?.stop(
               label: context.t.diagnostics.checkAddresses,
               radius: metrics.roundControl,
               onSelect: _toggle,
@@ -116,8 +115,8 @@ class _CheckAddressesSectionState extends ConsumerState<CheckAddressesSection> {
           _AddressEditor(
             stored: stored,
             editing: _editing,
-            removeBesideField: remote,
-            focusTarget: widget.focusTarget,
+            removeBesideField: remoteDriven,
+            remote: widget.remote,
           ),
       ],
     );
@@ -157,13 +156,13 @@ class _AddressEditor extends ConsumerStatefulWidget {
     required this.stored,
     required this.editing,
     required this.removeBesideField,
-    this.focusTarget,
+    this.remote,
   });
 
   final List<String> stored;
   final bool editing;
   final bool removeBesideField;
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
 
   @override
   ConsumerState<_AddressEditor> createState() => _AddressEditorState();
@@ -205,9 +204,9 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   void _commit(_Address row) {
     if (!_rows.contains(row)) return;
     switch (_apply(row, row.controller.text)) {
-      case TvTypingWritten() || TvTypingLeftAlone():
+      case RemoteTypingWritten() || RemoteTypingLeftAlone():
         break;
-      case TvTypingRefused():
+      case RemoteTypingRefused():
         setState(() => row.invalid = true);
     }
   }
@@ -215,25 +214,25 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   /// Applies [raw] to [row]: a valid address is saved, an empty one drops the
   /// row, and anything else is refused with the message the field shows,
   /// unsaved.
-  TvTypingOutcome _apply(_Address row, String raw) {
+  RemoteTypingOutcome _apply(_Address row, String raw) {
     final text = raw.trim();
     if (text == (row.saved ?? '') && text.isNotEmpty) {
-      return const TvTypingWritten();
+      return const RemoteTypingWritten();
     }
 
     if (text.isEmpty) {
       final hadSaved = row.saved != null;
       _drop(row);
       if (hadSaved) _write();
-      return const TvTypingWritten();
+      return const RemoteTypingWritten();
     }
     if (!isValidCheckAddress(text)) {
-      return TvTypingRefused(context.t.url.schemeUnsupported);
+      return RemoteTypingRefused(context.t.url.schemeUnsupported);
     }
     if (_rows.any((other) => other != row && other.saved == text)) {
       _drop(row);
       _write();
-      return const TvTypingWritten();
+      return const RemoteTypingWritten();
     }
     setState(() {
       row.invalid = false;
@@ -241,7 +240,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
       row.controller.text = text;
     });
     _write();
-    return const TvTypingWritten();
+    return const RemoteTypingWritten();
   }
 
   /// Takes [row] out; a remote standing on it keeps its place.
@@ -256,7 +255,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   /// row that goes passes it on.
   Future<void> _type(_Address row) async {
     final next = _nextStop(row);
-    await showTvTypingOverlay(
+    await widget.remote!.type(
       context,
       label: context.t.diagnostics.checkAddresses,
       initialText: row.saved ?? '',
@@ -282,7 +281,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
   void _add() {
     final row = _Address(null);
     setState(() => _rows.add(row));
-    if (widget.focusTarget != null) unawaited(_type(row));
+    if (widget.remote != null) unawaited(_type(row));
   }
 
   void _remove(_Address row) {
@@ -332,7 +331,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
           onPressed: () => _remove(row),
         );
 
-        return widget.focusTarget?.call(
+        return widget.remote?.stop(
               label: labels.common.delete,
               radius: metrics.roundControl,
               onSelect: () => _remove(row),
@@ -374,7 +373,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
                   Expanded(
                     child: _AddressField(
                       row: row,
-                      focusTarget: widget.focusTarget,
+                      remote: widget.remote,
                       onType: () => _type(row),
                       onCommit: () => _commit(row),
                       onEdited: () {
@@ -394,7 +393,7 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
         Align(
           alignment: Alignment.centerLeft,
           child:
-              widget.focusTarget?.call(
+              widget.remote?.stop(
                 label: labels.diagnostics.addAddress,
                 radius: metrics.roundControl,
                 onSelect: _rows.length >= maxCheckAddresses ? null : _add,
@@ -413,14 +412,14 @@ class _AddressEditorState extends ConsumerState<_AddressEditor> {
 class _AddressField extends StatelessWidget {
   const _AddressField({
     required this.row,
-    required this.focusTarget,
+    required this.remote,
     required this.onType,
     required this.onCommit,
     required this.onEdited,
   });
 
   final _Address row;
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
   final VoidCallback onType;
   final VoidCallback onCommit;
   final VoidCallback onEdited;
@@ -428,10 +427,9 @@ class _AddressField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labels = context.t;
-    final target = focusTarget;
 
-    if (target != null) {
-      return target(
+    if (remote case final remote?) {
+      return remote.stop(
         label: row.saved ?? '',
         radius: context.tokens.metrics.roundControl,
         onSelect: onType,

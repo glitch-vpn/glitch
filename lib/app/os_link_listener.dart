@@ -7,7 +7,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/layout/shell_mode.dart';
 import '../core/ui/glitch_toast.dart';
+import '../core/ui/tv_remote_controls.dart';
 import '../data/sources/deep_link_schemes.dart';
 import '../data/sources/incoming_link.dart';
 import '../features/home/presentation/add_config_panel.dart';
@@ -68,11 +70,19 @@ class _OsLinkListenerState extends ConsumerState<OsLinkListener> {
     final incoming = await widget.readLink(link);
     if (!mounted) return;
 
+    final remote =
+        context.shellMode.isTelevision ? const TvRemoteControls() : null;
+
     switch (incoming) {
       case final IncomingImport link:
-        await showAddConfig(context, ref, incoming: link);
+        await showAddConfig(context, ref, incoming: link, remote: remote);
       case final IncomingConfigs servers:
-        await showAddConfig(context, ref, incomingServers: servers);
+        await showAddConfig(
+          context,
+          ref,
+          incomingServers: servers,
+          remote: remote,
+        );
       case IncomingRoutingProfile(:final json):
         await openRoutingLink(context, ref, json);
       case IncomingDeviceLink():

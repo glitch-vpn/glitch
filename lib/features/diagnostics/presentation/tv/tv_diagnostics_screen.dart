@@ -12,6 +12,7 @@ import '../../../../core/theme/glitch_tokens.dart';
 import '../../../../core/ui/glitch_button.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_more_below.dart';
+import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/untrusted_input.dart';
@@ -30,6 +31,8 @@ import '../diagnostics_run_step.dart';
 Future<void> pushTvDiagnostics(BuildContext context) =>
     pushTvScreen<void>(context, (_) => const _TvDiagnosticsScreen());
 
+const _remote = TvRemoteControls();
+
 class _TvDiagnosticsScreen extends ConsumerStatefulWidget {
   const _TvDiagnosticsScreen();
 
@@ -41,25 +44,6 @@ class _TvDiagnosticsScreen extends ConsumerStatefulWidget {
 class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
   /// The moment the providers' facts are read against.
   final _now = DateTime.now();
-
-  /// An element the D-pad stands on, drawn by [builder]; without an
-  /// [onSelect] the D-pad walks past it.
-  Widget _focusTarget({
-    required String label,
-    required double radius,
-    required VoidCallback? onSelect,
-    required Widget Function(bool focused) builder,
-    bool autofocus = false,
-    FocusNode? focusNode,
-  }) => TvFocusBox(
-    label: label,
-    focusNode: focusNode,
-    radius: radius,
-    enabled: onSelect != null,
-    autofocus: autofocus,
-    onSelect: onSelect,
-    builder: (context, focused) => IgnorePointer(child: builder(focused)),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -85,9 +69,9 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
               spacing: metrics.spacingSm,
               children: [
                 const DiagnosticsStepBars(step: 1),
-                DiagnosticsProviderStep(now: _now, focusTarget: _focusTarget),
+                DiagnosticsProviderStep(now: _now, remote: _remote),
                 DiagnosticsRunFooter(
-                  focusTarget: _focusTarget,
+                  remote: _remote,
                   onRun:
                       (provider) => controller.run(
                         provider,
@@ -110,7 +94,7 @@ class _TvDiagnosticsScreenState extends ConsumerState<_TvDiagnosticsScreen> {
           backLabel: t.navigation.settings,
           title: t.diagnostics.title,
           actions: [
-            _focusTarget(
+            _remote.stop(
               label: t.diagnostics.stop,
               radius: metrics.roundControl,
               autofocus: true,

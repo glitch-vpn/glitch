@@ -16,21 +16,18 @@ import '../../../core/ui/glitch_container_route.dart';
 import '../../../core/ui/config_editor/budgeted_column.dart';
 import '../../../core/ui/glitch_field.dart';
 import '../../../core/ui/glitch_panel_body_budget.dart';
+import '../../../core/ui/remote_controls.dart';
 import '../../../core/l10n/failure_text.dart';
 import '../../../core/utils/timestamp_format.dart';
 import '../../../data/net/response_policy.dart';
 import '../../../i18n/translations.g.dart';
 import '../application/add_config_flow.dart';
 import '../application/home_notifier.dart';
+import 'add_config_typing.dart';
 import 'link_confirm.dart';
 import 'scanner_preview.dart';
 import 'subscription_details_body.dart';
 import 'supported_formats.dart';
-
-/// What a remote wraps the stepper's config field in: the television's stop
-/// whose OK types the config in K34's overlay. Null wraps nothing.
-typedef AddConfigFieldStop =
-    Widget Function(BuildContext context, Widget field);
 
 /// K7: the add stepper's content for [flow], as the container holds it. The
 /// actions are the footer, so a drawer pins them to its bottom and a sheet
@@ -47,8 +44,7 @@ GlitchPanelContent addConfigStepperContent(
   required VoidCallback onSubmit,
   required VoidCallback onDeleteUnfetched,
   bool fillSheet = false,
-  AddConfigFieldStop? fieldStop,
-  bool formatsFocusable = true,
+  RemoteControls? remote,
 }) {
   final step = flow.step;
   final translations = context.t.addConfig;
@@ -63,8 +59,7 @@ GlitchPanelContent addConfigStepperContent(
     body: AddConfigStepperBody(
       flow: flow,
       fillSheet: fillSheet,
-      fieldStop: fieldStop,
-      formatsFocusable: formatsFocusable,
+      remote: remote,
     ),
     footer: AddConfigStepperActions(
       flow: flow,
@@ -76,44 +71,31 @@ GlitchPanelContent addConfigStepperContent(
 }
 
 Widget _wrapForRemote(
-  AddConfigFocusTarget? focusTarget,
+  BuildContext context,
+  RemoteControls? remote,
   String label,
   VoidCallback? onSelect,
   Widget button, {
   bool loading = false,
   bool autofocus = true,
 }) {
-  if (focusTarget == null) return button;
-  return focusTarget(
+  if (remote == null) return button;
+  return remote.stop(
     label: label,
+    radius: context.tokens.metrics.roundControl,
     onSelect: onSelect,
     enabled: onSelect != null || loading,
-    button: button,
     autofocus: autofocus,
+    builder: (focused) => button,
   );
 }
-
-/// Wraps one of the stepper's buttons for a remote's D-pad: the television's
-/// screen stands the button in a focus target that [onSelect] answers, and the
-/// stepper stays a plain widget. A target that is not [enabled] is no stop; an
-/// enabled one without [onSelect] is a stop OK does nothing on, as the loading
-/// button is.
-typedef AddConfigFocusTarget =
-    Widget Function({
-      required String label,
-      required VoidCallback? onSelect,
-      required bool enabled,
-      required Widget button,
-      required bool autofocus,
-    });
 
 class AddConfigStepperBody extends StatelessWidget {
   const AddConfigStepperBody({
     required this.flow,
     this.fillSheet = false,
     this.showPaste = true,
-    this.fieldStop,
-    this.formatsFocusable = true,
+    this.remote,
     super.key,
   });
 
@@ -129,11 +111,9 @@ class AddConfigStepperBody extends StatelessWidget {
   /// False where there is no clipboard to take from (the television).
   final bool showPaste;
 
-  final AddConfigFieldStop? fieldStop;
-
-  /// False where a remote walks the step: «Supported formats» is drawn but
-  /// the D-pad goes from the config text to the action.
-  final bool formatsFocusable;
+  /// What a remote stands on the stepper with. Where it is given, «Supported
+  /// formats» is drawn but the D-pad goes from the config text to the action.
+  final RemoteControls? remote;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +156,7 @@ class AddConfigStepperBody extends StatelessWidget {
                       GlitchField.minimumCodeLines *
                           GlitchField.codeLineHeight) *
                   metrics.scale,
-              stretching: AddConfigField(flow: flow, stop: fieldStop),
+              stretching: AddConfigField(flow: flow, remote: remote),
               fixed: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -196,7 +176,7 @@ class AddConfigStepperBody extends StatelessWidget {
                     const _FetchingKind()
                   else
                     ExcludeFocus(
-                      excluding: !formatsFocusable,
+                      excluding: remote != null,
                       child: SupportedFormats(
                         open: flow.formatsOpen,
                         onToggle: flow.toggleFormats,
@@ -270,14 +250,13 @@ class _ScannerViewState extends State<_ScannerView> {
   }
 }
 
-/// The stepper's field: K7's config editor. Where a remote types it, the
-/// caller hands it a [stop] to stand in, and the editor is read-only inside it,
-/// since a remote types in K34's overlay.
+/// The stepper's field: K7's config editor. Given a [remote], the field is a
+/// stop whose OK types the config in K34's overlay, and the editor is read-only.
 class AddConfigField extends StatelessWidget {
-  const AddConfigField({required this.flow, this.stop, super.key});
+  const AddConfigField({required this.flow, this.remote, super.key});
 
   final AddConfigFlow flow;
-  final AddConfigFieldStop? stop;
+  final RemoteControls? remote;
 
   @override
   Widget build(BuildContext context) {
@@ -307,9 +286,18 @@ class AddConfigField extends StatelessWidget {
       message: message,
       messageLine: message != null,
       enabled: !flow.fieldLocked,
-      readOnly: stop != null,
+      readOnly: remote != null,
     );
-    return stop?.call(context, field) ?? field;
+    if (remote case final remote?) {
+      return remote.stop(
+        label: translations.tvFieldPlaceholder,
+        radius: context.tokens.metrics.roundControl,
+        enabled: !flow.fieldLocked,
+        onSelect: () => unawaited(typeIntoAddConfig(context, flow, remote)),
+        builder: (focused) => field,
+      );
+    }
+    return field;
   }
 }
 
@@ -440,7 +428,7 @@ class AddConfigStepperActions extends StatelessWidget {
     required this.onSubmit,
     required this.onDeleteUnfetched,
     required this.onClose,
-    this.focusTarget,
+    this.remote,
     super.key,
   });
 
@@ -478,8 +466,8 @@ class AddConfigStepperActions extends StatelessWidget {
   /// Step 3.1's Keep and the summary's Done: the container is closed.
   final VoidCallback onClose;
 
-  /// Wraps each button the D-pad can reach; null leaves them as they are.
-  final AddConfigFocusTarget? focusTarget;
+  /// Makes each button the D-pad can reach a stop; null leaves them as they are.
+  final RemoteControls? remote;
 
   @override
   Widget build(BuildContext context) {
@@ -504,7 +492,8 @@ class AddConfigStepperActions extends StatelessWidget {
           // The loading button stays a stop, so the D-pad has somewhere to
           // stand while the fetch runs.
           _wrapForRemote(
-            focusTarget,
+            context,
+            remote,
             translations.submit,
             null,
             GlitchButton.secondary(
@@ -521,10 +510,11 @@ class AddConfigStepperActions extends StatelessWidget {
         failure: flow.fetchFailure!,
         onDelete: onDeleteUnfetched,
         onKeep: onClose,
-        focusTarget: focusTarget,
+        remote: remote,
       ),
       AddConfigStep.added => _wrapForRemote(
-        focusTarget,
+        context,
+        remote,
         translations.done,
         onClose,
         GlitchButton.secondary(
@@ -535,7 +525,8 @@ class AddConfigStepperActions extends StatelessWidget {
         ),
       ),
       _ => _wrapForRemote(
-        focusTarget,
+        context,
+        remote,
         translations.submit,
         flow.canSubmit ? onSubmit : null,
         GlitchButton.secondary(
@@ -592,13 +583,13 @@ class _FetchFailedActions extends StatelessWidget {
     required this.failure,
     required this.onDelete,
     required this.onKeep,
-    required this.focusTarget,
+    required this.remote,
   });
 
   final FetchFailure failure;
   final VoidCallback onDelete;
   final VoidCallback onKeep;
-  final AddConfigFocusTarget? focusTarget;
+  final RemoteControls? remote;
 
   @override
   Widget build(BuildContext context) {
@@ -637,7 +628,8 @@ class _FetchFailedActions extends StatelessWidget {
           children: [
             Expanded(
               child: _wrapForRemote(
-                focusTarget,
+                context,
+                remote,
                 context.t.home.delete,
                 onDelete,
                 GlitchButton.secondary(
@@ -651,7 +643,8 @@ class _FetchFailedActions extends StatelessWidget {
             ),
             Expanded(
               child: _wrapForRemote(
-                focusTarget,
+                context,
+                remote,
                 translations.keep,
                 onKeep,
                 GlitchButton.secondary(

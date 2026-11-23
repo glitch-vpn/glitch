@@ -16,6 +16,7 @@ import '../../../../core/ui/glitch_section.dart';
 import '../../../../core/ui/glitch_segmented.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toggle.dart';
+import '../../../../core/ui/remote_controls.dart';
 import '../../../../core/ui/store_failure_card.dart';
 import '../../../../core/ui/tv_focus.dart';
 import '../../../../core/ui/tv_screen.dart';
@@ -210,8 +211,8 @@ class TvDnsServerScreen extends ConsumerWidget {
         message: context.t.settings.dns.serverFormats,
         multiline: customServers.contains('\n'),
         commit: (text) async {
-          if (text.trim().isEmpty) return const TvTypingLeftAlone();
-          if (!dnsServersRead(text)) return TvTypingRefused(failure);
+          if (text.trim().isEmpty) return const RemoteTypingLeftAlone();
+          if (!dnsServersRead(text)) return RemoteTypingRefused(failure);
           final stored = await editor.setCustomDnsServers(
             routing.defaultGroupId,
             text,
@@ -223,7 +224,7 @@ class TvDnsServerScreen extends ConsumerWidget {
           } else if (context.mounted) {
             reportRoutingWrite(context, ref, stored);
           }
-          return const TvTypingWritten();
+          return const RemoteTypingWritten();
         },
       );
       if (applied && context.mounted) closeGlitchPanel(context);

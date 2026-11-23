@@ -6,12 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_stepper.dart';
 
+import '../../support/fake_remote_controls.dart';
 import '../../support/pump_screen.dart';
 
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('Add is a disabled target while the field is empty', (
+  testWidgets('Add is a disabled stop while the field is empty', (
     tester,
   ) async {
     final flow = AddConfigFlow(
@@ -21,7 +22,7 @@ void main() {
       addConfigs: (blob) => throw UnimplementedError(),
     );
     addTearDown(flow.dispose);
-    final targets = <({bool enabled, bool hasSelect})>[];
+    final remote = FakeRemoteControls();
 
     await pumpScreen(
       tester,
@@ -30,19 +31,12 @@ void main() {
         onSubmit: () {},
         onDeleteUnfetched: () {},
         onClose: () {},
-        focusTarget: ({
-          required label,
-          required onSelect,
-          required enabled,
-          required button,
-          required autofocus,
-        }) {
-          targets.add((enabled: enabled, hasSelect: onSelect != null));
-          return button;
-        },
+        remote: remote,
       ),
     );
 
-    expect(targets, [(enabled: false, hasSelect: false)]);
+    expect(remote.stops.map((stop) => (stop.enabled, stop.hasSelect)), [
+      (false, false),
+    ]);
   });
 }

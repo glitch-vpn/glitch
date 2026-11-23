@@ -10,6 +10,7 @@ import 'package:glitch_vpn/core/layout/tv_layout.dart';
 import 'package:glitch_vpn/core/ui/glitch_dialog_card.dart';
 import 'package:glitch_vpn/core/ui/keyboard_forcer.dart';
 import 'package:glitch_vpn/core/theme/glitch_tokens.dart';
+import 'package:glitch_vpn/core/ui/remote_controls.dart';
 import 'package:glitch_vpn/core/ui/tv_typing_overlay.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 
@@ -28,7 +29,7 @@ void main() {
   Future<void> pumpOverlay(
     WidgetTester tester, {
     String text = '',
-    TvTypingCommit? commit,
+    RemoteTypingCommit? commit,
   }) async {
     written = null;
     keyboardShows = 0;
@@ -44,7 +45,7 @@ void main() {
                         context,
                         label: 'Field',
                         initialText: text,
-                        commit: commit ?? (_) => const TvTypingWritten(),
+                        commit: commit ?? (_) => const RemoteTypingWritten(),
                       ),
               child: const Text('open'),
             ),
@@ -283,7 +284,7 @@ void main() {
   ) async {
     await pumpOverlay(
       tester,
-      commit: (_) => const TvTypingRefused('Not a thing'),
+      commit: (_) => const RemoteTypingRefused('Not a thing'),
     );
     final before = tester.getSize(find.byType(GlitchDialogCard)).height;
 
@@ -295,7 +296,7 @@ void main() {
 
   group('what a field answers to the text', () {
     testWidgets('written closes the overlay and answers true', (tester) async {
-      await pumpOverlay(tester, commit: (_) => const TvTypingWritten());
+      await pumpOverlay(tester, commit: (_) => const RemoteTypingWritten());
 
       await pressKeyboardDone(tester);
 
@@ -304,7 +305,7 @@ void main() {
     });
 
     testWidgets('left alone closes it and answers false', (tester) async {
-      await pumpOverlay(tester, commit: (_) => const TvTypingLeftAlone());
+      await pumpOverlay(tester, commit: (_) => const RemoteTypingLeftAlone());
 
       await pressKeyboardDone(tester);
 
@@ -315,7 +316,7 @@ void main() {
     testWidgets('refused keeps it open with the message', (tester) async {
       await pumpOverlay(
         tester,
-        commit: (_) => const TvTypingRefused('Not a thing'),
+        commit: (_) => const RemoteTypingRefused('Not a thing'),
       );
 
       await pressKeyboardDone(tester);

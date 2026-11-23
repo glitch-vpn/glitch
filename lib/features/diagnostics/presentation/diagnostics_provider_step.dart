@@ -13,6 +13,7 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_loader.dart';
 import '../../../core/ui/glitch_radio.dart';
+import '../../../core/ui/remote_controls.dart';
 import '../../../core/ui/store_failure_card.dart';
 import '../../../core/ui/subscription_tones.dart';
 import '../../../data/data_providers.dart';
@@ -22,35 +23,18 @@ import '../../../i18n/translations.g.dart';
 import '../application/diagnostics_provider_choice.dart';
 import 'check_addresses_section.dart';
 
-/// Makes an element of the wizard a focus target for the television's D-pad: draws
-/// what [builder] returns, told whether the remote is on it, and runs
-/// [onSelect] on OK. [autofocus] asks for the focus when the screen opens.
-typedef RemoteFocusTarget =
-    Widget Function({
-      required String label,
-      required double radius,
-      required VoidCallback? onSelect,
-      required Widget Function(bool focused) builder,
-      bool autofocus,
-      FocusNode? focusNode,
-    });
-
 /// K26, the body of the diagnostics wizard's first step: the providers as K10's
 /// choice rows, then the collapsible check addresses. The panel that
 /// hosts it draws the step bars above and [DiagnosticsRunFooter] below.
 ///
-/// [now] is the moment the providers' facts are read against. [focusTarget] makes the
-/// rows and the check addresses' head, fields and buttons focus targets for a
+/// [now] is the moment the providers' facts are read against. [remote] makes the
+/// rows and the check addresses' head, fields and buttons stops for a
 /// remote.
 class DiagnosticsProviderStep extends ConsumerWidget {
-  const DiagnosticsProviderStep({
-    required this.now,
-    this.focusTarget,
-    super.key,
-  });
+  const DiagnosticsProviderStep({required this.now, this.remote, super.key});
 
   final DateTime now;
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,8 +44,8 @@ class DiagnosticsProviderStep extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: metrics.spacingLg,
       children: [
-        DiagnosticsProviderList(now: now, focusTarget: focusTarget),
-        CheckAddressesSection(focusTarget: focusTarget),
+        DiagnosticsProviderList(now: now, remote: remote),
+        CheckAddressesSection(remote: remote),
       ],
     );
   }
@@ -71,14 +55,10 @@ class DiagnosticsProviderStep extends ConsumerWidget {
 /// provider like the others; a provider with no servers has nothing to check
 /// and is not listed.
 class DiagnosticsProviderList extends ConsumerWidget {
-  const DiagnosticsProviderList({
-    required this.now,
-    this.focusTarget,
-    super.key,
-  });
+  const DiagnosticsProviderList({required this.now, this.remote, super.key});
 
   final DateTime now;
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,7 +83,7 @@ class DiagnosticsProviderList extends ConsumerWidget {
             group: group,
             subscription: subscriptions[group.provider.id],
             now: now,
-            focusTarget: focusTarget,
+            remote: remote,
             picked: chosen == group.provider.id,
             onPicked:
                 () => ref
@@ -120,7 +100,7 @@ class _ProviderChoice extends StatelessWidget {
     required this.group,
     required this.subscription,
     required this.now,
-    required this.focusTarget,
+    required this.remote,
     required this.picked,
     required this.onPicked,
   });
@@ -128,7 +108,7 @@ class _ProviderChoice extends StatelessWidget {
   final ProviderWithServers group;
   final SubscriptionWithProvider? subscription;
   final DateTime now;
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
   final bool picked;
   final VoidCallback onPicked;
 
@@ -159,14 +139,14 @@ class _ProviderChoice extends StatelessWidget {
       ],
     );
 
-    if (focusTarget case final focusTarget?) {
+    if (remote case final remote?) {
       // One node reads the name, the pick and the group, as on the phone: the
       // target's own node takes the label, so the pick is merged into it.
       return MergeSemantics(
         child: Semantics(
           inMutuallyExclusiveGroup: true,
           checked: picked,
-          child: focusTarget(
+          child: remote.stop(
             label: name,
             radius: tokens.metrics.roundCard,
             autofocus: picked,
@@ -190,13 +170,9 @@ class _ProviderChoice extends StatelessWidget {
 /// picked and while the check list is empty. The button is inset by its
 /// aberration's 3, so the shadow stays in the column.
 class DiagnosticsRunFooter extends ConsumerWidget {
-  const DiagnosticsRunFooter({
-    required this.onRun,
-    this.focusTarget,
-    super.key,
-  });
+  const DiagnosticsRunFooter({required this.onRun, this.remote, super.key});
 
-  final RemoteFocusTarget? focusTarget;
+  final RemoteControls? remote;
 
   /// The provider to run over, as the stored groups hold it now.
   final ValueChanged<ProviderWithServers> onRun;
@@ -228,7 +204,7 @@ class DiagnosticsRunFooter extends ConsumerWidget {
         horizontal: GlitchEffects.buttonPrimaryReach * tokens.metrics.scale,
       ),
       child:
-          focusTarget?.call(
+          remote?.stop(
             label: context.t.diagnostics.run,
             radius: tokens.metrics.roundControl,
             onSelect: run,

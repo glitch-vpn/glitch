@@ -13,6 +13,7 @@ import '../../../../core/ui/failure_reporter.dart';
 import '../../../../core/ui/glitch_settings_group.dart';
 import '../../../../core/ui/glitch_toast.dart';
 import '../../../../core/ui/tv_focus.dart';
+import '../../../../core/ui/tv_remote_controls.dart';
 import '../../../../core/ui/tv_screen.dart';
 import '../../../../core/ui/tv_settings_rows.dart';
 import '../../../../core/utils/picked_text_file.dart';
@@ -21,7 +22,9 @@ import '../../application/add_config_flow.dart';
 import '../../application/config_file_picker.dart';
 import '../add_config_panel.dart';
 import '../add_config_stepper.dart';
-import 'tv_type_into_flow.dart';
+import '../add_config_typing.dart';
+
+const _remote = TvRemoteControls();
 
 /// Adding a config on the television (TV18, TV20, TV21): the ways to add, a
 /// typed link, and K7's step 2.2 with Add holding the ring. Nothing is stored
@@ -144,7 +147,7 @@ class _TvAddWaysState extends State<_TvAddWays> {
   /// TV20: the link is typed in the overlay; one that reads goes on to step
   /// 2.2.
   Future<void> _typeLink(BuildContext context) async {
-    final loaded = await typeIntoAddConfig(context, _flow);
+    final loaded = await typeIntoAddConfig(context, _flow, _remote);
     if (!context.mounted || loaded != LoadedText.reads) return;
     await _pushReadStep(context);
   }
@@ -213,21 +216,6 @@ class _TvAddConfigReadStep extends StatelessWidget {
     final metrics = tokens.metrics;
     final reach = TvLayout.focusRoom * metrics.scale;
 
-    Widget focusTarget({
-      required String label,
-      required VoidCallback? onSelect,
-      required bool enabled,
-      required Widget button,
-      required bool autofocus,
-    }) => TvFocusBox(
-      label: label,
-      radius: metrics.roundControl,
-      enabled: enabled,
-      autofocus: autofocus,
-      onSelect: onSelect,
-      builder: (context, focused) => IgnorePointer(child: button),
-    );
-
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) => _leave(context, didPop),
@@ -248,15 +236,14 @@ class _TvAddConfigReadStep extends StatelessWidget {
                         flow: flow,
                         showPaste: false,
                         fillSheet: true,
-                        fieldStop: tvAddConfigFieldStop(flow),
-                        formatsFocusable: false,
+                        remote: _remote,
                       ),
                       AddConfigStepperActions(
                         flow: flow,
                         onSubmit: actions.submit,
                         onDeleteUnfetched: actions.deleteUnfetched,
                         onClose: actions.close,
-                        focusTarget: focusTarget,
+                        remote: _remote,
                       ),
                     ],
                   ),

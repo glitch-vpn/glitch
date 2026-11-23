@@ -1,0 +1,51 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import 'package:flutter/widgets.dart';
+
+import 'remote_controls.dart';
+import 'tv_settings_rows.dart';
+import 'tv_typing_overlay.dart';
+
+/// The television's [RemoteControls]: a stop is a [TvFocusBox] with the
+/// control inside it, for the eye only, and typing is K34's overlay.
+class TvRemoteControls implements RemoteControls {
+  const TvRemoteControls();
+
+  @override
+  Widget stop({
+    required String label,
+    required double radius,
+    required Widget Function(bool focused) builder,
+    VoidCallback? onSelect,
+    bool? enabled,
+    bool autofocus = false,
+    FocusNode? focusNode,
+  }) => TvFocusBox(
+    label: label,
+    focusNode: focusNode,
+    radius: radius,
+    enabled: enabled ?? onSelect != null,
+    autofocus: autofocus,
+    onSelect: onSelect,
+    builder: (context, focused) => IgnorePointer(child: builder(focused)),
+  );
+
+  @override
+  Future<bool> type(
+    BuildContext context, {
+    required String label,
+    required RemoteTypingCommit commit,
+    String initialText = '',
+    bool wide = false,
+    bool multiline = false,
+  }) => showTvTypingOverlay(
+    context,
+    label: label,
+    initialText: initialText,
+    wide: wide,
+    multiline: multiline,
+    commit: commit,
+  );
+}

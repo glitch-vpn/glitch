@@ -14,35 +14,9 @@ import 'glitch_button.dart';
 import 'glitch_dialog_card.dart';
 import 'glitch_field.dart';
 import 'keyboard_forcer.dart';
+import 'remote_controls.dart';
 import 'tv_focus.dart';
 import 'tv_typing_field.dart';
-
-/// What a field did with the text the overlay handed it. An empty text is the
-/// field's to interpret: it may remove its row ([TvTypingWritten]) or write
-/// nothing ([TvTypingLeftAlone]).
-sealed class TvTypingOutcome {
-  const TvTypingOutcome();
-}
-
-/// The field took the text; the overlay closes.
-final class TvTypingWritten extends TvTypingOutcome {
-  const TvTypingWritten();
-}
-
-/// The field took nothing and has nothing to say, as an empty link; the overlay
-/// closes as Cancel does.
-final class TvTypingLeftAlone extends TvTypingOutcome {
-  const TvTypingLeftAlone();
-}
-
-/// The text does not read: the overlay stays open and the field shows [message].
-final class TvTypingRefused extends TvTypingOutcome {
-  const TvTypingRefused(this.message);
-
-  final String message;
-}
-
-typedef TvTypingCommit = FutureOr<TvTypingOutcome> Function(String text);
 
 /// K34's typing overlay: the screen under a scrim, and over the system
 /// keyboard a panel with the field's [label] and a field typed through
@@ -56,7 +30,7 @@ typedef TvTypingCommit = FutureOr<TvTypingOutcome> Function(String text);
 Future<bool> showTvTypingOverlay(
   BuildContext context, {
   required String label,
-  required TvTypingCommit commit,
+  required RemoteTypingCommit commit,
   String initialText = '',
   String? placeholder,
   String? message,
@@ -98,7 +72,7 @@ class _TvTypingPage extends ConsumerStatefulWidget {
   });
 
   final String label;
-  final TvTypingCommit commit;
+  final RemoteTypingCommit commit;
   final String initialText;
   final String? placeholder;
   final String? message;
@@ -219,7 +193,7 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
   Future<void> _commit() async {
     if (_committing) return;
     _committing = true;
-    final TvTypingOutcome outcome;
+    final RemoteTypingOutcome outcome;
     try {
       outcome = await widget.commit(_controller.text);
     } finally {
@@ -228,13 +202,13 @@ class _TvTypingPageState extends ConsumerState<_TvTypingPage> {
     if (!mounted) return;
     final String error;
     switch (outcome) {
-      case TvTypingWritten():
+      case RemoteTypingWritten():
         Navigator.of(context).pop(true);
         return;
-      case TvTypingLeftAlone():
+      case RemoteTypingLeftAlone():
         Navigator.of(context).pop(false);
         return;
-      case TvTypingRefused(:final message):
+      case RemoteTypingRefused(:final message):
         error = message;
     }
     setState(() {
