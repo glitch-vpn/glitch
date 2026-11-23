@@ -154,9 +154,19 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: tokens.metrics.spacingLg,
                               children: [
-                                _updates(context, details),
-                                _readingStop(
-                                  context,
+                                _Updates(
+                                  providerId: widget.providerId,
+                                  details: details,
+                                  updateFocus: _updateFocus,
+                                  failed: _updateFailed,
+                                  onUpdate: _update,
+                                  onKeyEvent:
+                                      (event) => _walkIntervals(
+                                        event,
+                                        details.subscription.refreshInterval,
+                                      ),
+                                ),
+                                _ReadingStop(
                                   title: labels.section.routingProfile,
                                   rows: [
                                     GlitchSettingsValueRow(
@@ -191,8 +201,7 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
                                     ),
                                   ],
                                 ),
-                                _readingStop(
-                                  context,
+                                _ReadingStop(
                                   title:
                                       translations.settings.routing.dns.title,
                                   rows: [
@@ -227,108 +236,13 @@ class _TvSubscriptionDetailsState extends ConsumerState<TvSubscriptionDetails> {
     );
   }
 
-  Widget _updates(BuildContext context, SubscriptionDetails details) {
-    final tokens = context.tokens;
-    final translations = context.t;
-    final labels = translations.subscriptionDetails;
-    final subscription = details.subscription;
-    final updatedAt = subscription.lastSuccessAt?.toLocal();
-    final refreshing = ref
-        .watch(homeControllerProvider)
-        .refreshing
-        .contains(widget.providerId);
-
-    return GlitchSection(
-      title: labels.section.updates,
-      children: [
-        GlitchSettingsGroup.unclipped(
-          children: [
-            GlitchSettingsRow(
-              label: labels.row.updated,
-              value:
-                  updatedAt == null
-                      ? _absent
-                      : '${formatTime(updatedAt)} ${formatDate(updatedAt)}',
-              control: GlitchButton.secondary(
-                label: translations.serverSelection.update,
-                icon: tokens.icons.refresh,
-                loading: refreshing,
-                focusNode: _updateFocus,
-                onPressed: _update,
-              ),
-            ),
-            TvSettingsRow(
-              label: labels.row.interval,
-              control: IgnorePointer(
-                child: GlitchSegmented<RefreshInterval>(
-                  options: [
-                    for (final interval in RefreshInterval.values)
-                      GlitchSegment(
-                        value: interval,
-                        label:
-                            interval.hours == null
-                                ? labels.intervalAuto
-                                : '${interval.hours} '
-                                    '${translations.duration.hours}',
-                      ),
-                  ],
-                  selected: subscription.refreshInterval,
-                  onSelected: (_) {},
-                  itemWidth: _segmentWidth,
-                  height: tokens.metrics.control / tokens.metrics.scale,
-                ),
-              ),
-              onKeyEvent:
-                  (event) =>
-                      _walkIntervals(event, subscription.refreshInterval),
-            ),
-          ],
-        ),
-        if (_updateFailed)
-          GlitchContentWarning(text: translations.subscription.updateFailed),
-      ],
-    );
-  }
-
-  /// A block the D-pad stops on to read: its addresses wrap at their tokens and
-  /// are never cut, so their length is the provider's, and the column scrolls
-  /// to hold the block whole.
-  Widget _readingStop(
-    BuildContext context, {
-    required String title,
-    required List<Widget> rows,
-  }) {
-    final tokens = context.tokens;
-
-    return GlitchSection(
-      title: title,
-      children: [
-        TvFocusBox(
-          label: title,
-          radius: tokens.metrics.roundCard,
-          // The block is held clear of the fade the column ends in, and the
-          // last one takes the column to its end, where the fade is gone.
-          clearBelow: TvLayout.moreBelowFade * tokens.metrics.scale,
-          builder:
-              (context, focused) => GlitchSettingsGroup.unclipped(
-                fill: focused ? tokens.colors.surface2 : null,
-                children: rows,
-              ),
-        ),
-      ],
-    );
-  }
-
-  /// K14's segment of the interval, in the page's pixels.
-  static const _segmentWidth = 52.0;
-
-  static const _absent = SubscriptionDetailsBody.absent;
-
   static String _orAbsent(String? text) => text ?? _absent;
 
   static String _resolvers(List<String> resolvers) =>
       resolvers.isEmpty ? _absent : resolvers.join(', ');
 }
+
+const _absent = SubscriptionDetailsBody.absent;
 
 class _Lead extends StatelessWidget {
   const _Lead({required this.details});
@@ -358,6 +272,127 @@ class _Lead extends StatelessWidget {
         GlitchSettingsValueRow(
           label: translations.addConfig.facts.servers,
           child: AddressValueText(text: '${details.serverCount}'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Update and Interval: the time of the last update, the button that runs one
+/// and the interval the D-pad steps through. It alone watches the home state,
+/// so a provider's refresh redraws this block and not the screen.
+class _Updates extends ConsumerWidget {
+  const _Updates({
+    required this.providerId,
+    required this.details,
+    required this.updateFocus,
+    required this.failed,
+    required this.onUpdate,
+    required this.onKeyEvent,
+  });
+
+  /// K14's segment of the interval, in the page's pixels.
+  static const _segmentWidth = 52.0;
+
+  final int providerId;
+  final SubscriptionDetails details;
+  final FocusNode updateFocus;
+
+  /// The last update did not reach the subscription.
+  final bool failed;
+  final VoidCallback onUpdate;
+  final KeyEventResult Function(KeyEvent event) onKeyEvent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.tokens;
+    final translations = context.t;
+    final labels = translations.subscriptionDetails;
+    final subscription = details.subscription;
+    final updatedAt = subscription.lastSuccessAt?.toLocal();
+    final refreshing = ref
+        .watch(homeControllerProvider)
+        .refreshing
+        .contains(providerId);
+
+    return GlitchSection(
+      title: labels.section.updates,
+      children: [
+        GlitchSettingsGroup.unclipped(
+          children: [
+            GlitchSettingsRow(
+              label: labels.row.updated,
+              value:
+                  updatedAt == null
+                      ? _absent
+                      : '${formatTime(updatedAt)} ${formatDate(updatedAt)}',
+              control: GlitchButton.secondary(
+                label: translations.serverSelection.update,
+                icon: tokens.icons.refresh,
+                loading: refreshing,
+                focusNode: updateFocus,
+                onPressed: onUpdate,
+              ),
+            ),
+            TvSettingsRow(
+              label: labels.row.interval,
+              control: IgnorePointer(
+                child: GlitchSegmented<RefreshInterval>(
+                  options: [
+                    for (final interval in RefreshInterval.values)
+                      GlitchSegment(
+                        value: interval,
+                        label:
+                            interval.hours == null
+                                ? labels.intervalAuto
+                                : '${interval.hours} '
+                                    '${translations.duration.hours}',
+                      ),
+                  ],
+                  selected: subscription.refreshInterval,
+                  onSelected: (_) {},
+                  itemWidth: _segmentWidth,
+                  height: tokens.metrics.control / tokens.metrics.scale,
+                ),
+              ),
+              onKeyEvent: onKeyEvent,
+            ),
+          ],
+        ),
+        if (failed)
+          GlitchContentWarning(text: translations.subscription.updateFailed),
+      ],
+    );
+  }
+}
+
+/// A block the D-pad stops on to read: its addresses wrap at their tokens and
+/// are never cut, so their length is the provider's, and the column scrolls
+/// to hold the block whole.
+class _ReadingStop extends StatelessWidget {
+  const _ReadingStop({required this.title, required this.rows});
+
+  final String title;
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+
+    return GlitchSection(
+      title: title,
+      children: [
+        TvFocusBox(
+          label: title,
+          radius: tokens.metrics.roundCard,
+          // The block is held clear of the fade the column ends in, and the
+          // last one takes the column to its end, where the fade is gone.
+          clearBelow: TvLayout.moreBelowFade * tokens.metrics.scale,
+          builder:
+              (context, focused) => GlitchSettingsGroup.unclipped(
+                fill: focused ? tokens.colors.surface2 : null,
+                children: rows,
+              ),
         ),
       ],
     );
