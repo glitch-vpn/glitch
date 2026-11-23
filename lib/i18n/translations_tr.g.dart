@@ -136,7 +136,7 @@ class _Translations$connectFailure$tr extends Translations$connectFailure$en {
 	@override String engineStartFailed({required Object engine}) => '${engine} motoru başlamadı';
 	@override String get coreUnavailable => 'VPN çekirdeği yüklenemedi';
 	@override String get configsUnreadable => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı';
-	@override String get selectionNotSaved => 'Seçim kaydedilemedi — bir sonraki açılışta kaybolacak';
+	@override String get selectionNotSaved => 'Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak';
 	@override String get invalidOptions => 'Motor bağlantı seçeneklerini reddetti';
 	@override String get invalidConfig => 'Sunucu yapılandırması motor için geçersiz';
 	@override String get coreConflict => 'Başka bir VPN çekirdeği zaten çalışıyor';
@@ -2015,7 +2015,7 @@ extension on TranslationsTr {
 			'connectFailure.engineStartFailed' => ({required Object engine}) => '${engine} motoru başlamadı',
 			'connectFailure.coreUnavailable' => 'VPN çekirdeği yüklenemedi',
 			'connectFailure.configsUnreadable' => 'Kayıtlı sunucular okunamadı, bağlantı başlatılmadı',
-			'connectFailure.selectionNotSaved' => 'Seçim kaydedilemedi — bir sonraki açılışta kaybolacak',
+			'connectFailure.selectionNotSaved' => 'Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak',
 			'connectFailure.invalidOptions' => 'Motor bağlantı seçeneklerini reddetti',
 			'connectFailure.invalidConfig' => 'Sunucu yapılandırması motor için geçersiz',
 			'connectFailure.coreConflict' => 'Başka bir VPN çekirdeği zaten çalışıyor',

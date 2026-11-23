@@ -31,7 +31,7 @@
     "engineStartFailed": "$engine motoru başlamadı",
     "coreUnavailable": "VPN çekirdeği yüklenemedi",
     "configsUnreadable": "Kayıtlı sunucular okunamadı, bağlantı başlatılmadı",
-    "selectionNotSaved": "Seçim kaydedilemedi — bir sonraki açılışta kaybolacak",
+    "selectionNotSaved": "Seçim kaydedilemedi ve bir sonraki açılışta kaybolacak",
     "invalidOptions": "Motor bağlantı seçeneklerini reddetti",
     "invalidConfig": "Sunucu yapılandırması motor için geçersiz",
     "coreConflict": "Başka bir VPN çekirdeği zaten çalışıyor",

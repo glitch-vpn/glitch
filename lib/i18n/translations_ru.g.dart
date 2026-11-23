@@ -136,7 +136,7 @@ class _Translations$connectFailure$ru extends Translations$connectFailure$en {
 	@override String engineStartFailed({required Object engine}) => 'Движок ${engine} не запустился';
 	@override String get coreUnavailable => 'Не удалось загрузить ядро VPN';
 	@override String get configsUnreadable => 'Не удалось прочитать сохранённые серверы, подключение не начато';
-	@override String get selectionNotSaved => 'Не удалось сохранить выбор — он пропадёт при следующем запуске';
+	@override String get selectionNotSaved => 'Не удалось сохранить выбор, и он пропадёт при следующем запуске';
 	@override String get invalidOptions => 'Движок отклонил параметры подключения';
 	@override String get invalidConfig => 'Конфигурация сервера недопустима для движка';
 	@override String get coreConflict => 'Другое ядро VPN уже запущено';
@@ -2086,7 +2086,7 @@ extension on TranslationsRu {
 			'connectFailure.engineStartFailed' => ({required Object engine}) => 'Движок ${engine} не запустился',
 			'connectFailure.coreUnavailable' => 'Не удалось загрузить ядро VPN',
 			'connectFailure.configsUnreadable' => 'Не удалось прочитать сохранённые серверы, подключение не начато',
-			'connectFailure.selectionNotSaved' => 'Не удалось сохранить выбор — он пропадёт при следующем запуске',
+			'connectFailure.selectionNotSaved' => 'Не удалось сохранить выбор, и он пропадёт при следующем запуске',
 			'connectFailure.invalidOptions' => 'Движок отклонил параметры подключения',
 			'connectFailure.invalidConfig' => 'Конфигурация сервера недопустима для движка',
 			'connectFailure.coreConflict' => 'Другое ядро VPN уже запущено',
