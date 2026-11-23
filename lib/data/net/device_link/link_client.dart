@@ -90,9 +90,8 @@ abstract class LinkConnection {
   }
 }
 
-/// What a screen holds of an open link to a listener that receives: its name,
-/// when it ends on its own, the one transfer, and the one way to close it. A
-/// test hands a screen a stand-in without opening a socket.
+/// What a screen holds of an open link to a listener that receives, so a test
+/// can hand it a stand-in that opens no socket.
 abstract interface class SendingLink {
   /// The listener's name for itself, cleaned. May be empty.
   String get peerName;
@@ -104,6 +103,14 @@ abstract interface class SendingLink {
 
   Future<void> close();
 }
+
+/// Opens a link to a listener for a screen, which is the seam a test fills.
+typedef SendingLinkOpener =
+    Future<Result<SendingLink, LinkFailure>> Function({
+      required InternetAddress address,
+      required int port,
+      required String code,
+    });
 
 /// A link to a listener that receives: a config to the TV.
 final class LinkSendConnection extends LinkConnection implements SendingLink {

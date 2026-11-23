@@ -15,7 +15,7 @@ part 'config_receiver.g.dart';
 /// Opens the listener a config arrives at: on this device's LAN address,
 /// naming this device to the sender. It is the seam a test overrides, since a
 /// listener binds a socket.
-typedef ConfigReceiverOpener = LinkOpener<LinkReceived>;
+typedef ConfigReceiverOpener = ListeningLinkOpener<LinkReceived>;
 
 @Riverpod(keepAlive: true)
 ConfigReceiverOpener configReceiverOpener(Ref ref) => () async {

@@ -19,9 +19,9 @@ import '../../../data/sources/import_link.dart';
 import '../../../data/sources/incoming_link.dart';
 import '../../../data/sources/payload_limit.dart';
 import '../../../data/vpn/engine_support.dart';
+import 'config_sender.dart';
 import 'home_notifier.dart';
 import 'qr_scanner.dart';
-import 'send_link_opener.dart';
 import 'send_to_tv_flow.dart';
 
 /// The stepper's steps, named as K7 numbers them: empty (1), a raw config that
@@ -125,9 +125,9 @@ class AddConfigFlow extends ChangeNotifier {
     IncomingImport? incoming,
     this.onRoutingProfile,
     QrScanner? scanner,
-    SendLinkOpener? sendLinkOpener,
+    ConfigSenderOpener? openSender,
   }) : _scanner = scanner,
-       _sendLinkOpener = sendLinkOpener,
+       _openSender = openSender,
        _incoming = incoming,
        _addSubscription = addSubscription,
        _deleteSubscription = deleteSubscription,
@@ -172,13 +172,13 @@ class AddConfigFlow extends ChangeNotifier {
   final QrScanner? _scanner;
 
   /// How Send to TV opens its link; null where the stepper offers no such way.
-  final SendLinkOpener? _sendLinkOpener;
+  final ConfigSenderOpener? _openSender;
 
   SendToTvFlow? _sendToTv;
 
   /// Steps left by ←: their link is closed, and their fields are disposed with
   /// this flow, since the body that holds them fades out after the step goes.
-  final List<SendToTvFlow> _leftSendToTv = [];
+  final List<SendToTvFlow> _departedSendToTv = [];
 
   final ConfigEditingController input = ConfigEditingController();
 
@@ -220,8 +220,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Shows [link]'s confirmation in this stepper, which is idle: the field
   /// is left as it was. A confirmation that stands, a Send to TV step, and a
   /// stepper that is submitting, storing, fetching or has fetched, are not
-  /// interrupted: the
-  /// link can be opened again from where it came.
+  /// interrupted: the link can be opened again from where it came.
   void confirmIncoming(IncomingImport link) {
     if (_incoming != null ||
         _sendToTv != null ||
@@ -302,7 +301,7 @@ class AddConfigFlow extends ChangeNotifier {
   /// Step 1's «Send to TV» link shows while the field is empty: with a value
   /// in it the person is adding that here.
   bool get offersSendToTv =>
-      _sendLinkOpener != null &&
+      _openSender != null &&
       _sendToTv == null &&
       step == AddConfigStep.empty &&
       input.text.isEmpty &&
@@ -310,7 +309,7 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// Goes a step deeper, to the form that opens the link.
   void openSendToTv() {
-    final open = _sendLinkOpener;
+    final open = _openSender;
     if (open == null || !offersSendToTv) return;
     _sendToTv = SendToTvFlow(open: open)..addListener(notifyListeners);
     notifyListeners();
@@ -318,12 +317,12 @@ class AddConfigFlow extends ChangeNotifier {
 
   /// ← to step 1: the link closes and the typed address and code are dropped.
   void leaveSendToTv() {
-    final sending = _sendToTv;
-    if (sending == null) return;
+    final sendToTv = _sendToTv;
+    if (sendToTv == null) return;
     _sendToTv = null;
-    sending.removeListener(notifyListeners);
-    unawaited(sending.leave());
-    _leftSendToTv.add(sending);
+    sendToTv.removeListener(notifyListeners);
+    unawaited(sendToTv.leave());
+    _departedSendToTv.add(sendToTv);
     notifyListeners();
   }
 
@@ -674,8 +673,8 @@ class AddConfigFlow extends ChangeNotifier {
     _errorTimer?.cancel();
     unawaited(_scanner?.stop());
     _sendToTv?.dispose();
-    for (final left in _leftSendToTv) {
-      left.dispose();
+    for (final departed in _departedSendToTv) {
+      departed.dispose();
     }
     input
       ..removeListener(_onInput)

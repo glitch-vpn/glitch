@@ -64,7 +64,7 @@ abstract interface class ListeningLink<Outcome extends Object> {
 }
 
 /// Opens a listener for a screen, which is the seam a test fills.
-typedef LinkOpener<Outcome extends Object> =
+typedef ListeningLinkOpener<Outcome extends Object> =
     Future<Result<ListeningLink<Outcome>, LinkFailure>> Function();
 
 /// The end of the link that waits: the TV. It listens on one address and a

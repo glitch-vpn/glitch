@@ -3,10 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,23 +15,22 @@ import 'package:glitch_vpn/core/ui/glitch_field.dart';
 import 'package:glitch_vpn/core/ui/glitch_toast.dart';
 import 'package:glitch_vpn/data/data_providers.dart';
 import 'package:glitch_vpn/data/db/app_database.dart';
-import 'package:glitch_vpn/data/db/tables.dart';
 import 'package:glitch_vpn/data/net/device_link/link_client.dart';
 import 'package:glitch_vpn/data/net/device_link/link_failure.dart';
 import 'package:glitch_vpn/data/repositories/config_repository.dart';
-import 'package:glitch_vpn/data/repositories/repository_failure.dart';
 import 'package:glitch_vpn/data/repositories/subscription_repository.dart';
-import 'package:glitch_vpn/data/sources/import_link.dart';
 import 'package:glitch_vpn/data/sources/incoming_link.dart';
 import 'package:glitch_vpn/features/home/application/add_config_flow.dart';
-import 'package:glitch_vpn/features/home/application/home_notifier.dart';
+import 'package:glitch_vpn/features/home/application/send_to_tv_flow.dart';
 import 'package:glitch_vpn/features/home/presentation/add_config_panel.dart';
 import 'package:glitch_vpn/i18n/translations.g.dart';
 import 'package:glitch_vpn/core/utils/isolated_name.dart';
 
+import '../../support/fake_sending_link.dart';
 import '../../support/fixtures.dart';
 import '../../support/panel_host.dart';
 import '../../support/pump_screen.dart';
+import '../../support/scan_flow.dart';
 
 final _labels = AppLocale.en.translations.deviceLink;
 const _icons = AppIcons();
@@ -42,64 +38,7 @@ const _icons = AppIcons();
 const _subscriptionAddress = 'https://spellbox.io/sub/8f3ac91e2b7d';
 const _tvName = 'Mi TV Stick';
 
-/// A TV that answers as a script says: the link it opens, what it receives.
-class FakeTv implements SendingLink {
-  FakeTv({this.sendResult = const Ok(null)});
-
-  final Result<void, LinkFailure> sendResult;
-  final received = <String>[];
-  final _ended = Completer<void>();
-  var closed = false;
-
-  @override
-  String get peerName => _tvName;
-
-  @override
-  Future<void> get listenerEnded => _ended.future;
-
-  void endFromTv() => _ended.complete();
-
-  @override
-  Future<Result<void, LinkFailure>> send(Uint8List payload) async {
-    received.add(utf8.decode(payload));
-    return sendResult;
-  }
-
-  @override
-  Future<void> close() async => closed = true;
-}
-
-class _Tv {
-  _Tv([Result<SendingLink, LinkFailure>? answer])
-    : answer = answer ?? Ok(FakeTv());
-
-  Result<SendingLink, LinkFailure> answer;
-  final opened = <({String host, int port, String code})>[];
-
-  Future<Result<SendingLink, LinkFailure>> open({
-    required address,
-    required int port,
-    required String code,
-  }) async {
-    opened.add((host: address.address as String, port: port, code: code));
-    return answer;
-  }
-}
-
-Future<AddConfigOutcome> _storeNothing(String blob) async =>
-    const AddConfigOutcome(added: 0, duplicates: 0, rejected: [], unstored: []);
-
-Future<ImportedLink> _readLink(String text) async =>
-    ImportedSubscription(text.trim());
-
-AddConfigFlow _flow(_Tv tv) => AddConfigFlow(
-  addSubscription:
-      (url, {onCreated, cancelled}) async => const Err(ProviderNameEmpty()),
-  deleteSubscription: (_) async => const Ok(null),
-  addConfigs: _storeNothing,
-  readLink: _readLink,
-  sendLinkOpener: tv.open,
-);
+AddConfigFlow _flow(FakeConfigSender sender) => sendOnlyFlow(sender.opener);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -108,25 +47,12 @@ void main() {
   setUp(() => db = AppDatabase.inMemory());
   tearDown(() => db.close());
 
-  Future<void> seed() async {
-    await db
-        .into(db.providers)
-        .insert(
-          ProvidersCompanion.insert(
-            id: const Value(2),
-            name: 'Spellbox VPN',
-            kind: ProviderKind.subscription,
-          ),
-        );
-    await db
-        .into(db.subscriptions)
-        .insert(
-          SubscriptionsCompanion.insert(
-            providerId: const Value(2),
-            url: _subscriptionAddress,
-          ),
-        );
-  }
+  Future<void> seed() => seedSubscription(
+    db,
+    id: 2,
+    name: 'Spellbox VPN',
+    url: _subscriptionAddress,
+  );
 
   List<Override> overrides(List<ProviderWithServers> groups) => [
     appDatabaseProvider.overrideWithValue(db),
@@ -198,7 +124,7 @@ void main() {
       null;
 
   testWidgets('the link shows only while the field is empty', (tester) async {
-    await open(tester, _flow(_Tv()));
+    await open(tester, _flow(FakeConfigSender()));
     expect(find.text(_labels.sendToTv), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), _subscriptionAddress);
@@ -215,7 +141,7 @@ void main() {
       testWidgets('step 1 fits with the link (${locale.name}, $scale)', (
         tester,
       ) async {
-        final flow = _flow(_Tv());
+        final flow = _flow(FakeConfigSender());
         await seed();
         final host = await pumpPanelHost(
           tester,
@@ -236,14 +162,7 @@ void main() {
   }
 
   testWidgets('a flow without a way to send offers no link', (tester) async {
-    final flow = AddConfigFlow(
-      addSubscription:
-          (url, {onCreated, cancelled}) async => const Err(ProviderNameEmpty()),
-      deleteSubscription: (_) async => const Ok(null),
-      addConfigs: _storeNothing,
-      readLink: _readLink,
-    );
-    await open(tester, flow);
+    await open(tester, scanOnlyFlow(null));
     expect(find.text(_labels.sendToTv), findsNothing);
   });
 
@@ -251,18 +170,19 @@ void main() {
     Future<void> expectOnField(
       WidgetTester tester, {
       required Result<SendingLink, LinkFailure> answer,
-      required int field,
+      required SendToTvField field,
       required String message,
     }) async {
-      final tv = _Tv(answer);
-      await openForm(tester, _flow(tv));
+      final sender = FakeConfigSender(answer);
+      await openForm(tester, _flow(sender));
       await typeAddressAndCode(tester);
       await connect(tester);
 
       final fields = tester.widgetList<GlitchField>(find.byType(GlitchField));
-      expect(fields.elementAt(field).message, message);
-      expect(fields.elementAt(field).tone, GlitchFieldTone.error);
-      expect(fields.elementAt(1 - field).message, isNull);
+      final other = SendToTvField.values.singleWhere((one) => one != field);
+      expect(fields.elementAt(field.index).message, message);
+      expect(fields.elementAt(field.index).tone, GlitchFieldTone.error);
+      expect(fields.elementAt(other.index).message, isNull);
       expect(
         tester.widget<TextField>(find.byType(TextField).at(0)).controller!.text,
         '192.168.1.24:41873',
@@ -280,7 +200,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkWrongCode(triesLeft: 2)),
-        field: 1,
+        field: SendToTvField.code,
         message: _labels.wrongCode(n: 2),
       );
     });
@@ -289,7 +209,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkCodeExpired()),
-        field: 1,
+        field: SendToTvField.code,
         message: _labels.codeExpiredHint,
       );
     });
@@ -298,7 +218,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkPeerNotReached()),
-        field: 0,
+        field: SendToTvField.address,
         message: _labels.tvNotReached,
       );
       expect(find.text(_labels.sameNetwork), findsOneWidget);
@@ -309,7 +229,7 @@ void main() {
     ) async {
       await openForm(
         tester,
-        _flow(_Tv(const Err(LinkWrongCode(triesLeft: 2)))),
+        _flow(FakeConfigSender(const Err(LinkWrongCode(triesLeft: 2)))),
       );
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -322,7 +242,7 @@ void main() {
       await expectOnField(
         tester,
         answer: const Err(LinkWrongCode(triesLeft: 0)),
-        field: 1,
+        field: SendToTvField.code,
         message: _labels.codeExpiredHint,
       );
     });
@@ -330,7 +250,7 @@ void main() {
     testWidgets('editing the field clears its message', (tester) async {
       await openForm(
         tester,
-        _flow(_Tv(const Err(LinkWrongCode(triesLeft: 1)))),
+        _flow(FakeConfigSender(const Err(LinkWrongCode(triesLeft: 1)))),
       );
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -343,7 +263,7 @@ void main() {
   });
 
   testWidgets('Connect waits for an address that reads', (tester) async {
-    final tv = _Tv();
+    final tv = FakeConfigSender();
     await openForm(tester, _flow(tv));
 
     await typeAddressAndCode(tester, address: '192.168.1.24');
@@ -358,7 +278,7 @@ void main() {
   testWidgets('Connect opens the link with the typed address and the code', (
     tester,
   ) async {
-    final tv = _Tv();
+    final tv = FakeConfigSender();
     await openForm(tester, _flow(tv));
     expect(enabled(tester, _labels.connect), isFalse);
 
@@ -371,9 +291,9 @@ void main() {
   });
 
   group('the choice', () {
-    Future<FakeTv> reachChoice(WidgetTester tester) async {
-      final tv = FakeTv();
-      await openForm(tester, _flow(_Tv(Ok(tv))));
+    Future<FakeSendingLink> reachChoice(WidgetTester tester) async {
+      final tv = FakeSendingLink();
+      await openForm(tester, _flow(FakeConfigSender(Ok(tv))));
       await typeAddressAndCode(tester);
       await connect(tester);
       return tv;
@@ -468,8 +388,8 @@ void main() {
     });
 
     testWidgets('a config whose row went is no longer chosen', (tester) async {
-      final tv = FakeTv();
-      final flow = _flow(_Tv(Ok(tv)));
+      final tv = FakeSendingLink();
+      final flow = _flow(FakeConfigSender(Ok(tv)));
       await openForm(tester, flow);
       await typeAddressAndCode(tester);
       await connect(tester);
@@ -477,7 +397,7 @@ void main() {
       await tester.pump();
       expect(enabled(tester, _labels.send), isTrue);
 
-      flow.sendToTv!.retain({'subscription:2'});
+      flow.sendToTv!.retain({(kind: SendChoiceKind.subscription, id: 2)});
       await tester.pump();
       expect(flow.sendToTv!.choice, isNull);
       expect(enabled(tester, _labels.send), isFalse);
@@ -486,8 +406,8 @@ void main() {
     testWidgets('a config over the limit says so and stays unsent', (
       tester,
     ) async {
-      final tv = FakeTv(sendResult: const Err(LinkPayloadTooLarge()));
-      await openForm(tester, _flow(_Tv(Ok(tv))));
+      final tv = FakeSendingLink(sendResult: const Err(LinkPayloadTooLarge()));
+      await openForm(tester, _flow(FakeConfigSender(Ok(tv))));
       await typeAddressAndCode(tester);
       await connect(tester);
       await tester.tap(find.text('Home router'));
@@ -502,8 +422,8 @@ void main() {
   });
 
   testWidgets('going back to step 1 closes the connection', (tester) async {
-    final tv = FakeTv();
-    await openForm(tester, _flow(_Tv(Ok(tv))));
+    final tv = FakeSendingLink();
+    await openForm(tester, _flow(FakeConfigSender(Ok(tv))));
     await typeAddressAndCode(tester);
     await connect(tester);
     expect(tv.closed, isFalse);
@@ -519,7 +439,7 @@ void main() {
     testWidgets(
       'going back with a field focused returns to step 1 (${mode.name})',
       (tester) async {
-        final flow = _flow(_Tv());
+        final flow = _flow(FakeConfigSender());
         await open(tester, flow, mode: mode);
         await tester.tap(find.text(_labels.sendToTv));
         await tester.pumpAndSettle();
@@ -539,16 +459,10 @@ void main() {
   testWidgets('going back while connecting closes the link that arrives', (
     tester,
   ) async {
-    final tv = FakeTv();
+    final tv = FakeSendingLink();
     final answer = Completer<Result<SendingLink, LinkFailure>>();
-    final flow = AddConfigFlow(
-      addSubscription:
-          (url, {onCreated, cancelled}) async => const Err(ProviderNameEmpty()),
-      deleteSubscription: (_) async => const Ok(null),
-      addConfigs: _storeNothing,
-      readLink: _readLink,
-      sendLinkOpener:
-          ({required address, required port, required code}) => answer.future,
+    final flow = sendOnlyFlow(
+      ({required address, required port, required code}) => answer.future,
     );
     await openForm(tester, flow);
     await typeAddressAndCode(tester);
@@ -569,7 +483,7 @@ void main() {
   testWidgets('a link from outside does not interrupt the step', (
     tester,
   ) async {
-    final flow = _flow(_Tv());
+    final flow = _flow(FakeConfigSender());
     await openForm(tester, flow);
     flow.confirmIncoming(
       const IncomingSubscription(
@@ -583,8 +497,8 @@ void main() {
   });
 
   testWidgets('closing the container closes the connection', (tester) async {
-    final tv = FakeTv();
-    final flow = _flow(_Tv(Ok(tv)));
+    final tv = FakeSendingLink();
+    final flow = _flow(FakeConfigSender(Ok(tv)));
     await openForm(tester, flow);
     await typeAddressAndCode(tester);
     await connect(tester);
@@ -596,8 +510,12 @@ void main() {
   });
 
   testWidgets('the desktop drawer holds the same step', (tester) async {
-    final tv = FakeTv();
-    await open(tester, _flow(_Tv(Ok(tv))), mode: ShellMode.desktopSimple);
+    final tv = FakeSendingLink();
+    await open(
+      tester,
+      _flow(FakeConfigSender(Ok(tv))),
+      mode: ShellMode.desktopSimple,
+    );
     await tester.tap(find.text(_labels.sendToTv));
     await tester.pumpAndSettle();
     await typeAddressAndCode(tester);

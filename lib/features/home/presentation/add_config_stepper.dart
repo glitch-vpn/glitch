@@ -51,7 +51,7 @@ GlitchPanelContent addConfigStepperContent(
   final step = flow.step;
   final translations = context.t.addConfig;
 
-  if (flow.sendToTv case final sending?) {
+  if (flow.sendToTv case final sendToTv?) {
     final footer = AddConfigStepperActions(
       flow: flow,
       onSubmit: onSubmit,
@@ -60,15 +60,15 @@ GlitchPanelContent addConfigStepperContent(
     );
     // The drawer's body is the window's height, so the state stands in the
     // middle of it; a sheet is as tall as the state.
-    if (sending.phase == SendToTvPhase.sent && !fillSheet) {
+    if (sendToTv.phase == SendToTvPhase.sent && !fillSheet) {
       return GlitchPanelContent.slivers(
         title: context.t.deviceLink.sendToTv,
         onBack: flow.leaveSendToTv,
-        bodyKey: sending.phase,
+        bodyKey: sendToTv.phase,
         slivers: [
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(child: SendToTvSent(flow: sending)),
+            child: Center(child: SendToTvSent(flow: sendToTv)),
           ),
         ],
         footer: footer,
@@ -77,7 +77,7 @@ GlitchPanelContent addConfigStepperContent(
     return GlitchPanelContent(
       title: context.t.deviceLink.sendToTv,
       onBack: flow.leaveSendToTv,
-      bodyKey: sending.phase,
+      bodyKey: sendToTv.phase,
       body: AddConfigStepperBody(flow: flow, fillSheet: fillSheet),
       footer: footer,
     );
@@ -167,8 +167,8 @@ class AddConfigStepperBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (flow.sendToTv case final sending?)
-            SendToTvBody(flow: sending)
+          if (flow.sendToTv case final sendToTv?)
+            SendToTvBody(flow: sendToTv)
           else if (step == AddConfigStep.linkConfirm)
             LinkConfirmBody(flow: flow)
           else if (step == AddConfigStep.added) ...[
@@ -519,8 +519,8 @@ class AddConfigStepperActions extends StatelessWidget {
     final translations = context.t.addConfig;
     final step = flow.step;
 
-    if (flow.sendToTv case final sending?) {
-      return SendToTvActions(flow: sending, onDone: onClose);
+    if (flow.sendToTv case final sendToTv?) {
+      return SendToTvActions(flow: sendToTv, onDone: onClose);
     }
     if (flow.scan != null) return _ScannerActions(flow: flow);
 

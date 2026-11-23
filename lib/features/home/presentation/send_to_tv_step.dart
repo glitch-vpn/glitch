@@ -12,7 +12,6 @@ import '../../../core/ui/choice_rows.dart';
 import '../../../core/ui/failure_reporter.dart';
 import '../../../core/ui/glitch_button.dart';
 import '../../../core/ui/glitch_field.dart';
-import '../../../core/ui/glitch_radio.dart';
 import '../../../core/ui/glitch_section.dart';
 import '../../../core/ui/glyph_slot.dart';
 import '../../../core/result.dart';
@@ -53,18 +52,22 @@ class _LinkForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final labels = context.t.deviceLink;
-    final fault = flow.fault;
+    final failure = flow.failure;
 
     String? messageOn(SendToTvField field) =>
-        fault == null || fault.field != field
+        failure == null || failure.field != field
             ? null
-            : switch (fault) {
-              WrongCodeFault(:final triesLeft) => labels.wrongCode(
+            : switch (failure) {
+              WrongCodeFailure(:final triesLeft) => labels.wrongCode(
                 n: triesLeft,
               ),
-              ExpiredCodeFault() => labels.codeExpiredHint,
-              TvNotReachedFault() => labels.tvNotReached,
+              ExpiredCodeFailure() => labels.codeExpiredHint,
+              TvNotReachedFailure() => labels.tvNotReached,
             };
+    final networkNote = switch (failure) {
+      TvNotReachedFailure() => labels.sameNetwork,
+      WrongCodeFailure() || ExpiredCodeFailure() || null => null,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,9 +93,9 @@ class _LinkForm extends StatelessWidget {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => flow.connect(),
         ),
-        if (fault is TvNotReachedFault)
+        if (networkNote != null)
           Text(
-            labels.sameNetwork,
+            networkNote,
             style: tokens.typography.body.copyWith(
               color: tokens.colors.mutedFg,
             ),
@@ -172,7 +175,7 @@ class _ConfigChoice extends ConsumerWidget {
           subscriptionRows.add(
             _ChoiceOption(
               choice: SendChoice(
-                key: 'subscription:${group.provider.id}',
+                key: (kind: SendChoiceKind.subscription, id: group.provider.id),
                 name: name,
                 read:
                     () => _readSubscriptionAddress(
@@ -193,7 +196,7 @@ class _ConfigChoice extends ConsumerWidget {
             ownRows.add(
               _ChoiceOption(
                 choice: SendChoice(
-                  key: 'server:${server.id}',
+                  key: (kind: SendChoiceKind.server, id: server.id),
                   name: serverDisplayName(server),
                   read: () async => Ok(sharedLinkOf(server)),
                 ),
@@ -209,12 +212,13 @@ class _ConfigChoice extends ConsumerWidget {
       }
     }
 
-    final keys = {
+    final keys = <SendChoiceKey>{
       for (final group in groups)
         if (group.provider.kind == ProviderKind.subscription)
-          'subscription:${group.provider.id}'
+          (kind: SendChoiceKind.subscription, id: group.provider.id)
         else
-          for (final server in group.servers) 'server:${server.id}',
+          for (final server in group.servers)
+            (kind: SendChoiceKind.server, id: server.id),
     };
     WidgetsBinding.instance.addPostFrameCallback((_) => flow.retain(keys));
 
@@ -232,13 +236,13 @@ class _ConfigChoice extends ConsumerWidget {
           GlitchSection(
             title: translations.statusBar.subscriptions,
             spacing: tokens.metrics.spacingSm,
-            children: [_rows(tokens.metrics.listGap, subscriptionRows)],
+            children: [_ChoiceList(rows: subscriptionRows)],
           ),
         if (ownRows.isNotEmpty)
           GlitchSection(
             title: translations.serverSelection.myOwnServers,
             spacing: tokens.metrics.spacingSm,
-            children: [_rows(tokens.metrics.listGap, ownRows)],
+            children: [_ChoiceList(rows: ownRows)],
           ),
         if (flow.tooLarge)
           Text(
@@ -263,13 +267,20 @@ Future<Result<String, RepositoryFailure>> _readSubscriptionAddress(
   }
 }
 
-Widget _rows(double gap, List<Widget> rows) => Column(
-  crossAxisAlignment: CrossAxisAlignment.stretch,
-  spacing: gap,
-  children: rows,
-);
+class _ChoiceList extends StatelessWidget {
+  const _ChoiceList({required this.rows});
 
-/// One config as K16's choice row: the radio alone marks the one picked.
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: context.tokens.metrics.listGap,
+    children: rows,
+  );
+}
+
+/// One config as K16's choice row.
 class _ChoiceOption extends StatelessWidget {
   const _ChoiceOption({
     required this.choice,
@@ -282,30 +293,20 @@ class _ChoiceOption extends StatelessWidget {
   final Widget subtitle;
 
   @override
-  Widget build(BuildContext context) {
-    final picked = flow.choice == choice;
-
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: picked,
-      label: choice.name,
-      child: ExcludeSemantics(
-        child: ChoiceRow(
-          onTap: () => flow.choose(choice),
-          children: [
-            GlitchRadio(value: picked),
-            ChoiceTwoLines(title: choice.name, subtitle: subtitle),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => RadioChoiceRow(
+    name: choice.name,
+    subtitle: subtitle,
+    picked: flow.choice == choice,
+    onPicked: () => flow.choose(choice),
+  );
 }
 
 /// K38's sent state, centred in what is left of the body as K3's empty state
-/// is: 48 above and below at the least.
+/// is.
 class SendToTvSent extends StatelessWidget {
   const SendToTvSent({required this.flow, super.key});
+
+  static const glyphSize = 32.0;
 
   final SendToTvFlow flow;
 
@@ -328,7 +329,7 @@ class SendToTvSent extends StatelessWidget {
         children: [
           GlyphSlot(
             icon: tokens.icons.sent,
-            size: 32,
+            size: glyphSize,
             color: colors.accentGreenFg,
           ),
           Column(
@@ -372,8 +373,7 @@ class SendToTvActions extends StatelessWidget {
   /// button.
   Future<void> _send(BuildContext context) async {
     final report = repositoryFailureReporter(context);
-    final failure = await flow.send();
-    if (failure != null) report(Err(failure));
+    report(await flow.send());
   }
 
   @override

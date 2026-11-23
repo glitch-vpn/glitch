@@ -88,6 +88,28 @@ const gb = 1024 * 1024 * 1024;
 /// A local instant, so `toLocal()` is a no-op and the rendered timestamp does
 /// not depend on the machine's zone.
 /// A subscription that has used [usedGigabytes] of a 20 GB allowance.
+/// Stores a subscription provider and its address, for a screen that reads
+/// the address from the database.
+Future<void> seedSubscription(
+  AppDatabase db, {
+  required int id,
+  required String name,
+  required String url,
+}) async {
+  await db
+      .into(db.providers)
+      .insert(
+        ProvidersCompanion.insert(
+          id: Value(id),
+          name: name,
+          kind: ProviderKind.subscription,
+        ),
+      );
+  await db
+      .into(db.subscriptions)
+      .insert(SubscriptionsCompanion.insert(providerId: Value(id), url: url));
+}
+
 SubscriptionWithProvider meteredSubscription(
   int id,
   String name,

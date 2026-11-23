@@ -14,16 +14,23 @@ import '../../../data/net/device_link/link_code.dart';
 import '../../../data/net/device_link/link_failure.dart';
 import '../../../data/net/device_link/link_invitation.dart';
 import '../../../data/repositories/repository_failure.dart';
-import 'send_link_opener.dart';
+import 'config_sender.dart';
+
+enum SendChoiceKind { subscription, server }
+
+/// Which provider or server a choice is: its kind and row id.
+typedef SendChoiceKey = ({SendChoiceKind kind, int id});
 
 /// One config the person may send: a subscription or a server of their own.
-/// [read] gives the text that goes, read only when it is sent; the store may
-/// refuse it.
+/// [read] gives the text that goes, read when it is sent from the store, so
+/// the choice holds no config text; the store may refuse it. The flow keeps
+/// the choice as a value and [SendToTvFlow.retain] drops it when its row goes,
+/// which is enough since only [name] is held beyond the row.
 class SendChoice {
   const SendChoice({required this.key, required this.name, required this.read});
 
   /// What tells this choice from another across rebuilds.
-  final Object key;
+  final SendChoiceKey key;
   final String name;
   final Future<Result<String, RepositoryFailure>> Function() read;
 
@@ -39,14 +46,14 @@ enum SendToTvField { address, code }
 
 /// A failure of the form, on the field it concerns: a wrong code with the tries
 /// the TV says are left, an expired code, a TV that did not answer.
-sealed class SendToTvFault {
-  const SendToTvFault();
+sealed class SendToTvFailure {
+  const SendToTvFailure();
 
   SendToTvField get field;
 }
 
-final class WrongCodeFault extends SendToTvFault {
-  const WrongCodeFault(this.triesLeft);
+final class WrongCodeFailure extends SendToTvFailure {
+  const WrongCodeFailure(this.triesLeft);
 
   final int triesLeft;
 
@@ -54,15 +61,15 @@ final class WrongCodeFault extends SendToTvFault {
   SendToTvField get field => SendToTvField.code;
 }
 
-final class ExpiredCodeFault extends SendToTvFault {
-  const ExpiredCodeFault();
+final class ExpiredCodeFailure extends SendToTvFailure {
+  const ExpiredCodeFailure();
 
   @override
   SendToTvField get field => SendToTvField.code;
 }
 
-final class TvNotReachedFault extends SendToTvFault {
-  const TvNotReachedFault();
+final class TvNotReachedFailure extends SendToTvFailure {
+  const TvNotReachedFailure();
 
   @override
   SendToTvField get field => SendToTvField.address;
@@ -74,19 +81,19 @@ enum SendToTvPhase { form, choose, sent }
 /// from them, the one config chosen and what went. The link opens before a
 /// config is chosen, so a failure shows at once; leaving the step closes it.
 class SendToTvFlow extends ChangeNotifier {
-  SendToTvFlow({required SendLinkOpener open}) : _open = open {
+  SendToTvFlow({required ConfigSenderOpener open}) : _open = open {
     address.addListener(_onAddressEdited);
     code.addListener(_onCodeEdited);
   }
 
-  final SendLinkOpener _open;
+  final ConfigSenderOpener _open;
 
   final TextEditingController address = TextEditingController();
   final TextEditingController code = TextEditingController();
 
   SendingLink? _link;
   SendToTvPhase _phase = SendToTvPhase.form;
-  SendToTvFault? _fault;
+  SendToTvFailure? _failure;
   SendChoice? _choice;
   String _peerName = '';
   String _sentName = '';
@@ -96,7 +103,7 @@ class SendToTvFlow extends ChangeNotifier {
   bool _left = false;
 
   SendToTvPhase get phase => _phase;
-  SendToTvFault? get fault => _fault;
+  SendToTvFailure? get failure => _failure;
   SendChoice? get choice => _choice;
   String get peerName => _peerName;
 
@@ -117,13 +124,13 @@ class SendToTvFlow extends ChangeNotifier {
 
   bool get canSend => _choice != null && !_sending && !_tooLarge;
 
-  /// Opens the link from the typed address and code. A failure is [fault], on
+  /// Opens the link from the typed address and code. A failure is [failure], on
   /// its field, and the typed values stay.
   Future<void> connect() async {
     if (!canConnect) return;
     final endpoint = readLinkEndpoint(address.text)!;
     final symbols = normalizeLinkCode(code.text)!;
-    _fault = null;
+    _failure = null;
     _connecting = true;
     notifyListeners();
 
@@ -147,13 +154,13 @@ class SendToTvFlow extends ChangeNotifier {
         _phase = SendToTvPhase.choose;
         unawaited(value.listenerEnded.then((_) => _listenerEnded(value)));
       case Err(:final failure):
-        _fault = _faultOf(failure);
+        _failure = _failureOf(failure);
     }
     notifyListeners();
   }
 
   /// Drops the chosen config when [keys] no longer hold it, since its row went.
-  void retain(Set<Object> keys) {
+  void retain(Set<SendChoiceKey> keys) {
     final chosen = _choice;
     if (chosen == null || keys.contains(chosen.key)) return;
     _choice = null;
@@ -170,28 +177,29 @@ class SendToTvFlow extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Sends the chosen config. A store that refuses to give it up is returned,
-  /// for the screen to report; the link stays open to try again.
-  Future<RepositoryFailure?> send() async {
+  /// Sends the chosen config. A store that refuses to give it up is the
+  /// result's failure, for the screen to report; the link stays open to try
+  /// again.
+  Future<Result<void, RepositoryFailure>> send() async {
     final link = _link;
     final chosen = _choice;
-    if (link == null || chosen == null || !canSend) return null;
+    if (link == null || chosen == null || !canSend) return const Ok(null);
     _sending = true;
     notifyListeners();
 
     final read = await chosen.read();
-    if (_left) return null;
+    if (_left) return const Ok(null);
     final String text;
     switch (read) {
       case Ok(:final value):
         text = value;
-      case Err(:final failure):
+      case Err():
         _sending = false;
         notifyListeners();
-        return failure;
+        return read;
     }
     final sent = await link.send(Uint8List.fromList(utf8.encode(text)));
-    if (_left) return null;
+    if (_left) return const Ok(null);
     _sending = false;
     switch (sent) {
       case Ok():
@@ -202,10 +210,10 @@ class SendToTvFlow extends ChangeNotifier {
         _tooLarge = true;
       case Err(:final failure):
         _link = null;
-        _endedWith(_faultOf(failure));
+        _endedWith(_failureOf(failure));
     }
     notifyListeners();
-    return null;
+    return const Ok(null);
   }
 
   /// Ends the link at once. The step's controllers stay until [dispose]: the
@@ -221,37 +229,37 @@ class SendToTvFlow extends ChangeNotifier {
     if (_left || !identical(_link, link)) return;
     _link = null;
     unawaited(link.close());
-    _endedWith(const ExpiredCodeFault());
+    _endedWith(const ExpiredCodeFailure());
     notifyListeners();
   }
 
-  void _endedWith(SendToTvFault fault) {
-    _fault = fault;
+  void _endedWith(SendToTvFailure failure) {
+    _failure = failure;
     _phase = SendToTvPhase.form;
     _choice = null;
     _tooLarge = false;
   }
 
-  SendToTvFault _faultOf(LinkFailure failure) => switch (failure) {
+  SendToTvFailure _failureOf(LinkFailure failure) => switch (failure) {
     // The third wrong code closes the TV's listener.
-    LinkWrongCode(:final triesLeft) when triesLeft > 0 => WrongCodeFault(
+    LinkWrongCode(:final triesLeft) when triesLeft > 0 => WrongCodeFailure(
       triesLeft,
     ),
     LinkWrongCode() ||
     LinkCodeExpired() ||
     LinkAttemptsExhausted() ||
-    LinkClosed() => const ExpiredCodeFault(),
+    LinkClosed() => const ExpiredCodeFailure(),
     LinkPeerNotReached() ||
     LinkCannotListen() ||
-    LinkPayloadTooLarge() => const TvNotReachedFault(),
+    LinkPayloadTooLarge() => const TvNotReachedFailure(),
   };
 
-  void _onAddressEdited() => _clearFault(SendToTvField.address);
+  void _onAddressEdited() => _clearFailure(SendToTvField.address);
 
-  void _onCodeEdited() => _clearFault(SendToTvField.code);
+  void _onCodeEdited() => _clearFailure(SendToTvField.code);
 
-  void _clearFault(SendToTvField field) {
-    if (_fault?.field == field) _fault = null;
+  void _clearFailure(SendToTvField field) {
+    if (_failure?.field == field) _failure = null;
     notifyListeners();
   }
 

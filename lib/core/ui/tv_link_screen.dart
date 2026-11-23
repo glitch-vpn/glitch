@@ -89,7 +89,7 @@ class TvLinkScreen<Outcome extends Object> extends StatefulWidget {
   /// The line naming the proven peer, given its name already isolated.
   final String Function(String isolatedName) peerLine;
 
-  final LinkOpener<Outcome> open;
+  final ListeningLinkOpener<Outcome> open;
   final LinkArrival<Outcome> onOutcome;
 
   @override
