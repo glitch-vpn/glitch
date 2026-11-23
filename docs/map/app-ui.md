@@ -142,6 +142,8 @@ components and the containers, and this file does not repeat them.
   types stands outside this layer (`TvTypingField`), and on the television none is typed in its row: a
   field is a stop whose OK opens the typing overlay. A screen with an order of its own (Home) keeps
   it in node handlers (`TvKeyRelay`, `TvFocusHub`); every other screen takes this layer and adds no key code.
+  The layer swallows the key repeats of OK (Android sends them from 500 ms on) on every screen, so a press held
+  past the one that moved the focus never activates what it landed on.
 - **Settings on the television** (K35) stands on `TvShell`'s two slots: `lead`, the sections
   (`TvSettingsSections`: Interface, Routing, Announcements while a provider has a subscription, About), and
   `body`, the section's rows (`TvSettingsMain`, inside `TvSettingsScreen`, which `HomeShell` chooses on the television). The shown
@@ -228,8 +230,8 @@ components and the containers, and this file does not repeat them.
   own rows, a provider's rows and Auto. A row with a long action fires it once OK has been held for
   `kLongPressTimeout` and the release that ends it chooses nothing; a row with none (a provider's server, Auto)
   chooses on the release however long OK was held. The page cancels the press when the focus moves, so a held OK
-  never chooses the row the arrow took it to. `TvKeyMap` swallows the key repeats of OK, which Android sends from
-  500 ms on, so a long OK that moved the focus into the menu does not press Rename. The menu is `GlitchRowMenu`
+  never chooses the row the arrow took it to. `TvKeyMap` swallows the key repeats of OK (above), so a
+  long OK that moved the focus into the menu does not press Rename. The menu is `GlitchRowMenu`
   opened by `GlitchMenuController.open(focusFirst: true)`, since a remote's hold is no key the anchor reads as the
   keyboard, anchored on the row inside its right padding (`_ServerOptions`, own rows only), with `ownServerMenu`,
   which has no favourite or ping item, the row carrying both. `safeInset` (`TvLayout.safeArea`) keeps the panel
