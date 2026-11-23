@@ -199,7 +199,7 @@ class GlitchSettingsGroupSliver extends StatelessWidget {
 
     if (unclipped) {
       return DecoratedSliver(
-        decoration: _unclippedBlock(tokens, BorderRadius.all(round)),
+        decoration: _unclippedBlock(tokens, BorderRadius.all(round), null),
         sliver: SliverList.builder(
           itemCount: itemCount,
           itemBuilder:

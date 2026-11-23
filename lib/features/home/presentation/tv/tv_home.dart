@@ -358,8 +358,9 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   /// [fresh] in the order the list held when the focus entered it, which an
-  /// own server's open menu or delete dialog keeps too: the focus is then off
-  /// the rows, and a row that moved would take its menu with it.
+  /// open options menu (a server's or a tile's) or a delete dialog (a server's
+  /// or a provider's) keeps too: the focus is then off the rows, and a row that
+  /// moved would take its menu with it.
   List<SavedServer> _inHeldOrder(Object listId, List<SavedServer> fresh) {
     final held = _heldOrder[listId];
     final inList = _hub.current?.inList == true;
@@ -794,8 +795,8 @@ class _TvHomeState extends ConsumerState<TvHome> {
   }
 
   void _onFocusMoved() {
-    // A press of OK that began on the row the focus has left is not a press of
-    // the row it arrived on.
+    // A press of OK that began on the row or tile the focus has left is not a
+    // press of the one it arrived on.
     _longOk.cancel();
     final spot = _hub.current;
     if (spot != null && spot.inList) _listSpot = spot;

@@ -24,7 +24,8 @@ import '../../../support/tv_harness.dart';
 
 // TV50 to TV54: a long OK, or the remote's Menu key, on a server of the user's
 // own opens its options at the row; a provider's server and Auto take none (a
-// subscription's tile has its own: tv_home_provider_options_test.dart). Delete asks first and leaves no toast.
+// subscription's tile has its own: tv_home_provider_options_test.dart). Delete
+// asks first and leaves no toast.
 
 const _right = LogicalKeyboardKey.arrowRight;
 const _down = LogicalKeyboardKey.arrowDown;
