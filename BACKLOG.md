@@ -109,7 +109,6 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 - [B-0390](backlog/B-0390-core-test-order-leak.md) `vpn` A core test fails when a routed xray config was built before it
 - [B-0392](backlog/B-0392-core-sniffing-test-flakes-xray-only.md) `vpn` A core sniffing test fails now and then in the xray-only build
 - [B-0394](backlog/B-0394-xray-unrouted-start-reloads-old-geoip.md) `vpn` An xray start with no routing reloads the GeoIP matchers of the session before it
-- [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
 - [B-0362](backlog/B-0362-geo-rule-without-tag-falls-through.md) `vpn` `data` A block or proxy rule whose geo file was skipped or lacks the tag falls to the catch-all
 - [B-0361](backlog/B-0361-light-mascot-multiply-cost.md) `app-ui` `platform` The animated mascot in a light theme costs several times its dark cost on the phone
 - [B-0353](backlog/B-0353-awg-first-request-slow.md) `vpn` The first HTTPS request after an AmneziaWG connect takes 5–8 s
@@ -137,6 +136,7 @@ closed. Only the coordinating session edits this. An item listed as «private» 
 
 ## Done
 
+- [B-0408](backlog/B-0408-plugin-labels-one-package.md) `vpn` The plugin labels every installed app to name one
 - [B-0527](backlog/B-0527-one-remote-contract-for-shared-widgets.md) `app-ui` Shared widgets hand their fields and buttons to the remote three ways
 - [B-0492](backlog/B-0492-sing-tun-fork-glitch-branch-no-ci.md) `vpn` `repo` The sing-tun fork's `glitch` branch runs no CI
 - [B-0499](backlog/B-0499-build-through-linked-path-stops.md) `repo` `platform` A build started through a link to the checkout stops with a message
