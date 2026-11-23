@@ -696,6 +696,12 @@ The link opens as soon as the code is read, names both ends, and only then moves
   (`LinkDirection`), so a peer in the wrong direction never agrees on a key and looks like a wrong code. X25519,
   ChaCha20-Poly1305 and HKDF come from the `cryptography` package, SHA-512 from `crypto`. Every key of a
   session encrypts one message (`LinkKeyPurpose`), so a connection carries one transfer.
+- Every heavy step runs on a worker through `LinkComputation` (`link_isolate.dart`, `Isolate.run`): the
+  generator, the share, the shared key, and each tag and frame of a session. A debug build on a TV stick
+  spent seconds on them, which froze its interface. A secret crosses as bytes, never as a string; the copy
+  made for the worker is wiped by the worker and by its caller. A computation's closure holds bytes only,
+  never a socket. The sockets and the deadlines stay on the main isolate, and the runner is a seam
+  (`compute`), filled by a test that proves the main isolate stays free (`link_isolate_test.dart`).
 - Both ends prove the code with a tag over the transcript, the client first, so a listener answers a guess
   with a status byte and nothing keyed. Every wrong guess that reaches the tag is counted; three
   refused close the listener (`LinkAttemptsExhausted`); the count and the close are decided before the status

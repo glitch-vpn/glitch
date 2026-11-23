@@ -11,12 +11,12 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/result.dart';
 import '../../sources/payload_limit.dart';
-import 'cpace.dart';
 import 'link_address.dart';
 import 'link_channel.dart';
 import 'link_code.dart';
 import 'link_direction.dart';
 import 'link_failure.dart';
+import 'link_isolate.dart';
 import 'link_name.dart';
 
 /// Handshakes the listener refuses before it closes itself.
@@ -97,6 +97,7 @@ final class LinkListener<Outcome extends Object>
     required Duration maximumPausedTime,
     required int attemptLimit,
     required Random random,
+    required LinkComputation compute,
   }) : _server = server,
        address = server.address,
        port = server.port,
@@ -110,6 +111,7 @@ final class LinkListener<Outcome extends Object>
        _maximumPausedTime = maximumPausedTime,
        _attemptsLeft = attemptLimit,
        _random = random,
+       _compute = compute,
        _lifetimeLeft = lifetime,
        _closesAt = DateTime.now().add(lifetime);
 
@@ -128,6 +130,7 @@ final class LinkListener<Outcome extends Object>
     @visibleForTesting String? code,
     @visibleForTesting Random? random,
     @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+    @visibleForTesting LinkComputation compute = runLinkComputation,
   }) => _bind<LinkReceived>(
     address: address,
     direction: LinkDirection.toListener,
@@ -143,6 +146,7 @@ final class LinkListener<Outcome extends Object>
     code: code,
     random: random,
     addressRule: addressRule,
+    compute: compute,
   );
 
   /// Opens a listener that sends one payload: a report, logs or rows. The
@@ -164,6 +168,7 @@ final class LinkListener<Outcome extends Object>
     @visibleForTesting String? code,
     @visibleForTesting Random? random,
     @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
+    @visibleForTesting LinkComputation compute = runLinkComputation,
   }) => _bind<LinkSent>(
     address: address,
     direction: LinkDirection.fromListener,
@@ -181,6 +186,7 @@ final class LinkListener<Outcome extends Object>
     code: code,
     random: random,
     addressRule: addressRule,
+    compute: compute,
   );
 
   static Future<Result<LinkListener<Outcome>, LinkFailure>>
@@ -199,6 +205,7 @@ final class LinkListener<Outcome extends Object>
     required String? code,
     required Random? random,
     required LinkAddressRule addressRule,
+    required LinkComputation compute,
   }) async {
     if (!addressRule(address)) {
       throw ArgumentError('A link listens on a private IPv4 address only');
@@ -207,10 +214,10 @@ final class LinkListener<Outcome extends Object>
     final chosenCode = code ?? generateLinkCode(source);
     // The generator is the same for every connection and is worked out from
     // the code in variable time, so it is worked out once.
-    final generator = calculateGenerator(
-      passwordRelatedString: chosenCode.codeUnits,
+    final generator = await calculateGeneratorOffIsolate(
+      compute,
+      password: chosenCode.codeUnits,
       channelIdentifier: channelIdentifierFor(direction),
-      sessionId: const [],
     );
     final ServerSocket server;
     try {
@@ -233,6 +240,7 @@ final class LinkListener<Outcome extends Object>
       maximumPausedTime: maximumPausedTime,
       attemptLimit: attemptLimit,
       random: source,
+      compute: compute,
     );
     listener._start();
     return Ok(listener);
@@ -268,6 +276,7 @@ final class LinkListener<Outcome extends Object>
   final Duration _transferDeadline;
   final Duration _maximumPausedTime;
   final Random _random;
+  final LinkComputation _compute;
   int _attemptsLeft;
   Duration _lifetimeLeft;
   Duration _pausedFor = Duration.zero;
@@ -389,7 +398,8 @@ final class LinkListener<Outcome extends Object>
     final scalar = sampleScalar(_random);
     final LinkSession? session;
     try {
-      final responderShare = await publicShare(
+      final responderShare = await publicShareOffIsolate(
+        _compute,
         scalar: scalar,
         generator: _generator,
       );
@@ -399,6 +409,7 @@ final class LinkListener<Outcome extends Object>
         peerShare: initiatorShare,
         initiatorShare: initiatorShare,
         responderShare: responderShare,
+        compute: _compute,
       );
     } finally {
       scalar.fillRange(0, scalar.length, 0);

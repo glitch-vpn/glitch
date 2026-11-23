@@ -10,12 +10,12 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/result.dart';
 import '../../sources/payload_limit.dart';
-import 'cpace.dart';
 import 'link_address.dart';
 import 'link_channel.dart';
 import 'link_code.dart';
 import 'link_direction.dart';
 import 'link_failure.dart';
+import 'link_isolate.dart';
 import 'link_name.dart';
 
 /// How a client opens its connection; `Socket.connect` outside tests.
@@ -197,6 +197,7 @@ Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
   @visibleForTesting Random? random,
   @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
   @visibleForTesting LinkConnect connect = Socket.connect,
+  @visibleForTesting LinkComputation compute = runLinkComputation,
 }) => _open(
   address: address,
   port: port,
@@ -208,6 +209,7 @@ Future<Result<LinkSendConnection, LinkFailure>> openLinkToSend({
   connectionDeadline: connectionDeadline,
   random: random,
   addressRule: addressRule,
+  compute: compute,
   connect: connect,
   build: LinkSendConnection._,
 );
@@ -225,6 +227,7 @@ Future<Result<LinkReceiveConnection, LinkFailure>> openLinkToReceive({
   @visibleForTesting Random? random,
   @visibleForTesting LinkAddressRule addressRule = isLinkAddress,
   @visibleForTesting LinkConnect connect = Socket.connect,
+  @visibleForTesting LinkComputation compute = runLinkComputation,
 }) => _open(
   address: address,
   port: port,
@@ -236,6 +239,7 @@ Future<Result<LinkReceiveConnection, LinkFailure>> openLinkToReceive({
   connectionDeadline: connectionDeadline,
   random: random,
   addressRule: addressRule,
+  compute: compute,
   connect: connect,
   build: LinkReceiveConnection._,
 );
@@ -255,6 +259,7 @@ _open<Connection extends LinkConnection>({
   required Duration connectionDeadline,
   required Random? random,
   required LinkAddressRule addressRule,
+  required LinkComputation compute,
   required LinkConnect connect,
   required _Build<Connection> build,
 }) async {
@@ -281,6 +286,7 @@ _open<Connection extends LinkConnection>({
       ownName,
       random ?? Random.secure(),
       queueDeadline,
+      compute,
     ).within(queueDeadline + connectionDeadline);
     session = peer.session;
     wire.watchForPeerEnd();
@@ -309,16 +315,18 @@ Future<({LinkSession session, String name})> _handshake(
   String ownName,
   Random random,
   Duration queueDeadline,
+  LinkComputation compute,
 ) async {
-  final generator = calculateGenerator(
-    passwordRelatedString: code.codeUnits,
+  final generator = await calculateGeneratorOffIsolate(
+    compute,
+    password: code.codeUnits,
     channelIdentifier: channelIdentifierFor(direction),
-    sessionId: const [],
   );
   final scalar = sampleScalar(random);
   final LinkSession? session;
   try {
-    final initiatorShare = await publicShare(
+    final initiatorShare = await publicShareOffIsolate(
+      compute,
       scalar: scalar,
       generator: generator,
     );
@@ -339,6 +347,7 @@ Future<({LinkSession session, String name})> _handshake(
       peerShare: responderShare,
       initiatorShare: initiatorShare,
       responderShare: responderShare,
+      compute: compute,
     );
   } finally {
     scalar.fillRange(0, scalar.length, 0);

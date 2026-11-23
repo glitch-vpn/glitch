@@ -13,6 +13,7 @@ import 'package:cryptography/cryptography.dart';
 import 'cpace.dart';
 import 'link_direction.dart';
 import 'link_failure.dart';
+import 'link_isolate.dart';
 
 /// What a key of the exchange is for. Each purpose has its own key, and the
 /// label is part of the wire format.
@@ -226,17 +227,15 @@ Uint8List channelIdentifierFor(LinkDirection direction) =>
 /// the one-shot keys of the payload and its receipt.
 ///
 /// Every key here encrypts one message under the zero nonce and is never used
-/// twice, so the nonce cannot repeat.
+/// twice, so the nonce cannot repeat. The ciphers run through [LinkComputation]
+/// on a copy of the session key, which both holders of the copy wipe.
 final class LinkSession {
-  LinkSession._(this._intermediateSessionKey, this._transcript);
+  LinkSession._(this._intermediateSessionKey, this._transcript, this._compute);
 
   final Uint8List _intermediateSessionKey;
   final Uint8List _transcript;
+  final LinkComputation _compute;
   var _wiped = false;
-
-  static final _cipher = Chacha20.poly1305Aead();
-  static final _derivation = Hkdf(hmac: Hmac.sha512(), outputLength: 32);
-  static final _zeroNonce = Uint8List(12);
 
   /// Null where CPace aborts: the peer's share is a point of low order.
   static Future<LinkSession?> derive({
@@ -244,6 +243,7 @@ final class LinkSession {
     required Uint8List peerShare,
     required Uint8List initiatorShare,
     required Uint8List responderShare,
+    LinkComputation compute = runLinkComputation,
   }) async {
     final transcript = transcriptInitiatorResponder(
       initiatorShare: initiatorShare,
@@ -251,13 +251,13 @@ final class LinkSession {
       responderShare: responderShare,
       responderAssociatedData: const [],
     );
-    final key = await intermediateSessionKey(
+    final key = await intermediateSessionKeyOffIsolate(
+      compute,
       ownScalar: ownScalar,
       peerShare: peerShare,
-      sessionId: const [],
       transcript: transcript,
     );
-    return key == null ? null : LinkSession._(key, transcript);
+    return key == null ? null : LinkSession._(key, transcript, compute);
   }
 
   /// Overwrites the key this session holds, once nothing more is sent under it.
@@ -266,42 +266,33 @@ final class LinkSession {
     _intermediateSessionKey.fillRange(0, _intermediateSessionKey.length, 0);
   }
 
-  Future<SecretKey> _keyFor(LinkKeyPurpose purpose) async {
+  /// Runs [work] on a copy of the key of [purpose]'s label.
+  Future<Result> _withKey<Result, Input>(
+    LinkKeyPurpose purpose,
+    Input input,
+    _KeyedWork<Result, Input> work,
+  ) async {
     // A step abandoned at a deadline must not go on under a zeroed key.
     if (_wiped) throw const LinkClosed();
-    return _derive(purpose);
+    final result = await _runKeyed(
+      _compute,
+      Uint8List.fromList(_intermediateSessionKey),
+      _transcript,
+      purpose.label,
+      input,
+      work,
+    );
+    if (_wiped) throw const LinkClosed();
+    return result;
   }
-
-  Future<SecretKey> _derive(LinkKeyPurpose purpose) => _derivation.deriveKey(
-    secretKey: SecretKey(_intermediateSessionKey),
-    nonce: const [],
-    info: utf8.encode('glitch-link/1 ${purpose.label}'),
-  );
 
   /// An authentication tag over the transcript under the purpose's key: the
   /// proof that its maker holds the same code.
-  Future<Uint8List> tag(LinkKeyPurpose purpose) async {
-    final box = await _cipher.encrypt(
-      const <int>[],
-      secretKey: await _keyFor(purpose),
-      nonce: _zeroNonce,
-      aad: _transcript,
-    );
-    return Uint8List.fromList(box.mac.bytes);
-  }
+  Future<Uint8List> tag(LinkKeyPurpose purpose) =>
+      _withKey(purpose, null, _tagOf);
 
-  Future<bool> verifyTag(LinkKeyPurpose purpose, Uint8List received) async {
-    try {
-      await _cipher.decrypt(
-        SecretBox(const <int>[], nonce: _zeroNonce, mac: Mac(received)),
-        secretKey: await _keyFor(purpose),
-        aad: _transcript,
-      );
-      return true;
-    } on SecretBoxAuthenticationError {
-      return false;
-    }
-  }
+  Future<bool> verifyTag(LinkKeyPurpose purpose, Uint8List received) =>
+      _withKey(purpose, received, _tagMatches);
 
   /// One frame under [purpose]'s key: a four-byte big-endian length of what
   /// follows, then the ciphertext and its tag. A [clear] over [limit] is
@@ -310,20 +301,9 @@ final class LinkSession {
     LinkKeyPurpose purpose,
     Uint8List clear, {
     required int limit,
-  }) async {
+  }) {
     if (clear.length > limit) throw const LinkPayloadTooLarge();
-    final box = await _cipher.encrypt(
-      clear,
-      secretKey: await _keyFor(purpose),
-      nonce: _zeroNonce,
-      aad: _transcript,
-    );
-    final length = box.cipherText.length + tagBytes;
-    return Uint8List.fromList([
-      ...encodeLength(length),
-      ...box.cipherText,
-      ...box.mac.bytes,
-    ]);
+    return _withKey(purpose, clear, _sealed);
   }
 
   /// Reads one frame under [purpose]'s key. The length prefix is checked
@@ -339,19 +319,122 @@ final class LinkSession {
     if (length < tagBytes) throw const LinkClosed();
     if (length - tagBytes > limit) throw const LinkPayloadTooLarge();
     final body = await wire.read(length);
+    final clear = await _withKey(purpose, body, _opened);
+    if (clear == null) throw const LinkClosed();
+    return clear;
+  }
+}
+
+typedef _KeyedWork<Result, Input> =
+    FutureOr<Result> Function(
+      Uint8List key,
+      Uint8List transcript,
+      String label,
+      Input input,
+    );
+
+/// Static, so that nothing but its arguments reaches the worker.
+Future<Result> _runKeyed<Result, Input>(
+  LinkComputation compute,
+  Uint8List key,
+  Uint8List transcript,
+  String label,
+  Input input,
+  _KeyedWork<Result, Input> work,
+) {
+  return compute<Result>(() async {
     try {
-      final clear = await _cipher.decrypt(
-        SecretBox(
-          Uint8List.sublistView(body, 0, length - tagBytes),
-          nonce: _zeroNonce,
-          mac: Mac(Uint8List.sublistView(body, length - tagBytes)),
-        ),
-        secretKey: await _keyFor(purpose),
-        aad: _transcript,
-      );
-      return Uint8List.fromList(clear);
-    } on SecretBoxAuthenticationError {
-      throw const LinkClosed();
+      return await work(key, transcript, label, input);
+    } finally {
+      key.fillRange(0, key.length, 0);
     }
+  }).whenComplete(() => key.fillRange(0, key.length, 0));
+}
+
+final _cipher = Chacha20.poly1305Aead();
+final _derivation = Hkdf(hmac: Hmac.sha512(), outputLength: 32);
+final _zeroNonce = Uint8List(12);
+
+Future<SecretKey> _purposeKey(Uint8List sessionKey, String label) =>
+    _derivation.deriveKey(
+      secretKey: SecretKey(sessionKey),
+      nonce: const [],
+      info: utf8.encode('glitch-link/1 $label'),
+    );
+
+Future<Uint8List> _tagOf(
+  Uint8List key,
+  Uint8List transcript,
+  String label,
+  Object? _,
+) async {
+  final box = await _cipher.encrypt(
+    const <int>[],
+    secretKey: await _purposeKey(key, label),
+    nonce: _zeroNonce,
+    aad: transcript,
+  );
+  return Uint8List.fromList(box.mac.bytes);
+}
+
+Future<bool> _tagMatches(
+  Uint8List key,
+  Uint8List transcript,
+  String label,
+  Uint8List received,
+) async {
+  try {
+    await _cipher.decrypt(
+      SecretBox(const <int>[], nonce: _zeroNonce, mac: Mac(received)),
+      secretKey: await _purposeKey(key, label),
+      aad: transcript,
+    );
+    return true;
+  } on SecretBoxAuthenticationError {
+    return false;
+  }
+}
+
+Future<Uint8List> _sealed(
+  Uint8List key,
+  Uint8List transcript,
+  String label,
+  Uint8List clear,
+) async {
+  final box = await _cipher.encrypt(
+    clear,
+    secretKey: await _purposeKey(key, label),
+    nonce: _zeroNonce,
+    aad: transcript,
+  );
+  final length = box.cipherText.length + tagBytes;
+  return Uint8List.fromList([
+    ...encodeLength(length),
+    ...box.cipherText,
+    ...box.mac.bytes,
+  ]);
+}
+
+/// The frame's clear text, or null where it does not authenticate: an error
+/// object does not cross an isolate as itself.
+Future<Uint8List?> _opened(
+  Uint8List key,
+  Uint8List transcript,
+  String label,
+  Uint8List body,
+) async {
+  try {
+    final clear = await _cipher.decrypt(
+      SecretBox(
+        Uint8List.sublistView(body, 0, body.length - tagBytes),
+        nonce: _zeroNonce,
+        mac: Mac(Uint8List.sublistView(body, body.length - tagBytes)),
+      ),
+      secretKey: await _purposeKey(key, label),
+      aad: transcript,
+    );
+    return Uint8List.fromList(clear);
+  } on SecretBoxAuthenticationError {
+    return null;
   }
 }
